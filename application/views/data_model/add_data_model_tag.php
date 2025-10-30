@@ -124,7 +124,7 @@ $this->load->view("layout/header");
 								$tablename = "data_model_" . $data_model_id;
 								$index_name = "idx_" . $value->data_tag_column;
 								if($this->db->table_exists($tablename)){
-									$rCheck = $this->db->query("SHOW INDEX FROM data_model_8 WHERE Key_name = '".$index_name."'");
+									$rCheck = $this->db->query("SHOW INDEX FROM ".$tablename." WHERE Key_name = '".$index_name."'");
 									if ($rCheck->num_rows() > 0) {
 										$index_status = 1;
 									}
@@ -140,7 +140,7 @@ $this->load->view("layout/header");
 							<td>
 								<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="index_status" name="index_status" rel="<?=$value->data_tag_id; ?>" <?=$index_status == 1 ? 'checked' : '';?> >
+                                        <input type="checkbox" class="index_status" name="index_status" rel="<?=$value->data_tag_column; ?>" <?=$index_status == 1 ? 'checked' : '';?> >
                                         <span></span>
                                     </label>
                                 </span>
@@ -374,19 +374,22 @@ $this->load->view("layout/header");
         e.preventDefault();
         var $this = $(this);
         var status_state = e.target.checked;
-        var status = status_state == true ? 'Enable' : 'Disable';
-        var data_tag_id = $this.attr("rel");
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        // $.ajax({
-        //     type: 'POST',
-        //     url: site_url + 'admin/settings/infra/infraSettings/LocationController/locationStatusChange',
-        //     data: {
-        //         status: status,
-        //         id: data_tag_id,
-        //         'csrf_token': csrf_token
-        //     },
-        //     success: function (data) { }
-        // });
+        var status = status_state == true ? 1 : 0;
+        var data_tag_column = $this.attr("rel");
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/data_model/DataModelController/indexStatusChange',
+            data: {
+                status: status,
+                data_tag_column: data_tag_column,
+				data_model_id : '<?=$data_model_id;?>'
+            },
+            success: function (data) {
+				var alert_message = JSON.parse(data);
+				alert(alert_message);
+				// console.log(data);
+			}
+        });
     });
 
 	
