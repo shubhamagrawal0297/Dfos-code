@@ -33,7 +33,7 @@ class DataModelController extends CI_Controller
                 $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$tag_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
             }
             $this->data['data_model_id'] = $data_model_id;
-            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END","ASC");
             $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
 
             $this->data['active_twin'] = 'data_model';
@@ -547,6 +547,14 @@ class DataModelController extends CI_Controller
         // Fetch columns list as before
         $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
 
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+
         // Generate pagination links (optional, using CI pagination library)
         $this->load->library('pagination');
         $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id);
@@ -563,6 +571,7 @@ class DataModelController extends CI_Controller
         $this->load->view('data_model/data_model_show', [
             'row_list' => $row_list,
             'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data
@@ -872,13 +881,29 @@ class DataModelController extends CI_Controller
     }
     public function tagsOrderChange($data_model_id){
 
+        $this->data['data_model_id'] = $data_model_id;
+
         $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        $this->data['section_data'] = $section_data;
 
         $this->data['active_twin'] = 'data_model';
         $this->load->view('data_model/data_model_tag_sort', $this->data);
 
     }
     public function changeTagsOrderSequence(){
-
+        $section = array_filter(is_array($_POST['section']) ? $_POST['section'] : []);
+        $s = 1;
+        foreach ($section as $k => $v) {
+            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
+            $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=" . $v['sort'] . " WHERE data_tag_id=" . $v['section']);
+        }
     }
 }
