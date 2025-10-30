@@ -120,7 +120,7 @@ PHP;
     table.dataTable.no-footer { border-bottom: none !important;}
     #editor {
         width: 100%;
-        height: 250px;
+        height: 500px;
         border: 1px solid #ddd;
         font-size: 14px;
     }
@@ -160,6 +160,7 @@ PHP;
                                     <option value="">Select Request Type</option>
                                     <option value="GET" <?= isset($edit_data) && $edit_data->request_type == 'GET' ? 'selected' : ''; ?>>GET</option>
                                     <option value="POST" <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'selected' : ''; ?>>DrillDown</option>
+                                    <option value="VALIDATION" <?= isset($edit_data) && $edit_data->request_type == 'VALIDATION' ? 'selected' : ''; ?>>Validation</option>
                                 </select>
                             </div>
                         </div>
@@ -219,7 +220,7 @@ PHP;
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
-                                <div id="editor"><?= isset($edit_data) ? $edit_data->code : htmlentities("<!-- Write your query here!--> \n<!-- eg: Select * from users -->"); ?></div>
+                                <div id="editor"><?= isset($edit_data) && !empty($edit_data) ? $edit_data->code : htmlentities("<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n"); ?></div>
                                 <textarea class="form-control m-input" name="code" id="code" placeholder="Enter Code" rows="6" style="display:none;"></textarea>
                             </div>
                         </div>
@@ -249,6 +250,7 @@ PHP;
                 <thead>
                     <tr>
                         <th>Name</th>
+                        <th>Method</th>
                         <th>URL</th>
                         <th>Action</th>
                     </tr>
@@ -259,15 +261,23 @@ PHP;
                     ?>
                     <tr>
                         <td><?=$value->name;?></td>
-                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : 'data' ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : 'data' ?>/<?=$value->name;?> </a></td>
+                        <td><?=$value->method;?></td>
+                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : 'data') ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : 'data') ?>/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                     <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
+                                    <?php
+                                    // if($value->user_id == $this->user_id)
+                                    // {
+                                    ?>
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
+                                    <?php
+                                    // }
+                                    ?>
                                 </div>
                             </div>
                         </td>
@@ -356,6 +366,15 @@ PHP;
             $('#argument_section').show();
         } else {
             $('#argument_section').hide();
+        }
+
+        if (selectedType === 'VALIDATION') {
+            editor.setValue('<!-- Sample data  [{"var1": "value1", "var2": "value2"}]  --> \n <!-- Write form data --> \n \n <!-- End form data --> \n\n <!-- Write your query here -->\n \n \n <!-- End your query --> \n \n <!-- Write your condition here --> \n \n \n <!-- End your condition --> \n \n')
+            editor.setOptions({
+                fontSize: "14px",
+                showPrintMargin: false,
+            });
+            editor.session.setUseWrapMode(true);
         }
     });
 

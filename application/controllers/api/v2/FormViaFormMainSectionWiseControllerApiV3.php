@@ -742,9 +742,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
 
-            //@kiran@17102024#answerreferenceaudit - Check is already audited
+            $selected_area_id = $area_id; //@kiran@28102025 - Add area level approval only if there is selection of area in audit
+
+            //@kiran@17102024#answerreferenceaudit - Check is already audited //@kiran@15102025 - Retrigger secondary based on resubmission flag
             if($reference_answer_id && $isFreshAudit) {
-                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' LIMIT 1")->row();
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1")->row();
                 if($checkAudited):
                     $status = "error";
                     $message = "This form has already been audited.";
@@ -768,9 +770,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
-            //@kiran28052025 - added isFreshAudit in ifcondtion - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            //@kiran28052025 - added isFreshAudit in ifcondtion - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API //@kiran@15102025 - Retrigger secondary based on resubmission flag
             if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit && $isFreshAudit):
-                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1")->row();
                 if($checkAudited):
 
                     //@kiran@27022025 - Improvement: Modify the local draft API to clear local data upon audit completion using the Audit ID or Linked Audit ID.
@@ -1030,9 +1032,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //$insert_audit['approval_type'] = ($area_id > 0) ? 1 : ((!empty($formdata->approver_users)) ? 2 : ($this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : 0));
                 // End
                 
-                //@kiran@15052024#arealevelapprovalcheck - Check user type for area level approval
+                //@kiran@15052024#arealevelapprovalcheck - Check user type for area level approval //@kiran@28102025 - Add area level approval only if there is selection of area in audit - selected_area_id
                 $insert_audit['approval_type'] = 0;
-                if($area_id > 0){
+                if($selected_area_id > 0){
                     $areaLevelApr = $this->db->query("SELECT id FROM user_areas WHERE area_id = ".$area_id." AND user_id IN (SELECT user_id FROM users WHERE user_type = 'Approver' AND deleted_at = '0000-00-00 00:00:00')")->row();
                     if($areaLevelApr):
                         $insert_audit['approval_type'] = 1;//Area level
@@ -1042,7 +1044,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $insert_audit['approval_type'] = 2;//Approver Node level
                 endif;
                 if(!$insert_audit['approval_type']):
-                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : $insert_audit['approval_type'];
+                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"], 'id')[0] ? 3 : $insert_audit['approval_type'];
                 endif;
                 //End@kiran@15052024
                 

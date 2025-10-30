@@ -6,7 +6,7 @@
         border-radius: 0 !important;
     }
     #plantTableNew > thead{
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
         border: 0;

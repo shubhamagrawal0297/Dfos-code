@@ -221,6 +221,7 @@ class FormStandardExcelController extends CI_Controller {
             'is_hide_question' => ['default' => 0],
             'critical_point_mapping' => ['default' => null],
             'display_info_question' => ['default' => null],
+            'is_info_display_view' => ['default' => 0],
             'image_attachment' => ['default' => null],
             'image_attachment_mandatory' => ['default' => null],
             'show_external_view' => ['default' => 0],
@@ -515,7 +516,7 @@ class FormStandardExcelController extends CI_Controller {
             "is_local_directory" => $rowData['is_local_directory'],
             "local_directory_path" => $rowData['local_directory_path'],
             "number_value_label" => $rowData['number_value_label'],
-            "is_info_display_view" => $rowData['question_info_display'],
+            "is_info_display_view" => $rowData['is_info_display_view'],
             "is_outrange_nc_enabled" => 0,
             "created_at" => CURRENT_DATETIME
         );

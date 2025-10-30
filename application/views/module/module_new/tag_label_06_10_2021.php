@@ -139,7 +139,7 @@ $selected_val = '';
         opacity: 1;
     }
     #sample_new_1 > thead{
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
         border: 0;
@@ -202,7 +202,7 @@ $selected_val = '';
     /*new style*/
     #samplenew_1 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }

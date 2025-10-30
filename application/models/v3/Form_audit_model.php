@@ -44,6 +44,7 @@ class Form_audit_model extends CI_Model
             a.linked_mainaudit_id,
             f.fvf_main_form_name,
             f.fvf_form_main_question,
+            f.form_hidden_questions,
             f.is_display_resource,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
@@ -1467,8 +1468,81 @@ class Form_audit_model extends CI_Model
             $question_answer = $mainansData->prefixed_answer ?? $audit->answer;
         endif;
 
-        $answer_json_data = $this->getAuditAnswerApi($audit);
-        
+
+        //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+        $answer_json_data = [];
+
+        $answersData = $this->getAuditAnswerApi($audit);
+        $addedHiddenAnswers = [];
+        if($answersData)
+        {
+            foreach($answersData as $keyAns => $ansValue) {
+                //$ansValue['data_from'] = 1;
+                $answer_json_data[] = $ansValue;//Level 1
+                if($audit->form_hidden_questions)
+                {
+                    $auditHiddenAnswer = $this->getHiddenQuestionAnswer($audit,$ansValue);
+                    //@mitesh@30092025
+                    foreach($auditHiddenAnswer as $key => $value) {
+                        //$value['data_from'] = 2;
+                        $answer_json_data[]= $value;//Level 2
+                        $addedHiddenAnswers[] = $value['fvf_main_op_quest_audit_id'];
+                        $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit,$value);
+                        foreach($auditNextLevelHiddenAnswer as $key => $value) {
+                            //$value['data_from'] = 3;
+                            $answer_json_data[]= $value;//Level 3
+                            $addedHiddenAnswers[] = $value['fvf_main_op_quest_audit_id'];
+                        }
+                    }
+
+                    $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit,null,$ansValue);
+                    foreach($auditNextLevelHiddenAnswer as $key => $value) {
+                        if(!in_array($value['fvf_main_op_quest_audit_id'],$addedHiddenAnswers))
+                        {
+                            //$value['data_from'] = 4;
+                            $answer_json_data[]= $value;//Level 3
+                            $addedHiddenAnswers[] = $value['fvf_main_op_quest_audit_id'];
+                        }
+                    }
+                }
+            }
+        }
+
+        if($audit->form_hidden_questions)
+        {
+            $auditHiddenAnswer = $this->getHiddenQuestionAnswer($audit);
+            //@mitesh@30092025
+            foreach($auditHiddenAnswer as $key => $value) {
+                if(!in_array($value['fvf_main_op_quest_audit_id'],$addedHiddenAnswers))
+                {
+                    //$value['data_from'] = 5;
+                    $answer_json_data[]= $value;//Level 2
+                }
+
+                $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit,$value);
+                
+                foreach($auditNextLevelHiddenAnswer as $key => $value) {
+                    if(!in_array($value['fvf_main_op_quest_audit_id'],$addedHiddenAnswers))
+                    {
+                        //$value['data_from'] = 6;
+                        $answer_json_data[]= $value;//Level 3
+                        $addedHiddenAnswers[] = $value['fvf_main_op_quest_audit_id'];
+                    }
+                }
+            }
+
+            $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit);
+            foreach($auditNextLevelHiddenAnswer as $key => $value) {
+                if(!in_array($value['fvf_main_op_quest_audit_id'],$addedHiddenAnswers))
+                {
+                    //$value['data_from'] = 7;
+                    $answer_json_data[]= $value;//Level 3
+                    $addedHiddenAnswers[] = $value['fvf_main_op_quest_audit_id'];
+                }
+            }
+        }
+        //end@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+
         //@kiran@22072025#areainActivityTTm - 391542 - Area to be shown in Activity & TTM listing screen.
         if($audit->area_id && $audit->module_id) {
             $areaData = $this->Sitefunction->fetchDataSingleRow("departments", array("department_id" => $audit->area_id), "department_name as area_name");
@@ -1511,7 +1585,7 @@ class Form_audit_model extends CI_Model
         $mainansData = null;
         if ($audit->fvf_form_main_question) :
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
-            $this->db->select("q.question_prefix,aa.answer,q.fvf_main_field_type", false)
+            $this->db->select("q.question_prefix,aa.fvf_main_field_name as opt_question_name,aa.answer,q.fvf_main_field_type,aa.fvf_main_ans_id", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
@@ -1550,7 +1624,128 @@ class Form_audit_model extends CI_Model
                 unset($row); // Unset reference to avoid issues
             endif;
             //end@kiran@09062025#imageinactivity
+        endif;
+        
+        return $mainansData;
+    }
 
+    //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+    public function getHiddenQuestionAnswer($audit,$ansValue = null)
+    {
+        $mainansData = null;
+        if ($audit->form_hidden_questions) :
+
+            $joinCondition = 'oq.fvf_main_ans_id = aa.fvf_main_ans_id';
+
+            if ($ansValue && !empty($ansValue['fvf_main_ans_id'])) {
+                $joinCondition .= ' AND oq.fvf_main_ans_id = ' . (int)$ansValue['fvf_main_ans_id'];
+            }
+
+            //@kiran@19032025 - Feature - Display Serial no. in NC Card
+            $this->db->select("oq.fvf_main_op_quest_audit_id,oq.opt_question_id,q.question_prefix,oq.opt_question_name,oq.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
+                ->from('form_via_form_main_audit_answers aa')
+                ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
+                ->join('form_via_form_main_opt_quest_audits oq', $joinCondition, 'inner')
+                ->where_in('oq.opt_question_id', explode(',', $audit->form_hidden_questions)) // Ensure it’s an array
+                ->where('oq.ref_fvf_main_op_quest_audit_id IS NULL')
+                ->where('oq.deleted_at', '0000-00-00 00:00:00')
+                ->where('aa.deleted_at', '0000-00-00 00:00:00'); // Ensure it’s an array
+                if($audit->screen_name && $audit->screen_name == 'nclist'):
+
+                $this->db->group_start()
+                    ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
+                    ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
+                ->group_end();
+                else:
+                    $this->db->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id);
+                endif;
+                //@kiran@27032025 - Feature - Display Serial no. in NC Card
+                if($audit->answer_id){
+                    $this->db->where('aa.fvf_main_ans_id', $audit->answer_id);
+                }
+                //end
+            $mainansData = $this->db->get()->result_array();
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
+        endif;
+
+        return $mainansData;
+    }
+
+    //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+    public function getNextLevelHiddenQuestionAnswer($audit,$value=null,$ansValue=null)
+    {
+        $mainansData = null;
+        if ($audit->form_hidden_questions) :
+            $this->db->select("oq.fvf_main_op_quest_audit_id,oq.fvf_main_ans_id,q.question_prefix,oq2.opt_question_name,oq2.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
+                ->from('form_via_form_main_audit_answers aa')
+                ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
+                ->join('form_via_form_main_opt_quest_audits oq', 'oq.fvf_main_ans_id = aa.fvf_main_ans_id', 'inner')
+                ->join('form_via_form_main_opt_quest_audits oq2', 'oq2.ref_fvf_main_op_quest_audit_id = oq.fvf_main_op_quest_audit_id', 'inner')
+                ->where_in('oq2.opt_question_id', explode(',', $audit->form_hidden_questions)) // Ensure it’s an array
+                ->where('oq2.ref_fvf_main_op_quest_audit_id IS NOT NULL')
+                ->where('oq2.deleted_at', '0000-00-00 00:00:00')
+                ->where('aa.deleted_at', '0000-00-00 00:00:00'); // Ensure it’s an array
+
+                if($value && !empty($value['fvf_main_op_quest_audit_id']))
+                {
+                    $this->db->where('oq2.ref_fvf_main_op_quest_audit_id', $value['fvf_main_op_quest_audit_id']);
+                }
+
+                if($ansValue && !empty($ansValue['fvf_main_ans_id']))
+                {
+                    $this->db->where('oq.fvf_main_ans_id', $ansValue['fvf_main_ans_id']);
+                }
+                if($audit->screen_name && $audit->screen_name == 'nclist'):
+                $this->db->group_start()
+                    ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
+                    ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
+                ->group_end();
+                else:
+                    $this->db->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id);
+                endif;
+                //@kiran@27032025 - Feature - Display Serial no. in NC Card
+                if($audit->answer_id){
+                    $this->db->where('aa.fvf_main_ans_id', $audit->answer_id);
+                }
+                //end
+            $mainansData = $this->db->get()->result_array();
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
         endif;
 
         return $mainansData;

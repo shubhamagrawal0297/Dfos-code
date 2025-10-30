@@ -3850,6 +3850,10 @@ $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionCon
 $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
 //end@kiran
 
+//@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+$route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admin/form_via_form/FormViaFormMainQuestionController/getHiddenQuestions';
+$route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
+//end@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
 //@bhavesh@18092025 - Data & Bot External API
 $route['admin/data_api'] = "admin/DataApiController/dataAPI";
 $route['admin/data_api/store'] = "admin/DataApiController/DataAPIStore";
@@ -3861,6 +3865,7 @@ $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPI
 //$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
 $route['api/v6/custom/data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1'; // Handle URLs with custom names after /data/api/v1/custom/
 $route['api/v6/custom/drilldown/(:any)'] = 'api/DynamicDataApiController/drillDown/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/validation/(:any)'] = 'api/DynamicDataApiController/validation/$1';
 //@bhavesh@18092025 - End Data & Bot External API
 // @mitesh@03092025
 $route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
@@ -3878,6 +3883,8 @@ $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
+$route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
+$route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
 // end
 
 #@mitesh@07102025#ActivityScreenTableView

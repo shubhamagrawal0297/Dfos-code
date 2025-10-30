@@ -19,7 +19,7 @@
     }
     #sample_21 > thead{
         border: 0;
-        /* background: rgb(17,28,49) !important; */
+        /* background: rgb(30,62,158) !important; */
         background: rgb(255, 255, 255) !important;
         color: white;
         vertical-align: middle;

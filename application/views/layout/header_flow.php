@@ -95,7 +95,7 @@ $font_color = "#45464E";
 			}
 			#m_header_nav{
 				/*background-color: #1CBFDD;*/
-				/* background-color: rgb(17,28,49); */
+				/* background-color: rgb(30,62,158); */
 				background-color: <?php if($theme_color!=''){ echo $theme_color; } else { echo 'rgb(17, 28, 49)';}?>;
 			}
 		</style>

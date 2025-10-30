@@ -4700,7 +4700,7 @@ class ModuleController extends CI_Controller
             $token = generate_csrf_token("custom_csrf_token_module_list");
             $this->data['csrf'] = $token;
             $this->data['active_module'] = 'module_controls';
-
+            $this->data['company_id'] = $this->company_id;
 
             $this->load->view("module/module_new/view_module_controls", $this->data);
         } else {
@@ -4791,11 +4791,6 @@ class ModuleController extends CI_Controller
 
         $financial_year = $this->input->post('financial_year');
 
-        //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
-        $expiring_soon = $this->input->post('expiring_soon');
-        $expiring_soon = isset($expiring_soon) && $expiring_soon == "1" ? $expiring_soon : '0';
-        //End
-
         //@kiran@01042025#moduledetailnewrow
         $alreadyData = null;
         if ($module_details_id) {
@@ -4841,7 +4836,6 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
-                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "updated_at" => CURRENT_DATETIME,
             );
 
@@ -5532,4 +5526,34 @@ class ModuleController extends CI_Controller
         redirect("admin/module/cr/points/add/" . $moduleData->module_id . "/" . $moduleData->cr_id);
     }
     // end
+
+    //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    public function moduleExpiringSoonStatus(){
+        $status = $this->input->post("status");
+        $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($module_id != '') {
+            $status = $status == 'Enable' ? '1' : '0';
+            $data_up = array(
+                "expiring_soon" => $status,
+            );
+            $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+
+            #ActivityLog-start @kiran@10102025
+            $action = $status == 1 ? 'module_expiring_status_enabled' : 'module_expiring_status_disabled';
+            $logData = [
+                "action" => $action,
+                "table_name" => "modules",
+                "table_id" => $module_id,
+                "log_type" => 'module_expiring_status_change',
+                "additional_data" => "Module expiring staus - " . $action,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
+    }
 }
