@@ -2785,20 +2785,33 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             });
         }
 
+        let formChanged = false;
+
+        // Detect change in any form element
+        $('form :input').on('change input', function() {
+            formChanged = true;
+        });
+
         $(".open_url_back_btn").click(function() {
-            Swal.fire({
-                title: 'Are you sure you want to exit?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes!',
-                cancelButtonText: 'No',
-                allowOutsideClick: false, // This prevents closing the modal on outside click
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    let backUrl = $(this).data('backurl');
-                    window.location.href = backUrl;
-                }
-            });
+            let backUrl = $(this).data('backurl');
+            if (formChanged) {
+                Swal.fire({
+                    title: 'Are you sure you want to exit?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes!',
+                    cancelButtonText: 'No',
+                    allowOutsideClick: false, // This prevents closing the modal on outside click
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = backUrl;
+                    }
+                });
+            }
+            else
+            {
+                window.location.href = backUrl;
+            }
         });
 
         // SaveAsDraft click event //
