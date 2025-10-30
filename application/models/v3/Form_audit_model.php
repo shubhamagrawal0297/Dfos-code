@@ -202,7 +202,7 @@ class Form_audit_model extends CI_Model
             $this->db->where("a.is_secondary_audit", 0);
 
             //@kiran@28032024#activityadvancedfilter
-            if (isset($arg->filter_json) && $arg->filter_json) :
+            if (isset($arg->filter_json) && $arg->filter_json && $arg->filter_json != '') :
                 $filter_json_ex = json_decode($arg->filter_json);
                 $this->db->group_start();
                 if (isset($filter_json_ex->checksheet_name) && $filter_json_ex->checksheet_name) :
