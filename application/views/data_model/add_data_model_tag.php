@@ -140,7 +140,7 @@ $this->load->view("layout/header");
 							<td>
 								<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="index_status" name="resource_status" rel="<?=$value->data_tag_id; ?>" <?=$index_status == 1 ? 'checked' : '';?> >
+                                        <input type="checkbox" class="index_status" name="index_status" rel="<?=$value->data_tag_id; ?>" <?=$index_status == 1 ? 'checked' : '';?> >
                                         <span></span>
                                     </label>
                                 </span>
@@ -211,7 +211,7 @@ $this->load->view("layout/header");
 			//DropdownManager.init();
 		},
         "drawCallback": function( settings ) {
-	        $(".index_status").bootstrapSwitch();
+	        // $(".index_status").bootstrapSwitch();
 			// Reinitialize dropdowns after each table redraw
         	//initDropdowns();
 			//DropdownManager.init();
@@ -370,23 +370,23 @@ $this->load->view("layout/header");
 		if (!isValid) e.preventDefault();
 	});
 
-	 $(document).on('change', '.resource_status', function(e) {
+	 $(document).on('change', '.index_status', function(e) {
         e.preventDefault();
         var $this = $(this);
         var status_state = e.target.checked;
         var status = status_state == true ? 'Enable' : 'Disable';
-        var location_id = $this.attr("rel");
+        var data_tag_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/settings/infra/infraSettings/LocationController/locationStatusChange',
-            data: {
-                status: status,
-                id: location_id,
-                'csrf_token': csrf_token
-            },
-            success: function (data) { }
-        });
+        // $.ajax({
+        //     type: 'POST',
+        //     url: site_url + 'admin/settings/infra/infraSettings/LocationController/locationStatusChange',
+        //     data: {
+        //         status: status,
+        //         id: data_tag_id,
+        //         'csrf_token': csrf_token
+        //     },
+        //     success: function (data) { }
+        // });
     });
 
 	
