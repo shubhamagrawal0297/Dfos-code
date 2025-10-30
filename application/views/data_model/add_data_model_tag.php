@@ -112,7 +112,7 @@ $this->load->view("layout/header");
 						<th>Column Name</th>
 						<th>Data Type</th>
 						<th>Data Length</th>
-						<th>Index</th>
+						<th>Indexing</th>
 						<th>Action</th>
 					</tr>
 				</thead>
