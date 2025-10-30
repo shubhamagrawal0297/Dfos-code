@@ -122,8 +122,8 @@ class FormWebActivityController extends CI_Controller{
         $offset = $this->input->post('offset');
         $activity_type = $this->input->post('activity_type');
         $filter = json_encode($this->input->post('filter'));
+        $filter = $filter && $filter !="null" ? $filter : '';
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
-        #@mitesh@07102025#ActivityScreenTableView
         $tableView = $this->input->post('tableView');
         
         $viewPage = "form_via_form/webaudit/activity/audit_activity_list_cards";

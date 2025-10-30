@@ -141,7 +141,7 @@
 			//activity_type = 3; //#@mitesh@07102025#ActivityScreenTableView - Line commented to add filter in case of draft audits
 		}
 		if(activity_type == 3){
-			if(Object.keys(formDataObject).length === 0){ return false; };
+			//if(Object.keys(formDataObject).length === 0){ return false; };
 		}
 		//End
 

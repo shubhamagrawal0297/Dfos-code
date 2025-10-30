@@ -204,7 +204,7 @@
 		*/
 		
 		if(activity_type == 3){
-			if(Object.keys(formDataObject).length === 0){ return false; };
+			// if(Object.keys(formDataObject).length === 0){ return false; };
 		}
 		//End
 
