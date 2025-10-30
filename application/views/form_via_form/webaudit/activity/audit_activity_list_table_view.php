@@ -263,7 +263,7 @@
 	});
 
 	<?php
-	if($activity_type == 1)
+	if($activity_type == 1 || $activity_type == 3)
 	{
 		?>
 		function cloneAudit()
