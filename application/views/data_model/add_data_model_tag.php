@@ -133,7 +133,6 @@ $this->load->view("layout/header");
                                     <div class="dropdown-menu dropdown-menu-right">
                                         <a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$data_model_id;?>?tag_id=<?=$value->data_tag_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                         <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
-										<a title="Sorting Order" class="dropdown-item" href="<?=site_url('admin/data/model/tags/order/');?><?=$data_model_id; ?>" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0">Order Preview </a>
                                     </div>
                                 </div>
                             </td>
