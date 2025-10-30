@@ -803,7 +803,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
                     if(empty($external_api_conf_url->parameter_value)){
                         $status = "error";
-                        $message = 'Something went wrong with External api configuration.';
+                        $message = 'Something went wrong with api configuration.';
                         $techfiles = (object) array();
                         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
                     }

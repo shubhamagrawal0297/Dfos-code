@@ -3886,4 +3886,7 @@ $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataMode
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
 // end
+
+#@mitesh@07102025#ActivityScreenTableView
+$route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
 ?>
