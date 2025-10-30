@@ -3814,6 +3814,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_number_value = $this->input->post('is_number_value');
         $fvf_section_id = $this->input->post('fvf_section_id');
         $uniqueSectionCount = $this->input->post('uniqueSectionCount');
+        $uniqueQuestionCount = $this->input->post('uniqueQuestionCount');
         $fvf_main_field_id = $this->input->post('fvf_main_field_id');
         $value = $this->input->post('value');
         $remove_btn = $this->input->post('remove_btn');
@@ -3822,6 +3823,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             'is_number_value' => $is_number_value,
             'fvf_section_id' => $fvf_section_id,
             'uniqueSectionCount' => $uniqueSectionCount,
+            'uniqueQuestionCount' => $uniqueQuestionCount,
             'fvf_main_field_id' => $fvf_main_field_id,
             'value' => $value,
             'remove_btn' => $remove_btn

@@ -369,7 +369,7 @@ PHP;
         }
 
         if (selectedType === 'VALIDATION') {
-            editor.setValue('<!-- Sample data  {"var1": "value1", "var2": "value2"}  --> \n <!-- Write user data --> \n \n <!-- End user data --> \n\n <!-- Write your query here -->\n \n \n <!-- End your query --> \n \n <!-- Write your condition here --> \n \n \n <!-- End your condition --> \n \n')
+            editor.setValue('<!-- Sample data  [{"var1": "value1", "var2": "value2"}]  --> \n <!-- Write form data --> \n \n <!-- End form data --> \n\n <!-- Write your query here -->\n \n \n <!-- End your query --> \n \n <!-- Write your condition here --> \n \n \n <!-- End your condition --> \n \n')
             editor.setOptions({
                 fontSize: "14px",
                 showPrintMargin: false,
