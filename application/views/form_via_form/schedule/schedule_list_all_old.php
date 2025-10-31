@@ -58,7 +58,7 @@ $this->load->view("layout/header");
                     </select>
                 <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
                 <!-- //@mitesh@29102025#ScheduleReorder -->
-                <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn" style="float: right;"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px">Re-Order</b></a>
+                <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn" style="float: right;margin-left: 2%;"><b><img src="<?=site_url();?>assets/image_used/chart.svg" width="20px"> Re-Order</b></a>
             </div>
         </div>
         <div class="m-portlet__body">
