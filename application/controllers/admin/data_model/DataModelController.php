@@ -33,7 +33,7 @@ class DataModelController extends CI_Controller
                 $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$tag_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
             }
             $this->data['data_model_id'] = $data_model_id;
-            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END","ASC");
             $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
 
             $this->data['active_twin'] = 'data_model';
@@ -202,18 +202,8 @@ class DataModelController extends CI_Controller
         $tablename = "data_model_".$model_id;
 
         if(!$this->db->table_exists($tablename)){
-            $hostname = $this->db->hostname;  // Database host (e.g., localhost, 127.0.0.1, etc.)
-            $database = $this->db->database;  // Database name
-
             // Start building the SQL statement
-            $sql = "CREATE TABLE `" . $tablename . "` (
-                `id` INT NOT NULL AUTO_INCREMENT,
-                `reference_audit_id` INT NOT NULL DEFAULT 0,
-                `created_at` DATETIME NOT NULL,
-                `updated_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',
-                `deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',
-                PRIMARY KEY (`id`) USING BTREE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+            $sql = "CREATE TABLE `" . $tablename . "`(`id` INT NOT NULL AUTO_INCREMENT,`reference_audit_id` INT NOT NULL DEFAULT 0,`created_at` DATETIME NOT NULL,`updated_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',`deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',PRIMARY KEY (`id`) USING BTREE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
 
             // Execute the query
             $result = $this->db->query($sql);
@@ -557,6 +547,14 @@ class DataModelController extends CI_Controller
         // Fetch columns list as before
         $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
 
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+
         // Generate pagination links (optional, using CI pagination library)
         $this->load->library('pagination');
         $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id);
@@ -573,22 +571,12 @@ class DataModelController extends CI_Controller
         $this->load->view('data_model/data_model_show', [
             'row_list' => $row_list,
             'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data
         ]);
 
-
-        // if($this->db->table_exists("data_model_".$data_model_id)){
-        //     $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
-        //     $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"created_at != ","0000-00-00 00:00:00");
-        //     // echo "<pre>";print_r($this->data['columns_list']);exit;
-        // }else{
-        //     $this->session->set_flashdata('error', 'Raw Table not exists.');
-        // }
-        // $this->data['data_model_id'] = $data_model_id;
-        // $this->data['data_model_label_data'] = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
-        // $this->load->view('data_model/data_model_show', $this->data);
     }
 
     // @Nilesh@15042024-update batch row table data
@@ -822,62 +810,70 @@ class DataModelController extends CI_Controller
             exit();
         }
 
-        // echo"<pre>"; print_r($data_array);exit;
+    }
+    public function indexStatusChange(){
+        $status = $this->input->post("status");
+        $data_tag_column = $this->input->post("data_tag_column");
+        $data_model_id = $this->input->post("data_model_id");
 
+        $tablename = "data_model_" . $data_model_id;
+        if($this->db->table_exists($tablename)){
+            $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE '" . $data_tag_column . "' ");
+            // echo $this->db->last_query();exit;
+            if ($rCheck->num_rows() > 0) {
+                $index_name = "idx_" . $data_tag_column;
+                if($status == 1){
+                    $this->db->query("CREATE INDEX ".$index_name." ON ".$tablename."(".$data_tag_column.")");
+                    echo json_encode("Index created successfully on " . $data_tag_column);
+                }else{
+                    $indexExists = $this->db->query("SHOW INDEX FROM `{$tablename}` WHERE Key_name = " . $this->db->escape($index_name));
 
-        // $object = IOFactory::load($path);
-        // $column = 0;
-        // $column_array = array();
-        // $data_array = array();
-        // $start_date = CURRENT_DATETIME;
-        // foreach ($object->getWorksheetIterator() as $worksheet) {
-        //     if ($column == 0) {
-        //         foreach ($worksheet->getRowIterator() as $row) {
-        //             $cellIterator = $row->getCellIterator();
-        //             foreach ($cellIterator as $cell) {
-        //                 $colnmae = $cell->getCalculatedValue();
-        //                 if ($colnmae != '') {
+                    if ($indexExists->num_rows() > 0) {
+                        $sql = "DROP INDEX `{$index_name}` ON `{$tablename}`";
+                        $this->db->query($sql);
 
-        //                     $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$colnmae'");
-        //                     if ($checkCol->num_rows() > 0) {
-        //                         $column_array[] = $colnmae;
-        //                     }
-        //                 }
-        //             }
-        //         }
-        //         $column++;
-        //     }
-        //     $highestRow = $worksheet->getHighestRow();
-        //     $highestColumn = $worksheet->getHighestColumn();
-        //     // if($column > 0){
-        //     for ($row = 3; $row <= $highestRow; $row++) {
-        //         if (!empty($column_array) && count($column_array) > 0) {
-        //             $count = 1;
-        //             $data_object = new stdClass();
-        //             $upload_status = false;
-        //             foreach ($column_array as $col_key => $col_id) {
-        //                 $columnLetter = Coordinate::stringFromColumnIndex($count); // Convert numeric index to column letter
-                      
-        //                 if (Date::isDateTime($worksheet->getCell($columnLetter . $row))) {
-        //                     $tag_data = trim($worksheet->getCell($columnLetter . $row)->getFormattedValue()) ?? '';
-        //                 } else {
-        //                     $tag_data = trim($worksheet->getCell($columnLetter . $row)->getValue()) ?? '';
-        //                 }
-        //                 if ($tag_data != '') {
-        //                     $upload_status = true;
-        //                 }
-        //                 $data_object->$col_id = $tag_data;
-        //                 $count++;
-        //             }
-        //             if ($upload_status == true) {
-        //                 $data_object->created_at = CURRENT_DATETIME;
-        //                 $data_object->updated_at = CURRENT_DATETIME;
-        //                 $data_array[] = $data_object;
-        //             }
-        //         }
-        //     }
-        //     // }
+                        $error = $this->db->error();
+                        if ($error['code'] == 0) {
+                            echo json_encode("Index dropped for '{$data_tag_column}'");
+                        } else {
+                            echo json_encode($error['message']);
+                        }
+                    } else {
+                        echo json_encode("No index found for '{$data_tag_column}'");
+                    }
+                }
+            }else{
+                echo json_encode("Column ". $data_tag_column. " doesn't exist in table ".$tablename);
+            }
+        }else{
+            echo json_encode("Table ".$tablename. " does not found!");
+        }
+    }
+    public function tagsOrderChange($data_model_id){
 
-        // }
+        $this->data['data_model_id'] = $data_model_id;
+
+        $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        $this->data['section_data'] = $section_data;
+
+        $this->data['active_twin'] = 'data_model';
+        $this->load->view('data_model/data_model_tag_sort', $this->data);
+
+    }
+    public function changeTagsOrderSequence(){
+        $section = array_filter(is_array($_POST['section']) ? $_POST['section'] : []);
+        $s = 1;
+        foreach ($section as $k => $v) {
+            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
+            $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=" . $v['sort'] . " WHERE data_tag_id=" . $v['section']);
+        }
     }
 }
