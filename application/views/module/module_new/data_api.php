@@ -166,7 +166,7 @@ PHP;
                         </div>
                     </div>
                     
-                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'block' : 'none'; ?>;">
+                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'VALIDATION' ? 'none' : 'block'; ?>;">
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label class="form-label">Argument</label>
@@ -362,14 +362,21 @@ PHP;
 
     $('#request_type').on('change', function() {
         var selectedType = $(this).val();
-        if (selectedType === 'POST') {
-            $('#argument_section').show();
-        } else {
+        if (selectedType === 'VALIDATION') {
             $('#argument_section').hide();
+        } else {
+            $('#argument_section').show();
         }
 
         if (selectedType === 'VALIDATION') {
             editor.setValue('<!-- Sample data  [{"var1": "value1", "var2": "value2"}]  --> \n <!-- Write form data --> \n \n <!-- End form data --> \n\n <!-- Write your query here -->\n \n \n <!-- End your query --> \n \n <!-- Write your condition here --> \n \n \n <!-- End your condition --> \n \n')
+            editor.setOptions({
+                fontSize: "14px",
+                showPrintMargin: false,
+            });
+            editor.session.setUseWrapMode(true);
+        } else {
+            editor.setValue('<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n');
             editor.setOptions({
                 fontSize: "14px",
                 showPrintMargin: false,
