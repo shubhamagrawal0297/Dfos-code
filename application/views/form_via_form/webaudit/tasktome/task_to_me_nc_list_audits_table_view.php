@@ -1,0 +1,263 @@
+<!-- #@kiran@30102025#ncauditstableview -->
+<?php $this->load->view("layout/header"); ?>
+<style>
+    /* Remove underline on hover for anchor tags */
+    a:hover {
+        text-decoration: none;
+    }
+	pre {
+        font-family: inherit;
+		font-size: inherit;
+		color:inherit;
+		margin-bottom:0px;
+    }
+	/* @mitesh@10062025#Activity_List_Image_Preview */
+	strong,b{
+		color: #000000bd;
+	}
+</style>
+<style>
+    /* Table container to allow scrolling */
+    .table-container {
+        overflow-y: auto;
+        height: 70vh; /* 100% of the viewport height */
+        position: relative;
+		width: 100%;
+    }
+
+    /* Table with fixed header */
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #fff; /* White background for the header */
+        z-index: 10; /* Ensures the header is on top of the body */
+		font-weight: bold;
+    }
+
+    /* Optional: Add borders and padding for better styling */
+    .table th, .table td {
+        padding: 10px;
+        text-align: left;
+        border: 1px solid #ddd;
+    }
+
+    .table thead {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to make header stand out */
+    }
+
+	.switch-tabs{
+		padding: 0px;
+		margin-bottom: 10px;
+	}
+
+	.table td {
+		max-width: 400px;  /* Adjust as needed */
+		overflow: hidden;
+		text-overflow: ellipsis; /* Adds "..." when the content overflows */
+		white-space: nowrap;  /* Prevents text from wrapping */
+	}
+
+	.pending{
+		border-radius: 3px;
+		border-top: none !important;
+		border-bottom: 3px solid #ffc107;
+		padding: 3px;
+		/* background-color: #ffc107; */
+	}
+	.completed{
+		border-radius: 3px;
+		border-top: none !important;
+		border-bottom: 3px solid #28a745;
+		padding: 3px;
+	}
+</style>
+
+<div class="m-content">
+<?php $this->load->view("layout/flash_messages"); ?>
+	
+	<div class="m-portlet m-portlet--mobile">
+		<div class="m-portlet__head">
+			<div class="m-portlet__head-caption">
+			
+				<div class="float-right mt-3">					
+					<a id="switchToTabularView" 
+						title="Switch to Normal View"
+						href="<?= site_url('admin/web/formviaform/tasktome/nc-audit-list'); ?>" 
+						class="btn hidden btn-k-i-transperancy p-0">
+						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
+					</a>
+					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
+					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
+					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
+					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
+					<button type="button" class="btn btn-primary" id="clear_filter" style="display: none;" onclick="location.reload()">Clear Filter</button>
+				</div>
+			</div>
+		</div>
+        <div class="m-portlet__body">
+		 	<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header",['activebtn'=>$activebtn]); ?>
+			<div class="row col-md-12 mt-2">
+				<?php
+					$this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_audit_data_table_view',[
+						'nc_list'=>$nc_list,
+						'dynamic_labels'=>$dynamic_labels
+					]);
+				?>
+			</div>
+			<div class="dt-more-container mt-2">
+				<center><button class="loadMore btn btn-primary" style="<?=(!$is_more_data)?'display:none;':''?>"  onclick ='formList(<?=$activity_type?>)' rel = <?=$offset?>>Load More</button></center>
+			</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  	<div class="modal-dialog modal-lg" role="document">
+    	<div class="modal-content">
+      	<div class="modal-header">
+        	<h5 class="modal-title" id="exampleModalLabel">Filter</h5>
+        	<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          		<span aria-hidden="true">&times;</span>
+        	</button>
+      	</div>
+      	<div class="modal-body">
+	  		<form id='filter'>
+
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">CheckSheet Name</label>
+					<div class="col-sm-9">
+						<input type="text" name="checksheet_name" class="form-control" placeholder="CheckSheet Name">
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Ticket No.</label>
+					<div class="col-sm-9">
+						<input type="text" name="ticket_no" class="form-control" placeholder="Ticket No.">
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Main Form Answer</label>
+					<div class="col-sm-9">
+						<input type="text" name="main_answer" class="form-control" placeholder="Main Form Answer">
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Auditor Name</label>
+					<div class="col-sm-9">
+						<input type="text" name="auditor_name" class="form-control" placeholder="Auditor Name">
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Resource Name</label>
+					<div class="col-sm-9">
+						<input type="text" name="resource_name" class="form-control" placeholder="Resource Name">
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Unique No</label>
+					<div class="col-sm-9">
+						<input type="text" name="unique_no" class="form-control" placeholder="Unique No">
+					</div>
+				</div>
+				<!-- <button type="submit" class="btn btn-primary">Submit</button> -->
+			</form>
+      </div>
+      <div class="modal-footer">
+        <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Clear Filter</button> -->
+        <button type="button" onclick="searchFilter('<?=$activity_type?>')" class="btn btn-primary">Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<?php $this->load->view("layout/footer"); ?>
+<script>
+	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
+	function searchFilter(activityType = 3){
+		$('.loadMore').attr('rel',0)
+		formList(activityType);
+	}
+	
+	var xhr;
+	function formList(activity_type){		
+		if (xhr && xhr.readyState !== 4) {
+			// If so, abort it
+			xhr.abort();
+		}
+		var formDataArray = $('#filter').serializeArray();
+		var formDataObject = {};
+		$.each(formDataArray, function(index, item) {
+            formDataObject[item.name] = item.value;
+        });
+		//@kiran@25042024-filter error issue
+		Object.keys(formDataObject).forEach(key => formDataObject[key] === '' && delete formDataObject[key]);
+		
+		/*
+		if(Object.keys(formDataObject).length !== 0){
+			activity_type = 3;
+		}
+		*/
+		
+		if(activity_type == 3){
+			if(Object.keys(formDataObject).length === 0){ return false; };
+		}
+		//End
+
+		var offset = $('.loadMore').attr('rel');
+		if(offset == 0){
+			document.querySelector('.activity_list_data').innerHTML = '';
+		}
+		// $('.loadMore').hide();
+		xhr =  $.ajax({
+			type: 'POST',
+			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncTaskAuditListFilterTableView',
+			data:{offset:offset,activity_type:activity_type,filter:formDataObject,tableView:true},   
+			success:function(data){
+				data = JSON.parse(data);
+				$('.activity_list_data').append(data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
+				$('.loadMore').attr('rel',data.offset);
+				if(!data.is_more_data){
+					$('.loadMore').hide()
+				}
+				else{
+					$('.loadMore').show()
+				}
+
+				if(formDataObject){
+					$('#clear_filter').show();
+				}
+				$('#exampleModal').modal('hide');
+				
+				// Scroll to the bottom of the container after appending new data
+				var container = $('.table-container'); // Target the container with the list of activities
+				container.scrollTop(container[0].scrollHeight); // Scroll to the bottom
+			}
+		});
+	}
+	
+	window.addEventListener('pageshow', function() {
+		if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
+            var filter_status = $('.search_filter').val();
+            if(filter_status == 2){
+                searchFilter();
+				$('.search_filter').val(filter_status).trigger('change');
+            }
+        }
+	});
+
+    $('.search_filter').select2({
+		minimumResultsForSearch: Infinity
+	});
+</script>
+<!-- Added by @mitesh@24072024 -->
+<script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script> 
+<?php
+//@mitesh@10062025#Activity_List_Image_Preview
+$this->load->view("layout/image_preview");
+?>
