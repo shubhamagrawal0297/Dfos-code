@@ -16,10 +16,10 @@ $this->load->view("layout/header");
         position: relative;
         top: 35px !important;
         left: 13rem !important; */
-        width: 25%;
+        width: 16%;
         top: 36px;
         position: relative;
-        left: 45%;
+        left: 40%;
     }
 
     .btn-skip-schedule:disabled {
@@ -57,6 +57,8 @@ $this->load->view("layout/header");
                         <option value="4">Custom</option>
                     </select>
                 <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+                <!-- //@mitesh@29102025#ScheduleReorder -->
+                <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn" style="float: right;"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px">Re-Order</b></a>
             </div>
         </div>
         <div class="m-portlet__body">
@@ -84,6 +86,7 @@ $this->load->view("layout/header");
                         <th>Allow Once</th>
                         <th>Allow Not-planned</th>
                         <th>Type</th>
+                        <th>Schedule Order No</th>
                     </tr>
                 </thead>
             </table>
@@ -220,7 +223,29 @@ $this->load->view("layout/header");
             dom: 'lBfrtip',
             scrollX: true,
             buttons: [
-                'excel',
+                {
+                    extend: 'excelHtml5',
+                    text: 'Execel',
+                    titleAttr: 'Excel',
+                    filename: 'Schedule_Report_<?= date("Ymd_His"); ?>',
+                    exportOptions: {
+                        //@mitesh@29102025#ScheduleReorder
+                        columns: ':not(:nth-child(2))', // Export all columns except the last one (Action column)
+                        format: {
+                            body: function (data, row, column, node) {
+                                // Handle checkbox column (first column)
+                                if (column === 0) {
+                                    // Extract only the schedule_id from the rendered HTML
+                                    const match = data.match(/value='(\d+)'/); // regex to extract numeric ID
+                                    return match ? match[1] : '';
+                                }
+
+                                // Default: return as is
+                                return data;
+                            }
+                        }
+                    }
+                },
                 {
                     text: 'Skip Schedule', //@mitesh@17042025#MultipleSkipSchedule
                     className: 'btn-skip-schedule',
@@ -295,6 +320,7 @@ $this->load->view("layout/header");
                 { data: 'is_allow_once_name' },
                 { data: 'is_not_planned'},
                 { data: 'fvf_schedule_type_name' },
+                { data: 'schedule_order_no' },
             ]
         });
     }
