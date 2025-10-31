@@ -3878,6 +3878,7 @@ $route['admin/data/model/add'] = "admin/data_model/DataModelController/dataModel
 $route['admin/data/mode/store'] = "admin/data_model/DataModelController/dataModelStore";
 $route['admin/data/model/delete/(:num)'] = "admin/data_model/DataModelController/dataModelDelete/$1";
 $route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelController/dataTagsAdd/$1";
+$route['admin/data/model/tags/order/(:num)'] = "admin/data_model/DataModelController/tagsOrderChange/$1";
 $route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
 $route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
 $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
@@ -3888,4 +3889,7 @@ $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataMode
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
 // end
+
+#@mitesh@07102025#ActivityScreenTableView
+$route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
 ?>

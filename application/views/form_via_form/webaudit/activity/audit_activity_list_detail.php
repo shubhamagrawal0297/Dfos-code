@@ -8,6 +8,13 @@
                         <?php
                         //@kiran@08052024
                         $url_rediect = site_url() . "admin/web/formviaform/main/auditedforms";
+                        
+                        #@mitesh@07102025#ActivityScreenTableView
+                        $backPageView = (isset($_GET['view']) && $_GET['view']) ? $_GET['view']:'';
+                        if($backPageView == "tabular")
+                        {
+                            $url_rediect = site_url()."admin/web/formviaform/main/auditedforms-table-view";
+                        }
                         if ($fvf_section_id) :
                             $url_rediect = $_SERVER['HTTP_REFERER'];
                         endif;
