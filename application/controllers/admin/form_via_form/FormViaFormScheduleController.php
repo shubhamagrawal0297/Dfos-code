@@ -1080,7 +1080,7 @@ class FormViaFormScheduleController extends CI_Controller
 
         redirect($_SERVER['HTTP_REFERER']);
     }
-
+    
     //@kiran@03112025 - BUG - While uploading schedule, message should be changed
     public function scheduleBulkUpload()
     {
@@ -1495,6 +1495,7 @@ class FormViaFormScheduleController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     /*End-bulk-upload*/
+
 
     /*@kiran@18092023 - Schedule Reminder */
     public function scheduleReminderNew($schedule_id)
