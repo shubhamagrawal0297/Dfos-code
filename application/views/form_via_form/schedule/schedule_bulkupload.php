@@ -56,7 +56,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>Upload File</label>
-                                        <input type="file" name="excel_file" class="form-control" required="" value="" accept=".csv" />
+                                        <input type="file" name="excel_file" class="form-control" required="" value="" accept=".csv,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
                                         <!-- <a href="<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv" download>Download sample file</a> -->
                                     </div>
                                 </div>

@@ -49,6 +49,8 @@ $this->load->view("layout/header");
         <div class="col-md-12">
             <a href="<?= site_url(); ?>admin/formviaform/gui/flow"  class="btn btn-white hidden ">BACK</a>
             <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden" style="float: right;visibility: visible;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+            <!-- //@mitesh@29102025#ScheduleReorder -->
+            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden" style="float: right;visibility: visible;margin-right: 9px"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px"">Re-Order</b></a>
         </div>
     </div>
     <div class="m-portlet m-portlet--mobile mt-20 rounded-12">
@@ -99,6 +101,8 @@ $this->load->view("layout/header");
                         <th>Allow Once</th>
                         <th>Allow Not-planned</th>
                         <th>Type</th>
+                        <!-- //@mitesh@29102025#ScheduleReorder -->
+                        <th>Schedule Order No</th>
                     </tr>
                 </thead>
             </table>
@@ -255,14 +259,20 @@ $this->load->view("layout/header");
                     extend: 'excelHtml5',
                     text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                     titleAttr: 'Excel',
+                    filename: 'Schedule_Report_<?= date("Ymd_His"); ?>',
                     exportOptions: {
-                        columns: ':not(:nth-child(1)):not(:nth-child(2))', // Export all columns except the last one (Action column)
+                        //@mitesh@29102025#ScheduleReorder
+                        columns: ':not(:nth-child(2))', // Export all columns except the last one (Action column)
                         format: {
-                            body: function(data, row, column, node) {
-                                // if (column === 1 || column === 2) {
-                                    // For columns 3 and 4, format the data as text
-                                    // return '="' + data + '"';  // Excel formula to force text
-                                // }
+                            body: function (data, row, column, node) {
+                                // Handle checkbox column (first column)
+                                if (column === 0) {
+                                    // Extract only the schedule_id from the rendered HTML
+                                    const match = data.match(/value='(\d+)'/); // regex to extract numeric ID
+                                    return match ? match[1] : '';
+                                }
+
+                                // Default: return as is
                                 return data;
                             }
                         }
@@ -378,6 +388,7 @@ $this->load->view("layout/header");
                 { data: 'is_allow_once_name' },
                 { data: 'is_not_planned'},
                 { data: 'fvf_schedule_type_name' },
+                { data: 'schedule_order_no' },
             ]
         });
     }

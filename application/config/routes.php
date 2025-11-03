@@ -3037,6 +3037,7 @@ $route['api/v2/formviaform/secondary-forms-new'] = 'api/v2/FormViaFormSecondaryF
 
 /*@kiran@13092023- schedule-bulk-upload*/
 $route['admin/formviaform/schedules/bulk-upload-store'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleBulkUpload';
+$route['admin/formviaform/schedules/re-order-store'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleReOrderSave';//@mitesh@29102025#ScheduleReorder
 /*end*/
 
 /*@kiran@18092023 - Schedule reminder*/
@@ -3139,6 +3140,7 @@ $route['admin/module/list/controls/(:any)'] = 'admin/module/ModuleController/vie
 
 /*Schedule bulk-all*/
 $route['admin/formviaform/schedules/bulk-upload'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleBulkUploadView';
+$route['admin/formviaform/schedules/re-order'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleReOrderView';//@mitesh@29102025#ScheduleReorder
 /*end*/
 /* for multiple nc form audit #vipin@04dec2023*/
 $route['admin/web/formviaform/nc/auditedforms/(:num)'] = 'admin/form_via_form/webaudit/FormViaFormWebController/formViaFormNCAuditedForm/$1';

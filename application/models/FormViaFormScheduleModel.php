@@ -264,6 +264,12 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$res->num_rows() > 0){
             return array();
         }
+
+        //@mitesh@29102025#ScheduleReorder
+        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('fs.schedule_order_no', 'ASC');
+        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+
         
         $result = $res->result();
 
@@ -630,6 +636,15 @@ Class FormViaFormScheduleModel extends CI_Model
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
 
+        //@mitesh@29102025#ScheduleReorder
+        // $this->db->order_by('sd.schedule_order_no','asc');
+        // $this->db->order_by('sd.fvf_schedule_id','desc');
+
+        $this->db->order_by('CASE WHEN sd.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('sd.schedule_order_no', 'ASC');
+        $this->db->order_by('sd.fvf_schedule_id', 'DESC');
+
+
         // Shift time based condition
         // $date is in 'Y-m-d' format, get current time in 'H:i:s'
         $currentTime = date('H:i:s');
@@ -698,6 +713,9 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$res->num_rows() > 0):
             return array();
         endif;
+
+       
+
         $schedules = $res->result();
 
         $infra_label = $this->Sitefunction->infraLabels(array("company_id"=>$company_id,"label_type"=>"infra"));
@@ -858,12 +876,20 @@ Class FormViaFormScheduleModel extends CI_Model
 
     public function getAllSchedules($arg){
 
-        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
+        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
         $this->db->from("form_via_form_schedules fs");
         $this->db->join("form_via_form_main_forms fm","fs.fvf_main_form_id = fm.fvf_main_form_id");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
+        //@mitesh@29102025#ScheduleReorder
+        // $this->db->order_by("fs.schedule_order_no",'asc');
+        // $this->db->order_by("fs.fvf_schedule_id",'desc');
+
+        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('fs.schedule_order_no', 'ASC');
+        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+
 
         // @maulik@28012025 ## frequency_filter
         if($arg['frequency'] != '' && ($arg['frequency'] == 1)){
