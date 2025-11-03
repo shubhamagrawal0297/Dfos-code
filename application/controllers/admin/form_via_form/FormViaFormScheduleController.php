@@ -1205,7 +1205,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue("R{$excel_row}", $subresource_name);
                 $sheet->setCellValue("S{$excel_row}", $schedule->fvf_schedule_id);
                 $sheet->setCellValue("T{$excel_row}", $schedule->schedule_description);
-                $sheet->setCellValue("T{$excel_row}", $schedule->schedule_order_no);
+                $sheet->setCellValue("U{$excel_row}", $schedule->schedule_order_no);
 
                 $excel_row++;
             }
