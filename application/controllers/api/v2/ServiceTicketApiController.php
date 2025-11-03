@@ -161,7 +161,8 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $service_ticket_no = time() . $user_id;
+        // $service_ticket_no = time() . $user_id; //@Nilesh@03112025#fixed service ticket no
+        $service_ticket_no = substr(time() . str_pad($user_id, 4, '0', STR_PAD_LEFT), 0, 14);
 
         $service_images = [];
         if (isset($_FILES['service_images']) && is_array($_FILES['service_images']['tmp_name'])) {
@@ -184,24 +185,6 @@ class ServiceTicketApiController extends REST_Controller
             }
         }
 
-        // $service_images = [];
-
-        // // Image processing and upload
-        // if (isset($_FILES['service_images']) && $_FILES['service_images']) {
-        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/";
-
-        //     foreach ($_FILES["service_images"]['tmp_name'] as $index => $tmp_name) {
-        //         if ($_FILES["service_images"]['error'][$index] == UPLOAD_ERR_OK) {
-        //             $file_path = $this->ImageUpload->file_upload_new($upload_path, 'service_images', null, $index);
-        //             if ($file_path) {
-        //                 $service_images[] = $file_path;
-        //             }
-        //         }
-        //     }
-        // } else {
-        //     $this->response(array('status'=>"failed",'message'=>"No image found",'Root'=>""), 200);
-        // }
-
         $service_images_text = implode(',', $service_images);
         if (!empty($contact_number)) {
             $decodedToken->mobile_number = $contact_number;
@@ -217,7 +200,7 @@ class ServiceTicketApiController extends REST_Controller
             "user_name" => $user_name ?? null,
             "contact_number" => $contact_number,
             "status" => 1,
-            "service_ticket_no" => time() . $user_id,
+            "service_ticket_no" => $service_ticket_no,
             "created_at" => CURRENT_DATETIME,
             "updated_at" => CURRENT_DATETIME
         ];
