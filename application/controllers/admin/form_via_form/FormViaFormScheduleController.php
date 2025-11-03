@@ -1138,7 +1138,8 @@ class FormViaFormScheduleController extends CI_Controller
                 'Resource Name',
                 'Subresource Name',
                 "Reference-ID",
-                "Description"
+                "Description",
+                "Schedule Order No"
             );
 
             // Add table headers
@@ -1204,6 +1205,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue("R{$excel_row}", $subresource_name);
                 $sheet->setCellValue("S{$excel_row}", $schedule->fvf_schedule_id);
                 $sheet->setCellValue("T{$excel_row}", $schedule->schedule_description);
+                $sheet->setCellValue("T{$excel_row}", $schedule->schedule_order_no);
 
                 $excel_row++;
             }
@@ -1304,6 +1306,7 @@ class FormViaFormScheduleController extends CI_Controller
                         $is_not_planned = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(13) . $row)->getValue());
                         //@maulik@12072024 - schedule description
                         $schedule_description = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(20) . $row)->getValue());
+                        $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
 
                         // Validate required fields
                         if (!$area_id || !$users || !$start_date || !$end_date) {
@@ -1434,7 +1437,8 @@ class FormViaFormScheduleController extends CI_Controller
                             "fvf_schedule_frequency_daily" => $frequency_daily ? $frequency_daily : '',
                             "fvf_schedule_status" => 1,
                             "created_at" => CURRENT_DATETIME,
-                            "schedule_description" => $schedule_description
+                            "schedule_description" => $schedule_description,
+                            "schedule_order_no" => $schedule_order_no
                         );
 
                         $users_final = array();
