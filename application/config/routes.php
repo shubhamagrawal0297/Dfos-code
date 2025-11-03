@@ -3892,4 +3892,9 @@ $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/
 
 #@mitesh@07102025#ActivityScreenTableView
 $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
+
+#@Nilesh@03112025#insert user api
+$route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
+
 ?>
+
