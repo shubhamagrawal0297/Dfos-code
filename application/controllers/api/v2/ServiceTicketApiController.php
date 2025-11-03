@@ -247,7 +247,8 @@ class ServiceTicketApiController extends REST_Controller
         $message .= "<br>Please take the necessary action.<br><br>";
         $message .= "Thanks & Regards,<br>Df-OS";
         $email = 'support@designx.in';
-        $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        $cc = ['ritik.suppal@dfos.ai', 'srijan.srivastava@dfos.ai']; //@Nilesh@03112025# email udpated to dfos.ai domain
+        // $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
         //add attachment in mail #vipin@21Dec2023
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
