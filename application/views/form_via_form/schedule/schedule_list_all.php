@@ -50,7 +50,7 @@ $this->load->view("layout/header");
             <a href="<?= site_url(); ?>admin/formviaform/gui/flow"  class="btn btn-white hidden ">BACK</a>
             <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden" style="float: right;visibility: visible;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
             <!-- //@mitesh@29102025#ScheduleReorder -->
-            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden" style="float: right;visibility: visible;"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px" style="margin-right: 8px;">Re-Order</b></a>
+            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden" style="float: right;visibility: visible;margin-right: 9px"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px"">Re-Order</b></a>
         </div>
     </div>
     <div class="m-portlet m-portlet--mobile mt-20 rounded-12">
