@@ -598,6 +598,24 @@
         //     uploadAnswerAttachment(input, input.files[0], id, cloneId, questionCounter);
         // }
 
+        //Extension Validation @mitesh@31102025
+        const allowedExtensions = ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt'];
+
+        for (let i = 0; i < input.files.length; i++) {
+            let file = input.files[i];
+            let fileName = file.name;
+            let fileExt = fileName.split('.').pop().toLowerCase();
+
+            if (!allowedExtensions.includes(fileExt)) {
+                swal.fire(
+                    `❌ Invalid file type: ${fileName}\n\nAllowed formats: ${allowedExtensions.join(', ')}`
+                );
+                input.value = ""; // Reset the input
+                return false; // Stop further execution
+            }
+        }
+
+        //End -- Extension Validation @mitesh@31102025
 
         for (let i = 0; i < totalSelectedAttachments; i++) {
             (function(index) {
