@@ -15970,26 +15970,27 @@ class FormViaFormMainQuestionController extends CI_Controller
             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
             exit;
         }
+        //@gunjan@01112025 - commented validation code for date column
+        // $cellValue = $worksheet->getCell('F2')->getFormattedValue();
+        // $date = DateTime::createFromFormat('d-m-Y', $cellValue); //@gunjan@04062025 - Updated validation code for date column
+        // $cellValue = $date->format('Ymd');
+        // if (!empty($cellValue) && !is_numeric($cellValue)) {
+        //     // Handle error: Not a valid date in column F
+        //     $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
+        //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+        //     exit;
+        // }
 
-        $cellValue = $worksheet->getCell('F2')->getFormattedValue();
-        $date = DateTime::createFromFormat('d-m-Y', $cellValue); //@gunjan@04062025 - Updated validation code for date column
-        $cellValue = $date->format('Ymd');
-        if (!empty($cellValue) && !is_numeric($cellValue)) {
-            // Handle error: Not a valid date in column F
-            $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
-        }
-
-        $cellValue1 = $worksheet->getCell('P4')->getFormattedValue();
-        $date = DateTime::createFromFormat('d-m-Y', $cellValue1); //@gunjan@04062025 - Updated validation code for date column
-        $cellValue1 = $date->format('Ymd');
-        if (!empty($cellValue1) && !is_numeric($cellValue1)) {
-            // Handle error: Not a valid date in column F
-            $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
-        }
+        // $cellValue1 = $worksheet->getCell('P4')->getFormattedValue();
+        // $date = DateTime::createFromFormat('d-m-Y', $cellValue1); //@gunjan@04062025 - Updated validation code for date column
+        // $cellValue1 = $date->format('Ymd');
+        // if (!empty($cellValue1) && !is_numeric($cellValue1)) {
+        //     // Handle error: Not a valid date in column F
+        //     $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
+        //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+        //     exit;
+        // }
+        //@gunjan@01112025 - end
 
         //Validation to check Revision history Serial no 
         $revisionSerialNo = $worksheet->getCell('G7')->getFormattedValue();
@@ -16031,17 +16032,18 @@ class FormViaFormMainQuestionController extends CI_Controller
             if (empty($serialNo_value)) {
                 break; // Exit the loop if column I value is blank
             }
-
-            if ($columnI_value != '') {
-                $date = DateTime::createFromFormat('d-m-Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
-                $columnI_value = $date->format('Ymd');
-                if (!is_numeric($columnI_value)) {
-                    // Handle error: Not a valid date in column I for revision history
-                    $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
-                }
-            }
+            //@gunjan@01112025 - commented validation code for date column
+            // if ($columnI_value != '') {
+            //     $date = DateTime::createFromFormat('d-m-Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
+            //     $columnI_value = $date->format('Ymd');
+            //     if (!is_numeric($columnI_value)) {
+            //         // Handle error: Not a valid date in column I for revision history
+            //         $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
+            //         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            //         exit;
+            //     }
+            // }
+            //@gunjan@01112025 - end
         }
         //@end
 
@@ -16093,22 +16095,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                         break; // Exit the loop if column I value is blank
                     }
 
-                    // if (!is_numeric($columnI_value)) { 
-                    //     // Handle error: Not a valid date in column I for revision history
-                    //     $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.'); 
-                    //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit; 
+                    //@gunjan@01112025 - commented validation code for date column
+                    // if ($columnI_value != '') {
+                    //     $date1 = DateTime::createFromFormat('d/m/Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
+                    //     $columnI_value1 = $date->format('Ymd');
+                    //     if (!is_numeric($columnI_value1)) {
+                    //         // Handle error: Not a valid date in column I for revision history
+                    //         $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
+                    //         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                    //         exit;
+                    //     }
                     // }
-
-                    if ($columnI_value != '') {
-                        $date1 = DateTime::createFromFormat('d/m/Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
-                        $columnI_value1 = $date->format('Ymd');
-                        if (!is_numeric($columnI_value1)) {
-                            // Handle error: Not a valid date in column I for revision history
-                            $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
-                            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                            exit;
-                        }
-                    }
+                    //@gunjan@01112025 - end
                 }
                 //@end
                 break; // Exit the loop if column K value is blank

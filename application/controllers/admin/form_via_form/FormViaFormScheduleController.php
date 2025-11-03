@@ -634,6 +634,75 @@ class FormViaFormScheduleController extends CI_Controller
         $this->load->view('form_via_form/schedule/schedule_bulkupload', $data);
     }
 
+    //@mitesh@29102025#ScheduleReorder
+    function scheduleReOrderView()
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $fvf_main_form_id = $this->input->get('fvf_main_form_id');
+        $data['fvf_main_form_id'] = $fvf_main_form_id;
+        if ($fvf_main_form_id):
+            $data['formData'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name")[0] ?? "";
+        endif;
+        $this->load->view('form_via_form/schedule/schedule_reorder', $data);
+    }
+
+    //@mitesh@29102025#ScheduleReorder
+    public function scheduleReOrderSave()
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        $upload = $this->input->post('upload');
+
+        $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($this->company_id);
+        if (!$is_schedule):
+            $this->session->set_flashdata('error', 'Schedule feature is not enabled for your company.');
+            redirect($_SERVER['HTTP_REFERER']);
+        endif;
+
+        if ($upload && $_FILES['excel_file']['tmp_name']) {
+
+            //Verify Extension
+            $allowed_extensions = array('xlsx');
+            $file_name = $_FILES['excel_file']['name'];
+            $file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
+            if (!in_array(strtolower($file_extension), $allowed_extensions)) {
+                $this->session->set_flashdata('error', 'Please select valid file.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+
+
+            $path = $_FILES['excel_file']['tmp_name'];
+            $objPHPExcel = IOFactory::load($path);
+            $worksheet = $objPHPExcel->getSheet(0);
+            $highestRow = $worksheet->getHighestRow();
+
+            $chunkSize = 2;
+            for ($startRow = 2; $startRow <= $highestRow; $startRow += $chunkSize) {
+                $endRow = min($startRow + $chunkSize - 1, $highestRow);
+                for ($row = $startRow; $row <= $endRow; $row++) {
+                    //@kiran@22112023
+                    $schedule_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(1) . $row)->getValue();
+                    if (!$schedule_id)
+                        continue;
+                    $scheduleData = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $schedule_id), "fvf_schedule_id")[0] ?? "";
+                    if (!$scheduleData)
+                        continue;
+
+                    $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
+                    if (!$schedule_order_no)
+                        continue;
+
+                    $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $schedule_id, ["schedule_order_no" => $schedule_order_no]);
+                }
+            }
+            $this->session->set_flashdata('success', 'Schedule re-ordering updated successfully.');
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
     //@kiran@03112025 - function commented for BUG - While uploading schedule, message should be changed
     public function scheduleBulkUpload_03112025()
     {
