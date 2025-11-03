@@ -289,7 +289,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php endif; ?>
 
                                             <?php if ($value->task_remark): ?>
-                                                <th>Remark</th>
+                                                <th>NC Remark</th>
                                             <?php endif; ?>
 
                                             <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
@@ -307,7 +307,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <!-- end -->
 
                                             <?php if ($value->task_status_name): ?>
-                                                <th>Status</th>
+                                                <th>NC Status</th>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
@@ -322,10 +322,10 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php 
                                                 if(!empty($value->nc_approvaldata)) : 
                                             ?>
-                                                <th class="text-center">Approval status</th>
-                                                <th class="text-center">Approval by</th>
-                                                <th class="text-center">Approval remark</th>
-                                                <th class="text-center">Approval date</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Action By</th>
+                                                <th class="text-center">Remark</th>
+                                                <th class="text-center">Date</th>
                                             <?php endif;?>
                                             <!-- end -->
                                             
@@ -380,7 +380,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
-                                                <td><?= $value->task_completion_date; ?></td>
+                                                <td><?= $value->task_completion_date !='0000-00-00 00:00:00' ? $value->task_completion_date : ''; ?></td>
                                             <?php endif; ?>
 
                                             <?php if (!empty($value->task_completion_image)): ?>

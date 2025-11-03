@@ -95,7 +95,7 @@
                                     <?php endif; ?>
 
                                     <?php if ($qnAnswerData->task_remark): ?>
-                                        <th>Remark</th>
+                                        <th>NC Remark</th>
                                     <?php endif; ?>
 
                                     <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
@@ -108,7 +108,7 @@
                                     <!-- end -->
 
                                     <?php if ($qnAnswerData->task_status_name): ?>
-                                        <th>Status</th>
+                                        <th>NC Status</th>
                                     <?php endif; ?>
 
                                     <?php if ($qnAnswerData->task_completion_date): ?>
@@ -123,10 +123,10 @@
                                     <?php 
                                         if(!empty($qnAnswerData->nc_approvaldata)) : 
                                     ?>
-                                        <th class="text-center">Approval status</th>
-                                        <th class="text-center">Approval by</th>
-                                        <th class="text-center">Approval remark</th>
-                                        <th class="text-center">Approval date</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-center">Action By</th>
+                                        <th class="text-center">Remark</th>
+                                        <th class="text-center">Date</th>
                                     <?php endif;?>
                                     <!-- end -->
                                     

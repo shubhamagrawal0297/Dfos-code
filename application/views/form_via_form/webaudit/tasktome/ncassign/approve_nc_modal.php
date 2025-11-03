@@ -74,13 +74,14 @@
                         <!-- end -->
                     </div>
                     <div class="form-group m-form__group">
-                        <label>Remark</label> <span style="color:red;">*</span>
-                        <textarea name="nc_approver_remark" class="form-control" id="nc_approver_remark" required></textarea>
+                        <label>Remark</label>
+                        <textarea name="nc_approver_remark" class="form-control" id="nc_approver_remark"></textarea>
+                        <div class="nc-approver-remark-error text-danger mt-2"></div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" value="1" name="nc_approve_status" class="btn btn-success">Approve</button>
-                    <button type="submit" value="2" name="nc_approve_status" class="btn btn-danger">Reject</button>
+                    <button type="submit" value="2" name="nc_approve_status" class="btn btn-danger" onclick="return requireRemarkBeforeReject(this.form)">Reject</button>
                 </div>
             </form>
         </div>
@@ -96,4 +97,26 @@ document.getElementById("nc_approver_remark").addEventListener("input", function
     // Allow only letters, numbers, spaces, and basic punctuation if needed
     this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '');
 });
+</script>
+<script>
+//@kiran@03112025#ncassigntab_itc - Remarks should be made mandatory in case of rejection of NC by any Manager
+function requireRemarkBeforeReject(form){
+    var remarkEl = form.nc_approver_remark;
+    if(!remarkEl) return true;
+    var errorEl = form.querySelector('.nc-approver-remark-error');
+    if (!errorEl) {
+        errorEl = document.createElement('div');
+        errorEl.className = 'nc-approver-remark-error text-danger mt-2';
+        remarkEl.parentNode.insertBefore(errorEl, remarkEl.nextSibling);
+    }
+    if (remarkEl.value.trim() === '') {
+        errorEl.textContent = 'Remark is required when rejecting.';
+        remarkEl.focus();
+        return false;
+    } else {
+        errorEl.textContent = '';
+    }
+    return true;
+}
+//end@kiran@03112025#ncassigntab_itc
 </script>
