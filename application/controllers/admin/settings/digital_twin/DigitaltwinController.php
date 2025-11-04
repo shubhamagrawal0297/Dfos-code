@@ -1985,11 +1985,16 @@ class DigitaltwinController extends CI_Controller {
                 }
             }
             if($total_allnpa > 0){
-                $addNPADate = date('Y-m-d',strtotime($last_data));
+
+                $addNPADate = date('Y-m-d',strtotime($last_data)); 
                 $addNPAStartDate = date('Y-m-d H:i:s',strtotime($last_data));
                 $addNPAEndDate = date('Y-m-d H:i:s', strtotime(' + '.$total_allnpa.' minutes', strtotime($last_data)));
+
                 $Npa_time = $this->SitefunctionIot->npaCount($this->company_id,$addNPAStartDate,$addNPAEndDate,$addNPADate,TRUE);
                 if($Npa_time > 0){
+                    // @nilesh@01092025##- new npa count return.
+                    $total_allnpa = $total_allnpa + $Npa_time;
+                    
                     $last_data = date('Y-m-d H:i:s', strtotime(' + '.$Npa_time.' minutes', strtotime($addNPAEndDate)));
                 }else{
                     $last_data = date('Y-m-d H:i:s', strtotime(' + '.$total_allnpa.' minutes', strtotime($last_data)));
@@ -2000,8 +2005,14 @@ class DigitaltwinController extends CI_Controller {
             }
 
             if(isset($resource_id) && $resource_id > 0){
-                $checkdate = $this->db->query("SELECT *,CONCAT(start_date,' ',start_time) AS fromdate,CONCAT(end_date,' ',end_time) AS todate FROM tbl_production_planning WHERE location_id = ".$resource_id." AND production_status = 1 AND plan_production_type = 'quantity' AND '".$last_data."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time)");
-                // echo $this->db->last_query();
+                // $checkdate = $this->db->query("SELECT *,CONCAT(start_date,' ',start_time) AS fromdate,CONCAT(end_date,' ',end_time) AS todate FROM tbl_production_planning WHERE location_id = ".$resource_id." AND production_status = 1 AND plan_production_type = 'quantity' AND '".$last_data."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time)");
+                // echo date('Y-m-d H:i:s', $date_start_time);
+                // echo $this->db->last_query();exit;
+
+                $planstartdate = date('Y-m-d H:i:s', $date_start_time);
+
+                $checkdate = $this->db->query("SELECT q.* FROM(SELECT id,location_id,model_name,total_plan_production,CONCAT(start_date,' ',start_time) AS fromdate,CONCAT(end_date,' ',end_time) AS todate FROM tbl_production_planning  WHERE location_id = ".$resource_id."  AND production_status = 1 AND plan_production_type = 'quantity') AS q WHERE (q.fromdate BETWEEN '".$planstartdate."' AND '".$last_data."' OR q.todate BETWEEN '".$planstartdate."' AND '".$last_data."')");
+
                 if($checkdate->num_rows() > 0){
                     $response_array['status'] = 'error';
                     $response_array['error_message'] = 'Planning for This Time already Exists, Overlapping of time is Not Possible.';

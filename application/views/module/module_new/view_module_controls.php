@@ -269,14 +269,14 @@ $this->load->view("layout/header");
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
                                             <img src="<?= $base_url ?>assets/image_used/module_control/trash.png" style="height: 40px; width: 40px;" alt="Delete Icon" />
-                                            <h5 class="pt-2">Delete</h5>
+                                            <h5 class="pt-3">Delete</h5>
                                         </button>
                                     </form>
                                 </div>
                                 <!-- External Dashboard -->
                                 <div class="col-2 controls_btn">
                                     <a class="btn" href="<?= $base_url ?>admin/module/url?module_id=<?= $module_id ?>" title="Link External Dashboards"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
-                                        <h5>External Dashboard</h5>
+                                        <h5 class="pt-3">External Dashboard</h5>
                                     </a>
                                 </div>
                                 <!-- Module Users -->
@@ -515,6 +515,39 @@ $this->load->view("layout/header");
                                     <h5 class="pt-2">Module CR</h5>
                                 </a>
                             </div>
+
+                            <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                            <div class="col-2 controls_btn">
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input
+                                            type="checkbox"
+                                            class="expiring_soon"
+                                            name="expiring_soon"
+                                            id="expiring_soon"
+                                            rel="<?= $module_id ?>"
+                                            onclick="expiring_soon_change(this);"
+                                            <?= isset($module_data->expiring_soon) && $module_data->expiring_soon == 1 ? 'checked' : '' ?>>
+                                            <span></span>
+                                            &nbsp;
+                                            <?= isset($module_data->expiring_soon) && $module_data->expiring_soon == 1 ? 'Active' : 'Disabled' ?>
+                                    </label>
+                                </span>
+                                <span style="vertical-align:super;">
+                                </span>
+                                <?php 
+                                    // @Nilesh@01042025##-external reports dyanmic laber fetch
+                                    $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                                        array(
+                                            'labelKey' => 'module_expiring_soon',
+                                            'company_id' => $company_id
+                                        )
+                                    );
+                                ?>
+                                <h5 class="pt-3"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></h5>
+                            </div>
+                            <!-- end@kiran -->
+                            
                             <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
                                 <div class="col-2 controls_btn">
                                     <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" style="height: 40px; width: 40px;" alt="no img" />
@@ -1289,4 +1322,59 @@ $this->load->view("layout/header");
         var loader = $('#loading_ajax');
         loader.hide();
     });
+
+    //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    function expiring_soon_change(thisStatus) {
+        var $this = $(thisStatus);
+        var status;
+        if ($this.is(":checked")) {
+            status = 'Enable';
+        } else {
+            status = 'Disable';
+        }
+        var module_id = $(thisStatus).attr("rel");
+        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change the expiring soon status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleExpiringSoonStatus',
+                    data: {
+                        status: status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire(
+                            'Success!',
+                            'Expiring soon status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
+    }
+    //end@kiran
+
 </script>

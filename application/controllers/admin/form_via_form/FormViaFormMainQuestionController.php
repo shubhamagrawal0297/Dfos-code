@@ -32,6 +32,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     /** New Design **/
@@ -67,7 +69,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
-
         $data['mainform_data'] = $mainform;
 
         /* modules fvf */
@@ -885,6 +886,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
                 CURLOPT_HTTPHEADER => array(
                     "Content-Type: application/json",
+                    "Authorization:" . $token,
+                    "user_id: " . $user_id,
                 ),
             ));
             $response = curl_exec($curl);
@@ -893,11 +896,14 @@ class FormViaFormMainQuestionController extends CI_Controller
             if (!$data) {
                 return array();
             }
-            $data_columns = array_flip($data[0]);
+            //@kiran@24092025 - Use array_keys instead of array_flip to preserve all columns including null/empty
+            $data_columns = array_keys($data[0]);
             $data_return = array();
+
             foreach ($data_columns as $key => $value) {
                 $data_return[] = $value;
             }
+
             print_r(json_encode($data_return));
         }
     }
@@ -1158,6 +1164,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $fvf_nc_users = $fvf_nc_users ? implode(',', $fvf_nc_users) : null;
             $updateArray = array("fvf_nc_users" => $fvf_nc_users);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1354,7 +1361,14 @@ class FormViaFormMainQuestionController extends CI_Controller
         //print_r($data);
 
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
-        $this->load->view('form_via_form/main/new/form_via_form_main_field_sections', $data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sections_new', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sections', $data);
+        }
+        
     }
     // @maulik@11072024 - view section setting
 
@@ -1436,7 +1450,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
-    public function mainSectionQuestions($fvf_main_form_id, $fvf_section_id)
+    public function mainSectionQuestionsOld($fvf_main_form_id, $fvf_section_id)
     {
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth")[0] ?? "";
 
@@ -1595,6 +1609,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "displayInlesserEqual",
             "is_camera_only",
             "is_autofill_answer",
+            "is_repeat_question",//@mitesh@24092025
             "fvf_max_question_number",
             "is_energy_difference_report",
             "is_local_directory",
@@ -1607,7 +1622,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
 
         $methods = get_class_methods($sheet);
-
 
         $column = 0;
         foreach ($table_columns as $field) {
@@ -1700,13 +1714,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->displayInlesserEqual);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->is_camera_only);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_autofill_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->fvf_max_question_number);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_local_directory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->local_directory_path);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->number_value_label);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->esg_answer_formula);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->is_repeat_question);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->fvf_max_question_number);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_local_directory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->local_directory_path);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->number_value_label);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->esg_answer_formula);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
                 // end@maulik
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -1752,6 +1767,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+    
     /* Planned value*/
     public function plannedValueView($question_id)
     {
@@ -1818,6 +1834,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $selfNcApprove = ($selfNcApprove == 'on') ? 1 : 0;
             $updateArray = array("fvf_nc_approvers" => trim($fvf_nc_approvers), "is_self_nc_approve" => $selfNcApprove);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1829,6 +1846,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($fvf_main_form_id) {
             $updateArray = array("nc_form_id" => $nc_form_id ?? NULL);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1895,7 +1913,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         // add is_approval_required #Maulik@15March2024
         // add is_min_max_sku #Vipin@29March2024
         // add answer_prefix #Maulik@01April2024
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+
+        //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query
 
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
@@ -1905,6 +1925,18 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['mainform_data'] = $mainform;
+        
+        //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Fetching parent question of hidden questions
+        $data['form_hidden_questions_parent_questions'] = array();
+        if($mainform && isset($mainform->form_hidden_questions) && $mainform->form_hidden_questions !=''){
+            $hiddenQuestionParentQuestion = $this->db->query("
+                SELECT GROUP_CONCAT(DISTINCT question_id) AS question_ids
+                FROM form_via_form_main_fields_opt_questions f
+                WHERE f.opt_question_id IN ({$mainform->form_hidden_questions})
+            ")->row();
+
+            $data['form_hidden_questions_parent_questions'] = $hiddenQuestionParentQuestion?explode(',',$hiddenQuestionParentQuestion->question_ids):array();
+        }
 
         $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", array("module_id" => $this->module_id, "deleted_at" => "0000-00-00 00:00:00", "flowdata !=" => "", "is_closure_form" => 1), "fvf_main_form_id,fvf_main_form_name") ?? array();
         $data['forms'] = $forms;
@@ -1940,7 +1972,20 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         /*end*/
 
-        $this->load->view('form_via_form/main/checksheet_control_detail', $data);
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
+        if(isset($selected_theme) && $selected_theme == 2){
+ 
+          $this->load->view('form_via_form/main/checksheet_control_detail', $data);
+       
+        }else{
+ 
+            $this->load->view('form_via_form/main/checksheet_control_detail_old_ui', $data);
+        }
+
+        
+          
     }
     // Nilesh 18/04/2023
 
@@ -2161,6 +2206,19 @@ class FormViaFormMainQuestionController extends CI_Controller
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
+
+        //start@mitesh@26082025#FlowyUserNodeFilter
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+        //end@mitesh@26082025#FlowyUserNodeFilter
+
         // get assigned user #vipin@27Apr2023
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform->assigned_users);
 
@@ -2205,7 +2263,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         // $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$fvf_section_id),'fvf_section_id,fvf_section_name')[0] ?? "";
         // echo "<pre>"; print_r($data['question_data']); die;
 
-        $this->load->view('form_via_form/main/new/form_via_form_main_field_sectionwise_new', $data);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sectionwise_newV1', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sectionwise_new', $data);
+        }
+        
     }
 
     public function getQuestionPopUp()
@@ -2492,6 +2556,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $answer_remark_label = $this->input->post("answer_remark_label"); //@kiran@03072025#feature_answer_remark_label
 
+        //@kiran@01092025#isrepeatquestion
+        $is_repeat_question = $this->input->post("is_repeat_question");
+        $repeat_question_label = $this->input->post("repeat_question_label");
+        //end
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -2662,6 +2731,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
                 "question_nc_approvers" => isset($question_nc_approvers[$qkey]) && is_array($question_nc_approvers[$qkey]) ? implode(',', $question_nc_approvers[$qkey]) : null, //@kiran@10012025#questionncapprovers
                 "answer_remark_label" => $answer_remark_label[$qkey] ? $answer_remark_label[$qkey] : null, //@kiran@03072025#feature_answer_remark_label
+                "is_repeat_question" => $is_repeat_question[$qkey] ? 1 : 0, //@kiran@01092025#isrepeatquestion
+                "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
             );
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
@@ -2677,6 +2748,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $insert_question["is_attachment_mandatory_required"] =  0;
                 $insert_question["is_multiimage_mandatory_required"] = $isMultiImageMandatoryRequired[$qkey] == 1 ? 1 : 0;
             }
+
+            //@kiran@09092025#isrepeatquestion - Remove repeat question functionality for drilldown answer type
+            if ($ans_type == 'DrillDown') {
+                $insert_question["is_repeat_question"] = 0;
+                $insert_question["repeat_question_label"] = null;
+            }
+            //end@kiran
 
 
             // echo "<pre>";
@@ -2941,6 +3019,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     "scoring_step_range" => $ddVal->scoring_step_range,
                                     "opt_question_status" => $ddVal->opt_question_status,
                                     "image_attachment_mandatory" => $ddVal->image_attachment_mandatory,
+                                    "remark_label" => $ddVal->remark_label
                                 );
 
                                 $new_opt_question_id = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insert_question);
@@ -5278,7 +5357,14 @@ class FormViaFormMainQuestionController extends CI_Controller
             'modDept' => $modDept,
             'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
         ];
-        $this->load->view('form_via_form/main/new/upload_excel', $data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/upload_excel_new', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/upload_excel', $data);
+        }
+        
         // }
         // else
         // {
@@ -6623,6 +6709,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                     ],
+                    /*
+                    * * OK - OPFI option commented as per requirement @mitesh@02092025
+                    *
                     "OK - OPFI" => [
                         'question' => [
                             'question_name' => 'Category of NCs',
@@ -6635,6 +6724,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
                     ]
+                    */
                 ];
 
                 $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
@@ -7478,26 +7568,27 @@ class FormViaFormMainQuestionController extends CI_Controller
             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
             exit;
         }
+        //@gunjan@01112025 - commented validation code for date column
+        // $cellValue = $worksheet->getCell('F2')->getFormattedValue();
+        // $date = DateTime::createFromFormat('d-m-Y', $cellValue); //@gunjan@04062025 - Updated validation code for date column
+        // $cellValue = $date->format('Ymd');
+        // if (!empty($cellValue) && !is_numeric($cellValue)) {
+        //     // Handle error: Not a valid date in column F
+        //     $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
+        //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+        //     exit;
+        // }
 
-        $cellValue = $worksheet->getCell('F2')->getFormattedValue();
-        $date = DateTime::createFromFormat('d-m-Y', $cellValue); //@gunjan@04062025 - Updated validation code for date column
-        $cellValue = $date->format('Ymd');
-        if (!empty($cellValue) && !is_numeric($cellValue)) {
-            // Handle error: Not a valid date in column F
-            $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
-        }
-
-        $cellValue1 = $worksheet->getCell('P4')->getFormattedValue();
-        $date = DateTime::createFromFormat('d-m-Y', $cellValue1); //@gunjan@04062025 - Updated validation code for date column
-        $cellValue1 = $date->format('Ymd');
-        if (!empty($cellValue1) && !is_numeric($cellValue1)) {
-            // Handle error: Not a valid date in column F
-            $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
-        }
+        // $cellValue1 = $worksheet->getCell('P4')->getFormattedValue();
+        // $date = DateTime::createFromFormat('d-m-Y', $cellValue1); //@gunjan@04062025 - Updated validation code for date column
+        // $cellValue1 = $date->format('Ymd');
+        // if (!empty($cellValue1) && !is_numeric($cellValue1)) {
+        //     // Handle error: Not a valid date in column F
+        //     $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
+        //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+        //     exit;
+        // }
+        //@gunjan@01112025 - end
 
         //Validation to check Revision history Serial no 
         $revisionSerialNo = $worksheet->getCell('G7')->getFormattedValue();
@@ -7539,17 +7630,18 @@ class FormViaFormMainQuestionController extends CI_Controller
             if (empty($serialNo_value)) {
                 break; // Exit the loop if column I value is blank
             }
-
-            if ($columnI_value != '') {
-                $date = DateTime::createFromFormat('d-m-Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
-                $columnI_value = $date->format('Ymd');
-                if (!is_numeric($columnI_value)) {
-                    // Handle error: Not a valid date in column I for revision history
-                    $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
-                }
-            }
+            //@gunjan@01112025 - commented validation code for date column
+            // if ($columnI_value != '') {
+            //     $date = DateTime::createFromFormat('d-m-Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
+            //     $columnI_value = $date->format('Ymd');
+            //     if (!is_numeric($columnI_value)) {
+            //         // Handle error: Not a valid date in column I for revision history
+            //         $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
+            //         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            //         exit;
+            //     }
+            // }
+            //@gunjan@01112025 - end
         }
         //@end
 
@@ -7601,22 +7693,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                         break; // Exit the loop if column I value is blank
                     }
 
-                    // if (!is_numeric($columnI_value)) { 
-                    //     // Handle error: Not a valid date in column I for revision history
-                    //     $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.'); 
-                    //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit; 
+                    //@gunjan@01112025 - commented validation code for date column
+                    // if ($columnI_value != '') {
+                    //     $date1 = DateTime::createFromFormat('d/m/Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
+                    //     $columnI_value1 = $date->format('Ymd');
+                    //     if (!is_numeric($columnI_value1)) {
+                    //         // Handle error: Not a valid date in column I for revision history
+                    //         $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
+                    //         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                    //         exit;
+                    //     }
                     // }
-
-                    if ($columnI_value != '') {
-                        $date1 = DateTime::createFromFormat('d/m/Y', $columnI_value); //@gunjan@04062025 - Updated validation code for date column
-                        $columnI_value1 = $date->format('Ymd');
-                        if (!is_numeric($columnI_value1)) {
-                            // Handle error: Not a valid date in column I for revision history
-                            $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
-                            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                            exit;
-                        }
-                    }
+                    //@gunjan@01112025 - end
                 }
                 //@end
                 break; // Exit the loop if column K value is blank
@@ -8622,5 +8710,67 @@ class FormViaFormMainQuestionController extends CI_Controller
             return false;
         }
         return true;
+    }
+    
+    //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+    function getHiddenQuestions()
+    {
+        $response = [
+            'status'=> false,
+            'message'=> 'Something went wrong! Please try again'
+        ];
+
+        $main_questions = $this->input->post('main_questions');
+        if($main_questions)
+        {
+            $selected_hidden_values = $this->input->post('selected_hidden_values');
+            $selected_hidden_values = $selected_hidden_values ? explode(",",$selected_hidden_values) : [];  
+
+            $query = $this->db
+                ->distinct() // ✅ Add DISTINCT here
+                ->select('q.opt_question_id, q.option_id, q.opt_question_name, f.fvf_main_field_name, parent.opt_question_name AS parent_question_name')
+                ->from('form_via_form_main_fields_opt_questions q')
+                ->join('form_via_form_main_fields f', 'f.fvf_main_field_id = q.question_id')
+                ->join('form_via_form_main_fields_opt_questions parent', 'parent.opt_question_id = q.rel_opt_question_id','LEFT')
+                ->where_in('q.question_id', $main_questions)
+                ->where('q.deleted_at', '0000-00-00 00:00:00')
+                ->where('f.deleted_at', '0000-00-00 00:00:00')
+                ->get();
+
+            $query = $query->result();
+            $view = "";    
+
+            foreach ($query as $row) {
+                $selected = in_array($row->opt_question_id, $selected_hidden_values) ? "selected" : "";
+                $parentText = !empty($row->parent_question_name) ? " > " . $row->parent_question_name : "";
+                $view .= "<option value='" . $row->opt_question_id . "' data-option-id='" . $row->option_id . "' " . $selected . ">" . "(".$row->fvf_main_field_name."".$parentText.") " . $row->opt_question_name ." ". "</option>";
+            }
+
+            $response = [
+                'status'=> true,
+                'message'=> 'Data fetched successfully',
+                'data'=> $query,
+                'view'=> $view
+            ];
+        }
+
+        echo json_encode($response);
+    }
+
+    public function saveHiddenQuestions()
+    {
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $hidden_questions = implode(",", $this->input->post("form_hidden_questions"));
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        if ($fvf_main_form_id) {
+            $array_up = array(
+                "form_hidden_questions" => $hidden_questions ? $hidden_questions : 0,
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+            $this->session->set_flashdata('success', 'Form Hidden Question updated successfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER']);
     }
 }

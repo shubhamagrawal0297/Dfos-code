@@ -72,6 +72,12 @@ $this->load->view("layout/header");
 
     .fm_select_all_user {
         margin-left: 20px;
+        margin-top: 3px;
+    }
+
+    .select_all_user {
+        /* margin-left: 20px; */
+        margin-top: 3px;
     }
 
     /* start@mitesh@01052025#input_date_number_text */
@@ -319,6 +325,11 @@ $this->load->view("layout/header");
         left: 13px;
         transform: translate(-55%, -47%);
         font-size: 1.3rem;
+    }
+
+    /* @mitesh@26082025#FlowyUserNodeFilter */
+    li[aria-disabled=true] {
+        display: none !important; /* Hide disabled options */
     }
 </style>
 
@@ -1123,14 +1134,47 @@ if (!$isQuestionCreationAvailable):
 
                                                     <?php if ($qvalue->answer_type == 'User') : ?>
                                                         <div id="userOption_<?= $qvalue->question_id ?>" class="User">
-                                                            <div class="form-group m-form__group row ml-3">
-                                                                <label class="form-label">User</label>
+                                                            <div class="form-group m-form__group row ml-1 mb-4 row">
+                                                                <div class="form-group col-md-4">
+                                                                    <label>Designation</label>
+                                                                    <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_designation as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="form-group  col-md-4">
+                                                                    <label>Department</label>
+                                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_department as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
+                                                                </div>
+                                                                <div class="form-group col-md-12">
+                                                                    <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group m-form__group row ml-4">
                                                                 <!-- @gunjan@06082024 - Add Select all option for Resources -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
+                                                                <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Users</span>
                                                                 </div>
                                                                 <!-- @end -->
-                                                                <select class="form-control m-select2" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                <select class="form-control m-select2 mt-3" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;maring-left:2%">
                                                                     <!-- <option value="">---Select User---</option> -->
                                                                     <!-- <option value="select_all">Select all</option> -->
                                                                     <?php foreach ($company_user_list as $ukey => $uvalue) {
@@ -1140,7 +1184,12 @@ if (!$isQuestionCreationAvailable):
                                                                             $uselected = "";
                                                                         }
                                                                     ?>
-                                                                        <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
+                                                                        <option 
+                                                                        value="<?= $uvalue->user_id; ?>" 
+                                                                        data-designation="<?=$uvalue->user_designation?>" 
+                                                                        data-department="<?=$uvalue->department?>"
+                                                                        <?= $uselected; ?>
+                                                                        ><?= $uvalue->name; ?></option>
                                                                     <?php } ?>
                                                                 </select>
                                                             </div>
@@ -1518,6 +1567,18 @@ if (!$isQuestionCreationAvailable):
                                                                                     </div>
                                                                                     <!-- end@kiran -->
 
+                                                                                    <!-- //@kiran@09092025#isrepeatquestion - Repeat Question disabled for drilldown -->
+                                                                                    <?php if ($qvalue->fvf_main_field_type != 'DrillDown') { ?>
+                                                                                    <div class="col-md-3">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_repeat_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_repeat_question == 1) ? "checked" : ''; ?>>
+                                                                                            <span class="round-slider"></span>
+                                                                                        </label>
+                                                                                        &nbsp; Is Repeat Question
+                                                                                    </div> 
+                                                                                    <?php } ?>
+                                                                                    <!-- end -->
+
                                                                             </div>
                                                                             <!-- Show this while external view is enable -->
                                                                             <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;">
@@ -1744,6 +1805,14 @@ if (!$isQuestionCreationAvailable):
                                                                             </div>
                                                                             <!-- @kiran@03072025#feature_answer_remark_label -->
 
+                                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                            <div class="form-group m-form__group row">
+                                                                                <label class="form-label">
+                                                                                    Repeat Question Label
+                                                                                </label>
+                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->repeat_question_label : ''; ?>" name="repeat_question_label[<?= $qvalue->question_id ?>]">
+                                                                            </div>
+                                                                            <!-- end -->
                                                                         </div>
 
                                                                         <div class="tab-pane fade" id="nav-formula<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-formula-tab">
@@ -2456,11 +2525,44 @@ if (!$isQuestionCreationAvailable):
 
                                     </div>
                                     <div id="userOption">
-                                        <div class="form-group m-form__group row ml-3">
-                                            <label class="form-label">User</label>
+                                        <div class="form-group m-form__group row ml-1 mb-4 row">
+                                                <div class="form-group col-md-4">
+                                                    <label>Designation</label>
+                                                    <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_designation as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group  col-md-4">
+                                                    <label>Department</label>
+                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_department as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
+                                                </div>
+                                                <div class="form-group col-md-12">
+                                                    <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                                                </div>
+                                            </div>
+                                        <div class="form-group m-form__group row ml-4">
                                             <!-- @gunjan@07082024 - Add Select all option for Users -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
-                                                <span style="position: absolute;margin-left: 16px;">Select All User</span>
+                                            <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
+                                                <span style="position: absolute;">Select All Users</span>
                                             </div>
                                             <!-- @end -->
                                             <select class="form-control m-select2" id="question_user" name="question_user[]" multiple="" style="width: 100%;">
@@ -2473,7 +2575,12 @@ if (!$isQuestionCreationAvailable):
                                                         $selected = "";
                                                     }
                                                 ?>
-                                                    <option value="<?= $uvalue->user_id; ?>" <?= $selected; ?>><?= $uvalue->name; ?></option>
+                                                    <option 
+                                                    value="<?= $uvalue->user_id; ?>" 
+                                                    <?= $selected; ?>
+                                                    data-designation="<?=$uvalue->user_designation?>" 
+                                                    data-department="<?=$uvalue->department?>"
+                                                    ><?= $uvalue->name; ?></option>
                                                 <?php } ?>
                                             </select>
                                         </div>
@@ -2877,6 +2984,16 @@ if (!$isQuestionCreationAvailable):
                                                                 </div>
                                                             <?php } ?>
 
+                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                            <div class="col-md-3">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_repeat_question" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp; Is Repeat Question
+                                                            </div>
+                                                            <!-- end -->
+
                                                     </div>
                                                     <div class="form-group m-form__group row externalViewOptions" style="display: none;padding-left: 24px;">
                                                         <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
@@ -3198,6 +3315,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="number_value_label">
                                                     </div>
                                                     <!-- end shraddha code --->
+                                                    
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- end -->
 
                                                     <!-- @kiran@03072025#feature_answer_remark_label -->
                                                     <div class="form-group m-form__group row">
@@ -3207,6 +3333,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="answer_remark_label">
                                                     </div>
                                                     <!-- @kiran@03072025#feature_answer_remark_label -->
+
+                                                    <!-- //@kiran@01092025#isrepeatquestion -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label class="form-label">
+                                                            Repeat Question Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="repeat_question_label">
+                                                    </div>
+                                                    <!-- //@kiran@01092025#isrepeatquestion -->
 
                                                 </div>
 
@@ -3583,6 +3718,16 @@ if (!$isQuestionCreationAvailable):
 
                                                             <?php endif; ?>
 
+                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                            <div class="col-md-3">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_repeat_question" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp; Is Repeat Question
+                                                            </div>
+                                                            <!-- end -->
+
                                                     </div>
                                                     <div class="form-group m-form__group row externalViewOptions" style="display: none;padding-left: 24px;">
                                                         <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
@@ -3775,6 +3920,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="number_value_label">
                                                     </div>
                                                     <!-- end shraddha code --->
+                                                    
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- end -->
 
                                                 </div>
 
@@ -4190,7 +4344,6 @@ if (!$isQuestionCreationAvailable):
 
     //vipin
     function showDataPopUp(question_id) {
-
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
 
@@ -4310,6 +4463,15 @@ if (!$isQuestionCreationAvailable):
                 $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('#question_user').select2({
                     placeholder: 'Select User'
                 });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.user_designation').select2({
+                    placeholder: 'Select Designation'
+                });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.user_department').select2({
+                    placeholder: 'Select Department'
+                });
+
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.filter_user').attr("id","filter_user_"+eleID).attr("data-id",eleID).attr('edit-data',true);
+
             }
 
             if (inputType == 'Api') {
@@ -4549,7 +4711,6 @@ if (!$isQuestionCreationAvailable):
                 html = $('#QuestionOptions #userOption').clone();
                 html.find('[name="question_user[]"]').attr('name', 'question_user[' + id_split[1] + '][]');
                 html.find('[name="qr_linked_checksheet_id[]"]').attr('name', 'qr_linked_checksheet_id[' + id_split[1] + ']');
-
             }
 
             if (inputType == 'Api') {
@@ -4631,6 +4792,22 @@ if (!$isQuestionCreationAvailable):
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_user').select2({
                         placeholder: 'Select User'
                     });
+
+                    //start@mitesh@26082025#FlowyUserNodeFilter
+                    let eleId = 'innerElements_' + id_split[1];
+
+                    $('#' + eleID).find('.modalBodyContent').find('.user_designation').select2({
+                        placeholder: 'Select Designation'
+                    });
+
+                    $('#' + eleID).find('.modalBodyContent').find('.user_department').select2({
+                        placeholder: 'Select Department'
+                    });
+
+                    $('#' + eleID).find('.modalBodyContent').find('.filter_user').attr("id","filter_user_"+eleID).attr("data-id",eleID).attr('edit-data',false);
+
+                    userFilterFn();
+                    //end@mitesh@26082025#FlowyUserNodeFilter
                 }
                 if (inputType == 'Api') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#api_param_name').select2({
@@ -4686,10 +4863,7 @@ if (!$isQuestionCreationAvailable):
                 }
             }
         }
-
     }
-
-
     //end
 
     function updateTypeSetting(question_id) {
@@ -4919,6 +5093,9 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
+
         answerTypes.find('.questionInformationPopup').find('input[name="question_image"]').attr({
             name: 'question_image[' + newEle + ']',
             onchange: 'readImageUpload1(this,' + newEle + ')',
@@ -4973,6 +5150,8 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label[' + newEle + ']"]').val(''); //@shraddha
 
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label[' + newEle + ']"]').val('');//@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label[' + newEle + ']"]').val('');//@kiran@01092025#isrepeatquestion
 
         answerTypes.find('.questionInformationPopup').find('select[name="esg_report_flag"]').attr('name', 'esg_report_flag[' + newEle + ']');
 
@@ -5040,6 +5219,10 @@ if (!$isQuestionCreationAvailable):
 
         //@kiran@16042025- Date Auto select based on flag
         answerTypes.find('.questionInformationPopup').find('input[name="is_defaultdate_selected"]').attr('name', 'is_defaultdate_selected[' + newEle + ']');
+        //end
+
+        //@kiran@01092025#isrepeatquestion
+        answerTypes.find('.questionInformationPopup').find('input[name="is_repeat_question"]').attr('name', 'is_repeat_question[' + newEle + ']');
         //end
 
     });
@@ -5524,7 +5707,7 @@ if (!$isQuestionCreationAvailable):
     
     $('#section_users').select2({
         placeholder: "Select Users",
-        //dropdownParent: $('#exampleModal'),
+        dropdownParent: $('#exampleModal'),
         // display: 'block',
 
     }).next().show();;
@@ -5768,6 +5951,10 @@ if (!$isQuestionCreationAvailable):
                 success: function(response) {
                     var selectbox_param = $(thiselement).parent().parent().find("#api_parameters");
                     var selectbox_params = $(thiselement).parent().parent().find("#api_param_name");
+
+                    //@kiran@24092025 -  Clear existing options before appending new ones
+                    selectbox_param.empty();
+                    selectbox_params.empty();
 
                     if(response && response.trim() !== "")
                     {
@@ -6529,9 +6716,60 @@ if (!$isQuestionCreationAvailable):
             var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
             // Select or deselect all options in the dropdown
-            dropdown.find('option').prop('selected', $(this).prop('checked'));
+            dropdown.find('option').not(':disabled').prop('selected', $(this).prop('checked'));
 
             // Trigger change event to update the UI
             dropdown.trigger('change');
         });
+
+    $(function(){
+        //@mitesh@26082025#FlowyUserNodeFilter
+        userFilterFn();
+    });
+
+    //@mitesh@26082025#FlowyUserNodeFilter
+    function userFilterFn()
+    {
+        $(".filter_user").click(function() {
+            var dataId = $(this).attr("data-id");
+            var isEditData = $(this).attr("edit-data");
+            var selector = '.hiddenTypes1 .modalBodyContent';
+            if(isEditData == 'false')
+            {
+                selector = '.modalBodyContent';
+            }
+            // alert(selector);
+            var $selectedUserId = $('#' + dataId).find(selector).find('#question_user');
+            var selectedDepartments = $('#' + dataId).find(selector).find('.user_department').val();
+            var selectedDesignations = $('#' + dataId).find(selector).find('.user_designation').val();
+
+            var validSelected = [];
+
+            // Show all options by default
+            $selectedUserId.find('option').each(function() {
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+            });
+
+            $selectedUserId.val(validSelected);
+            $(".checked_user").prop("checked",false);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+        });
+    }
 </script>

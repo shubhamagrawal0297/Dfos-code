@@ -19,7 +19,6 @@
 </style>
 
 <div id="validationMessageContainer" class="col-md-12"></div>
-
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate>
 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" id="user_id_id" name="user_id" value="<?= $user_data->user_id ?? ''; ?>">
@@ -112,8 +111,19 @@
         <div class="row row_margin10">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label">Designation</label>
-                    <input id="user_designation" class="form-control m-input" type="text" value="<?= $user_data->user_designation ?? ''; ?>" name="user_designation" placeholder="Designation" title="Designation" autocomplete="off">
+                    <label for="user_designation">Designation</label>
+                    <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
+                    <select class="form-control" name="user_designation" id="digital_twin_designation">
+                        <option value="">-- Select Designation --</option>
+                        <?php if (!empty($user_departments)): ?>
+                            <?php foreach ($user_designations as $designation): ?>
+                                <option value="<?= htmlspecialchars($designation['user_designation']); ?>"
+                                    <?= (isset($user_data->user_designation) && $user_data->user_designation === $designation['user_designation']) ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($designation['user_designation']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
                 </div>
             </div>
 
@@ -138,8 +148,20 @@
         <div class="row row_margin10">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label" style="width:100%;">Department </label>
-                    <input type="text" class="form-control" name="department" id="department" placeholder="Enter Department" value="<?= $user_data->department ?? ''; ?>">
+                    <label class="form-label" style="width:100%;">Department</label>
+                    <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
+                    <select class="form-control" name="department" id="digital_twin_department">
+                        <option value="">-- Select Department --</option>
+                        <?php if (!empty($user_departments)): ?>
+                            <?php foreach ($user_departments as $dept): ?>
+                                <option value="<?= htmlspecialchars($dept['department']); ?>"
+                                    <?= (isset($user_data->department) && $user_data->department === $dept['department']) ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($dept['department']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+
                 </div>
             </div>
             <div class="col-md-6">
@@ -190,6 +212,23 @@
                     </select>
                 </div> 
             </div>
+            <?php
+            if($user_data->user_role == 7) #IT ADMIN
+            {
+                $special_access = json_decode($user_data->special_access, true);
+            ?>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Special Acess <span id="alert"></span></label>
+                    <br>
+                    <input class="" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
+                    <input class="" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
+                    <input class="" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model
+                </div> 
+            </div>
+            <?php
+            }
+            ?>
         </div>
         <!-- end -->
         

@@ -4,13 +4,13 @@ $this->load->view("layout/header");
 <style type="text/css">
     table.dynamicTable > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
     table.dynamicTable thead th {
         /*border: 0;*/
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }

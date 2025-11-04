@@ -1,4 +1,28 @@
-<?php $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
+<?php $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; 
+
+
+    $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+    $userRole = array(2,7);
+    if (in_array($user_role, $userRole)) {
+        $can_access_data_model_api = true;
+        if($user_role == 7)
+        {
+            $can_access_data_model_api = false;
+
+            $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+            if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+            {
+                $specialAccessData = json_decode($specialAccessData->special_access);
+                if(isset($specialAccessData->can_access_data_model_api) && $specialAccessData->can_access_data_model_api == 1)
+                {
+                    $can_access_data_model_api = true;
+                }
+                
+            }
+        }
+    }
+
+?>
 <style type="text/css">
     .btn-twins{
         width: 100%;
@@ -85,9 +109,17 @@
             <div class="btn-div">
                 <a href="<?=site_url();?>admin/digital-twin-new/sap" class="btn btn-twins <?=$active_twin == 'sap' || $active_twin == 'bot' ? 'btn-success': 'btn-default';?>">
                     <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'sap' || $active_twin == 'bot' ? 'document-cloud_active.svg': 'document-cloud.svg';?>" alt="SAP" class="m-menu__link-icon" style="width: 16px; height: 16px;">
-                    API Integration
+                    API <!-- @Nilesh@30092025#-commented by Nishat or deep 'Integration' -->
                 </a>
             </div>
+            <?php if ($can_access_data_model_api) : ?>
+             <div class="btn-div">
+                <a href="<?=site_url('admin/data/model/add');?>" class="btn btn-twins <?=$active_twin == 'data_model' ? 'btn-success': 'btn-default';?>">
+                    <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'data_model' ? 'box-search_active.svg': 'box-search.svg';?>" alt="Data Model" class="m-menu__link-icon" style="width: 16px; height: 16px;">
+                    Data Model
+                </a>
+            </div>
+            <?php endif;?>
             <!-- <div class="btn-div">
                 <a href="<?=site_url();?>admin/digital-twin-new/bot" class="btn btn-twins <?=$active_twin == 'bot' ? 'btn-success': 'btn-default';?>">
                     <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'bot' ? 'document-cloud_active.svg': 'document-cloud.svg';?>" alt="SAP" class="m-menu__link-icon" style="width: 16px; height: 16px;">

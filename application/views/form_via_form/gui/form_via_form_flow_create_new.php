@@ -1,5 +1,7 @@
 <?php $this->load->view("layout/header_flow"); ?>
 
+<?php $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
+
 <!-- <link href='<?=site_url();?>assets/flowy-master/demo/styles.css' rel='stylesheet' type='text/css'>
 <link href='<?=site_url();?>assets/flowy-master/demo/flowy.min.css' rel='stylesheet' type='text/css'> -->
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
@@ -177,6 +179,20 @@
     .gray-bg{
         background: #dfdfdf !important;
     }
+
+    /* @mitesh@26082025#FlowyUserNodeFilter */
+    li[aria-disabled=true] {
+        display: none !important; /* Hide disabled options */
+    }
+
+    /* Make the selected option text fully visible @mitesh@03092025*/
+	.select2-container .select2-selection--multiple .select2-selection__rendered {
+		display: flex !important;
+		flex-wrap: wrap !important;     /* allows wrapping to new lines */
+		max-height: none !important;    /* remove height restriction */
+		overflow: visible !important;   /* prevent cutting off */
+		white-space: normal !important; /* allow wrapping text */
+	}
 </style>
 
 <style type="text/css">
@@ -666,20 +682,58 @@
             <div class="modal-content" style="width: 862px !important;margin-left: 28%;margin-top: 7%;">
                 <span class="close">&times;</span>
                 <div class="modal-body" style="padding: 0px !important;">
-                    <div class="form-group m-form__group">
-                      <label>User Group</label>
-                        <input type="text" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
-                        <input type="password" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
-                      <input type="text" name="user_group[]" id="user_group" value="" class="form-control" />
+                    <div class="row">
+                        <div class="form-group m-form__group col-md-3">
+                            <label>User Group</label>
+                                <input type="text" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
+                                <input type="password" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
+                            <input type="text" name="user_group[]" id="user_group" value="" class="form-control" />
+                        </div>
+                        <!-- //start@mitesh@26082025#FlowyUserNodeFilter -->
+                        <div class="form-group m-form__group col-md-3">
+                            <label>Designation</label>
+                            <select name="user_designation[]" id="user_designation" class="form-control" multiple style="width: 100%;">
+                                <?php
+                                foreach ($user_designation as $key => $value) 
+                                {
+                                ?>
+                                <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                <?php 
+                                } 
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group m-form__group col-md-3">
+                            <label>Department</label>
+                            <select name="user_department[]" id="user_department" class="form-control" multiple style="width: 100%;">
+                                <?php
+                                foreach ($user_department as $key => $value) 
+                                {
+                                ?>
+                                <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                <?php 
+                                } 
+                                ?>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group m-form__group col-md-3">
+                            <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
+                        </div>
+                        
+                        <div class="form-group m-form__group col-md-12">
+                            <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                        </div>
+                        <!-- //end@mitesh@26082025#FlowyUserNodeFilter -->
+                        
                     </div>
-                     <span>
-                           <p id="usercodename" style="color:red;display:none;">Please enter user group name</p>
+                    <span>
+                        <p id="usercodename" style="color:red;display:none;">Please enter user group name</p>
                     </span>
                     <!-- @pravesh@13062024 - Select all functionality  -->
                     <div class="form-group m-form__group">
-                        <label class="form-label">Users</label>
-                        <div class="fm_select_all_user"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
-                        
+                        <div class="" style="margin-top:1%;"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
+
                         <select class="form-control all_checked_user" id="selected_user_id" name="selected_user_id[]" multiple multiselect-select-all="true" data-value="" style="width: 100%;" >
                             
                             <?php
@@ -690,7 +744,13 @@
                                         $selected = "";
                                     }
                             ?>
-                            <option value="<?=$value->user_id;?>" <?=$selected;?>><?=$value->name;?></option>
+                            <option 
+                            value="<?=$value->user_id;?>" 
+                            data-designation="<?=$value->user_designation?>" 
+                            data-department="<?=$value->department?>" 
+                            <?=$selected;?>
+                            ><?=$value->name;?>
+                        </option>
                             <?php } ?>
                            
                         </select>
@@ -1005,7 +1065,7 @@
                     <div class="col-md-12 row">
                         <span class="col-md-12 botvalidate" style="color:red"></span>
                         <div class="col-md-6 form-group m-form__group">
-                            <label>Enter BOT Name <span style="color:red">*</span></label>
+                            <label>Enter BOT Name<span style="color:red">*</span></label>
                             <input type="text" name="bot[]" id="bot" value="" class="form-control" />
                             <span class="error"></span>
                         </div>
@@ -1364,6 +1424,15 @@
         // alert(modelNode);
         //var id = $(this).data('rel');
         $("#model_user_"+modelCnt[1]).find('#selected_user_id').select2();
+        $("#model_user_"+modelCnt[1]).find('#user_designation').select2({
+            "placeholder":"Designation"
+        });
+        $("#model_user_"+modelCnt[1]).find('#user_department').select2({
+            "placeholder":"Department"
+        });
+
+        $("#model_user_"+modelCnt[1]).find('.filter_user').attr("id","filter_user_"+modelCnt[1]).attr("data-id",modelCnt[1]);
+
         $('#node-'+modelCnt[1]).find(".modal").show();
     });
     $(document).on('click','.subForm',function(){
@@ -1608,6 +1677,8 @@
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
+
+        // console.log('#node-'+modelCnt[1]);
     });
 
     $(document).on('click','.notifyShow',function(){
@@ -3254,6 +3325,7 @@
                     $('form#createFlow').append('<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">');
                     $('form#createFlow').append('<input type="hidden" name="bot_user[<?=$nvalue->node2?>]" id="botuser_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_user?>">');
                     $('form#createFlow').append('<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">');
+
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
@@ -3261,6 +3333,39 @@
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
+
+                    // @Nilesh@19092025## bot view log button dyanmic added.
+
+                    <?php if($user_role == 2 || $user_role == 7) : ?>
+
+                    var bot_url_new = "<?=$botExitsData->bot_url?>";
+
+                    var dagName = "";
+                    var match = bot_url_new.match(/\/dags\/([^/]+)\/dagRuns/);
+
+                    if (match) {
+                        dagName = match[1];
+                    }
+
+                    if (dagName) {
+                        var domain = new URL(bot_url_new).host;
+                        // Build View log button
+                        var viewLogBtn = `<a class="btn btn-blueButton" 
+                                            href="https://${domain}/dags/${dagName}/grid" 
+                                            target="_blank" 
+                                            style="margin-top: 15px; margin-left:10px;">
+                                            View log
+                                        </a>`;
+
+                        // Append after Add Bot button
+                        $('#node-<?=$nvalue->node2?>').find(".addBot").after(viewLogBtn);
+                    }
+
+                    <?php endif; ?>
+
+                    // Nilesh@19092025#end.
+
+
                     //End@kiran@01072024#botApiImplementation
 
                     //Node Label and click event arrangment
@@ -3577,6 +3682,10 @@
       placeholder:"Select User"
   }); 
 
+  $('#user_designation').select2({
+      placeholder:"Select Designation"
+  }); 
+
   $('#fvf_monitor_users').select2({
       placeholder:"Select User"
   });
@@ -3600,7 +3709,7 @@
 $(document).on('click','.checked_user', function(){ 
     var nodeId = $(this).data('id');
     if($(this).prop('checked') == true){ 
-        $('.checked_specific_user'+nodeId+' option').prop("selected","selected");
+        $('.checked_specific_user'+nodeId+' option').not(':disabled').prop("selected","selected");
         $('.checked_specific_user'+nodeId+' option').trigger("change"); 
     }else{
         $('.checked_specific_user'+nodeId+' option').prop("selected","");
@@ -3646,5 +3755,42 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
                 $(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
             }
         });
+
+        //@mitesh@26082025#FlowyUserNodeFilter
+        $(".filter_user").click(function() {
+            var dataId = $(this).attr("data-id");
+            var $userModel = $("#model_user_" + dataId);
+            var $selectedUserId = $userModel.find('#selected_user_id');
+            var selectedDepartments = $userModel.find('#user_department').val();
+            var selectedDesignations = $userModel.find('#user_designation').val();
+
+            var validSelected = [];
+
+            // Show all options by default
+            $selectedUserId.find('option').each(function() {
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+            });
+
+            $selectedUserId.val(validSelected);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+        });
     });
+
 </script>

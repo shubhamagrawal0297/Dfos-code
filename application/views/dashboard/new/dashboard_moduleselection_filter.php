@@ -145,7 +145,46 @@
                                                             //end@kiran@16072025
                                                         ?>
                                                     </p>
-                                                    <button class="btn btn-active mt-0 float-right mr-0"> Active</button>
+
+                                                    <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                                                    <?php
+                                                        // @Nilesh@01042025##-external reports dyanmic laber fetch
+                                                        $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                                                            array(
+                                                                'labelKey' => 'module_expiring_soon',
+                                                                'company_id' => $company_id
+                                                            )
+                                                        );
+                                                        // end
+                                                        $licenseExpiringMsg = $value->expiring_soon == 1 ? 
+                                                        [
+                                                            "label"=> isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon',
+                                                            "class"=>"expiring-soon-cls btn-active"
+                                                        ] : 
+                                                        [
+                                                            "label"=>'Active',
+                                                            "class"=>"btn-active"
+                                                        ];
+                                                    ?>
+                                                    <style>
+                                                        .expiring-soon-cls{
+                                                            width: auto !important;
+                                                            color: #a64d50 !important;
+                                                            background: #f6cfd3 !important;
+                                                            font-weight: bold;
+                                                            padding-left: 15px;
+                                                            padding-right: 15px;
+                                                        }
+                                                        button.btn-active.expiring-soon-cls:hover{
+                                                            width: auto !important;
+                                                            color: #a64d50 !important;
+                                                            background: #f6cfd3 !important;
+                                                            font-weight: bold;
+                                                        }
+                                                    </style>
+                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0"><?=$licenseExpiringMsg['label'];?></button>
+                                                    <!-- end -->
+                                                     
                                                 </div>
                                             </div>
                                         </a>
@@ -253,7 +292,7 @@
                                                                 </label>
                                                                 <input type="hidden" name="module_image" class="module_image" value="">
                                                                 <div>
-                                                                    <button type="button" class="btn btn-primary select-image-btn">Select Image</button>
+                                                                    <button type="button" class="btn btn-success select-image-btn">Select Image</button>
                                                                 </div>
                                                                 <div class="image-preview-container" style="margin-top: 10px;">
                                                                     <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />

@@ -10,13 +10,24 @@ $this->load->view("layout/header");
 </style>
 <!-- end#proxyDate -->
 <div class="m-content">
-    <h4 style="text-align: center;color: darkblue;"><?=$mainform_data->fvf_main_form_name;?><div>
+    <!-- <h4 style="text-align: center;color: darkblue;"><?=$mainform_data->fvf_main_form_name;?><div> -->
     </h4>
+
     <!-- Mainform infra start -->
     <div class="row">
         <div class="col-md-12">
             <a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$fvf_main_form_id;?>" class="btn btn-primary mb-3">Back</a>
             <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text">
+                                <!-- Setup Proxy Date and SKU -->
+                                Setup Infra Controls ( <?=$mainform_data->fvf_main_form_name;?> )
+                            </h3>
+                        </div>
+                    </div>
+                </div>
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/mainform/infra/store">
                     <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
@@ -64,7 +75,7 @@ $this->load->view("layout/header");
                             </div>
 
                             <div class="col-md-10 mt-3">
-                                <label><input type="checkbox" style="width: 16px;height: 16px;" class="" name="is_fvf_main_line" value="1" <?=($mainform_data->is_fvf_main_line == 1) ? "checked": ''; ?>> Enable <?=$infra_label->line;?></label>
+                                <label><input type="checkbox" style="width: 16px;height: 16px;" class="" name="is_fvf_main_line" value="1" <?=($mainform_data->is_fvf_main_line == 1) ? "checked": ''; ?>> Enable line</label>
                                 <select class="form-control" name="fvf_main_lines[]" id="line_ids" multiple="" style="width: 100%">
                                     <option value=""></option>
                                 </select>

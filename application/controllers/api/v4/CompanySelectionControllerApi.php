@@ -197,6 +197,26 @@ class CompanySelectionControllerApi extends REST_Controller
                 $this->sendOTP($userData);
             }
 
+            // @kiran@17102025 - Update device tokens for push notifications
+            if (!empty($input['device_token']) && !empty($input['device_type'])) 
+            {
+                $deviceType = strtolower(trim($input['device_type']));
+                $deviceToken = trim($input['device_token']);
+                $updateData = [
+                    "last_logged_in" => CURRENT_DATETIME,
+                    "device_android" => "",
+                    "device_iphone" => ""
+                ];
+                // Set token only for the specified device type
+                if ($deviceType === 'android') {
+                    $updateData['device_android'] = $deviceToken;
+                } elseif ($deviceType === 'iphone') {
+                    $updateData['device_iphone'] = $deviceToken;
+                }
+                $this->Sitefunction->updateData("users", "user_id", $input['user_id'], $updateData);
+            }
+            // end device token update
+
             $response = [
                 'status' => 'success',
                 'message' => 'User detail listed',

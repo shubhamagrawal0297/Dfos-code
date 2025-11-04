@@ -2210,22 +2210,25 @@ class FormViaFormWebController extends CI_Controller
             $option_question_answer_pass = array();
             $option_question_answer_new = is_array($option_question_answer[$fvf_section_id]['0-0']) ? array_filter($option_question_answer[$fvf_section_id]['0-0']) : [];
 
+            
             foreach ($option_question_answer_new as $keyoq => $value_opq) {
-                if ($value_opq) {
-                    foreach ($value_opq as $hiddenAnswerKey => $hiddenAnswerValue) {
-                        $ar_add = array();
-                        $ar_add['fvf_main_op_quest_answer'] = $hiddenAnswerValue;
-                        $ar_add['answer_type'] = $answer_type[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['opt_question_name'] = $opt_question_name[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['opt_question_id'] = $opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['is_value'] = $is_value_hideq[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
+               if ($value_opq) {
+                    foreach ($value_opq as $keyRepeatQ => $valueRepeatQ) {
+                        foreach ($valueRepeatQ as $hiddenAnswerKey => $hiddenAnswerValue) {
+                            $ar_add = array();
+                            $ar_add['fvf_main_op_quest_answer'] = $hiddenAnswerValue;
+                            $ar_add['answer_type'] = $answer_type[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['opt_question_name'] = $opt_question_name[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['opt_question_id'] = $opt_question_id[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['is_value'] = $is_value_hideq[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
 
-                        //@mitesh@05022025 #StoreHiddenQuestionId
-                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];//@mitesh@02072025#HiddenQuestionDrillDown
-                        $ar_add['answer_remark'] = $hidden_answer_remark[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];//@mitesh@25072025#NextLevelHiddenQuestionRemark
-                        $option_question_answer_pass[] = $ar_add;
+                            //@mitesh@05022025 #StoreHiddenQuestionId
+                            $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];//@mitesh@02072025#HiddenQuestionDrillDown
+                            $ar_add['answer_remark'] = $hidden_answer_remark[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];//@mitesh@25072025#NextLevelHiddenQuestionRemark
+                            $option_question_answer_pass[] = $ar_add;
+                        }
                     }
                 }
             }

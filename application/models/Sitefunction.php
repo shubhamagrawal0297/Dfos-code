@@ -440,6 +440,9 @@ class SiteFunction extends CI_Model
     protected $table_failed_login_attempts = "failed_login_attempts";
     protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
 
+    protected $table_dataApi = "dataAPi";//@bhavsh@24092025#DataAPI
+    protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
+
     public function __construct()
     {
         parent::__construct();
@@ -556,9 +559,9 @@ class SiteFunction extends CI_Model
 
     public function insertData($table, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
         foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
@@ -579,9 +582,9 @@ class SiteFunction extends CI_Model
 
     public function updateData($table, $id_field_name, $id, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
         foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
@@ -616,7 +619,9 @@ class SiteFunction extends CI_Model
             'deleted_at'=>date("Y-m-d H:i:s")
         ];
 
-        return $this->db->update($this->$tablename,$updateData);
+        $this->db->update($this->$tablename,$updateData);
+
+        return $this->db->affected_rows();
     }
 
     public function getIdWiseData($table, $fieldname, $id)
@@ -724,7 +729,7 @@ class SiteFunction extends CI_Model
     {
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
         $headers = $this->input->request_headers();
-        $login_method = $headers['login_method'] ? $headers['login_method'] : 0;
+        $login_method = isset($headers['login_method']) && $headers['login_method'] ? $headers['login_method'] : 0;
         //end@kiran
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
@@ -1759,7 +1764,7 @@ class SiteFunction extends CI_Model
             $data['name_logo'] = $company_logo;
         }
         if ($array_arg['login_logo'] && isset($array_arg['login_logo']) && $array_arg['login_logo']) {
-            $login_logo = site_url() . "assets/image_used/logo_login.png";
+            $login_logo = getPageLogo();
             $serverhost = $_SERVER['HTTP_HOST'];
             if (strpos($serverhost, 'stl') !== false):
                 $login_logo = site_url() . "assets/image_used/company_logos/stl_logo.png";
@@ -1970,11 +1975,11 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg","svg");
+        $arr_val['image'] = array("png", "jpg", "jpeg","svg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
         $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
-        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg");
+        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
@@ -2119,7 +2124,7 @@ class SiteFunction extends CI_Model
         $labelKey = $arg['labelKey'];
         $module_id = $arg['module_id'] ?? 0;
         $company_id = $arg['company_id'];
-        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display')->from('new_dynamic_label dld');
+        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display,dldm.is_column_display')->from('new_dynamic_label dld');
         if ($module_id):
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.module_id = ' . $module_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 2);

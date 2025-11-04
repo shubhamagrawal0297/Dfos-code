@@ -34,8 +34,17 @@ $this->load->view("layout/flash_messages"); ?>
                         <?php if($value->is_on_off == 1):?>
                         <!-- <input type="checkbox" name="is_column_display[<?=$value->id;?>]" value="1" <?=$value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : "";?>  style="width: 20px;height: 20px;"> -->
                         <span class="m-switch m-switch--outline m-switch--warning">
+                            <?php
+                            //@kiran@09092025#ncassigntab_itc - Default off labels
+                            $defaultofflabels = ['tab_nc_assign','data_model'];
+                            $isdefaultOff = false;
+                            if(in_array($value->label_slug,$defaultofflabels) && $value->is_column_display == null){
+                                $isdefaultOff = true;
+                            }
+                            //end@kiran
+                            ?>
                             <label>
-                                <input type="checkbox" value="1" name="is_column_display[<?=$value->id;?>]" rel="${detail.material_status}" <?=$value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : "";?>>
+                                <input type="checkbox" value="1" name="is_column_display[<?=$value->id;?>]" rel="${detail.material_status}" <?= ($value->is_column_display || !$value->dynamic_label_modulwise_id) && !$isdefaultOff ? "checked" : "";?>>
                                 <span></span>
                             </label>
                         </span>

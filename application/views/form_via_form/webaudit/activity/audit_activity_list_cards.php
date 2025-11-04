@@ -48,7 +48,7 @@
                                 {   //@mitesh@10062025#Activity_List_Image_Preview
                                 ?>
                                     <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
-                                    <?=nl2br($ans->answer)?><br>
+                                    <?="<b>".$ans->opt_question_name." </b>".nl2br($ans->answer)?><br>
                                 <?php
                                 }
                             }
@@ -176,7 +176,11 @@
 
 <!-- @kiran@26042024#norecordmsgnewui -->
 <?php if(empty($activity_list)):?>
+    <!-- @kiran@16092025 - No record found image in task to me  -->
     <div class="col-md-12">
-        <p><h4>No record found</h4></p>
+        <div class="no-record-div">
+            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
+        </div> 
     </div>
+    <!-- end -->
 <?php endif;?>

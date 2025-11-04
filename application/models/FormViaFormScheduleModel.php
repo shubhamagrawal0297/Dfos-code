@@ -264,6 +264,12 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$res->num_rows() > 0){
             return array();
         }
+
+        //@mitesh@29102025#ScheduleReorder
+        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('fs.schedule_order_no', 'ASC');
+        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+
         
         $result = $res->result();
 
@@ -630,10 +636,20 @@ Class FormViaFormScheduleModel extends CI_Model
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
 
+        //@mitesh@29102025#ScheduleReorder
+        // $this->db->order_by('sd.schedule_order_no','asc');
+        // $this->db->order_by('sd.fvf_schedule_id','desc');
+
+        $this->db->order_by('CASE WHEN sd.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('sd.schedule_order_no', 'ASC');
+        $this->db->order_by('sd.fvf_schedule_id', 'DESC');
+
+
         // Shift time based condition
         // $date is in 'Y-m-d' format, get current time in 'H:i:s'
         $currentTime = date('H:i:s');
         $currentDate = $date;
+        $todayDate = date('Y-m-d');
 
         //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
         // Also match working_days column of tbl_shift table
@@ -697,6 +713,9 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$res->num_rows() > 0):
             return array();
         endif;
+
+       
+
         $schedules = $res->result();
 
         $infra_label = $this->Sitefunction->infraLabels(array("company_id"=>$company_id,"label_type"=>"infra"));
@@ -802,6 +821,51 @@ Class FormViaFormScheduleModel extends CI_Model
             }
             //end@kiran@19082025
 
+            //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+            $return_response['reschedule_data'] = null;
+            $rescheduleButtonData = $this->db->select('title as button_name,url as button_url,checksheet_id,disp_new_tab')
+                ->from('modules_url')
+                ->where('module_id' , $scheduledata->module_id)
+                ->where('checksheet_id' , $scheduledata->fvf_main_form_id)
+                ->where('is_button_location',12)
+                ->where('button_url_type','1')
+                ->where("url != '' AND url IS NOT NULL")
+                ->get()
+                ->row();
+            if($rescheduleButtonData){
+                $reschedule_data['reschedule_btn_status'] = $date == $todayDate ? 1 : 0; //0 : Hide button , 1 as Pending(Blue), 2 : Completed(Green)
+                $reschedule_data['reschedule_button_name'] = $rescheduleButtonData->button_name;
+                $reschedule_data['fvf_main_form_id'] = $rescheduleButtonData->checksheet_id;
+                $reschedule_data['reschedule_button_url'] = $rescheduleButtonData->button_url;
+                $reschedule_data['disp_new_tab'] = $rescheduleButtonData->disp_new_tab;
+                
+                $reschedule_data['reschedule_form_id'] = null;
+                $reschedule_data['reschedule_audit_id'] = null;
+                // Extract form id from URL (e.g., .../formfields/8670) Find reschedule audit id for current user for current date
+                if (preg_match('/formfields\/(\d+)/', $rescheduleButtonData->button_url, $matches)) {
+                    $reschedule_data['reschedule_form_id'] = $matches[1];
+                }
+                if($reschedule_data['reschedule_form_id']){
+                    $findAuditData = $this->db->select('fvf_main_audit_id')
+                        ->from('form_via_form_main_audits')
+                        ->where('fvf_main_form_id' , $reschedule_data['reschedule_form_id'])
+                        ->where('user_id' , $user_id)
+                        ->where('DATE(created_at)',$date) //Calendar selected date
+                        ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->where('bot_engine',$scheduledata->fvf_schedule_id) //@kiran@16092025#reschedulebutton - In the bot_engine, we store the value passed as the botref_schedule_id parameter in the submit API as the re-scheduled schedule ID.
+                        ->order_by('fvf_main_audit_id', 'DESC')
+                        ->limit(1)
+                        ->get()
+                        ->row();
+                    if($findAuditData){
+                        $reschedule_data['reschedule_btn_status'] = 2; //1 as Pending(Blue), 2 : Completed(Green)
+                        $reschedule_data['reschedule_audit_id'] = $findAuditData->fvf_main_audit_id;
+                    }
+                }
+                $return_response['reschedule_data'] = $reschedule_data;
+            }
+            //end@kiran@03092025
+
             $data[] = $return_response;
 
         endforeach;
@@ -812,12 +876,20 @@ Class FormViaFormScheduleModel extends CI_Model
 
     public function getAllSchedules($arg){
 
-        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
+        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
         $this->db->from("form_via_form_schedules fs");
         $this->db->join("form_via_form_main_forms fm","fs.fvf_main_form_id = fm.fvf_main_form_id");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
+        //@mitesh@29102025#ScheduleReorder
+        // $this->db->order_by("fs.schedule_order_no",'asc');
+        // $this->db->order_by("fs.fvf_schedule_id",'desc');
+
+        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('fs.schedule_order_no', 'ASC');
+        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+
 
         // @maulik@28012025 ## frequency_filter
         if($arg['frequency'] != '' && ($arg['frequency'] == 1)){

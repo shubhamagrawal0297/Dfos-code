@@ -40,13 +40,24 @@ $login_logo = $logo_data['login_logo'];
 	<title>
 		<?= APP_TITLE; ?> | Dashboard
 	</title>
+
+	<!-- Open Graph Meta Tags -->
+	<meta property="og:title" content="DFOS" />
+	<meta property="og:description" content="<?=getWebDescription()?>" />
+	<meta property="og:url" content="<?=$_SERVER['HTTP_HOST']?>" />
+	<meta property="og:type" content="website" />
+	<meta property="og:image" content="<?=getPageLogo()?>"
+
+	<!-- Optional Twitter card for better preview -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="<?=getFavIcon()?>" />
+
 	<script type="text/javascript">
 		window.onbeforeunload = function() {
 			var data = window.confirm("Did you save your stuff?");
-
 		}
 	</script>
-	<meta name="description" content="Latest updates and statistic charts">
+	<meta name="description" content="<?=getWebDescription();?>">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta http-equiv="Cache-Control" content="no-cache" />
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -72,9 +83,7 @@ $login_logo = $logo_data['login_logo'];
 	<?php if((isset($design_option) && $design_option)) { ?>
 	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 	<?php } ?>
-	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/favicon.png" /> -->
-	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" /> -->
-	<link rel="shortcut icon" href="<?= $login_logo; ?>" />
+	<link rel="shortcut icon" href="<?=getFavIcon();?>" />
 	<link href="<?= site_url(); ?>assets/css/custom.css?<?= time(); ?>" rel="stylesheet" type="text/css" />
 
 	<!-- //@kiran@12082025#sidebardesign -->
@@ -136,7 +145,7 @@ $login_logo = $logo_data['login_logo'];
 			top: 8px; 
 			position: relative;
 			/* height: 32px; */
-			width: 43px !important;
+			width: 43px;
 		}
 		@media (max-width: 992px) {
 			.img-h {
@@ -298,7 +307,7 @@ $login_logo = $logo_data['login_logo'];
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
 									<?php if (isset($design_option)) : ?>
-									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img new-ui-switch-cls">
 										<span class="m-switch m-switch--outline m-switch--warning">
 											<label>
 												<input type="checkbox" class="design_change" name="design_change" <?= $design_option == true ? 'checked' : '';?> > New UI

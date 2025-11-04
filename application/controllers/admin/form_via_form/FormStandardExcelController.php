@@ -58,10 +58,9 @@ class FormStandardExcelController extends CI_Controller {
 
             $spreadsheet = IOFactory::load($path);
             $worksheet = $spreadsheet->getActiveSheet();
-            
+                        
             // Get column mappings
             $columns_array = $this->getColumnMappings($worksheet);
-
             // Validate columns
             if (empty($columns_array)) {
                 $this->session->set_flashdata('error', 'Invalid file. Please upload a valid file.');
@@ -222,6 +221,7 @@ class FormStandardExcelController extends CI_Controller {
             'is_hide_question' => ['default' => 0],
             'critical_point_mapping' => ['default' => null],
             'display_info_question' => ['default' => null],
+            'is_info_display_view' => ['default' => 0],
             'image_attachment' => ['default' => null],
             'image_attachment_mandatory' => ['default' => null],
             'show_external_view' => ['default' => 0],
@@ -275,6 +275,7 @@ class FormStandardExcelController extends CI_Controller {
             'displayInlesserEqual' => ['default' => 0],
             'is_camera_only' => ['default' => 0],
             'is_autofill_answer' => ['default' => 0],
+            'is_repeat_question' => ['default' => 0],
             'fvf_max_question_number' => ['default' => 0],
             'is_local_directory' => ['default' => 0],
             'local_directory_path' => ['default' => ""],
@@ -510,11 +511,12 @@ class FormStandardExcelController extends CI_Controller {
             "displayInlesserEqual" => $rowData['displayInlesserEqual'],
             "is_camera_only" => $rowData['is_camera_only'],
             "is_autofill_answer" => $rowData['is_autofill_answer'],
+            "is_repeat_question" => $rowData['is_repeat_question'],//@mitesh@23092025
             "fvf_max_question_number" => $rowData['fvf_max_question_number'],
             "is_local_directory" => $rowData['is_local_directory'],
             "local_directory_path" => $rowData['local_directory_path'],
             "number_value_label" => $rowData['number_value_label'],
-            "is_info_display_view" => $rowData['question_info_display'],
+            "is_info_display_view" => $rowData['is_info_display_view'],
             "is_outrange_nc_enabled" => 0,
             "created_at" => CURRENT_DATETIME
         );

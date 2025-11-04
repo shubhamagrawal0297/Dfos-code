@@ -662,10 +662,10 @@ $this->load->view("layout/header");
                     <?php } ?>
 
                     <div class="col-2 controls_btn">
-                        <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>"> <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=resource" class="btn">
-                                <img src="<?= site_url(); ?>assets/image_used/scan-barcode.svg" style="height:40px;width: 40px;" alt="no img" />
-                                <h5> Manage PFD</h5>
-                            </a>
+                        <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>"> 
+                            <img src="<?= site_url(); ?>assets/image_used/scan-barcode.svg" style="height:40px;width: 40px;" alt="no img" />
+                            <h5> Manage PFD</h5>
+                        </a>
                     </div>
 
 

@@ -31,6 +31,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 ans.fvf_main_audit_id AS audit_id,
                 ans.is_remark_checked,
                 ans.fvf_main_ans_id AS answer_id,
+                ans.fvf_section_id,
                 ans.fvf_main_field_name AS question_name,
                 ans.is_secondary_audit,
                 COALESCE(app.nc_approve_status, 0) AS nc_approve_status,

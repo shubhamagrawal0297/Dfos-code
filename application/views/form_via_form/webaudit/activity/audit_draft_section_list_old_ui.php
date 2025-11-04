@@ -51,6 +51,13 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 				<?php
 				$url_back = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
+				
+				#@mitesh@07102025#ActivityScreenTableView
+				$backPageView = (isset($_GET['view']) && $_GET['view']) ? $_GET['view']:'';
+				if($backPageView == "tabular")
+				{
+					$url_back = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+				}
 				//@kiran@23052024#informationForm
 				if($is_informationform == 1):
 					$url_back = site_url()."admin/formviaform/gui/flow";

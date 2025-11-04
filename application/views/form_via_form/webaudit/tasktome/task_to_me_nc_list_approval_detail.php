@@ -140,6 +140,18 @@ padding-right: 142.8625px !important;
 					</h3>
 				</div>
 				<div class="float-right mt-3 mr-3">
+					<?php
+					//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
+					if($dynamic_button)
+					{
+						foreach($dynamicButtonData as $dynamic_button_data)
+						{
+						?>
+						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
+						<?php
+						}
+					}
+					?>
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a> -->
 				</div>
@@ -169,9 +181,10 @@ padding-right: 142.8625px !important;
 						<tr>
 							<th></th>
 							
-							<th><?= $dynamic_labels->app_question ?></th>
-							<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
-								<th><?= $dynamic_labels->app_answer ?></th>
+							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
+							
+							<?php if ($data->answer !== '') { ?>
+								<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
 							<?php } ?>
                             
 							<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -219,6 +232,7 @@ padding-right: 142.8625px !important;
 							$this->db->from('form_via_form_main_audits a');
 							$this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
                             $this->db->where('nc_id', $data->answer_id);
+							$this->db->order_by('a.fvf_main_audit_id', 'DESC');//@kiran@01092025 - NC approval detail - show latest audit submitted against NC first
 							$query = $this->db->get();
                             $auditDetails1 = $query->result(); 
 							$numRows = $query->num_rows();
@@ -247,10 +261,11 @@ padding-right: 142.8625px !important;
 								<td>
 								<?= $data->question_name ?>
 								</td>
-								<!-- @uditprajapati@13062024-Add answer column in table -->
-                                <?php if($data->answer) {?>
+								<!-- @uditprajapati@13062024-Add answer column in table 
+								 //@kiran@06092025 - column mismatch issue resolved -->
+                                <?php if ($data->answer !== '') { ?>
 								<td>
-								<?= $data->answer ?>
+									<?= $data->answer ?>
 								</td>
 								<?php } ?>
 							

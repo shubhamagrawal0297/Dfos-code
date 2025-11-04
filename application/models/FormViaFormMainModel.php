@@ -2984,5 +2984,42 @@ Class FormViaFormMainModel extends CI_Model
     }
     //End@kiran
 
+    // @Nilesh @27102025 get mainform qr_code data 
+    public function get_mainform_qr_data($company_id,$module_id,$sort,$limit,$offset,$fvf_main_form_ids = ""){
+        $this->db->select("fvf_main_form_id,fvf_main_form_name,fvf_main_qrcode");
+        $this->db->where("company_id", $company_id);
+        $this->db->where("module_id", $module_id);
+        $this->db->where("flowdata !=", "");
+        $this->db->where("fvf_main_form_name !=", "");
+        $this->db->where("is_secondary", 0);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');
+
+        if(!empty($fvf_main_form_ids)){
+            $array_fvf_main_form_ids = explode(",",$fvf_main_form_ids);
+            $this->db->where_in('fvf_main_form_id', array_filter($array_fvf_main_form_ids)); // List of machine_ids to update
+        }
+        if($limit > 0 && $offset >= 0){
+            $this->db->limit($limit, $offset);
+        }
+        // Apply sorting based on 'created_at' if sort order is specified
+        if ($sort) {
+            $this->db->order_by('created_at', $sort);
+        }
+        $this->db->order_by("fvf_main_form_id","ASC");
+        $res = $this->db->get($this->table_form_via_form_main_forms);
+        $result =  $res->num_rows() > 0 ? $res->result() : array();
+        $response_array = array();
+        foreach ($result as $value) {
+            if($value->fvf_main_qrcode != ""){
+                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $value->fvf_main_qrcode;
+                $value->fvf_main_qrcode = file_exists($qrImage) ? site_url().$qrImage : '';
+            }else{
+                $value->fvf_main_qrcode = "";
+            }
+            $response_array[] = $value;
+        }
+        return $response_array;
+    }
+
 }
 ?> 

@@ -1062,6 +1062,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($formdata->fvf_main_form_status == 1){
             $status = "error";
             $message = "The display status for this form checksheet is set to disabled.Please contact your administrator.";
+            //@kiran@03092025 - 394405 - PPAP - Checksheet status disabled alert to be changed to (This checksheet audit has been submitted and requires no further action)
+            if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] == 'web.dfos.co' && isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/ppap') !== false) {
+                $message = "This checksheet audit has already been submitted. No further action required.";
+            }
+            //end@kiran
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
@@ -1127,6 +1132,20 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($auditData && $auditData->fvf_schedule_interval_id){
             $updateAudit = array("audit_id"=>NULL);
             $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$auditData->fvf_schedule_interval_id,$updateAudit);
+
+            //@kiran@16092025 - delete log added for draft audit delete #ActivityLog-start
+            $logData = [
+                "action" => "delete",
+                "table_name" => "form_via_form_schedule_intervals",
+                "table_id" => $fvf_main_audit_id,
+                "user_id" => $decodedToken->user_id,
+                "log_type" => 'audit_delete',
+                "additional_data" => "set audit_id = 0 in form_via_form_schedule_intervals table and updated following table with key linked_mainaudit_id = fvf_main_audit_id: form_via_form_main_audits,form_via_form_main_audit_answers",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            //end@kiran #ActivityLog-end
+
         }
         //end
 
@@ -1135,6 +1154,19 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $is_deleted = $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}' AND is_draft_save = 1");
         $is_deleted = $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}'");
         //end@kiran
+
+        //@kiran@16092025 - #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "form_via_form_main_audits",
+            "table_id" => $fvf_main_audit_id,
+            "user_id" => $decodedToken->user_id,
+            "log_type" => 'audit_delete',
+            "additional_data" => "Also updated following table : form_via_form_sub_audits,form_via_form_main_audit_answers,form_via_form_sub_audit_answers,material_store",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        //end@kiran #ActivityLog-end
         
         $status = "success";
         $message = "Draft deleted successfully";
@@ -1534,9 +1566,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         $whereCondition = array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id);
                     }
 
-                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id")[0] ?? false;
+                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id,ref_fvf_main_op_quest_audit_id")[0] ?? false;
 
                     if($hideAuditData):
+                        //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard - For level 2 hidden question answer there is no need of fvf_main_ans_id
+                        if($hideAuditData->ref_fvf_main_op_quest_audit_id)
+                        {
+                            $insertHideQn['fvf_main_ans_id'] = null;//To avoid update fvf_main_ans_id if record is mapped with ref id
+                        }
                         $insertHideQn['deleted_at'] = "0000-00-00 00:00:00"; //@mitesh@02072025#HiddenQuestionDrillDown - Update the deleted flag if record matched
                         $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$hideAuditData->fvf_main_op_quest_audit_id,$insertHideQn);
                     else:

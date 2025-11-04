@@ -70,10 +70,21 @@ input[type="radio"]:checked + label {
     }
 </style>
 <div class="filter row">
-    <div class="col-md-12">
-        <a href="<?=site_url();?>admin/web/formviaform/main/auditedforms" style="min-width:30%" class="btn btn-secondary <?=$activebtn == 'activity-list' ? 'active_btn' : ''?>"><?=$dynamic_labels->tab_mysubmission?></a>
+    <div class="col-md-12 switch-tabs">
+        <?php
+        #@mitesh@07102025#ActivityScreenTableView
+        $activityUrl = site_url()."admin/web/formviaform/main/auditedforms";
+        $draftActivityUrl = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
+
+        if(isset($table_view) && $table_view)
+        {
+            $activityUrl = site_url()."admin/web/formviaform/main/auditedforms-table-view";
+            $draftActivityUrl = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+        }
+        ?>
+        <a href="<?=$activityUrl ?>" style="min-width:30%" class="btn btn-secondary <?=$activebtn == 'activity-list' ? 'active_btn' : ''?>"><?=$dynamic_labels->tab_mysubmission?></a>
         <?php if(isset($dynamic_labels->tab_mydraft)){ ?>
-            <a href="<?=site_url();?>admin/web/formviaform/main/auditedforms?is_draft=1" style="min-width:30%" class="btn btn-secondary <?=$activebtn == 'draft-list' ? 'active_btn' : ''?>"><?=$dynamic_labels->tab_mydraft?></a>
+            <a href="<?=$draftActivityUrl?>" style="min-width:30%" class="btn btn-secondary <?=$activebtn == 'draft-list' ? 'active_btn' : ''?>"><?=$dynamic_labels->tab_mydraft?></a>
         <?php } ?>
     </div>
 </div>

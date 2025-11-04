@@ -304,6 +304,17 @@ $this->load->view("layout/header");
     .btn-status{
         width: auto !important;
     }
+    th:nth-child(3),td:nth-child(3){ min-width: 200px !important; max-width: 200px !important; }
+    .longContentColumn { width: 200px;}
+    .remarkLongContentColumn{ width: 100px;}
+    /* th:nth-child(6),td:nth-child(6){ min-width: 150px !important; max-width: 150px !important; }
+    td:nth-child(6) .longContentColumn { width: 120px;} */
+
+
+    .rowCheckbox {
+		transform: scale(1.5); /* Increase size */
+		margin: 5px; /* Add some spacing */
+	}
 </style>
 
 <div class="m-content">
@@ -379,9 +390,10 @@ $this->load->view("layout/header");
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> ID</th>
                                 <th>Controls</th>
                                 <th>Form Name</th>
+                                <th>Qr code</th>
                                 <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
                                 <th>Version</th>
                                 <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
@@ -733,6 +745,7 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
     let dataTable;
+    let base_url = "<?= site_url(); ?>";
     $(document).ready(function() {
 
         $('#select_option').select2({
@@ -832,6 +845,8 @@ $this->load->view("layout/header");
             $('#sample_1').DataTable().destroy();
         }
 
+        var offset_start = 0;
+	    var page_limit = 10;
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
             order: [],
@@ -883,6 +898,13 @@ $this->load->view("layout/header");
                 "info": '_START_ - _END_ of _TOTAL_ items',
             },
             pageLength: 10,
+            initComplete: function() {
+            //  Append the QR button once the table initializes
+                $("div.dt-buttons").append(
+                    '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="10" id="qrcode-btn">' +
+                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+                );
+            },
             "lengthMenu": [10, 50, 100, 200, 500], //@maulik@29102024 - ## datatable default record selection dropdown added
             "bSort": false,
             'processing': true,
@@ -946,8 +968,22 @@ $this->load->view("layout/header");
             },
             columns: [
                 // fvf_main_form_id
+                // {
+                //     data: 'fvf_main_form_id'
+                // },
                 {
-                    data: 'fvf_main_form_id'
+                    data: null,
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        if (detail.fvf_main_form_id) {
+                                html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.fvf_main_form_id}" />`;
+                        }
+                        html_action += detail.fvf_main_form_id;
+
+                        html_action += `</div> `;
+
+                        return html_action;
+                    },
                 },
                 // controls
                 /*{
@@ -1062,7 +1098,7 @@ $this->load->view("layout/header");
                             //         <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
                             //     </a>`;
 
-                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="16px" >
+                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg"  width="16px" >
                                 </a>`;
                         }
 
@@ -1142,13 +1178,13 @@ $this->load->view("layout/header");
 
                         // HTML structure for truncated name with "View more" functionality
                         let viewMoreHtml = `
-                            <span class="formNameShort${fvf_main_form_id}" style="white-space: nowrap;">${truncatedData}</span>
+                            <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;">${truncatedData}</span>
                             <span class="formNameFull${fvf_main_form_id}" style="display: none; white-space: normal;">${data}</span>
                             <a href="javascript:void(0);" onclick="toggleViewMore(${fvf_main_form_id})" 
-                            class="viewMoreLink${fvf_main_form_id}" style="margin-left: 27px; color: blue;white-space: nowrap;">View more</a>
+                            class="viewMoreLink${fvf_main_form_id}" style="margin-left: 10px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
-                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="mr-2" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
 
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {
@@ -1160,11 +1196,14 @@ $this->load->view("layout/header");
                             //         </a>
 
                             return `
-                                <div class="d-flex1">
-                                    ${isLongName ? viewMoreHtml : data} ${editData}
-                                    <span class="form_name_input${fvf_main_form_id}"></span>
+                                <div class="d-flex">
+                                    <div class="editIcon">${editData}</div>
+                                    <div class="d-flex1 longContentColumn">
+                                        ${isLongName ? viewMoreHtml : data} 
+                                        <span class="form_name_input${fvf_main_form_id}"></span>
+                                    </div>
+                                    <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                                 </div>
-                                <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         } else {
                             return `
@@ -1180,6 +1219,16 @@ $this->load->view("layout/header");
                         }
                     }
                     // end
+                },
+                { 
+                    data:'',
+                    render: function (data, type, detail, meta) {
+                        var html_action = '';
+                        if(detail.fvf_main_qrcode != ''){
+                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
+                        }
+                        return html_action;
+                    },
                 },
                 //@pravesh@24052024 - Workflow Update status
                 //@maulik@17062024 - add 2 more status type hidden, Master File
@@ -1278,17 +1327,29 @@ $this->load->view("layout/header");
                         fvf_main_form_id = row.fvf_main_form_id;
                         approved_status = row.workflow_approve_status;
                         if (approved_status !== '1' && approved_status !== '2') {
+                            var editData = '';
                             if (data) {
                                 let fvf_main_form_id = row.fvf_main_form_id;
                                 let datanew = encodeURIComponent(data);
-                                newdata = data + `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                                newdata = `<span>` + data + `</span>`;
+                                editData = `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + ' editIcon" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
                             } else {
                                 newdata = '--';
                             }
 
                             // <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i>
 
-                            return '<div class="d-flex1"><div id="remark' + fvf_main_form_id + '">' + newdata + ' </div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
+                            return `
+                                <div class="d-flex">
+                                    <div class="editIcon">${editData}</div>
+                                    <div class="d-flex1">
+                                        <div class="remarkLongContentColumn">
+                                            <span id="remark' + fvf_main_form_id + '">` + newdata + `</span> 
+                                            <span class="form_remark_input' + fvf_main_form_id + '"></span> 
+                                        </div>
+                                    </div>
+                                    <div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> 
+                                </div>`;
                         } else {
                             return data;
                         }
@@ -1332,12 +1393,12 @@ $this->load->view("layout/header");
                             let ft_color = "#EB8200";
                             let icon = "document-icon.svg";
                             if(row.information_audit_status == 1){
-                                bg_color = "#DAEEFF";
-                                ft_color = "#3BA8FE";
+                                bg_color = "#32936F29";
+                                ft_color = "#519C66";
                                 icon = "document-cloud.svg";
                             }
                             let fvf_main_form_id = row.fvf_main_form_id;
-                            return `<a href="${row.info_audit_url}" style="color:${ft_color};background-color:${bg_color};    border-color: ${bg_color};" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/${icon}"  class="mr-2" width="16px" >${data}</a>`;
+                            return `<a href="${row.info_audit_url}" style="color:${ft_color};background-color:${bg_color};    border-color: ${bg_color};" class="btn ${row.information_audit_status == 1 ? '' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/${icon}"  class="mr-2" width="16px" >${data}</a>`;
                         }
                         return "";
                     }
@@ -1417,6 +1478,16 @@ $this->load->view("layout/header");
                 $(".is_schedule_audit_form").bootstrapSwitch();
                 $(".cronjob_status").bootstrapSwitch();
                 $(".subform_enabledisable").bootstrapSwitch();
+
+                page_limit = settings.oAjaxData.length;
+                offset_start = settings.oAjaxData.start;
+                if ($('#qrcode-btn').length) {
+                    $('#qrcode-btn')
+                        .attr('rel', offset_start)
+                        .attr('data-id', page_limit);
+                } else {
+                    console.warn('QR Code button not found in DOM');
+                }
             },
             aoColumnDefs: [{
                 bSortable: false,
@@ -2279,3 +2350,61 @@ $(document).on("click", '.users_mainform_model', function(){
     }
 </script>
 <!-- @end@kiran -->
+
+
+<!-- @Nilesh@27102025#check all checkbox selected and download selected checkbox qr code in pdf -->
+<script>
+	$(document).ready(function () {
+		// When checkAll checkbox is clicked
+		$('.checkAll').on('change', function () {
+			// Check or uncheck all checkboxes based on the state of checkAll
+			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		});
+
+		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
+		$(document).on('change', '.rowCheckbox', function () {
+			if (!$('.rowCheckbox:checked').length) {
+				$('.checkAll').prop('checked', false);
+			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+				$('.checkAll').prop('checked', true);
+			}
+		});
+	});
+
+    //  Works even for dynamically created buttons
+	$(document).on("click", "#qrcode-btn", function() {
+		let offset_start = $(this).attr('rel');
+		let page_limit   = $(this).attr('data-id');
+
+        var sort_order = $('#sort_order').val();
+
+		// Example: open the PDF in a new tab
+		var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit;
+
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			fvf_main_form_id : cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		
+
+		var fvf_main_form_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+
+
+		// console.log(fvf_main_form_id);
+
+		if (fvf_main_form_id.length > 0) {
+			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?fvf_main_form_ids= " + fvf_main_form_id + "&sort=" + sort_order;
+		}else{
+			// Example: open the PDF in a new tab
+			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit + "&sort=" + sort_order;
+		}
+		
+		window.open(pdf_url);
+	});
+</script>
+<!-- end -->

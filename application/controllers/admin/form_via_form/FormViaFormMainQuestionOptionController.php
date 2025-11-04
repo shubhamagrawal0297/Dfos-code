@@ -13,6 +13,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
     
     public function optionQuestionAdd($fvf_main_field_id)
@@ -61,7 +63,13 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
 
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
-        $this->load->view('form_via_form/question/option/opt_question_list',$data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){ 
+            $this->load->view('form_via_form/question/option/opt_question_list_new',$data);
+        } else {
+            $this->load->view('form_via_form/question/option/opt_question_list',$data);
+        }
     }
 
     public function optionQuestionStore()
@@ -74,6 +82,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $question_id = $this->input->post("fvf_main_field_id");
         $answer_type = $this->input->post("answer_type");
         $opt_question_name = $this->input->post("opt_question_name");
+        $remark_label = $this->input->post("remark_label"); //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
         $scoring_min_range = $this->input->post("scoring_min_range");
         $scoring_max_range = $this->input->post("scoring_max_range");
         $scoring_step_range = $this->input->post("scoring_step_range");
@@ -89,6 +98,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $is_value_operation = $this->input->post("is_value_operation");
 
         $is_option_remark_required = $this->input->post("is_option_remark_required");//@mitesh@24072025#NextLevelHiddenQuestionRemark
+        $is_option_remark_mandatory = $this->input->post("is_option_remark_mandatory");//@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
 
         if(!$rel_option_id && (!$option_id || !$answer_type || !$opt_question_name)){ // @mitesh@02072025#HiddenQuestionDrillDown -- added !$rel_option_id in if condition
             $this->session->set_flashdata('error', 'Please complete all fields.');
@@ -115,6 +125,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             "scoring_step_range"=>!empty($scoring_step_range) ? $scoring_step_range : "",
             "opt_question_status"=>0,
             "image_attachment_mandatory"=>$image_attachment_mandatory ? 1 : 0,
+            "remark_label"=>$remark_label ? $remark_label : "" //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
         );
 
         if($question_material){
@@ -134,24 +145,68 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             {
                 $url.="?rel_option_id=$rel_opt_question_id"; // @mitesh@02072025#HiddenQuestionDrillDown
             }
+
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Question Update",
+                "table_name"=>"form_via_form_main_fields_opt_questions",
+                "table_id"=>$data_insert_id,
+                "log_type"=>'dropdown_question_update',
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+
         }else{
             $insert_question['created_at'] = CURRENT_DATETIME;
-            $insert_question['updated_at'] = CURRENT_DATETIME; 
+            //$insert_question['updated_at'] = CURRENT_DATETIME; 
             $data_insert_id = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions",$insert_question);
             $this->session->set_flashdata('success', 'Inserted Successfully.');
+
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Question Insert",
+                "table_name"=>"form_via_form_main_fields_opt_questions",
+                "table_id"=>$data_insert_id,
+                "log_type"=>'dropdown_question_insert',
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
         }
 
         if($answer_option){
             $ans_opt_question_ids = $this->input->post('ans_opt_question_id'); 
-            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
+            $ans_opt_question_ids = is_array($ans_opt_question_ids) ? array_values(array_unique(array_filter($ans_opt_question_ids, 'strlen'))) : []; //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
+            $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
+            
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Soft Delete 1",
+                "table_name"=>"form_via_form_main_fields_opt_question_options",
+                "table_id"=>$data_insert_id,
+                "log_type"=>'dropdown_question_option_delete',
+                "additional_data"=>'Affected Rows: '.$affectedRows,
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+
             foreach ($answer_option as $key => $value) {
                 $ans_option_value_name = isset($ans_option_value[$key]) ? $ans_option_value[$key] : "";
+                
+                //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
+                $isOptionRemarkRequired = isset($is_option_remark_required[$key]) ? $is_option_remark_required[$key] : 0;
+                $isOptionRemarkMandatory = 0;
+
+                if($isOptionRemarkRequired == 1 && isset($is_option_remark_mandatory[$key]) && $is_option_remark_mandatory[$key] == 1) {
+                    $isOptionRemarkMandatory = 1;
+                }
                 $insert_option = array(
                     "ans_opt_question_name"=>$value,
                     "ans_opt_question_value"=>$ans_option_value_name,
                     "answer_type"=>$answer_type,
                     "opt_question_id"=>$data_insert_id,
-                    "is_option_remark_required" => isset($is_option_remark_required[$key]) ? $is_option_remark_required[$key] : 0 //@mitesh@24072025#NextLevelHiddenQuestionRemark
+                    "is_option_remark_required" => $isOptionRemarkRequired, //@mitesh@24072025#NextLevelHiddenQuestionRemark
+                    "is_option_remark_mandatory" => $isOptionRemarkMandatory //@mitesh@13092025#IsOptionRemarkMandatory
                 );
 
                 $ans_opt_question_id = $ans_opt_question_ids[$key];
@@ -164,6 +219,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
                 }
                 else
                 {
+                    $insert_option['created_at'] = CURRENT_DATETIME;
                     $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options",$insert_option);
                 }                
             }
@@ -200,15 +256,46 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $nextLevelQuestions = $nextLevelQuestionQuery->result();
             foreach($nextLevelQuestions as $nextLevelQuestion) {
                 // Step 2 - Soft delete next level question options
-                $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options", "opt_question_id", $nextLevelQuestion->opt_question_id);
-
+                $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options", "opt_question_id", $nextLevelQuestion->opt_question_id);
+                #ActivityLog-start
+                $logData = [
+                    "action"=>"Dropdown Soft Delete 2",
+                    "table_name"=>"form_via_form_main_fields_opt_question_options",
+                    "table_id"=>$nextLevelQuestion->opt_question_id,
+                    "log_type"=>'dropdown_question_option_delete',
+                    "additional_data"=>'Affected Rows: '.$affectedRows,
+                    "existing_entry"=>null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                
                 // Step 3 - Soft delete next level questions
-                $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_questions", "rel_option_id", $nextLevelQuestion->rel_option_id);
+                $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_questions", "rel_option_id", $nextLevelQuestion->rel_option_id);
+
+                #ActivityLog-start
+                $logData = [
+                    "action"=>"Soft Delete 3",
+                    "table_name"=>"form_via_form_main_fields_opt_questions",
+                    "table_id"=>$nextLevelQuestion->rel_option_id,
+                    "log_type"=>'dropdown_question_delete',
+                    "additional_data"=>'Affected Rows: '.$affectedRows,
+                    "existing_entry"=>null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
             }
 
             // Step 4 - Soft delete the main question option
-            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
-
+            $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Soft Delete 4",
+                "table_name"=>"form_via_form_main_fields_opt_question_options",
+                "table_id"=>$id,
+                "log_type"=>'dropdown_question_option_delete',
+                "additional_data"=>'Affected Rows: '.$affectedRows,
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
         }
     }
+
 }

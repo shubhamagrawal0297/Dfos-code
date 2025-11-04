@@ -4700,7 +4700,7 @@ class ModuleController extends CI_Controller
             $token = generate_csrf_token("custom_csrf_token_module_list");
             $this->data['csrf'] = $token;
             $this->data['active_module'] = 'module_controls';
-
+            $this->data['company_id'] = $this->company_id;
 
             $this->load->view("module/module_new/view_module_controls", $this->data);
         } else {
@@ -4802,12 +4802,23 @@ class ModuleController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
+        //@kiran@07102025 - datepicker change date format
+        if($start_date){
+            $date = DateTime::createFromFormat('d/m/Y', $start_date);
+            $start_date =  $date->format('Y-m-d');
+        }
+        if($last_amc_date){
+            $date = DateTime::createFromFormat('d/m/Y', $last_amc_date);
+            $last_amc_date =  $date->format('Y-m-d');
+        }
+        //end
+
         if ($alreadyData) {
             $update_module_details_data = array(
                 "module_id" => $module_id ?? 0,
                 "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
-                "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
+                "start_date" => $start_date ?? null,
                 "client_name" => $client_name ?? null,
                 "location" => $location ?? null,
                 "tag1" => $tag1 ?? null,
@@ -4860,7 +4871,7 @@ class ModuleController extends CI_Controller
                 "module_id" => $module_id ?? 0,
                 "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
-                "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
+                "start_date" => $start_date ?? null,
                 "client_name" => $client_name ?? null,
                 "location" => $location ?? null,
                 "tag1" => $tag1 ?? null,
@@ -4878,6 +4889,7 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
+                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );
@@ -5514,4 +5526,34 @@ class ModuleController extends CI_Controller
         redirect("admin/module/cr/points/add/" . $moduleData->module_id . "/" . $moduleData->cr_id);
     }
     // end
+
+    //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    public function moduleExpiringSoonStatus(){
+        $status = $this->input->post("status");
+        $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($module_id != '') {
+            $status = $status == 'Enable' ? '1' : '0';
+            $data_up = array(
+                "expiring_soon" => $status,
+            );
+            $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+
+            #ActivityLog-start @kiran@10102025
+            $action = $status == 1 ? 'module_expiring_status_enabled' : 'module_expiring_status_disabled';
+            $logData = [
+                "action" => $action,
+                "table_name" => "modules",
+                "table_id" => $module_id,
+                "log_type" => 'module_expiring_status_change',
+                "additional_data" => "Module expiring staus - " . $action,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
+    }
 }
