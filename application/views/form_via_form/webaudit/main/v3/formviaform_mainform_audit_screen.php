@@ -2233,6 +2233,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         /*@Kiran@14-6-23&&23-10-2023 Calculate Radio answer as score */
         let max_number = parseFloat($(thiselement).attr("maxqnum"));
         let scoreradio_value = parseFloat($(thiselement).attr("radiovalue"));
+
+        //@mitesh@03112025#PassRadioOptionIdWhenSelected
+        let radioOptionId = parseFloat($(thiselement).attr("data-optionid"));
+        if(radioOptionId)
+        {
+            $('#fvf_main_field_option_id_' + questionSelector).val(radioOptionId); //@mitesh@01102025
+        }
+        //end@mitesh@03112025#PassRadioOptionIdWhenSelected
+
         if(scoreradio_value)
         {
             $('#fvf_main_field_option_value_' + questionSelector).val(scoreradio_value); //@mitesh@01102025

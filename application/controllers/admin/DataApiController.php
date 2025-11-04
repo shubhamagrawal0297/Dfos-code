@@ -446,12 +446,14 @@ class {$className}
 
         try {
             // Validate token
-            $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
-            if (!$decodedToken) {
-                http_response_code(401);
-                header('Content-Type: application/json');
-                echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
-                die;
+            if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
+                $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+                if (!$decodedToken) {
+                    http_response_code(401);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
+                    die;
+                }
             }
 
             // Prepare arguments

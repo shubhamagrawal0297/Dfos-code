@@ -1497,8 +1497,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //end@mitesh@27052025#ExternalAPI_Decode_Json
 
         $reference_screen_name = $this->input->post('reference_screen_name'); #@mitesh@23092025
-
-        // echo "<pre>";print_r($post_data); die;
+        
+        //@mitesh@03112025#PostDataInJsonFormat
+        $post_data_data = $post_data;
+        $post_data_data['form_answer_json'] =json_decode($post_data['form_answer_json'], true);
+        $post_data['form_data'] = json_encode($post_data_data);
+        //end@mitesh@03112025#PostDataInJsonFormat
+        
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
