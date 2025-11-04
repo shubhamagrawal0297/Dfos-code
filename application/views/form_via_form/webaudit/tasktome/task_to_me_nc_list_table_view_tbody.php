@@ -6,7 +6,7 @@
             <td>
                 <?php 
                 $statusClass = $data->process_cate_auditcolor == '' 
-                    ? ($data->audit_workflow_status == '2' ? 'completed' : 'pending') 
+                    ? ($data->task_status == '2' ? 'completed' : 'pending') 
                     : '';
                 ?>
                 <a href="<?=site_url();?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?=$data->fvf_main_audit_id;?>" target="_blank">
