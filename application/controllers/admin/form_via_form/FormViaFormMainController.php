@@ -552,6 +552,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
         $enable_edit_auditing = $this->input->post("enable_edit_auditing");
 
+        //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+        $is_checksheet_offline = $this->input->post("is_checksheet_offline");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -629,6 +632,8 @@ class FormViaFormMainController extends CI_Controller
                     $array_up['form_logo'] = $this->ImageUpload->file_upload($upload_path, 'form_logo');
                 }
             }
+
+            $array_up['is_checksheet_offline'] = $is_checksheet_offline && $array_up['is_section_show'] == 1 ? 1 : 0; //@kiran@14102025#checksheetofflineapi
 
             //update data
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
