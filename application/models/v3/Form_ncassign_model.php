@@ -9,8 +9,24 @@ Class Form_ncassign_model extends CI_Model {
     //@kiran@09092025#ncassigntab_itc
     public function auditsNCassignList($arg)
     {
+        $factory_mgr_form_id = $this->findFactoryManagerForm(['module_id'=>$arg->module_id])->fvf_main_form_id;
+
         $ncApprovalStatusQ = "
         CASE 
+            #Match if factory manager form is rejected then NC approval status is 0
+            WHEN EXISTS (
+                SELECT 1 FROM form_via_form_main_audit_answers ans5
+                    WHERE ans5.linked_mainaudit_id = a.fvf_main_audit_id
+                    AND ans5.fvf_main_form_id = ".$factory_mgr_form_id." 
+                    AND ans5.answer = 'Reject'
+                    AND ans5.created_at = (
+                        SELECT MAX(ans6.created_at)
+                        FROM form_via_form_main_audit_answers ans6
+                        WHERE ans6.linked_mainaudit_id = a.fvf_main_audit_id
+                        AND ans6.fvf_main_form_id = ".$factory_mgr_form_id."
+                )
+            ) THEN 0
+            #If any NC is marked then check all NC are closed and approved at stage 3
             WHEN EXISTS (
                 SELECT 1 
                 FROM form_via_form_main_audit_answers ans2 
@@ -69,7 +85,6 @@ Class Form_ncassign_model extends CI_Model {
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("a.nc_id", NULL);
         $this->db->where("a.is_draft_save", 0);
-
         //Check if approval flow then audit should be approved 1 : Approved
         $this->db->where("(a.approve_status = 1 OR a.approval_type = 0)");
         //Check is area is assigned to login user
@@ -163,6 +178,18 @@ Class Form_ncassign_model extends CI_Model {
     
     function findFactoryManagerForm($arg){
         $factory_mgr_tagname = 'itc_factory_manager_form'; //This tag need to assigned to factory manager form
+        if($arg['module_id'] && !$arg['main_form_id']){
+            $factFormData = $this->db->select('f.fvf_main_form_id')
+                ->from('form_via_form_main_forms f')
+                ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
+                ->where('f.module_id',$arg['module_id'])
+                ->where('f.deleted_at','0000-00-00 00:00:00')
+                ->where('gt.global_tag_name',$factory_mgr_tagname)
+                ->order_by('f.fvf_main_form_id','DESC')
+                ->get()
+                ->row();
+            return $factFormData;
+        }
         $factFormData = $this->db->select('f.fvf_main_form_id')
             ->from('form_via_form_main_forms f')
             ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
