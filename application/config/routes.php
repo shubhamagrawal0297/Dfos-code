@@ -3896,5 +3896,7 @@ $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_f
 #@Nilesh@03112025#insert user api
 $route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
 
+// @Nilesh@29102025#api to store data in data-model table
+$route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDataModelData";
 ?>
 

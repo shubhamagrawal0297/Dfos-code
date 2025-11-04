@@ -40,6 +40,7 @@ class UserCreateControllerApi extends REST_Controller
             $company_id = $decodedToken->company_id ?? 0;
             $user_role = 3;
             $password = "Dfos@12345";
+            $edit_user_id = 0;
 
             //Check if firstname contain numbers, spaces, or special characters
             $checkFirstName = $this->alpha_space($firstname);
@@ -62,44 +63,60 @@ class UserCreateControllerApi extends REST_Controller
                 ];
                 $this->response($response, 404);
             }
-           
 
-            //Check if email already exists with join to companies table
-            $this->db->select('email');
+            
+            $this->db->select("u.user_id");
             $this->db->from('users u');
             $this->db->join('companies c','u.company_id = c.company_id','inner');
             $this->db->where('u.email',$email);
-            $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
-            $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
-            $this->db->limit(1);
-            $email_already = $this->db->get();
-            if ($email_already->num_rows() > 0) {
-                $response = [
-                    'status' => 'error',
-                    'message' => 'Email already exists.',
-                    'Root' => ['email' => $email]
-                ];
-                $this->response($response, 404);
-            }
-            //End email
-
-            //Check if employee already exists with join to companies table
-            $this->db->select('employee_id');
-            $this->db->from('users u');
-            $this->db->join('companies c','u.company_id = c.company_id','inner');
             $this->db->where('u.employee_id',$employee_id);
-            $this->db->where('u.company_id',$company_id);
             $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
             $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
             $this->db->limit(1);
-            $employee_already = $this->db->get();
-            if ($employee_already->num_rows() > 0) {
-                $response = [
-                    'status' => 'error',
-                    'message' => 'Employee ID already exists',
-                    'Root' => ['employee_id' => $employee_id]
-                ];
-                $this->response($response, 404);
+            $user_already = $this->db->get();
+           
+            if ($user_already->num_rows() > 0) {
+                $user_data = $user_already->row();
+                $edit_user_id = $user_data->user_id;
+
+            }else{
+                //Check if email already exists with join to companies table
+                $this->db->select('email');
+                $this->db->from('users u');
+                $this->db->join('companies c','u.company_id = c.company_id','inner');
+                $this->db->where('u.email',$email);
+                $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
+                $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
+                $this->db->limit(1);
+                $email_already = $this->db->get();
+                if ($email_already->num_rows() > 0) {
+                    $response = [
+                        'status' => 'error',
+                        'message' => 'Email already exists.',
+                        'Root' => ['email' => $email]
+                    ];
+                    $this->response($response, 404);
+                }
+                //End email
+
+                //Check if employee already exists with join to companies table
+                $this->db->select('employee_id');
+                $this->db->from('users u');
+                $this->db->join('companies c','u.company_id = c.company_id','inner');
+                $this->db->where('u.employee_id',$employee_id);
+                $this->db->where('u.company_id',$company_id);
+                $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
+                $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
+                $this->db->limit(1);
+                $employee_already = $this->db->get();
+                if ($employee_already->num_rows() > 0) {
+                    $response = [
+                        'status' => 'error',
+                        'message' => 'Employee ID already exists',
+                        'Root' => ['employee_id' => $employee_id]
+                    ];
+                    $this->response($response, 404);
+                }
             }
 
             if ($password) {
@@ -117,18 +134,24 @@ class UserCreateControllerApi extends REST_Controller
                 "user_role" => $user_role,
                 "company_id" => $company_id,
                 "user_status" => 0,
-                "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME
             );
 
             if ($user_modules) {
                 $insertData['user_modules'] = $user_modules;
             }
-            if ($password) {
+            if ($password && $edit_user_id == 0) {
                 $insertData['password'] = $password_en;
             }
-            $last_insert_id = $this->Sitefunction->insertData("users",$insertData);
-
+            if($edit_user_id > 0){
+                $this->Sitefunction->updateData("users", "user_id", $edit_user_id, $insertData);
+                $last_insert_id = $edit_user_id;
+                $message = "User updated successfully";
+            }else{
+                $insertData['created_at'] = CURRENT_DATETIME;
+                $last_insert_id = $this->Sitefunction->insertData("users",$insertData);
+                $message = "User created successfully";
+            }
             if($last_insert_id && !empty($user_forms)){
                 $result = $this->db->select("fvf_main_form_id,assigned_users")->from("form_via_form_main_forms")->where_in("fvf_main_form_id", $user_forms)->get()->result();
                 foreach ($result as $row) {
@@ -154,10 +177,9 @@ class UserCreateControllerApi extends REST_Controller
                     $this->db->update('form_via_form_main_forms', ['assigned_users' => $updated_users]);
                 }
             }
-            
             $response = [
                 'status' => 'success',
-                'message' => 'User created successfully',
+                'message' => $message,
                 'Root' => ['user_id' => $last_insert_id]
             ];
             $this->response($response, 200);
