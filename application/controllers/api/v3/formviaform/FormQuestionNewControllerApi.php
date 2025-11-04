@@ -91,6 +91,17 @@ class FormQuestionNewControllerApi extends REST_Controller
                     {
                         continue;
                     }
+                    else
+                    {
+                        foreach($questionOptions as $opt)
+                        {
+                            $checkOptionExist = $this->db->query('SELECT * FROM form_via_form_main_fields_opt_questions f WHERE f.rel_option_id = '.$opt->ans_opt_question_id)->num_rows();
+                            if($checkOptionExist == 0)
+                            {
+                                $opt->rel_option_exists = 0;
+                            }
+                        }
+                    }
                 endif;
                 if ($value->answer_type == 'Material' && $value->question_material):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "question_material" => $value->question_material));

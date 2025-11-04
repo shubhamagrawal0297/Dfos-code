@@ -3892,4 +3892,7 @@ $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/
 
 #@mitesh@07102025#ActivityScreenTableView
 $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
+#@mitesh@15102025#BotRetrigger
+$route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaFormReportController/botRetrigger";
+#end@mitesh@15102025
 ?>

@@ -3991,5 +3991,97 @@ class FormViaFormReportController extends CI_Controller
         $query = $this->db->get();
         return $query->result_array();
     }
+
+    #@mitesh@15102025#BotRetrigger
+    public function getBot()
+    {
+        $auditId = $this->input->get('audit_id');
+        $formId = $this->input->get('form_id');
+
+        // ✅ Use Query Builder for safety
+        $botData = $this->db->where('deleted_at IS NULL', null, false)
+                        ->where('form_id', $formId)
+                        ->get('bot_configurations')
+                        ->result();
+        $data = [
+            'botData' => $botData,
+            'audit_id' => $auditId,
+            'form_id' => $formId,
+        ];
+
+        // print_r($data);exit;
+        if (!empty($data)) {
+            // ✅ View rendering
+            $view = $this->load->view('form_via_form/report/bot_popup', $data, true);
+            $response = [
+                'status' => true,
+                'view'   => $view
+            ];
+        } else {
+            $response = [
+                'status' => false,
+                'view'   => '' // ✅ Prevent undefined variable error
+            ];
+        }
+
+        echo json_encode($response);
+        exit;
+    }
+
+    #@mitesh@15102025#BotRetrigger
+    public function botRetrigger()
+    {
+        $botId = $this->input->post('bot_id');
+        $auditId = $this->input->post('audit_id');
+        $formId = $this->input->post('form_id');
+
+        if($botId && $auditId && $formId)
+        {
+            $this->load->model("v3/BotModel");
+ 
+            $formData = $this->db->query("SELECT * FROM form_via_form_main_audits f WHERE f.fvf_main_audit_id=$auditId")->row();
+            if($formData)
+            {
+                $nc_id = $formData->nc_id??null;
+            
+                if ($formData->linked_mainaudit_id && !$formData->nc_id) {
+                    $this->db->select('nc_id')
+                            ->from('form_via_form_main_audits')
+                            ->where('(nc_id IS NOT NULL OR nc_id != 0)', null, false)
+                            ->where('fvf_main_audit_id', $formData->linked_mainaudit_id)
+                            ->where('deleted_at', '0000-00-00 00:00:00');
+                    $ncData = $this->db->get()->row();
+                    $nc_id = ($ncData && $ncData->nc_id) ? $ncData->nc_id : $data->nc_id;
+                }
+
+                $argb = array(
+                    "form_id" => $formData->fvf_main_form_id,
+                    "audit_id" => $formData->fvf_main_audit_id,
+                    "audit_date" => $formData->created_at,
+                    "nc_id" => $nc_id,
+                    "next_form_json" => '',
+                    "url" => site_url()
+                );
+                $botResponse = $this->BotModel->auditSubmitBotApi($argb);
+
+                if($botResponse)
+                {
+                    $this->session->set_flashdata('success', 'BOT Re-triggered successfully.');
+                }
+                else
+                {
+                    $this->session->set_flashdata('success', 'BOT Re-trigger failed.');
+                }
+            }
+            else
+            {
+                $this->session->set_flashdata('error', 'Audit data not found.');
+            }
+        }
+        else{
+            $this->session->set_flashdata('error', 'Invalid parameters.');
+        }
+        redirect($_SERVER['HTTP_REFERER']);
+    }
     // end
 }
