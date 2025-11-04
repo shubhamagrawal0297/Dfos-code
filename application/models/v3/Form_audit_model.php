@@ -1017,7 +1017,9 @@ class Form_audit_model extends CI_Model
         //End@kiran@14032024
 
         //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
-        $objectpass['Obtained Score : '] = $auditData->total_score_obtain . ' out of ' . $auditData->total_score_max;
+        if($auditData->total_score_max > 0){
+            $objectpass['Obtained Score : '] = $auditData->total_score_obtain . ' out of ' . $auditData->total_score_max;
+        }
         //end@kiran
 
         $data = $objectpass && is_array($objectpass) ? array_filter($objectpass) : [];

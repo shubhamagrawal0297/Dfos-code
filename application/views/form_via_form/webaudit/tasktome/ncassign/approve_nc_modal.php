@@ -94,8 +94,8 @@
 </script>
 <script>
 document.getElementById("nc_approver_remark").addEventListener("input", function () {
-    // Allow only letters, numbers, spaces, and basic punctuation if needed
-    this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '');
+    // Allow letters, numbers, spaces, dot and underscore
+    this.value = this.value.replace(/[^a-zA-Z0-9\s._]/g, '');
 });
 </script>
 <script>
