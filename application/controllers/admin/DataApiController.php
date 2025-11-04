@@ -47,7 +47,7 @@ class DataApiController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
-        $data['list'] = $this->db->query('select * from dataAPi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.')')->result();
+        $data['list'] = $this->db->query('select * from dataAPi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') order by id desc')->result();
         // $data['list'] = $this->Sitefunction->fetchData(
         //     "dataApi",
         //     [
@@ -275,55 +275,59 @@ class DataApiController extends CI_Controller
             // if (!$query || $query == '') {
             //     die("No query found in the provided code for VALIDATION method.");
             // }
-
+            
             // set code to just the query for wrapping in template
             $i = 1;
-            foreach ($snippets as $snippet) {
-                //$code = $snippet; // Use the last snippet found
-                $querySections .= "
-                    \$query{$i} = \"{$snippet}\";
-                    \$trimmedQuery = ltrim(\$query{$i});
-
-                    \$queryResult{$i} = \$this->db->query(\$query{$i});
-                    // Check for database errors
-                    if (!\$queryResult{$i}) {
-                        http_response_code(500);
-                        header('Content-Type: application/json');
-                        echo json_encode([
-                            'status' => 'error',
-                            'message' => 'Database Error',
-                            'error' => \$this->db->error(),
-                            'data' => ['records' => []]
-                        ]);
-                        die;
+            if (!empty($snippets) && is_array($snippets)) {
+                foreach ($snippets as $snippet) {
+                    if (empty($snippet)) {
+                        continue;
                     }
+                    //$code = $snippet; // Use the last snippet found
+                    $querySections .= "
+                        \$query{$i} = \"{$snippet}\";
+                        \$trimmedQuery = ltrim(\$query{$i});
 
-                    \$data{$i} = \$queryResult{$i}->result_array();
-                    //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}, true));
-                    if(empty(\$data{$i})) {
-                        http_response_code(404);
-                        header('Content-Type: application/json');
-                        echo json_encode([
-                            'status' => 'error',
-                            'message' => 'No Data Found From Query..',
-                            'data' => ['records' => []]
-                        ]);
-                        die;
-                    }
+                        \$queryResult{$i} = \$this->db->query(\$query{$i});
+                        // Check for database errors
+                        if (!\$queryResult{$i}) {
+                            http_response_code(500);
+                            header('Content-Type: application/json');
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'Database Error',
+                                'error' => \$this->db->error(),
+                                'data' => ['records' => []]
+                            ]);
+                            die;
+                        }
 
-                    // Get all field names and values dynamically
-                    \$queryVal{$i} = '';
-                    //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}[0], true));
-                    foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
-                        \$queryVal{$i} = \$fieldValue;
-                        //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
-                        \$\$fieldName = \$fieldValue;
-                        //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
-                    }
-                ";
-                $i++;
+                        \$data{$i} = \$queryResult{$i}->result_array();
+                        //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}, true));
+                        if(empty(\$data{$i})) {
+                            http_response_code(404);
+                            header('Content-Type: application/json');
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'No Data Found From Query..',
+                                'data' => ['records' => []]
+                            ]);
+                            die;
+                        }
+
+                        // Get all field names and values dynamically
+                        \$queryVal{$i} = '';
+                        //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}[0], true));
+                        foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
+                            \$queryVal{$i} = \$fieldValue;
+                            //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
+                            \$\$fieldName = \$fieldValue;
+                            //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
+                        }
+                    ";
+                    $i++;
+                }
             }
-            //echo '<pre>';print_r(\$querySections);die;
         }
 
         // Clean up the code by removing comments
@@ -442,12 +446,14 @@ class {$className}
 
         try {
             // Validate token
-            $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
-            if (!$decodedToken) {
-                http_response_code(401);
-                header('Content-Type: application/json');
-                echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
-                die;
+            if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
+                $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+                if (!$decodedToken) {
+                    http_response_code(401);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
+                    die;
+                }
             }
 
             // Prepare arguments

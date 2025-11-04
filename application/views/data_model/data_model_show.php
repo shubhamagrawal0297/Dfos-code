@@ -65,15 +65,10 @@ $this->load->view("layout/header");
                             <thead>
                                 <tr>
                                     <th>Action</th>
-                                    <?php foreach ($columns_list as $key => $value) : ?>
-                                        <?php if($value != 'created_at' && $value != 'id' && $value != 'updated_at' && $value != 'deleted_at' && $value != 'reference_audit_id') : ?>
-                                            <?php 
-                                                if($value != 'id') {
-                                                    $column_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_column",$value,"data_tag_name",array("data_model_id"=>$data_model_id),"","","","row")->data_tag_name ?? ''; 
-                                                    $column_name = $column_name.'('.$value.')';
-                                                }
-                                            ?>
-                                            <th><?=$column_name;?></th>
+
+                                    <?php foreach ($tags_list as $key => $value) : ?>
+                                        <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
+                                            <th><?=$value->data_tag_name;?></th>
                                         <?php endif;?>
                                     <?php endforeach; ?>
                                 </tr>
@@ -85,8 +80,9 @@ $this->load->view("layout/header");
                                             <input type="hidden" name="id[<?=$rowindex;?>]" value="<?=$row->id?>">
                                             <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"></i>
                                         </td>
-                                        <?php foreach ($columns_list as $key => $columnname) : ?>
-                                            <?php if($columnname != 'created_at' && $columnname != 'id' && $columnname != 'updated_at' && $columnname != 'deleted_at' && $columnname != 'reference_audit_id') : ?>
+                                        <?php foreach ($tags_list as $key => $value) : ?>
+                                            <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
+                                                <?php $columnname = $value->data_tag_column; ?>
                                                 <td>
                                                     <input type="text" class="form-control" name="<?=$columnname?>[<?=$rowindex;?>]" value="<?=$row->$columnname;?>" >
                                                 </td>
@@ -150,8 +146,9 @@ $this->load->view("layout/header");
     $(".addValueNew").click(function(){
         total_count++;
         var row_html = '<tr><td><input type="hidden" name="id['+total_count+']" value="0"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="" data-rel="checkboxOptionTable"></i></td>';
-        <?php foreach ($columns_list as $key => $columnname) : ?>
-            <?php if($columnname != 'created_at' && $columnname != 'id' && $columnname != 'updated_at' && $columnname != 'deleted_at' && $columnname != 'reference_audit_id') : ?>
+        <?php foreach ($tags_list as $key => $value) : ?>
+            <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
+                <?php $columnname = $value->data_tag_column; ?>
                 row_html += '<td><input type="text" class="form-control" name="<?=$columnname?>['+total_count+']" value="" ></td>';
             <?php endif;?>
         <?php endforeach; ?>

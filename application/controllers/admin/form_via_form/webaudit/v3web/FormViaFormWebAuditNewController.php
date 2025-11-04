@@ -1497,8 +1497,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //end@mitesh@27052025#ExternalAPI_Decode_Json
 
         $reference_screen_name = $this->input->post('reference_screen_name'); #@mitesh@23092025
-
-        // echo "<pre>";print_r($post_data); die;
+        
+        //@mitesh@03112025#PostDataInJsonFormat
+        $post_data_data = $post_data;
+        $post_data_data['form_answer_json'] =json_decode($post_data['form_answer_json'], true);
+        $post_data['form_data'] = json_encode($post_data_data);
+        //end@mitesh@03112025#PostDataInJsonFormat
+        
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
@@ -3814,6 +3819,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_number_value = $this->input->post('is_number_value');
         $fvf_section_id = $this->input->post('fvf_section_id');
         $uniqueSectionCount = $this->input->post('uniqueSectionCount');
+        $uniqueQuestionCount = $this->input->post('uniqueQuestionCount');
         $fvf_main_field_id = $this->input->post('fvf_main_field_id');
         $value = $this->input->post('value');
         $remove_btn = $this->input->post('remove_btn');
@@ -3822,6 +3828,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             'is_number_value' => $is_number_value,
             'fvf_section_id' => $fvf_section_id,
             'uniqueSectionCount' => $uniqueSectionCount,
+            'uniqueQuestionCount' => $uniqueQuestionCount,
             'fvf_main_field_id' => $fvf_main_field_id,
             'value' => $value,
             'remove_btn' => $remove_btn

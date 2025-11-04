@@ -1757,7 +1757,6 @@ class FormViaFormGuiController extends CI_Controller
             //End@kiran@15092023
 
             //@kiran@31052024#informationForm - Delete Information node
-            print_r($connectorData);die();
             if ($connectorData->nodeName == 'information_form' && $connectorData->typeID) {
                 $infoForm = $connectorData->typeID;
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);

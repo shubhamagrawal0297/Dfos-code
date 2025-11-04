@@ -1566,9 +1566,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         $whereCondition = array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id);
                     }
 
-                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id")[0] ?? false;
+                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id,ref_fvf_main_op_quest_audit_id")[0] ?? false;
 
                     if($hideAuditData):
+                        //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard - For level 2 hidden question answer there is no need of fvf_main_ans_id
+                        if($hideAuditData->ref_fvf_main_op_quest_audit_id)
+                        {
+                            $insertHideQn['fvf_main_ans_id'] = null;//To avoid update fvf_main_ans_id if record is mapped with ref id
+                        }
                         $insertHideQn['deleted_at'] = "0000-00-00 00:00:00"; //@mitesh@02072025#HiddenQuestionDrillDown - Update the deleted flag if record matched
                         $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$hideAuditData->fvf_main_op_quest_audit_id,$insertHideQn);
                     else:

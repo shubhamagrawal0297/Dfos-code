@@ -310,6 +310,11 @@ $this->load->view("layout/header");
     /* th:nth-child(6),td:nth-child(6){ min-width: 150px !important; max-width: 150px !important; }
     td:nth-child(6) .longContentColumn { width: 120px;} */
 
+
+    .rowCheckbox {
+		transform: scale(1.5); /* Increase size */
+		margin: 5px; /* Add some spacing */
+	}
 </style>
 
 <div class="m-content">
@@ -385,9 +390,10 @@ $this->load->view("layout/header");
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> ID</th>
                                 <th>Controls</th>
                                 <th>Form Name</th>
+                                <th>Qr code</th>
                                 <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
                                 <th>Version</th>
                                 <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
@@ -739,6 +745,7 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
     let dataTable;
+    let base_url = "<?= site_url(); ?>";
     $(document).ready(function() {
 
         $('#select_option').select2({
@@ -838,6 +845,8 @@ $this->load->view("layout/header");
             $('#sample_1').DataTable().destroy();
         }
 
+        var offset_start = 0;
+	    var page_limit = 10;
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
             order: [],
@@ -889,6 +898,13 @@ $this->load->view("layout/header");
                 "info": '_START_ - _END_ of _TOTAL_ items',
             },
             pageLength: 10,
+            initComplete: function() {
+            //  Append the QR button once the table initializes
+                $("div.dt-buttons").append(
+                    '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="10" id="qrcode-btn">' +
+                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+                );
+            },
             "lengthMenu": [10, 50, 100, 200, 500], //@maulik@29102024 - ## datatable default record selection dropdown added
             "bSort": false,
             'processing': true,
@@ -952,8 +968,22 @@ $this->load->view("layout/header");
             },
             columns: [
                 // fvf_main_form_id
+                // {
+                //     data: 'fvf_main_form_id'
+                // },
                 {
-                    data: 'fvf_main_form_id'
+                    data: null,
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        if (detail.fvf_main_form_id) {
+                                html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.fvf_main_form_id}" />`;
+                        }
+                        html_action += detail.fvf_main_form_id;
+
+                        html_action += `</div> `;
+
+                        return html_action;
+                    },
                 },
                 // controls
                 /*{
@@ -1189,6 +1219,16 @@ $this->load->view("layout/header");
                         }
                     }
                     // end
+                },
+                { 
+                    data:'',
+                    render: function (data, type, detail, meta) {
+                        var html_action = '';
+                        if(detail.fvf_main_qrcode != ''){
+                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
+                        }
+                        return html_action;
+                    },
                 },
                 //@pravesh@24052024 - Workflow Update status
                 //@maulik@17062024 - add 2 more status type hidden, Master File
@@ -1438,6 +1478,16 @@ $this->load->view("layout/header");
                 $(".is_schedule_audit_form").bootstrapSwitch();
                 $(".cronjob_status").bootstrapSwitch();
                 $(".subform_enabledisable").bootstrapSwitch();
+
+                page_limit = settings.oAjaxData.length;
+                offset_start = settings.oAjaxData.start;
+                if ($('#qrcode-btn').length) {
+                    $('#qrcode-btn')
+                        .attr('rel', offset_start)
+                        .attr('data-id', page_limit);
+                } else {
+                    console.warn('QR Code button not found in DOM');
+                }
             },
             aoColumnDefs: [{
                 bSortable: false,
@@ -2300,3 +2350,61 @@ $(document).on("click", '.users_mainform_model', function(){
     }
 </script>
 <!-- @end@kiran -->
+
+
+<!-- @Nilesh@27102025#check all checkbox selected and download selected checkbox qr code in pdf -->
+<script>
+	$(document).ready(function () {
+		// When checkAll checkbox is clicked
+		$('.checkAll').on('change', function () {
+			// Check or uncheck all checkboxes based on the state of checkAll
+			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		});
+
+		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
+		$(document).on('change', '.rowCheckbox', function () {
+			if (!$('.rowCheckbox:checked').length) {
+				$('.checkAll').prop('checked', false);
+			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+				$('.checkAll').prop('checked', true);
+			}
+		});
+	});
+
+    //  Works even for dynamically created buttons
+	$(document).on("click", "#qrcode-btn", function() {
+		let offset_start = $(this).attr('rel');
+		let page_limit   = $(this).attr('data-id');
+
+        var sort_order = $('#sort_order').val();
+
+		// Example: open the PDF in a new tab
+		var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit;
+
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			fvf_main_form_id : cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		
+
+		var fvf_main_form_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+
+
+		// console.log(fvf_main_form_id);
+
+		if (fvf_main_form_id.length > 0) {
+			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?fvf_main_form_ids= " + fvf_main_form_id + "&sort=" + sort_order;
+		}else{
+			// Example: open the PDF in a new tab
+			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit + "&sort=" + sort_order;
+		}
+		
+		window.open(pdf_url);
+	});
+</script>
+<!-- end -->
