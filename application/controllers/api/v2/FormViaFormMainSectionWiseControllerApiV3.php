@@ -1044,7 +1044,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $insert_audit['approval_type'] = 2;//Approver Node level
                 endif;
                 if(!$insert_audit['approval_type']):
-                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"], 'id')[0] ? 3 : $insert_audit['approval_type'];
+                    //@kiran@04112025 - Bug Fix - Sequence approval type approver_id > 0 condition added
+                    $isSequenceApproval = $this->db->select('id')
+                        ->from('form_via_form_main_approvers')
+                        ->where('form_id', $fvf_main_form_id)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->where('approver_id > ',0)
+                        ->get()
+                        ->row();
+                    if($isSequenceApproval){
+                        $insert_audit['approval_type'] = 3;//Sequence Approval
+                    }
+                    //end@kiran@04112025
                 endif;
                 //End@kiran@15052024
                 
