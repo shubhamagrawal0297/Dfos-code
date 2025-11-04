@@ -82,6 +82,15 @@ if(!empty($group_id) )
     .swal2-icon.swal2-warning {
         font-size: 15px !important;/* Adjust the icon size as needed */
     }
+
+    /* #@mitesh@15102025#BotRetrigger */
+     /* Increase question column width */
+    #sample_1 thead th:nth-child(9),
+    #sample_1 tbody td:nth-child(9) {
+        text-align: center;
+        width: 400px !important;
+        color:black
+    }
 </style>
 <!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/datatable/jquery.dataTables.min.js"></script> -->
 <!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/moment.min.js"></script> -->
@@ -118,10 +127,7 @@ if(!empty($group_id) )
                         <th><?= $remark_clm->columnName; ?></th>
                         <th><?= $qr_code_clm->columnName; ?></th>
                         <th><?= $audited_by_clm->columnName; ?></th>
-                        <th>Action</th><!-- @maulik @20112024 ##userpersona -->
-                        <!-- <?php if ($isAuditDeleteAvailable) : ?>
-                            <th>Action</th>
-                        <?php endif; ?> -->
+                        <th style="text-align: center;">Action</th><!-- @maulik @20112024 ##userpersona -->
                     </tr>
                 </thead>
             </table>
@@ -145,6 +151,30 @@ if(!empty($group_id) )
                 <div class="consumption_div">
 
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- #@mitesh@15102025#BotRetrigger -->
+<div class="modal fade" id="retrigger_bot_modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Bot Re-Trigger
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
@@ -431,6 +461,10 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                                     </div>
                                 </div>`;
                         }
+
+                        // #@mitesh@15102025#BotRetrigger
+                        html_action+=`<a title="Bot Retrigger" style="cursor: pointer;" onclick="retrigger(${detail.fvf_main_audit_id},${detail.fvf_main_form_id})">
+                        <img src="<?=site_url('assets/image_used/robot.png')?>" width="22" style="margin-left:6px;margin-bottom:11px">`;
                         // end
                         return html_action;
                     },
@@ -486,5 +520,31 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
             document.getElementById(`deleteForm${id}`).submit();
         }
     }
+
+    // #@mitesh@15102025#BotRetrigger
+    function retrigger(auditId,formId)
+    {
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/form_via_form/FormViaFormReportController/getBot',
+            data:{
+                audit_id:auditId,
+                form_id:formId,
+            },
+            success: function(response) {
+                response = JSON.parse(response);
+                if(response && response.status)
+                {
+                    $("#retrigger_bot_modal .modal-body").html(response.view);
+                    $("#retrigger_bot_modal").modal("show");
+                }
+                else
+                {
+                    swal.fire("No bot found to retrigger")
+                }
+            }
+        });
+    }
+
 </script>
 <!-- End making Pagination and Proxy date Edit/Show :changes by vipin@14Apr2023 -->
