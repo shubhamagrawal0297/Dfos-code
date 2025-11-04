@@ -128,7 +128,6 @@ if(!empty($group_id) )
                         <th><?= $qr_code_clm->columnName; ?></th>
                         <th><?= $audited_by_clm->columnName; ?></th>
                         <th style="text-align: center;">Action</th><!-- @maulik @20112024 ##userpersona -->
-                        <?php endif; ?> -->
                     </tr>
                 </thead>
             </table>
