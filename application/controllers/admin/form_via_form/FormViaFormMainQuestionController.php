@@ -4883,7 +4883,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                     //@mitesh@18082025#PQCS_Create_Checksheet
                     if(!$newWorkFlowCreated)
                     {
+                        $linkedFormName = $this->db->query("SELECT fvf_main_form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $fvf_main_form_id . "';")->row();
+                        $assignedUsers = "";
                         $checkSheetName = "Tier II Supplier";
+                        if($linkedFormName)
+                        {
+                            $checkSheetName .= " - " . $linkedFormName->fvf_main_form_name;
+                            $assignedUsers = $linkedFormName->assigned_users;
+                        }
                         $originalName = $checkSheetName;
                         $counter = 1;
 
@@ -4900,6 +4907,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "parent_node_no" => "1",
                             "fvf_main_form_name" => $checkSheetName,
                             "fvf_main_form_status" => "0",
+                            "assigned_users" => $assignedUsers,
                             "user_node" => "1_2",
                             "is_sequence_wise_audit" => 0,
                             "is_signature" => 0,
@@ -4921,6 +4929,30 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
                         if($fvfMainFormId)
                         {
+                            /** Insert into form_via_form_node_connector */
+                            $nodeArray = [
+                                [
+                                    'fvf_main_form_id'=>$fvfMainFormId,
+                                    'left_node_type'=>'main_form',
+                                    'left_node_id'=>$fvfMainFormId,
+                                    'node1'=>'1',
+                                    'node2'=>'2',
+                                    'nodeName'=>'users',
+                                    'created_at'=>CURRENT_DATETIME,
+                                ],
+                                [
+                                    'fvf_main_form_id'=>$fvfMainFormId,
+                                    'left_node_type'=>'main_form',
+                                    'left_node_id'=>$fvfMainFormId,
+                                    'node1'=>'1',
+                                    'node2'=>'3',
+                                    'nodeName'=>'schedule',
+                                    'created_at'=>CURRENT_DATETIME,
+                                ]
+                            ];
+
+                            $this->db->insert_batch('form_via_form_node_connector', $nodeArray);
+                            
                             /*Generate QR*/
                             $qrdata = array("fvf_main_form_id" => $fvfMainFormId, "module_id" => $this->module_id);
                             $qrdata['type'] = "main_form";
@@ -4931,11 +4963,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $newWorkFlowCreated = true;
 
                             //Create Section
-                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId);
+                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
                             
                             //Get Questions for PQCS in reference of linked form
-                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID")->result_array();
-                            
+                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+
                             //Create Questions
                             foreach ($mainFormQuestions as $question) {
                                 // Remove primary key field
@@ -7220,7 +7252,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     //@end
 
-    public function getSectionId($processName, $fvf_main_form_id)
+    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "")
     {
         $processName = trim($processName);
 
@@ -7240,6 +7272,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "created_at" => CURRENT_DATETIME
             );
+
+            if($isRepeatSection){
+                $insertSection['is_repeat_section'] = 1;
+                $insertSection['is_repeat_label'] = $repeatSectionLabel;
+            }
 
             $sectionID = $this->Sitefunction->insertData(
                 "form_via_form_main_sections",
@@ -8407,6 +8444,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $this->db
                             ->where('linked_main_form', $form['fvf_main_form_id'])
                             ->update('form_via_form_main_forms', $deleteUp);
+                            
+                        //Update form_via_form_node_connector
+                        $this->db
+                            ->where('fvf_main_form_id', $form['fvf_main_form_id'])
+                            ->update('form_via_form_node_connector', $deleteUp);
                     }
                 }
 
@@ -8626,11 +8668,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         if(count($questions) > 0)
         {
             //Get Form Name
-            $formName = $this->db->query("SELECT fvf_main_form_name FROM form_via_form_main_forms WHERE fvf_main_form_id = $mainFormId")->row();
+            $formName = $this->db->query("SELECT fvf_main_form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = $mainFormId")->row();
             if($formName)
             {
-                $checkSheetName = $formName->fvf_main_form_name. " - ".$type;
+                $checkSheetName = $type ." - ". $formName->fvf_main_form_name;
                 $originalName = $checkSheetName;
+                $assignedUsers = $formName->assigned_users;
                 $counter = 1;
 
                 // Check if the form name already exists
@@ -8647,6 +8690,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "parent_node_no" => "1",
                     "fvf_main_form_name" => $checkSheetName,
                     "fvf_main_form_status" => "0",
+                    "assigned_users" => $assignedUsers,
                     "user_node" => "1_2",
                     "is_sequence_wise_audit" => 0,
                     "is_signature" => 0,
@@ -8668,6 +8712,31 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
                 if($fvfMainFormId)
                 {
+                    /** Insert into form_via_form_node_connector */
+                    $nodeArray = [
+                        [
+                            'fvf_main_form_id'=>$fvfMainFormId,
+                            'left_node_type'=>'main_form',
+                            'left_node_id'=>$fvfMainFormId,
+                            'node1'=>'1',
+                            'node2'=>'2',
+                            'nodeName'=>'users',
+                            'created_at'=>CURRENT_DATETIME,
+                        ],
+                        [
+                            'fvf_main_form_id'=>$fvfMainFormId,
+                            'left_node_type'=>'main_form',
+                            'left_node_id'=>$fvfMainFormId,
+                            'node1'=>'1',
+                            'node2'=>'3',
+                            'nodeName'=>'schedule',
+                            'created_at'=>CURRENT_DATETIME,
+                        ]
+                    ];
+
+                    $this->db->insert_batch('form_via_form_node_connector', $nodeArray);
+
+
                     /*Generate QR*/
                     $qrdata = array("fvf_main_form_id" => $fvfMainFormId, "module_id" => $this->module_id);
                     $qrdata['type'] = "main_form";
@@ -8680,6 +8749,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                     
                     //Create Questions
                     foreach ($questions as $question) {
+
+                        $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
+
                         // Remove primary key field
                         unset($question['fvf_main_field_id']);
                         
@@ -8687,7 +8759,17 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
                         $question['fvf_section_id'] = $sectionId; // new section id
 
-                        $this->Sitefunction->insertData("form_via_form_main_fields", $question);
+                        $questionID = $this->Sitefunction->insertData("form_via_form_main_fields", $question);
+
+                        if($fieldOptions)
+                        {
+                            foreach ($fieldOptions as $option) {
+                                // Remove primary key field
+                                unset($option->fvf_main_field_option_id);
+                                $option->fvf_main_field_id = $questionID; // new field id
+                                $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                            }
+                        }
                     }
                 }
             }
