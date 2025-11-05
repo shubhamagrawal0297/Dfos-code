@@ -599,6 +599,10 @@ Class FormViaFormScheduleModel extends CI_Model
         $offset = $arg['offset'];
         //$filter_status = $offset && !$filter_status ? 1 : $filter_status;
 
+        //@kiran@05112025#scheduledayselection - 397874 // Map current date to numeric day: Monday=1 ... Sunday=7
+        $today = date('N', strtotime($date));
+        //end@kiran
+
         $this->db->select("
             sd.*,
             sdinter.id,
@@ -634,6 +638,14 @@ Class FormViaFormScheduleModel extends CI_Model
         //@kiran@02072024 - Bug :- Schedule has expired in 2023, but even after that it is still visible in today's date.
         $this->db->where("('".$date."' BETWEEN DATE(sd.fvf_schedule_startdate) AND DATE(sd.fvf_schedule_enddate))");
         //End
+
+        //@kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected // If sd.active_days is NULL or empty -> allow (no restriction), else require today's day to be present in active_days
+        $this->db->group_start();
+            $this->db->where("sd.active_days IS NULL");
+            $this->db->or_where("sd.active_days = ''");
+            $this->db->or_where("FIND_IN_SET(".$today.",sd.active_days) !=",0);
+        $this->db->group_end();
+        //end@kiran@05112025
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
 
