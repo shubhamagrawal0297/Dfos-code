@@ -1284,7 +1284,9 @@ class FormViaFormScheduleController extends CI_Controller
                         //@kiran@22112023
                         $form_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(1) . $row)->getValue();
                         if (!$form_id){
-                            throw new Exception('Checksheet id is required. Please check your Excel file.');
+                            //throw new Exception('Checksheet id is required. Please check your Excel file.');//line commented by @kiran@05112025
+                            // Skip empty form_id rows
+                            continue; //@kiran@05112025 - To resolve checksheet id is required error when form id is empty
                         }
 
                         $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,module_id")[0] ?? "";
