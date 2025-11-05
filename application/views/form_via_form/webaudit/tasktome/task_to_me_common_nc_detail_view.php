@@ -196,9 +196,9 @@
 
                             <?php if (!empty(get_object_vars($value->nc_approve_data))) : ?>
                                 <br>
-                                <p class="mt-2 col-md-6"><strong>NC approve status : </strong><?= $value->nc_approve_data->nc_approve_status_name; ?></p><br>
+                                <p class="mt-2 col-md-6"><strong>NC approval status : </strong><?= $value->nc_approve_data->nc_approve_status_name; ?></p><br>
                                 <p class="col-md-6"><strong>NC approval remark : </strong><?= $value->nc_approve_data->nc_approver_remark; ?></p><br>
-                                <p class="col-md-6"><strong>NC approved by : </strong><?= $value->nc_approve_data->nc_approved_by; ?></p><br>
+                                <p class="col-md-6"><strong>NC approved/rejected by : </strong><?= $value->nc_approve_data->nc_approved_by; ?></p><br>
                             <?php endif; ?>
 
                             <?php if ($value->ncform_obj->is_nc_detail_btn) : ?>

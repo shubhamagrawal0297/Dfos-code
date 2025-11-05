@@ -607,4 +607,39 @@ class FormWebTaskToMeController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     //End@kiran
+
+    //@kiran@30102025#ncauditstableview
+    public function ncAuditTaskListTableView(){
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        $no_header_enable = 0;
+        if (!isset($dynamic_labels->tab_nc_audit)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+        $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
+        $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0&filter_status=" . $filter_status;
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_audits_table_view', ['nc_list' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'nc-audit-list', 'dynamic_labels' => $dynamic_labels, 'no_header_enable' => $no_header_enable]);
+    }
+    public function ncTaskAuditListFilterTableView()
+    {
+        $newURL = $this->input->post('newUrl');
+        if ($newURL) {
+            set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
+        }
+        $offset = $this->input->post('offset');
+        $requestHeader = $this->getRequestFilter();
+        $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        $nc_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $dynamic_labels = $this->getDynamicLabel();
+        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_table_view_tbody', [
+            'nc_list' => $nc_list->Root,
+            'dynamic_labels' => $dynamic_labels
+        ], TRUE);
+        $nc_list->view = $view;
+        echo json_encode($nc_list);
+    }
+    //end@kiran@30102025#ncauditstableview
 }

@@ -191,7 +191,9 @@ Class Form_task_model extends CI_Model {
         //$sql .= " AND (a.approve_status = 1 OR approval_type = 0)"; // approval_type 0 means no approval flow
         //End
         
-        $sql .=") ORDER BY answer_id DESC
+        //@kiran@12092025#ncassigntab_itc - The code has been added to resolve the issue related to multiple NC approval status entries against a single answer showing multiple records in the NC list. A GROUP BY clause has been added using ans.fvf_main_ans_id.
+        
+        $sql .=" GROUP BY ans.fvf_main_ans_id ) ORDER BY answer_id DESC
         LIMIT {$arg->offset}, {$arg->pagelimit}";
         
         //@kiran@21082024 - BUG - NC Listing View Showing Duplicate : changed order by audit_date to order by answer_id
@@ -822,7 +824,7 @@ Class Form_task_model extends CI_Model {
         // $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');//@kiran@20052025 line commented - deleted secondary audits issue in secondary tab
         /*$this->db->join(
             'form_via_form_main_audits sa', 
-            "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00'",
+            "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND (sa.deleted_at = '0000-00-00 00:00:00' AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL))",
             'LEFT'
         );*///@kiran@20052025 - deleted secondary audits issue in secondary tab
         //@kiran@15102025 - Retrigger secondary based on resubmission flag
@@ -970,6 +972,16 @@ Class Form_task_model extends CI_Model {
             )
         ";
         //end@kiran@05062025
+
+        //@kiran@25092025 - The NC audit is showing green, even though there are pending NCs in the details.
+        $checkAnsPendingNCquery = $this->db->select('1')
+            ->from('form_via_form_main_audit_answers ans2')
+            ->where('ans2.fvf_main_audit_id = a.fvf_main_audit_id')
+            ->where('ans2.deleted_at', '0000-00-00 00:00:00')
+            ->where('ans2.task_status', 1)
+            ->where("(ans2.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('{$arg->user_id}', ans2.workflow_userids))")
+            ->get_compiled_select();
+        //end@kiran
         
         $this->db->select("
             ans.user_id,
@@ -980,6 +992,7 @@ Class Form_task_model extends CI_Model {
             ans.is_secondary_audit,
             ans.created_at AS audit_date,
             CASE 
+                WHEN EXISTS ({$checkAnsPendingNCquery}) THEN 1
                 WHEN ( {$checkClosureSecondaryStatus} )  THEN  1
                 WHEN 
                     (ans.task_status = 1 OR alink.task_status = 1) THEN 1 
