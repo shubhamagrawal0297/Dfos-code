@@ -225,7 +225,7 @@ $this->load->view("layout/header");
             buttons: [
                 {
                     extend: 'excelHtml5',
-                    text: 'Execel',
+                    text: 'Excel',
                     titleAttr: 'Excel',
                     filename: 'Schedule_Report_<?= date("Ymd_His"); ?>',
                     exportOptions: {
@@ -234,12 +234,11 @@ $this->load->view("layout/header");
                         format: {
                             body: function (data, row, column, node) {
                                 // Handle checkbox column (first column)
-                                if (column === 0) {
-                                    // Extract only the schedule_id from the rendered HTML
-                                    const match = data.match(/value='(\d+)'/); // regex to extract numeric ID
-                                    return match ? match[1] : '';
-                                }
-
+                                // if (column === 0) {
+                                //     // Extract only the schedule_id from the rendered HTML
+                                //     const match = data.match(/value='(\d+)'/); // regex to extract numeric ID
+                                //     return match ? match[1] : '';
+                                // }
                                 // Default: return as is
                                 return data;
                             }
