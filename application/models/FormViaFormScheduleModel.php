@@ -1244,6 +1244,23 @@ Class FormViaFormScheduleModel extends CI_Model
         return $nodeData ? $nodeData : false;
     }
 
+    //@kiran@05112025#scheduledayselection - 397874
+    function getScheduleActiveDaysName($active_days){
+        if(!$active_days) return "All Days";
+        $dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+        $active_days_names = [];
+        $active_days_array = explode(',',$active_days);
+        foreach($active_days_array as $day_index){
+            $day_index = trim($day_index);
+            if(is_numeric($day_index) && isset($dayFull[$day_index - 1])){
+                $active_days_names[] = $dayFull[$day_index - 1];
+            }
+        }
+        $active_days_names = implode(', ',$active_days_names);
+        return $active_days_names;
+    }
+    //end@kiran@05112025
+
 }
 
 ?>

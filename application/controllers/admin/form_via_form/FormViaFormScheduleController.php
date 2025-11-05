@@ -110,6 +110,15 @@ class FormViaFormScheduleController extends CI_Controller
         // @maulik@22112024 - ##schedulejsondata
         $schedule_json_data = $this->input->post("schedule_json_data");
 
+        //@kiran@05112025#scheduledayselection - 397874
+        $active_days_selection = $this->input->post("active_days_selection");
+        if (!empty($active_days_selection) && is_array($active_days_selection)) {
+            $active_days_selection = implode(',', $active_days_selection);
+        } else {
+            $active_days_selection = '';
+        }
+        //end@kiran@05112025#scheduledayselection
+
         //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
         $isScheduleIcon = $this->FormViaFormScheduleModel->isScheduleIconAvailable(['fvf_main_form_id'=>$fvf_main_form_id]);
         if(!$isScheduleIcon){
@@ -182,6 +191,11 @@ class FormViaFormScheduleController extends CI_Controller
                 $fvf_overdue_reminder_users = null;
             }
             $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
+
+            // @kiran@05112025#scheduledayselection
+            $update_sc['active_days'] = $active_days_selection ? $active_days_selection : NULL;
+            //end @kiran@05112025#scheduledayselection
+
             $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $update_sc);
 
             if (!$scheduledata->is_allow_once):
@@ -294,7 +308,8 @@ class FormViaFormScheduleController extends CI_Controller
                 "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
                 //@maulik@12072024 - schedule description
                 "schedule_description" => $schedule_description ?? "",
-                "schedule_json_data" => $compactJsonData ?? "" // @maulik@22112024 - ##schedulejsondata
+                "schedule_json_data" => $compactJsonData ?? "", // @maulik@22112024 - ##schedulejsondata
+                "active_days" => $active_days_selection ? $active_days_selection : NULL, // @kiran@05112025#scheduledayselection
             );
 
             if ($id) {
