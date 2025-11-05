@@ -3892,4 +3892,7 @@ $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/
 
 #@mitesh@07102025#ActivityScreenTableView
 $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
+
+#@mitesh@04112025#PQCS_Custom_Script
+$route['admin/pqcs_custom_script'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_pqcs1_chechshheet';
 ?>

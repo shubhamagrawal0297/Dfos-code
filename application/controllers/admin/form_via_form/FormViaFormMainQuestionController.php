@@ -8793,7 +8793,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
         return true;
     }
-    
+
     //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
     function getHiddenQuestions()
     {
@@ -8854,5 +8854,185 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('success', 'Form Hidden Question updated successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    #@mitesh@04112025#PQCS_Custom_Script
+    public function create_pqcs1_chechshheet()
+    {
+        if(!$this->module_id)
+        {
+            echo "Please select module first";
+            die;
+        }
+        
+        $sql = "
+            ALTER TABLE `form_via_form_main_forms`
+            ADD `parent_form_id` INT NULL DEFAULT NULL
+            COMMENT 'For PQCS, Main form ID will be stored here when Checksheet created from PQCS 1 and 2';
+        ";
+
+        if (!$this->db->field_exists('parent_form_id', 'form_via_form_main_forms')) {
+            $this->db->query($sql);
+            echo 'parent_form_id column added successfully!';
+        }
+
+        $sql = "
+            ALTER TABLE `form_via_form_main_forms`
+            ADD `is_pqcs_processed` INT NULL DEFAULT NULL
+            COMMENT 'For PQCS Custom Script Identification';
+        ";
+
+        if (!$this->db->field_exists('is_pqcs_processed', 'form_via_form_main_forms')) {
+            $this->db->query($sql);
+            echo 'is_pqcs_processed column added successfully!';
+        }
+    
+        $fvf_main_form_id = 80218;
+
+        $isProcessed = $this->db->query("SELECT * FROM form_via_form_main_forms f WHERE f.is_pqcs_processed = 1 AND f.fvf_main_form_id = $fvf_main_form_id")->row();
+        if(!$isProcessed)
+        {
+            echo "PQCS 1 process started<br>";
+            // Get linked form id against main form id
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->row();
+            if($linkedFormResult)
+            {
+                $linkedFormID = $linkedFormResult->fvf_main_form_id;
+
+                $linkedFormResult = $this->db->query("SELECT f.*, s.fvf_section_name,s.is_repeat_section
+                                                            FROM form_via_form_main_fields f
+                                                            JOIN form_via_form_main_forms m ON f.fvf_main_form_id = m.fvf_main_form_id
+                                                            JOIN form_via_form_main_sections s ON f.fvf_section_id = s.fvf_section_id
+                                                            WHERE m.linked_main_form = '" . $fvf_main_form_id . "' AND f.deleted_at='0000-00-00 00:00:00' AND s.fvf_section_name = 'RAW MATERIAL / PARTS PURCHASED FROM OUTSIDE VENDOR / OFFLOADED PROCESS SUPPLIER'")->result();
+                
+                $newWorkFlowCreated = false; // Flag to check if new workflow is created @mitesh@18082025#PQCS_Create_Checksheet
+                foreach ($linkedFormResult as $optKey => $values) {
+                    if(!$newWorkFlowCreated)
+                    {
+                        $linkedFormName = $this->db->query("SELECT fvf_main_form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $fvf_main_form_id . "';")->row();
+                        $assignedUsers = "";
+                        $checkSheetName = "Tier II Supplier";
+                        if($linkedFormName)
+                        {
+                            $checkSheetName .= " - " . $linkedFormName->fvf_main_form_name;
+                            $assignedUsers = $linkedFormName->assigned_users;
+                        }
+                        $originalName = $checkSheetName;
+                        $counter = 1;
+
+                        // Check if the form name already exists
+                        while (!$this->createUniqueFormName($checkSheetName)) {
+                            // Append '-Copy' and a counter to the form name
+                            $checkSheetName = $originalName . " - Copy" . ($counter > 1 ? '-' . $counter : '');
+                            $counter++;
+                        }
+                        
+                        $insertWorkFlow = [
+                            "company_id" => $this->company_id,
+                            "module_id" => $this->module_id,
+                            "parent_node_no" => "1",
+                            "fvf_main_form_name" => $checkSheetName,
+                            "fvf_main_form_status" => "0",
+                            "assigned_users" => $assignedUsers,
+                            "user_node" => "1_2",
+                            "is_sequence_wise_audit" => 0,
+                            "is_signature" => 0,
+                            "control_number" => "",
+                            "fvf_main_type" => 0,
+                            "flowdata" => $this->getWorkFlowData(),
+                            "workflow_thumb" => '',
+                            "is_section_wise_audit" => 0,
+                            "is_ncclose_mandatory" => 0,
+                            "nc_types" =>1,
+                            "is_hira_checksheet" => 0,
+                            "linked_main_form" => NULL,
+                            "is_secondary" => 0,
+                            "created_at" => CURRENT_DATETIME,
+                            "parent_form_id" => $fvf_main_form_id,
+                            "workflow_approve_status" => 3, #3 = Draft
+                        ];
+
+                        $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
+                        echo "Workflow Created with id = ".$fvfMainFormId."<br>";
+                        if($fvfMainFormId)
+                        {
+                            /** Insert into form_via_form_node_connector */
+                            $nodeArray = [
+                                [
+                                    'fvf_main_form_id'=>$fvfMainFormId,
+                                    'left_node_type'=>'main_form',
+                                    'left_node_id'=>$fvfMainFormId,
+                                    'node1'=>'1',
+                                    'node2'=>'2',
+                                    'nodeName'=>'users',
+                                    'created_at'=>CURRENT_DATETIME,
+                                ],
+                                [
+                                    'fvf_main_form_id'=>$fvfMainFormId,
+                                    'left_node_type'=>'main_form',
+                                    'left_node_id'=>$fvfMainFormId,
+                                    'node1'=>'1',
+                                    'node2'=>'3',
+                                    'nodeName'=>'schedule',
+                                    'created_at'=>CURRENT_DATETIME,
+                                ]
+                            ];
+
+                            $this->db->insert_batch('form_via_form_node_connector', $nodeArray);
+                            
+                            /*Generate QR*/
+                            $qrdata = array("fvf_main_form_id" => $fvfMainFormId, "module_id" => $this->module_id);
+                            $qrdata['type'] = "main_form";
+                            $fvf_main_qrcode = $this->FormViaFormMainModel->generateQRCodeMainForm($qrdata);
+                            $update_qr = array("fvf_main_qrcode" => $fvf_main_qrcode);
+                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvfMainFormId, $update_qr);
+
+                            $newWorkFlowCreated = true;
+                            
+                            //Create Section
+                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
+                            echo "Section created with id = ".$sectionId."<br>";
+                            
+                            //Get Questions for PQCS in reference of linked form
+                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+
+                            //Create Questions
+                            foreach ($mainFormQuestions as $question) {
+                                // Remove primary key field
+                                unset($question['fvf_main_field_id']);
+                                
+                                // Map required values
+                                $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
+                                $question['fvf_section_id'] = $sectionId; // new section id
+
+                                $this->Sitefunction->insertData("form_via_form_main_fields", $question);
+                            }
+
+                            echo "Checksheet creation done with name = ".$checkSheetName;
+                        }
+                    }
+                }
+            }
+
+            echo "PQCS 1 process end<br>";
+
+            echo "PQCS 2 process started<br>";
+            //CTQ
+            $questions = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id = $fvf_main_form_id AND (fvf_main_question_specification_fifth = 'CTQ')")->result_array();
+            $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
+            
+            //CTP
+            $questions = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id = $fvf_main_form_id AND (fvf_main_question_specification_fifth = 'CTP')")->result_array();
+            $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
+            //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+            echo "PQCS 2 process end<br>";
+
+            $update_qr = array("is_pqcs_processed" => 1);
+            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+        }
+        else
+        {
+            echo "Form Id = $fvf_main_form_id is already processed<br>";
+        }
     }
 }
