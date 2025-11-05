@@ -91,6 +91,17 @@ class FormQuestionNewControllerApi extends REST_Controller
                     {
                         continue;
                     }
+                    else
+                    {
+                        foreach($questionOptions as $opt)
+                        {
+                            $checkOptionExist = $this->db->query('SELECT * FROM form_via_form_main_fields_opt_questions f WHERE f.rel_option_id = '.$opt->ans_opt_question_id)->num_rows();
+                            if($checkOptionExist == 0)
+                            {
+                                $opt->rel_option_exists = 0;
+                            }
+                        }
+                    }
                 endif;
                 if ($value->answer_type == 'Material' && $value->question_material):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "question_material" => $value->question_material));
@@ -620,6 +631,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                 }
                 //end
 
+                //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+                $auditStatus = $this->getSectionAuditStatus($section, $user_id, $fvf_main_audit_id);
+                $section->section_audit_status = $auditStatus['section_audit_status'];
+                $section->section_audit_status_new = $auditStatus['section_audit_status_new'];
+                //end@kiran@14102025
+
                 //@kiran@02082024#saveasdraftapikiran
                 if ($isDraftClone):
                     $data[] = json_encode($section); //To overcome the issue of object that override the value of another object
@@ -1116,19 +1133,18 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $section->fvf_main_audit_id = $fvf_main_audit_id ? $fvf_main_audit_id : '';
                 $section->section_audit_status = "Pending";
 
-                /*
-                    section_audit_status_new Possible status
-                    1 : Pending
-                    2 : Completed
-                    3 : Disabled OR not assiged to login user
-                    4 : Draft
-                */
-                $section->section_audit_status_new = 1;
+                //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+                $auditStatus = $this->getSectionAuditStatus($section, $user_id, $fvf_main_audit_id);
+                $section->section_audit_status = $auditStatus['section_audit_status'];
+                $section->section_audit_status_new = $auditStatus['section_audit_status_new'];
+                //end@kiran@14102025
+                
+                /*$section->section_audit_status_new = 1;
                 $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
                 if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)):
                     $section->section_audit_status_new = 3;
                     $section->section_audit_status = "Disabled";
-                endif;
+                endif;*///code commented @kiran@14102025 -
 
                 if ($fvf_main_audit_id):
 
@@ -1457,4 +1473,61 @@ class FormQuestionNewControllerApi extends REST_Controller
         $section->section_alert_message = $message;
     }
     //end@kiran@10042025#sectionAnswerReferenceRequired
+
+    //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+    function getSectionAuditStatus($section, $user_id, $fvf_main_audit_id) 
+    {
+        /*
+            section_audit_status_new Possible status
+            1 : Pending
+            2 : Completed
+            3 : Disabled OR not assiged to login user
+            4 : Draft
+        */
+            
+        $status = [
+            'section_audit_status' => "Pending",
+            'section_audit_status_new' => 1
+        ];
+        // Check if user is assigned to this section
+        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
+        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)) {
+            $status['section_audit_status_new'] = 3;
+            $status['section_audit_status'] = "Disabled";
+            return $status;
+        }
+        // Only check completion status if we have an audit ID
+        if ($fvf_main_audit_id) {
+            // Check if section is completed
+            $this->db->select('fa.fvf_main_ans_id')
+                ->from('form_via_form_main_audit_answers fa')
+                ->join('form_via_form_main_fields ff', 'fa.fvf_main_field_id = ff.fvf_main_field_id', 'inner')
+                ->where('fa.fvf_main_audit_id', $fvf_main_audit_id)
+                ->where('fa.fvf_section_id', $section->fvf_section_id)
+                ->where('fa.is_draft_answer', 0)
+                ->where('fa.deleted_at', '0000-00-00 00:00:00')
+                ->where('(ff.is_hide_question IS NULL OR ff.is_hide_question = 0)')
+                ->limit(1);
+            $resultAudited = $this->db->get();
+            if ($resultAudited->num_rows() > 0) {
+                $status['section_audit_status_new'] = 2;
+                $status['section_audit_status'] = "Completed";
+                return $status;
+            }
+            // Check for draft answers if section is still pending
+            $this->db->select('fvf_main_ans_id')
+                ->from('form_via_form_main_audit_answers')
+                ->where('fvf_main_audit_id', $fvf_main_audit_id)
+                ->where('fvf_section_id', $section->fvf_section_id)
+                ->where('is_draft_answer', 1)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->limit(1);
+            $resultDraft = $this->db->get();
+            if ($resultDraft->num_rows() > 0) {
+                $status['section_audit_status_new'] = 4;
+                $status['section_audit_status'] = "Draft";
+            }
+        }
+        return $status;
+    }
 }

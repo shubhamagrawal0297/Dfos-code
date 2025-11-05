@@ -102,8 +102,14 @@ if ($mainform_data->is_secondary == '1') {
                             </div>
 
                             <div class="form-group m-form__group col-md-3 is_section_show" style="display: <?= $mainform_data->is_section_wise_audit == '1' ? 'block' : 'none'; ?>;">
-                                <input type="checkbox" class="checkbox" <?= $mainform_data->is_section_show == '1' ? 'checked' : ''; ?> name="is_section_show">&nbsp;<span title="This flag used for a dynamic check when users click on the checksheet. When this flag is set to 1, the user will be shown a list of sections. If it is set to 0, the user will be automatically redirected to the first section of the checksheet. This check only works when the 'is_section_wise_audit' flag is enabled for the checksheet.">Is Section Show</span> &emsp;
+                                <input type="checkbox" class="checkbox" onclick="is_sectionshow_checked(this);" <?= $mainform_data->is_section_show == '1' ? 'checked' : ''; ?> name="is_section_show">&nbsp;<span title="This flag used for a dynamic check when users click on the checksheet. When this flag is set to 1, the user will be shown a list of sections. If it is set to 0, the user will be automatically redirected to the first section of the checksheet. This check only works when the 'is_section_wise_audit' flag is enabled for the checksheet.">Is Section Show</span> &emsp;
                             </div>
+
+                            <!-- //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode) -->
+                            <div class="form-group m-form__group col-md-3 is_checksheet_offline" style="display: <?= $mainform_data->is_section_show == '1' ? 'block' : 'none'; ?>;">
+                                <input type="checkbox" class="checkbox" <?= $mainform_data->is_checksheet_offline == '1' ? 'checked' : ''; ?> name="is_checksheet_offline" value="1">&nbsp;<span title="This column indicates whether a checksheet is available for offline audit submission (1 as offline available).">Is Checksheet Offline Available</span> &emsp;
+                            </div>
+                            <!-- end -->
 
                             <div class="form-group m-form__group col-md-3" style="<?= $display; ?>">
                                 <input type="checkbox" class="checkbox" <?= $mainform_data->is_hira_checksheet == '1' ? 'checked' : ''; ?> name="is_hira_checksheet">&nbsp;<span title="This flag is used to mark a checksheet as a Hira checksheet because there are some calculations specific to Hira checksheets. This is why we have added a separate flag to check if a checksheet is a Hira checksheet or not.">Is Hira Checksheet</span> &emsp;
@@ -1045,14 +1051,27 @@ if ($mainform_data->is_secondary == '1') {
             $('.package').css('display', 'none');
         }
     }
-
+    
     function is_section_wise_audit1(data) {
         if (data.checked) {
             $('.is_section_show').css('display', 'block');
         } else {
             $('.is_section_show').css('display', 'none');
+            //@kiran@28102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+            $(".is_checksheet_offline").css("display", "none");
         }
     }
+
+    //@kiran@14102025#checksheetofflineapi
+    function is_sectionshow_checked(data){
+        if (data.checked) {
+            $('.is_checksheet_offline').css('display', 'block');
+        } else {
+            $('.is_checksheet_offline').css('display', 'none');
+        }
+    }
+    //end
+
 </script>
 
 <script type="text/javascript">

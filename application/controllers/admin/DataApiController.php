@@ -431,6 +431,45 @@ class {$className}
         }
         return null; // Return null if not found
     }
+
+    // Generic function to get value by key from JSON data
+    function getValueFromJson($data, $key, $firstOnly = true) {
+        // Decode JSON string if necessary
+        if (is_string($data)) {
+            $data = json_decode($data, true);
+        }
+
+        if (!is_array($data)) {
+            return null; // not valid JSON
+        }
+
+        $results = [];
+
+        // Recursive search helper
+        $findKeyRecursive = function($array) use (&$findKeyRecursive, $key, &$results, $firstOnly) {
+            foreach ($array as $k => $v) { // Loop through each key-value pair
+                if ($k === $key) {  // Check for key match
+                    $results[] = $v;    // Store the value
+                    if ($firstOnly) 
+                        return true; // stop after first match
+                }
+
+                if (is_array($v)) { // Recurse into arrays
+                    $found = $findKeyRecursive($v);    // Recursive call
+                    if ($firstOnly && $found) return true;
+                }
+            }
+            return false;
+        };
+        // Start recursive search
+        $findKeyRecursive($data);
+
+        if ($firstOnly) {
+            return !empty($results) ? reset($results) : null;
+        }
+        
+        return $results;
+    }
     
     public function index($token = "", $user_id="")
     {
@@ -460,6 +499,7 @@ class {$className}
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
+                $full_data = $this->ci->input->post('form_data');  // for full form data if needed
                 //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
                  // Decode JSON to array and create variables dynamically
                 if ($form_data) {
@@ -510,6 +550,9 @@ class {$className}
                 foreach ($userJson as $obj) {
                     foreach ($obj as $key => $fieldId) {
                         $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
+                        if ($$key === null) {
+                            $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                        }
                     }
                 }
                 

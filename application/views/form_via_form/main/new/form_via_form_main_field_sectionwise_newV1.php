@@ -9138,8 +9138,9 @@ if (!$isQuestionCreationAvailable):
                     apiurl: apiurl
                 },
                 success: function(response) {
-                    var selectbox_param = $(thiselement).closest('#apiOption_'+id_split[1]).find("#api_parameters");
-                    var selectbox_params = $(thiselement).closest('#apiOption_'+id_split[1]).find("#api_param_name");
+                    //closest('#apiOption_'+id_split[1])
+                    var selectbox_param = $(thiselement).closest('.m-portlet__body').find("#api_parameters");
+                    var selectbox_params = $(thiselement).closest('.m-portlet__body').find("#api_param_name");
 
                     //@kiran@24092025 -  Clear existing options before appending new ones
                     selectbox_param.empty();

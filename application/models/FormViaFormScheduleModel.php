@@ -610,6 +610,7 @@ Class FormViaFormScheduleModel extends CI_Model
             mf.is_section_wise_audit,
             mf.is_section_shift_audit,
             mf.is_section_show,
+            mf.is_checksheet_offline,
             (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,
             (SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
         ");
@@ -725,7 +726,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
             //$form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id ?? 0),"is_section_wise_audit,fvf_main_form_id,is_section_shift_audit,is_section_show")[0] ?? "";
             //@kiran@02122024 - Bug :Even after deleting checksheet, Schedule is visible for the user.
-            $form_data = (object) array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"is_section_wise_audit"=>$scheduledata->is_section_wise_audit,"is_section_shift_audit"=>$scheduledata->is_section_shift_audit,"is_section_show"=>$scheduledata->is_section_show);
+            $form_data = (object) array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"is_section_wise_audit"=>$scheduledata->is_section_wise_audit,"is_section_shift_audit"=>$scheduledata->is_section_shift_audit,"is_section_show"=>$scheduledata->is_section_show,"is_checksheet_offline"=>$scheduledata->is_checksheet_offline);
 
             $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$scheduledata->plant_id ?? 0),"plant_name")[0] ?? "";
             $subresource_data = $this->Sitefunction->fetchData("subresources",array("subresource_id"=>$scheduledata->subresource_id),"subresource_name")[0] ?? "";
@@ -773,6 +774,7 @@ Class FormViaFormScheduleModel extends CI_Model
                 "area_label"=>$infra_label->area ?? "",
                 "resource_label"=>$infra_label->resource ?? "",
                 "subresource_label"=>$infra_label->subresource ?? "",
+                "is_checksheet_offline" => $form_data->is_checksheet_offline //@kiran@14102025#checksheetofflineapi
             );
 
             $return_response['schedule_audit_status'] = $scheduledata->audit_id > 0 ? 'Completed' : 'Pending';
