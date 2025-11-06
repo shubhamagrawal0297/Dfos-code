@@ -8670,6 +8670,20 @@ if (!$isQuestionCreationAvailable):
             $(this).attr("href", idValue);
         });
 
+        //@mitesh@06112025#WhileCloneQuestion-ForAttachmentModal-PlusMinusButton
+        clonedQuestion.find('[data-question]').each(function() {
+            $(this).attr("data-question", newID);
+        });
+        clonedQuestion.find('.btn-minus-'+questionId).each(function() {
+            $(this).removeClass('btn-minus-'+questionId);
+            $(this).addClass('btn-minus-'+newID);
+        });
+        clonedQuestion.find('.btn-plus-'+questionId).each(function() {
+            $(this).removeClass('btn-plus-'+questionId);
+            $(this).addClass('btn-plus-'+newID);
+        });
+        //end@mitesh@06112025#WhileCloneQuestion-ForAttachmentModal-PlusMinusButton
+
         clonedQuestion.find('.cloneQuestion').hide();
         clonedQuestion.find('.add_dropdown_question').hide();
 
