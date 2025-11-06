@@ -305,24 +305,36 @@ class DataApiController extends CI_Controller
                         \$data{$i} = \$queryResult{$i}->result_array();
                         //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}, true));
                         if(empty(\$data{$i})) {
-                            http_response_code(404);
-                            header('Content-Type: application/json');
-                            echo json_encode([
-                                'status' => 'error',
-                                'message' => 'No Data Found From Query..',
-                                'data' => ['records' => []]
-                            ]);
-                            die;
+                            if (\$method == 'VALIDATION') {
+                                // Get field names
+                                \$fields = \$queryResult{$i}->field_data();
+                                foreach (\$fields as \$field) {
+                                    \$fname = \$field->name;
+                                    \$\$fname = (string)0; // Initialize variables to null
+                                    //log_message('debug', 'Validation_api Query Result: FieldName' . $i . ' ' .  \$fname  . ' ' . \$\$fname);
+                                }
+                            } else {
+                                http_response_code(404);
+                                header('Content-Type: application/json');
+                                echo json_encode([
+                                    'status' => 'error',
+                                    'message' => 'No Data Found From Query..',
+                                    'data' => ['records' => []]
+                                ]);
+                                die;
+                            }
                         }
 
                         // Get all field names and values dynamically
                         \$queryVal{$i} = '';
                         //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}[0], true));
-                        foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
-                            \$queryVal{$i} = \$fieldValue;
-                            //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
-                            \$\$fieldName = \$fieldValue;
-                            //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
+                        if (!empty(\$data{$i}[0])){
+                            foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
+                                \$queryVal{$i} = \$fieldValue;
+                                //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
+                                \$\$fieldName = \$fieldValue;
+                                //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
+                            }
                         }
                     ";
                     $i++;
@@ -564,7 +576,6 @@ class {$className}
             // Example query logic (replace with your own)
             {$userCode}
             
-
             // Write your condition here
             {$condition}
             // End your condition

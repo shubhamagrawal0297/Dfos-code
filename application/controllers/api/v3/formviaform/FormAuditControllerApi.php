@@ -469,6 +469,8 @@ class FormAuditControllerApi extends REST_Controller
             //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
             $screen_name = $this->input->get("screen_name");//task_to_me_secondary , activity
 
+            $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //@kiran@29092025#specificanswerdetail - answer_id for only specific answer detail
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error):
@@ -484,7 +486,7 @@ class FormAuditControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department); //@kiran@19092025 - Deparment added
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [
@@ -560,7 +562,10 @@ class FormAuditControllerApi extends REST_Controller
             $task_user_ids = $ncData->task_responsibility_id ? $ncData->task_responsibility_id : $ncData->workflow_userids;
             $ncData->task_responsibility_name = $this->User->getUsernamesFromIds($task_user_ids);
 
-            $auditorData = $this->User->getUserdataFromId($ncData->user_id);
+            //@kiran@18092025#ncassigntab_itc - Task assigned by column added in db
+            $task_assignedby_id = $ncData->task_assignedby_id ? $ncData->task_assignedby_id : $ncData->user_id;
+            //end@kiran
+            $auditorData = $this->User->getUserdataFromId($task_assignedby_id);
             $ncData->task_assigned_by = $auditorData->name ?? "";
             $ncData->mobile_number = $auditorData->mobile_number ?? "";
             $ncData->task_completion_date = $ncData->task_completion_date != '0000-00-00' ? $ncData->task_completion_date : '';

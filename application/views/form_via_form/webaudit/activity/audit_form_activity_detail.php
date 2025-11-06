@@ -195,7 +195,16 @@ $audit_detail = $activity_details->audit_detail;
                                 <i class="edit_icon audit_edit_btn<?= $other_data->fvf_main_audit_id; ?> fa fa-edit" style="z-index:2" rel="<?= $value->fvf_main_ans_id; ?>" sectionID="<?= $fvf_section_id_new; ?>" id="goto<?= $value->fvf_main_ans_id; ?>"></i>
                             <?php endif; ?>
                             <!-- @shraddha24052024- add sectionID attr -->
-                            <p><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            
+                            <?php 
+                                //@kiran@03102025 - Hide question label if it is repeat question
+                                if(!$value->question_repeat_id): 
+                            ?>
+                            <p class="mb-2"><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            <?php 
+                                endif;
+                            ?>
+
                             <?php if ($value->fvf_main_field_type == "Attachment") : ?>
                                 <?php
 
@@ -280,7 +289,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php endif; ?>
 
                                             <?php if ($value->task_remark): ?>
-                                                <th>Remark</th>
+                                                <th>NC Remark</th>
                                             <?php endif; ?>
 
                                             <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
@@ -289,11 +298,16 @@ $audit_detail = $activity_details->audit_detail;
                                                     foreach($value->nc_closuredata as $nckey => $closureData):
                                             ?>
                                                 <th><?=$closureData->fvf_main_field_name;?>
+                                                <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                                <?php if($closureData->answer_image):?>
+                                                    <th>Closure Image</th>
+                                                <?php endif;?>
+                                                <!-- end@kiran -->
                                             <?php endforeach; endif;?>
                                             <!-- end -->
 
                                             <?php if ($value->task_status_name): ?>
-                                                <th>Status</th>
+                                                <th>NC Status</th>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
@@ -308,10 +322,10 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php 
                                                 if(!empty($value->nc_approvaldata)) : 
                                             ?>
-                                                <th class="text-center">Approval status</th>
-                                                <th class="text-center">Approval by</th>
-                                                <th class="text-center">Approval remark</th>
-                                                <th class="text-center">Approval date</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Action By</th>
+                                                <th class="text-center">Remark</th>
+                                                <th class="text-center">Date</th>
                                             <?php endif;?>
                                             <!-- end -->
                                             
@@ -340,7 +354,24 @@ $audit_detail = $activity_details->audit_detail;
                                                 if(!empty($value->nc_closuredata)) : 
                                                     foreach($value->nc_closuredata as $nckey => $closureData):
                                             ?>
-                                                <th><?=$closureData->answer;?>
+                                                <td>
+                                                    <?=$closureData->answer;?>
+                                                </td>
+                                                <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                                <?php if ($closureData->answer_image) : ?>
+                                                    <td>
+                                                        <?php
+                                                        $multi_ans = explode(',', $closureData->answer_image);
+                                                        foreach ($multi_ans as $img_url) :
+                                                        ?>
+                                                            <a href="<?= $img_url; ?>" target="_blank"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100"></a>
+                                                        <?php
+                                                        endforeach;
+                                                        ?>
+                                                    </td>
+                                                <?php endif; ?>
+                                                <!-- end@kiran@08102025 -->
+
                                             <?php endforeach; endif;?>
                                             <!-- end -->
 
@@ -349,7 +380,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
-                                                <td><?= $value->task_completion_date; ?></td>
+                                                <td><?= $value->task_completion_date !='0000-00-00 00:00:00' ? $value->task_completion_date : ''; ?></td>
                                             <?php endif; ?>
 
                                             <?php if (!empty($value->task_completion_image)): ?>

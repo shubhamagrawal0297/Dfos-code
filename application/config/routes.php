@@ -3852,6 +3852,27 @@ $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionCon
 $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
 //end@kiran
 
+//@kiran@09092025#ncassigntab_itc
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditList';
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list/detail/(:num)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditListDetail/$1';
+
+$route['admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getAssignNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/assign_nc'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignStore/$1';
+
+$route['admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getApproveNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/approve_nc'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncassignApproveStore/$1';
+
+$route['admin/web/formviaform/tasktome/get_answerdetail_model/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getAnswerdetailModel/$1'; //@kiran@29092025
+
+$route['api/v3/formviaform/task-to-me/ncassign/audit-list'] = 'api/v3/formviaform/FormNCassignApiController/ncassignAudits';
+$route['api/v3/formviaform/task-to-me/ncassign/audit-detail'] = 'api/v3/formviaform/FormNCassignApiController/ncassignAuditDetail';
+$route['api/v3/formviaform/task-to-me/ncassign/assign-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignRaiseNC';
+$route['api/v3/formviaform/task-to-me/ncassign/approve-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignApproveNC';
+$route['api/v3/formviaform/task-to-me/ncassign/enable-factoryapr-form'] = 'api/v3/formviaform/FormNCassignApiController/ncassignEnableFactoryaprform';
+$route['api/v3/formviaform/bot-api/factory-admin-action'] = 'api/v3/formviaform/FormNCassignApiController/adminFactoryActionDelete';
+$route['api/v3/formviaform/bot-api/admineditapr-user-action'] = 'api/v3/formviaform/FormNCassignApiController/adminEditRejectMarkDraft'; //@kiran@28092025
+//end@kiran
+
 //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
 $route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admin/form_via_form/FormViaFormMainQuestionController/getHiddenQuestions';
 $route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
@@ -3890,6 +3911,9 @@ $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonM
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
 // end
 
+//@kiran@30102025#ncauditstableview 
+$route['admin/web/formviaform/tasktome/nc-audit-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAuditTaskListTableView';
+//end
 #@mitesh@07102025#ActivityScreenTableView
 $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
 
