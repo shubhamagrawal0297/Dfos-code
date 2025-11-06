@@ -1128,8 +1128,8 @@ class FormViaFormScheduleController extends CI_Controller
                 "Resource-ID",
                 "Sub-Resource-ID",
                 "Frequency",
-                "Start-Date (Ex. 01/31/2025)",
-                "End-Date (Ex. 12/31/2025)",
+                "Start-Date (Ex. 28-11-2025)",
+                "End-Date (Ex. 31-12-2025)",
                 "Frequency Days(Custom)",
                 "Frequency Daily (Shift)",
                 "Shift-ID",
@@ -1151,7 +1151,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue($column . '1', $field);
 
                 //@kiran@31012025 - Make required field headers bold / Improvement - Bulk Upload Schedule Csv to be modified
-                if (in_array($field, ["Checksheet-Id", "User-ids", "Area-ID","Frequency", "Start-Date (Ex. 01/31/2025)", "End-Date (Ex. 12/31/2025)"])) {
+                if (in_array($field, ["Checksheet-Id", "User-ids", "Area-ID","Frequency", "Start-Date (Ex. 28-11-2025)", "End-Date (Ex. 31-12-2025)"])) {
                     $sheet->getStyle($column)->getFont()->setBold(true);
                 }
                 //End
@@ -1172,8 +1172,8 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue("D{$excel_row}", $schedule->resource_id ?: '');
                 $sheet->setCellValue("E{$excel_row}", $schedule->subresource_id ?: '');
                 $sheet->setCellValue("F{$excel_row}", $schedule->fvf_schedule_frequency);
-                $sheet->setCellValue("G{$excel_row}", date('m/d/Y', strtotime($schedule->fvf_schedule_startdate)));
-                $sheet->setCellValue("H{$excel_row}", date('m/d/Y', strtotime($schedule->fvf_schedule_enddate)));
+                $sheet->setCellValue("G{$excel_row}", date('d-m-Y', strtotime($schedule->fvf_schedule_startdate)));
+                $sheet->setCellValue("H{$excel_row}", date('d-m-Y', strtotime($schedule->fvf_schedule_enddate)));
                 $sheet->setCellValue("I{$excel_row}", $schedule->fvf_schedule_frequency_days ?: '');
                 $sheet->setCellValue("J{$excel_row}", $schedule->fvf_schedule_frequency_daily ?: '');
                 $sheet->setCellValue("K{$excel_row}", $schedule->shift_id ?: '');
