@@ -3559,7 +3559,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         "is_notok_flag" => $is_notok_flag_value ? 1 : 0,
                         "enable_color_code_flag" => $enable_color_code_flag_value ? 1 : '',
                         "is_color_flag" => $is_color_flag_value ? $is_color_flag_value : '',
-                        "fvf_main_field_option_value" => $ans_option_value_val ? $ans_option_value_val : null,
+                        "fvf_main_field_option_value" => $ans_option_value_val >=0 ? $ans_option_value_val : null,
                         "is_option_remark_required" => $is_option_remark_required_value ? 1 : 0,
                         "created_at" => CURRENT_DATETIME
                     );
