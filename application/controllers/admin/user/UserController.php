@@ -1220,8 +1220,8 @@ class UserController extends CI_Controller
         //end@maulik
 
         $array_update = array(
-            //"firstname" => $firstname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
-            //"lastname" => $lastname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
+            "firstname" => $firstname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API //@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen
+            "lastname" => $lastname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API //@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen
             //"employee_id" => $employee_id,//@kiran@10042025 - email & emp edit removed profile
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
@@ -1243,11 +1243,13 @@ class UserController extends CI_Controller
         // }
         //@end
 
-        $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
-        if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name'] && $valid_img) {
-            $this->load->model('ImageUpload');
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
-            $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+        if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name']) {
+            $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
+            if($valid_img){
+                $this->load->model('ImageUpload');
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
+                $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+            }
         }
 
         $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
