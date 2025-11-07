@@ -58,6 +58,7 @@ class Form_audit_model extends CI_Model
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
             a.enable_audit_resubmission,
+            f.is_checksheet_offline,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
 
         $this->db->from('form_via_form_main_audits a');
@@ -280,7 +281,7 @@ class Form_audit_model extends CI_Model
         }
         $auditData = $query->row();
 
-        $sections = $this->getAuditedSections($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id, $arg->fvf_section_id);
+        $sections = $this->getAuditedSections($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id, $arg->fvf_section_id , $arg->fvf_main_ans_id);
         if (!$sections) :
             return false;
         endif;
@@ -326,6 +327,16 @@ class Form_audit_model extends CI_Model
         }
         //end@kiran
 
+        //@kiran@03102025#ncassigntab_itc - Check Admin Edit & Approval form is submitted or not
+        $this->load->model('v3/Form_ncassign_model');
+        $isAdminEditAprFormAudited = $this->Form_ncassign_model->validateAdminEditApprovalForm($auditData->fvf_main_audit_id,$auditData->fvf_main_form_id);
+        //end@kiran
+
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
+        $totalScoreObtain = [];
+        $totalScoreMax = [];
+        //end@kiran
+        
         foreach ($sections as $section) {
 
             $return_array = $section;
@@ -347,16 +358,35 @@ class Form_audit_model extends CI_Model
                 //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data
                 if($value->closureform_audit_id && $value->closureform_audit_id > 0){
                     //Closure form data
-                    $closureAuditAns = $this->db->select('fvf_main_field_name,answer')
+                    $closureAuditAns = $this->db->select('fvf_main_field_name,answer,answer_image,created_at')
                         ->from('form_via_form_main_audit_answers')
                         ->where('fvf_main_audit_id',$value->closureform_audit_id)
                         ->where('deleted_at','0000-00-00 00:00:00')
                         ->order_by('created_at','desc')
                         ->get()
                         ->result();
-                    $value->nc_closuredata = !empty($closureAuditAns) ? $closureAuditAns : [];
+                    $data_closureaudit = [];
+                    //@kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity
+                    if(!empty($closureAuditAns)){
+                        foreach($closureAuditAns as $closureAns){
+                            if ($closureAns->answer_image) :
+                                $answer_image_ex = explode(',', $closureAns->answer_image);
+                                $answer_multi = array();
+                                foreach ($answer_image_ex as $multi_img) :
+                                    $image_url_multi = $this->ImageUpload->getAnswerImageUrl($multi_img, $closureAns->created_at);
+                                    if ($image_url_multi) :
+                                        $answer_multi[] = $image_url_multi;
+                                    endif;
+                                endforeach;
+                                $closureAns->answer_image = implode(',', $answer_multi);
+                            endif;
+                            $data_closureaudit[] = $closureAns;
+                        }
+                    }
+                    //end@kiran#ncassigntab_itc
+                    $value->nc_closuredata = !empty($data_closureaudit) ? $data_closureaudit : [];
                     //Approval Data
-                    $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
+                    $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as nc_approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
                         ->from('form_via_form_nc_approvers napr')
                         ->join('users ur','ur.user_id = nc_approver_id','LEFT')
                         ->where('fvf_main_ans_id', $value->fvf_main_ans_id)
@@ -364,6 +394,20 @@ class Form_audit_model extends CI_Model
                         ->get()
                         ->row();
                     $value->nc_approvaldata = $ncApprovalData ? $ncApprovalData : "";
+                } else {
+                    //@kiran@31102025#ncassigntab_itc - Managers and users should be aware of the remark for rejection of approved NCs
+                    if($value->bot_engine == 'nc-reopen'){
+                        //Approval Data
+                        $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as nc_approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
+                            ->from('form_via_form_nc_approvers napr')
+                            ->join('users ur','ur.user_id = nc_approver_id','LEFT')
+                            ->where('fvf_main_ans_id', $value->fvf_main_ans_id)
+                            ->order_by('id','desc')
+                            ->get()
+                            ->row();
+                        $value->nc_approvaldata = $ncApprovalData ? $ncApprovalData : "";
+                    }
+                    //end
                 }
                 //end@kiran
 
@@ -601,12 +645,18 @@ class Form_audit_model extends CI_Model
                         $value->last_question_repeat_id = (string)($latestQnRepeatData->question_repeat_id + 1);
                         $value->is_repeat_question_btn = $value->question_repeat_id == $latestQnRepeatData->question_repeat_id ? 1 : 0; //@kiran@19092025 - Show repeat question button in detail only for last repeated question
                     }
+                    
+                    //@kiran@03102025#ncassigntab_itc- If Admin edit & approval form is audited then not allow to add repeat question //isAdminEditAprFormAudited = ITC based form identified based on global tag
+                    $value->is_repeat_question_btn = $value->is_repeat_question_btn == 1 && $isAdminEditAprFormAudited == false ? 1 : 0;
+                    //end@kiran
                 }
                 $value->answer_submitted_by_name = "";
                 if($value->is_repeat_question == 1){
                     $answerAuditor = $this->User->getUserdataFromId($value->user_id);
                     $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
+                $totalScoreMax[] = $value->fvf_max_question_number;
+                $totalScoreObtain[] = $value->answer;
                 //end@kiran
 
                 $return_array->question_answers[] = $value;
@@ -638,6 +688,11 @@ class Form_audit_model extends CI_Model
 
             $detailData[] = $return_array;
         }
+
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
+        $auditData->total_score_obtain = is_array($totalScoreObtain) && count($totalScoreObtain) > 0 ? array_sum($totalScoreObtain) : 0;
+        $auditData->total_score_max = is_array($totalScoreMax) && count($totalScoreMax) > 0 ? array_sum($totalScoreMax) : 0;
+        //end@kiran
 
         $infra_object = $this->auditDetailJson($auditData);
         // echo '<pre>';print_r($infra_object); echo '</pre>';exit;
@@ -696,7 +751,7 @@ class Form_audit_model extends CI_Model
         }
         return $res->result();
     }
-    function getAuditedSections($audit_id, $form_id, $fvf_section_id = null)
+    function getAuditedSections($audit_id, $form_id, $fvf_section_id = null , $fvf_main_ans_id = null)
     {
         $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id');
         $this->db->from('form_via_form_main_audit_answers a');
@@ -710,6 +765,11 @@ class Form_audit_model extends CI_Model
         if ($fvf_section_id) :
             $this->db->where("fs.fvf_section_id", $fvf_section_id);
         endif;
+        //@kiran@29092025#specificanswerdetail
+        if($fvf_main_ans_id){
+            $this->db->where("a.fvf_main_ans_id", $fvf_main_ans_id);
+        }
+        //end
         $this->db->group_by('fs.fvf_section_id');
 
         //@kiran@04062024#repeatsectiondetail - Bug - Repeat section showing data in single section
@@ -725,7 +785,7 @@ class Form_audit_model extends CI_Model
     function getAuditedQuestions($audit_id, $section_id, $section_repeat_id = null, $arg = null)
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
-        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
         //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
@@ -735,6 +795,12 @@ class Form_audit_model extends CI_Model
             'a.deleted_at' => '0000-00-00 00:00:00'
             //'qn.is_hide_question' => 0,
         ]);
+
+        //@kiran@29092025#specificanswerdetail
+        if($arg->fvf_main_ans_id){
+            $this->db->where("a.fvf_main_ans_id", $arg->fvf_main_ans_id);
+        }
+        //end
 
         //@kiran@23032024 - Activity detail answer object blank //@kiran@27062025-389282 - Improvement - Audit QR Details with Display Conditional Question Visibility.
         $this->db->where("(qn.is_hide_question = 0 OR qn.is_hide_question IS NULL)");
@@ -951,6 +1017,12 @@ class Form_audit_model extends CI_Model
 
         //End@kiran@14032024
 
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
+        if($auditData->total_score_max > 0){
+            $objectpass['Obtained Score : '] = $auditData->total_score_obtain . ' out of ' . $auditData->total_score_max;
+        }
+        //end@kiran
+
         $data = $objectpass && is_array($objectpass) ? array_filter($objectpass) : [];
         return !empty($data) ? $data : "";
     }
@@ -971,7 +1043,7 @@ class Form_audit_model extends CI_Model
     {
         //@kiran@12042024 - workflow_ncform_id added Action workflow answer level NC form
         // @gunjan@07102024 - added WHEN a.is_remark_checked = 3 THEN 'Rejected' condition to manage audit reject status
-        $this->db->select("a.fvf_main_form_id,a.fvf_section_id,a.user_id,a.user_id as auditor_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_main_field_id,a.answer,a.answer_image,a.answer_remark,a.task_target_date,a.created_at,a.task_completion_date,a.nc_remark,a.workflow_userids,a.workflow_type,a.task_responsibility_id,a.is_nc_hold,a.is_rnc,a.is_rnc as is_repeated_nc,a.task_status,a.task_completion_image,f.nc_form_id,a.fvf_section_name,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,f.fvf_nc_approvers,a.workflow_ncform_id,a.linked_mainaudit_id,f.fvf_main_form_name,f.is_self_nc_approve,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,a.fvf_main_audit_id"); //@gunjan@30082024 - Added is_self_nc_approve to check self nc approve check  // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@kiran@07012025 - column added fvf_main_audit_id ncdetail erro resolved
+        $this->db->select("a.fvf_main_form_id,a.fvf_section_id,a.user_id,a.user_id as auditor_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_main_field_id,a.answer,a.answer_image,a.answer_remark,a.task_target_date,a.created_at,a.task_completion_date,a.nc_remark,a.workflow_userids,a.workflow_type,a.task_responsibility_id,a.is_nc_hold,a.is_rnc,a.is_rnc as is_repeated_nc,a.task_status,a.task_completion_image,f.nc_form_id,a.fvf_section_name,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,f.fvf_nc_approvers,a.workflow_ncform_id,a.linked_mainaudit_id,f.fvf_main_form_name,f.is_self_nc_approve,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,a.fvf_main_audit_id,a.task_assignedby_id"); //@gunjan@30082024 - Added is_self_nc_approve to check self nc approve check  // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@kiran@07012025 - column added fvf_main_audit_id ncdetail erro resolved
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         if ($arg->fvf_main_ans_id) :

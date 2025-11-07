@@ -305,24 +305,36 @@ class DataApiController extends CI_Controller
                         \$data{$i} = \$queryResult{$i}->result_array();
                         //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}, true));
                         if(empty(\$data{$i})) {
-                            http_response_code(404);
-                            header('Content-Type: application/json');
-                            echo json_encode([
-                                'status' => 'error',
-                                'message' => 'No Data Found From Query..',
-                                'data' => ['records' => []]
-                            ]);
-                            die;
+                            if (\$method == 'VALIDATION') {
+                                // Get field names
+                                \$fields = \$queryResult{$i}->field_data();
+                                foreach (\$fields as \$field) {
+                                    \$fname = \$field->name;
+                                    \$\$fname = (string)0; // Initialize variables to null
+                                    //log_message('debug', 'Validation_api Query Result: FieldName' . $i . ' ' .  \$fname  . ' ' . \$\$fname);
+                                }
+                            } else {
+                                http_response_code(404);
+                                header('Content-Type: application/json');
+                                echo json_encode([
+                                    'status' => 'error',
+                                    'message' => 'No Data Found From Query..',
+                                    'data' => ['records' => []]
+                                ]);
+                                die;
+                            }
                         }
 
                         // Get all field names and values dynamically
                         \$queryVal{$i} = '';
                         //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}[0], true));
-                        foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
-                            \$queryVal{$i} = \$fieldValue;
-                            //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
-                            \$\$fieldName = \$fieldValue;
-                            //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
+                        if (!empty(\$data{$i}[0])){
+                            foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
+                                \$queryVal{$i} = \$fieldValue;
+                                //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
+                                \$\$fieldName = \$fieldValue;
+                                //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
+                            }
                         }
                     ";
                     $i++;
@@ -431,6 +443,45 @@ class {$className}
         }
         return null; // Return null if not found
     }
+
+    // Generic function to get value by key from JSON data
+    function getValueFromJson($data, $key, $firstOnly = true) {
+        // Decode JSON string if necessary
+        if (is_string($data)) {
+            $data = json_decode($data, true);
+        }
+
+        if (!is_array($data)) {
+            return null; // not valid JSON
+        }
+
+        $results = [];
+
+        // Recursive search helper
+        $findKeyRecursive = function($array) use (&$findKeyRecursive, $key, &$results, $firstOnly) {
+            foreach ($array as $k => $v) { // Loop through each key-value pair
+                if ($k === $key) {  // Check for key match
+                    $results[] = $v;    // Store the value
+                    if ($firstOnly) 
+                        return true; // stop after first match
+                }
+
+                if (is_array($v)) { // Recurse into arrays
+                    $found = $findKeyRecursive($v);    // Recursive call
+                    if ($firstOnly && $found) return true;
+                }
+            }
+            return false;
+        };
+        // Start recursive search
+        $findKeyRecursive($data);
+
+        if ($firstOnly) {
+            return !empty($results) ? reset($results) : null;
+        }
+        
+        return $results;
+    }
     
     public function index($token = "", $user_id="")
     {
@@ -460,6 +511,7 @@ class {$className}
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
+                $full_data = $this->ci->input->post('form_data');  // for full form data if needed
                 //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
                  // Decode JSON to array and create variables dynamically
                 if ($form_data) {
@@ -510,6 +562,9 @@ class {$className}
                 foreach ($userJson as $obj) {
                     foreach ($obj as $key => $fieldId) {
                         $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
+                        if ($$key === null) {
+                            $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                        }
                     }
                 }
                 
@@ -521,7 +576,6 @@ class {$className}
             // Example query logic (replace with your own)
             {$userCode}
             
-
             // Write your condition here
             {$condition}
             // End your condition

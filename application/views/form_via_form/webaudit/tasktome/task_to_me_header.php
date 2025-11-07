@@ -118,4 +118,11 @@
         <?php if (isset($dynamic_labels->tab_nc_audit_approval)) { ?>
             <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list" class="btn btn-secondary <?= $activebtn == 'nc-audit-approval-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_audit_approval ?></a>
         <?php } ?>
+        
+        <!-- @kiran@09092025#ncassigntab_itc -->
+        <?php if (isset($dynamic_labels->tab_nc_assign)) { ?>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-assign-audit-list" class="btn btn-secondary <?= $activebtn == 'tab_nc_assign' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
+        <?php } ?>
+        <!-- @end@kiran -->
+
     </div>
