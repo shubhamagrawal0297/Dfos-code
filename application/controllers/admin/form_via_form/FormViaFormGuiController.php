@@ -504,7 +504,10 @@ class FormViaFormGuiController extends CI_Controller
             }
 
             //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
-            $fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
+            //$fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
+
+            //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+            $fvf_main_form_name = str_replace(array("'", '"'), ' ', $fvf_main_form_name);
 
             //$arr = $_REQUEST['node'];
             //$subFormKey = array_filter ($arr, 'sub_form');
@@ -814,6 +817,11 @@ class FormViaFormGuiController extends CI_Controller
                             $this->session->set_flashdata('error',  'Main form and secondary form name should be different.');
                             redirect($_SERVER['HTTP_REFERER'], 'refresh');
                         }
+
+                        //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                        $secondaryFormName = $_POST['secondary_form_name'][$nodeID];
+                        $secondaryFormName = str_replace(array("'", '"'), ' ', $secondaryFormName);
+
                         // @Maulik @14-05-2024 Checking whether the secondary form exists.
                         /*
                         $alreadySecForm = $this->Sitefunction->fetchData('form_via_form_main_forms', $array_arg_sec_check, "fvf_main_form_id,fvf_main_form_name");
@@ -825,7 +833,7 @@ class FormViaFormGuiController extends CI_Controller
                         */
                         // end
                         $insert_data['flowdata'] = null;
-                        $insert_data['fvf_main_form_name'] = $_POST['secondary_form_name'][$nodeID] ?? null;
+                        $insert_data['fvf_main_form_name'] = $secondaryFormName ?? null;
                         $insert_data['linked_main_form'] = $inserted_id;
                         $insert_data['is_secondary'] = 1;
 
@@ -861,9 +869,12 @@ class FormViaFormGuiController extends CI_Controller
                     //Secondary Form, main concept here is to identify which is its actual form id as secondary form itself is a main form.
                     if ($_POST['node'][$nodeID] == 'information_form') {
                         $informationFormName = $_POST['information_form_name'][$nodeID] ?? null;
+                        //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                        $informationFormName = str_replace(array("'", '"'), ' ', $informationFormName);
+
                         $array_arg_sec_check = array("fvf_main_form_name" => $informationFormName, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
                         $insert_data['flowdata'] = null;
-                        $insert_data['fvf_main_form_name'] = $_POST['information_form_name'][$nodeID] ?? null;
+                        $insert_data['fvf_main_form_name'] = $informationFormName ?? null;
                         $insert_data['linked_main_form'] = $inserted_id;
                         $insert_data['is_informationform'] = 1;
                         $insert_data['deleted_at'] = CURRENT_DATETIME;
@@ -1288,7 +1299,9 @@ class FormViaFormGuiController extends CI_Controller
 
                     //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
                     if($secvalue){
-                        $secvalue = str_replace("'", " ", $secvalue);
+                        //$secvalue = str_replace("'", " ", $secvalue);
+                        //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                        $secvalue = str_replace(array("'", '"'), ' ', $secvalue);
                     }
                     //end@kiran
                     
@@ -1351,6 +1364,8 @@ class FormViaFormGuiController extends CI_Controller
                 foreach ($_POST['information_form_name'] as $seckey => $secvalue) {
                     $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
                     $informationFormID = $getSecondaryFormIDConnector->typeID ?? null;
+                    //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                    $secvalue = str_replace(array("'", '"'), ' ', $secvalue);
                     $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $informationFormID, array('fvf_main_form_name' => $secvalue));
                     
                     // @maulik@12082024#flowylog-Information node name change
