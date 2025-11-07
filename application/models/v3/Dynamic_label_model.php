@@ -21,10 +21,10 @@ Class Dynamic_label_model extends CI_Model {
             $check_module = " AND company_id = {$arg->company_id}";
         endif;
         if($arg->is_web == '1'){
-            $this->db->select("nd.label_slug,(CASE WHEN ndm.web_name IS NOT NULL THEN ndm.web_name ELSE nd.label_name END) as label_name");
+            $this->db->select("nd.label_slug,(CASE WHEN ndm.web_name IS NOT NULL THEN ndm.web_name ELSE nd.label_name END) as label_name,ndm.is_column_display");
         }
         else{
-            $this->db->select("nd.label_slug,(CASE WHEN ndm.app_name IS NOT NULL THEN ndm.app_name ELSE nd.label_name END) as label_name");
+            $this->db->select("nd.label_slug,(CASE WHEN ndm.app_name IS NOT NULL THEN ndm.app_name ELSE nd.label_name END) as label_name,ndm.is_column_display");
         }
         $this->db->from("new_dynamic_label nd");
         $this->db->join("new_dynamic_label_modulwise ndm","ndm.dynamic_label_id = nd.id {$check_module} ","left");

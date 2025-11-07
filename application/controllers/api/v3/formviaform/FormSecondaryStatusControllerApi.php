@@ -222,6 +222,16 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                         //end
                     }else{
                         $insert_data['id'] = $alreadyData->id;
+
+                        //@kiran@20032025 - #ncassigntab_itc #findnextformidbot - To resolve the ITC multiple submission functionality, I have passed the next_form_id in the already audited entry.
+                        if($insert_data['is_auditable'] == 1):
+                            $next_form_json[] = (object)array(
+                                "next_form_id"=>$insert_data['form_id'],
+                                "form_users" => $formData->assigned_users
+                            );
+                        endif;
+                        //end
+
                         $update_bulkar[] = $insert_data;
                     }
                     //@kiran@30072024#ncsecondaryclosure

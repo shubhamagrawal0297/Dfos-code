@@ -963,8 +963,8 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->resource_name = $resource_data->location_name ?? "";
             $value->subresource_name = $subresource_data->subresource_name ?? "";
             
-            $value->fvf_schedule_startdate = date('m/d/Y',strtotime($value->fvf_schedule_startdate));
-            $value->fvf_schedule_enddate = date('m/d/Y',strtotime($value->fvf_schedule_enddate));
+            $value->fvf_schedule_startdate = date('d-m-Y',strtotime($value->fvf_schedule_startdate));
+            $value->fvf_schedule_enddate = date('d-m-Y',strtotime($value->fvf_schedule_enddate));
 
             $value->fvf_schedule_type_name = $value->fvf_schedule_type == 1 ? 'Dynamic' : 'Static';
             $value->is_allow_once_name = $value->is_allow_once ? "Yes" : "No";

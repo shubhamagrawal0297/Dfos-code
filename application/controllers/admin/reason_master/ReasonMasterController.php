@@ -24,6 +24,8 @@ class ReasonMasterController extends CI_Controller
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
         $this->company_id = $this->session->userdata('company_data') ['company_id'];
         $this->data = array();
+
+        // echo $this->Authorization;exit;
 	}
     
     public function addStationMaster(){
