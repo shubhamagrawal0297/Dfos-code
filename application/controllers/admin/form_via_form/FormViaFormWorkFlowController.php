@@ -453,7 +453,14 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $iconclick = $this->input->get("iconclick");
         $next_connector_id = $this->input->get("next_connector_id");
         $subform_id = "";
-        
+
+        #@mitesh@06112025#FilterUserWithModuleAssignedUsers - Get all user which has this module assigned
+        $this->db->select("GROUP_CONCAT(user_id) AS user_ids");
+        $this->db->from('users');
+        $this->db->where("FIND_IN_SET($this->module_id, user_modules) !=", 0);
+        $moduleUser = $this->db->get()->row();
+        #end@mitesh@06112025#FilterUserWithModuleAssignedUsers
+
         if(!$connector_id){ 
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']); 
@@ -478,10 +485,15 @@ class FormViaFormWorkFlowController extends CI_Controller {
             $res_form = $this->db->query("SELECT fvf_main_form_name as form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$connector_if_data->typeID."'");
             $form_name = $res_form->row() ? $res_form->row()->form_name : "";
             $assigned_users = $res_form->row()->assigned_users;
+            /*
+            #FilterUserWithModuleAssignedUsers
+            ** Commmented by @mitesh@06112025 as we can make it common and make code reusable
+            
             if(!empty($assigned_users)){
                 $q1= 'select * from users where user_id IN ('.$assigned_users.')';
                 $assigned_users_data = $this->db->query($q1)->result();
             }
+            */
             //end of get assign user from form for if block
         }
 
@@ -489,13 +501,35 @@ class FormViaFormWorkFlowController extends CI_Controller {
             $connector_if_data = $this->db->get_where('form_via_form_node_connector',array('node1'=>$connector_data->node2,'nodeName'=>'notify','fvf_main_form_id'=>$connector_data->fvf_main_form_id))->row();
             //get assign user from form for if block for notify #21june2023
             $assigned_users = $connector_if_data->notification_user;
+            /*
+            #FilterUserWithModuleAssignedUsers
+            ** Commmented by @mitesh@06112025 as we can make it common and make code reusable
             if(!empty($assigned_users)){
                 $q1= 'select * from users where user_id IN ('.$assigned_users.')';
                 $assigned_users_data = $this->db->query($q1)->result();
             }
+            */
             //end of get assign user from form for if block
         }
 
+        #@mitesh@06112025#FilterUserWithModuleAssignedUsers
+        // Convert strings to arrays
+        $array1 = explode(',', $moduleUser->user_ids);
+        $array2 = explode(',', $assigned_users);
+
+        // Get common values
+        $common = array_intersect($array2, $array1);
+
+        // Convert back to comma-separated string
+        $result = implode(',', $common);
+        $assigned_users = $result;
+
+        if(!empty($assigned_users)){
+            $q1= 'select * from users where user_id IN ('.$assigned_users.')';
+            $assigned_users_data = $this->db->query($q1)->result();
+        }
+
+        #@mitesh@06112025#FilterUserWithModuleAssignedUsers
 
         $data['connector_id'] = $connector_id;
         $data['subform_id'] = $connector_data->right_node_id;
