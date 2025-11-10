@@ -103,7 +103,7 @@ $this->load->view("layout/header");
                         <th>Type</th>
                         <!-- //@mitesh@29102025#ScheduleReorder -->
                         <th>Schedule Order No</th>
-                        <th>Active Days <small>(Ex 1,2 here 1:Monday, 2:Tuesday, ..., 7:Sunday)</small></th> <!--@kiran@10112025#scheduledayselection-->
+                        <th>Active Days</th> <!--@kiran@10112025#scheduledayselection-->
                     </tr>
                 </thead>
             </table>

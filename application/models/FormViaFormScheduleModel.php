@@ -971,6 +971,11 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->is_not_planned = $value->is_not_planned ? "Yes" : "No";
 
             $value->fvf_schedule_frequency_name = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." - (".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
+            
+            //@kiran@10112025#scheduledayselection - 397874
+            $active_days_selection = $this->getScheduleActiveDaysName($value->active_days);
+            $value->active_days = $active_days_selection ?? "All Days";
+            //end@kiran
 
             $data[] = $value;
             
@@ -1270,6 +1275,53 @@ Class FormViaFormScheduleModel extends CI_Model
         }
         $active_days_names = implode(', ',$active_days_names);
         return $active_days_names;
+    }
+    function getScheduleActiveDaysValue($active_days){
+        if(!$active_days) return null;
+        if($active_days == 'All Days') return null;
+        $dayMap = [
+            'monday'    => 1,
+            'tuesday'   => 2,
+            'wednesday' => 3,
+            'thursday'  => 4,
+            'friday'    => 5,
+            'saturday'  => 6,
+            'sunday'    => 7,
+        ];
+
+        $parts = explode(',', $active_days);
+        $numbers = [];
+
+        foreach($parts as $part){
+            $token = strtolower(trim($part));
+            if($token === '') continue;
+
+            // If already numeric and in valid range, accept it
+            if(is_numeric($token)){
+                $n = (int)$token;
+                if($n >= 1 && $n <= 7) $numbers[] = $n;
+                continue;
+            }
+
+            // Exact match to full name
+            if(isset($dayMap[$token])){
+                $numbers[] = $dayMap[$token];
+                continue;
+            }
+
+            // Try prefix match (e.g., "mon" -> "monday")
+            foreach($dayMap as $name => $num){
+                if(strpos($name, $token) === 0 || strpos($token, $name) === 0){
+                    $numbers[] = $num;
+                    break;
+                }
+            }
+        }
+
+        // Remove duplicates while preserving order
+        $numbers = array_values(array_unique($numbers));
+
+        return count($numbers) ? implode(',', $numbers) : null;
     }
     //end@kiran@05112025
 

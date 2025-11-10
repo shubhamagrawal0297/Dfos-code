@@ -1158,7 +1158,7 @@ class FormViaFormScheduleController extends CI_Controller
                 "Reference-ID",
                 "Description",
                 "Schedule Order No",
-                "Active Days (Ex 1,2 here 1:Monday, 2:Tuesday, ..., 7:Sunday)" // New Column @kiran@10112025#scheduledayselection
+                "Active Days" // New Column @kiran@10112025#scheduledayselection
             );
 
             // Add table headers
@@ -1228,7 +1228,8 @@ class FormViaFormScheduleController extends CI_Controller
 
 
                 //@kiran@10112025#scheduledayselection - 1:Monday, 2:Tuesday, ..., 7:Sunday
-                $sheet->setCellValue("V{$excel_row}", $schedule->active_days ?: ''); 
+                $active_days_selection = $this->FormViaFormScheduleModel->getScheduleActiveDaysName($schedule->active_days);
+                $sheet->setCellValue("V{$excel_row}", $active_days_selection ?? '');
                 //end
 
                 $excel_row++;
@@ -1340,7 +1341,10 @@ class FormViaFormScheduleController extends CI_Controller
                         $schedule_description = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(20) . $row)->getValue());
                         $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
 
-                        $active_days = $worksheet->getCell(Coordinate::stringFromColumnIndex(22) . $row)->getValue(); // New Column @kiran@10112025#scheduled
+                        // New Column @kiran@10112025#scheduledayselection
+                        $active_days_name = $worksheet->getCell(Coordinate::stringFromColumnIndex(22) . $row)->getValue();
+                        $active_days = $this->FormViaFormScheduleModel->getScheduleActiveDaysValue($active_days_name);
+                        //end@kiran
 
                         // Validate required fields
                         if (!$area_id || !$users || !$start_date || !$end_date) {
