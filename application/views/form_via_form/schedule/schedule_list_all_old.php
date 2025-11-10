@@ -87,6 +87,7 @@ $this->load->view("layout/header");
                         <th>Allow Not-planned</th>
                         <th>Type</th>
                         <th>Schedule Order No</th>
+                        <th>Active Days <small>(Ex 1,2 here 1:Monday, 2:Tuesday, ..., 7:Sunday)</small></th> <!--@kiran@10112025#scheduledayselection-->
                     </tr>
                 </thead>
             </table>
@@ -320,6 +321,7 @@ $this->load->view("layout/header");
                 { data: 'is_not_planned'},
                 { data: 'fvf_schedule_type_name' },
                 { data: 'schedule_order_no' },
+                { data: 'active_days' }, //@kiran@10112025#scheduledayselection
             ]
         });
     }
