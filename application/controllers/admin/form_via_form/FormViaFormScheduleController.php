@@ -1157,7 +1157,8 @@ class FormViaFormScheduleController extends CI_Controller
                 'Subresource Name',
                 "Reference-ID",
                 "Description",
-                "Schedule Order No"
+                "Schedule Order No",
+                "Active Days (Ex 1,2 here 1:Monday, 2:Tuesday, ..., 7:Sunday)" // New Column @kiran@10112025#scheduledayselection
             );
 
             // Add table headers
@@ -1224,6 +1225,11 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue("S{$excel_row}", $schedule->fvf_schedule_id);
                 $sheet->setCellValue("T{$excel_row}", $schedule->schedule_description);
                 $sheet->setCellValue("U{$excel_row}", $schedule->schedule_order_no);
+
+
+                //@kiran@10112025#scheduledayselection - 1:Monday, 2:Tuesday, ..., 7:Sunday
+                $sheet->setCellValue("V{$excel_row}", $schedule->active_days ?: ''); 
+                //end
 
                 $excel_row++;
             }
@@ -1333,6 +1339,8 @@ class FormViaFormScheduleController extends CI_Controller
                         //@maulik@12072024 - schedule description
                         $schedule_description = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(20) . $row)->getValue());
                         $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
+
+                        $active_days = $worksheet->getCell(Coordinate::stringFromColumnIndex(22) . $row)->getValue(); // New Column @kiran@10112025#scheduled
 
                         // Validate required fields
                         if (!$area_id || !$users || !$start_date || !$end_date) {
@@ -1479,7 +1487,8 @@ class FormViaFormScheduleController extends CI_Controller
                             "fvf_schedule_status" => 1,
                             "created_at" => CURRENT_DATETIME,
                             "schedule_description" => $schedule_description,
-                            "schedule_order_no" => $schedule_order_no
+                            "schedule_order_no" => $schedule_order_no,
+                            "active_days" => $active_days && ($frequency == 'Weekly' || $frequency == 'Monthly') ? $active_days : NULL // New Column @kiran@10112025#scheduledayselection
                         );
 
                         $users_final = array();

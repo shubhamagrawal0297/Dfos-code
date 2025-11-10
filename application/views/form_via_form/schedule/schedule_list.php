@@ -147,7 +147,7 @@ $this->load->view("layout/header");
                             <!-- @kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected -->
                             <div class="col-md-4 mt-2" id="scheduleActiveDayDiv" style="display:none;">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Active Days<small>(Leave blank for all day)</small></label>
+                                    <label class="form-label"><strong>Active Days<small>(Leave blank for all day)</small></strong></label>
                                     <div class="d-flex flex-wrap" style="width:100% !important;">
                                         <select class="form-control m-select2" name="active_days_selection[]" id="active_days_selection" multiple="" style="width:100% !important;">
                                         <?php
