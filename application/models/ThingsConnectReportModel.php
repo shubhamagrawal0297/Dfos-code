@@ -73,7 +73,7 @@ Class ThingsConnectReportModel extends CI_Model
             return false;
         }
         // echo "<pre>";print_r($arg);exit;
-        $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 end) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,ROUND(SUM(p.downtime) - SUM(p.npa)) AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name");
+        $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 end) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,ROUND(SUM(p.downtime) - SUM(p.npa)) AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name");
         $this->db->from($arg['tablename']." AS p");
         // $this->db->where("p.shift_date", $arg['fromdate']);
 
@@ -109,7 +109,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
 
         $this->db->group_by("p.starttime_working,p.machine_id,p.model_id");
-        $this->db->order_by('p.starttime_working', 'ASC');
+        $this->db->order_by('report_date_time,p.starttime_working', 'ASC');
         $res = $this->db->get();
 
         // echo $this->db->last_query();exit;
