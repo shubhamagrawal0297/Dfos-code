@@ -66,6 +66,7 @@
                                 <div class="ml-3 mb-3">
                                     <button type="button" download="" class="btn btn-secondary downloadBtn" id="btn-export-schedule" rel="<?=$fvf_main_form_id;?>" ><img src="<?=site_url();?>assets/image_used/import.svg">Download Schedule Excel</button>
                                 </div>
+                                <div class="col-md-12"><small><strong>Note:</strong> Schedule start date and end date should be in <strong>d-m-Y</strong> format (Example: 31-12-2025)</small></div>
                             </div>
                         </div>
                         <div class="m-portlet__foot m-portlet__foot--fit">

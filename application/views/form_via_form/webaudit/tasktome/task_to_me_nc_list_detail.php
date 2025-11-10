@@ -112,7 +112,12 @@
 				</div>
 				<div class="float-right mt-3 mr-3">
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
-					<a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a>
+					<?php
+						//@kiran@23092025#ncassigntab_itc - Added condition to show this button in hero url only
+						if($_SERVER['HTTP_HOST'] == HERO_URL): 
+					?>
+						<a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a>
+					<?php endif; ?>
 				</div>
 
 			</div>

@@ -48,7 +48,20 @@ $this->load->view("layout/header");
     <?php $this->load->view("layout/flash_messages"); ?>
     <div class="row">
         <div class="mt-0"> <!-- tabDiv -->
-
+            <?php
+            $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+            $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
+            $company_id = $this->session->userdata('company_data')['company_id'];
+            $color_array = array("#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73");
+            // @maulik @09012025 ##userpersona
+            $group_id = $this->session->userdata("is_user_logged_in")['group_id'];
+            $isAddModuleAvailable = $this->UserPersona->getAccessLevelData(array(
+                "group_id" => $group_id,
+                "screen_slug" => 'admin_controls',
+                "access_level_slug" => 'admin_controls_add_module'
+            ));
+            //end
+            ?>
             <div>
                 <p class="homeTitle">Digital Factory Operating System</p>
                 <img src="<?= site_url()?>/assets/css/images/Frame 1618873001.jpg" alt="" class="w-full" />
@@ -146,7 +159,7 @@ $this->load->view("layout/header");
                     <div class="row">
                         <div class="col-md-12">
                             <div class="col-4 pl-0 float-right mb-[0px] pr-[0px] d-flex">
-                                
+                                <?php if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) : ?>
                                     <a href="javascript:void(0)" class="btn btn-success float-right d-flex" data-toggle="modal" data-target="#newModule" style="margin-right: 10px; color: #fff; min-width: 120px;">
                                         <img src="<?= site_url(); ?>assets/image_used/addiconwhite.svg" style="width: 14px; height: 20px; margin-right: 8px;"> Add Module
                                     </a>
@@ -260,7 +273,7 @@ $this->load->view("layout/header");
                                             </div>
                                         </div>
                                     </div>
-                                
+                                <?php endif; ?>
                                 <div class="form-group float-right col-md-8 pl-0 pr-0 mb-0 moduleSelect">
                                     <!-- <label>Module</label> -->
                                     <select class="name form-control" name="module" id="moduleSelect" style="width: 100%;">

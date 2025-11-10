@@ -74,8 +74,8 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
 
             $main_form_id = $auditData->linked_main_form ? $auditData->linked_main_form : $auditData->fvf_main_form_id;
             $main_audit_id = $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $auditData->fvf_main_audit_id;
-
-            $this->db->select("nd.fvf_main_form_id,nd.left_node_id,nd.typeID, (SELECT nodeName FROM form_via_form_node_connector WHERE left_node_id = {$auditData->fvf_main_form_id} AND fvf_main_form_id = {$main_form_id} AND node2 = nd.node1) AS check_previous_node");
+            //@kiran@10112025 - after submitting the main form, all the attached secondary forms did not trigger in the task to me section.as you can see in the screen shot that the workflow has a lot of secondary forms, but none of them were triggered (Error : Subquery returns more than 1 row error Fixed by adding order by and limit 1)
+            $this->db->select("nd.fvf_main_form_id,nd.left_node_id,nd.typeID, (SELECT nodeName FROM form_via_form_node_connector WHERE left_node_id = {$auditData->fvf_main_form_id} AND fvf_main_form_id = {$main_form_id} AND node2 = nd.node1 AND deleted_at = '0000-00-00 00:00:00' ORDER BY fvf_node_connector_id ASC LIMIT 1) AS check_previous_node");
             $this->db->from('form_via_form_node_connector nd');
             $this->db->where('nd.left_node_id', $auditData->fvf_main_form_id);
             $this->db->where('nd.fvf_main_form_id', $main_form_id);
@@ -222,6 +222,16 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                         //end
                     }else{
                         $insert_data['id'] = $alreadyData->id;
+
+                        //@kiran@20032025 - #ncassigntab_itc #findnextformidbot - To resolve the ITC multiple submission functionality, I have passed the next_form_id in the already audited entry.
+                        if($insert_data['is_auditable'] == 1):
+                            $next_form_json[] = (object)array(
+                                "next_form_id"=>$insert_data['form_id'],
+                                "form_users" => $formData->assigned_users
+                            );
+                        endif;
+                        //end
+
                         $update_bulkar[] = $insert_data;
                     }
                     //@kiran@30072024#ncsecondaryclosure

@@ -42,6 +42,28 @@ class UserCreateControllerApi extends REST_Controller
             $password = "Dfos@12345";
             $edit_user_id = 0;
 
+            // Validate email format first
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Invalid email format.',
+                    'Root' => ['email' => $email]
+                ];
+                $this->response($response, 400);
+                exit; // Stop further processing
+            }
+
+            if (!preg_match('/^[A-Za-z0-9_-]+$/', $employee_id)) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Invalid employee ID. Only letters, numbers, and underscores are allowed.',
+                    'Root' => ['employee_id' => $employee_id]
+                ];
+                $this->response($response, 400);
+                exit;
+            }
+
+
             //Check if firstname contain numbers, spaces, or special characters
             $checkFirstName = $this->alpha_space($firstname);
             if(!$checkFirstName){
@@ -152,8 +174,10 @@ class UserCreateControllerApi extends REST_Controller
                 $last_insert_id = $this->Sitefunction->insertData("users",$insertData);
                 $message = "User created successfully";
             }
-            if($last_insert_id && !empty($user_forms)){
-                $result = $this->db->select("fvf_main_form_id,assigned_users")->from("form_via_form_main_forms")->where_in("fvf_main_form_id", $user_forms)->get()->result();
+            if($last_insert_id && !empty($user_forms) && $user_modules != ""){
+                $user_modules = !empty($user_modules) ? (is_array($user_modules) ? $user_modules : explode(',', $user_modules)) : [];
+                $result = $this->db->select("fvf_main_form_id,assigned_users")->from("form_via_form_main_forms")->where_in("fvf_main_form_id", $user_forms)->where_in("module_id", $user_modules)->get()->result();
+
                 foreach ($result as $row) {
                     // Get existing assigned_users (e.g. "2,5,8")
                     $assigned_users = $row->assigned_users;

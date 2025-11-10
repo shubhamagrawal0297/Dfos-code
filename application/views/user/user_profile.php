@@ -91,7 +91,7 @@ $this->load->view("layout/header");
 										First Name<span id="alert">*</span>
 									</label>
 									<input class="form-control m-input" type="text" value="<?=isset($user_id) ? $edit_data->firstname : '';?>" name="firstname" required="" onkeypress="return (event.charCode > 64 && 
-        							event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" readonly> <!-- @maulik@15102024 - ## prevent number and spetial characters --> <!--@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API -->
+        							event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)"> <!-- @maulik@15102024 - ## prevent number and spetial characters --> <!--@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API --> <!---//@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen-->
 								</div>
 							</div>
 							<div class="col-md-6">
@@ -100,7 +100,7 @@ $this->load->view("layout/header");
 										Last Name<span id="alert">*</span>
 									</label>
 									<input class="form-control m-input" type="text" value="<?=isset($user_id) ? $edit_data->lastname : '';?>" name="lastname" required="" onkeypress="return (event.charCode > 64 && 
-        							event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" readonly> <!-- @maulik@15102024 - ## prevent number and spetial characters --><!--@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API -->
+        							event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)"> <!-- @maulik@15102024 - ## prevent number and spetial characters --><!--@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API --> <!---//@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen-->
 								</div>
 							</div>
 						</div>

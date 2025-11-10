@@ -114,6 +114,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                 <!-- Audit Form Start -->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
+                    <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
                     <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
                     <input type="hidden" name="backbtn"
                         value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
@@ -522,6 +523,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     //@mitesh@09012025 #isDefaultAnsAccept
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+    var formChanged = false;
 
     //@mitesh@17092025 = On click of enter in bluetooth input focus should move to next bluetooth input
     $('input.bluetooth','input[type=number]').on('keydown', function(event) {
@@ -725,6 +727,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             }
                         });
                     });
+
+                    markFormAsChanged();
                 }
             }
         });
@@ -2450,7 +2454,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return id.replace(/([:\\[\\]\\.])/g, '\\\\$1');
     }
 
+    // Detect change in any form element
+    function markFormAsChanged() {
+        $('form :input').on('change input', function() {
+            formChanged = true;
+        });
+    }
+
     $(function() {
+        markFormAsChanged();
 
         $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
         $(".disableAllInputs button").prop("disabled", true);
@@ -2795,19 +2807,25 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
 
         $(".open_url_back_btn").click(function() {
-            Swal.fire({
-                title: 'Are you sure you want to exit?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes!',
-                cancelButtonText: 'No',
-                allowOutsideClick: false, // This prevents closing the modal on outside click
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    let backUrl = $(this).data('backurl');
-                    window.location.href = backUrl;
-                }
-            });
+            let backUrl = $(this).data('backurl');
+            if (formChanged) {
+                Swal.fire({
+                    title: 'Are you sure you want to exit?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes!',
+                    cancelButtonText: 'No',
+                    allowOutsideClick: false, // This prevents closing the modal on outside click
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = backUrl;
+                    }
+                });
+            }
+            else
+            {
+                window.location.href = backUrl;
+            }
         });
 
         // SaveAsDraft click event //
@@ -2974,6 +2992,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     reAssignProcessTerminationCount();
                     calculateTotalScore();
+                    markFormAsChanged();
                 }
             }
         });

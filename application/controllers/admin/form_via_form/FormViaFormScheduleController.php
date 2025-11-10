@@ -406,7 +406,10 @@ class FormViaFormScheduleController extends CI_Controller
                 $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '" . $area_id . "' AND FIND_IN_SET(location_id,(SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $form_id . "'))");
                 $resourcelist = $resourcequery->num_rows() > 0 ? $resourcequery->result() : array();
             } else {
-                $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '" . $area_id . "'");
+                /*$resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '" . $area_id . "'");
+                $resourcelist = $resourcequery->num_rows() > 0 ? $resourcequery->result() : array();*/
+                //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown. However, If Line check is enabled in Setup Infra Controls, then only 2 machines are there.
+                $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '".$area_id."' AND FIND_IN_SET(location_id,(SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$form_id."'))");
                 $resourcelist = $resourcequery->num_rows() > 0 ? $resourcequery->result() : array();
             }
             //@end
@@ -1125,8 +1128,8 @@ class FormViaFormScheduleController extends CI_Controller
                 "Resource-ID",
                 "Sub-Resource-ID",
                 "Frequency",
-                "Start-Date (Ex. 01/31/2025)",
-                "End-Date (Ex. 12/31/2025)",
+                "Start-Date (Ex. 28-11-2025)",
+                "End-Date (Ex. 31-12-2025)",
                 "Frequency Days(Custom)",
                 "Frequency Daily (Shift)",
                 "Shift-ID",
@@ -1148,7 +1151,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue($column . '1', $field);
 
                 //@kiran@31012025 - Make required field headers bold / Improvement - Bulk Upload Schedule Csv to be modified
-                if (in_array($field, ["Checksheet-Id", "User-ids", "Area-ID","Frequency", "Start-Date (Ex. 01/31/2025)", "End-Date (Ex. 12/31/2025)"])) {
+                if (in_array($field, ["Checksheet-Id", "User-ids", "Area-ID","Frequency", "Start-Date (Ex. 28-11-2025)", "End-Date (Ex. 31-12-2025)"])) {
                     $sheet->getStyle($column)->getFont()->setBold(true);
                 }
                 //End
@@ -1169,8 +1172,8 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue("D{$excel_row}", $schedule->resource_id ?: '');
                 $sheet->setCellValue("E{$excel_row}", $schedule->subresource_id ?: '');
                 $sheet->setCellValue("F{$excel_row}", $schedule->fvf_schedule_frequency);
-                $sheet->setCellValue("G{$excel_row}", date('m/d/Y', strtotime($schedule->fvf_schedule_startdate)));
-                $sheet->setCellValue("H{$excel_row}", date('m/d/Y', strtotime($schedule->fvf_schedule_enddate)));
+                $sheet->setCellValue("G{$excel_row}", date('d-m-Y', strtotime($schedule->fvf_schedule_startdate)));
+                $sheet->setCellValue("H{$excel_row}", date('d-m-Y', strtotime($schedule->fvf_schedule_enddate)));
                 $sheet->setCellValue("I{$excel_row}", $schedule->fvf_schedule_frequency_days ?: '');
                 $sheet->setCellValue("J{$excel_row}", $schedule->fvf_schedule_frequency_daily ?: '');
                 $sheet->setCellValue("K{$excel_row}", $schedule->shift_id ?: '');
@@ -1289,10 +1292,16 @@ class FormViaFormScheduleController extends CI_Controller
                             continue; //@kiran@05112025 - To resolve checksheet id is required error when form id is empty
                         }
 
-                        $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,module_id")[0] ?? "";
+                        $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,module_id,fvf_main_areas,fvf_main_resources")[0] ?? "";
                         if (!$formData || $formData->module_id != $this->module_id){
                             throw new Exception('Invalid Checksheet id. Please check your Excel file.');
                         }
+
+                        //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
+                        if(!$formData->fvf_main_areas){
+                            throw new Exception('Areas are not mapped with checksheet id '.$form_id.'. Please map areas and try again.');
+                        }
+                        //end
 
                         $users = $worksheet->getCell(Coordinate::stringFromColumnIndex(2) . $row)->getValue();
                         $area_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(3) . $row)->getValue();
@@ -1354,6 +1363,14 @@ class FormViaFormScheduleController extends CI_Controller
                             throw new Exception("Row $row: Invalid area ID. Please check your Excel file.");
                         }
 
+                        //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
+                        $form_areas_ex = explode(',', $formData->fvf_main_areas);
+                        if (!in_array($area_id, $form_areas_ex)) {
+                            $this->db->trans_rollback();
+                            throw new Exception("Row $row: Area ID $area_id is not mapped with Checksheet id $form_id. Please map area and try again.");
+                        }
+                        //end@kiran
+
                         $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $area_data->plant_id ?? 0), "plant_id,site_id")[0] ?? "";
                         $site_id = $plant_data->site_id;
                         $plant_id = $plant_data->plant_id;
@@ -1373,6 +1390,13 @@ class FormViaFormScheduleController extends CI_Controller
                                 $this->db->trans_rollback();
                                 throw new Exception("Row $row: The resource id $resource_id is not mapped with area id $area_id");
                             }
+                            //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
+                            $form_resources_ex = explode(',', $formData->fvf_main_resources);
+                            if (!in_array($resource_id, $form_resources_ex)) {
+                                $this->db->trans_rollback();
+                                throw new Exception("Row $row: Resource ID $resource_id is not mapped with Checksheet id $form_id. Please map resource and try again.");
+                            }
+                            //end@kiran
                         }
 
                         // @maulik@27022025 - ## is area is mapped with current module or not
