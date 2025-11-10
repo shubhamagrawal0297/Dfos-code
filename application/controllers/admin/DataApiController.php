@@ -1180,7 +1180,7 @@ PHP;
         $randomNo = rand(100, 999);
         $dag_run_id = $miliseconds.$randomNo;
         // Prepare payload (replace null with empty string)
-        $payload = [
+        /*$payload = [
             "dag_run_id" => $dag_run_id,
             "conf" => [
                 "dfos_file_path" => $filePath ?? "",
@@ -1210,15 +1210,6 @@ PHP;
         $apiPass = ')zY^D9z=5;j`vHyh';
         // cURL init
         $ch = curl_init($url);
-
-        /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Content-Type: application/json",
-            "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
-        ]);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
 
         curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
         curl_setopt($ch, CURLOPT_ENCODING ,'');
@@ -1266,7 +1257,23 @@ PHP;
             echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
         } else {
             echo "Failed to trigger DAG. Response: " . $response;
+        }*/
+
+        if($edit_file && $edit_file != ''){
+            // Update existing record
+            $insert_data["updated_at"] = date("Y-m-d H:i:s");
+
+            $this->db->where('dag_run_id', $edit_dag);
+            $this->db->update('externalBotApi', $insert_data);
+        } else {
+            // Insert new record
+            $insert_data["dag_run_id"] = $dag_run_id;
+            $insert_data["created_at"] = date("Y-m-d H:i:s");
+
+            $this->db->insert('externalBotApi', $insert_data);
         }
+
+        echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
         
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
@@ -1298,6 +1305,101 @@ PHP;
         }
 
         echo $api->$methodName();
+    }
+
+    public function deployBotAPI()
+    {
+        $userRole = $this->user_role;
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        // Retrieve form data
+        $dag_run_id        = $this->input->post("dag_run_id");
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        // Insert into database
+        try {
+            $payload = [
+                "dag_run_id" => $dag_run_id,
+                "conf" => [
+                    "dfos_file_path" => base_url('uploads/botApis/' . $data->api_name) ?? "",
+                    "url"            => site_url(),
+                    //"dag_id"       => $api_name ?? "",
+                    "php_dag_id"     => str_replace('.txt', '', $data->api_name) ?? "", // Remove .txt for dag_id
+                    "date"           => date("Y_m_d"), // or pass from form
+                    "description"    => $data->api_description ?? "",
+                    "user_id"        => $this->user_id ?? 0,    // replace with your session value
+                ]
+            ];
+            //echo '<pre>';print_r($payload);//exit;
+            // Encode as JSON
+            $jsonData = json_encode($payload);
+
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                // API endpoint
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                // API endpoint
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
+            // API endpoint
+            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            // cURL init
+            $ch = curl_init($url);
+
+            /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                "Content-Type: application/json",
+                "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
+            ]);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
+
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "BOT External DAG API error: $error_msg");
+            }
+
+            curl_close($ch);
+
+            // Decode response
+            $result = json_decode($response, true);
+            
+            // Handle success / failure
+            if (isset($result['dag_run_id'])) {
+                $this->db->where('dag_run_id', $dag_run_id);
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 1));
+
+                echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
+            } else {
+                echo "Failed to trigger DAG. Response: " . $response;
+            }
+        } catch (Exception $e) {
+            echo $e->getMessage();
+        }
+        
+        // Redirect to appropriate page
+        $url_redirect = 'admin/bot_external_api';
+        redirect($url_redirect);
     }
     // @bhavesh@18092025 - End Data API
 }

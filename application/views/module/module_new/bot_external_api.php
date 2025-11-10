@@ -173,6 +173,9 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                     <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
+                                    <?php if($value->run_status == 0) { ?>
+                                    <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
+                                    <?php } ?>
                                     <?php
                                     if($value->user_id == $this->user_id)
                                     {
@@ -264,4 +267,22 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
             return false; // Cancel the deletion
         }
     }
+
+    $(document).on('click', '.deployed', function() {
+        var dag_id = $(this).attr("rel");
+        if(typeof dag_id !='undefined'){
+            //window.location.href = site_url + "admin/bot_external_api/deployBotApi?dag_run_id=" + dag_id;
+            $.ajax({
+                url: site_url + "admin/DataApiController/deployBotAPI",
+                type: 'post',
+                data: {
+                    dag_run_id: dag_id,
+                },
+                success: function(result) {
+                    console.log(result);
+                    location.reload();
+                }
+            });
+        }
+    });
 </script>

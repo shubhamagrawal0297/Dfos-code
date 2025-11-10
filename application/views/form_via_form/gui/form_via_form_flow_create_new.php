@@ -108,7 +108,7 @@
     .form-control {
         display: block;
         width: 100% !important;
-        height: calc(1.5em + .75rem + 2px) !important;
+        /* height: calc(1.5em + .75rem + 2px); */
         padding: .375rem .75rem;
         font-size: 1rem !important;
         font-weight: 400;
@@ -1070,17 +1070,18 @@
                             <span class="error"></span>
                         </div>
                         <div class="col-md-6 form-group m-form__group">
+                            <label>BOT Conf</label>
+                            <input type="text" name="bot_conf[]" id="botconf" value='' class="form-control" />
+                        </div>
+                        <div class="col-md-12 form-group m-form__group">
                             <label>Enter BOT URL <span style="color:red">*</span></label>
                             <input type="text" name="bot_url[]" id="boturl" value="" class="form-control" />
                             <span class="error"></span>
                         </div>
-                        <div class="col-md-6 form-group m-form__group">
-                            <label>BOT Conf</label>
-                            <input type="text" name="bot_conf[]" id="botconf" value='' class="form-control" />
-                        </div>
-                        <div class="col-md-6 form-group m-form__group">
+                        <div class="col-md-12 form-group m-form__group">
                             <label>BOT Note</label>
-                            <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" />
+                            <!-- <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" /> -->
+                            <textarea name="bot_note[]" id="botnote" class="form-control" rows="8" cols="50"></textarea>
                         </div>
                         <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
                         <!-- <div class="col-md-6 form-group m-form__group">
