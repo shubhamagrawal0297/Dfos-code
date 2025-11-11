@@ -168,7 +168,7 @@ $this->load->view("layout/header");
                             {
                                 $showAddModuleButton = true;
                                 $selectModuleClass = "col-md-8";
-                                $parentDivClass = "col-2";
+                                $parentDivClass = "col-4";
                             }
                             
                             ?>
