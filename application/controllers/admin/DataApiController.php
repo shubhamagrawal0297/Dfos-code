@@ -1320,16 +1320,16 @@ PHP;
             $payload = [
                 "dag_run_id" => $dag_run_id,
                 "conf" => [
-                    "dfos_file_path" => base_url('uploads/botApis/' . $data->api_name) ?? "",
+                    "dfos_file_path" => base_url('uploads/botApis/' . $data->name) ?? "",
                     "url"            => site_url(),
-                    //"dag_id"       => $api_name ?? "",
-                    "php_dag_id"     => str_replace('.txt', '', $data->api_name) ?? "", // Remove .txt for dag_id
+                    //"dag_id"       => $name ?? "",
+                    "php_dag_id"     => str_replace('.txt', '', $data->name) ?? "", // Remove .txt for dag_id
                     "date"           => date("Y_m_d"), // or pass from form
-                    "description"    => $data->api_description ?? "",
+                    "description"    => $data->description ?? "",
                     "user_id"        => $this->user_id ?? 0,    // replace with your session value
                 ]
             ];
-            //echo '<pre>';print_r($payload);//exit;
+            //echo '<pre>';print_r($payload);exit;
             // Encode as JSON
             $jsonData = json_encode($payload);
 
@@ -1387,19 +1387,124 @@ PHP;
             // Handle success / failure
             if (isset($result['dag_run_id'])) {
                 $this->db->where('dag_run_id', $dag_run_id);
-                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 1));
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 1, "dag_user" => $this->user_id));
 
                 echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
+                $this->session->set_flashdata('success', "DAG triggered successfully! Run ID: " . $result['dag_run_id']);
             } else {
                 echo "Failed to trigger DAG. Response: " . $response;
+                $this->session->set_flashdata('error', "Failed to trigger DAG. Response: " . $response);
             }
         } catch (Exception $e) {
             echo $e->getMessage();
         }
         
         // Redirect to appropriate page
-        $url_redirect = 'admin/bot_external_api';
-        redirect($url_redirect);
+        //$url_redirect = 'admin/bot_external_api';
+        //redirect($url_redirect);
     }
+
+    public function changeBotAPIStatus()
+    {
+        $userRole = $this->user_role;
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        // Retrieve form data
+        $dag_run_id = $this->input->post("dag_run_id");
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        $php_dag_id = str_replace('.txt', '', $data->name);
+
+        // Validate DAG creation using curl (check if DAG exists)
+        try {
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
+            // First, verify DAG exists
+            $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            
+            $ch = curl_init($checkUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "Failed to verify DAG creation: $error_msg");
+                curl_close($ch);
+                echo "Failed to verify DAG creation: $error_msg"; die;
+            }
+
+            curl_close($ch);
+
+            // Check if DAG exists (HTTP 200)
+            if ($httpCode !== 200) {
+                $this->session->set_flashdata('error', "DAG does not exist or is inaccessible.");
+                echo "DAG does not exist or is inaccessible."; die;
+            }
+
+            $dagData = json_decode($response, true);
+            if (!isset($dagData['dag_id'])) {
+                echo "Invalid DAG response from server"; die;
+            }
+
+            // DAG exists, proceed with status change
+            $payload = ["is_paused" => false];
+            $jsonData = json_encode($payload);
+            $url = $burl . "api/v1/dags/" . $php_dag_id;
+            
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "PATCH");
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "BOT External DAG API error: $error_msg");
+                curl_close($ch);
+                $this->session->set_flashdata('error', "BOT External DAG API error: $error_msg ");
+                echo $error_msg; die;
+            }
+
+            curl_close($ch);
+            $result = json_decode($response, true);
+            log_message('info', "DAG status change response: " . print_r($result, true));
+            if (isset($result['is_active']) && $result['is_active'] == true) {
+                $this->db->where('dag_run_id', $dag_run_id);
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 2, "dag_user" => $this->user_id));
+                
+                $this->session->set_flashdata('success', "DAG status changed successfully!");
+                echo "DAG status changed successfully!"; die;
+            } else {
+                $this->session->set_flashdata('error', "Failed to change DAG status");
+                echo "Failed to change DAG status"; die;
+            }
+        } catch (Exception $e) {
+            log_message('error', "DAG operation failed: " . $e->getMessage());
+            $this->session->set_flashdata('error', $e->getMessage());
+            echo "Error: " . $e->getMessage(); die;
+        }
+    }
+     
     // @bhavesh@18092025 - End Data API
 }

@@ -153,6 +153,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         <th>Dag run id</th>
                         <th>URL</th>
                         <th>Action</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -188,6 +189,14 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                 </div>
                             </div>
+                        </td>
+                        <td>
+                            <?php if($value->run_status == 1) { ?>
+                            <button type="button" rel="<?=$value->dag_run_id?>" class="btn btn-status active-color changeBotState">Active</button>
+                            <?php } ?>
+                            <?php if($value->run_status == 2) { ?>
+                            <button type="button" rel="<?=$value->dag_run_id?>" class="btn btn-status stopped-color">Paused</button>
+                            <?php } ?>
                         </td>
                     </tr>
                     <?php
@@ -279,7 +288,25 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                     dag_run_id: dag_id,
                 },
                 success: function(result) {
-                    console.log(result);
+                    //alert(result);
+                    //console.log(result);
+                    location.reload();
+                }
+            });
+        }
+    });
+
+    $(document).on('click', '.changeBotState', function() {
+        var dag_id = $(this).attr("rel");
+        
+        if(typeof dag_id !='undefined'){
+            $.ajax({
+                url: site_url + "admin/DataApiController/changeBotAPIStatus",
+                type: 'post',
+                data: {
+                    dag_run_id: dag_id,
+                },
+                success: function(result) {
                     location.reload();
                 }
             });
