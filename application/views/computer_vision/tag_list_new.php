@@ -4,26 +4,6 @@ $this->load->view("layout/header");
 ?>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/datatable_custom.css">
 <style>
-	/* .addUsers{
-	    border: 1px solid;
-	    text-align: center;
-	    width: 30px;
-	    height: 30px;
-	    line-height: 30px;
-	    border-radius: 20px;
-	    background-color: darkgray;
-	    color: #fff;
-	    cursor: pointer;
-	    margin-top: 10px;
-	    margin-left: 10px;
-	} */
-	.form-control {
-		
-		/*border-radius: 20px;*/
-	}
-	.is_disable{
-
-	}
 	.radioDiv{ min-width: 20%; }
 	.showOnCounter, .fieldType, .virtualStatus{ display: none; }
 	.dropdownIcon {
@@ -728,9 +708,7 @@ $this->load->view("layout/header");
 				</tbody>
 			</table>
 		</div>
-	</div>
-			
-
+	</div>		
 </div>	
 
 <!-- Add Limit Modal -->
@@ -820,8 +798,6 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 </div>
-
-
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
@@ -974,8 +950,10 @@ $this->load->view("layout/header");
 		// your DataTable options
 		initComplete: function() {
 			// Initialize dropdowns after table is loaded
-			//initDropdowns();
-			//DropdownManager.init();
+			$("div.dt-buttons").append(
+				'<a href="<?=site_url('admin/machine/parameter/order/');?><?=$location_id; ?>" style="width: 170px;" class="btn btn-white" >' +
+				'<img src="' + site_url + 'assets/image_used/edit.svg" width="16px" style="margin-right:8px;">Order Preview</a>'
+			);
 		},
         "drawCallback": function( settings ) {
 	        $(".checksheet_status_change").bootstrapSwitch();

@@ -3925,5 +3925,8 @@ $route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDat
 #@mitesh@15102025#BotRetrigger
 $route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaFormReportController/botRetrigger";
 #end@mitesh@15102025
+
+#@Nilesh@11112025#parameter sorting - re-order set
+$route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
 ?>
 
