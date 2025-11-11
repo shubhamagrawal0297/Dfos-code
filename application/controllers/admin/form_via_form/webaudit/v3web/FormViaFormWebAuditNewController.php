@@ -1004,6 +1004,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** Purpose : After submission redirect the user to back page
         */
         $backbtn = $this->input->post("backbtn");
+        
+        //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
+        $audit_view_type = $this->input->post("audit_view_type");
+        $activity_list_url = $audit_view_type == "tabular" ? "admin/web/formviaform/main/auditedforms-table-view":"admin/web/formviaform/main/auditedforms";
+        //end@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
 
         /*
         ** @mitesh@18102024 - reference_answer_id 
@@ -1665,7 +1670,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     redirect($redirect_url);
                 }
             } else {
-                $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                // $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
+                $responseRedirection = $activity_list_url;
                 if ($isAjaxCall) {
                     $errorMessage = "";
                     $ajaxResponse['status'] = true;
@@ -1845,7 +1852,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 }
             } else {
                 if ($isDraft) {
-                    $responseRedirection = "admin/web/formviaform/main/auditedforms?is_draft=1";
+                    // $responseRedirection = "admin/web/formviaform/main/auditedforms?is_draft=1";
+                    //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
+                    $responseRedirection = $activity_list_url."?is_draft=1";
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $successMessage;
@@ -1873,7 +1882,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             redirect($responseRedirection);
                         }
                     } else {
-                        $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                        // $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                        //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
+                        $responseRedirection = $activity_list_url;
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
