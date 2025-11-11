@@ -729,9 +729,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         // echo "<pre>";print_r($columns);exit();
 
 
-        $tagList = $this->SitefunctionIot->get_data_by_id("ank_tags", "resource_id", $location_id, "CONCAT('tag',tag_id) AS tag_id,tag_type", array("deleted_at" => "0000-00-00 00:00:00"), "tag_id", "ASC");
-        // echo "<pre>";print_r($tagList);exit();
-        // echo $this->db->last_query();exit();
+        $tagList = $this->SitefunctionIot->get_data_by_id("ank_tags", "resource_id", $location_id, "CONCAT('tag',tag_id) AS tag_id,tag_type", array("deleted_at" => "0000-00-00 00:00:00"), "CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END", "ASC");
 
         $object = new Spreadsheet();
         $object->setActiveSheetIndex(0);
@@ -772,7 +770,9 @@ class DigitalTwinNewMachineController extends CI_Controller
             "resource_id",
             $location_id,
             "*",
-            ["deleted_at" => "0000-00-00 00:00:00"]
+            ["deleted_at" => "0000-00-00 00:00:00"],
+            "CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END",
+            "ASC"
         );
 
         $object = new Spreadsheet();
