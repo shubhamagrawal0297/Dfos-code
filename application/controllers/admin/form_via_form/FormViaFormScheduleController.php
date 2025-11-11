@@ -1475,7 +1475,7 @@ class FormViaFormScheduleController extends CI_Controller
                             "fvf_main_form_id" => $form_id,
                             "fvf_schedule_type" => 'Static',
                             "fvf_schedule_users" => $users,
-                            "fvf_schedule_frequency" => $frequency,
+                            "fvf_schedule_frequency" => trim($frequency),
                             "fvf_schedule_startdate" => $start_date,
                             "fvf_schedule_enddate" => $end_date,
                             "fvf_schedule_frequency_days" => $frequency_days,
@@ -1492,7 +1492,7 @@ class FormViaFormScheduleController extends CI_Controller
                             "created_at" => CURRENT_DATETIME,
                             "schedule_description" => $schedule_description,
                             "schedule_order_no" => $schedule_order_no,
-                            "active_days" => $active_days && ($frequency == 'Weekly' || $frequency == 'Monthly') ? $active_days : NULL // New Column @kiran@10112025#scheduledayselection
+                            "active_days" => $active_days && (trim($frequency) == 'Weekly' || trim($frequency) == 'Monthly') ? $active_days : NULL // New Column @kiran@10112025#scheduledayselection
                         );
 
                         $users_final = array();
