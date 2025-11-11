@@ -1351,7 +1351,7 @@ Class ModuleModel extends CI_Model
         if($selectedID != ''){
             $sql = "AND la.location_id IN(".$selectedID.")";
         }
-        $res = $this->db->query("SELECT la.location_id,la.location_name, m.module_id FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." ".$sql." and la.location_status = '1' and la.report_status = '1' and (la.compatibility_status = '1' || la.batch_compatible = '1') and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by la.created_at asc ");
+        $res = $this->db->query("SELECT la.location_id,la.location_name, m.module_id FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." ".$sql." and la.location_status = '1' and la.report_status = '1' and (la.compatibility_status = '1' || la.batch_compatible = '1') and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' GROUP BY la.location_id order by la.created_at asc ");
         if ($res->num_rows() > 0)
         {
             return $res->result();
