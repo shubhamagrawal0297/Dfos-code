@@ -125,7 +125,7 @@
 	{  
 	 	var fvf_main_audit_id = $("#add_fvf_main_audit_id").val();
 	 	//script location 
-        // var script_url = "https://dfos.azurewebsites.net/hero-gurgaon/index.php";
+        // var script_url = "https://<?=HERO_URL?>/hero-gurgaon/index.php";
 		var script_url = site_url+"api/hero/send/sap/data";
         var chnage_class = "btn-success";
         $.ajax({
