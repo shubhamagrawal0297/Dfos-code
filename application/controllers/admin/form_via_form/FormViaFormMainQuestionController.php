@@ -6254,11 +6254,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //Get all the question which fvf_main_question_specification_fifth (Question Specification 5th) contains "CTQ/CTP"
 
                 //CTQ
-                $questions = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id = $fvf_main_form_id AND (fvf_main_question_specification_fifth = 'CTQ')")->result_array();
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
                 
                 //CTP
-                $questions = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id = $fvf_main_form_id AND (fvf_main_question_specification_fifth = 'CTP')")->result_array();
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
 
@@ -8743,17 +8743,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $fvf_main_qrcode = $this->FormViaFormMainModel->generateQRCodeMainForm($qrdata);
                     $update_qr = array("fvf_main_qrcode" => $fvf_main_qrcode);
                     $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvfMainFormId, $update_qr);
-
-                    //Create Section
-                    $sectionId = $this->getSectionId($type, $fvfMainFormId);
                     
                     //Create Questions
                     foreach ($questions as $question) {
+
+                        //Create Section
+                        $sectionId = $this->getSectionId($question['fvf_section_name'], $fvfMainFormId);
 
                         $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
 
                         // Remove primary key field
                         unset($question['fvf_main_field_id']);
+                        unset($question['fvf_section_name']);
                         
                         // Map required values
                         $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
@@ -8890,7 +8891,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = 87760;
 
         $isProcessed = $this->db->query("SELECT * FROM form_via_form_main_forms f WHERE f.is_pqcs_processed = 1 AND f.fvf_main_form_id = $fvf_main_form_id")->row();
-        if(!$isProcessed)
+        
+        if(!$isProcessed) #UnCommentThis
         {
             echo "PQCS 1 process started<br>";
             // Get linked form id against main form id
@@ -9018,11 +9020,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             echo "PQCS 2 process started<br>";
             //CTQ
-            $questions = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id = $fvf_main_form_id AND (fvf_main_question_specification_fifth = 'CTQ')")->result_array();
+
+            $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
             $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
             
             //CTP
-            $questions = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id = $fvf_main_form_id AND (fvf_main_question_specification_fifth = 'CTP')")->result_array();
+            $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
             $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
             //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
             echo "PQCS 2 process end<br>";
@@ -9034,5 +9037,14 @@ class FormViaFormMainQuestionController extends CI_Controller
         {
             echo "Form Id = $fvf_main_form_id is already processed<br>";
         }
+    }
+
+    function getCtpCtqQuery($fvf_main_form_id,$type)
+    {
+        return "SELECT f.*,s.fvf_section_name FROM form_via_form_main_fields f 
+                                        JOIN form_via_form_main_sections s ON f.fvf_section_id = s.fvf_section_id
+                                        WHERE f.fvf_main_form_id = $fvf_main_form_id AND 
+                                        (f.fvf_main_question_specification_fifth = '$type')";
+
     }
 }
