@@ -42,6 +42,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $data['active_twin'] = 'machine';
         $data['user_role'] = $this->user_role;
         $data['user_id'] = $this->user_id;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id)); 
         $data['dylabels'] = $this->Sitefunction->getDynamicLables();
 
 
@@ -60,11 +61,12 @@ class DigitalTwinNewMachineController extends CI_Controller
         $columnIndex = $postData['order'][0]['column']; // Column index
         $columnName = $postData['columns'][$columnIndex]['data']; // Column name
         $searchValue = $postData['search']['value']; // Search value
+        $module = $postData['module'] ?? '';    //search module
 
-        $arg_total = array("company_id" => $this->company_id, "site_id" => $this->site_id, "user_role" => $this->user_role, "user_id" => $this->user_id, "is_total" => 1);
+        $arg_total = array("company_id" => $this->company_id, "site_id" => $this->site_id, "user_role" => $this->user_role, "user_id" => $this->user_id, "is_total" => 1,"module" => $module);
         $totalRecords = $this->LocationModel->machinesListDigitalTwinNew($arg_total);
 
-        $arg = array("company_id" => $this->company_id, "user_id" => $this->user_id, "site_id" => $this->site_id, "searchValue" => $searchValue, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_role" => $this->user_role);  //@preamshankar@13062024 - To add user_id in arg
+        $arg = array("company_id" => $this->company_id, "user_id" => $this->user_id, "site_id" => $this->site_id, "searchValue" => $searchValue, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_role" => $this->user_role,"module" => $module);  //@preamshankar@13062024 - To add user_id in arg
         // echo '<pre>';print_r($arg);exit;
         $records = $this->LocationModel->machinesListDigitalTwinNew($arg);
 
