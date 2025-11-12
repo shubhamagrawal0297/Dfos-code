@@ -635,7 +635,7 @@ class BotModel extends CI_Model{
 
     //@kiran@25092025 - Added two new url in bot whitelisted urls
     function botWhitelistedURLs(){
-        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co");
+        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080");
     }
  
 }
