@@ -76,16 +76,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         <thead>
                             <tr>
                                 <th>Action</th>
-                                <?php foreach ($columns_list as $key => $value) : ?>
-                                    <?php if($value != 'created_at' && $value != 'id') : ?>
-                                        <?php 
-                                            $tag_type = ucfirst($value);
-                                            if($value != 'id') {
-                                                $tag_type = $this->SitefunctionIot->get_data_by_id("ank_tags","tag_id",substr($value, 3),"tag_type",array(),"","","","row")->tag_type ?? ''; 
-                                                $tag_type = $tag_type.'('.$value.')';
-                                            }
-                                        ?>
-                                        <th><?=$tag_type;?></th>
+                                <?php foreach ($tags_list as $key => $value) : ?>
+                                    <?php $col_name = "tag".$value->tag_id; ?>
+                                    <?php if(in_array($col_name,$columns_list)) : ?>
+                                        <th><?=$value->tag_type;?></th>
                                     <?php endif;?>
                                 <?php endforeach; ?>
                             </tr>
@@ -97,16 +91,16 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                         <input type="hidden" name="id[<?=$rowindex;?>]" value="<?=$row->id?>">
                                         <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"></i>
                                     </td>
-                                    <?php foreach ($columns_list as $key => $tagname) : ?>
-                                        <?php if($tagname != 'created_at' && $tagname != 'id') : ?>
+                                    <?php foreach ($tags_list as $key => $value) : ?>
+                                        <?php $columnname = "tag".$value->tag_id; ?>
+                                        <?php if(in_array($columnname,$columns_list)) : ?>
                                             <td>
-                                                <input type="text" class="form-control" name="<?=$tagname?>[<?=$rowindex;?>]" value="<?=$row->$tagname;?>" >
+                                                <input type="text" class="form-control" name="<?=$columnname?>[<?=$rowindex;?>]" value="<?=$row->$columnname;?>" >
                                             </td>
                                         <?php endif;?>
                                     <?php endforeach; ?>
                                 </tr>
                             <?php endforeach; ?>
-                            
                         </tbody>
                     </table>
                 <!--end: Datatable -->
@@ -137,9 +131,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     $(".addValueNew").click(function(){
         total_count++;
         var row_html = '<tr><td><input type="hidden" name="id['+total_count+']" value="0"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="" data-rel="checkboxOptionTable"></i></td>';
-        <?php foreach ($columns_list as $key => $tagname) : ?>
-            <?php if($tagname != 'created_at' && $tagname != 'id') : ?>
-                row_html += '<td><input type="text" class="form-control" name="<?=$tagname?>['+total_count+']" value="" ></td>';
+        <?php foreach ($tags_list as $key => $value) : ?>
+            <?php $columnname = "tag".$value->tag_id; ?>
+            <?php if(in_array($columnname,$columns_list)) : ?>
+                row_html += '<td><input type="text" class="form-control" name="<?=$columnname?>['+total_count+']" value="" ></td>';
             <?php endif;?>
         <?php endforeach; ?>
         row_html += '<tr>';

@@ -110,6 +110,15 @@ class FormViaFormScheduleController extends CI_Controller
         // @maulik@22112024 - ##schedulejsondata
         $schedule_json_data = $this->input->post("schedule_json_data");
 
+        //@kiran@05112025#scheduledayselection - 397874
+        $active_days_selection = $this->input->post("active_days_selection");
+        if (!empty($active_days_selection) && is_array($active_days_selection)) {
+            $active_days_selection = implode(',', $active_days_selection);
+        } else {
+            $active_days_selection = '';
+        }
+        //end@kiran@05112025#scheduledayselection
+
         //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
         $isScheduleIcon = $this->FormViaFormScheduleModel->isScheduleIconAvailable(['fvf_main_form_id'=>$fvf_main_form_id]);
         if(!$isScheduleIcon){
@@ -182,6 +191,11 @@ class FormViaFormScheduleController extends CI_Controller
                 $fvf_overdue_reminder_users = null;
             }
             $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
+
+            // @kiran@05112025#scheduledayselection
+            $update_sc['active_days'] = $active_days_selection ? $active_days_selection : NULL;
+            //end @kiran@05112025#scheduledayselection
+
             $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $update_sc);
 
             if (!$scheduledata->is_allow_once):
@@ -294,7 +308,8 @@ class FormViaFormScheduleController extends CI_Controller
                 "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
                 //@maulik@12072024 - schedule description
                 "schedule_description" => $schedule_description ?? "",
-                "schedule_json_data" => $compactJsonData ?? "" // @maulik@22112024 - ##schedulejsondata
+                "schedule_json_data" => $compactJsonData ?? "", // @maulik@22112024 - ##schedulejsondata
+                "active_days" => $active_days_selection ? $active_days_selection : NULL, // @kiran@05112025#scheduledayselection
             );
 
             if ($id) {
@@ -1142,7 +1157,8 @@ class FormViaFormScheduleController extends CI_Controller
                 'Subresource Name',
                 "Reference-ID",
                 "Description",
-                "Schedule Order No"
+                "Schedule Order No",
+                "Active Days" // New Column @kiran@10112025#scheduledayselection
             );
 
             // Add table headers
@@ -1209,6 +1225,12 @@ class FormViaFormScheduleController extends CI_Controller
                 $sheet->setCellValue("S{$excel_row}", $schedule->fvf_schedule_id);
                 $sheet->setCellValue("T{$excel_row}", $schedule->schedule_description);
                 $sheet->setCellValue("U{$excel_row}", $schedule->schedule_order_no);
+
+
+                //@kiran@10112025#scheduledayselection - 1:Monday, 2:Tuesday, ..., 7:Sunday
+                $active_days_selection = $this->FormViaFormScheduleModel->getScheduleActiveDaysName($schedule->active_days);
+                $sheet->setCellValue("V{$excel_row}", $active_days_selection ?? '');
+                //end
 
                 $excel_row++;
             }
@@ -1318,6 +1340,11 @@ class FormViaFormScheduleController extends CI_Controller
                         //@maulik@12072024 - schedule description
                         $schedule_description = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(20) . $row)->getValue());
                         $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
+
+                        // New Column @kiran@10112025#scheduledayselection
+                        $active_days_name = $worksheet->getCell(Coordinate::stringFromColumnIndex(22) . $row)->getValue();
+                        $active_days = $this->FormViaFormScheduleModel->getScheduleActiveDaysValue($active_days_name);
+                        //end@kiran
 
                         // Validate required fields
                         if (!$area_id || !$users || !$start_date || !$end_date) {
@@ -1448,7 +1475,7 @@ class FormViaFormScheduleController extends CI_Controller
                             "fvf_main_form_id" => $form_id,
                             "fvf_schedule_type" => 'Static',
                             "fvf_schedule_users" => $users,
-                            "fvf_schedule_frequency" => $frequency,
+                            "fvf_schedule_frequency" => trim($frequency),
                             "fvf_schedule_startdate" => $start_date,
                             "fvf_schedule_enddate" => $end_date,
                             "fvf_schedule_frequency_days" => $frequency_days,
@@ -1464,7 +1491,8 @@ class FormViaFormScheduleController extends CI_Controller
                             "fvf_schedule_status" => 1,
                             "created_at" => CURRENT_DATETIME,
                             "schedule_description" => $schedule_description,
-                            "schedule_order_no" => $schedule_order_no
+                            "schedule_order_no" => $schedule_order_no,
+                            "active_days" => $active_days && (trim($frequency) == 'Weekly' || trim($frequency) == 'Monthly') ? $active_days : NULL // New Column @kiran@10112025#scheduledayselection
                         );
 
                         $users_final = array();
