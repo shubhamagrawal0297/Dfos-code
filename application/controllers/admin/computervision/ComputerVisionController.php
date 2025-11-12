@@ -625,7 +625,10 @@ class ComputerVisionController extends CI_Controller
                     $where['tag_id !='] = $tag_id;
                 }
                 $data['location_data'] = $this->Sitefunction->getIdWiseDataAllData("locations", "location_id", $location_id);
-                $data['tags_list'] = $this->Sitefunction->getIdWiseDataAllData("ank_tags", "resource_id", $location_id);
+                // $data['tags_list'] = $this->Sitefunction->getIdWiseDataAllData("ank_tags", "resource_id", $location_id);
+
+                $data['tags_list'] = $this->db->select('*')->from('ank_tags')->where('resource_id',$location_id)->where('deleted_at','0000-00-00 00:00:00')->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END", "ASC")->get()->result();
+
                 $data['all_parameter_datatype'] = $this->db->select('group_concat(parameter_datatype) as all_parameter_type')->get_where('ank_tags', $where)->row_array();
                 $data['location_id'] = $location_id;
                 $data['parameter_dataType'] = $this->Sitefunction->getIdWiseDataAllData("iot_parameter_dataType", "deleted_at", '0000-00-00 00:00:00');
@@ -3791,5 +3794,31 @@ class ComputerVisionController extends CI_Controller
         redirect('admin/resource/tag/add');
     }
 
+    #@Nilesh@11/11/2025#sorting parameter order list 
+    public function sortParameter($location_id){
+        $this->data['location_id'] = $location_id;
+
+        $this->data['resource_data'] = $this->Sitefunction->getIdWiseData("locations", "location_id", $location_id);
+
+        $this->data['section_data'] = $this->db->select('tag_id,resource_id,tag_type,order_sequence')
+            ->from('ank_tags')
+            ->where('resource_id',$location_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        $this->data['active_twin'] = 'machine';
+        $this->load->view('computer_vision/parameter_sort',$this->data);
+    }
+    #@Nilesh@11/11/2025#store order sequence in database 
+    public function changeTagsOrderSequence(){
+        $section = array_filter(is_array($_POST['section']) ? $_POST['section'] : []);
+        $s = 1;
+        foreach ($section as $k => $v) {
+            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
+            $sql = $this->db->query("UPDATE ank_tags SET order_sequence=" . $v['sort'] . " WHERE tag_id=" . $v['section']);
+        }
+    }
+    // end
     
 }

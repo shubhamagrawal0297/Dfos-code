@@ -487,6 +487,8 @@ class AuditDashModuleController extends CI_Controller {
         // Fetch columns list as before
         $columns_list = $this->SitefunctionIot->tableFieldList($tablename);
 
+        $tags_list = $this->db->select('*')->from('ank_tags')->where('resource_id',$resource_id)->where('deleted_at','0000-00-00 00:00:00')->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END", "ASC")->get()->result();
+
         // Generate pagination links (optional, using CI pagination library)
         $this->load->library('pagination');
         $config['base_url'] = site_url('admin/audit/batch/data/edit/'.$resource_id);
@@ -500,6 +502,7 @@ class AuditDashModuleController extends CI_Controller {
         $this->load->view('audit/webaudit/batch_data/add_batch_data', [
             'row_list' => $row_list,
             'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
             'resource_id' => $resource_id,
         ]);

@@ -241,7 +241,9 @@ if ($is_open_url) {
             </div>
 
             <?php $domain_name = parse_url(base_url(), PHP_URL_HOST);
-            if ($domain_name != 'dfos.azurewebsites.net') { ?>
+            // if ($domain_name != 'dfos.azurewebsites.net') { 
+            if ($domain_name != HERO_URL) { 
+            ?>
                 <div class="mb-3">
                     <?php
                     $percentage = $other_data->count_questions_audited ? (($other_data->count_questions_audited / $other_data->count_questions_total) * 100) : 0;

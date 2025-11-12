@@ -158,8 +158,24 @@ $this->load->view("layout/header");
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="col-4 pl-0 float-right mb-[0px] pr-[0px] d-flex">
-                                <?php if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) : ?>
+                            <?php
+                            
+                            $showAddModuleButton = false;
+                            $selectModuleClass = "col-md-12";
+                            $parentDivClass = "col-2";
+
+                            if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7))
+                            {
+                                $showAddModuleButton = true;
+                                $selectModuleClass = "col-md-8";
+                                $parentDivClass = "col-4";
+                            }
+                            
+                            ?>
+                            <div class="<?=$parentDivClass?> pl-0 float-right mb-[0px] pr-[0px] d-flex">
+                                <?php 
+                                if ($showAddModuleButton) : 
+                                ?>
                                     <a href="javascript:void(0)" class="btn btn-success float-right d-flex" data-toggle="modal" data-target="#newModule" style="margin-right: 10px; color: #fff; min-width: 120px;">
                                         <img src="<?= site_url(); ?>assets/image_used/addiconwhite.svg" style="width: 14px; height: 20px; margin-right: 8px;"> Add Module
                                     </a>
@@ -274,7 +290,7 @@ $this->load->view("layout/header");
                                         </div>
                                     </div>
                                 <?php endif; ?>
-                                <div class="form-group float-right col-md-8 pl-0 pr-0 mb-0 moduleSelect">
+                                <div class="form-group float-right pl-0 pr-0 mb-0 moduleSelect <?=$selectModuleClass?>">
                                     <!-- <label>Module</label> -->
                                     <select class="name form-control" name="module" id="moduleSelect" style="width: 100%;">
                                         <option></option>

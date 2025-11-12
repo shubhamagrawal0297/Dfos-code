@@ -279,7 +279,7 @@ class FormCloneNewController extends CI_Controller {
 
             //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
             // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
-            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
+            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == HERO_URL){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
                 $currentModuleData = $this->db->select('module_id,module_department')
                     ->from('modules')
                     ->where('module_id', $this->module_id)

@@ -144,6 +144,27 @@ $this->load->view("layout/header");
                                     </select>
                                 </div>
                             </div>
+                            <!-- @kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected -->
+                            <div class="col-md-4 mt-2" id="scheduleActiveDayDiv" style="display:none;">
+                                <div class="form-group m-form__group row">
+                                    <label class="form-label"><strong>Active Days<small>(Leave blank for all day)</small></strong></label>
+                                    <div class="d-flex flex-wrap" style="width:100% !important;">
+                                        <select class="form-control m-select2" name="active_days_selection[]" id="active_days_selection" multiple="" style="width:100% !important;">
+                                        <?php
+                                        $dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+                                        $dayValue = 1; // 1:Monday, 2:Tuesday, ..., 7:Sunday
+                                        foreach ($dayFull as $fullDay) {
+                                        ?>
+                                            <option value="<?= $dayValue; ?>" ><?= $fullDay; ?></option>
+                                        <?php
+                                            $dayValue++; 
+                                        } 
+                                        ?>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- end@kiran@05112025#scheduledayselection -->
                             <div class="col-md-4 mt-2" id="scheduleFrequencyDays">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Frequency Days</strong></label>
@@ -274,7 +295,7 @@ $this->load->view("layout/header");
                                 </div>
                                 <!-- end -->
                                 <!-- overdue reminder check & users #vipin@06Apr2023-->
-                                <div class="form-group">
+                                <div class="form-group m-form__group row">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_overdue_reminder" class="m-checkbox m-checkbox--brand">
                                             <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" <?= (($edit_data->is_overdue_reminder == 1) ? 'checked' : '') ?> value="1"> <strong>overdue reminder</strong>
@@ -283,7 +304,7 @@ $this->load->view("layout/header");
                                     </div>
 
                                 </div>
-
+                                
                                 <div class="form-group m-form__group row" id="overdue_reminder_users_show">
                                     <label class="form-label"><strong>Overdue Reminder Users</strong></label>
                                     <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" style="width: 100%;" >
@@ -303,6 +324,34 @@ $this->load->view("layout/header");
                                     </select>
                                 </div>
                                 <!-- end overdue reminder check users-->
+
+                                <!-- @kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected -->
+                                <?php if($edit_data->fvf_schedule_frequency == 'Weekly' || $edit_data->fvf_schedule_frequency == 'Monthly'):?>
+                                    <div class="col-md-12 row" id="scheduleActiveDayDiv">
+                                        <div class="form-group m-form__group row">
+                                            <label class="form-label">Active Days<small>(Leave blank for all day)</small></label>
+                                            <div class="d-flex flex-wrap" style="width:100% !important;">
+                                                <select class="form-control m-select2" name="active_days_selection[]" id="active_days_selection" multiple="" style="width:100% !important;">
+                                                <?php
+                                                $dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+                                                $dayValue = 1; // 1:Monday, 2:Tuesday, ..., 7:Sunday
+                                                $active_days_selected = [];
+                                                if($edit_data && $edit_data->active_days){
+                                                    $active_days_selected = explode(',', $edit_data->active_days);
+                                                }
+                                                foreach ($dayFull as $fullDay) {
+                                                ?>
+                                                    <option value="<?= $dayValue; ?>" <?=in_array($dayValue,$active_days_selected) ? 'selected' : '';?>><?= $fullDay; ?></option>
+                                                <?php
+                                                    $dayValue++; 
+                                                } 
+                                                ?>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif;?>
+                                <!-- end@kiran@05112025#scheduledayselection -->
                             </div>
                         </div>
                     </div>
@@ -351,6 +400,7 @@ $this->load->view("layout/header");
                             <th>Not Planned</th>
                             <th>Overdue Reminder</th>
                             <th>Overdue Reminder Users</th>
+                            <th>Active Days</th>
                             <th>Notify</th>
                             <th style="text-align:center;">Action</th>
                         </tr>
@@ -383,6 +433,9 @@ $this->load->view("layout/header");
                             if ($value->fvf_overdue_reminder_users) {
                                 $fvf_overdue_reminder_users = $this->User->getUsernamesFromIds($value->fvf_overdue_reminder_users);
                             }
+                            //@kiran@05112025#scheduledayselection
+                            $active_days_name = $this->FormViaFormScheduleModel->getScheduleActiveDaysName($value->active_days);
+                            //end
                         ?>
                             <tr>
                                 <td><?= $value->fvf_schedule_id; ?></td>
@@ -404,6 +457,9 @@ $this->load->view("layout/header");
                                 <!--@maulik@12092024 - show overdue reminder users if overdue reminder checkbox is checked -->
                                 <td><?= $fvf_overdue_reminder_users ?></td>
                                 <!-- end@maulik -->
+                                <!-- @kiran@05112025#scheduledayselection -->
+                                <td><?=$active_days_name;?></td>
+                                <!-- end -->
                                 <td>
                                     <!-- <a href="<?= site_url(); ?>admin/formviaform/schedule/reminder/<?= $value->fvf_schedule_id; ?>" class="btn btn-secondary">Add Notify</a> -->
 
@@ -597,6 +653,11 @@ $this->load->view("layout/header");
     $("#subresource_id").select2({
         placeholder: "Select Resource",
     });
+    //@kiran@05112025#scheduledayselection
+    $("#active_days_selection").select2({
+        placeholder: "Select Active Days",
+    });
+    //end@kiran@05112025#scheduledayselection
     var currentYear = new Date().getFullYear();
     var maxDate = new Date(currentYear, 11, 31);
     $("#schedule_start_date_id").datepicker({
@@ -635,6 +696,13 @@ $this->load->view("layout/header");
         if (frequency == 'Daily') {
             $('#scheduleFrequencyDaily').show();
         }
+        //@kiran@05112025#scheduledayselection
+        $("#scheduleActiveDayDiv").hide();
+        $('#active_days_selection').val(null).trigger('change');
+        if(frequency == 'Weekly' || frequency == 'Monthly'){
+            $("#scheduleActiveDayDiv").show();
+        }
+        //end@kiran@05112025#scheduledayselection
     });
     //vipin@06Apr2023
     $('#is_overdue_reminder').on('change', function() {

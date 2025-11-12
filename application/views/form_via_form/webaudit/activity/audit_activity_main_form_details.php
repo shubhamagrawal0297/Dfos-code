@@ -127,7 +127,8 @@ if (!empty($main_form)) {
 
 //@kiran@06082024#ncsecondaryclosure - Task status stripe to be hidden for fire and safety all modules for hero
 $isHideSuccessBorder = 0;
-if ($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'):
+// if ($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'):
+if ($_SERVER['HTTP_HOST'] == HERO_URL):
     $sessionModuleId = $this->session->userdata("is_user_logged_in")['module_id'];
     $moduleData = $this->Sitefunction->fetchData("modules", ["module_id" => $sessionModuleId], "module_department")[0] ?? false;
     if ($moduleData->module_department == 6):
