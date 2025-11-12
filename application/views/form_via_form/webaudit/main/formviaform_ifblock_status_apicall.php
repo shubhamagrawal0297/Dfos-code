@@ -2,7 +2,8 @@
     //@kiran@11-jan-24 - IFblock functionlity disabled for hero-moto
     $domain = parse_url(site_url(), PHP_URL_HOST);
     $is_heroserver = 0;
-    if (strcasecmp($domain, "dfos.azurewebsites.net") === 0) {
+    // if (strcasecmp($domain, "dfos.azurewebsites.net") === 0) {
+    if (strcasecmp($domain, HERO_URL) === 0) {
         $is_heroserver = 1;
     }
 ?>

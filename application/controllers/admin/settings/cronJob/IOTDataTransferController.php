@@ -802,7 +802,8 @@ class IOTDataTransferController extends CI_Controller {
             return false;
         }
         // call audit data api 
-        $login_url = "https://dfos.azurewebsites.net/hero-gurgaon/getAPI.php?aid=".$fvf_main_audit_id;
+        // $login_url = "https://dfos.azurewebsites.net/hero-gurgaon/getAPI.php?aid=".$fvf_main_audit_id;
+        $login_url = "https://".HERO_URL."/hero-gurgaon/getAPI.php?aid=".$fvf_main_audit_id;
         $audit_data = $this->callCurlApi($login_url,"");
 
         // check audit data not null

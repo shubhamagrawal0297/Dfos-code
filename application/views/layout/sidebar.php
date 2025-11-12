@@ -1550,7 +1550,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php
 					//@kiran@05092024 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
 					$isHero = parse_url(base_url(), PHP_URL_HOST);
-					if ($isHero == 'dfos.azurewebsites.net'):
+					// if ($isHero == 'dfos.azurewebsites.net'):
+					if ($isHero == HERO_URL):
 						$checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_id}");
 					else:
 						$checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_id}");
@@ -1751,7 +1752,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											<?php endforeach; ?>
 											<?php $domain_name = parse_url(base_url(), PHP_URL_HOST);
 
-											if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : ?>
+											// if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : 
+											if ($this->company_id == 1 && $domain_name == HERO_URL) : 
+											
+											?>
 												<!-- @maulik@03102024 - commented as this static reports are added in form report in module controls -->
 												<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url('admin/formviaform/supplier/audit/list'); ?>?type=parameter" class="m-menu__link ">
@@ -2230,7 +2234,9 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<?php endif; ?>
 										<?php
 										$domain_name = parse_url(base_url(), PHP_URL_HOST);
-										if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : ?>
+										// if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : 
+										if ($this->company_id == 1 && $domain_name == HERO_URL) : 
+										?>
 											<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 										<a href="<?= site_url('admin/formviaform/supplier/audit/list'); ?>?type=parameter" class="m-menu__link ">
 											<i class="m-menu__link-icon fa fa-file-text-o"></i>

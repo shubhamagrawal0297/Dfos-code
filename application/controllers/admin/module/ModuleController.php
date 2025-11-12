@@ -463,7 +463,8 @@ class ModuleController extends CI_Controller
                 $url = site_url() . "admin/dashboard/form_via_form?module_id=" . $module_data->module_id;
                 //@kiran@05092024 && @kiran@22012025 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
                 $isHero = parse_url(base_url(), PHP_URL_HOST);
-                if ($isHero == 'dfos.azurewebsites.net'):
+                // if ($isHero == 'dfos.azurewebsites.net'):
+                if ($isHero == HERO_URL):
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_data->module_id}");
                 else:
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_data->module_id}");

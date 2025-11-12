@@ -1764,6 +1764,7 @@ $this->load->view("layout/header");
 
     function openChecksheetModal_kiran22042024(formId, formName, workflowApproveStatus) {
         var host = "<?php echo $_SERVER['HTTP_HOST']; ?>"; // @maulik@07032025 - ## host name
+        var hero_url = "<?= HERO_URL?>";
         // Reset modal content before applying conditions
         $("#clone_chesheet_modal .clonning_checksheet_name").text('Clone - ' + formName);
 
@@ -1806,7 +1807,8 @@ $this->load->view("layout/header");
         }
         //@end
         //@maulik@07032025 - added condition to hide create copy radio button if workflow approval status is 1,2 and 10 1:accept, 2:reject, 10:npd draft
-        else if(host == 'dfos.azurewebsites.net' && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
+        // else if(host == 'dfos.azurewebsites.net' && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
+        else if(host == hero_url && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
         // else if(workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10'){
              // Hide the first radio button
             $("#clone_chesheet_modal input[name=form_id]").val(formId);
