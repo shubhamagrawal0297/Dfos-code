@@ -135,6 +135,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
             
             'if_conditions' => $this->db->get_where('form_via_form_if_blocks', [
                 'form_id' => $formId,
+                'deleted_at' => null
             ])->result(),
             
             'process_conditions' => $this->db->get_where('form_via_form_processcate_conditions', [
@@ -655,6 +656,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
         $cnt = $this->db->from('form_via_form_if_blocks')
             ->where('form_id', $linked)
             ->where('left_form_id', $old)
+            ->where('deleted_at',null)
             ->count_all_results();
         if ($cnt > 0) {
             $this->db->where('form_id', $linked)
@@ -666,6 +668,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
         $cnt = $this->db->from('form_via_form_if_blocks')
             ->where('form_id', $linked)
             ->where('right_form_id', $old)
+            ->where('deleted_at',null)
             ->count_all_results();
         if ($cnt > 0) {
             $this->db->where('form_id', $linked)
