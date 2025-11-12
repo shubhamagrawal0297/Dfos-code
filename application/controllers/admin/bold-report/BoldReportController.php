@@ -36,7 +36,7 @@ class BoldReportController extends CI_Controller{
                     $secretCode = $credential->value;
                 }
                 if($credential->slug == 'boldreport_secretCode_site2'){
-                    $site2BaseUrl = $credential->value;
+                    $secretCode_site2 = $credential->value;
                 }
                 if($credential->slug == 'boldreport_baseurl_site1'){
                     $site1BaseUrl = $credential->value;
