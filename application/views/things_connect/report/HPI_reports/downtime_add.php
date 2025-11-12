@@ -60,7 +60,7 @@
             <table class="table table-bordered display nowrap " style="width:100%" id="sample_2">
                 <thead>
                     <tr>
-                    <?php if($cl_model->is_display): ?>
+                    <?php if($cl_model->is_display && $report_type != 'fin_press'): ?>
                         <th><?=$cl_model->columnName;?></th>
                     <?php endif;?>
                     <?php if($cl_downtime_min->is_display): ?>
@@ -99,7 +99,7 @@
 
                         ?>
                     <tr>
-                        <?php if($cl_model->is_display): ?>
+                        <?php if($cl_model->is_display && $report_type != 'fin_press'): ?>
                             <td>
                                 <select class="form-control m-input" name="model_id[]" <?=($model_id ? 'required' : '');?> >
                                     <option value="">Select Model</option>
@@ -175,7 +175,7 @@
                     <?php } ?>
                     <?php }else { ?>
                     <tr>
-                        <?php if($cl_model->is_display): ?>
+                        <?php if($cl_model->is_display && $report_type != 'fin_press'): ?>
                             <td>
                                 <select class="form-control m-input" name="model_id[]" <?=($model_id ? 'required' : '');?> >
                                     <option value="">Select Model</option>
@@ -280,7 +280,7 @@
 
         var row_html = '<tr>';
 
-        <?php if($cl_model->is_display): ?>
+        <?php if($cl_model->is_display && $report_type != 'fin_press'): ?>
             row_html += '<td><select class="form-control m-input" name="model_id[]" <?=($model_id ? "required" : "");?> ><option value="">Select Model</option><?php if(!empty($active_model)) : ?><option value="<?=$active_model->model_id;?>" selected ><?=$active_model->model_name;?></option><?php endif; ?></select></td>';
         <?php endif;?>
 
