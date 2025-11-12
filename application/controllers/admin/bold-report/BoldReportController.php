@@ -50,6 +50,7 @@ class BoldReportController extends CI_Controller{
             echo "Bold Report Secret Code not found. Please contact administrator.";
             return false;
         }
+        $data['boldReportHostname'] = parse_url($site1BaseUrl, PHP_URL_HOST);
         //end@kiran@11112025
 
         $data['secretCode'] = $secretCode;
