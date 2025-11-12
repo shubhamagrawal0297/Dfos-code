@@ -388,7 +388,7 @@
             $filterTo = $this->input->get("filterTo");
             $report_type = $this->input->get("report_type");
             $balance_production = $this->input->get("balance_production");
-            $model_id = $this->input->get("model_id");
+            $model_id = $this->input->get("model_id") ?? 0;
             $hours = $this->input->get("hours");
             if(!empty($resource_id)){
                 $this->data['model_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","location_id",$resource_id);
@@ -404,6 +404,8 @@
                 $this->data['hours_end'] = $hours_arr[1] ?? "00:00:00";
 
                 $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end'],"model_id" => $model_id));
+                // echo $this->db->last_query();
+                // echo "<pre>";print_r($this->data['dataList']);exit;
                 $this->data['report_type'] = $report_type;
                 $this->data['balance_production'] = $balance_production;
                 $this->data['active_date'] = $active_date;
