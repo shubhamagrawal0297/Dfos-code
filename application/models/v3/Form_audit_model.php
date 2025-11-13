@@ -160,6 +160,7 @@ class Form_audit_model extends CI_Model
             $this->db->where("a.is_secondary_audit", 0);
         } elseif ($arg->activity_type == 2) {
             $this->db->where("a.is_draft_save", 1);
+            $this->db->where("a.is_secondary_audit", 0); //@kiran@13112025 - Remove secondary form from mydraft list .. only show main form audit in my draft
             //$this->db->where("(a.user_id = {$arg->user_id} OR f.is_section_wise_audit = 1)");//code commented @kiran@01052024
             //@kiran@28032024#activityadvancedfilter
 
