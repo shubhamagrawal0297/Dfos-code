@@ -1345,17 +1345,19 @@ if ($is_open_url) {
 			sliders.push(slider);
 		});
 
-		sliders.each(function(index) {
-			var sliderId = $(this).attr("id");
-			sliderInteracted[sliderId] = false;
-
-			$(this).on("slide", function() {
-				sliderInteracted[sliderId] = true;
+		if(sliders.length){
+			sliders.each(function(index) {
+				var sliderId = $(this).attr("id");
+				sliderInteracted[sliderId] = false;
+	
+				$(this).on("slide", function() {
+					sliderInteracted[sliderId] = true;
+				});
+				$(this).on("slideStart", function() {
+					sliderInteracted[sliderId] = true;
+				});			
 			});
-			$(this).on("slideStart", function() {
-				sliderInteracted[sliderId] = true;
-			});			
-		});
+		}
 		
 	}
 
@@ -2278,7 +2280,7 @@ if(false)
 	var fvf_schedule_id = "<?= $fvf_schedule_id; ?>";
 	var form_id = "<?= $fvf_main_form_id; ?>";
 	var sitecount = "<?= $sitecount; ?>";
-	var plantlist = "<?= count($plantlist); ?>";
+	var plantlist = "<?= isset($plantlist) ? count($plantlist) : 0; ?>";
 
 	if (is_fvf_main_plant != 0) {
 		var trigger = sitecount == 1 ? "change" : "none";
