@@ -778,7 +778,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
     
         // Prepare the SELECT query with required columns
-        $this->db->select("p.shift,DATE_FORMAT(p.shift_date, '%Y-%m-%d') AS shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,SUM(p.uptime) AS uptime,SUM(p.available_minutes) AS available_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,SUM(p.downtime) AS downtime,p.starttime_working,p.endtime_working,SUM(p.actual_production) AS actual_production,SUM(p.plan_production) AS plan_production,(SUM(p.plan_production) - SUM(p.actual_production)) AS balance_production
+        $this->db->select("p.shift,DATE_FORMAT(p.shift_date, '%Y-%m-%d') AS shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,SUM(p.uptime) AS uptime,SUM(p.available_minutes) AS available_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,SUM(p.downtime) AS downtime,p.starttime_working,p.endtime_working,SUM(p.actual_production) AS actual_production,SUM(p.plan_production) AS plan_production,(SUM(p.plan_production) - SUM(p.actual_production)) AS balance_production,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name
         ");
         
         $this->db->from($arg['tablename'] . " AS p");

@@ -36,7 +36,7 @@ class BoldReportController extends CI_Controller{
                     $secretCode = $credential->value;
                 }
                 if($credential->slug == 'boldreport_secretCode_site2'){
-                    $site2BaseUrl = $credential->value;
+                    $secretCode_site2 = $credential->value;
                 }
                 if($credential->slug == 'boldreport_baseurl_site1'){
                     $site1BaseUrl = $credential->value;
@@ -50,6 +50,7 @@ class BoldReportController extends CI_Controller{
             echo "Bold Report Secret Code not found. Please contact administrator.";
             return false;
         }
+        $data['boldReportHostname'] = parse_url($site1BaseUrl, PHP_URL_HOST);
         //end@kiran@11112025
 
         $data['secretCode'] = $secretCode;

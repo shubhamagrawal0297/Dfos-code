@@ -138,7 +138,7 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         //api_parameters
         $data['configuration_type'] = 'api_parameters'; 
         $data['parameter_key'] = '';
-        $data['parameter_value'] = implode(',', $api_parameters);
+        $data['parameter_value'] = ($api_parameters && is_array($api_parameters)) ?implode(',', $api_parameters) : ''; #php8error - External api resolved
         $insertData[] = $data;
 
         //body data
