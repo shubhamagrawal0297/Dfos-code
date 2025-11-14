@@ -1307,6 +1307,7 @@ PHP;
         echo $api->$methodName();
     }
 
+    // Trigger the DAG via Airflow API to deploy the bot API file created
     public function deployBotAPI()
     {
         $userRole = $this->user_role;
@@ -1411,6 +1412,7 @@ PHP;
 
         // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");
+        $status    = $this->input->post("status"); // 2 = start, 3 = pause
         $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
         $php_dag_id = str_replace('.txt', '', $data->name);
 
@@ -1461,7 +1463,7 @@ PHP;
             }
 
             // DAG exists, proceed with status change
-            $payload = ["is_paused" => false];
+            $payload = ["is_paused" => $status == 2 ? false : true];
             $jsonData = json_encode($payload);
             $url = $burl . "api/v1/dags/" . $php_dag_id;
             
@@ -1489,16 +1491,90 @@ PHP;
             curl_close($ch);
             $result = json_decode($response, true);
             log_message('info', "DAG status change response: " . print_r($result, true));
-            if (isset($result['is_active']) && $result['is_active'] == true) {
+            if (isset($result['is_paused']) && $result['is_paused'] == true) {
+                $this->db->where('dag_run_id', $dag_run_id);
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 3, "dag_user" => $this->user_id));
+                
+                $this->session->set_flashdata('success', "DAG status changed successfully!");
+                echo "DAG is paused!"; die;
+            } if (isset($result['is_paused']) && $result['is_paused'] == false) {
                 $this->db->where('dag_run_id', $dag_run_id);
                 $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 2, "dag_user" => $this->user_id));
                 
                 $this->session->set_flashdata('success', "DAG status changed successfully!");
-                echo "DAG status changed successfully!"; die;
+                echo "DAG is started!"; die;
             } else {
                 $this->session->set_flashdata('error', "Failed to change DAG status");
                 echo "Failed to change DAG status"; die;
             }
+        } catch (Exception $e) {
+            log_message('error', "DAG operation failed: " . $e->getMessage());
+            $this->session->set_flashdata('error', $e->getMessage());
+            echo "Error: " . $e->getMessage(); die;
+        }
+    }
+
+    public function checkDag()
+    {
+        $userRole = $this->user_role;
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        // Retrieve form data
+        $dag_run_id = $this->input->post("dag_run_id");
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        $php_dag_id = str_replace('.txt', '', $data->name);
+
+        // Validate DAG creation using curl (check if DAG exists)
+        try {
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
+            // First, verify DAG exists
+            $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            
+            $ch = curl_init($checkUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "Failed to verify DAG creation: $error_msg");
+                curl_close($ch);
+                echo "Failed to verify DAG creation: $error_msg"; die;
+            }
+
+            curl_close($ch);
+
+            // Check if DAG exists (HTTP 200)
+            if ($httpCode !== 200) {
+                $this->session->set_flashdata('error', "DAG does not exist or is inaccessible.");
+                echo "DAG does not exist or is inaccessible."; die;
+            }
+
+            $dagData = json_decode($response, true);
+            if (!isset($dagData['dag_id'])) {
+                echo "Invalid DAG response from server"; die;
+            }
+            
+            $this->db->where('dag_run_id', $dag_run_id);
+            $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 4, "dag_user" => $this->user_id));
+            
+            $this->session->set_flashdata('success', "DAG is active now start dag!");
+            echo "DAG is active now start DAG"; die;
         } catch (Exception $e) {
             log_message('error', "DAG operation failed: " . $e->getMessage());
             $this->session->set_flashdata('error', $e->getMessage());
