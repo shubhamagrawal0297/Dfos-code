@@ -174,6 +174,7 @@ class FormViaFormSecondaryModel extends CI_Model
         $this->db->select("left_form_id,left_form_type,question_id,answer_value,operator,unique_id,if_block_users");
         $this->db->where("right_form_id",$form_id);
         $this->db->where("right_form_type",3);
+		$this->db->where("deleted_at",null); //@kiran@12112025#ifblocksoftdelete
         $res = $this->db->get("form_via_form_if_blocks");
         if (!$res->num_rows() > 0){
             return false;
@@ -391,14 +392,14 @@ class FormViaFormSecondaryModel extends CI_Model
 	    $form_id = $arg->form_id;
 
 	    // Check if there is an if-block
-	    $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("form_id" => $form_id, "right_form_type" => 3), "id")[0] ?? false;
+	    $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("form_id" => $form_id, "right_form_type" => 3,"deleted_at"=>null), "id")[0] ?? false;
 	    if (!$ifblockData) return 0;
 
 	    // Get last-audited form
 	    $lastAuditData = $this->db->query("SELECT fvf_main_audit_id, fvf_main_form_id as form_id, is_secondary_audit, created_at FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND (linked_mainaudit_id = ? OR fvf_main_audit_id = ?) ORDER BY updated_at DESC LIMIT 0,1", array($audit_id, $audit_id))->row();
 
 	    if ($lastAuditData->is_secondary_audit == 1) {
-	        $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("left_form_id" => $lastAuditData->form_id, "right_form_type" => 3), "id, right_form_id")[0] ?? false;
+	        $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("left_form_id" => $lastAuditData->form_id, "right_form_type" => 3,"deleted_at"=>null), "id, right_form_id")[0] ?? false;
 	        if (!$ifblockData) return 0;
 
 	        $right_form_id = $ifblockData->right_form_id;
@@ -567,7 +568,7 @@ class FormViaFormSecondaryModel extends CI_Model
 			if(!in_array($arg->user_id,$assigned_users))continue;
 
 			//If-status api not called then return no-data
-			$check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$form->fvf_main_form_id,"right_form_type"=>3),"id")[0] ?? "";
+			$check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$form->fvf_main_form_id,"right_form_type"=>3,"deleted_at"=>null),"id")[0] ?? "";
 			if(!$is_statusapi && $check_ifblock_cnd){
             	//continue;
             	//@kiran@22092023 - Ifblock multiple form open not auditable issue resolved

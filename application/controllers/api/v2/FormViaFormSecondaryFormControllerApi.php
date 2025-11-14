@@ -221,6 +221,7 @@ class FormViaFormSecondaryFormControllerApi extends REST_Controller {
         $this->db->select("id,left_form_id,right_form_id,left_form_type,question_id,answer_value,operator,unique_id,if_block_users");
         $this->db->where("form_id",$form_id);
         $this->db->where("right_form_type",3);
+        $this->db->where("deleted_at",null); //@kiran@12112025#ifblocksoftdelete
         $res = $this->db->get("form_via_form_if_blocks");
         if (!$res->num_rows() > 0):
             $status = "error";

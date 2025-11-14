@@ -113,6 +113,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->db->select("id,left_form_id,right_form_id,left_form_type,question_id,answer_value,operator,unique_id,if_block_users");
                 $this->db->where_in("right_form_id",$deviationFormIds);
                 $this->db->where("right_form_type",3);
+                $this->db->where("deleted_at",null);#ifblocksoftdelete - Feature - 398248 - Add soft delete for if-block conditions
 
                 // Add a CASE statement for dynamic ordering - @mitesh@26042025 - PPAP server secondary form issue fixing
                 $this->db->order_by(
