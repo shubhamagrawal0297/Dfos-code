@@ -306,7 +306,7 @@ class MicroservicesApiController extends REST_Controller
                         return $carry;
                     });
 
-                    if ($answerData->new_form_name) {
+                    if ($answerData && $answerData->new_form_name) {
                         //Concate audit answsers with module first 6 letters and with static P letter in statrting.
                         $formName = 'P-' . $moduleName . '-' . $answerData->new_form_name;
 
