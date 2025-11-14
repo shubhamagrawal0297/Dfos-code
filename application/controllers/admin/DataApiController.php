@@ -343,7 +343,7 @@ class DataApiController extends CI_Controller
         }
 
         // Clean up the code by removing comments
-        $code = $this->removeCommentLines(($requested_method == 'VALIDATION') ? $query : $code);
+        $code = $this->removeCommentLines(($requested_method != 'VALIDATION') ? $code : '');
 
         // If not validation api, wrap the query execution and response handling
         if ($requested_method != 'VALIDATION') {
@@ -437,6 +437,31 @@ class {$className}
                     // Check if the question has the desired field ID
                     if ($question['fvf_main_field_id'] == $fieldId) {
                         return $question['answer']; // Return the answer if found
+                    }
+                }
+            }
+        }
+        return null; // Return null if not found
+    }
+
+    // Extract answer optional question ID from JSON data
+    function getOptionQuestionAnswerByFieldId($jsonData, $optQuestionId) {
+        $formData = json_decode($jsonData, true);
+        
+        // loop through sections and questions to find the answer
+        foreach ($formData as $section) {
+            // loop through question_array which is an array of arrays
+            foreach ($section['question_array'] as $questionGroup) {
+                // loop through each question in the group
+                foreach ($questionGroup as $question) {
+                    // Check if this question has option_question_answer data
+                    if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                        // Loop through option_question_answer to find the matching opt_question_id
+                        foreach ($question['option_question_answer'] as $optAnswer) {
+                            if ($optAnswer['opt_question_id'] == $optQuestionId) {
+                                return $optAnswer['fvf_main_op_quest_answer'];
+                            }
+                        }
                     }
                 }
             }
@@ -561,15 +586,23 @@ class {$className}
                 // Loop through all items in userJson
                 foreach ($userJson as $obj) {
                     foreach ($obj as $key => $fieldId) {
+                        // Handle special case for option_question_id
+                        if(strpos($key, 'option_question_id') === 0 ){ // starts with option_question_id
+                            // Try to get option question answer
+                            $$key = $this->getOptionQuestionAnswerByFieldId(json_encode($form_data), $fieldId);
+                            continue; // Skip to next iteration
+                        }
+                        
+                        // Try to get main question answer
                         $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
                         if ($$key === null) {
+                            // Fallback to generic value extraction
                             $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
                         }
                     }
                 }
                 
                 //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
-                //log_message('debug', 'Validation_api: Var2 ' . print_r($var2, true));
             }
             // End form data
 
