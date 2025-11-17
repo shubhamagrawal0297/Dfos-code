@@ -682,9 +682,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
 
                     //@mitesh@10032025#DrillDownWithDifferentSection
-                    $(`.drillDown-select-${nextRepeatSectionNumber}[data-section-id='${section_id}']`).each(function() {
+                    $(`.drillDown-select-${nextRepeatSectionNumber}-${questionCounter}[data-section-id='${section_id}']`).each(function() {
                         let drillDownQuestionId = $(this).attr('data-drilldownqueid');
-                        let parentQuestion = $(".question_" + drillDownQuestionId + "_0");
+                        let parentQuestion = $(".question_" + drillDownQuestionId + "_0_"+questionCounter);
                         if (parentQuestion.length) {
                             let parentQuestionId = parentQuestion.attr("id");
                             let parentSectionId = $("#" + parentQuestionId).attr("data-section-id");
@@ -694,8 +694,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 //alert(fieldType);
                                 //alert(parentSectionId + " - " + currentSectionId);
                                 if (fieldType == "radio") {
-                                    parentQuestion = $(".question_" + drillDownQuestionId + "_0:checked");
+                                    parentQuestion = $(".question_" + drillDownQuestionId + "_0_"+questionCounter+":checked");
                                 }
+                                
                                 getDrillDownSelect("6", drillDownQuestionId, fieldType, null, nextRepeatSectionNumber, questionCounter, parentSectionId, parentQuestion);
                             }
                         }
@@ -1690,7 +1691,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let updatedQuestionSelector = questionSelector;
                 if (callFrom == "6") { //6 = Repeat Section in case of different section drill down //@mitesh@10032025#DrillDownWithDifferentSection
                     let parts = questionSelector.split("_");
-                    updatedQuestionSelector = parts[0] + "_0";
+                    updatedQuestionSelector = parts[0] + "_0_"+questionCounter;
                     //alert(callFrom+"-- "+updatedQuestionSelector);
                     //alert("Inside = dropdownAnswerType_" + updatedQuestionSelector);
                 }
@@ -1711,7 +1712,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let updatedQuestionSelector = questionSelector;
                 if (callFrom == "6") {
                     let parts = questionSelector.split("_");
-                    updatedQuestionSelector = parts[0] + "_0";
+                    updatedQuestionSelector = parts[0] + "_0_"+questionCounter;
                 }
                 inputSelector = "#api_answer_type_" + updatedQuestionSelector;
                 // alert("Parent SectionId = " + parentSectionId);
@@ -1735,7 +1736,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let updatedQuestionSelector = questionSelector;
                 if (callFrom == "6") { //6 = Repeat Section in case of different section drill down //@mitesh@10032025#DrillDownWithDifferentSection
                     let parts = questionSelector.split("_");
-                    updatedQuestionSelector = parts[0] + "_0";
+                    updatedQuestionSelector = parts[0] + "_0_"+questionCounter;
                     //alert(callFrom+"-- "+updatedQuestionSelector);
                     //alert("Inside = dropdownAnswerType_" + updatedQuestionSelector);
                 }
