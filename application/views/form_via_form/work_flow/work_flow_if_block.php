@@ -477,7 +477,7 @@ $this->load->view("layout/header");
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <a title="Delete Record" href="<?=site_url();?>admin/formviaform/ifBlockflow/delete/<?=$key;?>" onclick="return confirm('Are you sure want to delete?')">
+                                        <a title="Delete Record" href="<?=site_url();?>admin/formviaform/ifBlockflow/delete/<?=$key;?>" onclick="deleteRecord(event, this.href)">
                                             <i class="fa fa-trash-o deleteIcon"></i>
                                         </a>
                                     </td>
@@ -682,7 +682,7 @@ $this->load->view("layout/header");
             console.log('checkbox_value',checkbox_value)
             Swal.fire({
                 title: 'Are you sure?',
-                text: "You won't be able to revert this!",
+                text: "You won't be able to revert this! Delete will be perfomed based on unique ID all the conditions added against unique id will be deleted.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: 'Yes, delete it!',
@@ -732,8 +732,25 @@ $this->load->view("layout/header");
         }
     }
 
-
-
+    //@kiran@12112025#ifblocksoftdelete - Feature - 398248 - Add soft delete for if-block conditions
+    function deleteRecord(event, deleteUrl) {
+        event.preventDefault();
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this! Delete will be perfomed based on unique ID all the conditions added against unique id will be deleted.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = deleteUrl;
+            }
+        });
+    }
+    //end@kiran
 
 </script>
 <style>

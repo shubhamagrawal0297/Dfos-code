@@ -2057,7 +2057,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 if(!in_array($user_id,$assigned_users))continue;
 
                 //@kiran@05092023 If-status api not called then return no-data
-                $check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$secondform->fvf_main_form_id),"id")[0] ?? "";
+                $check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$secondform->fvf_main_form_id,"deleted_at"=>null),"id")[0] ?? "";
                 if(!$is_statusapi && $is_newflow == 1 && $check_ifblock_cnd){
                     //continue;
                     //@kiran@22092023 - Ifblock multiple form open not auditable issue resolved

@@ -665,6 +665,7 @@ Class FormViaFormWorkFlowModel extends CI_Model
         //get all if block assign userlist #12june2023
         $this->db->select("*,(SELECT GROUP_CONCAT(firstname,' ',lastname) AS fbd FROM users WHERE  FIND_IN_SET (user_id,if_block_users)) AS assigned_user,if_block_users");
         $this->db->where("connector_id",$array_arg->fvf_node_connector_id);
+        $this->db->where("deleted_at",null); //@kiran@12112025#ifblocksoftdelete
         $res = $this->db->get("form_via_form_if_blocks");
         
         if ($res->num_rows() > 0){

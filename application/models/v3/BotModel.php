@@ -17,9 +17,9 @@ class BotModel extends CI_Model{
         try{
             $form_id = $arg['form_id'];
             $audit_id = $arg['audit_id'];
-            $audit_date = $arg['audit_date'];
-            $is_debug = $arg['is_debug']; // Pass 1 for debug mode
-            $nc_id = $arg['nc_id']; //@kiran@16082024 - pass nc_id in bot
+            $audit_date = isset($arg['audit_date']) ? $arg['audit_date'] : null;
+            $is_debug = isset($arg['is_debug']) ? $arg['is_debug'] : null ; // Pass 1 for debug mode
+            $nc_id = isset($arg['nc_id']) ? $arg['nc_id'] : null; //@kiran@16082024 - pass nc_id in bot
             
             //Check Bot Exits
             $botcheck = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$form_id} AND nodeName = 'bot'")->row();
@@ -635,7 +635,7 @@ class BotModel extends CI_Model{
 
     //@kiran@25092025 - Added two new url in bot whitelisted urls
     function botWhitelistedURLs(){
-        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080");
+        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080","dfosreport.heromotocorp.com");
     }
  
 }

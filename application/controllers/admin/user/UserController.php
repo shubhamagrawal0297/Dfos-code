@@ -1086,7 +1086,7 @@ class UserController extends CI_Controller
             'user_role' => $userRole,
             'mobile_number' => $mobileNumber,
             'user_aggregator_status' => isset($aggregatorStatus) && $aggregatorStatus != '' ? $aggregatorStatus : '0',
-            'group_id' => $user_group, // @maulik@29-08-2024 ##Userpersona
+            'group_id' => $user_group !=='' ? $user_group : null, // @maulik@29-08-2024 ##Userpersona
             'is_man_power_planning' => $is_man_power_planning // @Nilesh@27012025##-manpower planning checked added
         ];
 
