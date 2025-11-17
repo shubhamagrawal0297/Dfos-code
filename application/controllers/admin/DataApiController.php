@@ -128,6 +128,19 @@ class DataApiController extends CI_Controller
     // Extract the condition from the provided code content.
     function extractAdditionalCode($content)
     {
+        if (preg_match('/\/\/\s*User original code begin(.*?)\/\/\s*User original code end/s', $content, $matches)) {
+            // Remove /* at the beginning if it exists
+            $code = preg_replace('/^\s*\/\*\s*/', '', $matches[1]);
+            
+            // Remove */ at the end if it exists  
+            $code = preg_replace('/\s*\*\/\s*$/', '', $code);
+            
+            // Remove any standalone /* and */ in the middle
+            $code = str_replace(['/*', '*/'], '', $code);
+            
+            return trim($code);
+        }
+        
         if (preg_match('/\/\/\s*Write your condition here(.*?)\/\/\s*End your condition/s', $content, $matches)) {
             //return trim($matches[1]);
 
@@ -139,6 +152,390 @@ class DataApiController extends CI_Controller
         }
         return '';
     }
+
+    /*
+    private function processConditionsForRepeatedQuestions($conditionCode) {
+        // Replace variable references in the condition code to use current repetition values
+        $conditionCode = str_replace('$var1', '$current_var1', $conditionCode);
+        $conditionCode = str_replace('$option_question_id', '$current_option_id', $conditionCode);
+        $conditionCode = str_replace('$option_question_id_2', '$current_option_id_2', $conditionCode);
+
+        $wrapperCode = '
+            // Initialize validation variables
+            $allConditionsPassed = true;
+            $errorMessages = [];
+
+            // Process all repeated questions
+            if(isset($var1) && is_array($var1)) {
+                foreach($var1 as $var1_data) {
+                    $current_repeat_id = $var1_data[\'repeat_id\'];
+                    $current_var1 = $var1_data[\'answer\'];
+                    
+                    // Find corresponding option values for this repeat_id
+                    $current_option_id = null;
+                    $current_option_id_2 = null;
+                    
+                    if(isset($option_question_id) && is_array($option_question_id)) {
+                        foreach($option_question_id as $opt_data) {
+                            if($opt_data[\'repeat_id\'] == $current_repeat_id) {
+                                $current_option_id = $opt_data[\'answer\'];
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if(isset($option_question_id_2) && is_array($option_question_id_2)) {
+                        foreach($option_question_id_2 as $opt_data) {
+                            if($opt_data[\'repeat_id\'] == $current_repeat_id) {
+                                $current_option_id_2 = $opt_data[\'answer\'];
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // Apply conditions for this specific repetition
+                    $message = "";
+                    ' . $conditionCode . '
+                    
+                    // If any condition failed for this repetition, collect the error
+                    if($message !== "") {
+                        $errorMessages[] = $message . " (Repetition: " . $current_repeat_id . ")";
+                        $allConditionsPassed = false;
+                    }
+                }
+            }
+
+            // If any repetition failed validation, return all errors
+            if(!$allConditionsPassed) {
+                $combinedMessage = implode("; ", $errorMessages);
+                http_response_code(400); 
+                header("Content-Type: application/json"); 
+                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
+                die;
+            }
+        ';
+
+        return $wrapperCode;
+    }*/
+
+    private function processConditionsForRepeatedQuestions_old($conditionCode, $formDataJson) {
+        // Extract variable names from form data
+        $userJson = json_decode($formDataJson, true);
+        $variables = [];
+        
+        foreach ($userJson as $obj) {
+            foreach ($obj as $key => $fieldId) {
+                $variables[] = $key;
+            }
+        }
+        
+        // Build dynamic wrapper code
+        $wrapperCode = '
+            // Initialize validation variables
+            $allConditionsPassed = true;
+            $errorMessages = [];
+
+            // Group all array data by repeat_id
+            $grouped_data = [];
+            $repeat_ids = [];
+
+            // Collect all repeat_ids from array variables
+            ';
+
+        // Add code to collect repeat_ids from all array variables
+        foreach ($variables as $var) {
+            $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+            $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+            $wrapperCode .= "        \$repeat_id = \$data['repeat_id'];\n";
+            $wrapperCode .= "        if(!in_array(\$repeat_id, \$repeat_ids)) {\n";
+            $wrapperCode .= "            \$repeat_ids[] = \$repeat_id;\n";
+            $wrapperCode .= "        }\n";
+            $wrapperCode .= "    }\n";
+            $wrapperCode .= "}\n";
+        }
+
+        $wrapperCode .= '
+            // Process each repeat_id
+            foreach($repeat_ids as $repeat_id) {
+                $current_values = [];
+                $message = "";
+                
+                // Get current values for this repeat_id
+                ';
+                
+                // Add code to get current values for each variable
+                foreach ($variables as $var) {
+                    $wrapperCode .= "// For variable \${$var}\n";
+                    $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+                    $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+                    $wrapperCode .= "        if(\$data['repeat_id'] == \$repeat_id) {\n";
+                    $wrapperCode .= "            \$current_values['{$var}'] = \$data['answer'];\n";
+                    $wrapperCode .= "            break;\n";
+                    $wrapperCode .= "        }\n";
+                    $wrapperCode .= "    }\n";
+                    $wrapperCode .= "} else {\n";
+                    $wrapperCode .= "    \$current_values['{$var}'] = \${$var};\n";
+                    $wrapperCode .= "}\n";
+                }
+                
+                // Replace variable references in condition code
+                $processedCondition = $conditionCode;
+                // Sort variables by length (longest first) to avoid partial replacements
+                usort($variables, function($a, $b) {
+                    return strlen($b) - strlen($a);
+                });
+                
+                foreach ($variables as $var) {
+                    // Use regex with word boundary to avoid partial matches
+                    $processedCondition = preg_replace('/\$' . preg_quote($var, '/') . '\b/', '$current_values[\'' . $var . '\']', $processedCondition);
+                }
+                
+                $wrapperCode .= '
+                // Apply conditions for this repetition
+                ' . $processedCondition . '
+                
+                // If any condition failed for this repetition, collect the error
+                if($message !== "") {
+                    $errorMessages[] = $message; //$message . " (Repetition: " . $repeat_id . ")";
+                    $allConditionsPassed = false;
+                }
+            }
+
+            // If any repetition failed validation, return all errors
+            if(!$allConditionsPassed) {
+                $combinedMessage = $errorMessages[0]; //implode("; ", $errorMessages);
+                http_response_code(400); 
+                header("Content-Type: application/json"); 
+                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
+                die;
+            }
+        ';
+
+        return $wrapperCode;
+    }
+
+    private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson) {
+        // Extract variable names from form data
+        $userJson = json_decode($formDataJson, true);
+        $variables = [];
+        
+        foreach ($userJson as $obj) {
+            foreach ($obj as $key => $fieldId) {
+                $variables[] = $key;
+            }
+        }
+        
+        // Build dynamic wrapper code
+        $wrapperCode = '
+            // Initialize validation variables
+            $allConditionsPassed = true;
+            $errorMessages = [];
+
+            // Group all array data by repeat_id
+            $grouped_data = [];
+            $repeat_ids = [];
+
+            // Collect all repeat_ids from array variables
+            ';
+
+        // Add code to collect repeat_ids from all array variables
+        foreach ($variables as $var) {
+            $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+            $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+            $wrapperCode .= "        \$repeat_id = \$data['repeat_id'];\n";
+            $wrapperCode .= "        if(!in_array(\$repeat_id, \$repeat_ids)) {\n";
+            $wrapperCode .= "            \$repeat_ids[] = \$repeat_id;\n";
+            $wrapperCode .= "        }\n";
+            $wrapperCode .= "    }\n";
+            $wrapperCode .= "}\n";
+        }
+
+        $wrapperCode .= '
+            // Process each repeat_id
+            foreach($repeat_ids as $repeat_id) {
+                $current_values = [];
+                $message = "";
+                
+                // Get current values for this repeat_id - ONLY IF THEY EXIST
+                ';
+                
+                // Add code to get current values for each variable - FIXED VERSION
+                foreach ($variables as $var) {
+                    $wrapperCode .= "// For variable \${$var}\n";
+                    $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+                    $wrapperCode .= "    \$found = false;\n";
+                    $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+                    $wrapperCode .= "        if(\$data['repeat_id'] == \$repeat_id) {\n";
+                    $wrapperCode .= "            \$current_values['{$var}'] = \$data['answer'];\n";
+                    $wrapperCode .= "            \$found = true;\n";
+                    $wrapperCode .= "            break;\n";
+                    $wrapperCode .= "        }\n";
+                    $wrapperCode .= "    }\n";
+                    $wrapperCode .= "    // Only set if found, otherwise leave unset\n";
+                    $wrapperCode .= "    if (!\$found) {\n";
+                    $wrapperCode .= "        // Variable does not exist for this repeat_id - leave unset\n";
+                    $wrapperCode .= "    }\n";
+                    $wrapperCode .= "} else {\n";
+                    $wrapperCode .= "    // For non-array variables, set for all repeat_ids\n";
+                    $wrapperCode .= "    \$current_values['{$var}'] = \${$var};\n";
+                    $wrapperCode .= "}\n";
+                }
+                
+                // Replace variable references in condition code with SAFE ACCESS
+                $processedCondition = $conditionCode;
+                
+                // Sort variables by length (longest first) to avoid partial replacements
+                usort($variables, function($a, $b) {
+                    return strlen($b) - strlen($a);
+                });
+                
+                foreach ($variables as $var) {
+                    // Use regex with word boundary to avoid partial matches
+                    // Replace $var with safe access: isset($current_values['var']) ? $current_values['var'] : null
+                    $safeAccess = "(isset(\$current_values['{$var}']) ? \$current_values['{$var}'] : null)";
+                    $processedCondition = preg_replace('/\$' . preg_quote($var, '/') . '\b/', $safeAccess, $processedCondition);
+                }
+                
+                $wrapperCode .= '
+                // Debug: Log current values for this repetition
+                // log_message(\'debug\', \'Current values for repeat_id \' . $repeat_id . \': \' . print_r($current_values, true));
+                
+                // Apply conditions for this repetition
+                ' . $processedCondition . '
+                
+                // If any condition failed for this repetition, collect the error
+                if($message !== "") {
+                    $errorMessages[] = $message;
+                    $allConditionsPassed = false;
+                }
+            }
+
+            // If any repetition failed validation, return all errors
+            if(!$allConditionsPassed) {
+                $combinedMessage = $errorMessages[0];
+                http_response_code(400); 
+                header("Content-Type: application/json"); 
+                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
+                die;
+            }
+        ';
+
+        return $wrapperCode;
+    }
+
+    /*private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson) {
+        // Extract variable names from form data
+        $userJson = json_decode($formDataJson, true);
+        $variables = [];
+        
+        foreach ($userJson as $obj) {
+            foreach ($obj as $key => $fieldId) {
+                $variables[] = $key;
+            }
+        }
+        
+        // Build dynamic wrapper code with DEBUGGING
+        $wrapperCode = '
+            // Initialize validation variables
+            $allConditionsPassed = true;
+            $errorMessages = [];
+
+            // DEBUG: Log all extracted variables
+            // log_message("debug", "Extracted variables: " . print_r(' . var_export($variables, true) . ', true));
+            ';
+
+        foreach ($variables as $var) {
+            $wrapperCode .= "// log_message('debug', 'Variable {$var}: ' . (isset(\${$var}) ? print_r(\${$var}, true) : 'NOT SET'));\n";
+        }
+
+        $wrapperCode .= '
+            // Group all array data by repeat_id
+            $grouped_data = [];
+            $repeat_ids = [];
+
+            // Collect all repeat_ids from array variables
+            ';
+
+        // Add code to collect repeat_ids from all array variables
+        foreach ($variables as $var) {
+            $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+            $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+            $wrapperCode .= "        \$repeat_id = \$data[\'repeat_id\'];\n";
+            $wrapperCode .= "        if(!in_array(\$repeat_id, \$repeat_ids)) {\n";
+            $wrapperCode .= "            \$repeat_ids[] = \$repeat_id;\n";
+            $wrapperCode .= "        }\n";
+            $wrapperCode .= "    }\n";
+            $wrapperCode .= "}\n";
+        }
+
+        $wrapperCode .= '
+            // log_message("debug", "All repeat_ids found: " . print_r($repeat_ids, true));
+            
+            // Process each repeat_id
+            foreach($repeat_ids as \$repeat_id) {
+                \$current_values = [];
+                \$message = "";
+                
+                // log_message("debug", "Processing repeat_id: " . \$repeat_id);
+                
+                // Get current values for this repeat_id
+                ';
+                
+                foreach ($variables as $var) {
+                    $wrapperCode .= "// For variable \${$var}\n";
+                    $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+                    $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+                    $wrapperCode .= "        if(\$data[\'repeat_id\'] == \$repeat_id) {\n";
+                    $wrapperCode .= "            \$current_values[\'{$var}\'] = \$data[\'answer\'];\n";
+                    $wrapperCode .= "            break;\n";
+                    $wrapperCode .= "        }\n";
+                    $wrapperCode .= "    }\n";
+                    $wrapperCode .= "} else if (isset(\${$var})) {\n";
+                    $wrapperCode .= "    \$current_values[\'{$var}\'] = \${$var};\n";
+                    $wrapperCode .= "}\n";
+                }
+                
+                $wrapperCode .= '
+                // DEBUG: Log current values for this repetition
+                // log_message("debug", "Current values for repeat_id " . $repeat_id . ": " . print_r($current_values, true));
+                ';
+                
+                // Replace variable references
+                $processedCondition = $conditionCode;
+                foreach ($variables as $var) {
+                    $safeAccess = "(isset(\$current_values[\'{$var}\']) ? \$current_values[\'{$var}\'] : null)";
+                    $processedCondition = str_replace('$' . $var, $safeAccess, $processedCondition);
+                }
+                
+                $wrapperCode .= '
+                // Apply conditions for this repetition
+                ' . $processedCondition . '
+                
+                // If any condition failed for this repetition, collect the error
+                if($message !== "") {
+                    $errorMessages[] = $message;
+                    $allConditionsPassed = false;
+                    // log_message("debug", "Validation failed for repeat_id " . $repeat_id . ": " . $message);
+                } else {
+                    // log_message("debug", "Validation passed for repeat_id " . $repeat_id);
+                }
+            }
+
+            // If any repetition failed validation, return all errors
+            if(!$allConditionsPassed) {
+                $combinedMessage = $errorMessages[0];
+                // log_message("debug", "Final validation failed: " . $combinedMessage);
+                http_response_code(400); 
+                header("Content-Type: application/json"); 
+                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
+                die;
+            } else {
+                // log_message("debug", "All validations passed");
+            }
+        ';
+
+        return $wrapperCode;
+    }*/
 
     // Extract the user form data from the provided code content.
     function extractUserFormCode($content)
@@ -227,6 +624,11 @@ class DataApiController extends CI_Controller
         $formData = "";
         $querySections = '';
         if ($requested_method == 'VALIDATION') {
+            // Extract user code
+            if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
+                $formData = trim(stripslashes($matches[1]));
+            }
+
             // Extract Query
             if (preg_match_all('/<!--\s*Write your query here\s*-->(.*?)<!--\s*End your query\s*-->/s', $code, $matches)) {
                 //$query = trim($matches[1]);
@@ -251,6 +653,19 @@ class DataApiController extends CI_Controller
                         ) . "\n";
                     }
                 }
+
+                /* Repeat question processing
+                $modifiedCode = '';
+                
+                foreach ($condition as $conditionBlock) {
+                    // Clean up the condition block
+                    $conditionBlock = trim($conditionBlock);
+                    
+                    // Process the condition for repeated questions
+                    $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData);
+                    $modifiedCode .= $processedCondition . "\n";
+                }
+                */
                 // Pattern to match if conditions
                 // $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
 
@@ -264,11 +679,6 @@ class DataApiController extends CI_Controller
                     
                 //     //echo $modifiedCode;
                 // }
-            }
-
-            // Extract user code
-            if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
-                $formData = trim(stripslashes($matches[1]));
             }
 
             // If no query found, set a default message
@@ -343,7 +753,7 @@ class DataApiController extends CI_Controller
         }
 
         // Clean up the code by removing comments
-        $code = $this->removeCommentLines(($requested_method == 'VALIDATION') ? $query : $code);
+        $code = $this->removeCommentLines(($requested_method != 'VALIDATION') ? $code : '');
 
         // If not validation api, wrap the query execution and response handling
         if ($requested_method != 'VALIDATION') {
@@ -428,6 +838,7 @@ class {$className}
     // Extract answer by field ID from JSON data
     function getAnswerByFieldId($jsonData, $fieldId) {
         $formData = json_decode($jsonData, true);
+        $answers = [];
         // loop through sections and questions to find the answer
         foreach ($formData as $section) {
             // loop through question_array which is an array of arrays
@@ -437,11 +848,52 @@ class {$className}
                     // Check if the question has the desired field ID
                     if ($question['fvf_main_field_id'] == $fieldId) {
                         return $question['answer']; // Return the answer if found
+                        /* Repeat question processing
+                        $answers[] = [
+                            'answer' => $question['answer'],
+                            'repeat_id' => $question['question_repeat_id'],
+                            'full_question' => $question
+                        ];*/
                     }
                 }
             }
         }
         return null; // Return null if not found
+        //return $answers;
+    }
+
+    // Extract answer optional question ID from JSON data
+    function getOptionQuestionAnswerByFieldId($jsonData, $optQuestionId) {
+        $formData = json_decode($jsonData, true);
+        $answers = []; 
+
+        // loop through sections and questions to find the answer
+        foreach ($formData as $section) {
+            // loop through question_array which is an array of arrays
+            foreach ($section['question_array'] as $questionGroup) {
+                // loop through each question in the group
+                foreach ($questionGroup as $question) {
+                    // Check if this question has option_question_answer data
+                    if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                        // Loop through option_question_answer to find the matching opt_question_id
+                        foreach ($question['option_question_answer'] as $optAnswer) {
+                            if ($optAnswer['opt_question_id'] == $optQuestionId) {
+                                return $optAnswer['fvf_main_op_quest_answer'];
+                                /* Repeat question processing
+                                $answers[] = [
+                                    'answer' => $optAnswer['fvf_main_op_quest_answer'],
+                                    'repeat_id' => $question['question_repeat_id'],
+                                    'main_answer' => $question['answer'], // Include main dropdown value
+                                    'full_question' => $question
+                                ];*/
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null; // Return null if not found
+        //return $answers;
     }
 
     // Generic function to get value by key from JSON data
@@ -553,7 +1005,7 @@ class {$className}
                     echo json_encode(['status' => 'error', 'message' => "Invalid JSON in form data section.", 'data' => ['records' => []] ]);
                     die;
                 }
-
+                    
                 // Example: Extract specific fields if needed
                 // $exampleField = $this->getAnswerByFieldId('{$formData}', 'example_field_id');
                 // You can extract more fields as needed using the getAnswerByFieldId method
@@ -561,15 +1013,23 @@ class {$className}
                 // Loop through all items in userJson
                 foreach ($userJson as $obj) {
                     foreach ($obj as $key => $fieldId) {
+                        // Handle special case for option_question_id
+                        if(strpos($key, 'option_question_id') === 0 ){ // starts with option_question_id
+                            // Try to get option question answer
+                            $$key = $this->getOptionQuestionAnswerByFieldId(json_encode($form_data), $fieldId);
+                            continue; // Skip to next iteration
+                        }
+                        
+                        // Try to get main question answer
                         $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
                         if ($$key === null) {
+                            // Fallback to generic value extraction
                             $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
                         }
                     }
                 }
-                
+                    
                 //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
-                //log_message('debug', 'Validation_api: Var2 ' . print_r($var2, true));
             }
             // End form data
 
@@ -596,6 +1056,11 @@ class {$className}
             http_response_code(500);
             header('Content-Type: application/json');
             echo json_encode(['status' => 'error', 'message' => $e->getMessage(), 'data' => ['records' => []] ]);
+
+            die;
+            // User original code begin
+            {$userOriginalCode}
+            // User original code end
         }
     }
 }
@@ -649,6 +1114,41 @@ PHP;
         } else {
             $template = str_replace('{$formData}', '', $template);
         }
+
+        // Store the original user code in a comment
+        $userOriginalCode = $this->input->post("code");
+        //$encodedUserCode = base64_encode($userOriginalCode); // Optional: encode to avoid syntax issues
+        // In your template replacement:
+        //$template = str_replace('{$userOriginalCode}', "/* " . $encodedUserCode . " */", $template);
+        // OR store as plain comment (if no syntax issues)
+        $originalConditionCode = '';
+        if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $userOriginalCode, $matches)) {
+            $condition = $matches[1];
+            foreach ($condition as $cond) {
+                // Pattern to match if conditions
+                $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
+                if (preg_match($pattern, $cond)) {
+                    // Add JSON response inside the if block
+                    $originalConditionCode .= preg_replace(
+                        '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
+                        '$1$2  $3',
+                        $cond
+                    ) . "\n";
+                }
+            }
+        }
+
+        // Prepare condition code if needed
+        if (!empty($originalConditionCode)) {
+            //$condition_code = '';
+            //$condition_code .= 'if (!(' . $condition . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Condition failed.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+            $template = str_replace('{$userOriginalCode}', "/*\n" . $originalConditionCode . "\n*/", $template);
+        } else {
+            $template = str_replace('{$userOriginalCode}', '', $template);
+        }
+
+
+        //$template = str_replace('{$userOriginalCode}', "/*\n" . $userOriginalCode . "\n*/", $template);
         
         // If editing, keep the same file name
         // if($edit_file && $edit_file != ''){
