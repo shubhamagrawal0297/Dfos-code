@@ -2320,4 +2320,16 @@ class SiteFunction extends CI_Model
         $this->db->update($tablename, $data);
         return true;
     }
+
+    public function getAirflowUrl($type = null)
+    {
+        $slugName = ($type == "qa" ? 'airflow_qa_url' : 'airflow_prod_url');
+        $this->db->select("value");
+        $this->db->from('dfos_credentials');
+        $this->db->where('slug',$slugName);
+        $this->db->where('cred_type','airflow');
+        $data = $this->db->get();
+        $data = $data->row();
+        return $data->value;
+    }
 }
