@@ -64,7 +64,7 @@ $route['admin/user/mapuser/store'] = 'admin/user/UserController/mapuserStore';
 $route['admin/camera/list'] = 'admin/alarms/camera/CameraController/CameraList';
 $route['admin/camera/store'] = 'admin/alarms/camera/CameraController/CameraStore';
 //testing code
-$route['admin/dashboard'] = 'admin/DashboardController/dashboardModule';
+$route['admin/dashboard'] = 'admin/DashboardController/dashboardModuleNewDesign'; //'admin/DashboardController/dashboardModule';
 $route['admin/dashboard/audit'] = 'admin/DashboardController/dashboard_new_design';
 $route['admin/audit/dashboard'] = 'admin/DashboardController/dashboardOption';
 $route['admin/dashboard/iot/audit'] = 'admin/DashboardController/dashboard_iot_new_design';
