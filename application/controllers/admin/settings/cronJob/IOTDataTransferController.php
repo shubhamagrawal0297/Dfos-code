@@ -922,9 +922,11 @@ class IOTDataTransferController extends CI_Controller {
 
             // echo $json_data;exit;
 
+            $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
+            
             // production url 
             // $url = "https://airflow.dfos.co:8080/api/v1/dags/mysql_dag/dagRuns"; 
-            $url = "https://airflow.dfos.co:8080/api/v1/dags/HMCL_Supply_SendSAP/dagRuns";      
+            $url = $airflowQaURL."/api/v1/dags/HMCL_Supply_SendSAP/dagRuns";      
 
             // Your credentials
             $username = "admin";

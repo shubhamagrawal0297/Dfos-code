@@ -292,11 +292,13 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/php_api_hit/dagRuns'; //Fixed
+            $botUrl = $airflowProdURL.'/api/v1/dags/php_api_hit/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             //Mention api urls which is going to called on this bot
@@ -373,11 +375,13 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
+
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            $botUrl = $airflowQaURL.'/api/v1/dags/fvf_bot/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             $data = (object) array(
@@ -440,10 +444,12 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
 
             
@@ -509,10 +515,12 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             $data = (object) array(
@@ -576,11 +584,13 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
             // $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //dev testing url 
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //production url 
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //production url 
             $param_conf = (object)$arg;
             
             $data = (object) array(
