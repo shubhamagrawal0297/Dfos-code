@@ -8,13 +8,13 @@ class Migration_Add_credentials_to_dfos_credentials_table extends CI_Migration {
         $all_data = array(
             array(
                 'slug' => 'airflow_qa_url',
-                'value' => 'https://airflowprod.dfos.co:8080',
+                'value' => 'https://airflow.dfos.co:8080',
                 'cred_type' => 'airflow',
                 'created_at' => CURRENT_DATETIME
             ),
             array(
                 'slug' => 'airflow_prod_url',
-                'value' => 'https://airflow.dfos.co:8080',
+                'value' => 'https://airflowprod.dfos.co:8080',
                 'cred_type' => 'airflow',
                 'created_at' => CURRENT_DATETIME
             ),
