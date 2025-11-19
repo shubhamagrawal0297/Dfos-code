@@ -58,6 +58,7 @@ class BoldReportController extends CI_Controller{
         }else{
             $reportServerBaseUrlViewer = $site1BaseUrl;
         }
+        $data['reportServerBaseUrlViewer'] = $reportServerBaseUrlViewer;
         //end@kiran@19112025
 
         //end@kiran@11112025
