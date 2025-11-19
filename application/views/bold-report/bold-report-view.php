@@ -277,6 +277,7 @@
     //@kiran@12112025 - Hero - Code changes required for New URL related to Bold Report
     var boldReportHostname = `<?=$boldReportHostname;?>`;
     var reportServiceDynamicUrl = `https://${boldReportHostname}/reporting/reportservice/api/Viewer`;
+    var reportServerBaseUrlViewer = `<?=$reportServerBaseUrlViewer;?>`;
     //end
 </script>
 
@@ -460,7 +461,7 @@
         $("#viewer").boldReportViewer({
             reportServiceUrl: reportServiceDynamicUrl,
             //reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
-            reportServerUrl: reportServerBaseUrl, //@kiran@13062025#boldreportsite2
+            reportServerUrl: reportServerBaseUrlViewer, //@kiran@13062025#boldreportsite2
             serviceAuthorizationToken: `bearer ${access_token}`,
             reportPath: report_path,
             toolbarRenderMode: "Classic",
