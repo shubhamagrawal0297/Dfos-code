@@ -153,72 +153,7 @@ class DataApiController extends CI_Controller
         return '';
     }
 
-    /*
-    private function processConditionsForRepeatedQuestions($conditionCode) {
-        // Replace variable references in the condition code to use current repetition values
-        $conditionCode = str_replace('$var1', '$current_var1', $conditionCode);
-        $conditionCode = str_replace('$option_question_id', '$current_option_id', $conditionCode);
-        $conditionCode = str_replace('$option_question_id_2', '$current_option_id_2', $conditionCode);
-
-        $wrapperCode = '
-            // Initialize validation variables
-            $allConditionsPassed = true;
-            $errorMessages = [];
-
-            // Process all repeated questions
-            if(isset($var1) && is_array($var1)) {
-                foreach($var1 as $var1_data) {
-                    $current_repeat_id = $var1_data[\'repeat_id\'];
-                    $current_var1 = $var1_data[\'answer\'];
-                    
-                    // Find corresponding option values for this repeat_id
-                    $current_option_id = null;
-                    $current_option_id_2 = null;
-                    
-                    if(isset($option_question_id) && is_array($option_question_id)) {
-                        foreach($option_question_id as $opt_data) {
-                            if($opt_data[\'repeat_id\'] == $current_repeat_id) {
-                                $current_option_id = $opt_data[\'answer\'];
-                                break;
-                            }
-                        }
-                    }
-                    
-                    if(isset($option_question_id_2) && is_array($option_question_id_2)) {
-                        foreach($option_question_id_2 as $opt_data) {
-                            if($opt_data[\'repeat_id\'] == $current_repeat_id) {
-                                $current_option_id_2 = $opt_data[\'answer\'];
-                                break;
-                            }
-                        }
-                    }
-                    
-                    // Apply conditions for this specific repetition
-                    $message = "";
-                    ' . $conditionCode . '
-                    
-                    // If any condition failed for this repetition, collect the error
-                    if($message !== "") {
-                        $errorMessages[] = $message . " (Repetition: " . $current_repeat_id . ")";
-                        $allConditionsPassed = false;
-                    }
-                }
-            }
-
-            // If any repetition failed validation, return all errors
-            if(!$allConditionsPassed) {
-                $combinedMessage = implode("; ", $errorMessages);
-                http_response_code(400); 
-                header("Content-Type: application/json"); 
-                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
-                die;
-            }
-        ';
-
-        return $wrapperCode;
-    }*/
-
-    private function processConditionsForRepeatedQuestions_old($conditionCode, $formDataJson) {
+    private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson) {
         // Extract variable names from form data
         $userJson = json_decode($formDataJson, true);
         $variables = [];
@@ -238,6 +173,7 @@ class DataApiController extends CI_Controller
             // Group all array data by repeat_id
             $grouped_data = [];
             $repeat_ids = [];
+            $previous_values = []; // Store values from previous repetitions
 
             // Collect all repeat_ids from array variables
             ';
@@ -267,14 +203,22 @@ class DataApiController extends CI_Controller
                 foreach ($variables as $var) {
                     $wrapperCode .= "// For variable \${$var}\n";
                     $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+                    $wrapperCode .= "    \$found = false;\n";
                     $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
                     $wrapperCode .= "        if(\$data['repeat_id'] == \$repeat_id) {\n";
                     $wrapperCode .= "            \$current_values['{$var}'] = \$data['answer'];\n";
+                    $wrapperCode .= "            \$previous_values['{$var}'] = \$data['answer']; // Update previous value\n";
+                    $wrapperCode .= "            \$found = true;\n";
                     $wrapperCode .= "            break;\n";
                     $wrapperCode .= "        }\n";
                     $wrapperCode .= "    }\n";
+                    $wrapperCode .= "    // If not found in current repeat, use previous value if available\n";
+                    $wrapperCode .= "    if (!\$found && isset(\$previous_values['{$var}'])) {\n";
+                    $wrapperCode .= "        \$current_values['{$var}'] = \$previous_values['{$var}'];\n";
+                    $wrapperCode .= "    }\n";
                     $wrapperCode .= "} else {\n";
                     $wrapperCode .= "    \$current_values['{$var}'] = \${$var};\n";
+                    $wrapperCode .= "    \$previous_values['{$var}'] = \${$var};\n";
                     $wrapperCode .= "}\n";
                 }
                 
@@ -313,229 +257,6 @@ class DataApiController extends CI_Controller
 
         return $wrapperCode;
     }
-
-    private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson) {
-        // Extract variable names from form data
-        $userJson = json_decode($formDataJson, true);
-        $variables = [];
-        
-        foreach ($userJson as $obj) {
-            foreach ($obj as $key => $fieldId) {
-                $variables[] = $key;
-            }
-        }
-        
-        // Build dynamic wrapper code
-        $wrapperCode = '
-            // Initialize validation variables
-            $allConditionsPassed = true;
-            $errorMessages = [];
-
-            // Group all array data by repeat_id
-            $grouped_data = [];
-            $repeat_ids = [];
-
-            // Collect all repeat_ids from array variables
-            ';
-
-        // Add code to collect repeat_ids from all array variables
-        foreach ($variables as $var) {
-            $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
-            $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
-            $wrapperCode .= "        \$repeat_id = \$data['repeat_id'];\n";
-            $wrapperCode .= "        if(!in_array(\$repeat_id, \$repeat_ids)) {\n";
-            $wrapperCode .= "            \$repeat_ids[] = \$repeat_id;\n";
-            $wrapperCode .= "        }\n";
-            $wrapperCode .= "    }\n";
-            $wrapperCode .= "}\n";
-        }
-
-        $wrapperCode .= '
-            // Process each repeat_id
-            foreach($repeat_ids as $repeat_id) {
-                $current_values = [];
-                $message = "";
-                
-                // Get current values for this repeat_id - ONLY IF THEY EXIST
-                ';
-                
-                // Add code to get current values for each variable - FIXED VERSION
-                foreach ($variables as $var) {
-                    $wrapperCode .= "// For variable \${$var}\n";
-                    $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
-                    $wrapperCode .= "    \$found = false;\n";
-                    $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
-                    $wrapperCode .= "        if(\$data['repeat_id'] == \$repeat_id) {\n";
-                    $wrapperCode .= "            \$current_values['{$var}'] = \$data['answer'];\n";
-                    $wrapperCode .= "            \$found = true;\n";
-                    $wrapperCode .= "            break;\n";
-                    $wrapperCode .= "        }\n";
-                    $wrapperCode .= "    }\n";
-                    $wrapperCode .= "    // Only set if found, otherwise leave unset\n";
-                    $wrapperCode .= "    if (!\$found) {\n";
-                    $wrapperCode .= "        // Variable does not exist for this repeat_id - leave unset\n";
-                    $wrapperCode .= "    }\n";
-                    $wrapperCode .= "} else {\n";
-                    $wrapperCode .= "    // For non-array variables, set for all repeat_ids\n";
-                    $wrapperCode .= "    \$current_values['{$var}'] = \${$var};\n";
-                    $wrapperCode .= "}\n";
-                }
-                
-                // Replace variable references in condition code with SAFE ACCESS
-                $processedCondition = $conditionCode;
-                
-                // Sort variables by length (longest first) to avoid partial replacements
-                usort($variables, function($a, $b) {
-                    return strlen($b) - strlen($a);
-                });
-                
-                foreach ($variables as $var) {
-                    // Use regex with word boundary to avoid partial matches
-                    // Replace $var with safe access: isset($current_values['var']) ? $current_values['var'] : null
-                    $safeAccess = "(isset(\$current_values['{$var}']) ? \$current_values['{$var}'] : null)";
-                    $processedCondition = preg_replace('/\$' . preg_quote($var, '/') . '\b/', $safeAccess, $processedCondition);
-                }
-                
-                $wrapperCode .= '
-                // Debug: Log current values for this repetition
-                // log_message(\'debug\', \'Current values for repeat_id \' . $repeat_id . \': \' . print_r($current_values, true));
-                
-                // Apply conditions for this repetition
-                ' . $processedCondition . '
-                
-                // If any condition failed for this repetition, collect the error
-                if($message !== "") {
-                    $errorMessages[] = $message;
-                    $allConditionsPassed = false;
-                }
-            }
-
-            // If any repetition failed validation, return all errors
-            if(!$allConditionsPassed) {
-                $combinedMessage = $errorMessages[0];
-                http_response_code(400); 
-                header("Content-Type: application/json"); 
-                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
-                die;
-            }
-        ';
-
-        return $wrapperCode;
-    }
-
-    /*private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson) {
-        // Extract variable names from form data
-        $userJson = json_decode($formDataJson, true);
-        $variables = [];
-        
-        foreach ($userJson as $obj) {
-            foreach ($obj as $key => $fieldId) {
-                $variables[] = $key;
-            }
-        }
-        
-        // Build dynamic wrapper code with DEBUGGING
-        $wrapperCode = '
-            // Initialize validation variables
-            $allConditionsPassed = true;
-            $errorMessages = [];
-
-            // DEBUG: Log all extracted variables
-            // log_message("debug", "Extracted variables: " . print_r(' . var_export($variables, true) . ', true));
-            ';
-
-        foreach ($variables as $var) {
-            $wrapperCode .= "// log_message('debug', 'Variable {$var}: ' . (isset(\${$var}) ? print_r(\${$var}, true) : 'NOT SET'));\n";
-        }
-
-        $wrapperCode .= '
-            // Group all array data by repeat_id
-            $grouped_data = [];
-            $repeat_ids = [];
-
-            // Collect all repeat_ids from array variables
-            ';
-
-        // Add code to collect repeat_ids from all array variables
-        foreach ($variables as $var) {
-            $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
-            $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
-            $wrapperCode .= "        \$repeat_id = \$data[\'repeat_id\'];\n";
-            $wrapperCode .= "        if(!in_array(\$repeat_id, \$repeat_ids)) {\n";
-            $wrapperCode .= "            \$repeat_ids[] = \$repeat_id;\n";
-            $wrapperCode .= "        }\n";
-            $wrapperCode .= "    }\n";
-            $wrapperCode .= "}\n";
-        }
-
-        $wrapperCode .= '
-            // log_message("debug", "All repeat_ids found: " . print_r($repeat_ids, true));
-            
-            // Process each repeat_id
-            foreach($repeat_ids as \$repeat_id) {
-                \$current_values = [];
-                \$message = "";
-                
-                // log_message("debug", "Processing repeat_id: " . \$repeat_id);
-                
-                // Get current values for this repeat_id
-                ';
-                
-                foreach ($variables as $var) {
-                    $wrapperCode .= "// For variable \${$var}\n";
-                    $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
-                    $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
-                    $wrapperCode .= "        if(\$data[\'repeat_id\'] == \$repeat_id) {\n";
-                    $wrapperCode .= "            \$current_values[\'{$var}\'] = \$data[\'answer\'];\n";
-                    $wrapperCode .= "            break;\n";
-                    $wrapperCode .= "        }\n";
-                    $wrapperCode .= "    }\n";
-                    $wrapperCode .= "} else if (isset(\${$var})) {\n";
-                    $wrapperCode .= "    \$current_values[\'{$var}\'] = \${$var};\n";
-                    $wrapperCode .= "}\n";
-                }
-                
-                $wrapperCode .= '
-                // DEBUG: Log current values for this repetition
-                // log_message("debug", "Current values for repeat_id " . $repeat_id . ": " . print_r($current_values, true));
-                ';
-                
-                // Replace variable references
-                $processedCondition = $conditionCode;
-                foreach ($variables as $var) {
-                    $safeAccess = "(isset(\$current_values[\'{$var}\']) ? \$current_values[\'{$var}\'] : null)";
-                    $processedCondition = str_replace('$' . $var, $safeAccess, $processedCondition);
-                }
-                
-                $wrapperCode .= '
-                // Apply conditions for this repetition
-                ' . $processedCondition . '
-                
-                // If any condition failed for this repetition, collect the error
-                if($message !== "") {
-                    $errorMessages[] = $message;
-                    $allConditionsPassed = false;
-                    // log_message("debug", "Validation failed for repeat_id " . $repeat_id . ": " . $message);
-                } else {
-                    // log_message("debug", "Validation passed for repeat_id " . $repeat_id);
-                }
-            }
-
-            // If any repetition failed validation, return all errors
-            if(!$allConditionsPassed) {
-                $combinedMessage = $errorMessages[0];
-                // log_message("debug", "Final validation failed: " . $combinedMessage);
-                http_response_code(400); 
-                header("Content-Type: application/json"); 
-                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
-                die;
-            } else {
-                // log_message("debug", "All validations passed");
-            }
-        ';
-
-        return $wrapperCode;
-    }*/
 
     // Extract the user form data from the provided code content.
     function extractUserFormCode($content)
@@ -641,7 +362,7 @@ class DataApiController extends CI_Controller
             if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $code, $matches)) {
                 $condition = $matches[1];
                 //echo '<pre>';print_r($condition);die;
-                foreach ($condition as $cond) {
+                /*foreach ($condition as $cond) {
                     // Pattern to match if conditions
                     $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
                     if (preg_match($pattern, $cond)) {
@@ -652,9 +373,9 @@ class DataApiController extends CI_Controller
                             $cond
                         ) . "\n";
                     }
-                }
+                }*/
 
-                /* Repeat question processing
+                // Repeat question processing
                 $modifiedCode = '';
                 
                 foreach ($condition as $conditionBlock) {
@@ -665,7 +386,7 @@ class DataApiController extends CI_Controller
                     $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData);
                     $modifiedCode .= $processedCondition . "\n";
                 }
-                */
+                
                 // Pattern to match if conditions
                 // $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
 
@@ -847,19 +568,19 @@ class {$className}
                 foreach ($questionGroup as $question) {
                     // Check if the question has the desired field ID
                     if ($question['fvf_main_field_id'] == $fieldId) {
-                        return $question['answer']; // Return the answer if found
-                        /* Repeat question processing
+                        //return $question['answer']; // Return the answer if found
+                        // Repeat question processing
                         $answers[] = [
                             'answer' => $question['answer'],
                             'repeat_id' => $question['question_repeat_id'],
                             'full_question' => $question
-                        ];*/
+                        ];
                     }
                 }
             }
         }
-        return null; // Return null if not found
-        //return $answers;
+        //return null; // Return null if not found
+        return $answers;
     }
 
     // Extract answer optional question ID from JSON data
@@ -878,22 +599,22 @@ class {$className}
                         // Loop through option_question_answer to find the matching opt_question_id
                         foreach ($question['option_question_answer'] as $optAnswer) {
                             if ($optAnswer['opt_question_id'] == $optQuestionId) {
-                                return $optAnswer['fvf_main_op_quest_answer'];
-                                /* Repeat question processing
+                                //return $optAnswer['fvf_main_op_quest_answer'];
+                                // Repeat question processing
                                 $answers[] = [
                                     'answer' => $optAnswer['fvf_main_op_quest_answer'],
                                     'repeat_id' => $question['question_repeat_id'],
                                     'main_answer' => $question['answer'], // Include main dropdown value
                                     'full_question' => $question
-                                ];*/
+                                ];
                             }
                         }
                     }
                 }
             }
         }
-        return null; // Return null if not found
-        //return $answers;
+        //return null; // Return null if not found
+        return $answers;
     }
 
     // Generic function to get value by key from JSON data
