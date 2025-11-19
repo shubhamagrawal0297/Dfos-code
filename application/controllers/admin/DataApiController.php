@@ -160,6 +160,10 @@ class DataApiController extends CI_Controller
         
         foreach ($userJson as $obj) {
             foreach ($obj as $key => $fieldId) {
+                // Skip sum variables
+                if(strpos($key, 'sum') === 0 ){ // starts with sum
+                    continue; // Skip to next iteration
+                }
                 $variables[] = $key;
             }
         }
@@ -387,19 +391,6 @@ class DataApiController extends CI_Controller
                     $modifiedCode .= $processedCondition . "\n";
                 }
                 
-                // Pattern to match if conditions
-                // $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
-
-                // if (preg_match($pattern, $condition)) {
-                //     // Add JSON response inside the if block
-                //     $modifiedCode = preg_replace(
-                //         '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
-                //         '$1$2 http_response_code(200); header("Content-Type: application/json"); echo json_encode(["status" => "success", "message" => $message]);    die;  $3',
-                //         $condition
-                //     );
-                    
-                //     //echo $modifiedCode;
-                // }
             }
 
             // If no query found, set a default message
@@ -655,6 +646,47 @@ class {$className}
         
         return $results;
     }
+
+    function getSumByFieldId($jsonData, $fieldId) {
+        $totalSum = 0;
+
+        if (is_string($jsonData)) {
+            $jsonData = json_decode($jsonData, true);
+        }
+
+        if (!is_array($jsonData)) {
+            return 0; // not valid JSON
+        }
+        
+        // Iterate through each section
+        foreach ($jsonData as $section) {
+            // Iterate through each question in the question_array
+            foreach ($section['question_array'] as $questionGroup) {
+                foreach ($questionGroup as $question) {
+                    // Check if this question matches the target field ID
+                    if ($question['fvf_main_field_id'] == $fieldId) {
+                        
+                        // Check if this question has option_question_answer
+                        if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                            // Sum from fvf_main_op_quest_answer
+                            foreach ($question['option_question_answer'] as $optionAnswer) {
+                                if (isset($optionAnswer['fvf_main_op_quest_answer']) && is_numeric($optionAnswer['fvf_main_op_quest_answer'])) {
+                                    $totalSum += (float)$optionAnswer['fvf_main_op_quest_answer'];
+                                }
+                            }
+                        } else {
+                            // Sum from answer field (if it's numeric)
+                            if (isset($question['answer']) && is_numeric($question['answer'])) {
+                                $totalSum += (float)$question['answer'];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        return $totalSum;
+    }
     
     public function index($token = "", $user_id="")
     {
@@ -740,7 +772,13 @@ class {$className}
                             $$key = $this->getOptionQuestionAnswerByFieldId(json_encode($form_data), $fieldId);
                             continue; // Skip to next iteration
                         }
-                        
+
+                        if(strpos($key, 'sum') === 0 ){ // starts with sum
+                            // Try to get sum of answers for the field ID
+                            $$key = $this->getSumByFieldId($form_data, $fieldId);
+                            continue; // Skip to next iteration
+                        }
+                         
                         // Try to get main question answer
                         $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
                         if ($$key === null) {
