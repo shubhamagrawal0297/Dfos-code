@@ -51,6 +51,13 @@ class BoldReportController extends CI_Controller{
             return false;
         }
         $data['boldReportHostname'] = parse_url($site1BaseUrl, PHP_URL_HOST);
+
+        //@kiran@19112025 - Static URL added to resolve authorization issue for bold-report 11.1.10 version which is installed in hero-new instance
+        if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com'){
+            $site1BaseUrl = "http://localhost:6551/reporting/api/site/site1";
+        }
+        //end@kiran@19112025
+
         //end@kiran@11112025
 
         $data['secretCode'] = $secretCode;
