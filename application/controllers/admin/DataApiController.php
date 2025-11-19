@@ -1680,64 +1680,66 @@ PHP;
         $randomNo = rand(100, 999);
         $dag_run_id = $miliseconds.$randomNo;
         // Prepare payload (replace null with empty string)
-        /*$payload = [
-            "dag_run_id" => $dag_run_id,
-            "conf" => [
-                "dfos_file_path" => $filePath ?? "",
-                "url"            => site_url(),
-                //"dag_id"       => $api_name ?? "",
-                "php_dag_id"     => str_replace('.txt', '', $api_name) ?? "", // Remove .txt for dag_id
-                "date"           => date("Y_m_d"), // or pass from form
-                "description"    => $api_description ?? "",
-                "user_id"        => $this->user_id ?? 0,    // replace with your session value
-            ]
-        ];
-        //echo '<pre>';print_r($payload);//exit;
-        // Encode as JSON
-        $jsonData = json_encode($payload);
+        if($edit_file && $edit_file != ''){
+            $payload = [
+                "dag_run_id" => $dag_run_id,
+                "conf" => [
+                    "dfos_file_path" => $filePath ?? "",
+                    "url"            => site_url(),
+                    //"dag_id"       => $api_name ?? "",
+                    "php_dag_id"     => str_replace('.txt', '', $api_name) ?? "", // Remove .txt for dag_id
+                    "date"           => date("Y_m_d"), // or pass from form
+                    "description"    => $api_description ?? "",
+                    "user_id"        => $this->user_id ?? 0,    // replace with your session value
+                ]
+            ];
+            //echo '<pre>';print_r($payload);//exit;
+            // Encode as JSON
+            $jsonData = json_encode($payload);
 
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                // API endpoint
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                // API endpoint
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
             // API endpoint
-            $burl = "https://qabot.dfos.co:8080/";
-        } else {
-            // API endpoint
-            $burl = "https://bot.dfos.co:8080/";
+            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            // cURL init
+            $ch = curl_init($url);
+
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "BOT External DAG API error: $error_msg");
+            }
+
+            curl_close($ch);
+
+            // Decode response
+            $result = json_decode($response, true);
         }
-
-        // API endpoint
-        $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
-        // cURL init
-        $ch = curl_init($url);
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
-        curl_setopt($ch, CURLOPT_ENCODING ,'');
-        curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-        curl_setopt($ch, CURLOPT_TIMEOUT ,0);
-        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        if($apiUser && $apiPass):
-            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
-        endif;
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json',
-        ));
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-
-        $response = curl_exec($ch);
-
-        if (curl_errno($ch)) {
-            $error_msg = curl_error($ch);
-            log_message('error', "BOT External DAG API error: $error_msg");
-        }
-
-        curl_close($ch);
-
-        // Decode response
-        $result = json_decode($response, true);
-
+        /*
         // Handle success / failure
         if (isset($result['dag_run_id'])) {
             if($edit_file && $edit_file != ''){
