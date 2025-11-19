@@ -98,7 +98,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30); //@kiran@19112025
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
@@ -209,7 +209,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
