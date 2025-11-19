@@ -1490,6 +1490,17 @@ class UserController extends REST_Controller
         $this->Sitefunction->updateData("users", "user_id", $user_id,$updateDelete);
         //end@kiran
 
+        //@kiran@19112025 - #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "users",
+            "table_id" => $user_id,
+            "log_type" => 'user_delete',
+            "additional_data" => "users_id = $user_id",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
 
         $status = "success";
         $message = "Account deleted permanently.";
