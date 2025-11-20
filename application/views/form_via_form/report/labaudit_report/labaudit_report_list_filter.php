@@ -92,11 +92,19 @@
             $value->approve_status_name = !$value->approver_users ? $value->approve_status_name : "N/A";
 			$array_arg = array("site_id"=>$value->site_id,"plant_id"=>$value->plant_id);
 			$infra_data = $this->FormViaFormReportModel->fvfAuditSitePlantName($array_arg);
+
+            //@kiran@2011202#heronewurlchanges
+            if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com'){
+                $heroSurfaceReportUrl = "https://dfosreport.heromotocorp.com/reporting/site/site1/reports/6aa4bc44-3223-48b0-b56c-19177ff9e289/Hero_moto_corp/hero_surface_treatment?hero_audit=".$value->fvf_main_audit_id;
+            }else{
+                $heroSurfaceReportUrl = "https://xreport.dfos.co/reporting/site/site1/reports/f0347dfa-0def-44de-9cd5-7975416a107c/Hero_moto_corp/hero_surface_treatment?hero_audit=".$value->fvf_main_audit_id;
+            }
+            //end
 	?>
         <tr>
             <?php if($id_clm->is_display): ?>
             <td>
-                <a href="https://xreport.dfos.co/reporting/site/site1/reports/f0347dfa-0def-44de-9cd5-7975416a107c/Hero_moto_corp/hero_surface_treatment?hero_audit=<?=$value->fvf_main_audit_id;?>" class="btn btn-light-primary font-weight-bold" target="_blank"><?=$value->fvf_main_audit_id;?></a>
+                <a href="<?=$heroSurfaceReportUrl;?>" class="btn btn-light-primary font-weight-bold" target="_blank"><?=$value->fvf_main_audit_id;?></a>
             </td>
             <?php endif;?>
 
