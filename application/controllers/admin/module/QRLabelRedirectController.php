@@ -7,9 +7,18 @@ class QRLabelRedirectController extends CI_Controller
     
     public function __construct(){
         parent::__construct();
+        #Nilesh@20112025 missing login detail check condition 
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']))
+        {
+            redirect("login",'refresh');
+            die();
+        }
+        #end
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        $this->load->model('ImageUpload');
     }
 
     public function index(){
@@ -116,5 +125,40 @@ class QRLabelRedirectController extends CI_Controller
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
+
+    #@Nilesh@20112025# qrlable file upload and create url from uploaded file
+    public function qrLabelFileUpload(){
+        // echo "hellooo.....";
+        $this->db->where('company_id', $this->company_id);
+        $this->db->order_by('qr_label_id', 'asc');
+        $data['data_list'] = $this->db->get('qr_label_upload')->result();
+        $data['active_report'] = 'qr-label';
+        $this->load->view("module/module_new/qrlabel_file_upload",$data);
+    }
+    public function qrLabelStore(){
+
+        if(isset($_FILES['qr_label_file']) && $_FILES['qr_label_file'] !='' && $_FILES['qr_label_file']['name'] !='')
+        {
+            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."/qr_label/";
+            $dataArray['qr_label_file'] = $this->ImageUpload->file_upload($upload_path,'qr_label_file');
+            $dataArray['company_id'] = $this->company_id;
+            $dataArray['created_at'] = CURRENT_DATETIME;
+            $dataArray['updated_at'] = CURRENT_DATETIME;
+            $this->SitefunctionIot->insertData("qr_label_upload",$dataArray);
+            $this->session->set_flashdata('success', 'Inserted succesfully.');
+        }else{
+            $this->session->set_flashdata('error', 'please complete all fields.');
+        }
+        redirect($_SERVER['HTTP_REFERER'],'refresh'); 
+    }
+
+    public function deleteQrLabelFile($id){
+        if(!empty($id) && $id > 0){
+            $this->SitefunctionIot->deleteData("qr_label_upload","qr_label_id",$id);
+            $this->session->set_flashdata('success', 'Deleted succesfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER'],'refresh');
+    }
+    #end
 }
 ?>
