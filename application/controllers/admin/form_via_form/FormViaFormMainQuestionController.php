@@ -8486,13 +8486,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $arg['fvf_main_form_id'];
         $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
         $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
-        $boldReportCredentials = $this->Sitefunction->fetchDataSingleRow("dfos_credentials",["deleted_at"=>null,"cred_type"=>"bold_report","slug"=>"boldreport_baseurl_site1"]);
-        if($boldReportCredentials && $boldReportCredentials->value){
-            $boldReportSite1URL = $boldReportCredentials->value;
-        }
-
+        
         if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
         {
+            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
+
             $reportUrls = [
                 "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
                 "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
