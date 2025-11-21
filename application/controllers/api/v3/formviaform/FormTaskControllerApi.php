@@ -899,8 +899,7 @@ class FormTaskControllerApi extends REST_Controller {
 
             foreach($audits as $audit):
                 //@kiran@26122023-Process-categorization
-                $audit->process_cate_auditcolor = "";
-                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id);
+                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
                 $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 //End-process-categorization
 
