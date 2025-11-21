@@ -172,7 +172,7 @@
                                         </a>
                                     <?php } ?>
                                 </div>
-                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">
+                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; width:100%;">
                                     <?= $value->module_name; ?>
                                     <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                                     <?php
@@ -213,7 +213,7 @@
                                     <span class="fa fa-plus modulePopup " data-toggle="modal" data-target="#exampleModal_<?= $value->module_id; ?>" style="font-size: 40px; line-height: 80px; margin-left: 25px;"></span>
                                 </a>
                             </div>
-                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">Add Module</div>
+                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; width:100%;">Add Module</div>
                         </div>
                         <div id="exampleModal_<?= $value->module_id; ?>" class="modal">
                             <!-- Modal content -->
