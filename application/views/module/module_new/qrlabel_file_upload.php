@@ -11,6 +11,9 @@ $this->load->view("layout/header");
         float: right;
         margin-top: -50px;
     }
+    div.dt-buttons{
+        right: 0 !important;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -74,7 +77,10 @@ $this->load->view("layout/header");
                             }
 						?>
 							<tr>
-								<td><?= $i; ?></td>
+								<td>
+                                    <?= $i; ?>
+                                 
+                                </td>
 								<td>
                                     <?php if($qr_label_image): ?>
                                         <?php 
@@ -92,10 +98,11 @@ $this->load->view("layout/header");
                                         <?php else: ?>
 
                                             <a href="<?=$qr_label_image;?>" target="_blank">
-                                                <img src="<?=$qr_label_image;?>" alt="QR Label Image" width="20px">
+                                                <img src="<?=$qr_label_image;?>" alt="QR Label Image" width="30px">
                                             </a>
 
                                         <?php endif; ?>
+                                           <button class="btn action_btn copyBtn ml-2"  title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"></button>
                                     <?php endif; ?>
                                 </td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
@@ -154,4 +161,51 @@ $this->load->view("layout/header");
 			aTargets: [-1]
 		}]
 	});
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Select all buttons with the class 'copyBtn'
+        const copyButtons = document.querySelectorAll('.copyBtn');
+
+        copyButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Start looking for the previous 'a' tag from the button's parent (the <td>)
+                // or by looking at the previous sibling elements.
+                
+                // In the provided PHP code, the button is a sibling of the <a> tag.
+                // We use 'previousElementSibling' to find the <a> tag.
+                // If the structure changes, you might need a more robust method like:
+                // let anchorTag = button.closest('td').querySelector('a'); 
+                
+                let anchorTag = button.previousElementSibling;
+
+                // Check if the element found is indeed an anchor tag and has an href
+                if (anchorTag && anchorTag.tagName === 'A' && anchorTag.href) {
+                    const urlToCopy = anchorTag.href;
+
+                    // Use the modern Clipboard API
+                    navigator.clipboard.writeText(urlToCopy)
+                        .then(() => {
+                            // Success Feedback (Optional: for user experience)
+                            console.log('URL successfully copied to clipboard: ' + urlToCopy);
+                            
+                            // You can provide visual feedback to the user, e.g.,
+                            const originalTitle = button.title;
+                            button.title = 'Copied!';
+                            setTimeout(() => {
+                                button.title = originalTitle;
+                            }, 2000);
+                            
+                            // You might also change the image/text for a moment
+                        })
+                        .catch(err => {
+                            // Error handling
+                            console.error('Failed to copy URL to clipboard: ', err);
+                            alert('Error: Could not copy URL. Please try manually.');
+                        });
+                } else {
+                    console.error('Could not find the preceding <a> tag with a URL.');
+                }
+            });
+        });
+    });
 </script>
