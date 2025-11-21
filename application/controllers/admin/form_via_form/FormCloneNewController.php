@@ -5,6 +5,11 @@ Date : 21-01-2025
 Des : Used for clonning workflow
 Hash : #checksheetclonenewkiran
 */
+
+// For specific long-running scripts
+set_time_limit(0); // No time limit
+ini_set('max_execution_time', 0);
+
 class FormCloneNewController extends CI_Controller {
     
     protected $user_id;
