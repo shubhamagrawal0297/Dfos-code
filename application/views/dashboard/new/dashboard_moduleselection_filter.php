@@ -182,7 +182,13 @@
                                                             font-weight: bold;
                                                         }
                                                     </style>
-                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0"><?=$licenseExpiringMsg['label'];?></button>
+                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0" style="line-height:12px;height:25px;">
+                                                        <?php if($licenseExpiringMsg['label'] != 'Active'):?>
+                                                            <marquee scrollamount="5"><?=$licenseExpiringMsg['label'];?></marquee> <!-- @kiran@21112025 - Marquee effect added for expire message -->
+                                                        <?php else:?>
+                                                            <?=$licenseExpiringMsg['label'];?>
+                                                        <?php endif;?>
+                                                    </button>
                                                     <!-- end -->
                                                      
                                                 </div>
@@ -949,3 +955,32 @@
         });
     });
 </script>
+<!-- @kiran@21112025 -->
+<script>
+    // Simple marquee restart for tab changes
+    function restartMarquees() {
+        const marquees = document.querySelectorAll('marquee');
+        marquees.forEach(marquee => {
+            // Stop and restart the marquee
+            marquee.stop();
+            setTimeout(() => {
+                marquee.start();
+            }, 10);
+        });
+    }
+
+    // Restart marquees when tabs are clicked
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.tab')) {
+            setTimeout(restartMarquees, 100);
+        }
+    });
+
+    // Also restart when browser tab becomes visible
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+            setTimeout(restartMarquees, 100);
+        }
+    });
+</script>
+<!-- end -->

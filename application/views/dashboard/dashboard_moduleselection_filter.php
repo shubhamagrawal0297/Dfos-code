@@ -195,7 +195,9 @@
                                             )
                                         );
                                     ?>
-                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 pt-0"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></button>
+                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 p-0 pt-1" style="background:#f6cfd3 !important;color:#a64d50 !important;font-weight:bold;">
+                                        <marquee scrollamount="5"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></marquee> <!-- @kiran@21112025 - Marquee effect added for expire message -->
+                                    </button>
                                     <?php endif;?>
                                     <!-- end -->
                                 </div>
