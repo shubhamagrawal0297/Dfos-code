@@ -139,9 +139,11 @@ class QRLabelRedirectController extends CI_Controller
 
         if(isset($_FILES['qr_label_file']) && $_FILES['qr_label_file'] !='' && $_FILES['qr_label_file']['name'] !='')
         {
+            $qr_file_name = $this->input->post('qr_file_name');
             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."/qr_label/";
             $dataArray['qr_label_file'] = $this->ImageUpload->file_upload($upload_path,'qr_label_file');
             $dataArray['company_id'] = $this->company_id;
+            $dataArray['qr_file_name'] = $qr_file_name ?? "";
             $dataArray['created_at'] = CURRENT_DATETIME;
             $dataArray['updated_at'] = CURRENT_DATETIME;
             $this->SitefunctionIot->insertData("qr_label_upload",$dataArray);

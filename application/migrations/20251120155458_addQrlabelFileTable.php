@@ -27,6 +27,13 @@ class Migration_AddQrlabelFileTable extends CI_Migration {
                     'default'    => NULL,
                     'comment' => 'reference to modules_url_id from modules_url table' // Note: dbforge doesn't support comment natively
                 ),
+                'qr_file_name'  => array(
+                    'type' => 'VARCHAR',
+                    'constraint' => 255,
+                    'null'       => TRUE,
+                    'default'    => NULL,
+                    'comment' => 'qr files name' // Note: dbforge doesn't support comment natively
+                ),
                 'qr_label_file' => array(
                     'type' => 'TEXT',
                     'constraint' => NULL,

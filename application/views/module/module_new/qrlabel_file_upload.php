@@ -32,8 +32,14 @@ $this->load->view("layout/header");
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/module/formviaform/qrlabel/file-upload/store" id="userInsert" novalidate enctype="multipart/form-data">
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 				<div class="m-portlet__body">
-					<div class="row">
-						<div class="col-md-12">
+                    <div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>FILE NAME</label>
+								<input type="text" name="qr_file_name" class="form-control" value="" />
+							</div>
+						</div>
+						<div class="col-md-6">
 							<div class="form-group">
 								<label>SELECT FILE</label>
 								<input type="file" name="qr_label_file" class="form-control" required="" value="" accept="image/*, application/pdf" />
@@ -61,6 +67,7 @@ $this->load->view("layout/header");
 				<thead>
 					<tr>
 						<th>Sr.No</th>
+                        <th>File Name</th>
 						<th title="Field #3">Qr-Label File</th>
 						<th>CreatedAt</th>
 						<th>Action</th>
@@ -81,6 +88,7 @@ $this->load->view("layout/header");
                                     <?= $i; ?>
                                  
                                 </td>
+                                <td><?=($row->qr_file_name ?? "");?></td>
 								<td>
                                     <?php if($qr_label_image): ?>
                                         <?php 
