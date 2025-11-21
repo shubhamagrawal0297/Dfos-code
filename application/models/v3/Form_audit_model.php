@@ -1395,6 +1395,12 @@ class Form_audit_model extends CI_Model
 
     public function processCategorizationApi($arg)
     {
+        //@kiran@21112025 - Task: Process categorization issue. Added condition to check if there's already a value in the database's process_cate_auditcolor column; otherwise, perform manual process categorization checking
+        if(isset($arg['process_cate_auditcolor']) && $arg['process_cate_auditcolor']){
+            return $arg['process_cate_auditcolor'];
+        }
+        //end@kiran
+
         $fvfMainFormId = $arg['fvf_main_form_id'];
         $fvfMainAuditId = $arg['fvf_main_audit_id'];
         // Check if any categorization icon is assigned for this question

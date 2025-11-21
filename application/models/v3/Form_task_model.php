@@ -815,6 +815,7 @@ Class Form_task_model extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
+            a.process_cate_auditcolor,
             a.proxy_date,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
         $this->db->from('form_via_form_main_audits a');
