@@ -69,7 +69,12 @@ class DataApiController extends CI_Controller
             $userQuery = ''; // Initialize user query variable
             if ($queryCode) {
                 foreach ($queryCode as $query) {
-                    $userQuery .= '<!-- Write your query here -->' . PHP_EOL . $query . PHP_EOL . '<!-- End your query -->' . PHP_EOL;
+                    $updatedQuery = preg_replace(
+                                    '/\$current_values\[\'([a-zA-Z0-9_]+)\'\]/',
+                                    '$$1',
+                                    $query
+                                );
+                    $userQuery .= '<!-- Write your query here -->' . PHP_EOL . $updatedQuery . PHP_EOL . '<!-- End your query -->' . PHP_EOL;
                 }
             }
             
@@ -153,7 +158,35 @@ class DataApiController extends CI_Controller
         return '';
     }
 
-    private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson) {
+    function replaceQueryParameters($query, $formDataJson) {
+        // Extract variable names from form data
+        $userJson = json_decode($formDataJson, true);
+        $variables = [];
+        
+        foreach ($userJson as $obj) {
+            foreach ($obj as $key => $fieldId) {
+                // Skip sum variables
+                if(strpos($key, 'sum') === 0 ){ // starts with sum
+                    continue; // Skip to next iteration
+                }
+                $variables[] = $key;
+            }
+        }
+        
+        // Replace variable references in query
+        if(empty($variables)) {
+            return $query; // No variables to replace
+        }
+        
+        foreach ($variables as $var) {
+            // Use regex with word boundary to avoid partial matches
+            $query = preg_replace('/\$' . preg_quote($var, '/') . '\b/', '$current_values[\'' . $var . '\']', $query);
+        }
+        
+        return $query;
+    }
+
+    private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson, $querySections) {
         // Extract variable names from form data
         $userJson = json_decode($formDataJson, true);
         $variables = [];
@@ -243,6 +276,9 @@ class DataApiController extends CI_Controller
                 }
                 
                 $wrapperCode .= '
+                // include query execution code
+                ' . $querySections . '
+
                 // Apply conditions for this repetition
                 ' . $processedCondition . '
                 
@@ -366,37 +402,6 @@ class DataApiController extends CI_Controller
                 $query = $snippets ?? '';
             }
 
-            // Extract Condition
-            if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $code, $matches)) {
-                $condition = $matches[1];
-                //echo '<pre>';print_r($condition);die;
-                /*foreach ($condition as $cond) {
-                    // Pattern to match if conditions
-                    $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
-                    if (preg_match($pattern, $cond)) {
-                        // Add JSON response inside the if block
-                        $modifiedCode .= preg_replace(
-                            '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
-                            '$1$2 http_response_code(400); header("Content-Type: application/json"); echo json_encode(["status" => "error", "message" => $message]);    die;  $3',
-                            $cond
-                        ) . "\n";
-                    }
-                }*/
-
-                // Repeat question processing
-                $modifiedCode = '';
-                
-                foreach ($condition as $conditionBlock) {
-                    // Clean up the condition block
-                    $conditionBlock = trim($conditionBlock);
-                    
-                    // Process the condition for repeated questions
-                    $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData);
-                    $modifiedCode .= $processedCondition . "\n";
-                }
-                
-            }
-
             // If no query found, set a default message
             // if (!$query || $query == '') {
             //     die("No query found in the provided code for VALIDATION method.");
@@ -409,6 +414,10 @@ class DataApiController extends CI_Controller
                     if (empty($snippet)) {
                         continue;
                     }
+
+                    // Build query execution sections
+                    $snippet = $this->replaceQueryParameters($snippet, $formData);
+
                     //$code = $snippet; // Use the last snippet found
                     $querySections .= "
                         \$query{$i} = \"{$snippet}\";
@@ -465,6 +474,37 @@ class DataApiController extends CI_Controller
                     ";
                     $i++;
                 }
+            }
+
+            // Extract Condition
+            if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $code, $matches)) {
+                $condition = $matches[1];
+                //echo '<pre>';print_r($condition);die;
+                /*foreach ($condition as $cond) {
+                    // Pattern to match if conditions
+                    $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
+                    if (preg_match($pattern, $cond)) {
+                        // Add JSON response inside the if block
+                        $modifiedCode .= preg_replace(
+                            '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
+                            '$1$2 http_response_code(400); header("Content-Type: application/json"); echo json_encode(["status" => "error", "message" => $message]);    die;  $3',
+                            $cond
+                        ) . "\n";
+                    }
+                }*/
+
+                // Repeat question processing
+                $modifiedCode = '';
+                
+                foreach ($condition as $conditionBlock) {
+                    // Clean up the condition block
+                    $conditionBlock = trim($conditionBlock);
+                    
+                    // Process the condition for repeated questions
+                    $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData, $querySections);
+                    $modifiedCode .= $processedCondition . "\n";
+                }
+                
             }
         }
 
@@ -838,7 +878,11 @@ PHP;
         $template = str_replace('{$className}', $className, $template);
         $template = str_replace('{$requested_method}', $requested_method == 'VALIDATION' ? 'POST' : $requested_method, $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
+        if ($requested_method != 'VALIDATION') {
         $template = str_replace('{$userCode}', $querySections, $template);
+        } else {
+            $template = str_replace('{$userCode}', '', $template);
+        }
         
         // Prepare argument handling code if needed
         $arguments   = $this->input->post("argument_key");
