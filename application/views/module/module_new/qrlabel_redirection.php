@@ -90,14 +90,17 @@
                 </div>
 
                 <div class="m-portlet__body">
-                    <div class="row col-md-12">
-                        <div class="col-md-3 mt-20 ml-1">
+                    <div class="row col-md-12 pr-0">
+                        <div class="col-md-3 pl-4">
                             <label class="form-label">Module</label>
                             <select class="form-control m-select2" id="module_list" name="module_id" style="width: 100%;">
                                 <?php foreach ($module_list as $key => $value) { ?>
                                     <option value="<?=$value->module_id;?>" <?=$module_id == $value->module_id ? "selected" : "";?>><?=$value->module_name;?></option>
                                 <?php } ?>
                             </select>
+                        </div>
+                        <div class="col-md-9 text-right pr-0 pt-20">
+                            <a href="<?= site_url('admin/module/formviaform/qrlabel/file-upload'); ?>" class="btn btn-success" style="margin-top: 30px;">File Upload</a>
                         </div>
                     </div>
                     <?php $this->load->view("layout/flash_messages"); ?>

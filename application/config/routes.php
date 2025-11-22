@@ -3928,5 +3928,9 @@ $route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaF
 
 #@Nilesh@11112025#parameter sorting - re-order set
 $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
+
+#@Nilesh@20112025#- qrlable file upload
+$route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
+$route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
 ?>
 
