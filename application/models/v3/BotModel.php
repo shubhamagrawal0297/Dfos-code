@@ -321,6 +321,37 @@ class BotModel extends CI_Model{
             );
             $data->conf = $param_conf;
             $dataJson = json_encode($data);
+
+            //@mitesh
+            // Build headers for logging
+            $headers = [
+                'Content-Type: application/json',
+            ];
+
+            // Build equivalent cURL command for Postman
+            $curlCommand = "curl -X POST '$botUrl' \\\n";
+            foreach ($headers as $h) {
+                $curlCommand .= "  -H '$h' \\\n";
+            }
+            if ($apiUser && $apiPass) {
+                $curlCommand .= "  -u '$apiUser:$apiPass' \\\n";
+            }
+            $curlCommand .= "  -d '$dataJson'";
+            $curlCommand = trim($curlCommand);
+
+            // Log all parameters
+            $logData = [
+                'url' => $botUrl,
+                'api_user' => $apiUser,
+                'api_pass' => $apiPass,
+                'headers' => $headers,
+                'payload' => $dataJson,
+                'curl_for_postman' => $curlCommand,
+            ];
+
+            log_message('error', "BOT REQUEST: " . print_r($logData, true));
+            //end@mitesh
+
             $ch = curl_init($botUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');

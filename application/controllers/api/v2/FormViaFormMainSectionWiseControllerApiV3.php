@@ -1688,6 +1688,32 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
             }
             //end@kiran
+            
+            //@mitesh@19112025#ProcessJob
+            
+            $insertJob = [
+                'job_type' => 'manage_fvf_combined',
+                'payload'  => json_encode([
+                    "fvf_combined_id" => 43243
+                ]),
+            ];
+
+            // $insertJob = [
+            //     'job_type' => 'send_email',
+            //     'created_at' => date("Y-m-d H:i:s"),
+            //     'payload'  => json_encode([
+            //         "email"=>"mitesh.panchal@dfos.ai",
+            //         "subject"=>"Dynamic Queue Testing 2025-11-20",
+            //         "message"=>"Testing from Mitesh Panchal"
+            //     ])
+            // ];
+
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            // $this->Sitefunction->processJob(7);
+            $this->Sitefunction->processJob($jobId);
+            //end@mitesh@19112025
 
             $status = "success";
             $message = "Audited successfully.";
