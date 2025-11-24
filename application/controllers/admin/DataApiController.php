@@ -70,7 +70,7 @@ class DataApiController extends CI_Controller
             if ($queryCode) {
                 foreach ($queryCode as $query) {
                     $updatedQuery = preg_replace(
-                                    '/\$current_values\[\'([a-zA-Z0-9_]+)\'\]/',
+                                    '/\$current_values\[\'([a-zA-Z0-9_]+)\'\]/',    // Pattern to match 
                                     '$$1',
                                     $query
                                 );
@@ -92,7 +92,7 @@ class DataApiController extends CI_Controller
                 "request_type" => $fetchData->method ?? '',
                 "parameters"   => $fetchData->parameters ?? '[]',
                 "description"  => $fetchData->description ?? '',
-                "code"         => ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
+                "code"         => ($fetchData->method != 'GET' ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
             ); 
         }
         //echo '<pre>';print_r($editData);die;
@@ -388,12 +388,13 @@ class DataApiController extends CI_Controller
         $modifiedCode = "";     // Initialize modified code variable for condition handling
         $formData = "";
         $querySections = '';
-        if ($requested_method == 'VALIDATION') {
-            // Extract user code
-            if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
-                $formData = trim(stripslashes($matches[1]));
-            }
+        
+        // Extract user code
+        if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
+            $formData = trim(stripslashes($matches[1]));
+        }
 
+        if ($requested_method == 'VALIDATION') {
             // Extract Query
             if (preg_match_all('/<!--\s*Write your query here\s*-->(.*?)<!--\s*End your query\s*-->/s', $code, $matches)) {
                 //$query = trim($matches[1]);
@@ -508,6 +509,12 @@ class DataApiController extends CI_Controller
             }
         }
 
+        if ($requested_method == 'POST') {
+            // Remove the entire form data section including comments
+            $pattern = '/<!--\s*Write form data\s*-->.*?<!--\s*End form data\s*-->/s';
+            $code = preg_replace($pattern, '', $code);
+        }
+
         // Clean up the code by removing comments
         $code = $this->removeCommentLines(($requested_method != 'VALIDATION') ? $code : '');
 
@@ -516,7 +523,6 @@ class DataApiController extends CI_Controller
             $querySections = "
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
-
             \$queryResult = \$this->db->query(\$query);
             // Check for database errors
             if (!\$queryResult) {
@@ -735,6 +741,31 @@ class {$className}
         
         return $totalSum;
     }
+
+    
+    // Add this function to your class
+    function getAnswerByQuestionId($jsonData, $questionId) {
+        if (is_string($jsonData)) {
+            $jsonData = json_decode($jsonData, true);
+        }
+        
+        if (!is_array($jsonData)) {
+            return null;
+        }
+        
+        foreach ($jsonData as $group) {
+            if (is_array($group)) {
+                foreach ($group as $item) {
+                    if (isset($item['question_id']) && $item['question_id'] == $questionId) {
+                        return $item['answer'] ?? null;
+                    }
+                }
+            }
+        }
+        
+        return null;
+    }
+    
     
     public function index($token = "", $user_id="")
     {
@@ -758,6 +789,30 @@ class {$className}
                     echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
                     die;
                 }
+            }
+
+            if($method == 'POST') {
+                $selecteValues = $this->ci->input->post('selected_values');
+                if (!empty($selecteValues)) {
+                    // Decode JSON to array
+                    $selecteValues = json_decode($selecteValues, true);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        http_response_code(400);
+                        header('Content-Type: application/json');
+                        echo json_encode(['status' => 'error', 'message' => "Invalid JSON in selected_values.", 'data' => ['records' => []] ]);
+                        die;
+                    }
+                    
+                    // Create variables dynamically
+                    foreach ($selecteValues as $key => $value) {
+                        // Sanitize keys to be valid variable names
+                        $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
+                        $$safe_key = $value;
+                    }
+                } else {
+                    $selecteValues = [];
+                }
+                //log_message('debug', 'form_data JSON: ' . print_r($selecteValues, true));
             }
 
             // Prepare arguments
@@ -798,44 +853,47 @@ class {$className}
             {$arguments_check_code}
 
             // Write form data
-            if($method == 'VALIDATION') {
+            if($method != 'GET') {
                 $userJson = json_decode('{$formData}');
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    http_response_code(400);
-                    header('Content-Type: application/json');
-                    echo json_encode(['status' => 'error', 'message' => "Invalid JSON in form data section.", 'data' => ['records' => []] ]);
-                    die;
-                }
-                    
-                // Example: Extract specific fields if needed
-                // $exampleField = $this->getAnswerByFieldId('{$formData}', 'example_field_id');
-                // You can extract more fields as needed using the getAnswerByFieldId method
-                // Use $userJson as needed in your query
-                // Loop through all items in userJson
-                foreach ($userJson as $obj) {
-                    foreach ($obj as $key => $fieldId) {
-                        // Handle special case for option_question_id
-                        if(strpos($key, 'option_question_id') === 0 ){ // starts with option_question_id
-                            // Try to get option question answer
-                            $$key = $this->getOptionQuestionAnswerByFieldId(json_encode($form_data), $fieldId);
-                            continue; // Skip to next iteration
-                        }
+                
+                if (is_array($userJson)) {
+                    // Example: Extract specific fields if needed
+                    // $exampleField = $this->getAnswerByFieldId('{$formData}', 'example_field_id');
+                    // You can extract more fields as needed using the getAnswerByFieldId method
+                    // Use $userJson as needed in your query
+                    // Loop through all items in userJson
+                    foreach ($userJson as $obj) {
+                        foreach ($obj as $key => $fieldId) {
+                            if($method == 'POST') {
+                                $$key = $this->getAnswerByQuestionId(json_encode($selecteValues), $fieldId);
+                            }
+                            else 
+                            {
+                                // For VALIDATION method
+                            
+                                // Handle special case for option_question_id
+                                if(strpos($key, 'option_question_id') === 0 ){ // starts with option_question_id
+                                    // Try to get option question answer
+                                    $$key = $this->getOptionQuestionAnswerByFieldId(json_encode($form_data), $fieldId);
+                                    continue; // Skip to next iteration
+                                }
 
-                        if(strpos($key, 'sum') === 0 ){ // starts with sum
-                            // Try to get sum of answers for the field ID
-                            $$key = $this->getSumByFieldId($form_data, $fieldId);
-                            continue; // Skip to next iteration
-                        }
-                         
-                        // Try to get main question answer
-                        $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
-                        if ($$key === null) {
-                            // Fallback to generic value extraction
-                            $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                if(strpos($key, 'sum') === 0 ){ // starts with sum
+                                    // Try to get sum of answers for the field ID
+                                    $$key = $this->getSumByFieldId($form_data, $fieldId);
+                                    continue; // Skip to next iteration
+                                }
+                                
+                                // Try to get main question answer
+                                $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
+                                if ($$key === null) {
+                                    // Fallback to generic value extraction
+                                    $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                }
+                            }
                         }
                     }
                 }
-                    
                 //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
             }
             // End form data
