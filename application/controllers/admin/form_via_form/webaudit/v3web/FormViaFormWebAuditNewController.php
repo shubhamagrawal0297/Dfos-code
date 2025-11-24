@@ -3788,8 +3788,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $other_data = $apiData->other_data; #@mitesh@16012025 - #Answer_Formula
 
                 $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
-                $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
-
+                //$columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4'); //@mitesh@24112025#RepeatQuestionStyle=FullWidth -- Commented this line
+                $columnstyle = "col-md-12"; //@mitesh@24112025#RepeatQuestionStyle=FullWidth
                 $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
                 $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
