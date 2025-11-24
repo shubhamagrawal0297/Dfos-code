@@ -3931,5 +3931,8 @@ $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerV
 
 #@mitesh@20112025#QueueJobWorkerAPI
 $route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
+#@Nilesh@20112025#- qrlable file upload
+$route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
+$route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
 ?>
 

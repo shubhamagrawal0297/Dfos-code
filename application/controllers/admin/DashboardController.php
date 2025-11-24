@@ -6505,6 +6505,7 @@ class DashboardController extends CI_Controller
                 $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
             } else {
                 $data['design_option'] = false;
+                $data['search_option'] = true;
                 $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
             }
         } else {
@@ -6513,6 +6514,7 @@ class DashboardController extends CI_Controller
                 $this->load->view("dashboard/new/dashboard_moduleselection", $data);
             } else {
                 $data['design_option'] = false;
+                $data['search_option'] = true;
                 $this->load->view("dashboard/dashboard_moduleselection", $data);
             }
         }

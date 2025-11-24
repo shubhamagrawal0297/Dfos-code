@@ -172,7 +172,7 @@
                                         </a>
                                     <?php } ?>
                                 </div>
-                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">
+                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; width:100%;">
                                     <?= $value->module_name; ?>
                                     <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                                     <?php
@@ -195,7 +195,9 @@
                                             )
                                         );
                                     ?>
-                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 pt-0"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></button>
+                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 p-0 pt-1" style="background:#f6cfd3 !important;color:#a64d50 !important;font-weight:bold;">
+                                        <marquee scrollamount="5"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></marquee> <!-- @kiran@21112025 - Marquee effect added for expire message -->
+                                    </button>
                                     <?php endif;?>
                                     <!-- end -->
                                 </div>
@@ -211,7 +213,7 @@
                                     <span class="fa fa-plus modulePopup " data-toggle="modal" data-target="#exampleModal_<?= $value->module_id; ?>" style="font-size: 40px; line-height: 80px; margin-left: 25px;"></span>
                                 </a>
                             </div>
-                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">Add Module</div>
+                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; width:100%;">Add Module</div>
                         </div>
                         <div id="exampleModal_<?= $value->module_id; ?>" class="modal">
                             <!-- Modal content -->
