@@ -308,16 +308,19 @@ $this->load->view("layout/header");
 
 		var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
 		if (reason_id.length > 0) {
-			$.ajax({
-				type: 'get',
-				url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
-				data: {
-					reason_id: reason_id
-				},
-				success: function(data) {
-					window.location.replace(site_url + "admin/reason/master/downtime/reason/add");
-				}
-			});
+			const isConfirmed = confirm("Are you sure you want to delete the selected items?");
+			if (isConfirmed) {
+				$.ajax({
+					type: 'get',
+					url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
+					data: {
+						reason_id: reason_id
+					},
+					success: function(data) {
+						window.location.replace(site_url + "admin/reason/master/downtime/reason/add");
+					}
+				});
+			}
 		} else {
 			alert("Please select at least one checkbox.");
 		}
