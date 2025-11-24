@@ -2076,7 +2076,7 @@ class UserController extends CI_Controller
         // Validate CSV header
         $headers = fgetcsv($handle, 10000, ",");
         // @maulik@16122024 - add field user designation, role type and date of joining
-        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) {
+        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
             $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -2131,6 +2131,7 @@ class UserController extends CI_Controller
             $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
             $role_type = isset($data[14]) ? addslashes($data[14]) : '';
             $doj = isset($data[15]) ? addslashes($data[15]) : '';
+            $employee_salary = isset($data[16]) ? addslashes($data[16]) : 0;
           
             //@mitesh@17062025
             $date = DateTime::createFromFormat('d/m/Y', $doj);
@@ -2166,7 +2167,8 @@ class UserController extends CI_Controller
                 "is_new_password" => 1,  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
                 "user_designation" => $user_designation ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
                 "role_type" => $role_type ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
-                "date_of_joining" => !empty($doj) ? $doj : null  //@maulik@16122024 - add field user designation, role type and date of joining
+                "date_of_joining" => !empty($doj) ? $doj : null,  //@maulik@16122024 - add field user designation, role type and date of joining
+                "employee_salary" => $employee_salary ?? 0
             );
 
 
@@ -3207,6 +3209,7 @@ class UserController extends CI_Controller
         $role_type = $this->input->post("role_type");
         $date_of_joining = $this->input->post("date_of_joining");
         $specialAccess = $this->input->post("special_access");
+        $employee_salary = $this->input->post("employee_salary");
 
         header('Content-Type: application/json');
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
@@ -3336,7 +3339,8 @@ class UserController extends CI_Controller
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
             'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
-            'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null
+            'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
+            'employee_salary' => $employee_salary ?? 0
         );
 
         // echo "<pre>";print_r($insert_array);exit;
