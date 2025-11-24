@@ -202,7 +202,7 @@
             </div>
             <div class="col-md-6">
                 <label>Employee Salary</label>
-                <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? 0); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
+                <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
             </div>
             <div class="col-md-12">
                 <div class="form-group">

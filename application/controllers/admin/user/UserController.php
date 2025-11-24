@@ -2131,7 +2131,7 @@ class UserController extends CI_Controller
             $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
             $role_type = isset($data[14]) ? addslashes($data[14]) : '';
             $doj = isset($data[15]) ? addslashes($data[15]) : '';
-            $employee_salary = isset($data[16]) ? addslashes($data[16]) : 0;
+            $employee_salary = isset($data[16]) ? addslashes($data[16]) : '';
           
             //@mitesh@17062025
             $date = DateTime::createFromFormat('d/m/Y', $doj);
@@ -2168,7 +2168,7 @@ class UserController extends CI_Controller
                 "user_designation" => $user_designation ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
                 "role_type" => $role_type ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
                 "date_of_joining" => !empty($doj) ? $doj : null,  //@maulik@16122024 - add field user designation, role type and date of joining
-                "employee_salary" => $employee_salary ?? 0
+                "employee_salary" => $employee_salary ?? null
             );
 
 
@@ -3340,7 +3340,7 @@ class UserController extends CI_Controller
             'role_type' => isset($role_type) ? $role_type : null,
             'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
             'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
-            'employee_salary' => $employee_salary ?? 0
+            'employee_salary' => $employee_salary ?? null
         );
 
         // echo "<pre>";print_r($insert_array);exit;

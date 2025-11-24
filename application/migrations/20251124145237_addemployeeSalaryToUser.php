@@ -10,8 +10,8 @@ class Migration_AddemployeeSalaryToUser extends CI_Migration {
             // Define the new column
             $fields = array(
                 'employee_salary' => array(
-                    'type' => 'DECIMAL',       // Column type
-                    'constraint' => '10,2',    // Column lenght
+                    'type' => 'VARCHAR',       // Column type
+                    'constraint' => '50',    // Column lenght
                     'null' => TRUE,
                     'default' => NULL,        // Optional: Default value
                     'comment' => 'employee salary field added for man power planning', // Column comment
