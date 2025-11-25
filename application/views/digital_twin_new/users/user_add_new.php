@@ -99,7 +99,6 @@
                     <div id="mobileNumberError1" class="error"></div>
                 </div>
             </div>
-
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Land Line No</label> 
@@ -126,7 +125,6 @@
                     </select>
                 </div>
             </div>
-
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Role Type</label> 
@@ -200,7 +198,7 @@
                     <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data) ? (!empty($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : '') : date('m/d/Y') ?>" class="date_of_joining form-control" autocomplete="off">
                 </div>
             </div>
-            <?php if($employee_salary_status == 1) : ?>
+            <?php if($employee_salary_status == 1 && in_array($user_role, array(2,7))) : ?>
                 <div class="col-md-6">
                     <label>Employee Salary (Monthly)</label>
                     <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
