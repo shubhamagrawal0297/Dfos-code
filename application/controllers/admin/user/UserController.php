@@ -2070,15 +2070,29 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $employee_salary_status = $this->SitefunctionIot->get_data_by_id("companies","company_id",$company_id,"employee_salary_status",array(),"","","","row")->employee_salary_status ?? 0;
+
         $file = $_FILES['user_csv']['tmp_name'];
         $handle = fopen($file, "r");
 
         // Validate CSV header
         $headers = fgetcsv($handle, 10000, ",");
         // @maulik@16122024 - add field user designation, role type and date of joining
-        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
-            $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
-            redirect($_SERVER['HTTP_REFERER']);
+        
+        if($employee_salary_status == 1){
+            // echo "<pre>";print_r($headers);exit;
+            if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
+                $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }else{
+            if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) 
+            {
+                if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
+                    $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+            }
         }
 
         $second_incre = 1;
@@ -2103,8 +2117,10 @@ class UserController extends CI_Controller
 
             $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
             $mobile1 = isset($data[7]) ? addslashes($data[7]) : '';
+            $mobile1 = $mobile1 != '' ? sprintf('%.0F', $mobile1) : '';
             // $mobile2 = isset($data[8]) ? addslashes($data[8]) : '';
             $land_line_no1 = isset($data[8]) ? addslashes($data[8]) : '';
+            $land_line_no1 = $land_line_no1 != '' ? sprintf('%.0F', $land_line_no1) : '';
             // $land_line_no2 = isset($data[10]) ? addslashes($data[10]) : '';
 
             if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {

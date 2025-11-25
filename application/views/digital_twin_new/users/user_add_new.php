@@ -200,11 +200,13 @@
                     <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data) ? (!empty($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : '') : date('m/d/Y') ?>" class="date_of_joining form-control" autocomplete="off">
                 </div>
             </div>
-            <div class="col-md-6">
-                <label>Employee Salary</label>
-                <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
-            </div>
-            <div class="col-md-12">
+            <?php if($employee_salary_status == 1) : ?>
+                <div class="col-md-6">
+                    <label>Employee Salary</label>
+                    <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
+                </div>
+            <?php endif; ?>
+            <div class="col-md-<?=($employee_salary_status == 1 ? 12 : 6);?>">
                 <div class="form-group">
                     <label>User modules</label>
                     <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" multiple>
