@@ -1664,7 +1664,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
                     $ajaxResponse['redirect_from'] = 10;
-                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirect_url);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : ($redirect_url);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirect_url);
@@ -1732,7 +1732,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $successMessage;
                     $ajaxResponse['redirect_from'] = 13;
-                    $ajaxResponse['redirection_url'] = ($ncRedirectionUrl);
+                    $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     $this->session->set_flashdata('success', $successMessage);
@@ -1833,7 +1833,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $successMessage;
                     $ajaxResponse['redirect_from'] = 18;
-                    $ajaxResponse['redirection_url'] = ($ncRedirectionUrl);
+                    $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     $this->session->set_flashdata('success', $successMessage);
