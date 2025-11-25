@@ -1,274 +1,425 @@
-<?php
+<?php 
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
 require APPPATH . '/libraries/REST_Controller.php';
 
 class ManageFvfCombined extends REST_Controller {
 
-    public function __construct()
-    {
+    public function __construct(){  
         parent::__construct();
+        /*error_reporting(E_ALL);
+        ini_set('display_errors', '1');*/
     }
 
-    /*--------------------------------------------------------------
-     * ENTRY POINT
-     *--------------------------------------------------------------*/
+    // Entrypoint. Accepts CLI args or GET/POST params
     public function run_get($audit_id)
     {
         try {
             $this->process_audits([$audit_id]);
         } catch (Exception $e) {
-            echo "Error: " . $e->getMessage();
+            echo "Error: " . $e->getMessage() . "\n";
         }
     }
 
-    /*--------------------------------------------------------------
-     * MAIN PROCESS LOGIC
-     *--------------------------------------------------------------*/
     protected function process_audits(array $audit_ids)
     {
-        $index = 0;
-
-        while ($index < count($audit_ids)) {
-
-            $audit_id = (int)$audit_ids[$index];
+        $i = 0;
+        while ($i < count($audit_ids)) {
+            $audit_id = (int)$audit_ids[$i];
 
             $this->delete_existing_data($audit_id);
 
             $module_id = $this->get_module_id($audit_id);
-            log_message('info', "Processing Audit: {$audit_id}, Module: {$module_id}");
+            echo ("Module ID for audit {$audit_id}: {$module_id}\n");
+            log_message('info', "Module ID for audit {$audit_id}: {$module_id}");
 
             $audit_data = $this->get_audit_data($audit_id);
 
             if (empty($audit_data)) {
-                log_message('info', "No audit data for {$audit_id}");
-                $index++;
+                echo "No audit data for audit_id {$audit_id}\n";
+                $i++;
                 continue;
             }
 
-            // Add NC audit if exists
-            $nc_audit_id = $audit_data[0]['nc_audit_id'] ?? null;
+            $nc_audit_id = isset($audit_data[0]['nc_audit_id']) ? $audit_data[0]['nc_audit_id'] : null;
             if (!empty($nc_audit_id)) {
+                echo "appending nc: {$nc_audit_id}\n";
                 $audit_ids[] = (int)$nc_audit_id;
             }
 
-            /*----------------------------------------------
-             * MERGE OPTIONS
-             *----------------------------------------------*/
-            $rows_to_insert = [];
+            $data_to_insert = [];
 
             foreach ($audit_data as $row) {
+                $q_option_id = $row['question_option_id'] ?? null;
 
-                $q_option_id = $row['question_option_id'] ?? '';
-
-                if ($q_option_id === '') {
-                    // No option — use default
-                    $rows_to_insert[] = array_merge($row, $this->default_option());
+                if (empty($q_option_id)) {
+                    // No option id -> fetch default
+                    $options_data = $this->get_options_data("");
+                    $merged = array_merge($row, $options_data);
+                    $data_to_insert[] = $merged;
                     continue;
                 }
 
+                // Try single option fetch; if multiple IDs detected (comma separated), use multiple fetch
                 if (strpos($q_option_id, ',') !== false) {
-                    // Multiple
-                    foreach ($this->get_options_data_multiple($q_option_id) as $opt) {
-                        $rows_to_insert[] = array_merge($row, $opt);
+                    echo "multiple options: {$q_option_id}\n";
+                    $options_list = $this->get_options_data_multiple($q_option_id);
+                    foreach ($options_list as $opt) {
+                        $merged = array_merge($row, $opt);
+                        $data_to_insert[] = $merged;
                     }
                 } else {
-                    // Single
-                    $opt = $this->get_options_data($q_option_id);
-                    $rows_to_insert[] = array_merge($row, $opt);
+                    try {
+                        $options_data = $this->get_options_data($q_option_id);
+                        $merged = array_merge($row, $options_data);
+                        $data_to_insert[] = $merged;
+                    } catch (Exception $e) {
+                        // fallback to multiple
+                        echo "Exception fetching option {$q_option_id}: {$e->getMessage()}\n";
+                        $options_list = $this->get_options_data_multiple($q_option_id);
+                        foreach ($options_list as $opt) {
+                            $merged = array_merge($row, $opt);
+                            $data_to_insert[] = $merged;
+                        }
+                    }
                 }
             }
 
-            /*----------------------------------------------
-             * MERGE SHIFT DATA
-             *----------------------------------------------*/
-            foreach ($rows_to_insert as &$r) {
-                $r = $this->apply_shift($r);
+            // Merge shift data
+            foreach ($data_to_insert as &$d) {
+                $company_id = $d['company_id'] ?? null;
+                $shift_data = $this->get_shift_data($company_id);
+                $matched_shift = null;
+
+                // created_at may be string; try to parse
+                $created_at = $d['created_at'] ?? null;
+                $report_seconds = null;
+                if (!empty($created_at)) {
+                    $t = strtotime($created_at);
+                    if ($t !== false) {
+                        $report_seconds = (int)date('H', $t) * 3600 + (int)date('i', $t) * 60 + (int)date('s', $t);
+                    }
+                }
+
+                foreach ($shift_data as $shift) {
+
+                    $start = $this->time_to_seconds($shift['hour_start_time']);
+                    $end   = $this->time_to_seconds($shift['hour_end_time']);
+                    $t     = $report_seconds;
+
+                    // Shift crosses midnight
+                    if ($start > $end) {
+                        if ($t >= $start || $t <= $end) {
+                            $matched_shift = $shift;
+                            break;
+                        }
+                    }
+
+                    // Normal shift
+                    else {
+                        if ($t >= $start && $t <= $end) {
+                            $matched_shift = $shift;
+                            break;
+                        }
+                    }
+                }
+
+
+                if ($matched_shift) {
+                    $d['shift_id'] = $matched_shift['shift_id'];
+                    $d['shift_name'] = $matched_shift['shift_name'];
+                } else {
+                    $d['shift_id'] = null;
+                    $d['shift_name'] = null;
+                }
             }
-            unset($r);
+            unset($d);
 
-            /*----------------------------------------------
-             * INSERT BATCH
-             *----------------------------------------------*/
-            $this->insert_fvf_combined_data($rows_to_insert);
+            // Debug print first few rows
+            foreach (array_slice($data_to_insert, 0, 5) as $r) {
+                print_r($r);
+            }
 
-            $index++;
+            $this->insert_fvf_combined_data($data_to_insert);
+
+            $i++;
         }
     }
 
-    /*--------------------------------------------------------------
-     * DELETE EXISTING DATA
-     *--------------------------------------------------------------*/
-    protected function delete_existing_data($audit_id)
+    protected function delete_existing_data(int $audit_id)
     {
-        $this->db->where('audit_id', $audit_id);
-        $this->db->delete('fvf_combined');
+        echo "<pre>";
+        echo "Deleting data for audit_id: {$audit_id} if exists\n";
+        try {
+            $this->db->trans_start();
+            $this->db->where('audit_id', $audit_id);
+            $this->db->delete('fvf_combined');
+            $affected = $this->db->affected_rows();
+            $this->db->trans_complete();
 
-        log_message('info', "Deleted for audit_id {$audit_id}, Affected: " . $this->db->affected_rows());
+            if ($this->db->trans_status() === FALSE) {
+                throw new Exception('Failed to delete existing data');
+            }
+
+            if ($affected === 0) {
+                echo "No data found for audit_id: {$audit_id}\n";
+            } else {
+                echo "$affected rows deleted successfully for audit_id: {$audit_id}\n";
+            }
+        } catch (Exception $e) {
+            echo "Error deleting data for audit_id {$audit_id}: {$e->getMessage()}\n";
+            throw $e;
+        }
     }
 
-    /*--------------------------------------------------------------
-     * GET MODULE ID
-     *--------------------------------------------------------------*/
-    protected function get_module_id($audit_id)
+    protected function get_module_id(int $audit_id)
     {
-        return $this->db
-            ->select('module_id')
-            ->from('form_via_form_main_audits')
-            ->where('fvf_main_audit_id', $audit_id)
-            ->get()
-            ->row('module_id');
+        $sql = "SELECT module_id FROM form_via_form_main_audits WHERE fvf_main_audit_id = ? LIMIT 1";
+        $q = $this->db->query($sql, [$audit_id]);
+        $row = $q->row_array();
+        return $row['module_id'] ?? null;
     }
 
-    /*--------------------------------------------------------------
-     * MAIN AUDIT DATA QUERY
-     *--------------------------------------------------------------*/
-    protected function get_audit_data($audit_id)
+    protected function get_audit_data(int $latest_audit_id)
     {
-        $query = $this->db->query($this->audit_query(), [$audit_id, $audit_id]);
-        return $query->result_array();
-    }
+        // The large query has been converted here; using heredoc for readability
+        $sql = <<<SQL
+        WITH au AS (
+            SELECT
+                ff.fvf_main_form_id,
+                GROUP_CONCAT(DISTINCT u.email ORDER BY u.user_id) AS assigned_user_emails
+            FROM form_via_form_main_forms ff
+            LEFT JOIN users u
+            ON FIND_IN_SET(u.user_id, REPLACE(ff.assigned_users, ' ', ''))
+            WHERE ff.fvf_main_form_id IN (
+                SELECT fvf_main_form_id
+                FROM form_via_form_main_audits
+                WHERE fvf_main_audit_id = ?
+            )
+            GROUP BY ff.fvf_main_form_id
+        )
 
-    /* HUGEEEE QUERY KEPT SEPARATE FOR CLEAN LOOK */
-    protected function audit_query()
-    {
-        return <<<SQL
-        SELECT ...
+        select 
+            a.fvf_main_audit_id as audit_id,
+            a.module_id,
+            a.fvf_main_form_id as main_form_id,
+            a.nc_audit_id,
+            a.approved_at,
+            a.approve_status,
+            a.approval_type,
+            a.approver_id,
+            a.approver_remark,
+            a.is_secondary_audit,
+            a.updated_at,
+            a.deleted_at,
+            a.site_id,
+            a.plant_id,
+            a.area_id as department_id,
+            a.resource_id as machine_id,
+            a.subresource_id,
+            a.line_id,
+            a.sku_id,
+            a.fvf_schedule_id,
+            a.fvf_schedule_interval_id,
+            a.proxydate_question,
+            a.proxy_date,
+            a.alarm_notification_id,
+            a.bot_engine,
+            a.nc_id,
+            a.is_draft_save,
+            m.company_id,
+            m.module_department,
+            f.fvf_main_form_name as main_form_name,
+            f.global_tag_id as form_tag_id,
+            f.universal_tag_id as universal_tag_form,
+            f.linked_main_form,
+            f.assigned_users,
+            s.site_name,
+            p.plant_name,
+            d.department_name,
+            l.location_name as machine_name,
+            su.subresource_name,
+            li.line_name,
+            mt.material_type as sku_name,
+            at.time_difference,
+            at.title,
+            at.description,
+            at.tag_value,
+            CONCAT(u3.firstname, ' ', u3.lastname) AS approved_by,
+            ans.fvf_main_ans_id as answer_id,
+            ans.fvf_section_id as section_id,
+            ans.fvf_section_name as section_name,
+            ans.fvf_main_field_id as question_id,
+            ans.fvf_main_field_name as question_name,
+            ans.fvf_main_field_type as question_type,
+            ans.user_id,
+            ans.answer,
+            ans.answer_remark,
+            ans.answer_image,
+            ans.fvf_main_field_option_id as question_option_id,
+            ans.answer_option_value,
+            ans.is_nc_marked,
+            ans.nc_remark,
+            ans.task_status,
+            ans.task_responsibility_id,
+            ans.task_target_date,
+            ans.task_assigned_at,
+            ans.task_completion_at,
+            ans.task_completion_image,
+            ans.section_repeat_id,
+            ans.linked_mainaudit_id,
+            ans.is_hide_question,
+            ans.answer_attachment,
+            ans.is_remark_checked,
+            ans.workflow_userids,
+            ans.task_remark,
+            ans.is_draft_answer,
+            ans.created_at,
+            CONCAT(u.firstname, ' ', u.lastname) AS user_name,
+            CONCAT(u2.firstname, ' ', u2.lastname) AS task_responsibility_name,
+            mf.global_tag_id as question_tag_id,
+            mf.universal_tag_id as universal_tag_question,
+            mf.fvf_main_question_specification_fifth,
+            sec.assigned_tag_id as section_tag_id,
+            sec.universal_tag_id as universal_tag_section,
+            opt.fvf_main_op_quest_answer,
+            opt.ans_opt_question_id,
+            opt.opt_question_id,
+            opt.opt_question_name,
+            opt.answer_type,
+            au.assigned_user_emails,
+            u.email,
+            u.employee_id
+        FROM form_via_form_main_audits a
+        LEFT JOIN modules m ON a.module_id = m.module_id
+        LEFT JOIN form_via_form_main_forms f ON a.fvf_main_form_id = f.fvf_main_form_id
+        LEFT JOIN sites s ON a.site_id = s.site_id
+        LEFT JOIN plants p ON a.plant_id = p.plant_id
+        LEFT JOIN departments d ON a.area_id = d.department_id
+        LEFT JOIN locations l ON l.location_id = a.resource_id
+        LEFT JOIN subresources su ON a.subresource_id = su.subresource_id
+        LEFT JOIN `lines` li ON a.line_id = li.line_id
+        LEFT JOIN material_types mt ON a.sku_id = mt.materialtype_id
+        LEFT JOIN ank_trigger_push_notification at ON a.alarm_notification_Id = at.id
+        LEFT JOIN form_via_form_main_audit_answers ans ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+        LEFT JOIN users u ON u.user_id = ans.user_id
+        LEFT JOIN users u2 ON u2.user_id = ans.task_responsibility_id
+        LEFT JOIN form_via_form_main_fields mf ON mf.fvf_main_field_id = ans.fvf_main_field_id
+        LEFT JOIN form_via_form_main_sections sec ON sec.fvf_section_id = ans.fvf_section_id
+        LEFT JOIN form_via_form_main_opt_quest_audits opt ON opt.fvf_main_ans_id = ans.fvf_main_ans_id
+        LEFT JOIN au ON au.fvf_main_form_id = a.fvf_main_form_id
+        LEFT JOIN users u3 ON u3.user_id = a.approver_id
+        WHERE a.fvf_main_audit_id = ?
         SQL;
+
+        $q = $this->db->query($sql, [$latest_audit_id, $latest_audit_id]);
+        return $q->result_array();
     }
 
-    /*--------------------------------------------------------------
-     * OPTION HELPERS
-     *--------------------------------------------------------------*/
-    protected function default_option()
+    protected function get_options_data($question_option_id)
     {
-        return [
-            'question_option_id'    => '',
-            'opt_questionname'       => '',
-            'question_option_value'  => '',
-            'question_option_name'   => ''
-        ];
+        if (empty($question_option_id)) {
+            return ['opt_questionname' => '', 'question_option_value' => '', 'question_option_name' => ''];
+        }
+
+        $sql = "SELECT fvf_main_field_option_id as question_option_id, fvf_main_field_option_name as opt_questionname, fvf_main_field_option_value as question_option_value, fvf_main_field_option_name as question_option_name FROM form_via_form_main_field_options WHERE fvf_main_field_option_id = ? LIMIT 1";
+        $q = $this->db->query($sql, [$question_option_id]);
+        $row = $q->row_array();
+
+        if (empty($row)) {
+            return ['opt_questionname' => '', 'question_option_value' => '', 'question_option_name' => ''];
+        }
+        return $row;
     }
 
-    protected function get_options_data($id)
+    protected function get_options_data_multiple($question_option_id_csv)
     {
-        return $this->db->select("
-                fvf_main_field_option_id AS question_option_id,
-                fvf_main_field_option_name AS opt_questionname,
-                fvf_main_field_option_value AS question_option_value,
-                fvf_main_field_option_name AS question_option_name
-            ")
-            ->where('fvf_main_field_option_id', $id)
-            ->get('form_via_form_main_field_options')
-            ->row_array() ?: $this->default_option();
-    }
-
-    protected function get_options_data_multiple($csv)
-    {
-        $ids = array_filter(explode(',', $csv));
-
+        // Expecting CSV like "1,2,3"
+        $ids = array_filter(array_map('trim', explode(',', $question_option_id_csv)), function($v) { return $v !== ''; });
         if (empty($ids)) {
-            return [$this->default_option()];
+            return [['question_option_id' => -10000, 'opt_questionname' => '', 'question_option_value' => '', 'question_option_name' => '']];
         }
 
-        return $this->db->select("
-                    fvf_main_field_option_id AS question_option_id,
-                    fvf_main_field_option_name AS opt_questionname,
-                    fvf_main_field_option_value AS question_option_value,
-                    fvf_main_field_option_name AS question_option_name
-                ")
-                ->where_in('fvf_main_field_option_id', $ids)
-                ->get('form_via_form_main_field_options')
-                ->result_array();
-    }
+        // Use where_in
+        $this->db->select("fvf_main_field_option_id as question_option_id, fvf_main_field_option_name as opt_questionname, fvf_main_field_option_value as question_option_value, fvf_main_field_option_name as question_option_name");
+        $this->db->from('form_via_form_main_field_options');
+        $this->db->where_in('fvf_main_field_option_id', $ids);
+        $q = $this->db->get();
+        $result = $q->result_array();
 
-    /*--------------------------------------------------------------
-     * SHIFT MAPPING
-     *--------------------------------------------------------------*/
-    protected function apply_shift($row)
-    {
-        $company_id = $row['company_id'] ?? null;
-        if (!$company_id) return $row;
-
-        $shifts = $this->get_shift_data($company_id);
-        if (!$shifts) return $row;
-
-        $seconds = $this->to_seconds($row['created_at'] ?? '');
-
-        foreach ($shifts as $shift) {
-            $start = $this->to_seconds($shift['hour_start_time']);
-            $end   = $this->to_seconds($shift['hour_end_time']);
-
-            // midnight cross
-            if ($start > $end) {
-                if ($seconds >= $start || $seconds <= $end) {
-                    return $this->assign_shift($row, $shift);
-                }
-            }
-            // normal shift
-            else {
-                if ($seconds >= $start && $seconds <= $end) {
-                    return $this->assign_shift($row, $shift);
-                }
-            }
+        if (empty($result)) {
+            return [['question_option_id' => -10000, 'opt_questionname' => '', 'question_option_value' => '', 'question_option_name' => '']];
         }
-
-        return $row;
-    }
-
-    protected function assign_shift($row, $shift)
-    {
-        $row['shift_id'] = $shift['shift_id'];
-        $row['shift_name'] = $shift['shift_name'];
-        return $row;
+        return $result;
     }
 
     protected function get_shift_data($company_id)
     {
-        return $this->db->query("
-            SELECT t2.shift_id, t2.shift_name, t1.hour_start_time, t1.hour_end_time
-            FROM tbl_shift_hours t1
-            LEFT JOIN tbl_shift t2 ON t2.shift_id = t1.shift_id
-            WHERE t2.company_id = ?
-              AND t2.deleted_at = '0000-00-00 00:00:00'
-            ORDER BY t2.shift_id ASC
-        ", [$company_id])->result_array();
+        if (empty($company_id)) return [];
+
+        $sql = "SELECT t2.shift_id, t2.shift_name, t1.hour_start_time, t1.hour_end_time, t1.npa_start_time, t1.npa_end_time, t1.shift_hours FROM tbl_shift_hours AS t1 LEFT JOIN tbl_shift AS t2 ON t1.shift_id = t2.shift_id WHERE t2.company_id = ? AND t2.deleted_at = '0000-00-00 00:00:00' ORDER BY t2.shift_id ASC, CAST(t1.shift_hours AS UNSIGNED) ASC";
+        $q = $this->db->query($sql, [$company_id]);
+        return $q->result_array();
     }
 
-    /*--------------------------------------------------------------
-     * FINAL INSERT
-     *--------------------------------------------------------------*/
-    protected function insert_fvf_combined_data(array $rows)
+    protected function insert_fvf_combined_data(array $data_to_insert)
     {
-        if (!$rows) return;
-
-        // Normalize keys for insert_batch
-        $keys = array_keys(call_user_func_array('array_merge', $rows));
-
-        $normalized = [];
-        foreach ($rows as $r) {
-            $normalized[] = array_replace(array_fill_keys($keys, null), $r);
+        if (empty($data_to_insert)) {
+            echo "No data to insert." . PHP_EOL;
+            return;
         }
 
-        foreach (array_chunk($normalized, 500) as $chunk) {
+        // Normalize keys across all rows: CI insert_batch requires consistent keys
+        $all_keys = [];
+        foreach ($data_to_insert as $row) {
+            $all_keys = array_unique(array_merge($all_keys, array_keys($row)));
+        }
 
-            $this->db->trans_start(TRUE);
+        $normalized = [];
+        foreach ($data_to_insert as $row) {
+            $r = [];
+            foreach ($all_keys as $k) {
+                $r[$k] = array_key_exists($k, $row) ? $row[$k] : null;
+            }
+            $normalized[] = $r;
+        }
+
+        // Insert in batches
+        $batch_size = 500;
+        $chunks = array_chunk($normalized, $batch_size);
+        foreach ($chunks as $chunk) {
+            $this->db->trans_start();
             $this->db->insert_batch('fvf_combined', $chunk);
             $this->db->trans_complete();
 
-            log_message('info', "Inserted: " . count($chunk));
+            if ($this->db->trans_status() === FALSE) {
+                throw new Exception('Insert batch failed');
+            }
+            echo "Inserted " . count($chunk) . " records successfully." . PHP_EOL;
         }
     }
 
-    /*--------------------------------------------------------------
-     * UTIL: TIME TO SECONDS
-     *--------------------------------------------------------------*/
-    protected function to_seconds($val)
+    // Utility: convert time (HH:MM:SS or H:M or seconds) to seconds
+    protected function time_to_seconds($val)
     {
-        if (!$val) return 0;
+        if (is_numeric($val)) return (int)$val;
+        if (empty($val)) return 0;
+
+        // If it's already in H:i:s
+        $parts = explode(':', $val);
+        if (count($parts) === 3) {
+            return ((int)$parts[0])*3600 + ((int)$parts[1])*60 + ((int)$parts[2]);
+        } elseif (count($parts) === 2) {
+            return ((int)$parts[0])*3600 + ((int)$parts[1])*60;
+        }
+
+        // Try to parse via strtotime (will return seconds since epoch) - use only time part
         $t = strtotime($val);
-        if (!$t) return 0;
-        return (int)date('H', $t)*3600 + (int)date('i', $t)*60 + (int)date('s', $t);
+        if ($t !== false) {
+            return (int)date('H', $t)*3600 + (int)date('i', $t)*60 + (int)date('s', $t);
+        }
+
+        return 0;
     }
 }

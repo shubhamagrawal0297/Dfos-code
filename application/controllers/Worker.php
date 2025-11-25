@@ -92,17 +92,16 @@ class Worker extends CI_Controller {
                         }
                         break;
                     case 'manage_fvf_combined' :
-                        
-                         $this->db->where('id', $payload['fvf_combined_id'])->update('fvf_combined', [
-                                'updated_at' => '2025-01-01 12:00:00'
-                            ]);
-                        echo "Job completed\n";
-                        
-                        $this->db->where('id', $job->id)->update('jobs', [
-                            'status' => 'done',
-                            'updated_at' => date("Y-m-d H:i:s")
-                        ]);
-                        echo "Job completed\n";
+                        $auditId = $payload['audit_id'];
+                        $url = site_url()."api/v3/queue-job-worker/$auditId";
+                        $curl = curl_init();
+                        curl_setopt($curl, CURLOPT_URL, $url);
+                        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
+                        curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+                        // EXECUTE:
+                        $result = curl_exec($curl);
+                        log_message("info",$result);
                         break;
                     default:
                         throw new Exception("Unknown job type");
