@@ -193,7 +193,7 @@
         </div>
         <!-- @maulik@13122024 ##add designation,role type and date of joining -->
         <div class="row row_margin10">
-            <div class="col-md-6">
+            <div class="col-md-6"> 
                 <div class="form-group">
                     <label class="form-label">Date Of Joining (MM/DD/YY)</label>
                     <!-- <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : date('m/d/Y') ?>" class="date_of_joining form-control"> -->
@@ -202,7 +202,7 @@
             </div>
             <?php if($employee_salary_status == 1) : ?>
                 <div class="col-md-6">
-                    <label>Employee Salary</label>
+                    <label>Employee Salary (Monthly)</label>
                     <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
                 </div>
             <?php endif; ?>
