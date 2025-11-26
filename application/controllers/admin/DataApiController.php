@@ -793,6 +793,9 @@ class {$className}
 
             if($method == 'POST') {
                 $selecteValues = $this->ci->input->post('selected_values');
+                $sectionKey = $this->ci->input->post('current_section_key');
+                $exclude_same_option = false;
+
                 if (!empty($selecteValues)) {
                     // Decode JSON to array
                     $selecteValues = json_decode($selecteValues, true);
@@ -808,6 +811,35 @@ class {$className}
                         // Sanitize keys to be valid variable names
                         $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
                         $$safe_key = $value;
+                    }
+
+                    $current_section_data = $selecteValues[$sectionKey];  // Get current section data.
+                    $currentQuestions = $current_section_data[0]['question_id']; // Get current questions.
+                    
+                    
+                    // Check if drilldoem exclude same option for current question is enabled from using query.
+                    $drilldownExcludeQry = 'SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE drilldown_relational_qn_id = '.$currentQuestions.' and drilldown_exclude_same_option = 1 LIMIT 1';
+                    $drilldownExcludeResult = $this->db->query($drilldownExcludeQry);
+                    if($drilldownExcludeResult && $drilldownExcludeResult->num_rows() > 0){
+                        $exclude_same_option = true;
+                        $drilldownExcludeData = $drilldownExcludeResult->row_array();
+                        $drilldown_question = $drilldownExcludeData['fvf_main_field_id'];
+                        
+                        //Extract all answer values for question_id matching drilldown_question
+                        $answersToRemove = [];
+
+                        //log_message('debug', 'Drilldown Exclude Same Option Enabled for Question ID: ' . $drilldown_question);
+                        // Collect answers to remove
+                        foreach ($selecteValues as $group) {
+                            foreach ($group as $item) {
+                                if (isset($item['question_id']) && $item['question_id'] == $drilldown_question) {
+                                    $answersToRemove[] = $item['answer'];
+                                }
+                            }
+                        }
+
+                        // Remove duplicates in case there are multiple same answers
+                        $answersToRemove = array_unique($answersToRemove);
                     }
                 } else {
                     $selecteValues = [];
@@ -907,6 +939,17 @@ class {$className}
 
             $result = $data;
             if($method == 'POST') {
+                if($exclude_same_option && !empty($answersToRemove)){
+                    // Filter out records with answers to remove
+                    $filteredData = [];
+                    foreach ($data as $record) {
+                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
+                            $filteredData[] = $record;
+                        }
+                    }
+                    $data = $filteredData;
+                }
+
                 $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
             }
             if($method == 'VALIDATION') {
