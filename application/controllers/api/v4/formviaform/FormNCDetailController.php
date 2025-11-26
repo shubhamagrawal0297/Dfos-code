@@ -265,6 +265,12 @@ class FormNCDetailController extends REST_Controller {
             
                 //array_push($data2, $hasVals); // secondary_forms has been pushed wil closure forms.
                 //} 
+
+                //@kiran@26112025 - Added below code to resolve issue closureform audit data not getting shown
+                if(empty($data2)){ // IF there is not any data in data2 then apply below condition
+                    array_push($data2, $hasVals);
+                }
+                //end@kiran@26112025
             }
               $i++;  
             }
