@@ -622,6 +622,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
     public function mainformInsertRepeatSection_post(){
 
+        log_message('info',"AuditSubmissionPayload = ".json_encode($_POST));
         try 
         {
             $isDraft = trim($this->input->post("is_draft"));//@mitesh-saveasdraft

@@ -285,6 +285,10 @@ class DigitalTwinNewUserController extends CI_Controller
         $data['user_departments'] = $userDepartment;
         //end@mitesh@28082025#DigitalTwinDepartmentDesignationDropdown
 
+        $data['employee_salary_status'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"employee_salary_status",array(),"","","","row")->employee_salary_status ?? 0;
+
+        // echo "<pre>";print_r($data['employee_salary_status']); exit;
+
         $this->load->view("digital_twin_new/users/user_add_new", $data);
     }
 

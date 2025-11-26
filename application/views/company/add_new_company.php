@@ -139,6 +139,15 @@ $this->load->view("layout/header");
 											<span></span>
 										</label>
 									</div>
+									<?php if($company_id && $company_id > 0) : ?>
+										<div class="form-group">
+											<label class="m-checkbox m-checkbox--solid m-checkbox--state-brand">
+												<input type="checkbox" name="employee_salary_status" value="1" <?=!empty($edit_data) && $edit_data->employee_salary_status == 1 ? "checked" : ''; ?> >
+												Employee Salary
+												<span></span>
+											</label>
+										</div>
+									<?php endif; ?>
 								</div>
 								<!--@gunjan@11062024-Add Theme color input-->
 								<div class="col-md-6">
