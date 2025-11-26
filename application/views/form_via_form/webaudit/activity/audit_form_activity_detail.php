@@ -177,7 +177,7 @@ $audit_detail = $activity_details->audit_detail;
                 aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6"
                 style="padding-top: 11px;">
                 <?php
-                $lastIndex = count($audit_data->question_answers) - 1;
+                $lastIndex = is_array($audit_data->question_answers) ? (count($audit_data->question_answers) - 1) : 0;
                 $currentIndex = 0;
                 foreach ($audit_data->question_answers as $value) { 
                     // echo "<pre>";

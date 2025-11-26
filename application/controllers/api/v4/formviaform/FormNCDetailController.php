@@ -248,10 +248,15 @@ class FormNCDetailController extends REST_Controller {
                 
                             // If no duplicate found, push the current $hasVals into $data2
                             if (!$isDuplicate) { 
-                                //@gunjan@10102024 - get color against question
-                                $hasVals->activity_tabstatus_code = '';
-                                //@end
-                                array_push($data2, $hasVals);
+                                
+                                if(isset($hasVals['activity_tabstatus_code']) && is_array($data2))
+                                {
+                                    //@gunjan@10102024 - get color against question
+                                    $hasVals['activity_tabstatus_code'] = '';
+                                    //@end
+                                    array_push($data2, $hasVals);
+
+                                }
                             }
                         }
                     }
