@@ -1120,6 +1120,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $('.dropdown_' + questionSelector).prop('disabled', false); //All dropdown has same class so no need to specify each select input class here
 
             let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
+            $("#answer_file_ma_"+questionSelector).attr("required",true);//@mitesh@24112025#NA_In_MultipleImageAnswerType
             hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
         } else {
 
@@ -1132,6 +1133,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#preview_attachment_" + questionSelector).attr("href", "").hide();
             closeCamera(question_id, cloneId, 'MultipleImage'); //Close the camera if its open
             closeCamera(question_id, cloneId, 'image_attachment'); //Close the camera if its open
+
+            //@mitesh@24112025#NA_In_MultipleImageAnswerType
+            $(".imagepreviewdiv_ma_"+questionSelector).html("");
+            $(".attachment_preview_"+questionSelector).html("");
+            $("#answer_file_ma_"+questionSelector).val("").attr("data-multi_imageupload_limit",parseInt($("#answer_file_ma_"+questionSelector).attr("data-max_upload_limit")));
+            //end@mitesh@24112025#NA_In_MultipleImageAnswerType
 
             /*Disable all other options */
             $(".question_div_" + questionSelector).css("background", "whitesmoke").css("pointer-events", "none");
