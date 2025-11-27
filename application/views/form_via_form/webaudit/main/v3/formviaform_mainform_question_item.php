@@ -109,6 +109,10 @@ if($value->is_repeat_question == 1)
 {
     $columnstyle = "col-md-12";//@mitesh@24112025#RepeatQuestionStyle=FullWidth
 }
+else if($value->customized_question_view == 1 && $value->customized_question_ui_value && $value->is_repeat_question!=1) //@mitesh@24112025#QuestionScreenCustomizedUI
+{
+    $columnstyle = $value->customized_question_ui_value; //@mitesh@24112025#QuestionScreenCustomizedUI
+}
 ?>
 <div class="<?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
