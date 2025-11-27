@@ -897,9 +897,7 @@
                 <?php else : ?>
                     <div class="answerImageClone<?= $audit_data->fvf_main_ans_id; ?>">
                         <div class="AnswerImageDiv<?= $audit_data->fvf_main_ans_id; ?> mb-4">
-                            <input type="hidden" name="audit_temp_image" value="<?= implode(',', $audit_image_data) ?>"
-                                class="audit_temp_image_cls"
-                                id="audit_temp_image_id<?= $audit_data->fvf_main_ans_id; ?>">
+                            <input type="hidden" name="audit_temp_image" value="<?= is_array($audit_image_data) ? implode(',', $audit_image_data) : '' ?>" class="audit_temp_image_cls" id="audit_temp_image_id<?= $audit_data->fvf_main_ans_id; ?>">
                             <input type="hidden" value="" class="audit_temp_image_file_cls"
                                 id="audit_temp_image_file_id<?= $audit_data->fvf_main_ans_id; ?>">
                             <input type="file" name="answer_image" id="answer_file<?= $audit_data->fvf_main_ans_id; ?>"
