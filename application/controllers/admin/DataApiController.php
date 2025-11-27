@@ -701,6 +701,7 @@ class {$className}
         return $results;
     }
 
+    // Sum values by field ID from JSON data
     function getSumByFieldId($jsonData, $fieldId) {
         $totalSum = 0;
 
@@ -742,8 +743,7 @@ class {$className}
         return $totalSum;
     }
 
-    
-    // Add this function to your class
+    // Extract answer by question ID from JSON data
     function getAnswerByQuestionId($jsonData, $questionId) {
         if (is_string($jsonData)) {
             $jsonData = json_decode($jsonData, true);
@@ -851,7 +851,7 @@ class {$className}
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
-                $full_data = $this->ci->input->post('form_data');  // for full form data if needed
+                //$full_data = $this->ci->input->post('form_data');  // for full form data if needed
                 //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
                  // Decode JSON to array and create variables dynamically
                 if ($form_data) {
@@ -918,10 +918,13 @@ class {$className}
                                 
                                 // Try to get main question answer
                                 $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
-                                if ($$key === null) {
-                                    // Fallback to generic value extraction
-                                    $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                if(empty($$key)) {
+                                    $$key = null;   // Set to null if no answers found
                                 }
+                                // if ($$key === null) {
+                                //     // Fallback to generic value extraction
+                                //     $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                // }
                             }
                         }
                     }
