@@ -126,6 +126,7 @@
                                         <a  <?php if ($target == 1) echo 'target="_blank"'; ?>
                                             class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
                                                 <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
+                                            module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
                                             <?php if ($target == 2): ?>
                                                 onclick="return handleModuleExpiry(
                                                     <?= $value->show_expiry_alert_on_click ?>, 
@@ -999,8 +1000,9 @@
     function handleModuleExpiry(is_expired, message) {
         // Convert to number and check
         if (parseInt(is_expired) === 1) {
+            let module_name_attr = event.currentTarget.getAttribute('module-name-attr') || 'This module';
             Swal.fire({
-                title: 'Module Expired',
+                title: 'Module Expired - ' + module_name_attr,
                 text: message || 'This module has expired and is no longer accessible.',
                 icon: 'warning',
                 confirmButtonText: 'OK'
