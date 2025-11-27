@@ -217,7 +217,7 @@ class ServiceTicketApiController extends REST_Controller
         // @maulik@13012025 ## uncommented mail functionality when new tidket is raised
         // @maulik@05032025 ## changes in raise ticket mail content that send to support
         $company = $this->Sitefunction->fetchData('companies',array('company_id' => $decodedToken->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
-        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name')[0]??[];
+        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click')[0]??[];
         
         $subject = 'Service Ticket Raised - Action Required ('.$ticket_insert['service_ticket_no'].')';
         $base_url = site_url() . 'uploads/service_images/';
@@ -254,7 +254,14 @@ class ServiceTicketApiController extends REST_Controller
         $this->EmailModel->sendMailNew($arg_mail);
         // end@maulik
         
-        $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team Designx';
+        //@kiran@27112025#showExpireOnModuleclick
+        if($module && $module->show_expiry_alert_on_click == 1){
+            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. This is to inform you that your license has expired. Support can be continued only after the renewal is completed. Please contact your administrator to renew the license at the earliest<br><br>Thanks,<br>Team DFOS';
+        }else{
+            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team DFOS';
+        }
+        //end@kiran
+
         $arg_mail = (object) array("email"=>$decodedToken->email,"subject"=>$subject,"message"=>$message_user);
         $this->EmailModel->sendMailNew($arg_mail);
         /* end*/

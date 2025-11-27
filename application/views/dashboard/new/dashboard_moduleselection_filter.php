@@ -121,7 +121,19 @@
                         ?>
                                 <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[0px]">
                                     <div class="justify-between">
-                                        <a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">
+                                        <!--<a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">-->
+
+                                        <a  <?php if ($target == 1) echo 'target="_blank"'; ?>
+                                            class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
+                                                <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
+                                            <?php if ($target == 2): ?>
+                                                onclick="return handleModuleExpiry(
+                                                    <?= $value->show_expiry_alert_on_click ?>, 
+                                                    '<?= addslashes($value->show_expiry_alert_on_click_message) ?>'
+                                                )"
+                                            <?php endif; ?>
+                                            href="<?= $url ?>">
+
                                             <div class="py-[10px] px-[10px]" style="width: 100%;">
                                                 <img src="<?= $image_url; ?>" alt="" style="float: left; width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
                                                 <div class="ml-[80px]">
@@ -982,5 +994,22 @@
             setTimeout(restartMarquees, 100);
         }
     });
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function handleModuleExpiry(is_expired, message) {
+        // Convert to number and check
+        if (parseInt(is_expired) === 1) {
+            Swal.fire({
+                title: 'Module Expired',
+                text: message || 'This module has expired and is no longer accessible.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return false; // Prevent default action
+        }
+        return true; // Allow default action
+    }
+    //end@kiran@27112025
+
 </script>
 <!-- end -->
