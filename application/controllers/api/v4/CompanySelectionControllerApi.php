@@ -236,15 +236,12 @@ class CompanySelectionControllerApi extends REST_Controller
     //@kiran@08052025 - send OTP to user for selected company #socialloginenable
     private function sendOTP($userData){
         try{
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-            $emailToEncrypt = $userData->email;
-            $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-            $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+            $this->load->model('User');
+            $encryptedEmailPayload = $this->User->encryptEmailsendOtp($userData->email);
             $userData->email_encrypted = $encryptedEmailPayload;
-            $params = array("user_id" => $userData->user_id, 'email' => $encryptedEmailPayload);
+            $params = array("user_id" => $userData->user_id, 'email_encrypted' => $encryptedEmailPayload);
             $url  = site_url() . "api/v4/send_otp";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $userData, $userData->Authorization, 'response');
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $userData->Authorization, 'response');
         }catch(Exception $e){
             return false;
         }
