@@ -185,15 +185,16 @@ class FormTaskControllerApi extends REST_Controller {
                 endif;
 
                 //@kiran@26122023-Process-categorization
-                $audit->process_cate_auditcolor = "";
+                //$audit->process_cate_auditcolor = ""; //@kiran@27112025 - audit color based on audits table field
                 if($audit->type_flag == 1):
-                    $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->audit_id);
-                    $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
+                    $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->audit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
+                    $process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
                 if($audit->type_flag == 2):
-                    $argpr = array("fvf_main_form_id"=>$audit->linked_main_form,"fvf_main_audit_id"=>$audit->linked_mainaudit_id);
-                    $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
+                    $argpr = array("fvf_main_form_id"=>$audit->linked_main_form,"fvf_main_audit_id"=>$audit->linked_mainaudit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
+                    $process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
+                $audit->process_cate_auditcolor = isset($process_cate_auditcolor) && $process_cate_auditcolor ? $process_cate_auditcolor : ""; //@kiran@27112025 - audit color based on audits table field
                 //End-process-categorization
 
                 //@kiran@03012024-Activity main-answer
@@ -337,8 +338,8 @@ class FormTaskControllerApi extends REST_Controller {
 
             foreach($audits as $audit):
                 //@kiran@26122023-Process-categorization
-                $audit->process_cate_auditcolor = "";
-                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id);
+                //$audit->process_cate_auditcolor = "";
+                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
                 $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 //End-process-categorization
 
