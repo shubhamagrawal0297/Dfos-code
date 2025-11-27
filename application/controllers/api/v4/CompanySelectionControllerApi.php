@@ -242,6 +242,15 @@ class CompanySelectionControllerApi extends REST_Controller
             $params = array("user_id" => $userData->user_id, 'email_encrypted' => $encryptedEmailPayload);
             $url  = site_url() . "api/v4/send_otp";
             $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $userData->Authorization, 'response');
+
+            // Convert $otp_userData to JSON format
+            $key = $this->User->getDataEncryptKey();
+            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+            $dataToEncrypt = json_encode($userData);
+            $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+            $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
+            $userData->dataValue = $encryptedPayload;
+            
         }catch(Exception $e){
             return false;
         }
