@@ -116,7 +116,22 @@
                                             $divBgColor = $bgColor;
                                         }
                                     ?>
-                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" href="<?= $url; ?>" style="width: 82px;height: 82px;font-size: 48px;border-radius: 12px;background-color: <?= $divBgColor; ?>; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
+                                        <!-- <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" href="<?= $url; ?>" style="width: 82px;height: 82px;font-size: 48px;border-radius: 12px;background-color: <?= $divBgColor; ?>; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;"> -->
+                                        
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
+                                                <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : ''; ?>"
+                                        module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
+                                        onclick="return handleModuleExpiry(
+                                            <?= $value->show_expiry_alert_on_click ?>, 
+                                            '<?= addslashes($value->show_expiry_alert_on_click_message) ?>'
+                                        )" href="<?= $url; ?>" style="width: 82px; 
+                                                height: 82px; 
+                                                font-size: 48px; 
+                                                border-radius: 12px; 
+                                                background-color: <?= $divBgColor; ?>; 
+                                                box-shadow: 0 6px 6px rgba(0, 0, 0, 0.7); 
+                                                position: relative;">
+
                                             <!-- RIBBON -->
                                             <?php if ($value->module_tagline) : ?>
                                                 <div class="ribbon ribbon-top-right"><span style="text-shadow: 2px 2px 5px red;"><?= $value->module_tagline; ?></span></div>
@@ -394,4 +409,21 @@
             }
         });
     });
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function handleModuleExpiry(is_expired, message) {
+        // Convert to number and check
+        if (parseInt(is_expired) === 1) {
+            let module_name_attr = event.currentTarget.getAttribute('module-name-attr') || 'This module';
+            Swal.fire({
+                title: 'Module Expired - ' + module_name_attr,
+                text: message || 'This module has expired and is no longer accessible.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return false; // Prevent default action
+        }
+        return true; // Allow default action
+    }
+    //end@kiran@27112025
 </script>

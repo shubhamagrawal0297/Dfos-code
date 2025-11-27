@@ -149,7 +149,8 @@ Class Form_task_model extends CI_Model {
                 ans.workflow_userids,
                 ans.answer_nc_approvers,
                 ans.closureform_audit_id,
-                ans.fvf_main_field_id as question_id
+                ans.fvf_main_field_id as question_id,
+                a.process_cate_auditcolor
             FROM
                 form_via_form_main_audit_answers ans
            
@@ -260,7 +261,8 @@ Class Form_task_model extends CI_Model {
             f.nc_form_id,
             ans.workflow_ncform_id,
             ans.answer_remark,
-            ans.fvf_main_field_id as question_id
+            ans.fvf_main_field_id as question_id,
+            a.process_cate_auditcolor
         FROM
             form_via_form_main_audit_answers ans
         JOIN 
@@ -315,7 +317,8 @@ Class Form_task_model extends CI_Model {
             '0' AS nc_form_id,
             '0' as workflow_ncform_id,
             ans.answer_remark,
-            ans.fvf_sub_field_id as question_id
+            ans.fvf_sub_field_id as question_id,
+            '' as process_cate_auditcolor
         FROM 
             form_via_form_sub_audit_answers ans
         JOIN 
@@ -1020,7 +1023,8 @@ Class Form_task_model extends CI_Model {
             CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
             '1' AS type_flag,
             a.nc_card_color,
-            ans.closureform_audit_id
+            ans.closureform_audit_id,
+            a.process_cate_auditcolor
         ");
         
         $this->db->from('form_via_form_main_audit_answers ans');

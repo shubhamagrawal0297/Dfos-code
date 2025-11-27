@@ -1646,4 +1646,18 @@ class User extends CI_Model
     
         return $result ? $result : false;
     }
+
+    //@kiran@27112025 - Encrypt email function for OTP resend API
+    function encryptEmailsendOtp($email){
+        $key = $this->getDataEncryptKey();
+        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+        $emailToEncrypt = $email;
+        $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+        $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+        return $encryptedEmailPayload;
+    }
+    function getDataEncryptKey(){
+        return '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
+    }
+    //end@kiran@27112025
 }

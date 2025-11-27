@@ -117,6 +117,10 @@
         <?php
         if(!$isSameQuestion)
         {
+            if($value->is_repeat_question == 1)
+            {
+                $columnstyle = "col-md-12";//@mitesh@24112025#RepeatQuestionStyle=FullWidth
+            }
             ?>
             <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>"></div>
             <?php if($value->is_repeat_question == 1) { ?>

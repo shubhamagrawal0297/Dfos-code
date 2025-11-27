@@ -622,6 +622,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
     public function mainformInsertRepeatSection_post(){
 
+        //log_message('info',"AuditSubmissionPayload = ".json_encode($_POST));
+
         try 
         {
             $isDraft = trim($this->input->post("is_draft"));//@mitesh-saveasdraft
@@ -938,7 +940,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 }
                 //end@kiran@18072025
 
-                if($audit_data->audit_duration):
+                if($audit_data->audit_duration && $audit_duration):
                     $audit_duration_old = strtotime($audit_data->audit_duration) - strtotime('TODAY');
                     $audit_duration_final = $audit_duration_old + $audit_duration;
                     $audit_duration_new = gmdate("H:i:s",$audit_duration_final);
