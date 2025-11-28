@@ -77,9 +77,14 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 				<strong style="text-align: center;font-size: 15px;">Section List</strong>
 			</div>
 			<?php
+				$activityListType = $_GET['view'];
 				foreach ($section_list as $key => $value) {
 					#start@mitesh@05042025#FeatureAuditEdit
 					$url = site_url().'admin/web/formviaform/main/formfields/'.$value->fvf_main_form_id."?fvf_section_id=".$value->fvf_section_id."&fvf_main_audit_id=".$fvf_main_audit_id."&is_draft_audit=1";
+					if($activityListType)
+					{
+						$url.="&view=".$activityListType;
+					}
 
 					if($allowEditAudit)
 					{ //in case of audit edit ... The form will open as draft saved form with previous answers

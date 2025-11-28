@@ -516,6 +516,7 @@ $this->load->view("layout/header");
                                 </a>
                             </div>
 
+                            <?php if($user_role == 2) : //@kiran@27112025 - Show this two flag only for company admin ?>
                             <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                             <div class="col-2 controls_btn">
                                 <span class="m-switch m-switch--outline m-switch--warning">
@@ -547,6 +548,27 @@ $this->load->view("layout/header");
                                 <h5 class="pt-3"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></h5>
                             </div>
                             <!-- end@kiran -->
+                            <!-- @kiran@27112025#showExpireOnModuleclick - Show dynamic label for show expiry alert on module click -->
+                            <div class="col-2 controls_btn">
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label >
+                                        <input
+                                            type="checkbox"
+                                            class="module_show_expire_alert_switch"
+                                            name="module_show_expire_alert_switch"
+                                            id="module_show_expire_alert_switch"
+                                            rel="<?= $module_id ?>"
+                                            onchange="module_show_expire_alert_switch(this);"
+                                            <?= isset($module_data->show_expiry_alert_on_click) && $module_data->show_expiry_alert_on_click == 1 ? 'checked' : '' ?>>
+                                        <span ></span>
+                                          &nbsp;
+                                    </label>
+                                </span>
+                                <?= isset($module_data->show_expiry_alert_on_click) && $module_data->show_expiry_alert_on_click == 1 ? 'Active' : 'Disabled' ?>
+                                <h5 class="pt-3">Show Expiry Alert On Module click</h5>
+                            </div>
+                            <!-- @kiran@27112025#showExpireOnModuleclick -->
+                            <?php endif; ?>
                             
                             <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
                                 <div class="col-2 controls_btn">
@@ -1357,6 +1379,60 @@ $this->load->view("layout/header");
                         Swal.fire(
                             'Success!',
                             'Expiring soon status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
+    }
+    //end@kiran
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function module_show_expire_alert_switch(thisStatus){
+        var $this = $(thisStatus);
+        var status;
+        if ($this.is(":checked")) {
+            status = 'Enable';
+        } else {
+            status = 'Disable';
+        }
+        var module_id = $(thisStatus).attr("rel");
+        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change the show expire alert on click status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleShowExpireyAlertOnClickStatus',
+                    data: {
+                        status: status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire(
+                            'Success!',
+                            'Show module expire alert on click status has been updated.',
                             'success'
                         ).then(() => {
                             location.reload();
