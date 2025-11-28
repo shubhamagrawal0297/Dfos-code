@@ -3936,6 +3936,7 @@ $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRL
 #@mitesh@28112025#QuestionScreenCustomizedUI
 $route['admin/formviaform/main/field/customized-ui/(:num)/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/customizedQuestionUi/$1/$2';
 $route['admin/formviaform/main/field/customized-ui/save'] = 'admin/form_via_form/change_preview/ChangePreviewController/saveData';
+$route['admin/formviaform/main/field/customized-ui/clear/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/clearAllUiOptions/$1';
 #end@mitesh@28112025#QuestionScreenCustomizedUI
 ?>
 

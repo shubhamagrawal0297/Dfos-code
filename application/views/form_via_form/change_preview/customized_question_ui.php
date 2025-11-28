@@ -15,6 +15,7 @@
     /* Make the search label + input inline */
     #questionsTable_filter{
         margin-top: 20px;
+        float: right !important;
     }
     #questionsTable_filter .row{
         background-color: #f2f3f8;
@@ -28,12 +29,12 @@
 
     /* Keep search input small and inline */
     #questionsTable_filter input {
-        background-color: #f2f3f8 !important;
+        background-color: #e9e9e9 !important;
         display: inline-block !important;
         width: auto !important;
         /* background-color: #fff !important; */
         border-radius: 4px !important;
-        padding: 9px 10px 10px 26px !important;
+        padding: 2px 7px 2px 7px !important;
         width: calc(15vw);
         border: transparent !important;
         font-size: 14px;
@@ -48,6 +49,7 @@
 
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 <div class="m-content">
+    <?php $this->load->view("layout/flash_messages"); ?>
     <div class="row ml-1">
         <a href="<?=$redirect;?>" class="btn btn-white float-left" style="width: 75px;"> Back </a>
     </div>
@@ -59,10 +61,19 @@
                         Change Questions UI - <?= $section_data->fvf_section_name ?>
                     </h3>
                 </div>
-                <small class=""><b>Note:</b> If Repeat Question is enabled for any question then that question will be shown in single row</small>
+                <small class=""><b>Note:</b> If the Repeat Question option is enabled for any question, that question will not be listed here and will instead be shown as a single row on the audit screen.</small>
             </div>
         </div>
         <div class="m-portlet__body">
+            <div class="row mt-5 float-right">
+                <div class="col-md-12 pr-5">
+                        <a href="javascript:void(0)" 
+                        id="clearAllLink" 
+                        data-href="<?= site_url('admin/formviaform/main/field/customized-ui/clear/'.$section_data->fvf_section_id) ?>">
+                        <button id="clearAllBtn" class="btn btn-white btn-sm">Clear All UI Options</button>
+                        </a>
+                </div>
+            </div>
             <form method="post" action="<?=site_url('admin/formviaform/main/field/customized-ui/save')?>">
                 <div class="m-portlet__body pt-0">
                     <table id="questionsTable" class="table-bordered display nowrap hidden dataTable no-footer">
@@ -177,6 +188,26 @@ $(document).ready(function() {
         ordering: false,   // disable sorting (optional)
         searching: true,   // allow search
         lengthChange: true // show "show x entries"
+    });
+});
+$('#clearAllLink').on('click', function (e) {
+    e.preventDefault();
+
+    let url = $(this).data('href'); // get URL from data-href
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "Are you sure you want to clear all entries?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, clear all",
+        cancelButtonText: "Cancel"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = url; // 🔥 URL hit on confirmation
+        }
     });
 });
 </script>

@@ -90,12 +90,13 @@ class ChangePreviewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
         $redirect = $this->input->get('redirect'); //Back button url;
-        $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name")[0] ?? "";
+        $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name,fvf_section_id")[0] ?? "";
         
         //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
         $questions = $this->db->select('fvf_main_field_id,fvf_section_id,fvf_main_form_id,fvf_main_field_type,fvf_main_field_name,order_sequence,customized_question_view,customized_question_ui_value')
             ->from('form_via_form_main_fields')
             ->where('fvf_section_id',$section_id)
+            ->where('is_repeat_question',"!=",1)
             ->where('deleted_at','0000-00-00 00:00:00')
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC")
             ->get()
@@ -135,6 +136,23 @@ class ChangePreviewController extends CI_Controller
 
             $this->session->set_flashdata('success', 'Custom Questoin UI Changed Successfully.');
         }
+        else
+        {
+            $this->session->set_flashdata('success', 'Something went wrong! Please try again');
+        }
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    function clearAllUiOptions($sectionId)
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $updateData['updated_at'] = CURRENT_DATETIME;
+        $updateData['customized_question_view'] = 0;
+        $updateData['customized_question_ui_value'] = "";
+        $this->Sitefunction->updateForMainFieldsData("form_via_form_main_fields", "fvf_section_id", $sectionId, $updateData);
+        $this->session->set_flashdata('success', 'Custom Questoin UI Changed Cleared Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
 }
