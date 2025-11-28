@@ -29,10 +29,9 @@
 
     /* Keep search input small and inline */
     #questionsTable_filter input {
-        background-color: #e9e9e9 !important;
+        background-color: #e9e9e9c4 !important;
         display: inline-block !important;
         width: auto !important;
-        /* background-color: #fff !important; */
         border-radius: 4px !important;
         padding: 2px 7px 2px 7px !important;
         width: calc(15vw);
