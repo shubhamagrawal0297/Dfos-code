@@ -2,7 +2,7 @@
 <style>
     #questionsTable td {
         padding: 4px 8px !important;     /* reduce vertical + horizontal padding */
-        line-height: 1.1 !important;
+        line-height: 1.5 !important;
     }
     #questionsTable th {
         padding: 4px 8px !important;     /* reduce vertical + horizontal padding */
@@ -28,9 +28,10 @@
 
     /* Keep search input small and inline */
     #questionsTable_filter input {
+        background-color: #f2f3f8 !important;
         display: inline-block !important;
         width: auto !important;
-        background-color: #fff !important;
+        /* background-color: #fff !important; */
         border-radius: 4px !important;
         padding: 9px 10px 10px 26px !important;
         width: calc(15vw);
@@ -38,6 +39,10 @@
         font-size: 14px;
         color: #6C7D91;
         height: 38px;
+    }
+
+    #questionsTable_wrapper .dataTables_length select {
+        height: 32px !important;
     }
 </style>
 
