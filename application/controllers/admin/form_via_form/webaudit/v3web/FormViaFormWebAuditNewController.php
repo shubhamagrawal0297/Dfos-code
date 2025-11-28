@@ -1616,6 +1616,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 //redirect("admin/web/formviaform/main/section/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id ."&redirect=" .$redirect);
                 //@kiran@07052024 - Back button issue resolved
                 $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect;
+                if($audit_view_type)
+                {
+                    $redirectionUrl .= "&view=".$audit_view_type;
+                }
                 if ($referenceAnswerId) {
                     $redirectionUrl .= "&reference_answer_id=$referenceAnswerId";
                 }
@@ -1648,6 +1652,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 } else {
                     //@mitesh@12062025#When user submit from draft then it should redirect to draft section list only
                     $responseRedirection = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id;
+                    if($audit_view_type)
+                    {
+                        $responseRedirection.= "?view=".$audit_view_type;
+                    }
                     if ($isAjaxCall) {
                         $errorMessage = "";
                         $ajaxResponse['status'] = true;
