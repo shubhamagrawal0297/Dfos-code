@@ -256,6 +256,7 @@ class ServiceTicketApiController extends REST_Controller
         
         //@kiran@27112025#showExpireOnModuleclick
         if($module && $module->expiring_soon == 1){
+            $subject = "License Expired - Contact Admin (".$service_ticket_no.")";
             $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. This is to inform you that your license has expired. Support can be continued only after the renewal is completed. Please contact your administrator to renew the license at the earliest<br><br>Thanks,<br>Team DFOS';
         }else{
             $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team DFOS';
