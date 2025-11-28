@@ -386,11 +386,12 @@ if (!$isQuestionCreationAvailable):
         <div class="m-portlet__head-caption">
             <div class="m-portlet__head-title" style="width: 100%;">
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white back-btn float-left mr-3" style="width: 75px;"> Back </a>
-                
+                <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 65%; margin-top: 12px;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
+            </div>
+            <div class="m-portlet__head-title" style="width: 100%;">
                 <a class="btn btn-secondary float-right ml-3 addQuestion" data-attr="edit"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg"> Add Questions</a>
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Change Preview</a>
-
-                <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 65%; margin-left: 80px;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/customized-ui/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Customized Question View</a>
             </div>
         </div>
     </div>
@@ -2202,6 +2203,10 @@ if (!$isQuestionCreationAvailable):
                                                                                             </div>
                                                                                             <!-- end -->
 
+                                                                                            <?php
+                                                                                            if(false)
+                                                                                            {
+                                                                                            ?>
                                                                                             <!-- customized_question_view edit mode @mitesh@24112025#QuestionScreenCustomizedUI -->
                                                                                             <div class="col-md-3 border">
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
@@ -2237,6 +2242,9 @@ if (!$isQuestionCreationAvailable):
                                                                                                 </div>
                                                                                             </div>
                                                                                             <!-- end@mitesh@24112025#QuestionScreenCustomizedUI -->
+                                                                                            <?php
+                                                                                            }
+                                                                                            ?>
 
                                                                                             <!-- </div> -->
                                                                                             <!-- Show this while external view is enable -->
@@ -6115,6 +6123,10 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                         <!-- end@kiran -->
 
+                                                                        <?php
+                                                                        if(false)
+                                                                        {
+                                                                        ?>
                                                                         <!-- customized_question_view create mode @mitesh@24112025#QuestionScreenCustomizedUI -->
                                                                         <div class="col-md-3 border">
                                                                             <span class="m-switch m-switch--outline m-switch--warning">
@@ -6150,7 +6162,9 @@ if (!$isQuestionCreationAvailable):
                                                                             </div>
                                                                         </div>
                                                                         <!-- end@mitesh@24112025#QuestionScreenCustomizedUI -->
-
+                                                                        <?php
+                                                                        }
+                                                                        ?>
                                                                         <!-- </div> -->
                                                                         <!-- Show this while external view is enable -->
                                                                         <!-- <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;"> -->
@@ -7536,6 +7550,10 @@ if (!$isQuestionCreationAvailable):
         }
     }); //End
 
+    <?php
+    if(false)
+    {
+    ?>
     // @mitesh@24112025#QuestionScreenCustomizedUI
     $(document).on('click', '.customized_question_view', function () {
 
@@ -7549,7 +7567,9 @@ if (!$isQuestionCreationAvailable):
         }
     });
     //End@mitesh@24112025#QuestionScreenCustomizedUI
-
+    <?php
+    }
+    ?>
 
     function getChcksheet(module_id, question_id) {
         

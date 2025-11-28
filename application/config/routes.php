@@ -3932,5 +3932,10 @@ $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerV
 #@Nilesh@20112025#- qrlable file upload
 $route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
 $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
+
+#@mitesh@28112025#QuestionScreenCustomizedUI
+$route['admin/formviaform/main/field/customized-ui/(:num)/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/customizedQuestionUi/$1/$2';
+$route['admin/formviaform/main/field/customized-ui/save'] = 'admin/form_via_form/change_preview/ChangePreviewController/saveData';
+#end@mitesh@28112025#QuestionScreenCustomizedUI
 ?>
 

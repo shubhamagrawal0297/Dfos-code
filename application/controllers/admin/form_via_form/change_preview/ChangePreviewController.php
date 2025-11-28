@@ -83,6 +83,60 @@ class ChangePreviewController extends CI_Controller
             $this->load->view('form_via_form/change_preview/section_questions', $data);
         }
     }
+
+    //@mitesh@28112025#QuestionScreenCustomizedUI
+    public function customizedQuestionUi($section_id, $mainForm_id)
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        $redirect = $this->input->get('redirect'); //Back button url;
+        $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name")[0] ?? "";
+        
+        //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
+        $questions = $this->db->select('fvf_main_field_id,fvf_section_id,fvf_main_form_id,fvf_main_field_type,fvf_main_field_name,order_sequence,customized_question_view,customized_question_ui_value')
+            ->from('form_via_form_main_fields')
+            ->where('fvf_section_id',$section_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        $data['questions'] = $questions;
+        //end@kiran
+        
+        $data['fvf_main_form_id'] = $mainForm_id;
+        //@kiran@10092024 - Bug :- change preview button in question list screen not working 
+        $data['redirect'] = $redirect ? urldecode($redirect) : site_url().'admin/formviaform/main/field/orderchange/new/'.$mainForm_id;
+        // Load the view that displays the questions
+        // echo '<pre>';print_r($data);exit;
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){ 
+            $this->load->view('form_via_form/change_preview/customized_question_ui', $data);
+        } else {
+            $this->load->view('form_via_form/change_preview/customized_question_ui', $data);
+        }
+    }
+
+    function saveData()
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        if(isset($_POST['customized_question_ui_value']) && is_array($_POST['customized_question_ui_value']))
+        {
+            $postData = $_POST['customized_question_ui_value'];
+            foreach($postData as $questionId => $questionValue)
+            {
+                $updateData['updated_at'] = CURRENT_DATETIME;
+                $updateData['customized_question_view'] = 1;
+                $updateData['customized_question_ui_value'] = $questionValue;
+                $this->Sitefunction->updateForMainFieldsData("form_via_form_main_fields", "fvf_main_field_id", $questionId, $updateData);
+            }
+
+            $this->session->set_flashdata('success', 'Custom Questoin UI Changed Successfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 }
 
 ?>
