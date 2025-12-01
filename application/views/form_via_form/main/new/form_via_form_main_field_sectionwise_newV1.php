@@ -2850,7 +2850,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                                            <input type="checkbox" name="drilldown_exclude_same_option_drilldown[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
                                                                                                             <span></span>
                                                                                                         </label>
                                                                                                     </span>
