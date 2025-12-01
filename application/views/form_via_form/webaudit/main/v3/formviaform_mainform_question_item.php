@@ -183,23 +183,26 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             // print_r($questionJSON);
                             // echo "</pre>";
 
-                            if (!$questionJSON) {
-                                $data->info1->flag = 1;
-                                $data->info2->flag = 1;
-                                $data->info3->flag = 1;
-                                $data->info4->flag = 1;
-                                $data->info5->flag = 1;
-                                $data->info1->color = 'red';
-                                $data->info2->color = 'red';
-                                $data->info3->color = 'red';
-                                $data->info4->color = 'red';
-                                $data->info5->color = 'red';
-                            } else if ($value->is_critical_point_mapping) {
-                                $data->info1->color = 'red';
-                                $data->info2->color = 'red';
-                                $data->info3->color = 'red';
-                                $data->info4->color = 'red';
-                                $data->info5->color = 'red';
+                            if($data)
+                            {
+                                if (!$questionJSON) {
+                                    $data->info1->flag = 1;
+                                    $data->info2->flag = 1;
+                                    $data->info3->flag = 1;
+                                    $data->info4->flag = 1;
+                                    $data->info5->flag = 1;
+                                    $data->info1->color = 'red';
+                                    $data->info2->color = 'red';
+                                    $data->info3->color = 'red';
+                                    $data->info4->color = 'red';
+                                    $data->info5->color = 'red';
+                                } else if ($value->is_critical_point_mapping) {
+                                    $data->info1->color = 'red';
+                                    $data->info2->color = 'red';
+                                    $data->info3->color = 'red';
+                                    $data->info4->color = 'red';
+                                    $data->info5->color = 'red';
+                                }
                             }
                             ?>
                             <?php if ($value->fvf_main_field_info && $data->info1->flag) : ?>
