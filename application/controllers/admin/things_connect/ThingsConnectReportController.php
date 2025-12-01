@@ -937,7 +937,7 @@
             
             // Define partitioned table name
             $tablename = "tbl_oee_partitioned_" . $this->module_id;
-            
+            // echo $tablename;exit;
             // Check if table exists
             if (empty($resource_id) || !$this->db->table_exists($tablename)) {
                 echo json_encode([
@@ -962,7 +962,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -979,12 +979,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg);
+            $records = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg);
             
             // Prepare response
             echo json_encode([
