@@ -599,7 +599,7 @@
         // }
 
         //Extension Validation @mitesh@31102025
-        const allowedExtensions = ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt'];
+        const allowedExtensions = ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt', 'mp4'];
 
         for (let i = 0; i < input.files.length; i++) {
             let file = input.files[i];
