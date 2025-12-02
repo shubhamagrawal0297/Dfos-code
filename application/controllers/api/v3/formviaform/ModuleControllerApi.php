@@ -2,8 +2,7 @@
 if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 require APPPATH . '/libraries/REST_Controller.php';
 /*
-@kiran@02122025#modulelistapiv3
-Module listing v3 api
+@kiran@02122025#modulelistapiv3 - Module listing v3 api
 
 Improvement & changes
 - Removed use of below argument parameters : module_type, is_observation , module_department
@@ -67,7 +66,7 @@ class ModuleControllerApi extends REST_Controller{
             $userCountsArray = $this->ModuleModel->getModuleUsersCount($decodedToken->company_id, $module_ids);
             //end@kiran
 
-            $data = [];
+            $data_modules = [];
             $data_categorys = [];
 
             foreach($modules as $module) 
@@ -98,13 +97,22 @@ class ModuleControllerApi extends REST_Controller{
                     $data_categorys[] = $unique_data_category;
                 }
 
-                $data[$module->module_category_id][] = $module;
+                $data_modules[$module->module_category_id][] = $module;
             }
+
+            /*
+            Uncomment below code if sorting needed as per module_id inside each category
+            // 6️⃣ Sort modules inside each category by module_id ASC
+            foreach ($data_modules as &$moduleList) {
+                usort($moduleList, function($a, $b) {
+                    return $b->module_id <=> $a->module_id;
+                });
+            } */
             
             $response = [
                 'status' => 'success',
                 'message' => 'Modules listed successfully.',
-                'Root' => ["categories" => $data_categorys, "modules" => $data]
+                'Root' => ["categories" => $data_categorys, "modules" => $data_modules]
             ];
             $this->response($response, 200);
 
