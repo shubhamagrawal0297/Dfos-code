@@ -67,7 +67,7 @@ class ReasonMasterController extends CI_Controller
             // echo "<pre>";print_r($this->data['edit_data']);exit();
         }
         $this->data['user_id'] = $this->user_id;
-        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
 
         $this->data['active_tab'] = "department";
         $this->load->view("reason_master/department_master",$this->data);
@@ -1480,5 +1480,24 @@ class ReasonMasterController extends CI_Controller
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
+    }
+
+    #@mitesh@01122025#DepartmentSorting
+    function sortDepartment()
+    {
+        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
+        $this->load->view("reason_master/department_sorting",$this->data);
+    }
+
+    function saveDepartmentSorting()
+    {
+        //echo '<pre>';print_r($_REQUEST);exit;
+        $department = array_filter(is_array($_POST['department']) ? $_POST['department'] : []);
+        $q = 1;
+        foreach ($department as $key => $value) {
+            $q = !$q ? $value['department'] : $q; //@kiran@21032025 - Bug : QA Server : User is unable to change sequence of cloned check sheet 
+            $sql = $this->db->query("UPDATE tbl_department_master SET order_sequence=" . $q . " WHERE id=" . $value['department'] . "");
+            $q++;
+        }
     }
 }
