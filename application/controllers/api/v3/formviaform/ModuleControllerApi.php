@@ -24,11 +24,11 @@ class ModuleControllerApi extends REST_Controller{
         parent::__construct();
         $this->load->library('authorizationcheck');
     }
-
+    
     public function moduleList_get(){
         try {
             
-            $input = $this->input->post();
+            $input = $this->input->get();
             $requiredFields = [
                 'user_id'
             ];
