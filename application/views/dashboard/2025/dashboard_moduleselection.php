@@ -454,6 +454,7 @@ $this->load->view("layout/header");
 
                 // After AJAX completes:
                 initializeTabs();
+                bindTabClick();
 
                 $('#loading_ajax').hide();
             },
@@ -666,7 +667,11 @@ $('.modal').on('hidden.bs.modal', function () {
                 e.preventDefault(); // Stop the form from submitting
             }
         });
+        bindTabClick();
+    });
 
+    function bindTabClick()
+    {
         $('.tab').on('click', function () {
             let target = $(this).data('target');
             let offset = -145; // adjust this value (negative = scroll up)
@@ -678,9 +683,7 @@ $('.modal').on('hidden.bs.modal', function () {
             }
             toggleScrollButtons();
         });
-
-
-    });
+    }
 </script>
 
 <!-- @bhavesh@15072025 - Tab functionality -->
