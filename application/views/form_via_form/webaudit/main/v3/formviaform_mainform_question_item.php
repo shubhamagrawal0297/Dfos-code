@@ -1172,7 +1172,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             id="audit_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                         <input
                             type="file"
-                            accept=".xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif,.bmp,.txt"
+                            accept=".xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif,.bmp,.txt,.mp4"
                             <?= $value->attachment_upload_limit > 1 ? "multiple" : "" ?>
                             data-is_mandatory="<?= $value->is_attachment_mandatory_required; // @mitesh@20022024#MultipleAttachment 
                                                 ?>"
