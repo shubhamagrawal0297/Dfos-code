@@ -46,6 +46,7 @@ class ModuleControllerApi extends REST_Controller{
                 $this->response($response, 403);
             endif;
 
+            $decodedToken->filter_module_id = $input['module_id'] ? trim($input['module_id']) : null;
             $modules = $this->getModules($decodedToken);
 
             //@kiran@27112025#showExpireOnModuleclick - Fetch dynamic label for expiring soon
@@ -160,6 +161,11 @@ class ModuleControllerApi extends REST_Controller{
         $this->db->where("md.module_status", 0);
         $this->db->where("md.company_id", $userData->company_id);
 
+        //@kiran@02122025#modulelistapiv3 - Added module_id filter
+        if($decodedToken->filter_module_id){
+            $this->db->where("md.module_id", $decodedToken->filter_module_id);
+        }
+
         // Role-based filtering
         if ($userData->user_role != 2) {
             if ($userData->user_role == 7) {
@@ -196,6 +202,12 @@ class ModuleControllerApi extends REST_Controller{
         return $mergedString;
     }
     private function findModuleCategory(&$module,$userRole){
+        if(!$module->module_category_id){
+            $module->module_category = "Others";
+            $module->module_category_id = "X";
+            return;
+        }
+        //Below code not used in New UI as all module categories are pre-defined in tbl_department_master and others are mapped to Others
         if(!$module->module_category_id){
             if($userRole == 2) {
                 switch ($module->module_type) {
