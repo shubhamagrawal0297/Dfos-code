@@ -24,7 +24,7 @@ class ModuleControllerApi extends REST_Controller{
         parent::__construct();
         $this->load->library('authorizationcheck');
     }
-    
+
     public function moduleList_get(){
         try {
             
@@ -162,8 +162,8 @@ class ModuleControllerApi extends REST_Controller{
         $this->db->where("md.company_id", $userData->company_id);
 
         //@kiran@02122025#modulelistapiv3 - Added module_id filter
-        if($decodedToken->filter_module_id){
-            $this->db->where("md.module_id", $decodedToken->filter_module_id);
+        if($userData->filter_module_id){
+            $this->db->where("md.module_id", $userData->filter_module_id);
         }
 
         // Role-based filtering
