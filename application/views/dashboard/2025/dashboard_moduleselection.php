@@ -3,16 +3,14 @@ $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
 <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-      crossorigin="anonymous"
-    />
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous" />
 <script
     src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-    crossorigin="anonymous"
-></script>
+    crossorigin="anonymous"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
@@ -28,18 +26,31 @@ $this->load->view("layout/header");
         transition: border-color 0.3s;
         box-shadow: 2px 2px 5px 0px;
     }
+
     #image-gallery img:hover {
         border-color: blue;
     }
+
     #image-gallery img.selected {
         border-color: green;
     }
-    .error_text{
+
+    .error_text {
         font-weight: 600;
         font-size: 18px;
     }
-    p{ margin-bottom: 0 !important; text-align: left; padding: 0; }
-    .select2-selection__clear { color: red !important; top: 40% !important; }
+
+    p {
+        margin-bottom: 0 !important;
+        text-align: left;
+        padding: 0;
+    }
+
+    .select2-selection__clear {
+        color: red !important;
+        top: 40% !important;
+    }
+
     .btn.preview:hover {
         background-color: #F8FAFC !important;
     }
@@ -63,7 +74,7 @@ $this->load->view("layout/header");
             ?>
             <div class="py-[7px] lg:py-[15px]">
                 <p class="homeTitle">Digital Factory Operating System</p>
-                <img src="<?= site_url()?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full" />
+                <img src="<?= site_url() ?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full" />
             </div>
             <!-- Factory Insights -->
             <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[5px] py-[7px] lg:py-[15px]">
@@ -74,22 +85,21 @@ $this->load->view("layout/header");
 
                         <!-- RIGHT: Add Module button + Module Select dropdown -->
                         <div class="col-4 pl-0 float-right mb-[0px] pr-[0px] d-flex gap-3">
-                            <?php 
-                            $showAddModuleButton = false; 
-                            $selectModuleClass = "col-md-12"; 
-                            $parentDivClass = "col-2"; 
-                            if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) 
-                            { 
+                            <?php
+                            $showAddModuleButton = false;
+                            $selectModuleClass = "col-md-12";
+                            $parentDivClass = "col-2";
+                            if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) {
                                 $showAddModuleButton = true;
-                                $selectModuleClass = "col-md-8"; 
-                                $parentDivClass = "col-4"; 
+                                $selectModuleClass = "col-md-8";
+                                $parentDivClass = "col-4";
                             }
                             if ($showAddModuleButton) : ?>
-                                <a href="javascript:void(0)" 
-                                class="btn btn-success d-flex items-center"
-                                data-toggle="modal" data-target="#newModule"
-                                style="color:#fff; min-width:120px;">
-                                    <img src="<?= site_url(); ?>assets/image_used/addiconwhite.svg" 
+                                <a href="javascript:void(0)"
+                                    class="btn btn-success d-flex items-center"
+                                    data-toggle="modal" data-target="#newModule"
+                                    style="color:#fff; min-width:120px;">
+                                    <img src="<?= site_url(); ?>assets/image_used/addiconwhite.svg"
                                         style="width:14px; height:20px; margin-right:8px;">
                                     Add Module
                                 </a>
@@ -119,7 +129,7 @@ $this->load->view("layout/header");
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                                                                                    
+
                                                         <div class="row">
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
@@ -141,20 +151,20 @@ $this->load->view("layout/header");
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        
+
                                                         <?php if ($value->module_type == "form_via_form") : ?>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="form-group">
-                                                                    <div class="m-checkbox-list">
-                                                                        <label class="m-checkbox m-checkbox--brand">
-                                                                            <input type="checkbox" value="1" name="is_aggregator">Is Aggregator Module
-                                                                            <span></span>
-                                                                        </label>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <div class="m-checkbox-list">
+                                                                            <label class="m-checkbox m-checkbox--brand">
+                                                                                <input type="checkbox" value="1" name="is_aggregator">Is Aggregator Module
+                                                                                <span></span>
+                                                                            </label>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
                                                         <?php endif; ?>
                                                         <!-- @maulik@01012025 ## new ui for module image selection -->
                                                         <div class="row">
@@ -189,7 +199,7 @@ $this->load->view("layout/header");
                                                         <div class="m-form__actions">
                                                             <div class="row">
                                                                 <div class="col-12">
-                                                                    <button type="button" title="Preview Image" style="width: 145px; color:#6C7D91; display:none;" class="btn btn-add preview" data-toggle="modal" data-target="#exampleModal" >Preview Image</button>
+                                                                    <button type="button" title="Preview Image" style="width: 145px; color:#6C7D91; display:none;" class="btn btn-add preview" data-toggle="modal" data-target="#exampleModal">Preview Image</button>
                                                                     <button type="Submit" class="btn btn-success">
                                                                         Submit
                                                                     </button>
@@ -197,7 +207,7 @@ $this->load->view("layout/header");
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
+
                                                 </form>
                                             </div>
                                         </div>
@@ -227,13 +237,13 @@ $this->load->view("layout/header");
                     <hr class="border-[1px] border-solid border-[#E2E6EB]" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px]">
-                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[5px]">
-                        <img src="<?= site_url()?>/assets/css/images/User.svg" alt="" />
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[5px]">
+                        <img src="<?= site_url() ?>/assets/css/images/User.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?=($dashboard_data->connected_user ?? 0);?>
+                                    <?= ($dashboard_data->connected_user ?? 0); ?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -246,13 +256,13 @@ $this->load->view("layout/header");
                             </p>
                         </div>
                     </div>
-                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url()?>/assets/css/images/machines.svg" alt="" />
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>/assets/css/images/machines.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?=($dashboard_data->connected_location ?? 0);?>
+                                    <?= ($dashboard_data->connected_location ?? 0); ?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -261,17 +271,17 @@ $this->load->view("layout/header");
                             </div>
                             <p
                                 class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Machine<?=($dashboard_data->connected_location > 1 ? 's' : '');?>
+                                Connected Machine<?= ($dashboard_data->connected_location > 1 ? 's' : ''); ?>
                             </p>
                         </div>
                     </div>
-                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url()?>/assets/css/images/material.svg" alt="" />
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>/assets/css/images/material.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?=($dashboard_data->connected_material ?? 0);?>
+                                    <?= ($dashboard_data->connected_material ?? 0); ?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -280,17 +290,17 @@ $this->load->view("layout/header");
                             </div>
                             <p
                                 class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Material<?=($dashboard_data->connected_material > 1 ? 's' : '');?>
+                                Connected Material<?= ($dashboard_data->connected_material > 1 ? 's' : ''); ?>
                             </p>
                         </div>
                     </div>
-                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url()?>/assets/css/images/process.svg" alt="" />
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>/assets/css/images/process.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?=($dashboard_data->connected_process ?? 0);?>
+                                    <?= ($dashboard_data->connected_process ?? 0); ?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -299,7 +309,7 @@ $this->load->view("layout/header");
                             </div>
                             <p
                                 class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Process<?=($dashboard_data->connected_process > 1 ? 'es' : '');?>
+                                Connected Process<?= ($dashboard_data->connected_process > 1 ? 'es' : ''); ?>
                             </p>
                         </div>
                     </div>
@@ -365,7 +375,7 @@ $this->load->view("layout/header");
                 echo '<img src="' . site_url() . $default_image . '" alt="' . basename($default_image) . '" class="gallery-image" />';
             }
             //end@kiran@15072025
-            
+
             $current_company_id = $company_id;
             // echo '<pre>';print_r($current_company_id);
             // $directory = './uploads/module_logos/';
@@ -376,7 +386,7 @@ $this->load->view("layout/header");
                     $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
                     return in_array($extension, $allowedExtensions) && is_file($directory . $file);
                 });
-                if($images){
+                if ($images) {
                     foreach ($images as $image) {
                         // echo '<img src="' . site_url() . 'uploads/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
                         echo '<img src="' . site_url() . 'uploads/' . $current_company_id . '/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
@@ -427,8 +437,8 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/newDesignJsCss");?>
-<style> 
+<?php $this->load->view("layout/newDesignJsCss"); ?>
+<style>
     .btn:hover {
         background-color: none !important;
     }
@@ -453,8 +463,9 @@ $this->load->view("layout/header");
                 $(".filter_data").html(response);
 
                 // After AJAX completes:
-                initializeTabs();
-                bindTabClick();
+                //initializeTabs();
+                //bindTabClick();
+                hideShowModules();
 
                 $('#loading_ajax').hide();
             },
@@ -500,97 +511,58 @@ $this->load->view("layout/header");
         $('#loading_ajax').show();
     });
     $("#moduleSelect").select2({
-        placeholder: "Select Module", // Placeholder text
+        placeholder: "Search Module", // Placeholder text
         allowClear: true // Enables clear option
     });
 </script>
 <!-- end@maulik -->
 
 <script>
-
-//@gunjan@16122024@ code added to preview background color and module image while adding
-    // $("#imgInput").change(function(){ alert("dd");
-    //         $(".preview").show();
-    //         var bgColor = $("#module_bgcolor").val(); 
-            
-	// 		if (this.files && this.files[0]) {
-
-	// 			var reader = new FileReader();
-
-	// 			reader.onload = function (e) {
-	// 				$('#imgPreview').attr('src', e.target.result);
-	// 			}
-    //             reader.readAsDataURL(this.files[0]);
-    //             $("#previewBackground")
-    //                 .css("background", this.value); 
-	// 		}
-	// 	});
-
-    //     $("#module_bgcolor").change(function(){ 
-    //         $(".preview").show();
-    //         var previewImage = $("#imgInput").val(); 
-	// 		$("#previewBackground")
-    //                 .css("background", this.value); 
-    //         if(previewImage=='')
-    //         {
-    //             // var previewImage = $("#oldmodule_image").val(); 
-    //             // var path = '<?= site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id ?>'+'/module-images/' +previewImage; 
-    //             var path = $("#imageValue").val(); 
-    //             $('#imgPreview').attr('src', path);
-    //         }
-    //     });
-
-    //     // When the modal is closed, hide the preview button
-    //     $('.modal').on('hidden.bs.modal', function () { 
-    //         $(".preview").hide(); // Hides the preview button
-    //     });
-
     // Show preview when image is selected
-$(document).on("change", "#imgInput", function () {
-    $(".preview").show();
-    var bgColor = $("#module_bgcolor").val();
+    $(document).on("change", "#imgInput", function() {
+        $(".preview").show();
+        var bgColor = $("#module_bgcolor").val();
 
-    if (this.files && this.files[0]) {
-        var reader = new FileReader();
+        if (this.files && this.files[0]) {
+            var reader = new FileReader();
 
-        reader.onload = function (e) {
-            $('#imgPreview').attr('src', e.target.result);
-        };
+            reader.onload = function(e) {
+                $('#imgPreview').attr('src', e.target.result);
+            };
 
-        reader.readAsDataURL(this.files[0]);
-        $("#previewBackground").css("background", bgColor); 
-    }
-});
+            reader.readAsDataURL(this.files[0]);
+            $("#previewBackground").css("background", bgColor);
+        }
+    });
 
-// Show preview when background color changes
-$(".module_bgcolor").change(function () {
-    // $(".preview").show();
-    $(".preview").show();
-    var bgColor = $(this).val();
-    var previewImage = $("#imgInput").val();
+    // Show preview when background color changes
+    $(".module_bgcolor").change(function() {
+        // $(".preview").show();
+        $(".preview").show();
+        var bgColor = $(this).val();
+        var previewImage = $("#imgInput").val();
 
-    $("#previewBackground").css("background", this.value);
-    
-    if (previewImage == '' && previewImage == undefined) {
-        var path = $(".selected-image-preview").attr("src");
-        $('#imgPreview').attr('src', path);
-    }
-});
+        $("#previewBackground").css("background", this.value);
 
-// Hide preview and reset on modal close
-$('.modal').on('hidden.bs.modal', function () { 
-    // $(".preview").hide();
-    $('#imgInput').val(''); // Reset file input
-    // $('#imgPreview').attr('src', ''); // Clear preview
-    // $("#previewBackground").css("background", ''); // Reset background color
-});
-    </script>
+        if (previewImage == '' && previewImage == undefined) {
+            var path = $(".selected-image-preview").attr("src");
+            $('#imgPreview').attr('src', path);
+        }
+    });
+
+    // Hide preview and reset on modal close
+    $('.modal').on('hidden.bs.modal', function() {
+        // $(".preview").hide();
+        $('#imgInput').val(''); // Reset file input
+        // $('#imgPreview').attr('src', ''); // Clear preview
+        // $("#previewBackground").css("background", ''); // Reset background color
+    });
+</script>
 
 
 <!-- @maulik@01012025 - ## select and upload images from image gallary -->
 <script type="text/javascript">
-
-    document.addEventListener('click', function (event) {
+    document.addEventListener('click', function(event) {
         // Check if a select-image-btn was clicked
         if (event.target.classList.contains('select-image-btn')) {
             // Get the parent form group to scope the operation
@@ -610,7 +582,7 @@ $('.modal').on('hidden.bs.modal', function () {
             // Attach click events to gallery images
             const imageElements = document.querySelectorAll('.gallery-image');
             imageElements.forEach(img => {
-                img.addEventListener('click', function () {
+                img.addEventListener('click', function() {
                     // console.log('Image selected!',img);
 
                     // Highlight the selected image
@@ -641,18 +613,17 @@ $('.modal').on('hidden.bs.modal', function () {
         }
     });
 
-    document.getElementById('close-btn').addEventListener('click', function () {
+    document.getElementById('close-btn').addEventListener('click', function() {
         document.getElementById('image-gallery-modal').style.display = 'none';
         document.getElementById('overlay').style.display = 'none';
     });
-
 </script>
 <!-- end@maulik -->
 
 
 <script type="text/javascript">
     // On form submit
-    $(document).ready(function(){
+    $(document).ready(function() {
         $('.module-add-form').on('submit', function(e) {
             // Find the image with a non-empty src attribute
             var imageSrc = $('#imgPreview').attr('src');
@@ -670,13 +641,12 @@ $('.modal').on('hidden.bs.modal', function () {
         bindTabClick();
     });
 
-    function bindTabClick()
-    {
-        $('.tab').on('click', function () {
+    function bindTabClick() {
+        $('.tab').on('click', function() {
             let target = $(this).data('target');
             let offset = -145; // adjust this value (negative = scroll up)
 
-            if($(target).length){
+            if ($(target).length) {
                 $('html, body').animate({
                     scrollTop: $(target).offset().top + offset
                 }, 400);
@@ -686,85 +656,26 @@ $('.modal').on('hidden.bs.modal', function () {
     }
 </script>
 
-<!-- @bhavesh@15072025 - Tab functionality -->
 <script type="text/javascript">
-    /*function initializeTabs() {
-        // Function to adjust tab widths
-        function adjustTabWidths() {
-            const tabs = document.querySelectorAll('.tab');
-            const tabCount = tabs.length;
-            const tabBar = document.querySelector('.tab-bar');
-            const tabBarWidth = tabBar ? tabBar.clientWidth : 0;
-            const newTabBtnWidth = 10;
-            
-            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 2);
-            const maxTabWidth = Math.min(300, availableWidth / tabCount);
-            
-            tabs.forEach(tab => {
-                tab.style.maxWidth = `${maxTabWidth}px`;
-            });
-        }
-        
-        // Function to switch tabs
-        function switchTab(tabElement) {
-            // Hide all tab contents
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            
-            // Deactivate all tabs
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Activate selected tab
-            tabElement.classList.add('active');
-            
-            // Show corresponding content
-            const tabId = tabElement.getAttribute('data-tab');
-            const content = document.getElementById(tabId);
-            if (content) {
-                content.classList.add('active');
-            }
-        }
-        
-        // Initialize tab click handlers
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                switchTab(this);
-            });
-        });
-        
-        // Initial adjustment
-        adjustTabWidths();
-    }
-
-    // Initial load
-    document.addEventListener('DOMContentLoaded', initializeTabs);
-    */
-</script>
-
-<script type="text/javascript">
-    
     function initializeTabs() {
         const tabContainer = document.querySelector('.tab-container');
         const tabBarWrapper = document.querySelector('.tab-bar-wrapper');
         const tabBar = document.querySelector('.tab-bar');
         const scrollLeftBtn = document.querySelector('.scroll-left');
         const scrollRightBtn = document.querySelector('.scroll-right');
-        
+
         // Configuration
         const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs
         const ACTIVE_TAB_PADDING = 10; // Extra padding for active tab
-        
+
         // Initialize tabs
         function setupTabs() {
             const tabs = document.querySelectorAll('.tab');
             let activeTab = document.querySelector('.tab.active');
-            
+
             // Set initial widths
             updateTabWidths();
-            
+
             // Set up click handlers
             tabs.forEach(tab => {
                 tab.addEventListener('click', function() {
@@ -775,33 +686,33 @@ $('.modal').on('hidden.bs.modal', function () {
 
                     // Remove active class from all tabs
                     tabs.forEach(t => t.classList.remove('active'));
-                    
+
                     // Add active class to clicked tab
                     this.classList.add('active');
                     activeTab = this;
-                    
+
                     // Update tab widths
                     updateTabWidths();
-                    
+
                     // Ensure active tab is visible
                     scrollToActiveTab();
                 });
             });
-            
+
             // Set up scroll buttons
             scrollLeftBtn.addEventListener('click', scrollLeft);
             scrollRightBtn.addEventListener('click', scrollRight);
-            
+
             // Handle window resize
             window.addEventListener('resize', function() {
                 updateTabWidths();
                 checkScrollButtons();
             });
-            
+
             // Initial check for scroll buttons
             checkScrollButtons();
         }
-        
+
         // Update tab widths based on active state
         function updateTabWidths() {
             const tabs = document.querySelectorAll('.tab');
@@ -811,7 +722,7 @@ $('.modal').on('hidden.bs.modal', function () {
 
             // Calculate total width needed for all tabs at natural width
             let totalWidthNeeded = 0;
-            
+
             // First pass to get the natural width of the active tab
             tabs.forEach(tab => {
                 tab.style.width = '';
@@ -827,9 +738,9 @@ $('.modal').on('hidden.bs.modal', function () {
             // Check if all tabs fit in the container
             const containerWidth = tabBarWrapper.clientWidth;
             //console.log('Container Width:', containerWidth);
-            
+
             const activeTabWidth = activeTab.offsetWidth + ACTIVE_TAB_PADDING;
-            
+
             // Second pass to set widths
             tabs.forEach(tab => {
                 if (tab === activeTab) {
@@ -842,15 +753,15 @@ $('.modal').on('hidden.bs.modal', function () {
                 tab.style.flexShrink = '1';
             });
         }
-        
+
         // Scroll to make active tab visible
         function scrollToActiveTab() {
             const activeTab = document.querySelector('.tab.active');
             if (!activeTab) return;
-            
+
             const tabBarRect = tabBar.getBoundingClientRect();
             const tabRect = activeTab.getBoundingClientRect();
-            
+
             // Check if tab is not fully visible
             if (tabRect.left < tabBarRect.left) {
                 // Tab is off-screen to the left
@@ -859,10 +770,10 @@ $('.modal').on('hidden.bs.modal', function () {
                 // Tab is off-screen to the right
                 tabBar.scrollLeft += (tabRect.right - tabBarRect.right);
             }
-            
+
             checkScrollButtons();
         }
-        
+
         // Scroll left
         function scrollLeft() {
             tabBar.scrollBy({
@@ -871,7 +782,7 @@ $('.modal').on('hidden.bs.modal', function () {
             });
             setTimeout(checkScrollButtons, 300);
         }
-        
+
         // Scroll right
         function scrollRight() {
             tabBar.scrollBy({
@@ -880,13 +791,13 @@ $('.modal').on('hidden.bs.modal', function () {
             });
             setTimeout(checkScrollButtons, 300);
         }
-        
+
         // Check if scroll buttons should be enabled/disabled
         function checkScrollButtons() {
             const scrollLeft = tabBar.scrollLeft;
             const scrollWidth = tabBar.scrollWidth;
             const clientWidth = tabBar.clientWidth;
-            
+
             scrollLeftBtn.disabled = scrollLeft <= 0;
             scrollRightBtn.disabled = scrollLeft >= (scrollWidth - clientWidth);
         }
@@ -897,15 +808,15 @@ $('.modal').on('hidden.bs.modal', function () {
             document.querySelectorAll('.tab-content').forEach(content => {
                 content.classList.remove('active');
             });
-            
+
             // Deactivate all tabs
             document.querySelectorAll('.tab').forEach(tab => {
                 tab.classList.remove('active');
             });
-            
+
             // Activate selected tab
             tabElement.classList.add('active');
-            
+
             // Show corresponding content
             const tabId = tabElement.getAttribute('data-tab');
             const content = document.getElementById(tabId);
@@ -915,238 +826,49 @@ $('.modal').on('hidden.bs.modal', function () {
 
             updateTabWidths();
         }
-        
+
         // Initialize tab click handlers
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', function() {
                 switchTab(this);
             });
         });
-        
+
         // Initialize everything
         setupTabs();
     }
-
     // Initial load
     document.addEventListener('DOMContentLoaded', initializeTabs);
-    
 </script>
 
-<script type="text/javascript">
-    /*
-    function initializeTabs() {
-        const tabContainer = document.querySelector('.tab-container');
-        const tabBarWrapper = document.querySelector('.tab-bar-wrapper');
-        const tabBar = document.querySelector('.tab-bar');
-        const scrollLeftBtn = document.querySelector('.scroll-left');
-        const scrollRightBtn = document.querySelector('.scroll-right');
-        const tabs = document.querySelectorAll('.tab');
-        
-        // Configuration
-        const MIN_TAB_WIDTH = 80; // Minimum width for inactive tabs
-        const ACTIVE_TAB_MIN_WIDTH = 120; // Minimum width for active tab
-        
-        // Track if slider is needed
-        let sliderEnabled = false;
-        
-        // Initialize tabs
-        function setupTabs() {
-            // Set initial widths and check if slider is needed
-            updateTabLayout();
-            
-            // Set up click handlers
-            tabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    if (this.classList.contains('active')) {
-                        return; // Don't do anything if clicking active tab
-                    }
-                    
-                    // Remove active class from all tabs
-                    tabs.forEach(t => t.classList.remove('active'));
-                    
-                    // Add active class to clicked tab
-                    this.classList.add('active');
-                    
-                    // Update tab layout
-                    updateTabLayout();
-                    
-                    // Ensure active tab is visible if slider is enabled
-                    if (sliderEnabled) {
-                        scrollToActiveTab();
-                    }
-                });
-            });
-            
-            // Set up scroll buttons
-            scrollLeftBtn.addEventListener('click', scrollLeft);
-            scrollRightBtn.addEventListener('click', scrollRight);
-            
-            // Handle window resize
-            window.addEventListener('resize', function() {
-                updateTabLayout();
-            });
-            
-            // Initial check for scroll buttons
-            checkScrollButtons();
-        }
-        
-        // Update tab widths based on available space
-        function updateTabLayout() {
-            // First reset all styles to measure natural widths
-            resetTabStyles();
-            
-            // Calculate total width needed for all tabs at natural width
-            const activeTab = document.querySelector('.tab.active');
-            let totalWidthNeeded = 0;
-            
-            tabs.forEach(tab => {
-                // Temporarily make all tabs active to measure their full width
-                const wasActive = tab.classList.contains('active');
-                if (!wasActive) tab.classList.add('active');
-                
-                // Reset width to auto to measure natural width
-                tab.style.width = 'auto';
-                
-                // Measure width
-                const tabWidth = tab.offsetWidth;
-                totalWidthNeeded += tabWidth;
-                
-                // Restore original active state
-                if (!wasActive) tab.classList.remove('active');
-            });
-            
-            // Check if all tabs fit in the container
-            const containerWidth = tabBarWrapper.clientWidth;
-            sliderEnabled = totalWidthNeeded > containerWidth;
-            
-            // Update tab styles based on whether slider is needed
-            if (sliderEnabled) {
-                setupSliderTabs();
-            } else {
-                setupFullWidthTabs();
-            }
-            
-            // Update scroll buttons visibility
-            updateScrollButtonsVisibility();
-        }
-        
-        // Reset all tab styles for measurement
-        function resetTabStyles() {
-            tabs.forEach(tab => {
-                tab.style.width = '';
-                tab.style.minWidth = '';
-                tab.style.flexShrink = '';
-                tab.style.flexGrow = '';
-            });
-        }
-        
-        // Setup tabs when slider is needed
-        function setupSliderTabs() {
-            const activeTab = document.querySelector('.tab.active');
-            
-            // First pass - set all tabs to minimum width
-            tabs.forEach(tab => {
-                if (tab === activeTab) {
-                    tab.style.minWidth = `${ACTIVE_TAB_MIN_WIDTH}px`;
-                } else {
-                    tab.style.minWidth = `${MIN_TAB_WIDTH}px`;
-                }
-                tab.style.flexShrink = '1';
-                tab.style.flexGrow = '0';
-            });
-            
-            // Second pass - let active tab expand to natural width if possible
-            activeTab.style.width = 'auto';
-            activeTab.style.flexShrink = '0';
-            
-            // Ensure scroll buttons are visible
-            scrollLeftBtn.style.display = 'flex';
-            scrollRightBtn.style.display = 'flex';
-        }
-        
-        // Setup tabs when all fit in container
-        function setupFullWidthTabs() {
-            tabs.forEach(tab => {
-                tab.style.width = 'auto';
-                tab.style.flexGrow = '1';
-                tab.style.flexShrink = '1';
-                tab.style.minWidth = '';
-            });
-            
-            // Hide scroll buttons
-            scrollLeftBtn.style.display = 'none';
-            scrollRightBtn.style.display = 'none';
-        }
-        
-        // Update scroll buttons visibility based on slider state
-        function updateScrollButtonsVisibility() {
-            if (sliderEnabled) {
-                scrollLeftBtn.style.display = 'flex';
-                scrollRightBtn.style.display = 'flex';
-                checkScrollButtons();
-            } else {
-                scrollLeftBtn.style.display = 'none';
-                scrollRightBtn.style.display = 'none';
-            }
-        }
-        
-        // Scroll to make active tab visible
-        function scrollToActiveTab() {
-            if (!sliderEnabled) return;
-            
-            const activeTab = document.querySelector('.tab.active');
-            if (!activeTab) return;
-            
-            const tabBarRect = tabBar.getBoundingClientRect();
-            const tabRect = activeTab.getBoundingClientRect();
-            
-            // Check if tab is not fully visible
-            if (tabRect.left < tabBarRect.left) {
-                // Tab is off-screen to the left
-                tabBar.scrollLeft -= (tabBarRect.left - tabRect.left);
-            } else if (tabRect.right > tabBarRect.right) {
-                // Tab is off-screen to the right
-                tabBar.scrollLeft += (tabRect.right - tabBarRect.right);
-            }
-            
-            checkScrollButtons();
-        }
-        
-        // Scroll left
-        function scrollLeft() {
-            tabBar.scrollBy({
-                left: -200,
-                behavior: 'smooth'
-            });
-            setTimeout(checkScrollButtons, 300);
-        }
-        
-        // Scroll right
-        function scrollRight() {
-            tabBar.scrollBy({
-                left: 200,
-                behavior: 'smooth'
-            });
-            setTimeout(checkScrollButtons, 300);
-        }
-        
-        // Check if scroll buttons should be enabled/disabled
-        function checkScrollButtons() {
-            if (!sliderEnabled) return;
-            
-            const scrollLeft = tabBar.scrollLeft;
-            const scrollWidth = tabBar.scrollWidth;
-            const clientWidth = tabBar.clientWidth;
-            
-            scrollLeftBtn.disabled = scrollLeft <= 0;
-            scrollRightBtn.disabled = scrollLeft >= (scrollWidth - clientWidth - 1); // -1 for rounding errors
-        }
-        
-        // Initialize everything
-        setupTabs();
-    }
+<script>
+    $(document).ready(function() {
+        hideShowModules();
+    });
 
-    // Initial load
-    document.addEventListener('DOMContentLoaded', initializeTabs);
-    */
+    function hideShowModules() {
+        let maxModuleTobeShown = 12;
+        $('.category-label .btn-show-more').click(function() {
+            let categoryDiv = $(this).closest('.category-label').next('div');
+            let modules = categoryDiv.find('a[module-name-attr]'); // full module card
+
+            if (!$(this).data('expanded')) {
+                // Show all modules
+                modules.show();
+                $(this).text('Hide');
+                $(this).data('expanded', true);
+
+            } else {
+                // Show only 12 and hide remaining
+                modules.slice(maxModuleTobeShown).hide();
+                $(this).text('Show More');
+                $(this).data('expanded', false);
+            }
+        });
+
+        // On page load -> hide all after 12
+        $('.bg-white').each(function() {
+            $(this).find('a[module-name-attr]').slice(maxModuleTobeShown).hide(); // hide full module box
+        });
+    }
 </script>
