@@ -707,7 +707,9 @@ $is_screen = $this->input->get("is_screen");
                                                 //$percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
                                                 //@kiran@03122025 - Divide by zero error fix supplier audit report (Bug-There are multiple sections in the form, but currently only two sections are visible in report, and the remaining section data is not showing. Kindly check and confirm.)
                                                 if ($mx_data != 0) {
-                                                    $percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                    $ac_data_numeric = (float)$ac_data;
+                                                    $mx_data_numeric = (float)$mx_data;
+                                                    $percentage_dt = round(($ac_data_numeric / $mx_data_numeric) * 100 ,2);
                                                 } else {
                                                     $percentage_dt = 0; // or any default value
                                                 }
