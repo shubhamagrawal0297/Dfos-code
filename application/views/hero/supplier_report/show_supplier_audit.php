@@ -704,7 +704,13 @@ $is_screen = $this->input->get("is_screen");
                                                 }
                                                 $ac_data = $value_q->answer ?? 0;
                                                 $mx_data = $main_question->scoring_max_range ?? 0;
-                                                $percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                //$percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                //@kiran@03122025 - Divide by zero error fix supplier audit report (Bug-There are multiple sections in the form, but currently only two sections are visible in report, and the remaining section data is not showing. Kindly check and confirm.)
+                                                if ($mx_data != 0) {
+                                                    $percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                } else {
+                                                    $percentage_dt = 0; // or any default value
+                                                }
                                                 $background = "#000000";
                                                 /*$remark = "";$bc_color = "";
                                                 if($percentage_dt >= 90){
@@ -766,7 +772,13 @@ $is_screen = $this->input->get("is_screen");
                                             <td align="center" class="borderremove"><strong><?=$max_sum;?></strong></td>
                                             <td align="center" class="borderremove"><strong><?=$sum;?></strong></td>
                                             <?php 
-                                                $percentage_dt = round(($sum / $max_sum) * 100 ,2);
+                                                //$percentage_dt = round(($sum / $max_sum) * 100 ,2); 
+                                                //@kiran@03122025 - Divide by zero error fix supplier audit report (Bug-There are multiple sections in the form, but currently only two sections are visible in report, and the remaining section data is not showing. Kindly check and confirm.)
+                                                if ($max_sum != 0) {
+                                                    $percentage_dt = round(($sum / $max_sum) * 100, 2);
+                                                } else {
+                                                    $percentage_dt = 0; // or any default value
+                                                }
                                                 $remark = "";$bc_color = "";
                                                 if($percentage_dt >= 90){
                                                     $remark = "Excellent";
@@ -1024,7 +1036,13 @@ $is_screen = $this->input->get("is_screen");
                                             <td align="center" class="borderremove"><strong><?=$total_max?></strong></td>
                                             <td align="center" class="borderremove"><strong><?=$sum;?></strong></td>
                                             <?php 
-                                                $percentage_dt = round(($sum / $total_max) * 100 ,2);
+                                                //$percentage_dt = round(($sum / $total_max) * 100 ,2);
+                                                //@kiran@03122025 - Divide by zero error fix supplier audit report (Bug-There are multiple sections in the form, but currently only two sections are visible in report, and the remaining section data is not showing. Kindly check and confirm.)
+                                                if ($total_max != 0) {
+                                                    $percentage_dt = round(($sum / $total_max) * 100, 2);
+                                                } else {
+                                                    $percentage_dt = 0; // or any default value
+                                                }
                                                 $background = "#000000";
                                                 $remark = "";$bc_color = "";
                                                 if($percentage_dt >= 90){
@@ -1299,7 +1317,13 @@ $is_screen = $this->input->get("is_screen");
                                             <td align="center" class="borderremove"><strong><?=$total_max;?></strong></td>
                                             <td align="center" class="borderremove"><strong><?=$sum;?></strong></td>
                                             <?php 
-                                                $percentage_dt = round(($sum / $total_max) * 100 ,2);
+                                                //$percentage_dt = round(($sum / $total_max) * 100 ,2);
+                                                //@kiran@03122025 - Divide by zero error fix supplier audit report (Bug-There are multiple sections in the form, but currently only two sections are visible in report, and the remaining section data is not showing. Kindly check and confirm.)
+                                                if ($total_max != 0) {
+                                                    $percentage_dt = round(($sum / $total_max) * 100, 2);
+                                                } else {
+                                                    $percentage_dt = 0; // or any default value
+                                                }
                                                 $background = "#000000";
                                                 $remark = "";$bc_color = "";
                                                 if($percentage_dt >= 90){
