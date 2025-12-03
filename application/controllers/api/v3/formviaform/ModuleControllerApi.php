@@ -69,9 +69,13 @@ class ModuleControllerApi extends REST_Controller{
 
             $data_modules = [];
             $data_categorys = [];
-
+            
             foreach($modules as $module) 
             {
+                $module->area_label = "Area";
+                $module->resource_label = "Resource";
+                $module->task_pending_count = "0";
+
                 $this->findModuleCategory($module,$decodedToken->user_role);
                 $this->getModuleImage($module,$decodedToken->company_id);
 

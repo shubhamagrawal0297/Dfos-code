@@ -538,7 +538,12 @@ class FormStandardExcelController extends CI_Controller {
             function ($value) { return $value !== ''; });
         
         $question_options_images_ex = array_filter($rowData['option_image'] ? explode('##', $rowData['option_image']) : []);
-        $question_option_value_ex = array_filter($rowData['options_value'] ? explode('##', $rowData['options_value']) : []);
+        $question_option_value_ex = array_filter(
+            $rowData['options_value'] ? explode('##', $rowData['options_value']) : [],
+            function($value) {
+                return $value !== '' && $value !== null;
+            }
+        ); //@kiran@03122025 - option values allow 0
         
         // Process color flags
         $is_color_flag_ex = [];
@@ -576,7 +581,7 @@ class FormStandardExcelController extends CI_Controller {
                 "fvf_main_field_option_name" => trim($value_op),
                 "fvf_main_field_type" => $rowData['answer_type'],
                 "fvf_main_field_id" => $questionID,
-                "fvf_main_field_option_value" => $question_option_value_ex[$keyop] ?? NULL,
+                "fvf_main_field_option_value" => $question_option_value_ex[$keyop] !== '' ? $question_option_value_ex[$keyop] : NULL,
                 "fvf_main_field_option_image" => $option_image,
                 "is_color_flag" => $is_color_flag_ex[$keyop] ?? '',
                 "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
