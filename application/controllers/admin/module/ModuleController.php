@@ -4890,7 +4890,6 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
-                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );
