@@ -701,6 +701,7 @@ class {$className}
         return $results;
     }
 
+    // Sum values by field ID from JSON data
     function getSumByFieldId($jsonData, $fieldId) {
         $totalSum = 0;
 
@@ -742,8 +743,7 @@ class {$className}
         return $totalSum;
     }
 
-    
-    // Add this function to your class
+    // Extract answer by question ID from JSON data
     function getAnswerByQuestionId($jsonData, $questionId) {
         if (is_string($jsonData)) {
             $jsonData = json_decode($jsonData, true);
@@ -793,6 +793,9 @@ class {$className}
 
             if($method == 'POST') {
                 $selecteValues = $this->ci->input->post('selected_values');
+                $sectionKey = $this->ci->input->post('current_section_key');
+                $exclude_same_option = false;
+
                 if (!empty($selecteValues)) {
                     // Decode JSON to array
                     $selecteValues = json_decode($selecteValues, true);
@@ -809,6 +812,35 @@ class {$className}
                         $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
                         $$safe_key = $value;
                     }
+
+                    $current_section_data = $selecteValues[$sectionKey];  // Get current section data.
+                    $currentQuestions = $current_section_data[0]['question_id']; // Get current questions.
+                    
+                    
+                    // Check if drilldoem exclude same option for current question is enabled from using query.
+                    $drilldownExcludeQry = 'SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE drilldown_relational_qn_id = '.$currentQuestions.' and drilldown_exclude_same_option = 1 LIMIT 1';
+                    $drilldownExcludeResult = $this->db->query($drilldownExcludeQry);
+                    if($drilldownExcludeResult && $drilldownExcludeResult->num_rows() > 0){
+                        $exclude_same_option = true;
+                        $drilldownExcludeData = $drilldownExcludeResult->row_array();
+                        $drilldown_question = $drilldownExcludeData['fvf_main_field_id'];
+                        
+                        //Extract all answer values for question_id matching drilldown_question
+                        $answersToRemove = [];
+
+                        //log_message('debug', 'Drilldown Exclude Same Option Enabled for Question ID: ' . $drilldown_question);
+                        // Collect answers to remove
+                        foreach ($selecteValues as $group) {
+                            foreach ($group as $item) {
+                                if (isset($item['question_id']) && $item['question_id'] == $drilldown_question) {
+                                    $answersToRemove[] = $item['answer'];
+                                }
+                            }
+                        }
+
+                        // Remove duplicates in case there are multiple same answers
+                        $answersToRemove = array_unique($answersToRemove);
+                    }
                 } else {
                     $selecteValues = [];
                 }
@@ -819,7 +851,7 @@ class {$className}
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
-                $full_data = $this->ci->input->post('form_data');  // for full form data if needed
+                //$full_data = $this->ci->input->post('form_data');  // for full form data if needed
                 //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
                  // Decode JSON to array and create variables dynamically
                 if ($form_data) {
@@ -886,10 +918,13 @@ class {$className}
                                 
                                 // Try to get main question answer
                                 $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
-                                if ($$key === null) {
-                                    // Fallback to generic value extraction
-                                    $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                if(empty($$key)) {
+                                    $$key = null;   // Set to null if no answers found
                                 }
+                                // if ($$key === null) {
+                                //     // Fallback to generic value extraction
+                                //     $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                // }
                             }
                         }
                     }
@@ -907,6 +942,17 @@ class {$className}
 
             $result = $data;
             if($method == 'POST') {
+                if($exclude_same_option && !empty($answersToRemove)){
+                    // Filter out records with answers to remove
+                    $filteredData = [];
+                    foreach ($data as $record) {
+                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
+                            $filteredData[] = $record;
+                        }
+                    }
+                    $data = $filteredData;
+                }
+
                 $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
             }
             if($method == 'VALIDATION') {

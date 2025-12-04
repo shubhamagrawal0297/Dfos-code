@@ -573,6 +573,18 @@ class FormViaFormGuiController extends CI_Controller
                 $inserted_id = $_POST['fvf_main_form_id'];
                 $this->saveSequentialApprover($_POST, 'main', $inserted_id, $main_form_node);
 
+                //@mitesh@26112025#WorkFlowLogAdded
+                $logData = [
+                    "action" => "Update",
+                    "table_name" => "form_via_form_main_forms",
+                    "table_id" => $_POST['fvf_main_form_id'],
+                    "log_type" => "workflow_form_updated",
+                    "additional_data" =>  json_encode($insert_data),
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                //end@mitesh@26112025
+
                 //@mitesh@mixpanel
                 $this->MixPanelModal->trackActivity(
                     $this->user_id,
@@ -590,6 +602,18 @@ class FormViaFormGuiController extends CI_Controller
                 $insert_data['is_total_score'] = 0;
                 $inserted_id = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
                 $this->saveSequentialApprover($_POST, 'main', $inserted_id, $main_form_node);
+
+                //@mitesh@26112025#WorkFlowLogAdded
+                $logData = [
+                    "action" => "Insert",
+                    "table_name" => "form_via_form_main_forms",
+                    "table_id" => $inserted_id,
+                    "log_type" => "workflow_form_created",
+                    "additional_data" =>  json_encode($insert_data),
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                //end@mitesh@26112025
                 
                 //@mitesh@mixpanel
                 $this->MixPanelModal->trackActivity(
@@ -889,7 +913,7 @@ class FormViaFormGuiController extends CI_Controller
                                 "table_name" => "form_via_form_main_forms",
                                 "table_id" => $informationFormId,
                                 "log_type" => "flowy_configuration_insert",
-                                "additional_data" =>  "Information node named ".$informationFormName. " added in flovy",
+                                "additional_data" =>  "Information node named ".$informationFormName. " added in flowy",
                                 "existing_entry" => null
                             ];
                             $this->ActivityLogModel->log_activity($logData);
@@ -957,7 +981,7 @@ class FormViaFormGuiController extends CI_Controller
                             "table_name" => "form_via_form_node_connector",
                             "table_id" => $node_connector_id,
                             "log_type" => "flowy_configuration_insert",
-                            "additional_data" =>  $connectorArray["nodeName"]. " node added in flovy",
+                            "additional_data" =>  $connectorArray["nodeName"]. " node added in flowy",
                             "existing_entry" => null
                         ];
                         $this->ActivityLogModel->log_activity($logData);

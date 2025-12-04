@@ -4890,7 +4890,6 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
-                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );
@@ -5551,6 +5550,36 @@ class ModuleController extends CI_Controller
                 "table_id" => $module_id,
                 "log_type" => 'module_expiring_status_change',
                 "additional_data" => "Module expiring staus - " . $action,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
+    }
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function moduleShowExpireyAlertOnClickStatus(){
+        $status = $this->input->post("status");
+        $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($module_id != '') {
+            $status = $status == 'Enable' ? '1' : '0';
+            $data_up = array(
+                "show_expiry_alert_on_click" => $status,
+            );
+            $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+
+            #ActivityLog-start @kiran@10102025
+            $action = $status == 1 ? 'module_show_expire_on_click_status_enabled' : 'module_show_expire_on_click_status_disabled';
+            $logData = [
+                "action" => $action,
+                "table_name" => "modules",
+                "table_id" => $module_id,
+                "log_type" => 'module_show_expire_on_click_status',
+                "additional_data" => "Module show expire on click status - " . $action,
                 "existing_entry" => null
             ];
             $this->ActivityLogModel->log_activity($logData);

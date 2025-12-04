@@ -264,6 +264,19 @@ Class ModuleModel extends CI_Model
                 endif;
                 //#end
 
+                //@kiran@27112025#showExpireOnModuleclick - Show dynamic label for show expiry alert on module click
+                $value->show_expiry_alert_on_click_message = "";
+                if($value->show_expiry_alert_on_click == 1){
+                    $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                        array(
+                            'labelKey' => 'module_expiring_soon',
+                            'company_id' => $value->company_id
+                        )
+                    );
+                    $value->show_expiry_alert_on_click_message = $expirySoonDynamicName->label_name ? $expirySoonDynamicName->label_name : "Expiring Soon";
+                }
+                //end@kiran
+
                 if(isset($array_arg['is_observation']) && $array_arg['is_observation']){
 
                     $is_observation = $array_arg['is_observation'];
