@@ -48,6 +48,7 @@
 
         .btn-show-more {
             color: #6C7D91 !important;
+            border-radius: 8px;
         }
     </style>
 
@@ -108,7 +109,11 @@
                         <?php
                         if (count($categoryModules) > $maxModuleTobeShown) {
                         ?>
-                            <a class="float-right text-[12px] font-semibold cursor-[pointer] btn-show-more">Show More</a>
+                            <button class="btn-show-more flex items-center gap-2 bg-[#F2F5F8] hover:bg-[#32936F29] text-gray-700 text-sm font-semibold py-1 px-3 transition duration-200 float-right">
+                                Show More
+                                <span class="arrow-icon transition-transform duration-300">▼</span>
+                            </button>
+
                         <?php
                         }
                         ?>

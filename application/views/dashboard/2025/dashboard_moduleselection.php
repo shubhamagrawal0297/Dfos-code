@@ -848,20 +848,29 @@ $this->load->view("layout/header");
 
     function hideShowModules() {
         let maxModuleTobeShown = 12;
-        $('.category-label .btn-show-more').click(function() {
+        $('.category-label .btn-show-more').click(function () {
+
             let categoryDiv = $(this).closest('.category-label').next('div');
             let modules = categoryDiv.find('a[module-name-attr]'); // full module card
 
             if (!$(this).data('expanded')) {
-                // Show all modules
+
+                // *** SHOW ALL ***
                 modules.show();
-                $(this).text('Hide');
+
+                $(this).html(`
+                    Show Less <span class="arrow-icon transition-transform duration-300" style="transform: rotate(180deg)">▼</span>
+                `);
                 $(this).data('expanded', true);
 
             } else {
-                // Show only 12 and hide remaining
+
+                // *** SHOW FIRST 12 & HIDE OTHERS ***
                 modules.slice(maxModuleTobeShown).hide();
-                $(this).text('Show More');
+
+                $(this).html(`
+                    Show More <span class="arrow-icon transition-transform duration-300">▼</span>
+                `);
                 $(this).data('expanded', false);
             }
         });
