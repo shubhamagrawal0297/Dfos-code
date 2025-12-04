@@ -1,14 +1,19 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Worker extends CI_Controller {
+class Worker extends CI_Controller
+{
 
     public function __construct()
     {
         parent::__construct();
+
+        // ====> Make sure to change this line =>>>> $job->attempts >= 100
         if (!is_cli()) {
             exit('Direct access not allowed');
         }
+        // error_reporting(-1);
+        // ini_set('display_errors', 1);
     }
 
     public function run($jobId = null)
@@ -17,8 +22,8 @@ class Worker extends CI_Controller {
             if ($jobId) {
                 // Fetch specific job
                 $job = $this->db->where('id', $jobId)
-                                ->get('jobs')
-                                ->row();
+                    ->get('jobs')
+                    ->row();
 
                 // Stop loop if job not found
                 if (!$job) {
@@ -28,10 +33,10 @@ class Worker extends CI_Controller {
             } else {
                 // Fetch next pending job
                 $job = $this->db->where_in('status', ['pending'])
-                                ->order_by('id', 'ASC')
-                                ->limit(1)
-                                ->get('jobs')
-                                ->row();
+                    ->order_by('id', 'ASC')
+                    ->limit(1)
+                    ->get('jobs')
+                    ->row();
 
                 if (!$job) {
                     echo "No jobs… waiting...\n";
@@ -71,12 +76,13 @@ class Worker extends CI_Controller {
             try {
                 $payload = json_decode($job->payload, true);
 
+                log_message("info", "Worker Payload = " . $job->payload);
+                
                 switch ($job->job_type) {
                     case 'send_email':
                         $argmail = (object) $payload;
 
-                        for($i=0; $i<=20; $i++)
-                        {
+                        for ($i = 0; $i <= 5; $i++) {
                             $isSent = $this->EmailModel->sendMailNew($argmail);
                         }
                         if ($isSent) {
@@ -91,9 +97,10 @@ class Worker extends CI_Controller {
                             throw new Exception("Email sending failed.");
                         }
                         break;
-                    case 'manage_fvf_combined' :
+                    case 'manage_fvf_combined':
                         $auditId = $payload['audit_id'];
-                        $url = site_url()."api/v3/queue-job-worker/$auditId";
+                        $apiUrl = $payload['api_url'];
+                        $url = $apiUrl;
                         $curl = curl_init();
                         curl_setopt($curl, CURLOPT_URL, $url);
                         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
@@ -101,12 +108,24 @@ class Worker extends CI_Controller {
                         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
                         // EXECUTE:
                         $result = curl_exec($curl);
-                        log_message("info",$result);
+
+                        if (curl_errno($curl)) {
+                            $error_msg = curl_error($curl);
+                            echo "Curl error = ".$error_msg."\n";
+                            //die;
+                        }
+                        echo "Result = ".$result;
+                        if($result)
+                        {
+                            $this->db->where('id', $job->id)->update('jobs', [
+                                'status' => 'done',
+                                'updated_at' => date("Y-m-d H:i:s"),
+                            ]);
+                        }
                         break;
                     default:
                         throw new Exception("Unknown job type");
                 }
-
             } catch (Exception $e) {
                 // If attempts < 3, set status back to pending
                 if ($job->attempts < 3) {
@@ -140,14 +159,13 @@ class Worker extends CI_Controller {
     {
         $subject = "Job ID {$job->id} Failed";
         $message = "Job ID {$job->id} failed after 3 attempts. Job type: {$job->job_type}. Payload: {$job->payload}";
-        
+
         $argmail = [
-            "email"=>"mitesh.panchal@dfos.ai",
-            "subject"=>$subject,
-            "message"=>$message
+            "email" => "mitesh.panchal@dfos.ai",
+            "subject" => $subject,
+            "message" => $message
         ];
 
         $isSent = $this->EmailModel->sendMailNew($argmail);
     }
-
 }

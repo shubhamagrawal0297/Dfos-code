@@ -1691,22 +1691,27 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end@kiran
             
-            //@mitesh@19112025#ProcessJob
-            
-            $insertJob = [
-                'job_type' => 'manage_fvf_combined',
-                'payload'  => json_encode([
-                    'audit_id'=>$fvf_main_audit_id
-                ]),
-            ];
+            //@mitesh@04122025#Queue will only work if url is of workspace. remove this if condition to be work for all 
+            if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))
+            {
+                //@mitesh@19112025#ProcessJob
+                $insertJob = [
+                    'job_type' => 'manage_fvf_combined',
+                    'payload'  => json_encode([
+                        'audit_id'=>$fvf_main_audit_id,
+                        'api_url'=>site_url() . "api/v3/queue-job-worker/$fvf_main_audit_id" //passing api url to be call as there is issue in creating dynamic api url in cli 
+                    ]),
+                ];
 
-            $this->db->insert('jobs', $insertJob);
-            $jobId = $this->db->insert_id();
+                //Insert the Job
+                $this->db->insert('jobs', $insertJob);
+                $jobId = $this->db->insert_id();
+                
+                //Process the Job
+                $this->Sitefunction->processJob($jobId);
+                //end@mitesh@19112025
+            }
             
-            // $this->Sitefunction->processJob(7);
-            $this->Sitefunction->processJob($jobId);
-            //end@mitesh@19112025
-
             $status = "success";
             $message = "Audited successfully.";
             $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);

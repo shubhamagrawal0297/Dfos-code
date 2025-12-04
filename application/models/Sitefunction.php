@@ -2354,6 +2354,6 @@ class SiteFunction extends CI_Model
             exec("$command > /dev/null 2>&1 &");
         }
 
-        log_message('info',"Job ID {$jobId} triggered successfully!");
+        log_message('info',"Job ID {$jobId} triggered successfully!\nCommand = ".$command);
     }
 }

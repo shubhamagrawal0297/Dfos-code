@@ -154,7 +154,7 @@ class ManageFvfCombined extends REST_Controller {
         try {
             $this->db->trans_start();
             $this->db->where('audit_id', $audit_id);
-            $this->db->delete('fvf_combined');
+            $this->db->delete('fvf_combined_product');
             $affected = $this->db->affected_rows();
             $this->db->trans_complete();
 
@@ -390,7 +390,7 @@ class ManageFvfCombined extends REST_Controller {
         $chunks = array_chunk($normalized, $batch_size);
         foreach ($chunks as $chunk) {
             $this->db->trans_start();
-            $this->db->insert_batch('fvf_combined', $chunk);
+            $this->db->insert_batch('fvf_combined_product', $chunk);
             $this->db->trans_complete();
 
             if ($this->db->trans_status() === FALSE) {
