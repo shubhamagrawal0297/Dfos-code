@@ -338,7 +338,7 @@
             ],
             pageLength: 50,
 			paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200, 500],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             // pageLength: -1,
             // paging: false,
             "drawCallback": function(settings) {
