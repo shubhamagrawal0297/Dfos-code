@@ -33,7 +33,7 @@
         .module-section {
             width: 100%;
             border-radius: 8px;
-            background: #e5f2ffeb;
+            background: #f0f2f4;
         }
 
         .module-content{
