@@ -2332,4 +2332,28 @@ class SiteFunction extends CI_Model
         $data = $data->row();
         return $data->value;
     }
+
+    public function processJob($jobId)
+    {        
+        // PHP CLI path
+        $phpPath = trim(shell_exec('which php'));
+
+        $currentWorkingDirectory = getcwd();
+        // Path to your CI index.php
+        $indexPath = $currentWorkingDirectory.'/index.php';
+
+        // Worker command with specific jobId
+        $command = "$phpPath $indexPath Worker run $jobId";
+
+        // Execute in background (non-blocking)
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            // Windows
+            pclose(popen("start /B $command", "r"));
+        } else {
+            // Linux / Unix
+            exec("$command > /dev/null 2>&1 &");
+        }
+
+        log_message('info',"Job ID {$jobId} triggered successfully!\nCommand = ".$command);
+    }
 }
