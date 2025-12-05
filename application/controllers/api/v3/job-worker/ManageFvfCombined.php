@@ -51,43 +51,43 @@ class ManageFvfCombined extends REST_Controller {
             $data_to_insert = [];
 
             foreach ($audit_data as $row) {
-                unset($row['ans_workflow_id']);
-                unset($row['answer_nc_approvers']);
-                unset($row['answer_number_value']);
-                unset($row['closureform_audit_id']);
-                unset($row['fvf_main_ans_id']);
-                unset($row['fvf_main_audit_id']);
-                unset($row['fvf_main_field_id']);
-                unset($row['fvf_main_field_name']);
-                unset($row['fvf_main_field_option_id']);
-                unset($row['fvf_main_field_type']);
-                unset($row['fvf_main_form_id']);
-                unset($row['fvf_section_id']);
-                unset($row['fvf_section_name']);
-                unset($row['imgup_flag']);
-                unset($row['is_improvement']);
-                unset($row['is_na']);
-                unset($row['is_nc_hold']);
-                unset($row['is_rnc']);
-                unset($row['is_value']);
-                unset($row['is_value_approved']);
-                unset($row['is_value_approvedby']);
-                unset($row['is_value_exit']);
-                unset($row['location_id']);
-                unset($row['location_latlong']);
-                unset($row['marked_nc_type']);
-                unset($row['monthyear']);
-                unset($row['nc_secondary_users']);
-                unset($row['open_url_status']);
-                unset($row['question_repeat_id']);
-                unset($row['reference_audit_id']);
-                unset($row['task_accepted_date']);
-                unset($row['task_assignedby_id']);
-                unset($row['task_submitted_date']);
-                unset($row['workflow_ncform_id']);
-                unset($row['task_completion_date']);
-                unset($row['workflow_type']);
-                unset($row['created_date']);
+                // unset($row['ans_workflow_id']);
+                // unset($row['answer_nc_approvers']);
+                // unset($row['answer_number_value']);
+                // unset($row['closureform_audit_id']);
+                // unset($row['fvf_main_ans_id']);
+                // unset($row['fvf_main_audit_id']);
+                // unset($row['fvf_main_field_id']);
+                // unset($row['fvf_main_field_name']);
+                // unset($row['fvf_main_field_option_id']);
+                // unset($row['fvf_main_field_type']);
+                // unset($row['fvf_main_form_id']);
+                // unset($row['fvf_section_id']);
+                // unset($row['fvf_section_name']);
+                // unset($row['imgup_flag']);
+                // unset($row['is_improvement']);
+                // unset($row['is_na']);
+                // unset($row['is_nc_hold']);
+                // unset($row['is_rnc']);
+                // unset($row['is_value']);
+                // unset($row['is_value_approved']);
+                // unset($row['is_value_approvedby']);
+                // unset($row['is_value_exit']);
+                // unset($row['location_id']);
+                // unset($row['location_latlong']);
+                // unset($row['marked_nc_type']);
+                // unset($row['monthyear']);
+                // unset($row['nc_secondary_users']);
+                // unset($row['open_url_status']);
+                // unset($row['question_repeat_id']);
+                // unset($row['reference_audit_id']);
+                // unset($row['task_accepted_date']);
+                // unset($row['task_assignedby_id']);
+                // unset($row['task_submitted_date']);
+                // unset($row['workflow_ncform_id']);
+                // unset($row['task_completion_date']);
+                // unset($row['workflow_type']);
+                // unset($row['created_date']);
                 $q_option_id = $row['question_option_id'] ?? null;
 
                 if (empty($q_option_id)) {
@@ -421,13 +421,42 @@ class ManageFvfCombined extends REST_Controller {
         at.description,
         at.tag_value,
         CONCAT(u3.firstname, ' ', u3.lastname) AS approved_by,
-        ans.*,
+        ans.fvf_main_ans_id as answer_id,
+        ans.fvf_section_id as section_id,
+        ans.fvf_section_name as section_name,
+        ans.fvf_main_field_id as question_id,
+        ans.fvf_main_field_name as question_name,
+        ans.fvf_main_field_type as question_type,
+        ans.user_id,
+        ans.answer,
+        ans.answer_remark,
+        ans.answer_image,
+        ans.fvf_main_field_option_id as question_option_id,
+        ans.answer_option_value,
+        ans.is_nc_marked,
+        ans.nc_remark,
+        ans.task_status,
+        ans.task_responsibility_id,
+        ans.task_target_date,
+        ans.task_assigned_at,
+        ans.task_completion_at,
+        ans.task_completion_image,
+        ans.section_repeat_id,
+        ans.linked_mainaudit_id,
+        ans.is_hide_question,
+        ans.answer_attachment,
+        ans.is_remark_checked,
+        ans.workflow_userids,
+        ans.task_remark,
+        ans.is_draft_answer,
+        ans.created_at,
         CONCAT(u.firstname, ' ', u.lastname) AS user_name,
         CONCAT(u2.firstname, ' ', u2.lastname) AS task_responsibility_name,
-        mf.global_tag_id AS question_tag_id,
-        mf.universal_tag_id AS universal_tag_question,
-        sec.assigned_tag_id AS section_tag_id,
-        sec.universal_tag_id AS universal_tag_section,
+        mf.global_tag_id as question_tag_id,
+        mf.universal_tag_id as universal_tag_question,
+        mf.fvf_main_question_specification_fifth,
+        sec.assigned_tag_id as section_tag_id,
+        sec.universal_tag_id as universal_tag_section,
         opt.fvf_main_op_quest_answer,
         opt.ans_opt_question_id,
         opt.opt_question_id,
