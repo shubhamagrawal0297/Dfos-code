@@ -238,6 +238,7 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
 if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and other page logo URL
     function isWorkspaceUrl()
     {
+        return true;
         $flag = false;
         if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))
         {
