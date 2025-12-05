@@ -218,6 +218,144 @@ class ManageFvfCombined extends REST_Controller {
         return $row['module_id'] ?? null;
     }
 
+    /*
+    protected function get_audit_data_Devn(int $latest_audit_id)
+    {
+        // The large query has been converted here; using heredoc for readability
+        $sql = <<<SQL
+        WITH au AS (
+            SELECT
+                ff.fvf_main_form_id,
+                GROUP_CONCAT(DISTINCT u.email ORDER BY u.user_id) AS assigned_user_emails
+            FROM form_via_form_main_forms ff
+            LEFT JOIN users u
+            ON FIND_IN_SET(u.user_id, REPLACE(ff.assigned_users, ' ', ''))
+            WHERE ff.fvf_main_form_id IN (
+                SELECT fvf_main_form_id
+                FROM form_via_form_main_audits
+                WHERE fvf_main_audit_id = ?
+            )
+            GROUP BY ff.fvf_main_form_id
+        )
+
+        select 
+            a.fvf_main_audit_id as audit_id,
+            a.module_id,
+            a.fvf_main_form_id as main_form_id,
+            a.nc_audit_id,
+            a.approved_at,
+            a.approve_status,
+            a.approval_type,
+            a.approver_id,
+            a.approver_remark,
+            a.is_secondary_audit,
+            a.updated_at,
+            a.deleted_at,
+            a.site_id,
+            a.plant_id,
+            a.area_id as department_id,
+            a.resource_id as machine_id,
+            a.subresource_id,
+            a.line_id,
+            a.sku_id,
+            a.fvf_schedule_id,
+            a.fvf_schedule_interval_id,
+            a.proxydate_question,
+            a.proxy_date,
+            a.alarm_notification_id,
+            a.bot_engine,
+            a.nc_id,
+            a.is_draft_save,
+            m.company_id,
+            m.module_department,
+            f.fvf_main_form_name as main_form_name,
+            f.global_tag_id as form_tag_id,
+            f.universal_tag_id as universal_tag_form,
+            f.linked_main_form,
+            f.assigned_users,
+            s.site_name,
+            p.plant_name,
+            d.department_name,
+            l.location_name as machine_name,
+            su.subresource_name,
+            li.line_name,
+            mt.material_type as sku_name,
+            at.time_difference,
+            at.title,
+            at.description,
+            at.tag_value,
+            CONCAT(u3.firstname, ' ', u3.lastname) AS approved_by,
+            ans.fvf_main_ans_id as answer_id,
+            ans.fvf_section_id as section_id,
+            ans.fvf_section_name as section_name,
+            ans.fvf_main_field_id as question_id,
+            ans.fvf_main_field_name as question_name,
+            ans.fvf_main_field_type as question_type,
+            ans.user_id,
+            ans.answer,
+            ans.answer_remark,
+            ans.answer_image,
+            ans.fvf_main_field_option_id as question_option_id,
+            ans.answer_option_value,
+            ans.is_nc_marked,
+            ans.nc_remark,
+            ans.task_status,
+            ans.task_responsibility_id,
+            ans.task_target_date,
+            ans.task_assigned_at,
+            ans.task_completion_at,
+            ans.task_completion_image,
+            ans.section_repeat_id,
+            ans.linked_mainaudit_id,
+            ans.is_hide_question,
+            ans.answer_attachment,
+            ans.is_remark_checked,
+            ans.workflow_userids,
+            ans.task_remark,
+            ans.is_draft_answer,
+            ans.created_at,
+            CONCAT(u.firstname, ' ', u.lastname) AS user_name,
+            CONCAT(u2.firstname, ' ', u2.lastname) AS task_responsibility_name,
+            mf.global_tag_id as question_tag_id,
+            mf.universal_tag_id as universal_tag_question,
+            mf.fvf_main_question_specification_fifth,
+            sec.assigned_tag_id as section_tag_id,
+            sec.universal_tag_id as universal_tag_section,
+            opt.fvf_main_op_quest_answer,
+            opt.ans_opt_question_id,
+            opt.opt_question_id,
+            opt.opt_question_name,
+            opt.answer_type,
+            au.assigned_user_emails,
+            u.email,
+            u.employee_id
+        FROM form_via_form_main_audits a
+        LEFT JOIN modules m ON a.module_id = m.module_id
+        LEFT JOIN form_via_form_main_forms f ON a.fvf_main_form_id = f.fvf_main_form_id
+        LEFT JOIN sites s ON a.site_id = s.site_id
+        LEFT JOIN plants p ON a.plant_id = p.plant_id
+        LEFT JOIN departments d ON a.area_id = d.department_id
+        LEFT JOIN locations l ON l.location_id = a.resource_id
+        LEFT JOIN subresources su ON a.subresource_id = su.subresource_id
+        LEFT JOIN `lines` li ON a.line_id = li.line_id
+        LEFT JOIN material_types mt ON a.sku_id = mt.materialtype_id
+        LEFT JOIN ank_trigger_push_notification at ON a.alarm_notification_Id = at.id
+        LEFT JOIN form_via_form_main_audit_answers ans ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+        LEFT JOIN users u ON u.user_id = ans.user_id
+        LEFT JOIN users u2 ON u2.user_id = ans.task_responsibility_id
+        LEFT JOIN form_via_form_main_fields mf ON mf.fvf_main_field_id = ans.fvf_main_field_id
+        LEFT JOIN form_via_form_main_sections sec ON sec.fvf_section_id = ans.fvf_section_id
+        LEFT JOIN form_via_form_main_opt_quest_audits opt ON opt.fvf_main_ans_id = ans.fvf_main_ans_id
+        LEFT JOIN au ON au.fvf_main_form_id = a.fvf_main_form_id
+        LEFT JOIN users u3 ON u3.user_id = a.approver_id
+        WHERE a.fvf_main_audit_id = ?
+        SQL;
+
+        $q = $this->db->query($sql, [$latest_audit_id, $latest_audit_id]);
+        return $q->result_array();
+    }
+    */
+
     protected function get_audit_data(int $latest_audit_id)
     {
         $sql = "
