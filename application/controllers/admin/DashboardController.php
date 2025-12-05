@@ -6394,10 +6394,7 @@ class DashboardController extends CI_Controller
 
     //@bhavesh@08072025 - New Module Listing Design for Dashboard Module
     public function dashboardModuleNewDesign() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
-    { 
-        echo "<pre>";
-        print_r($_SERVER);
-        die;
+    {
         $clear = $this->input->get("clear");
         $search_data = trim(urlencode($this->input->post('search_data')));
         $isFilterCall = $this->input->post('filter');
