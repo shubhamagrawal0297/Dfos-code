@@ -843,7 +843,7 @@ $this->load->view("layout/header");
 
 <script>
     $(document).ready(function() {
-        hideShowModules();
+        //hideShowModules();
     });
 
     function hideShowModules() {

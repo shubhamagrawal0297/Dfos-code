@@ -33,7 +33,7 @@
         .module-section {
             width: 100%;
             border-radius: 8px;
-            background: #F2F5F8;
+            background: #e5f2ffeb;
         }
 
         .module-content{
@@ -107,9 +107,9 @@
                     <div class="text-[15px] category-label">
                         <b><?= $categoryData->module_category; ?></b>
                         <?php
-                        if (count($categoryModules) > $maxModuleTobeShown) {
+                        if (false && count($categoryModules) > $maxModuleTobeShown) {
                         ?>
-                            <button class="btn-show-more flex items-center gap-2 bg-[#F2F5F8] hover:bg-[#32936F29] text-gray-700 text-sm font-semibold py-1 px-3 transition duration-200 float-right">
+                            <button class="btn-show-more flex items-center gap-2 bg-[#e5f2ffeb] hover:bg-[#32936F29] text-gray-700 text-sm font-semibold py-1 px-3 transition duration-200 float-right">
                                 Show More
                                 <span class="arrow-icon transition-transform duration-300">▼</span>
                             </button>

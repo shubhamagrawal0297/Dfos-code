@@ -234,3 +234,15 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
         return site_url("assets/image_used/logo_login.png");
     }
 }
+
+if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and other page logo URL
+    function isWorkspaceUrl()
+    {
+        $flag = false;
+        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))
+        {
+            $flag = true;
+        }
+        return $flag;
+    }
+}

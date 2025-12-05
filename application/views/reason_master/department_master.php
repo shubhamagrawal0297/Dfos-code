@@ -22,7 +22,7 @@ $this->load->view("layout/header");
 					</span>
 					<h3 class="m-portlet__head-text">
 						Department Master
-						<a href="<?= site_url('admin/department/sorting') ?>"><button class="btn btn-white p-5 float-right">Manage Sorting</button></a>
+						<a href="<?= site_url('admin/department/sorting') ?>"><button class="btn btn-white p-5 float-right"><img src="<?=site_url();?>assets/image_used/sorting.svg" width="16px" style="margin-right: 8px;">Manage Sorting</button></a>
 					</h3>
 				</div>
 			</div>
