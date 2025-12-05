@@ -492,7 +492,7 @@
             ],
 			pageLength: 50,  // Set default to 50 rows per page
     		paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200,500],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             "bSort": false,
             'processing': true,
             'serverSide': true,

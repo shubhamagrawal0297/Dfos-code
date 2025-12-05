@@ -358,14 +358,14 @@
             }
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
-			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData($arg_total);
+			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData_optimize($arg_total);
 		
 			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
-			$records = $this->ThingsConnectReportModel->downtimeReportData($arg);
+			$records = $this->ThingsConnectReportModel->downtimeReportData_optimize($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
 			$arg['is_total'] = 1;
-			$totalRecordsWithFilter = $this->ThingsConnectReportModel->downtimeReportData($arg);
+			$totalRecordsWithFilter = $this->ThingsConnectReportModel->downtimeReportData_optimize($arg);
 			
 			$response = array(
 				"draw" => intval($draw),
@@ -650,15 +650,6 @@
 				$fromdate = date('Y-m-d');
                 $todate = date('Y-m-d');
 			}
-
-            // $year = date('Y',strtotime($fromdate));
-            // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-
-            // $monthtemp = date('m',strtotime($fromdate));
-            // $year = date('Y',strtotime($fromdate));
-            // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
-
             // @Nilesh@23012025##-update combined table to partitioned datatable
             $tablename = "tbl_oee_partitioned_".$this->module_id; 
             if(empty($resource_id) ||  !$this->db->table_exists($tablename)){
@@ -675,15 +666,15 @@
 
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
-			$totalRecords = $this->ThingsConnectReportModel->rejectionReportData($arg_total);
+			$totalRecords = $this->ThingsConnectReportModel->rejectionReportData_optimize($arg_total);
 		
 			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
 
-			$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
+			$records = $this->ThingsConnectReportModel->rejectionReportData_optimize($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
 			$arg['is_total'] = 1;
-			$totalRecordsWithFilter = $this->ThingsConnectReportModel->rejectionReportData($arg);
+			$totalRecordsWithFilter = $this->ThingsConnectReportModel->rejectionReportData_optimize($arg);
 			
 			$response = array(
 				"draw" => intval($draw),
@@ -937,7 +928,7 @@
             
             // Define partitioned table name
             $tablename = "tbl_oee_partitioned_" . $this->module_id;
-            
+            // echo $tablename;exit;
             // Check if table exists
             if (empty($resource_id) || !$this->db->table_exists($tablename)) {
                 echo json_encode([
@@ -962,7 +953,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -979,12 +970,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg);
+            $records = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg);
             
             // Prepare response
             echo json_encode([
@@ -1077,7 +1068,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onchageRejectionReportData($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->onchageRejectionReportData_optimize($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -1094,12 +1085,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onchageRejectionReportData($arg);
+            $records = $this->ThingsConnectReportModel->onchageRejectionReportData_optimize($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onchageRejectionReportData($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onchageRejectionReportData_optimize($arg);
             
             // Prepare response
             echo json_encode([
