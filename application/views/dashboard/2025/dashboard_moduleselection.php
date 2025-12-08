@@ -143,10 +143,29 @@ $this->load->view("layout/header");
                                                                     <label for="example-email-input" class="form-label">
                                                                         Module Type
                                                                     </label>
-                                                                    <select placeholder="Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;">
+                                                                    <select placeholder="Select Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Type</option>
                                                                         <?php foreach ($moduletype_list  as $key => $value) { ?>
                                                                             <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
                                                                         <?php } ?>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup -->
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Department
+                                                                    </label>
+                                                                    <select placeholder="Select Module Department" class="form-control m-input DynamicSelect" name="module_department" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Department</option>
+                                                                        <?php foreach ($departments  as $key => $value) { ?>
+                                                                            <option value="<?= $value->id ?>"><?= $value->master_name ?></option>
+                                                                        <?php } ?>
+                                                                        <option value="0">Others</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
@@ -167,7 +186,7 @@ $this->load->view("layout/header");
                                                             </div>
                                                         <?php endif; ?>
                                                         <!-- @maulik@01012025 ## new ui for module image selection -->
-                                                        <div class="row">
+                                                        <div class="row mt-2">
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
                                                                     <label for="example-text-input" class="form-label">
@@ -631,21 +650,67 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
     // On form submit
-    $(document).ready(function() {
-        $('.module-add-form').on('submit', function(e) {
-            // Find the image with a non-empty src attribute
-            var imageSrc = $('#imgPreview').attr('src');
-            // Check if an image is selected
-            if (!imageSrc) {
-                // Prevent form submission
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'Module image is required.',
-                    icon: 'error',
-                });
-                e.preventDefault(); // Stop the form from submitting
+    $(document).on("submit", "#datanew", function (e) {
+        e.preventDefault();
+
+        let form = $(this);
+        let formData = form.serialize();
+
+        $.ajax({
+            url: form.attr("action"),
+            type: "POST",
+            data: formData,
+            dataType: "json",
+
+            beforeSend: function () {
+                $("#datanew .btn-success").prop("disabled", true).text("Processing...");
+            },
+
+            success: function (res) {
+                if (res.status === true) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Success!",
+                        text: res.message,
+                        timer: 1800
+                    }).then(()=>{
+                        location.reload();  // reload page OR close modal
+                    });
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: res.message,
+                        timer: 2500
+                    });
+                }
+            },
+
+            error: function () {
+                Swal.fire("Error", "Unable to submit form", "error");
+            },
+
+            complete: function () {
+                $("#datanew .btn-success").prop("disabled", false).text("Submit");
             }
         });
+    });
+
+    $(document).ready(function() {
+        // $('.module-add-form').on('submit', function(e) {
+        //     // Find the image with a non-empty src attribute
+        //     var imageSrc = $('#imgPreview').attr('src');
+        //     // Check if an image is selected
+        //     if (!imageSrc) {
+        //         // Prevent form submission
+        //         Swal.fire({
+        //             title: 'Error!',
+        //             text: 'Please select module image',
+        //             icon: 'error',
+        //         });
+        //         e.preventDefault(); // Stop the form from submitting
+        //     }
+        // });
         bindTabClick();
     });
 
