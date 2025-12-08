@@ -320,6 +320,16 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                     <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
                                         <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
                                             <?php
+                                            //@kiran@08122025 - Import new icons in static icons directory
+                                            $static_icons = $this->ModuleModel->getModuleStaticIcons();
+                                            if(!empty($static_icons)) {
+                                                foreach ($static_icons as $icon) {
+                                                    echo '<img src="' . site_url() . $icon['path'] . '" alt="' . $icon['filename'] . '" class="gallery-image" data-filename="' . $icon['filename'] . '" />';
+                                                }
+                                            }
+                                            //end
+                                            ?>
+                                            <?php
                                             $current_company_id = $company_id;
                                             // $directory = './uploads/module_logos/';
                                             $directory = './uploads/' . $current_company_id . '/module_logos/';
