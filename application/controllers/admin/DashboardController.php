@@ -655,11 +655,13 @@ class DashboardController extends CI_Controller
             $newImagePath = $newImageDir . $uploaded_module_image;
     
             //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
-            $default_images = array(
-                "assets/image_used/module_icons/static_icon_checklist.png",
-                "assets/image_used/module_icons/static_icon_file.png"
-            );
-            if (in_array($uploaded_module_image, $default_images)) {
+            // $default_images = array(
+            //     "assets/image_used/module_icons/static_icon_checklist.png",
+            //     "assets/image_used/module_icons/static_icon_file.png"
+            // );
+            //@kiran@08122025 - Import new icons in static icons directory
+            $static_icons = $this->ModuleModel->getModuleStaticIcons();
+            if (in_array($uploaded_module_image, $static_icons)) {
                 $oldImagePath = FCPATH . $uploaded_module_image;
             }
             //end
@@ -6555,6 +6557,9 @@ class DashboardController extends CI_Controller
             $data['search_option'] = false;
             $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
             $data['moduletype_list'] = $this->CommonConnectionModel->getTableData("module_static");
+
+            //@kiran@08122025 - Import new icons in static icons directory
+            $data['static_icons'] = $this->ModuleModel->getModuleStaticIcons();
 
             if ($isFilterCall) {
                 $data['design_option'] = true;

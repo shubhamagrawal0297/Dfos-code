@@ -1979,6 +1979,51 @@ Class ModuleModel extends CI_Model
         }
     }
     // end
+
+    //@kiran@08122025 - Import new icons in static icons directory
+    public function getModuleStaticIcons($isOnlyFilePath=null){
+        $directory = "assets/image_used/module_icons/";
+        
+        // Check if directory exists
+        if (!is_dir($directory)) {
+            log_message('error', 'Module icons directory not found: ' . $directory);
+            return $images; // Return empty array if directory doesn't exist
+        }
+
+        // Get all files from the directory
+        $files = scandir($directory);
+        $data_images = [];
+
+        //Exclude some old files
+        $exlcude_files = array('asset-management-1.png','asset-management.png','audit-2.png','audit-3.png','big-data.png','checklist-2.png','checklist-3.png','meeting-2.png','meeting-3.png','meeting-room-1.png','meeting1.png','price-tag.png','result.png','super-power.png','tag-1.png','tag-2.png');
+
+        foreach ($files as $file) {
+            // Skip directories and hidden files
+            if ($file === '.' || $file === '..' || is_dir($directory . $file)) {
+                continue;
+            }
+
+            //Exclude old files
+            if(in_array($file,$exlcude_files)){
+                continue; //Skip
+            }
+
+            // Only include image files
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (in_array($ext, array('png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'bmp'))) {
+                if($isOnlyFilePath){
+                    $data_images[] = $directory . $file;
+                } else {
+                    $data_images[] = array(
+                        'path' => $directory . $file,
+                        'filename' => $file
+                    );
+                }
+            }
+        }
+        
+        return $data_images;
+    }
 }
 
 ?>
