@@ -655,7 +655,7 @@ $this->load->view("layout/header");
             dataType: "json",
 
             beforeSend: function () {
-                $(".btn-success").prop("disabled", true).text("Processing...");
+                $("#datanew .btn-success").prop("disabled", true).text("Processing...");
             },
 
             success: function (res) {
@@ -683,7 +683,7 @@ $this->load->view("layout/header");
             },
 
             complete: function () {
-                $(".btn-success").prop("disabled", false).text("Submit");
+                $("#datanew .btn-success").prop("disabled", false).text("Submit");
             }
         });
     });
