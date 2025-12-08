@@ -603,7 +603,7 @@ class DashboardController extends CI_Controller
         return $modulegroups_data;
     }
 
-    public function dashboardModuleAdd()
+    public function dashboardModuleAdd_old()
     {
         // error_reporting(-1);
         // ini_set('display_errors', 1);
@@ -839,6 +839,188 @@ class DashboardController extends CI_Controller
             redirect($url);
         }
     }
+    
+    public function dashboardModuleAdd()
+    {
+        if (!$this->input->is_ajax_request()) {
+            show_error("No direct script access allowed");
+            return;
+        }
+
+        $response = ['status' => false, 'message' => 'Something went wrong'];
+
+        $module_name = trim($this->input->post("module_name"));
+        $module_image = trim($this->input->post("module_image"));
+        $module_type  = trim($this->input->post("module_type"));
+        $module_department = trim($this->input->post("module_department"));
+
+        /** ========== SERVER SIDE VALIDATION ========== **/
+        if ($module_name == "") {
+            echo json_encode(['status' => false, 'message' => 'Module Name is required']); exit;
+        }
+        if ($module_type == "") {
+            echo json_encode(['status' => false, 'message' => 'Please select Module Type']); exit;
+        }
+        if ($module_department == "") {
+            echo json_encode(['status' => false, 'message' => 'Please select Module Department']); exit;
+        }
+        if ($module_image == "") {
+            echo json_encode(['status' => false, 'message' => 'Module Image is required']); exit;
+        }
+
+        /** ==== CHECK NAME ALREADY EXISTS ==== **/
+        $array_arg_check = array("table" => "modules", "fieldname" => "module_name", "id" => $module_name, "fieldname2" => "company_id", "id2" => $this->company_id);
+        $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
+        if ($already) {
+            echo json_encode(['status' => false, 'message' => 'Module name already exists']); exit;
+        }
+
+        try {
+
+            $this->db->trans_start();
+
+            $insertData = $this->input->post();
+            $insertData['created_at'] = CURRENT_DATETIME;
+            
+            // @maulik@01012025 ## copy uploaded image to new directory
+            $uploaded_module_image = $insertData['module_image'];
+            $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
+            $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+    
+            // Construct the full paths for the source and destination
+            $oldImagePath = $oldImageDir . $uploaded_module_image;
+            $newImagePath = $newImageDir . $uploaded_module_image;
+    
+            //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
+            $default_images = array(
+                "assets/image_used/module_icons/static_icon_checklist.png",
+                "assets/image_used/module_icons/static_icon_file.png"
+            );
+            if (in_array($uploaded_module_image, $default_images)) {
+                $oldImagePath = FCPATH . $uploaded_module_image;
+            }
+            //end
+    
+            // Check if the source file exists before copying
+            if (file_exists($oldImagePath)) 
+            {
+                if($uploaded_module_image)
+                {
+                    // Ensure the destination directory exists, or create it
+                    if (!is_dir($newImageDir)) {
+                        if (!mkdir($newImageDir, 0777, true)) {
+                            error_log("Failed to create directory: $newImageDir");
+                            die("Error: Unable to create destination directory.");
+                        }
+                        $this->createIndexHtml($newImageDir);
+                    }
+                    copy($oldImagePath, $newImagePath);
+                }
+            }
+            // end @maulik@01012025
+            $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
+
+            if (!$data_insert_id) {
+                $this->db->trans_rollback();
+                echo json_encode(['status' => false,'message' => 'Failed to insert, Try again']); exit;
+            }
+
+            if($this->user_role == 7) {
+                // Fetch the existing user_admin_modules value
+                $userModuleData = $this->Sitefunction->fetchData(
+                    "users",
+                    array('user_id' => $this->user_id),
+                    "user_modules"
+                )[0] ?? null;
+                if(!empty($userModuleData->user_modules)) {
+                    $existingModules = explode(',', $userModuleData->user_modules);
+                    if (!in_array($data_insert_id, $existingModules)) {
+                        $existingModules[] = $data_insert_id;
+                    }
+                    $this->Sitefunction->updateData(
+                        "users",
+                        "user_id",
+                        $this->user_id,
+                        array("user_modules" => implode(',', array_filter($existingModules)))
+                    );
+                }
+            }
+            //end@kiran@04082025
+    
+            //@maulik@mixpanel-11/11/2024
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
+    
+            $this->MixPanelModal->trackActivity(
+                $this->user_id,
+                'Admin - Module Created',
+                array(
+                    // "Module ID" => $this->module_id,
+                    "Company ID" =>  $this->company_id,
+                    'Module Id' => $data_insert_id,
+                    'Module Name' => $moduleData->module_name
+                )
+            );
+    
+            if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
+                $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
+                $dataArray = array(
+                    "module_id" => $data_insert_id,
+                    "title" => "iOT",
+                    "url" => $iot_url,
+                    "height" => 1200,
+                    "url_status" => "0",
+                    "created_at" => CURRENT_DATETIME
+                );
+                $this->Sitefunction->insertData("modules_url", $dataArray);
+            }
+            // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
+            else if (!empty($data_insert_id) && $data_insert_id > 0) {
+                $current_date = date('Y-m-d'); // Get the current date
+                $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
+                // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
+                if ($data_insert_id) {
+                    $update_module_data = array(
+                        "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
+                        "updated_at" => CURRENT_DATETIME
+                    );
+                    $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
+                    //@maulik@mixpanel-11/11/2024
+    
+                    $this->MixPanelModal->trackActivity(
+                        $this->user_id,
+                        'Admin - Module Updated',
+                        array(
+                            // "Module ID" => $this->module_id,
+                            "Company ID" =>  $this->company_id,
+                            'Module Id' => $data_insert_id,
+                            'Module Name' => $moduleData->module_name
+                        )
+                    );
+                }
+                $module_subs_Array = array(
+                    "module_id" => $data_insert_id,
+                    "subscription_date" => $current_date,
+                    "expiry_date" => $expiry_date,
+                    "created_at" => CURRENT_DATETIME,
+                    "updated_at" => CURRENT_DATETIME
+    
+                );
+                $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
+            }
+
+            $this->db->trans_commit();
+
+            echo json_encode([
+                'status' => true,
+                'message' => 'Module Created Successfully'
+            ]);
+            exit;
+
+        } catch (Exception $e) {
+            echo json_encode(['status' => false, 'message' => 'Something went wrong!']); exit;
+        }
+    }
+
 
     /* New code*/
     // Nilesh Work Start

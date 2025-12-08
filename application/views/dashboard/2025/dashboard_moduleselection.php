@@ -642,21 +642,67 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
     // On form submit
-    $(document).ready(function() {
-        $('.module-add-form').on('submit', function(e) {
-            // Find the image with a non-empty src attribute
-            var imageSrc = $('#imgPreview').attr('src');
-            // Check if an image is selected
-            if (!imageSrc) {
-                // Prevent form submission
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'Please select module image',
-                    icon: 'error',
-                });
-                e.preventDefault(); // Stop the form from submitting
+    $(document).on("submit", "#datanew", function (e) {
+        e.preventDefault();
+
+        let form = $(this);
+        let formData = form.serialize();
+
+        $.ajax({
+            url: form.attr("action"),
+            type: "POST",
+            data: formData,
+            dataType: "json",
+
+            beforeSend: function () {
+                $(".btn-success").prop("disabled", true).text("Processing...");
+            },
+
+            success: function (res) {
+                if (res.status === true) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Success!",
+                        text: res.message,
+                        timer: 1800
+                    }).then(()=>{
+                        location.reload();  // reload page OR close modal
+                    });
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: res.message,
+                        timer: 2500
+                    });
+                }
+            },
+
+            error: function () {
+                Swal.fire("Error", "Unable to submit form", "error");
+            },
+
+            complete: function () {
+                $(".btn-success").prop("disabled", false).text("Submit");
             }
         });
+    });
+
+    $(document).ready(function() {
+        // $('.module-add-form').on('submit', function(e) {
+        //     // Find the image with a non-empty src attribute
+        //     var imageSrc = $('#imgPreview').attr('src');
+        //     // Check if an image is selected
+        //     if (!imageSrc) {
+        //         // Prevent form submission
+        //         Swal.fire({
+        //             title: 'Error!',
+        //             text: 'Please select module image',
+        //             icon: 'error',
+        //         });
+        //         e.preventDefault(); // Stop the form from submitting
+        //     }
+        // });
         bindTabClick();
     });
 
