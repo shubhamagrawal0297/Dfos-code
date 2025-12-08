@@ -40,6 +40,12 @@ $this->load->view("layout/header");
         font-size: 18px;
     }
 
+    .required_field{
+        color: red;
+        font-weight: 500;
+        vertical-align: middle;
+    }
+
     p {
         margin-bottom: 0 !important;
         text-align: left;
@@ -123,7 +129,7 @@ $this->load->view("layout/header");
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
                                                                     <label for="example-email-input" class="form-label">
-                                                                        Module Name <span style="color: red; font-weight:700;">*</span> <!-- @maulik@20092024 - add * to show required field -->
+                                                                        Module Name <span class="required_field">*</span> <!-- @maulik@20092024 - add * to show required field -->
                                                                     </label>
                                                                     <input placeholder="Enter Module Name" class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
                                                                 </div>
@@ -141,7 +147,7 @@ $this->load->view("layout/header");
                                                                     }
                                                                     ?>
                                                                     <label for="example-email-input" class="form-label">
-                                                                        Module Type
+                                                                        Module Type <span class="required_field">*</span>
                                                                     </label>
                                                                     <select placeholder="Select Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;" required>
                                                                         <option value="" selected disabled>Select Module Type</option>
@@ -158,7 +164,7 @@ $this->load->view("layout/header");
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
                                                                     <label for="example-email-input" class="form-label">
-                                                                        Module Department
+                                                                        Module Department <span class="required_field">*</span>
                                                                     </label>
                                                                     <select placeholder="Select Module Department" class="form-control m-input DynamicSelect" name="module_department" style="width: 100%;" required>
                                                                         <option value="" selected disabled>Select Module Department</option>
@@ -190,7 +196,7 @@ $this->load->view("layout/header");
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
                                                                     <label for="example-text-input" class="form-label">
-                                                                        Module Image <span style="color: red; font-weight:700;">*</span>
+                                                                        Module Image <span class="required_field">*</span>
                                                                     </label>
                                                                     <input type="hidden" name="module_image" class="module_image" value="">
                                                                     <div>
