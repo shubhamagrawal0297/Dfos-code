@@ -1995,7 +1995,7 @@ Class ModuleModel extends CI_Model
         $data_images = [];
 
         //Exclude some old files
-        $exlcude_files = array('asset-management-1.png','asset-management.png','audit-2.png','audit-3.png','big-data.png','checklist-2.png','checklist-3.png','meeting-2.png','meeting-3.png','meeting-room-1.png','meeting1.png','price-tag.png','result.png','super-power.png','tag-1.png','tag-2.png');
+        $exlcude_files = array('asset-management-1.png','asset-management.png','audit-2.png','audit-3.png','big-data.png','checklist-2.png','checklist-3.png','meeting-2.png','meeting-3.png','meeting-room-1.png','meeting1.png','price-tag.png','result.png','super-power.png','tag-1.png','tag-2.png','static_icon_checklist.png','static_icon_file.png');
 
         foreach ($files as $file) {
             // Skip directories and hidden files
