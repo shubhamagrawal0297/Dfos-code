@@ -143,10 +143,29 @@ $this->load->view("layout/header");
                                                                     <label for="example-email-input" class="form-label">
                                                                         Module Type
                                                                     </label>
-                                                                    <select placeholder="Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;">
+                                                                    <select placeholder="Select Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Type</option>
                                                                         <?php foreach ($moduletype_list  as $key => $value) { ?>
                                                                             <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
                                                                         <?php } ?>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup -->
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Department
+                                                                    </label>
+                                                                    <select placeholder="Select Module Department" class="form-control m-input DynamicSelect" name="module_department" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Department</option>
+                                                                        <?php foreach ($departments  as $key => $value) { ?>
+                                                                            <option value="<?= $value->id ?>"><?= $value->master_name ?></option>
+                                                                        <?php } ?>
+                                                                        <option value="0">Others</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
@@ -167,7 +186,7 @@ $this->load->view("layout/header");
                                                             </div>
                                                         <?php endif; ?>
                                                         <!-- @maulik@01012025 ## new ui for module image selection -->
-                                                        <div class="row">
+                                                        <div class="row mt-2">
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
                                                                     <label for="example-text-input" class="form-label">
@@ -632,7 +651,7 @@ $this->load->view("layout/header");
                 // Prevent form submission
                 Swal.fire({
                     title: 'Error!',
-                    text: 'Module image is required.',
+                    text: 'Please select module image',
                     icon: 'error',
                 });
                 e.preventDefault(); // Stop the form from submitting

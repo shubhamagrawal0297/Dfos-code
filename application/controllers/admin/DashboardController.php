@@ -6556,6 +6556,8 @@ class DashboardController extends CI_Controller
             $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
             $data['moduletype_list'] = $this->CommonConnectionModel->getTableData("module_static");
 
+            //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup
+            $data['departments'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
             if ($isFilterCall) {
                 $data['design_option'] = true;
                 $this->load->view("dashboard/2025/dashboard_moduleselection_filter", $data);
