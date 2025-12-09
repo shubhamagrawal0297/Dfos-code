@@ -52,7 +52,7 @@ $this->load->view("layout/header");
 								<th>Parameter Name</th>
 								<th>Column Name</th>
 								<th>DataType</th>
-								<th>Lenght</th>
+								<th>Length</th>
 								<th>Action</th>
 							</tr>
 						</thead>

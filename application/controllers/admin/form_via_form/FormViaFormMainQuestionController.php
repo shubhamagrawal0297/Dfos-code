@@ -5870,8 +5870,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             if (strpos($excelDate, '.') !== false) {
                                 $answer = $excelDate;
                             } else {
-                                if ($excelDate != '') {
-                                    $unixDate = ($excelDate - 25569) * 86400;
+                                if ($excelDate != '' && $excelDate != 0) {
+                                    $unixDate = (floatval($excelDate) - 25569) * 86400;
                                     $answer = gmdate("d-m-Y", $unixDate);
                                 } else {
                                     $answer = '';
@@ -10404,8 +10404,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
-
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            
+            if(!empty($worksheet)){
+                $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            }
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);

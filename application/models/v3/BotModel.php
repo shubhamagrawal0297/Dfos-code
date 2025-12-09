@@ -65,7 +65,7 @@ class BotModel extends CI_Model{
             $paramNote = $botData->bot_note;
             
             //@kiran@11072024#botApiImplementation - Feature - Variables to be added in bot - (audit_id, form_id)
-            $param_conf->form_id= $form_id;
+            $param_conf->form_id= isset($form_id) ? $form_id : '';
             $param_conf->audit_id = $audit_id;
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
