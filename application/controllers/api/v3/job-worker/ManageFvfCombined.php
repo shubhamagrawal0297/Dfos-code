@@ -127,8 +127,26 @@ class ManageFvfCombined extends REST_Controller {
             foreach ($data_to_insert as &$d) {
                 $company_id = $d['company_id'] ?? null;
                 $shift_data = $this->get_shift_data($company_id);
+                $created_at = $d['created_at'] ?? null;
+                
+                if($created_at)
+                {
+                    $convertedDate = date("Y-m-d",strtotime($created_at));
+                    $shift_list = $this->SitefunctionIot->get_shift_data($company_id,$convertedDate,CURRENT_DATETIME);
+                    if($shift_list)
+                    {
+                        $d['shift_id'] = $shift_list->shift_id;
+                        $d['shift_name'] = $shift_list->shift_name;
+                    }
+                }
+                else
+                {
+                    $d['shift_id'] = null;
+                    $d['shift_name'] = null;
+                }
+                
+                /*
                 $matched_shift = null;
-
                 // created_at may be string; try to parse
                 $created_at = $d['created_at'] ?? null;
                 $report_seconds = null;
@@ -170,6 +188,7 @@ class ManageFvfCombined extends REST_Controller {
                     $d['shift_id'] = null;
                     $d['shift_name'] = null;
                 }
+                */
             }
             unset($d);
 
