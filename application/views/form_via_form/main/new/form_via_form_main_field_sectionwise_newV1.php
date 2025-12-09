@@ -8212,7 +8212,7 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
-            onchange: 'showDataPopUp(' + newEle + ')',
+            onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
         answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');
