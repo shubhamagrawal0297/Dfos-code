@@ -849,7 +849,14 @@ ob_start();*/
                                                 }
                                                 $ac_data = $value_q->answer ?? 0;
                                                 $mx_data = $main_question->scoring_max_range ?? 0;
-                                                $percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                //$percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                if ($mx_data != 0) {
+                                                    $ac_data_numeric = (float)$ac_data;
+                                                    $mx_data_numeric = (float)$mx_data;
+                                                    $percentage_dt = round(($ac_data_numeric / $mx_data_numeric) * 100 ,2);
+                                                } else {
+                                                    $percentage_dt = 0; // or any default value
+                                                }
                                                 $background = "#000000";
                                                 /*$remark = "";$bc_color = "";
                                                 if($percentage_dt >= 90){
