@@ -1691,35 +1691,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end@kiran
             
-            //@mitesh@04122025#Queue will only work if url is of workspace. remove this if condition to be work for all 
-            if(isWorkspaceUrl())
-            {
-                //@mitesh@19112025#ProcessJob
-                // $insertJob = [
-                //     'job_type' => 'send_email',
-                //     'payload'  => json_encode([
-                //         'email'=>'mitesh.panchal@dfos.ai',
-                //         'subject'=>'Dynamic Queue Testing '.date("Y-m-d H:i:s"),
-                //         'message'=>'Testing from Mitesh Panchal',
-                //     ]),
-                // ];
-
-                $insertJob = [
-                    'job_type' => 'manage_fvf_combined',
-                    'payload'  => json_encode([
-                        'audit_id'=>$fvf_main_audit_id,
-                        'api_url'=>site_url() . "api/v3/queue-job-worker/$fvf_main_audit_id" //passing api url to be call as there is issue in creating dynamic api url in cli 
-                    ]),
-                ];
-
-                //Insert the Job
-                $this->db->insert('jobs', $insertJob);
-                $jobId = $this->db->insert_id();
-                
-                //Process the Job
-                $this->Sitefunction->processJob($jobId);
-                //end@mitesh@19112025
-            }
+            //@mitesh@09122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id);
+            //end@mitesh@09122025#ProcessQueueForFvfCombined
             
             $status = "success";
             $message = "Audited successfully.";
