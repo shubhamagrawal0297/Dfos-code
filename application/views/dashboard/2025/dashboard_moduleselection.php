@@ -392,14 +392,22 @@ $this->load->view("layout/header");
             <?php
 
             //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation // Always show default images first
-            $default_images = array(
-                "assets/image_used/module_icons/static_icon_checklist.png",
-                "assets/image_used/module_icons/static_icon_file.png"
-            );
-            foreach ($default_images as $default_image) {
-                echo '<img src="' . site_url() . $default_image . '" alt="' . basename($default_image) . '" class="gallery-image" />';
-            }
+            // $default_images = array(
+            //     "assets/image_used/module_icons/static_icon_checklist.png",
+            //     "assets/image_used/module_icons/static_icon_file.png"
+            // );
+            // foreach ($default_images as $default_image) {
+            //     echo '<img src="' . site_url() . $default_image . '" alt="' . basename($default_image) . '" class="gallery-image" />';
+            // }
             //end@kiran@15072025
+            
+            //@kiran@08122025 - Import new icons in static icons directory
+            if(!empty($static_icons)) {
+                foreach ($static_icons as $icon) {
+                    echo '<img src="' . site_url() . $icon['path'] . '" alt="' . $icon['filename'] . '" class="gallery-image" data-filename="' . $icon['filename'] . '" />';
+                }
+            }
+            //end
 
             $current_company_id = $company_id;
             // echo '<pre>';print_r($current_company_id);
