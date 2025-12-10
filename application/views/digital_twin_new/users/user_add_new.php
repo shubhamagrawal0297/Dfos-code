@@ -207,13 +207,19 @@
             <div class="col-md-<?=($employee_salary_status == 1 ? 12 : 6);?>">
                 <div class="form-group">
                     <label>User modules</label>
-                    <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" multiple>
+                    <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules" multiple>
                         <option value="">Select Module</option>
+                        <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                         <?php foreach ($module_list as $module) : ?>
-                            <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                             <option value="<?= $module->module_id; ?>" <?=(is_array($selected_modules) && in_array($module->module_id, $selected_modules)) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllModules" name="checkAllModules">Select All
+							<span></span>
+						</label>
+					</div>
                 </div> 
             </div>
             <?php
@@ -352,3 +358,24 @@
     });
 </script>
 <!-- end -->
+<script>
+    //@kiran@10122025 - Improvement - Select All functionality for user modules multi select
+    var initiallySelectedModules = <?=isset($selected_modules) && !empty($selected_modules) ? json_encode($selected_modules) : '[]'; ?>;
+    $("#checkAllModules").click(function() {
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            // Select all modules when "Select All" is checked
+            $("#user_modules > option").prop("selected", "selected");
+        } else {
+            if (initiallySelectedModules.length === 0) {
+                // If initiallySelectedModules is empty, unselect everything
+                $("#user_modules > option").prop("selected", false);
+            } else {
+                // Restore only initially selected modules
+                $("#user_modules").val(initiallySelectedModules);
+            }
+        }
+        $("#user_modules").trigger("change");
+    });
+    //end@kiran@10122025
+</script>
