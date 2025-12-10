@@ -864,7 +864,8 @@ class DashboardController extends CI_Controller
             echo json_encode(['status' => false, 'message' => 'Please select Module Type']); exit;
         }
         if ($module_department == "") {
-            echo json_encode(['status' => false, 'message' => 'Please select Module Department']); exit;
+            $module_department = 0;
+            //echo json_encode(['status' => false, 'message' => 'Please select Module Department']); exit;
         }
         if ($module_image == "") {
             echo json_encode(['status' => false, 'message' => 'Module Image is required']); exit;
