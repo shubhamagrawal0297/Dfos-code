@@ -18,7 +18,7 @@
     }
 </style>
 
-<div id="validationMessageContainer" class="col-md-12"></div>
+<div id="validationMessageContainer" class="col-md-12 mt-1"></div>
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate>
 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" id="user_id_id" name="user_id" value="<?= $user_data->user_id ?? ''; ?>">
