@@ -1,4 +1,4 @@
-<?php if (!empty($all_data->categories)): ?>
+<?php if (!empty($all_data->modules)): ?>
     <?php
     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
@@ -99,9 +99,8 @@
         <div style="margin-top:20px">
             <?php
             $j = 0;
-            foreach ($all_data->categories as $categoryData):
-                $categoryModules = (array) $all_data->modules;
-                $categoryModules = $categoryModules[$categoryData->module_category_id];
+            foreach ($all_data->modules as $categoryData):
+                $categoryModules = $categoryData->category_modules;
             ?>
                 <div class="category-title">
                     <div class="text-[15px] category-label">
