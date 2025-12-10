@@ -257,7 +257,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 100% !important; margin:0 !important;">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
         <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">

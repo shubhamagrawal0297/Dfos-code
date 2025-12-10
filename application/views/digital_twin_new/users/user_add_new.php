@@ -27,7 +27,7 @@
     <input type="hidden" name="user_type" value="<?= $user_data->user_type ?? ''; ?>">
     <input type="hidden" name="user_role" value="<?= $user_data->user_role ?? ''; ?>">
     <!-- end -->
-    <div class="m-portlet__body">
+    <div class="m-portlet__body pt-2 pb-2">
         <div class="row userCreate">
             <div class="col-md-4">
                 <div class="form-group">
@@ -58,7 +58,7 @@
             <!-- @maulik@25102024 ## password masking -->
             <!-- @kiran@19032025 - Improvement - Password hide for all the users  -->
             <?php if(!$user_data || $user_role == 2){?>
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Password <span id="alert">*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
@@ -80,21 +80,21 @@
             <?php } ?>
             <!-- end -->
             
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Mobile No<small><span><strong>&nbsp;(Note : </strong>Please do not enter prefix country code.)</span></small></label>
                     <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No">
                     <div id="mobileNumberError1" class="error"></div>
                 </div>
             </div>
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Land Line No</label> 
                     <input id="LandLineNo1" class="form-control m-input" type="number" value="<?= $user_data->landline1 ?? ''; ?>" name="land_line_no1" placeholder="Land Line No" title="Land Line No">
                 </div>
             </div>
 
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label for="user_designation">Designation</label>
                     <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
@@ -111,7 +111,7 @@
                     </select>
                 </div>
             </div>
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Role Type</label> 
                     <select class="modulelist" id="role_type" name="role_type" style="width: 100%;">
@@ -126,7 +126,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Department</label>
                     <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
@@ -144,7 +144,7 @@
 
                 </div>
             </div>
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span> (<small>No need to add prefix in employee ID field</small>)</label>
                     <div style="display:flex;width: 100%;">
@@ -171,7 +171,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4 mt-2">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Date Of Joining (MM/DD/YY)</label>
                     <!-- <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : date('m/d/Y') ?>" class="date_of_joining form-control"> -->
@@ -179,12 +179,12 @@
                 </div>
             </div>
             <?php if($employee_salary_status == 1 && in_array($user_role, array(2,7))) : ?>
-                <div class="col-md-4 mt-2">
+                <div class="col-md-4 mt-1">
                     <label>Employee Salary (Monthly)</label>
                     <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
                 </div>
             <?php endif; ?>
-            <div class="col-md-12 mt-2">
+            <div class="col-md-12 mt-1">
                 <div class="form-group">
                     <label>User modules</label>
                     <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules" multiple>
@@ -207,7 +207,7 @@
             {
                 $special_access = json_decode($user_data->special_access, true);
             ?>
-            <div class="col-md-12 mt-2">
+            <div class="col-md-12 mt-1">
                 <div class="form-group">
                     <label class="form-label">Special Acess <span id="alert"></span></label>
                     <br>
