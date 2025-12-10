@@ -244,8 +244,8 @@ $this->load->view("layout/header");
                                 <select class="name form-control" id="moduleSelect" style="width: 100%;">
                                     <option></option>
                                     <?php foreach ($all_data->modules as $categoryId => $modules) : ?>
-                                        <?php foreach ($modules as $module) : ?>
-                                            <option data-category-id="<?= $categoryId ?>" value="<?= $module->module_id; ?>">
+                                        <?php foreach ($modules->category_modules as $module) : ?>
+                                            <option data-category-id="<?= $modules->module_category_id ?>" value="<?= $module->module_id; ?>">
                                                 <?= $module->module_name; ?>
                                             </option>
                                         <?php endforeach; ?>
