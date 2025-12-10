@@ -3939,5 +3939,9 @@ $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRL
 $route['admin/department/sorting'] = 'admin/reason_master/ReasonMasterController/sortDepartment';
 $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterController/saveDepartmentSorting';
 
+//@kiran@01102024
+$route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+//end
+
 ?>
 
