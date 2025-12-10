@@ -82,8 +82,9 @@
             
             <div class="col-md-4 mt-1">
                 <div class="form-group">
-                    <label class="form-label">Mobile No<small><span><strong>&nbsp;(Note : </strong>Please do not enter prefix country code.)</span></small></label>
+                    <label class="form-label">Mobile No</label>
                     <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No">
+                    <small><span><strong>&nbsp;(Note : </strong>Please do not enter prefix country code.)</span></small>
                     <div id="mobileNumberError1" class="error"></div>
                 </div>
             </div>
@@ -144,9 +145,9 @@
 
                 </div>
             </div>
-            <div class="col-md-4 mt-1">
+            <div class="col-md-8 mt-1">
                 <div class="form-group">
-                    <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span> (<small>No need to add prefix in employee ID field</small>)</label>
+                    <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span><small>(No prefix needed in employee ID field.)</small></label>
                     <div style="display:flex;width: 100%;">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
@@ -170,7 +171,6 @@
                     <!-- end -->
                 </div>
             </div>
-
             <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Date Of Joining (MM/DD/YY)</label>
@@ -187,7 +187,7 @@
             <div class="col-md-12 mt-1">
                 <div class="form-group">
                     <label>User modules</label>
-                    <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules" multiple>
+                    <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules_create" multiple>
                         <option value="">Select Module</option>
                         <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                         <?php foreach ($module_list as $module) : ?>
@@ -196,7 +196,7 @@
                     </select>
                     <div class="m-checkbox-inline mt-1">
 						<label class="m-checkbox m-checkbox--brand">
-							<input type="checkbox" id="checkAllModules" name="checkAllModules">Select All
+							<input type="checkbox" id="checkAllModules_create" name="checkAllModules_create">Select All
 							<span></span>
 						</label>
 					</div>
@@ -211,9 +211,9 @@
                 <div class="form-group">
                     <label class="form-label">Special Acess <span id="alert"></span></label>
                     <br>
-                    <input class="" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
-                    <input class="" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
-                    <input class="" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model
                 </div> 
             </div>
             <?php
@@ -341,21 +341,21 @@
 <script>
     //@kiran@10122025 - Improvement - Select All functionality for user modules multi select
     var initiallySelectedModules = <?=isset($selected_modules) && !empty($selected_modules) ? json_encode($selected_modules) : '[]'; ?>;
-    $("#checkAllModules").click(function() {
+    $("#checkAllModules_create").click(function() {
         var isChecked = $(this).prop('checked');
         if (isChecked) {
             // Select all modules when "Select All" is checked
-            $("#user_modules > option").prop("selected", "selected");
+            $("#user_modules_create > option").prop("selected", "selected");
         } else {
             if (initiallySelectedModules.length === 0) {
                 // If initiallySelectedModules is empty, unselect everything
-                $("#user_modules > option").prop("selected", false);
+                $("#user_modules_create > option").prop("selected", false);
             } else {
                 // Restore only initially selected modules
-                $("#user_modules").val(initiallySelectedModules);
+                $("#user_modules_create").val(initiallySelectedModules);
             }
         }
-        $("#user_modules").trigger("change");
+        $("#user_modules_create").trigger("change");
     });
     //end@kiran@10122025
 </script>

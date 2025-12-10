@@ -172,7 +172,7 @@
 
     <div class="m-portlet__body">
         <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">
                         User Name 
@@ -181,9 +181,7 @@
                     <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" title="First Name" disabled>
                 </div>
             </div>
-        </div>
-        <div class="row">
-			<div class="col-md-6">
+			<div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">User Role <span id="alert">*</span></label>
                     <select class="form-control m-select2" id="user_role_id" name="user_role" style="width:100%;" <?= ($user_role == 5) ? 'disabled' : '' ?>> <!-- @maulik@03102024 - disabled user role selection for normal admin -->>
@@ -203,7 +201,7 @@
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">User Type <span id="alert">*</span></label>
                     <select class="form-control m-select2" id="user_type_id" name="user_type" style="width:100%;">
@@ -212,9 +210,53 @@
 					</select>
                 </div>
             </div>
+			<div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-label">Mobile Number </label> 
+                    <input id="mobile_number" type="number" class="form-control m-input" name="mobile_number" value="<?=!empty($user_data->mobile_number) ? $user_data->mobile_number : '';?>" placeholder="Mobile Number" style="width:100%;" oninput="validateMobileNumber()">
+					<small><span>(<strong>Note : </strong>Please do not enter prefix country code.)</span></small>
+					<div id="mobileNumberError" class="error"></div>
+                </div>
+            </div>
+			<div class="col-md-4 mt-4" id="manpowerDiv">
+                <div class="form-group">
+					<div class="m-checkbox-inline">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="is_man_power_planning" value="1" name="is_man_power_planning" <?=!empty($user_data) && $user_data->is_man_power_planning == 1 ? "checked" : '';?> >Manpower Planning
+							<span></span>
+						</label>
+					</div>
+                </div>
+            </div>
+			<div class="col-md-4 userGroupDiv">
+                <div class="form-group">
+                    <label class="form-label">User group (User Persona Group) </label>
+                    <select class="form-control m-select2" placeholder="Modules" id="user_group" name="user_group" style="width:100%;">
+						<option value=""></option>
+						<option value="0">NA</option>
+						<?php foreach ($user_group as $key => $value) { 
+							$selected_group = isset($user_data->group_id) && ($user_data->group_id == $value->id) ? 'selected' : '';
+						?>
+						<option value="<?=$value->id;?>" <?= $selected_group ?>><?=$value->name;?></option>
+						<?php
+						}
+						?>
+					</select>
+                </div>
+            </div>
+			<div class="col-md-4 mt-4 aggrigrationmodule" style="display: <?=$user_data->user_role == "5" ? 'block' : 'none';?>;" >
+                <div class="form-group">
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >Enable Aggregate Dashboard
+							<span></span>
+						</label>
+					</div>
+                </div>
+            </div>
         </div>
         <div class="row">
-            <div class="col-md-6 moduleAssignView">
+            <div class="col-md-12 moduleAssignView">
                 <div class="form-group">
                     <label class="form-label">User Modules Mapping</label>
                     <select class="form-control m-select2" placeholder="Modules" id="user_modules" name="user_modules[]" style="width:100%;" multiple>
@@ -235,18 +277,9 @@
 					</div>
                 </div>
             </div>
-
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label class="form-label">Mobile Number</label> 
-                    <input id="mobile_number" type="number" class="form-control m-input" name="mobile_number" value="<?=!empty($user_data->mobile_number) ? $user_data->mobile_number : '';?>" placeholder="Mobile Number" style="width:100%;" oninput="validateMobileNumber()">
-					<span><strong>Note : </strong>Please do not enter prefix country code.</span>
-					<div id="mobileNumberError" class="error"></div>
-                </div>
-            </div>
         </div>
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-12">
                 <div class="form-group">
                     <label class="form-label">Resources</label>
                     <select class="form-control m-select2" id="user_resources" name="user_resources[]" style="width:100%;" multiple>
@@ -266,36 +299,9 @@
 					</div>
                 </div>
             </div>
-
-            <div class="col-md-6" id="manpowerDiv">
-                <div class="form-group">
-					<div class="m-checkbox-inline">
-						<label class="m-checkbox m-checkbox--brand">
-							<input type="checkbox" id="is_man_power_planning" value="1" name="is_man_power_planning" <?=!empty($user_data) && $user_data->is_man_power_planning == 1 ? "checked" : '';?> >Manpower Planning
-							<span></span>
-						</label>
-					</div>
-                </div>
-            </div>
         </div>
         <div class="row">
-            <div class="col-md-6 userGroupDiv">
-                <div class="form-group">
-                    <label class="form-label">User group (User Persona Group) </label>
-                    <select class="form-control m-select2" placeholder="Modules" id="user_group" name="user_group" style="width:100%;">
-						<option value=""></option>
-						<option value="0">NA</option>
-						<?php foreach ($user_group as $key => $value) { 
-							$selected_group = isset($user_data->group_id) && ($user_data->group_id == $value->id) ? 'selected' : '';
-						?>
-						<option value="<?=$value->id;?>" <?= $selected_group ?>><?=$value->name;?></option>
-						<?php
-						}
-						?>
-					</select>
-                </div>
-            </div>
-            <div class="col-md-6 moduleAdminDiv">
+            <div class="col-md-12 moduleAdminDiv">
                 <div class="form-group">
                     <label class="form-label">Modules For Admin Purpose </label>
                     <select class="form-control m-select2" placeholder="Modules" id="user_admin_modules" name="user_admin_modules[]" style="width:100%;" multiple>
@@ -324,19 +330,6 @@
 					<!-- end -->
                 </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-md-6 aggrigrationmodule" style="display: <?=$user_data->user_role == "5" ? 'block' : 'none';?>;" >
-                <div class="form-group">
-					<div class="m-checkbox-inline mt-1">
-						<label class="m-checkbox m-checkbox--brand">
-							<input name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >Enable Aggregate Dashboard
-							<span></span>
-						</label>
-					</div>
-                </div>
-            </div>
-            
         </div>
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
