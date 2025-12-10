@@ -63,6 +63,10 @@ class BotModel extends CI_Model{
 
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[]; //Ex : { "test" : "hello", "wow" : "What"}
             $paramNote = $botData->bot_note;
+
+            if ($param_conf === null) {
+                $param_conf = (object)[];
+            }
             
             //@kiran@11072024#botApiImplementation - Feature - Variables to be added in bot - (audit_id, form_id)
             $param_conf->form_id= isset($form_id) ? $form_id : '';
