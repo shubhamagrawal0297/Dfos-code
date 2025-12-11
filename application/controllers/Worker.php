@@ -82,7 +82,7 @@ class Worker extends CI_Controller
                     case 'send_email':
                         $argmail = (object) $payload;
 
-                        for ($i = 0; $i <= 5; $i++) {
+                        for ($i = 0; $i <= 20; $i++) {
                             $isSent = $this->EmailModel->sendMailNew($argmail);
                         }
                         if ($isSent) {

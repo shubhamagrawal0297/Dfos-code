@@ -2948,12 +2948,12 @@ class FormViaFormWebController extends CI_Controller
         }
     }
     //@end
-
+    
     //@gunjan@24062024-function for sending NC audits for approvals
     public function formviaformApproveAudit()
     {
         $ids = $this->input->post('approveAudit');
-        $fvf_main_ans_id = implode(',', $ids);
+        $fvf_main_ans_id = !empty($ids) ? implode(',', $ids) : '';
         //print_r($fvf_main_ans_id);die;
         $sentForApproval = 1;
         if (!empty($fvf_main_ans_id)) {

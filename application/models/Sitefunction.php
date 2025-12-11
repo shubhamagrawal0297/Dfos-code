@@ -2356,4 +2356,39 @@ class SiteFunction extends CI_Model
 
         log_message('info',"Job ID {$jobId} triggered successfully!\nCommand = ".$command);
     }
+
+    //@mitesh@09122025#ProcessQueueForFvfCombined
+    public function addQueueForFvfCombined($auditId)
+    {
+        if(isWorkspaceUrl())
+        {
+            //@mitesh@19112025#ProcessJob
+            
+            //For TESTING sending 20 emails
+            // $insertJob = [
+            //     'job_type' => 'send_email',
+            //     'payload'  => json_encode([
+            //         'email'=>'mitesh.panchal@dfos.ai',
+            //         'subject'=>'Dynamic Queue Testing '.date("Y-m-d H:i:s"),
+            //         'message'=>'Testing from Mitesh Panchal',
+            //     ]),
+            // ];
+
+            $insertJob = [
+                'job_type' => 'manage_fvf_combined',
+                'payload'  => json_encode([
+                    'audit_id'=>$auditId,
+                    'api_url'=>site_url() . "api/v3/queue-job-worker/".$auditId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+            //end@mitesh@19112025
+        }
+    }
 }

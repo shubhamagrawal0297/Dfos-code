@@ -1,4 +1,4 @@
-<?php if (!empty($all_data->categories)): ?>
+<?php if (!empty($all_data->modules)): ?>
     <?php
     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
@@ -99,9 +99,8 @@
         <div style="margin-top:20px">
             <?php
             $j = 0;
-            foreach ($all_data->categories as $categoryData):
-                $categoryModules = (array) $all_data->modules;
-                $categoryModules = $categoryModules[$categoryData->module_category_id];
+            foreach ($all_data->modules as $categoryData):
+                $categoryModules = $categoryData->category_modules;
             ?>
                 <div class="category-title">
                     <div class="text-[15px] category-label">
@@ -169,10 +168,10 @@
                                                     class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
                                                         <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
                                                     module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
-                                                    <?php if ($target == 2): ?> onclick="return handleModuleExpiry(
+                                                    onclick="return handleModuleExpiry(
                                                             <?= $value->show_expiry_alert_on_click ?>, 
                                                             '<?= addslashes($value->show_expiry_alert_on_click_message) ?>'
-                                                        )" <?php endif; ?> href="<?= $url ?>">
+                                                        )" href="<?= $url ?>">
 
                                                     <div class="py-[10px] px-[10px] module-section">
                                                         <img src="<?= $image_url; ?>" alt=""

@@ -125,6 +125,29 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     input.select2-search__field:placeholder-shown {
         /* background-color: red !important; */
     }
+
+    #userAddEditView{
+        max-width: 100% !important;
+        margin:0 !important;
+        padding-left:15px;
+        margin-top:10px !important;
+        margin-bottom:10px !important;
+    }
+    #map-usermodel{
+        max-width: 100% !important;
+        margin:0 !important;
+        padding-left:15px;
+        margin-top:10px !important;
+        margin-bottom:10px !important;
+    }
+    #maparea{
+        max-width: 100% !important;
+        margin:0 !important;
+        padding-left:15px;
+        margin-top:10px !important;
+        margin-bottom:10px !important;
+    }
+
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -193,8 +216,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 
 <!-- Models View -->
 <div class="modal fade" id="map-usermodel" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" style="max-width:780px;">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
+        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">
                     Map User
@@ -229,8 +252,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     </div>
 </div>
 <div class="modal fade" id="maparea" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
+        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">
                     Area Map
@@ -248,8 +271,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
+        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">
                     User Details

@@ -864,7 +864,8 @@ class DashboardController extends CI_Controller
             echo json_encode(['status' => false, 'message' => 'Please select Module Type']); exit;
         }
         if ($module_department == "") {
-            echo json_encode(['status' => false, 'message' => 'Please select Module Department']); exit;
+            $module_department = 0;
+            //echo json_encode(['status' => false, 'message' => 'Please select Module Department']); exit;
         }
         if ($module_image == "") {
             echo json_encode(['status' => false, 'message' => 'Module Image is required']); exit;
@@ -6726,7 +6727,7 @@ class DashboardController extends CI_Controller
                 $this->session->set_userdata('is_user_logged_in', $module_session);
             }
 
-            $url  = site_url() . "api/v3/module-list?user_id=" . $this->user_id . "&module_id=" . $search_data;
+            $url  = site_url() . "api/v4/module-list?user_id=" . $this->user_id . "&module_id=" . $search_data;
             $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             $data['module_list_api_result'] = $module_list;
 

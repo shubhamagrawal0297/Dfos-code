@@ -3657,6 +3657,11 @@ class UserController extends CI_Controller
 
     public function getUserModulesName($module_id)
     {
+        $module_id = trim($module_id, ',');
+        if(!$module_id){
+            return '';
+        }
+
         $listQuery = "SELECT GROUP_CONCAT(module_name) AS user_modules FROM modules WHERE module_id IN ($module_id);";
         $result = $this->db->query($listQuery)->row();
         if($result)
