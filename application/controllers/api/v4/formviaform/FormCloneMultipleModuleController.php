@@ -607,7 +607,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
         foreach($informationForms as $form){
             $new_information_form_id = $this->cloneFormDataOptimized($form, $new_form_id, $moduleData);
            
-            //@kiran@19022025 - Update TypeID for information Form Node
+            //@kiran@11122025 - Update TypeID for information Form Node
             $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_information_form_id} WHERE fvf_main_form_id = {$new_form_id} AND typeID = {$form->fvf_main_form_id}");
         }
 
