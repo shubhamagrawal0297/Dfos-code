@@ -3943,5 +3943,9 @@ $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterContr
 $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
 //end
 
+#@mitesh@11122025#DashboardHighlights
+$route['admin/settings/manage_highlights'] = 'admin/settings/HighlightController/index';
+#end@mitesh@11122025#DashboardHighlights
+
 ?>
 

@@ -442,6 +442,16 @@ if($module_id){
                                 }
                                 ?>
                             <?php endif; ?>
+
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/settings/manage_highlights'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">Manage Highlights</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                     <?php /*else : ?>
