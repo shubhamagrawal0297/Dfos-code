@@ -15880,6 +15880,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
 
+        if(!$linkedFormID)
+        {
+            $this->session->set_flashdata('error', 'Please upload information form questions using standard excel upload'); //echo "last555";
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
         // Check entry in audit table for linked form
         $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows(); #NPD_PQCS_DELETE_AND_REUPLOAD
 

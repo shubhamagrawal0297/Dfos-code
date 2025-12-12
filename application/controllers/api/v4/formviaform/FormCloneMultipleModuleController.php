@@ -151,7 +151,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
             'information_forms' => $this->db->from('form_via_form_main_forms')
                 ->where('linked_main_form', $formId)
                 ->where('is_informationform', 1)
-                ->where('deleted_at', '0000-00-00 00:00:00')
+                // ->where('deleted_at', '0000-00-00 00:00:00')
                 ->get()->result(),
                 
             'sequence_approvers' => $this->db->get_where('form_via_form_main_approvers', [
@@ -605,8 +605,12 @@ class FormCloneMultipleModuleController extends REST_Controller {
         if(!$informationForms) return;
         
         foreach($informationForms as $form){
-            $this->cloneFormDataOptimized($form, $new_form_id, $moduleData);
+            $new_information_form_id = $this->cloneFormDataOptimized($form, $new_form_id, $moduleData);
+           
+            //@kiran@11122025 - Update TypeID for information Form Node
+            $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_information_form_id} WHERE fvf_main_form_id = {$new_form_id} AND typeID = {$form->fvf_main_form_id}");
         }
+
     }
 
     private function cloneExternalFormDataOptimized($formData, $new_form_id, $externalForms) {

@@ -1940,6 +1940,9 @@ Class FormViaFormMainModel extends CI_Model
         //@kiran@03072025#feature_answer_remark_label
         $data->answer_remark_label = $question_data->answer_remark_label;
 
+        //@kiran@12122025 - is_camera_only added
+        $data->is_camera_only = $question_data->is_camera_only;
+
         //@kiran@06052025 - Bluetooth range issue
         if($data->number_max_range <= 0){
             $data->number_min_range = '0';
