@@ -3945,6 +3945,10 @@ $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/module
 
 #@mitesh@11122025#DashboardHighlights
 $route['admin/settings/manage_highlights'] = 'admin/settings/HighlightController/index';
+$route['admin/settings/save_highlights'] = 'admin/settings/HighlightController/store';
+$route['admin/settings/highlights/edit/(:num)'] = 'admin/settings/HighlightController/index/$1';
+$route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightController/delete/$1';
+$route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
 #end@mitesh@11122025#DashboardHighlights
 
 ?>
