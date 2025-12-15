@@ -25,6 +25,11 @@ class FormViaFormGuiNewController extends CI_Controller {
      
     public function formViaFormGuiFlowNew(){
 
+        if($this->session->flashdata('error')){
+            // echo $this->session->flashdata('error');
+            // exit;
+        }
+
         // @Nilesh@12052025##- get theme type new ui or old ui
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
@@ -103,8 +108,8 @@ class FormViaFormGuiNewController extends CI_Controller {
             return;
         }
         else{
-             $this->session->set_flashdata('error', "The workflow name already exists in the current module");
-             return;
+            $this->session->set_flashdata('error', "The workflow name already exists in the current module");
+            return;
         }
         //@end
         //return $this->FormViaFormMainModel->updateformnamevalue($fieldname,$form_name_id,$data,$formtable);  
