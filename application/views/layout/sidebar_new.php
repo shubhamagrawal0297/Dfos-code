@@ -409,7 +409,7 @@ if($module_id){
                                 }
                                 else if($user_role == 2)
                                 {
-                                    $can_access_highlights = false;
+                                    $can_access_highlights = true;
                                 }
                                 
                                 ?>
