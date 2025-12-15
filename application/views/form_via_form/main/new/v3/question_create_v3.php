@@ -157,12 +157,12 @@ tfoot tr td {
                     <table id="questionsTable" class="table table-bordered m-0" style="width:100%; border-collapse: separate; border-spacing: 0;">
                         <thead>
                             <tr>
-                                <th style="width: 8%; border-right: 1px solid #dee2e6 !important;">Field ID</th>
-                                <th style="width: 37%; border-right: 1px solid #dee2e6 !important;">Question</th>
-                                <th style="width: 20%; border-right: 1px solid #dee2e6 !important;">Answer Types</th>
+                                <th style="width: 10%; border-right: 1px solid #dee2e6 !important;">Field ID</th>
+                                <th style="width: 38%; border-right: 1px solid #dee2e6 !important;">Question</th>
+                                <th style="width: 18%; border-right: 1px solid #dee2e6 !important;">Answer Types</th>
+                                <th style="width: 15%;border-right: 1px solid #dee2e6 !important;">Universal Tag ID</th>
                                 <th style="width: 10%; border-right: 1px solid #dee2e6 !important;">Settings</th>
-                                <th style="width: 5%;border-right: 1px solid #dee2e6 !important;">Action</th>
-                                <th style="width: 25%;">Universal Tag ID</th>
+                                <th style="width: 10%;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="questionsTableBody">
@@ -639,4 +639,63 @@ function deleteQuestion(question_id_delete) {
         }
     });
 }
+</script>
+
+<script>
+    function showInformationSettings(fieldId){
+        if(!fieldId){
+            return false;
+        }
+        const answerType = $('#row_' + fieldId).find('.answer-type').val();
+
+        // Remove existing modal if any
+        $('.modal-backdrop').remove();
+        $('.modal').remove();
+
+        // Load settings via AJAX
+        $.ajax({
+            url: site_url + 'admin/form_via_form/v3/FormQuestionCreateController/get_information_settings/' + fieldId,
+            type: 'POST',
+            data: {
+                field_id: fieldId,
+                answer_type: answerType
+            },
+            success: function(response) {
+                
+                // Append modal to body
+                $('body').append(response);
+                
+                // Initialize modal
+                const modal = $('#informationModal_' + fieldId);
+                
+                // Initialize Select2 in modal if exists
+                if ($.fn.select2) {
+                    modal.find('.m-select2').select2({
+                        width: '100%'
+                    });
+                }
+                
+                // Show modal
+                modal.modal('show');
+                
+                // Handle modal hidden event
+                modal.on('hidden.bs.modal', function() {
+                    $(this).remove();
+                    $('.modal-backdrop').remove();
+                });
+                
+                // Save settings button
+                modal.find('.save-information-btn').click(function() {
+                    saveInformationSettings(fieldId, answerType, modal);
+                });
+
+            },
+            error: function(xhr, status, error) {
+                alert('Error loading settings: ' + error);
+            }
+        });
+    }
+    function saveInformationSettings(fieldId, answerType, modal){
+        
+    }
 </script>

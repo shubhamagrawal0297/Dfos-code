@@ -61,12 +61,25 @@ class FormQuestionCreateController extends CI_Controller {
         $this->load->view('form_via_form/main/new/v3/question_create_v3',$data);
     }
 
-    function getQuestions($form_id,$section_id){
+    function getQuestions($form_id,$section_id,$notid=null){
         $this->db->select('*');
         $this->db->from('form_via_form_main_fields');
         $this->db->where('fvf_main_form_id', $form_id);
         $this->db->where('fvf_section_id', $section_id);
         $this->db->where('deleted_at', 0);
+        $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");
+        $query = $this->db->get();
+        return $query->result();
+    }
+    function drillDownRelationalQuestions($form_id,$section_id,$notID){
+        $this->db->select('*');
+        $this->db->from('form_via_form_main_fields');
+        $this->db->where('fvf_main_form_id', $form_id);
+        $this->db->where('fvf_section_id', $section_id);
+        $this->db->where('deleted_at', 0);
+        $this->db->where('fvf_main_field_id !=',$notID);
+        $this->db->where('is_hide_question',0);
+        $this->db->where_in('fvf_main_field_type',['Api','DrillDown']);
         $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");
         $query = $this->db->get();
         return $query->result();
@@ -91,12 +104,7 @@ class FormQuestionCreateController extends CI_Controller {
         // Generate a temporary field ID for new rows
         $temp_field_id = 'temp_' . time();
         $data['row_number'] = $row_number;
-        $data['question_data'] = (object)[
-            'fvf_main_field_id' => $temp_field_id,
-            'fvf_main_field_name' => '',
-            'fvf_main_field_type' => 'Textbox',
-            'universal_tag_id' => ''
-        ];
+        $data['question_data'] = null;
         // Load the template view
         $this->load->view('form_via_form/main/new/v3/question_row_template', $data);
     }
@@ -148,6 +156,40 @@ class FormQuestionCreateController extends CI_Controller {
         ];
         
         echo $this->load->view('form_via_form/main/new/v3/settings_modal_layout', $modal_data, TRUE);
+    }
+
+    public function get_information_settings($field_id)
+    {
+        $answer_type = $this->input->post('answer_type');
+        $question_id = $this->input->post('question_id') ?: $field_id;
+        
+        // Load question data from database
+        $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*");
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show,module_id,company_id");
+        $relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
+
+        $this->load->model('FormViaFormMainModel');
+        $array_arg = array("company_id" => $formData->company_id, "global_tag_type" => "question", "id" => $question_id, "fvf_main_form_id" => $formData->fvf_main_form_id, "module_id" => $formData->module_id);
+        $globaltag_list = $this->FormViaFormMainModel->formviaformMainQuestionTagsBymodule($array_arg);
+
+        // Drilldown Answer type related tab
+        $aPIDataTabStyle = $question_data->fvf_main_field_type == 'DrillDown' ? true : false; 
+
+        // Load the common modal layout
+        $modal_data = [
+            'field_id' => $question_data->fvf_main_field_id ?? 'new',
+            'modal_title' => $question_data->fvf_main_field_name ?? 'New Question',
+            'answer_type' => $question_data->fvf_main_field_type ?? 'Textbox',
+            'qvalue' => $question_data, // The question data object
+            'mainform_data' => $formData ?? null,
+            'aPIDataTabStyle' => $aPIDataTabStyle ?? 'none',
+            'Esgflags' => $Esgflags ?? [],
+            'globaltag_list' => $globaltag_list ?? [],
+            'ncapprovers' => $ncapprovers ?? [],
+            'relational_data' => $relational_data ?? []
+        ];
+
+        echo $this->load->view('form_via_form/main/new/v3/information_modal_layout', $modal_data, TRUE);
     }
     
     public function deleteQuestion() 

@@ -61,34 +61,37 @@ $icon_base_url = site_url('assets/image_used/');
             <option value="DrillDown" data-rel="<?= $icon_base_url; ?>external-drive.svg" <?= $answer_type == 'DrillDown' ? 'selected' : ''; ?>>DrillDown</option>
     </td>
     <td style="border-right: 1px solid #dee2e6 !important;">
+        <input type="text" name="tag_id[]" value="<?= htmlspecialchars($tag_id); ?>" class="form-control tag-id" placeholder="Enter tag ID">
+    </td>
+    <td style="border-right: 1px solid #dee2e6 !important;">
         <div class="btn-group">
-            <button type="button" class="btn btn-sm btn-outline-primary settings-btn" data-field-id="<?= $field_id; ?>" data-answer-type="<?= $answer_type; ?>">
+            <button type="button" class="btn btn-sm btn-outline-primary settings-btn" data-field-id="<?= $field_id; ?>" data-answer-type="<?= $answer_type; ?>" 
+            <?=empty($question_data->fvf_main_field_id) ? 'disabled' : '';?> >
                 <i class="la la-cog"></i> Settings
             </button>
         </div>
     </td>
-    <td style="border-right: 1px solid #dee2e6 !important;">
+    <td>
         <div class="dropdown">
             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                 <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
             </a>
             <div class="dropdown-menu dropdown-menu-right">
-                <a class="dropdown-item" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Information</a>
-                <a class="dropdown-item" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Clone</a>
-                <?php if($question_data->fvf_main_field_type == 'Dropdown'):?>
-                    <a class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>">
-                        <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Add Dropdown Questions
+                <?php if(!empty($question_data->fvf_main_field_id)):?>
+                    <a class="dropdown-item" href="" onclick="return showInformationSettings('<?=$field_id;?>')">
+                        <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Information
                     </a>
-                <?php endif;?>
-                <?php if($question_data):?>
+                    <a class="dropdown-item" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Clone</a>
+                    <?php if($question_data && $question_data->fvf_main_field_type == 'Dropdown'):?>
+                        <a class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>">
+                            <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Add Dropdown Questions
+                        </a>
+                    <?php endif;?>
                     <a class="dropdown-item" href="" onclick="return deleteQuestion(<?=$field_id;?>)">
                         <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Delete Question">Delete
                     </a>
                 <?php endif;?>
             </div>
         </div>
-    </td>
-    <td>
-        <input type="text" name="tag_id[]" value="<?= htmlspecialchars($tag_id); ?>" class="form-control tag-id" placeholder="Enter tag ID">
     </td>
 </tr>
