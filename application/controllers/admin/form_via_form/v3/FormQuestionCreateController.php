@@ -192,8 +192,7 @@ class FormQuestionCreateController extends CI_Controller {
         echo $this->load->view('form_via_form/main/new/v3/information_modal_layout', $modal_data, TRUE);
     }
     
-    public function deleteQuestion() 
-    {
+    public function deleteQuestion() {
         $question_id = $this->input->post('question_id');
         
         if (!$question_id) {
@@ -237,22 +236,489 @@ class FormQuestionCreateController extends CI_Controller {
         }
     }
     
-    public function store_question(){
+    public function storeQuestion() {
+
         // In your controller's store method
+        $form_id = $this->input->post('form_id');
+        $section_id = $this->input->post('section_id');
         $field_ids = $this->input->post('field_id');
         $names = $this->input->post('name');
         $types = $this->input->post('type');
         $tag_ids = $this->input->post('tag_id');
 
         foreach ($field_ids as $index => $field_id) {
-            if (strpos($field_id, 'temp_') === 0) {
-                // New question - insert
-                $this->formviaform_model->insert_question($field_id, $names[$index], $types[$index], $tag_ids[$index]);
+
+            $sanitized_question = str_replace(array('-->', '<--'), '', trim($names[$index]));
+            if(!$sanitized_question)continue;
+
+            $ques_data = array(
+                "fvf_main_form_id" => $form_id,
+                "fvf_section_id" => $section_id,
+                "fvf_main_field_type" => $types[$index] ?? 'Textbox', 
+                "universal_tag_id" => $tag_ids[$index] ? $tag_ids[$index] : null,
+                "fvf_main_field_name" => trim($sanitized_question),
+                "fvf_main_field_nc_name" => "",
+                "fvf_main_field_mask_name" => "",
+                "global_tag_id" => 0,
+                "is_nc_label_first" => 0,
+                "is_nc_label_second" => 0,
+                "is_nc_label_third" => 0,
+                "is_nc_label_fourth" => 0,
+                "scoring_min_range" => 0,
+                "scoring_max_range" => 0,
+                "scoring_step_range" => 0,
+                "is_critical_point_mapping" => 0,
+                "show_external_view_flag" => 0,
+                "is_camera_only" => 0,
+                "is_answer_image" => 0,
+                "image_attachment_mandatory" => 0,
+                "question_resources" => '',
+                "question_material" => '',
+                "question_user" => '',
+                "is_answer_remark" => '',
+                "is_nc_flag" => 0,
+                "is_improvement" => 0,
+                "is_task_completion_image_required" => 0,
+                "is_dynamic_completion_date" => 0,
+                "is_autofill_answer" => 0,
+                "is_value" => NULL,
+                "api_url" => NULL,
+                "api_param_name" => NULL,
+                "api_parameters" => '',
+                "fvf_max_question_number" => '',
+                "is_displayIn_QR" => NULL,
+                "displayIngreaterEqual" => 0,
+                "displayInlesserEqual" => 0,
+                "linked_module_id" => '',
+                "linked_checksheet_id" => '',
+                "linked_question_id" => '',
+                "linked_range_type" => '',
+                "special_barcode_module_id" => '',
+                "special_barcode_checksheet_id" => '',
+                "special_barcode_question_id" => '',
+                "special_barcode_parameters" => '',
+                "is_concern_question" => 0,
+                "is_rpn_question" => 0,
+                "esg_report_flag" => null,
+                "esg_answer_formula" => null,
+                "is_hide_question" => 0,
+                "api_view_type" => '',
+                "number_min_range" => NULL,
+                "number_max_range" => NULL,
+                "is_remark_outrange" => 0,
+                "is_answer_remark_required" => NULL,
+                "is_value_operation" => 1,
+                "is_option_shuffle" => NULL,
+                "is_local_directory" => NULL,
+                "local_directory_path" => NULL,
+                "is_value_approval" => NULL,
+                "is_fetchqty_btn" => NULL,
+                "is_energy_consumption_formula" => NULL,
+                "is_energy_difference_report" => NULL,
+                "is_submit_onselect" => NULL,
+                "is_na" => 0,
+                "is_countermeasure_required" => 0,
+                "is_targetdate_required" => 0,
+                "is_nc_hold" => NULL,
+                "is_qrcode_answer" => 0,
+                "is_qrcode_showalert" => 0,
+                "qr_linked_checksheet_id" => '',
+                "qr_linked_question_id" => '',
+                "radio_viewtype" => 0,
+                "is_outrange_nc_enabled" => 0
+            );
+            if (strpos($field_id, 'new_') === 0) {
+                $ques_data['created_at'] = CURRENT_DATETIME;
+                $this->Sitefunction->insertData("form_via_form_main_fields", $ques_data);
             } else {
                 // Existing question - update
-                $this->formviaform_model->update_question($field_id, $names[$index], $types[$index], $tag_ids[$index]);
+                $ques_data['updated_at'] = CURRENT_DATETIME;
+                $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id" , $field_id, $ques_data);
             }
         }
+
+        $this->session->set_flashdata('success', 'Questions created Successfully');
+        redirect($_SERVER['HTTP_REFERER']);
     }
+
+    /* ----------------------------------- Answer options --------------------------------*/
+    public function saveQuestionOptions() {
+        // Set JSON header
+        header('Content-Type: application/json');
+
+        try {
+            $field_id = $this->input->post('field_id');
+            $answer_type = $this->input->post('answer_type');
+            
+            if (!$field_id) {
+                echo json_encode(['success' => false, 'message' => 'Field ID is required']);
+                return;
+            }
+
+            // Process based on answer type
+            switch ($answer_type) {
+                case 'Radio':
+                case 'Checkbox':
+                case 'Dropdown':
+                    $this->saveOptionsWithType($field_id, $answer_type);
+                    break;
+                case 'Text':
+                case 'Textarea':
+                case 'Date':
+                case 'Number':
+                    $this->saveSimpleFieldOptions($field_id);
+                    break;
+                default:
+                    echo json_encode(['success' => false, 'message' => 'Unsupported answer type: ' . $answer_type]);
+                    return;
+            }
+        } catch (Exception $e) {
+            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+    private function saveOptionsWithType($field_id, $answer_type) {
+        // Get all posted data
+        $radio_viewtype = $this->input->post('radio_viewtype');
+        $answer_options = $this->input->post('answer_option');
+        $ans_option_values = $this->input->post('ans_option_value');
+        $is_notok_flags = $this->input->post('is_notok_flag');
+        $is_option_remark_required = $this->input->post('is_option_remark_required');
+        $enable_color_code_flags = $this->input->post('enable_color_code_flag');
+        $is_color_flags = $this->input->post('is_color_flag');
+        $removed_option_ids = $this->input->post('removed_option_ids');
+        
+        // Update main question field if it has viewtype (Radio specific)
+        if ($answer_type === 'Radio' && isset($radio_viewtype)) {
+            $update_data = [
+                'radio_viewtype' => $radio_viewtype ? 1 : 0,
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+            $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);
+        }
+        
+        // Get existing option IDs from database
+        $existing_options = $this->Sitefunction->fetchData(
+            "form_via_form_main_field_options", 
+            ['fvf_main_field_id' => $field_id], 
+            'fvf_main_field_option_id'
+        );
+        
+        $existing_option_ids = [];
+        foreach ($existing_options as $option) {
+            $existing_option_ids[] = $option->fvf_main_field_option_id;
+        }
+        
+        // Process deleted options
+        $deleted_ids = [];
+        if (!empty($removed_option_ids)) {
+            $deleted_ids = array_filter(explode(',', $deleted_options));
+            foreach ($deleted_ids as $deleted_id) {
+                if (is_numeric($deleted_id)) {
+                    $this->Sitefunction->deleteData("form_via_form_main_field_options", "fvf_main_field_option_id", $deleted_id);
+                }
+            }
+        }
+        
+        $processed_ids = [];
+        
+        // Handle options - both new and existing
+        if (!empty($answer_options)) {
+            foreach ($answer_options as $option_id => $option_name) {
+                
+                // Skip empty option names
+                if (empty(trim($option_name))) {
+                    continue;
+                }
+                
+                $option_data = [
+                    'fvf_main_field_option_name' => trim($option_name),
+                    'fvf_main_field_option_value' => isset($ans_option_values[$option_id]) ? trim($ans_option_values[$option_id]) : '',
+                    'fvf_main_field_type' => $answer_type,
+                    'is_notok_flag' => isset($is_notok_flags[$option_id]) ? 1 : 0,
+                    'is_option_remark_required' => isset($is_option_remark_required[$option_id]) ? 1 : 0,
+                    'enable_color_code_flag' => isset($enable_color_code_flags[$option_id]) ? 1 : 0,
+                    'is_color_flag' => isset($is_color_flags[$option_id]) ? $is_color_flags[$option_id] : '#000000',
+                    'updated_at' => date('Y-m-d H:i:s')
+                ];
+                
+                // Handle existing image removal
+                if ($this->input->post('remove_existing_image['.$option_id.']')) {
+                    $option_data['fvf_main_field_option_image'] = null;
+                }
+                
+                if (is_numeric($option_id)) {
+                    // Update existing option
+                    $this->Sitefunction->updateData("form_via_form_main_field_options", "fvf_main_field_option_id", $option_id, $option_data);
+                    $processed_ids[] = $option_id;
+                } else {
+                    // Insert new option
+                    $option_data['fvf_main_field_id'] = $field_id;
+                    $option_data['created_at'] = date('Y-m-d H:i:s');
+                    $new_option_id = $this->Sitefunction->insertData("form_via_form_main_field_options", $option_data);
+                    if ($new_option_id) {
+                        $processed_ids[] = $new_option_id;
+                        $option_id = $new_option_id; // Update for file upload
+                    }
+                }
+                
+                // Handle image upload
+                $this->handleOptionImageUpload($option_id);
+            }
+        }
+        
+        // Delete options that exist in DB but weren't processed and weren't explicitly deleted
+        $options_to_delete = array_diff($existing_option_ids, array_merge($processed_ids, $deleted_ids));
+        if (!empty($options_to_delete)) {
+            foreach ($options_to_delete as $option_id_to_delete) {
+                $deleted_at = array("deleted_at" => CURRENT_DATETIME);
+                $this->Sitefunction->updateData("form_via_form_main_field_options", "fvf_main_field_option_id", $option_id_to_delete, $deleted_at);
+            }
+        }
+        
+        echo json_encode([
+            'success' => true, 
+            'message' => ucfirst($answer_type) . ' options saved successfully',
+            'field_id' => $field_id,
+            'processed' => count($processed_ids),
+            'deleted' => count($deleted_ids) + count($options_to_delete)
+        ]);
+    }
+    private function handleOptionImageUpload($option_id) {
+        // Check if file was uploaded
+        if (isset($_FILES['ans_option_image']) && 
+            isset($_FILES['ans_option_image']['name'][$option_id]) && 
+            !empty($_FILES['ans_option_image']['name'][$option_id])) {
+            // Check if there's actually a file uploaded (not just an empty entry)
+            if ($_FILES['ans_option_image']['error'][$option_id] === 0 && 
+                $_FILES['ans_option_image']['size'][$option_id] > 0) {
+                
+                $config['upload_path'] = IMAGES_UPLOAD_DISPLAY_PATH.'form_via_form/option_image/';
+                $config['allowed_types'] = 'jpg|jpeg|png|gif|webp';
+                $config['max_size'] = 2048; // 2MB
+                $config['file_name'] = time().rand(10, 50);
+                $config['overwrite'] = true;
+                
+                $this->load->library('upload', $config);
+                
+                // For CI's do_upload to work with array file inputs,
+                // we need to restructure the $_FILES array
+                $file_data = [
+                    'name' => $_FILES['ans_option_image']['name'][$option_id],
+                    'type' => $_FILES['ans_option_image']['type'][$option_id],
+                    'tmp_name' => $_FILES['ans_option_image']['tmp_name'][$option_id],
+                    'error' => $_FILES['ans_option_image']['error'][$option_id],
+                    'size' => $_FILES['ans_option_image']['size'][$option_id]
+                ];
+                
+                // Temporarily set the restructured file data
+                $_FILES['option_image_temp'] = $file_data;
+                
+                if ($this->upload->do_upload('option_image_temp')) {
+                    $upload_data = $this->upload->data();
+                    
+                    // Clean up temporary file reference
+                    unset($_FILES['option_image_temp']);
+                    
+                    // Update option with new image
+                    $update_data = [
+                        'fvf_main_field_option_image' => $upload_data['file_name'],
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ];
+                    
+                    $this->Sitefunction->updateData(
+                        "form_via_form_main_field_options", 
+                        "fvf_main_field_option_id", 
+                        $option_id, 
+                        $update_data
+                    );
+                    
+                    return $upload_data['file_name'];
+                } else {
+                    // Clean up temporary file reference
+                    unset($_FILES['option_image_temp']);
+                    log_message('error', 'Upload failed: ' . $this->upload->display_errors());
+                    return false;
+                }
+            }
+        }
+        
+        return false;
+    }
+    /*-------------------------------End answer options -------------------------------------*/
+
+    /*--------------------------------- Information Popup data store-------------------------*/
+    public function saveQuestionSettings()
+    {
+        // Get POST data
+        $postData = $this->input->post();
+        
+        if (!$postData['field_id']) {
+            echo json_encode(['success' => false, 'message' => 'Field ID is required']);
+            return;
+        }
+        
+        // Prepare data for insertion
+        try{
+            
+            $updateQnData = array(
+                'is_hide_question' => isset($postData['is_hide_question']) ? 1 : 0,
+                'is_defaultdate_selected' => isset($postData['is_defaultdate_selected']) ? 1 : 0,
+                'is_repeat_question' => isset($postData['is_repeat_question']) ? 1 : 0,
+                'is_number_value' => isset($postData['is_number_value']) ? 1 : 0,
+                'enable_attachment' => isset($postData['enable_attachment_val']) ? 1 : 0,
+                'fvf_max_question_number' => $postData['fvf_max_question_number'] ?? 0,
+                'local_directory_path' => $postData['local_directory_path'] ?? NULL,
+                'esg_report_flag' => $postData['esg_report_flag'] ?? NULL,
+                'fvf_main_field_nc_name' => $postData['question_nc'] ?? NULL,
+                'number_value_label' => $postData['number_value_label'] ?? NULL,
+                'answer_remark_label' => $postData['answer_remark_label'] ?? NULL,
+                'repeat_question_label' => $postData['repeat_question_label'] ?? NULL,
+                'esg_answer_formula' => $postData['esg_answer_formula'] ?? NULL,
+                'is_energy_consumption_formula' => isset($postData['is_energy_consumption_formula']) ? 1 : 0,
+                'global_tag_id' => $postData['global_tag_id'] ?? NULL,
+                'question_prefix' => $postData['question_prefix'] ?? NULL,
+                'fvf_main_field_info' => $postData['question_info'] ?? NULL, // Changed from question_info
+                'informationTextColor1' => $postData['informationTextColor1'] ?? '#000000', // Note: This field doesn't exist in DB
+                'fvf_main_field_info2' => $postData['question_info_2'] ?? NULL,
+                'informationTextColor2' => $postData['informationTextColor2'] ?? '#000000', // Note: This field doesn't exist in DB
+                'fvf_main_field_info3' => $postData['question_info_3'] ?? NULL,
+                'informationTextColor3' => $postData['informationTextColor3'] ?? '#000000', // Note: This field doesn't exist in DB
+                'fvf_main_field_info4' => $postData['question_info_4'] ?? NULL,
+                'informationTextColor4' => $postData['informationTextColor4'] ?? '#000000', // Note: This field doesn't exist in DB
+                'fvf_main_field_info5' => $postData['question_info_5'] ?? NULL,
+                'informationTextColor5' => $postData['informationTextColor5'] ?? '#000000', // Note: This field doesn't exist in DB
+                'fvf_main_question_specification_first' => $postData['question_specification1'] ?? NULL,
+                'fvf_main_question_specification_second' => $postData['question_specification2'] ?? NULL,
+                'fvf_main_question_specification_third' => $postData['question_specification3'] ?? NULL,
+                'fvf_main_question_specification_fourth' => $postData['question_specification4'] ?? NULL,
+                'fvf_main_question_specification_fifth' => $postData['question_specification5'] ?? NULL,
+                'drilldown_api' => $postData['drilldown_api'] ?? NULL,
+                'drilldown_relational_qn_id' => $postData['drilldown_relational_qn_id'] ?? NULL,
+                
+                // Missing boolean/flag fields from original code
+                'is_nc_label_first' => isset($postData['is_nc_label_first']) ? 1 : 0,
+                'is_nc_label_second' => isset($postData['is_nc_label_second']) ? 1 : 0,
+                'is_nc_label_third' => isset($postData['is_nc_label_third']) ? 1 : 0,
+                'is_nc_label_fourth' => isset($postData['is_nc_label_fourth']) ? 1 : 0,
+                
+                'is_nc_flag' => isset($postData['is_nc_flag']) ? 1 : 0,
+                'is_nc_hold' => isset($postData['is_nc_hold']) ? 1 : 0,
+                'is_answer_remark' => isset($postData['is_answer_remark']) ? 1 : 0,
+                'is_answer_remark_required' => isset($postData['is_answer_remark_required']) ? 1 : 0,
+                'is_improvement' => isset($postData['is_improvement']) ? 1 : 0,
+                'is_rnc' => isset($postData['is_rnc']) ? 1 : 0,
+                'is_critical_point_mapping' => isset($postData['is_critical_point_mapping']) ? 1 : 0,
+                'show_external_view_flag' => isset($postData['show_external_view_flag']) ? 1 : 0,
+                'image_attachment' => isset($postData['image_attachment']) ? 1 : 0,
+                'is_camera_only' => isset($postData['is_camera_only']) ? 1 : 0,
+                'is_answer_image' => isset($postData['is_answer_image']) ? 1 : 0,
+                'image_attachment_mandatory' => isset($postData['image_attachment_mandatory']) ? 1 : 0,
+                'is_task_completion_image_required' => isset($postData['is_task_completion_image_required']) ? 1 : 0,
+                'is_dynamic_completion_date' => isset($postData['is_dynamic_completion_date']) ? 1 : 0,
+                'is_autofill_answer' => isset($postData['is_autofill_answer']) ? 1 : 0,
+                'is_displayIn_QR' => isset($postData['is_displayIn_QR']) ? 1 : 0,
+                'is_concern_question' => isset($postData['is_concern_question']) ? 1 : 0,
+                'is_rpn_question' => isset($postData['is_rpn_question']) ? 1 : 0,
+                'is_information_node_qn' => isset($postData['is_information_node_qn']) ? 1 : 0,
+                'is_info_display_view' => isset($postData['is_info_display_view']) ? 1 : 0,
+                'is_remark_outrange' => isset($postData['is_remark_outrange']) ? 1 : 0,
+                'is_value' => isset($postData['is_value']) ? 1 : 0, // Added missing field
+                'is_value_operation' => isset($postData['is_value_operation']) ? 1 : 0,
+                'is_option_shuffle' => isset($postData['is_option_shuffle']) ? 1 : 0,
+                'is_local_directory' => isset($postData['is_local_directory']) ? 1 : 0,
+                'is_value_approval' => isset($postData['is_value_approval']) ? 1 : 0,
+                'is_fetchqty_btn' => isset($postData['is_fetchqty_btn']) ? 1 : 0,
+                'is_energy_difference_report' => isset($postData['is_energy_difference_report']) ? 1 : 0,
+                'is_submit_onselect' => isset($postData['is_submit_onselect']) ? 1 : 0,
+                'is_na' => isset($postData['is_na']) ? 1 : 0,
+                'is_countermeasure_required' => isset($postData['is_countermeasure_required']) ? 1 : 0,
+                'is_targetdate_required' => isset($postData['is_targetdate_required']) ? 1 : 0,
+                'is_qrcode_answer' => isset($postData['is_qrcode_answer']) ? 1 : 0,
+                'is_qrcode_showalert' => isset($postData['is_qrcode_showalert']) ? 1 : 0,
+                'is_answer_reference_audit' => isset($postData['is_answer_reference_audit']) ? 1 : 0,
+                'drilldown_exclude_same_option' => isset($postData['drilldown_exclude_same_option']) ? 1 : 0,
+                'is_outrange_nc_enabled' => isset($postData['is_outrange_nc_enabled']) ? 1 : 0,
+                'is_sku_reference_field' => isset($postData['is_sku_reference_field']) ? 1 : 0,
+                
+                // Missing text/string fields from original code
+                'question_resources' => $postData['question_resources'] ?? '',
+                'question_material' => $postData['question_material'] ?? '',
+                'question_sku' => $postData['question_sku'] ?? '',
+                'question_user' => $postData['question_user'] ?? '',
+                'api_url' => $postData['api_url'] ?? NULL,
+                'api_param_name' => $postData['api_param_name'] ?? NULL,
+                'api_parameters' => $postData['api_parameters'] ?? '',
+                'linked_module_id' => $postData['linked_module_id'] ?? NULL,
+                'linked_checksheet_id' => $postData['linked_checksheet_id'] ?? NULL,
+                'linked_question_id' => $postData['linked_question_id'] ?? '',
+                'linked_range_type' => $postData['linked_range_type'] ?? NULL,
+                'special_barcode_module_id' => $postData['special_barcode_module_id'] ?? NULL,
+                'special_barcode_checksheet_id' => $postData['special_barcode_checksheet_id'] ?? NULL,
+                'special_barcode_question_id' => $postData['special_barcode_question_id'] ?? NULL,
+                'special_barcode_parameters' => $postData['special_barcode_parameters'] ?? '',
+                'qrcode_type' => $postData['qrcode_type'] ?? NULL,
+                'qr_linked_checksheet_id' => $postData['qr_linked_checksheet_id'] ?? NULL,
+                'qr_linked_question_id' => $postData['qr_linked_question_id'] ?? NULL,
+                'question_nc_approvers' => $postData['question_nc_approvers'] ?? NULL,
+                
+                // Missing numeric fields from original code
+                //'scoring_min_range' => $postData['scoring_min_range'] ?? NULL,
+                //'scoring_max_range' => $postData['scoring_max_range'] ?? NULL,
+                //'scoring_step_range' => $postData['scoring_step_range'] ?? NULL,
+
+                'displayIngreaterEqual' => isset($postData['displayIngreaterEqual']) ? 1 : 0,
+                'displayInlesserEqual' => isset($postData['displayInlesserEqual']) ? 1 : 0,
+                'api_view_type' => $postData['api_view_type'] ?? 1,
+                'number_min_range' => $postData['number_min_range'] ?? NULL,
+                'number_max_range' => $postData['number_max_range'] ?? NULL,
+                'past_days' => $postData['past_days'] ?? 0,
+                'future_days' => $postData['future_days'] ?? 0,
+                'attachment_upload_limit' => $postData['attachment_upload_limit'] ?? 1,
+                'multi_imageupload_limit' => $postData['multi_imageupload_limit'] ?? 1,
+                'is_attachment_mandatory_required' => isset($postData['is_attachment_mandatory_required']) ? 1 : 0,
+                'is_multiimage_mandatory_required' => isset($postData['is_multiimage_mandatory_required']) ? 1 : 0,
+                'is_number_range' => isset($postData['is_number_range']) ? 1 : 0,
+                'type_settings' => $postData['type_settings'] ?? 0,
+                'universal_tag_id' => $postData['universal_tag_id'] ?? NULL,
+                'updated_at' => date('Y-m-d H:i:s')
+            );
+
+            // If you need to store text colors in JSON
+            $questionJson = array(
+                'informationTextColors' => array(
+                    'color1' => $postData['informationTextColor1'] ?? '#000000',
+                    'color2' => $postData['informationTextColor2'] ?? '#000000',
+                    'color3' => $postData['informationTextColor3'] ?? '#000000',
+                    'color4' => $postData['informationTextColor4'] ?? '#000000',
+                    'color5' => $postData['informationTextColor5'] ?? '#000000'
+                ),
+                'specificationTextColors' => array(
+                    'color1' => $postData['specificationTextColor1'] ?? '#000000',
+                    'color2' => $postData['specificationTextColor2'] ?? '#000000',
+                    'color3' => $postData['specificationTextColor3'] ?? '#000000',
+                    'color4' => $postData['specificationTextColor4'] ?? '#000000',
+                    'color5' => $postData['specificationTextColor5'] ?? '#000000'
+                )
+            );
+            $updateQnData['is_question_json'] = json_encode($questionJson);
+
+            $result = $this->Sitefunction->updateData(
+                'form_via_form_main_fields',
+                'fvf_main_field_id',
+                $postData['field_id'],
+                $updateQnData
+            );
+
+            if(!$result){
+                echo json_encode(['success' => false, 'message' => 'Error: Something went wrong']);
+            } else {
+                echo json_encode(['success' => true, 'message' => 'Flags updated successfully']);
+            }
+
+        }catch (Exception $e) {
+            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+    /*--------------------------------- End -------------------------------------------------*/
 }
 ?>

@@ -1,21 +1,83 @@
 <?php
 //@kiran@12122025#fvfQuestionCreateTableDesignV3
 // Radio answer type settings template
-// Variables: $field_id, $question_data
 $field_id = isset($field_id) ? $field_id : '';
 $question_data = isset($question_data) ? $question_data : (object)[];
 $answer_options = isset($answer_options) ? $answer_options : [];
+
+// Generate empty row template for JavaScript
+$empty_row_html = '';
+ob_start();
+?>
+<tr class="new-option-row">
+    <td>
+        <div class="form-group mb-0">
+            <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Radio Name">
+        </div>
+    </td>
+    <td>
+        <div class="form-group mb-0">
+            <input type="text" name="ans_option_value[]" value="" class="form-control m-input" placeholder="Enter Radio Value">
+        </div>
+    </td>
+    <td>
+        <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[]">
+    </td>
+    <td>
+        <div class="form-group mb-0">
+            <div class="m-checkbox-inline">
+                <label class="m-checkbox m-checkbox--brand">
+                    <input type="checkbox" value="1" name="is_notok_flag[]" class="IsNotOkFlag" />
+                    <span></span>
+                </label>
+            </div>
+        </div>
+    </td>
+    <td>
+        <div class="form-group mb-0">
+            <div class="m-checkbox-inline">
+                <label class="m-checkbox m-checkbox--brand">
+                    <input type="checkbox" value="1" name="is_option_remark_required[]" class="dataFlag" />
+                    <span></span>
+                </label>
+            </div>
+        </div>
+    </td>
+    <td>
+        <div class="form-group mb-0">
+            <div class="m-checkbox-inline">
+                <label class="m-checkbox m-checkbox--brand">
+                    <input type="checkbox" value="1" name="enable_color_code_flag[]" class="enableColorCodeFlag" />
+                    <span></span>
+                </label>
+            </div>
+        </div>
+    </td>
+    <td>
+        <div class="form-group mb-0">
+            <input type="color" name="is_color_flag[]" value="#000000" class="form-control color-picker">
+        </div>
+    </td>
+    <td>
+        <button type="button" class="btn btn-sm btn-icon btn-outline-danger remove-option-row" 
+                data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
+            <i class="la la-trash"></i>
+        </button>
+    </td>
+</tr>
+<?php
+$empty_row_html = ob_get_clean();
+// Escape for JavaScript
+$empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html);
 ?>
 <div class="p-4">
-    <input type="hidden" name="element_id" class="element_id" value="innerElements_<?= $field_id ?>" />
-    
     <!-- Radio View Type -->
     <div class="row mb-4">
         <div class="col-md-12">
             <div class="form-group">
                 <div class="m-checkbox-inline">
                     <label class="m-checkbox m-checkbox--brand">
-                        <input type="checkbox" value="1" name="radio_viewtype[<?= $field_id ?>]" 
+                        <input type="checkbox" value="1" name="radio_viewtype"  
                                <?= (isset($question_data->radio_viewtype) && $question_data->radio_viewtype == 1) ? "checked" : ''; ?> /> 
                         View as button
                         <span style="top:0px;"></span>
@@ -27,7 +89,7 @@ $answer_options = isset($answer_options) ? $answer_options : [];
 
     <!-- Radio Options Table -->
     <div class="table-responsive">
-        <table class="table table-bordered resourceTbl mb-0" id="radioOptionTable_<?= $field_id ?>" style="width: 100% !important;">
+        <table class="table table-bordered resourceTbl mb-0" id="radioOptionTable_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" style="width: 100% !important;">
             <thead>
                 <tr>
                     <th>Radio Name</th>
@@ -46,28 +108,32 @@ $answer_options = isset($answer_options) ? $answer_options : [];
                         <tr>
                             <td>
                                 <div class="form-group mb-0">
-                                    <input type="text" name="answer_option[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
+                                    <input type="text" name="answer_option[<?= $ovalue->ans_option_id ?>]" 
                                            value="<?= htmlspecialchars($ovalue->fvf_main_field_option_name); ?>" 
                                            class="form-control m-input" placeholder="Enter Radio Name">
                                 </div>
                             </td>
                             <td>
                                 <div class="form-group mb-0">
-                                    <input type="text" name="ans_option_value[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
+                                    <input type="text" name="ans_option_value[<?= $ovalue->ans_option_id ?>]" 
                                            value="<?= htmlspecialchars($ovalue->fvf_main_field_option_value); ?>" 
                                            class="form-control m-input" placeholder="Enter Radio Value">
                                 </div>
                             </td>
                             <td style="width: 250px">
                                 <input class="form-control m-input" type="file" accept="image/*" 
-                                       name="ans_option_image[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
-                                       id="ans_option_image[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]">
-                                <?php if (isset($ovalue) && $ovalue->fvf_main_field_option_image): ?>
+                                       name="ans_option_image[<?= $ovalue->ans_option_id ?>]" 
+                                       id="ans_option_image[<?= $ovalue->ans_option_id ?>]">
+                                <?php if (isset($ovalue) && !empty($ovalue->fvf_main_field_option_image)): ?>
                                     <?php $fvf_main_field_option_image = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/option_image/' . $ovalue->fvf_main_field_option_image; ?>
                                     <div class="mt-2">
                                         <i style="cursor: pointer; float: right;" class="fa fa-close text-danger remove-option-image" 
-                                           data-field-id="<?= $field_id ?>" data-option-id="<?= $ovalue->ans_option_id ?>"></i>
-                                        <img src="<?= $fvf_main_field_option_image; ?>" class="img-thumbnail" alt="" width="80" height="80">
+                                           data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" 
+                                           data-option-id="<?= htmlspecialchars($ovalue->ans_option_id, ENT_QUOTES, 'UTF-8'); ?>"></i>
+                                        <img src="<?= htmlspecialchars($fvf_main_field_option_image, ENT_QUOTES, 'UTF-8'); ?>" 
+                                             class="img-thumbnail" alt="" width="80" height="80">
+                                        <input type="hidden" name="existing_option_image[<?= $ovalue->ans_option_id ?>]" 
+                                               value="<?= htmlspecialchars($ovalue->fvf_main_field_option_image, ENT_QUOTES, 'UTF-8'); ?>">
                                     </div>
                                 <?php endif; ?>
                             </td>
@@ -75,8 +141,8 @@ $answer_options = isset($answer_options) ? $answer_options : [];
                                 <div class="form-group mb-0">
                                     <div class="m-checkbox-inline">
                                         <label class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" value="1" name="is_notok_flag[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
-                                                   class="IsNotOkFlag" <?= ($ovalue->is_notok_flag) ? "checked" : ''; ?> />
+                                            <input type="checkbox" value="1" name="is_notok_flag[<?= $ovalue->ans_option_id ?>]" 
+                                                   class="IsNotOkFlag" <?= (isset($ovalue->is_notok_flag) && $ovalue->is_notok_flag) ? "checked" : ''; ?> />
                                             <span></span>
                                         </label>
                                     </div>
@@ -86,8 +152,8 @@ $answer_options = isset($answer_options) ? $answer_options : [];
                                 <div class="form-group mb-0">
                                     <div class="m-checkbox-inline">
                                         <label class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" value="1" name="is_option_remark_required[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
-                                                   class="dataFlag" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> />
+                                            <input type="checkbox" value="1" name="is_option_remark_required[<?= $ovalue->ans_option_id ?>]" 
+                                                   class="dataFlag" <?= (isset($ovalue->is_option_remark_required) && $ovalue->is_option_remark_required) ? "checked" : ''; ?> />
                                             <span></span>
                                         </label>
                                     </div>
@@ -97,8 +163,8 @@ $answer_options = isset($answer_options) ? $answer_options : [];
                                 <div class="form-group mb-0">
                                     <div class="m-checkbox-inline">
                                         <label class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" value="1" name="enable_color_code_flag[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
-                                                   class="enableColorCodeFlag" <?= ($ovalue->enable_color_code_flag) ? "checked" : ''; ?> />
+                                            <input type="checkbox" value="1" name="enable_color_code_flag[<?= $ovalue->ans_option_id ?>]" 
+                                                   class="enableColorCodeFlag" <?= (isset($ovalue->enable_color_code_flag) && $ovalue->enable_color_code_flag) ? "checked" : ''; ?> />
                                             <span></span>
                                         </label>
                                     </div>
@@ -106,75 +172,23 @@ $answer_options = isset($answer_options) ? $answer_options : [];
                             </td>
                             <td>
                                 <div class="form-group mb-0">
-                                    <input type="color" name="is_color_flag[<?= $field_id ?>][<?= $ovalue->ans_option_id ?>]" 
-                                           value="<?= $ovalue->is_color_flag ?: '#000000' ?>" class="form-control color-picker">
+                                    <input type="color" name="is_color_flag[<?= $ovalue->ans_option_id ?>]" 
+                                           value="<?= isset($ovalue->is_color_flag) && !empty($ovalue->is_color_flag) ? htmlspecialchars($ovalue->is_color_flag, ENT_QUOTES, 'UTF-8') : '#000000'; ?>" 
+                                           class="form-control color-picker">
                                 </div>
                             </td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-icon btn-outline-danger remove-option-row" 
-                                        data-field-id="<?= $field_id ?>" data-option-id="<?= $ovalue->ans_option_id ?>">
+                                        data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" 
+                                        data-option-id="<?= htmlspecialchars($ovalue->ans_option_id, ENT_QUOTES, 'UTF-8'); ?>">
                                     <i class="la la-trash"></i>
                                 </button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <!-- Default empty row -->
-                    <tr>
-                        <td>
-                            <div class="form-group mb-0">
-                                <input type="text" name="answer_option[<?= $field_id ?>][]" value="" class="form-control m-input" placeholder="Enter Radio Name">
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group mb-0">
-                                <input type="text" name="ans_option_value[<?= $field_id ?>][]" value="" class="form-control m-input" placeholder="Enter Radio Value">
-                            </div>
-                        </td>
-                        <td>
-                            <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[<?= $field_id ?>][]">
-                        </td>
-                        <td>
-                            <div class="form-group mb-0">
-                                <div class="m-checkbox-inline">
-                                    <label class="m-checkbox m-checkbox--brand">
-                                        <input type="checkbox" value="1" name="is_notok_flag[<?= $field_id ?>][]" class="IsNotOkFlag" />
-                                        <span></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group mb-0">
-                                <div class="m-checkbox-inline">
-                                    <label class="m-checkbox m-checkbox--brand">
-                                        <input type="checkbox" value="1" name="is_option_remark_required[<?= $field_id ?>][]" class="dataFlag" />
-                                        <span></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group mb-0">
-                                <div class="m-checkbox-inline">
-                                    <label class="m-checkbox m-checkbox--brand">
-                                        <input type="checkbox" value="1" name="enable_color_code_flag[<?= $field_id ?>][]" class="enableColorCodeFlag" />
-                                        <span></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group mb-0">
-                                <input type="color" name="is_color_flag[<?= $field_id ?>][]" value="#000000" class="form-control color-picker">
-                            </div>
-                        </td>
-                        <td>
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger remove-option-row" data-field-id="<?= $field_id ?>">
-                                <i class="la la-trash"></i>
-                            </button>
-                        </td>
-                    </tr>
+                    <!-- Default empty row - same as JS template -->
+                    <?= $empty_row_html; ?>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -183,9 +197,42 @@ $answer_options = isset($answer_options) ? $answer_options : [];
     <!-- Add New Row Button -->
     <div class="row mt-3">
         <div class="col-12">
-            <button type="button" class="btn btn-success add-radio-option" data-field-id="<?= $field_id ?>">
+            <button type="button" class="btn btn-success add-radio-option" 
+                    data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>"
+                    onclick="addRadioOption('<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>')">
                 <i class="la la-plus"></i> Add New Option
             </button>
         </div>
     </div>
 </div>
+
+<script>
+// Add new radio option row using extracted template with random IDs
+function addRadioOption(fieldId) {
+    var tableId = '#radioOptionTable_' + fieldId;
+    var randomId = 'new_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    // Get the template from PHP
+    var template = '<?= $empty_row_js ?>';
+    // Replace all field names with random ID
+    template = template
+        .replace(/name="answer_option\[\]"/g, 'name="answer_option[' + randomId + ']"')
+        .replace(/name="ans_option_value\[\]"/g, 'name="ans_option_value[' + randomId + ']"')
+        .replace(/name="ans_option_image\[\]"/g, 'name="ans_option_image[' + randomId + ']"')
+        .replace(/name="is_notok_flag\[\]"/g, 'name="is_notok_flag[' + randomId + ']"')
+        .replace(/name="is_option_remark_required\[\]"/g, 'name="is_option_remark_required[' + randomId + ']"')
+        .replace(/name="enable_color_code_flag\[\]"/g, 'name="enable_color_code_flag[' + randomId + ']"')
+        .replace(/name="is_color_flag\[\]"/g, 'name="is_color_flag[' + randomId + ']"');
+    // Add data-random-id attribute to the remove button
+    template = template.replace(
+        /data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>/g,
+        'data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" data-random-id="' + randomId + '"'
+    );
+    $(tableId + ' tbody').append(template);
+}
+
+// Store function globally for common modal to call
+window.addOptionRow_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?> = function() {
+    addRadioOption('<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>');
+};
+
+</script>

@@ -149,9 +149,10 @@ tfoot tr td {
                 </div>
             </div>
         </div>
+        <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body p-4">
             <div class=""> <!--table-responsive-->
-                <form action="<?= site_url(); ?>admin/formviaform/main/v3/question-store/<?= $form_id; ?>/<?= $section_id; ?>" method="post" id="questionCreateFormV3">
+                <form action="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/storeQuestion/<?= $form_id; ?>/<?= $section_id; ?>" method="post" id="questionCreateFormV3">
                     <input type="hidden" name="form_id" value="<?= $form_id; ?>">
                     <input type="hidden" name="section_id" value="<?= $section_id; ?>">
                     <table id="questionsTable" class="table table-bordered m-0" style="width:100%; border-collapse: separate; border-spacing: 0;">
@@ -486,13 +487,6 @@ $(document).ready(function() {
                     $(this).attr('type', 'color');
                 });
                 
-                // Remove option row functionality
-                modal.on('click', '.remove-option-row', function() {
-                    if (confirm('Are you sure you want to remove this option?')) {
-                        $(this).closest('tr').remove();
-                    }
-                });
-                
                 // Show modal
                 modal.modal('show');
                 
@@ -501,12 +495,7 @@ $(document).ready(function() {
                     $(this).remove();
                     $('.modal-backdrop').remove();
                 });
-                
-                // Save settings button
-                modal.find('.save-settings-btn').click(function() {
-                    saveSettings(fieldId, answerType, modal);
-                });
-                
+
                 // Reset button
                 $btn.html('<i class="la la-cog"></i> Settings').prop('disabled', false);
             },
@@ -516,129 +505,58 @@ $(document).ready(function() {
             }
         });
     });
-
-    // Function to save settings
-    function saveSettings(fieldId, answerType, modal) {
-        const formData = new FormData();
-        
-        // Collect all form data from modal
-        modal.find('input, select, textarea').each(function() {
-            const $input = $(this);
-            const name = $input.attr('name');
-            const value = $input.val();
-            const type = $input.attr('type');
-            
-            if (name) {
-                if (type === 'file') {
-                    // Handle file inputs
-                    const files = $input[0].files;
-                    if (files.length > 0) {
-                        formData.append(name, files[0]);
-                    }
-                } else if (type === 'checkbox' || type === 'radio') {
-                    if ($input.is(':checked')) {
-                        formData.append(name, value || '1');
-                    }
-                } else {
-                    formData.append(name, value || '');
-                }
-            }
-        });
-        
-        // Add field ID and answer type
-        formData.append('field_id', fieldId);
-        formData.append('answer_type', answerType);
-        
-        // Show saving indicator
-        const saveBtn = modal.find('.save-settings-btn');
-        saveBtn.html('<i class="la la-spinner la-spin"></i> Saving...').prop('disabled', true);
-        
-        // Send data via AJAX
-        $.ajax({
-            url: site_url + 'admin/form_via_form/v3/FormQuestionCreateController/save_answer_settings',
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(response) {
-                const result = JSON.parse(response);
-                if (result.success) {
-                    // Show success message
-                    showToast('Success', 'Settings saved successfully!', 'success');
-                    
-                    // Close modal after delay
-                    setTimeout(function() {
-                        modal.modal('hide');
-                    }, 1000);
-                } else {
-                    showToast('Error', result.message || 'Failed to save settings', 'error');
-                    saveBtn.html('<i class="la la-save"></i> Save Settings').prop('disabled', false);
-                }
-            },
-            error: function(xhr, status, error) {
-                showToast('Error', 'Failed to save settings: ' + error, 'error');
-                saveBtn.html('<i class="la la-save"></i> Save Settings').prop('disabled', false);
-            }
-        });
-    }
-
-    // Toast notification function
-    function showToast(title, message, type = 'info') {
-        // You can implement your own toast notification or use an existing one
-        alert(message); // Simple alert for now
-    }
 </script>
 
 <script>
-function deleteQuestion(question_id_delete) {
-    Swal.fire({
-        title: 'Are you sure?',
-        html: "<b>Do you really want to delete this Question?</b>",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        cancelButtonText: 'Cancel',
-        confirmButtonText: 'Yes',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                type: 'POST',
-                url: site_url + "admin/form_via_form/v3/FormQuestionCreateController/deleteQuestion",
-                data: { question_id: question_id_delete },
-                dataType: 'json', // Expect JSON response
-                success: function(response) {
-                    // Check the success flag from the response
-                    if (response.success) {
-                        Swal.fire(
-                            'Deleted!',
-                            response.message || 'Question deleted successfully.',
-                            'success'
-                        ).then(() => {
-                            // Optionally reload or remove the question from UI
-                            window.location.reload();
-                            // OR: Remove the question element from DOM
-                            //$('#row' + question_id_delete).remove();
-                        });
-                    } else {
+    function deleteQuestion(question_id_delete) {
+        Swal.fire({
+            title: 'Are you sure?',
+            html: "<b>Do you really want to delete this Question?</b>",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + "admin/form_via_form/v3/FormQuestionCreateController/deleteQuestion",
+                    data: { question_id: question_id_delete },
+                    dataType: 'json', // Expect JSON response
+                    success: function(response) {
+                        // Check the success flag from the response
+                        if (response.success) {
+                            Swal.fire(
+                                'Deleted!',
+                                response.message || 'Question deleted successfully.',
+                                'success'
+                            ).then(() => {
+                                // Optionally reload or remove the question from UI
+                                window.location.reload();
+                                // OR: Remove the question element from DOM
+                                //$('#row' + question_id_delete).remove();
+                            });
+                        } else {
+                            Swal.fire(
+                                'Error!',
+                                response.message || 'Failed to delete question.',
+                                'error'
+                            );
+                        }
+                    },
+                    error: function(xhr, status, error) {
                         Swal.fire(
                             'Error!',
-                            response.message || 'Failed to delete question.',
+                            'An error occurred while deleting question. Please try again.',
                             'error'
                         );
                     }
-                },
-                error: function(xhr, status, error) {
-                    Swal.fire(
-                        'Error!',
-                        'An error occurred while deleting question. Please try again.',
-                        'error'
-                    );
-                }
-            });
-        }
-    });
-}
+                });
+            }
+        });
+    }
 </script>
 
 <script>
@@ -684,18 +602,10 @@ function deleteQuestion(question_id_delete) {
                     $('.modal-backdrop').remove();
                 });
                 
-                // Save settings button
-                modal.find('.save-information-btn').click(function() {
-                    saveInformationSettings(fieldId, answerType, modal);
-                });
-
             },
             error: function(xhr, status, error) {
                 alert('Error loading settings: ' + error);
             }
         });
-    }
-    function saveInformationSettings(fieldId, answerType, modal){
-        
     }
 </script>
