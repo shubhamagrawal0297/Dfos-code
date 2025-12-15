@@ -18,7 +18,7 @@ $answer_options = isset($answer_options) ? $answer_options : [];
                         <input type="checkbox" value="1" name="radio_viewtype[<?= $field_id ?>]" 
                                <?= (isset($question_data->radio_viewtype) && $question_data->radio_viewtype == 1) ? "checked" : ''; ?> /> 
                         View as button
-                        <span></span>
+                        <span style="top:0px;"></span>
                     </label>
                 </div>
             </div>

@@ -10,7 +10,7 @@ Hash : #fvfQuestionCreateTableDesignV3
 set_time_limit(0); // No time limit
 ini_set('max_execution_time', 0);
 ini_set('display_errors', 0);
-error_reporting(E_ALL);
+error_reporting(E_ALL); 
 
 class FormQuestionCreateController extends CI_Controller {
     
@@ -132,10 +132,12 @@ class FormQuestionCreateController extends CI_Controller {
             $template_name = 'radio_settings';
         } else if(in_array($answer_type, ['Checkbox'])) {
             $template_name = 'checkbox_settings';
+        } else if(in_array($answer_type, ['Textbox'])) {
+            $template_name = 'textbox_settings';
         } else {
             $template_name = 'other_option_settings';
         }
-        $settings_content = $this->load->view('form_via_form/main/new/v3/' . $template_name, $data, TRUE);
+        $settings_content = $this->load->view('form_via_form/main/new/v3/field_option/' . $template_name, $data, TRUE);
         
         // Load the common modal layout
         $modal_data = [
@@ -146,6 +148,51 @@ class FormQuestionCreateController extends CI_Controller {
         ];
         
         echo $this->load->view('form_via_form/main/new/v3/settings_modal_layout', $modal_data, TRUE);
+    }
+    
+    public function deleteQuestion() 
+    {
+        $question_id = $this->input->post('question_id');
+        
+        if (!$question_id) {
+            echo json_encode(['success' => false, 'message' => 'Question ID is required']);
+            return;
+        }
+        
+        // Validate module access if needed
+        // $this->UrlAccessModel->validateModuleAccess();
+        
+        $deleteUp = ["deleted_at" => CURRENT_DATETIME];
+        
+        try {
+            
+            // Actually perform the delete/soft delete
+            $result = $this->Sitefunction->updateData(
+                "form_via_form_main_fields", 
+                "fvf_main_field_id", 
+                $question_id, 
+                $deleteUp
+            );
+            
+            if ($result) {
+                # ActivityLog
+                $logData = [
+                    "action" => "delete",
+                    "table_name" => "form_via_form_main_fields",
+                    "table_id" => $question_id,
+                    "log_type" => 'fvf_question_delete',
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                
+                echo json_encode(['success' => true, 'message' => 'Question deleted successfully']);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Failed to delete question']);
+            }
+            
+        } catch (Exception $e) {
+            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
     }
     
     public function store_question(){

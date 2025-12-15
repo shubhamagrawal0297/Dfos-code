@@ -150,7 +150,7 @@ tfoot tr td {
             </div>
         </div>
         <div class="m-portlet__body p-4">
-            <div class="table-responsive">
+            <div class=""> <!--table-responsive-->
                 <form action="<?= site_url(); ?>admin/formviaform/main/v3/question-store/<?= $form_id; ?>/<?= $section_id; ?>" method="post" id="questionCreateFormV3">
                     <input type="hidden" name="form_id" value="<?= $form_id; ?>">
                     <input type="hidden" name="section_id" value="<?= $section_id; ?>">
@@ -441,7 +441,7 @@ $(document).ready(function() {
     $(document).on('click', '.settings-btn', function() {
         const $btn = $(this);
         const fieldId = $btn.data('field-id');
-        const answerType = $btn.data('answer-type');
+        const answerType = $('#row_' + fieldId).find('.answer-type').val();
         
         // Show loading
         $btn.html('<i class="la la-spinner la-spin"></i> Loading...').prop('disabled', true);
@@ -587,4 +587,56 @@ $(document).ready(function() {
         // You can implement your own toast notification or use an existing one
         alert(message); // Simple alert for now
     }
+</script>
+
+<script>
+function deleteQuestion(question_id_delete) {
+    Swal.fire({
+        title: 'Are you sure?',
+        html: "<b>Do you really want to delete this Question?</b>",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Yes',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                type: 'POST',
+                url: site_url + "admin/form_via_form/v3/FormQuestionCreateController/deleteQuestion",
+                data: { question_id: question_id_delete },
+                dataType: 'json', // Expect JSON response
+                success: function(response) {
+                    // Check the success flag from the response
+                    if (response.success) {
+                        Swal.fire(
+                            'Deleted!',
+                            response.message || 'Question deleted successfully.',
+                            'success'
+                        ).then(() => {
+                            // Optionally reload or remove the question from UI
+                            window.location.reload();
+                            // OR: Remove the question element from DOM
+                            //$('#row' + question_id_delete).remove();
+                        });
+                    } else {
+                        Swal.fire(
+                            'Error!',
+                            response.message || 'Failed to delete question.',
+                            'error'
+                        );
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.fire(
+                        'Error!',
+                        'An error occurred while deleting question. Please try again.',
+                        'error'
+                    );
+                }
+            });
+        }
+    });
+}
 </script>
