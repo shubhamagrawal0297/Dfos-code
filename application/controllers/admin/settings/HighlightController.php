@@ -57,8 +57,6 @@ class HighlightController extends CI_Controller {
             'text_color'       => $this->input->post('text_color'),
             'button_title'     => $this->input->post('button_title'),
             'button_url'       => $this->input->post('button_url'),
-            'button_status'    => $this->input->post('button_status')??0,
-            'status'           => $this->input->post('status')??0,
             'created_at'       => date('Y-m-d H:i:s')
         ];
 
@@ -78,6 +76,9 @@ class HighlightController extends CI_Controller {
         }
         else
         {
+            $data['button_status']    = $this->input->post('button_status')??0;
+            $data['status']           = $this->input->post('status')??0;
+            
             $totalRecords = $this->Sitefunction->fetchData("dashboard_highlights", array("deleted_at" => '0000-00-00 00:00:00')) ?? "";
             if(count($totalRecords)>=3)
             {

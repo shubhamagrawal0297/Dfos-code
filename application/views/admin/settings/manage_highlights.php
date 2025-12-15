@@ -14,6 +14,29 @@
     #sample_1_filter {
         margin-bottom: 20px;
     }
+
+    .color-dot-picker {
+        -webkit-appearance: none;
+        border: none;
+        width: 36px;        /* size of the dot */
+        height: 36px;
+        border-radius: 50%; /* makes it round */
+        padding: 0;
+        cursor: pointer;
+        overflow: hidden;
+        margin-right:10px;
+    }
+
+    .color-dot-picker::-webkit-color-swatch-wrapper {
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .color-dot-picker::-webkit-color-swatch {
+        border: none;
+        border-radius: 50%;
+    }
+
 </style>
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile bg-white rounded-12">
@@ -51,7 +74,7 @@
                             <div class="form-group">
                                 <label for="text_color" class="form-label">Text Color</label>
                                 <div class="input-group">
-                                    <input type="color" class="form-control form-control-color"
+                                    <input type="color" class="color-dot-picker"
                                         value="<?= !empty($edit_data) ? $edit_data->text_color : '#000000' ?>"
                                         id="color_picker">
 
@@ -80,18 +103,25 @@
                                 <input class="form-control m-input" type="text" value="<?= !empty($edit_data) ? $edit_data->button_url : '' ?>" name="button_url" placeholder="Enter button URL" required="">
                             </div>
                         </div>
-                        <div class="col-md-2 hide_btn">
+                        <?php
+                        if(empty($edit_data))
+                        {
+                        ?>
+                        <div class="col-md-2 hide_btn mt-2">
                             <div class="form-group">
                                 <label class="form-label">Show Button</label>
                                 <input type="checkbox" name="button_status" value="1" <?= !empty($edit_data) && $edit_data->button_status==1 ? 'checked' : '' ?>>
                             </div>
                         </div>
-                        <div class="col-md-2 hide_btn">
+                        <div class="col-md-2 hide_btn mt-2">
                             <div class="form-group">
                                 <label class="form-label">Show Highlights</label>
                                 <input type="checkbox" name="status" value="1" <?= !empty($edit_data) && $edit_data->status ? 'checked' : '' ?>>
                             </div>
                         </div>
+                        <?php
+                        }
+                        ?>
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -139,23 +169,31 @@
                             <td><?= $data->button_title ?></td>
                             <td><?= $data->button_url ?></td>
                             <td class="text-center">
-                                <span class="toggle-status badge <?= $data->button_status == 1 ? 'bg-success' : 'bg-danger' ?> text-white"
-                                    data-id="<?= $data->id ?>"
-                                    data-field="button_status"
-                                    style="cursor:pointer;">
-                                    <?= $data->button_status == 1 ? 'Yes' : 'No' ?>
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox"
+                                            class="toggle-status"
+                                            name="button_status"
+                                            data-id="<?= $data->id ?>"
+                                            data-field="button_status"
+                                            <?= $data->button_status == 1 ? 'checked' : '' ?>>
+                                        <span></span>
+                                    </label>
                                 </span>
                             </td>
-
                             <td class="text-center">
-                                <span class="toggle-status badge <?= $data->status == 1 ? 'bg-success' : 'bg-danger' ?> text-white"
-                                    data-id="<?= $data->id ?>"
-                                    data-field="status"
-                                    style="cursor:pointer;">
-                                    <?= $data->status == 1 ? 'Yes' : 'No' ?>
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox"
+                                            class="toggle-status"
+                                            name="status"
+                                            data-id="<?= $data->id ?>"
+                                            data-field="status"
+                                            <?= $data->status == 1 ? 'checked' : '' ?>>
+                                        <span></span>
+                                    </label>
                                 </span>
                             </td>
-
                             <td class="text-center">
                                 <a href="<?= site_url('admin/settings/highlights/edit/'.$data->id) ?>"><i class="fa fa-pencil text-success"></i></a>
                                 <a onclick="showSweetAlert('<?= site_url('admin/settings/highlights/delete/'.$data->id) ?>')" href="javascript:void(0)" class="ml-2"><i class="fa fa-trash text-danger"></i></a>
@@ -197,28 +235,33 @@
         },
     });
 
-    $(document).on("click", ".toggle-status", function () {
-        let el = $(this);
-        let id = el.data("id");
-        let field = el.data("field");
+    $(document).on("change", ".toggle-status", function () {
+    let el = $(this);
+    let id = el.data("id");
+    let field = el.data("field");
 
-        $.ajax({
-            url: "<?= site_url('admin/settings/highlights/toggle-status') ?>",
-            type: "POST",
-            data: { id: id, field: field },
-            success: function (response) {
-                response = JSON.parse(response);
+    $.ajax({
+        url: "<?= site_url('admin/settings/highlights/toggle-status') ?>",
+        type: "POST",
+        data: { id: id, field: field },
+        success: function (response) {
+            response = JSON.parse(response);
 
-                if (response.status) {
-                    if (response.new_value == 1) {
-                        el.removeClass('bg-danger').addClass('bg-success').text('Yes');
-                    } else {
-                        el.removeClass('bg-success').addClass('bg-danger').text('No');
-                    }
+            if (response.status) {
+                // Update checkbox status based on returned value
+                if (response.new_value == 1) {
+                    el.prop("checked", true);
+                } else {
+                    el.prop("checked", false);
                 }
+            } else {
+                // revert checkbox if failed
+                el.prop("checked", !el.prop("checked"));
             }
-        });
+        }
     });
+});
+
 
 </script>
 <!-- end -->
