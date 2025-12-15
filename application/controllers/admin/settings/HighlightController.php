@@ -11,6 +11,12 @@ class HighlightController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
+
+        if($this->user_role != 2)
+        {
+            $this->session->set_flashdata('error', 'Only company admin can access this page');
+            redirect('admin/dashboard'); 
+        }
     }
 
     public function index($id = null)
@@ -20,7 +26,7 @@ class HighlightController extends CI_Controller {
         {
             $data['edit_data'] = $this->Sitefunction->fetchDataSingleRow("dashboard_highlights", array("id" => $id));
         }
-        $data['records'] = $this->Sitefunction->fetchData("dashboard_highlights", array("deleted_at" => '0000-00-00 00:00:00')) ?? "";
+        $data['records'] = $this->Sitefunction->fetchData("dashboard_highlights", array("company_id"=>$this->company_id, "deleted_at" => '0000-00-00 00:00:00')) ?? "";
         $this->load->view("admin/settings/manage_highlights", $data); 
     }
 
@@ -52,6 +58,7 @@ class HighlightController extends CI_Controller {
 
         // Insert data
         $data = [
+            'company_id'       => $this->company_id,
             'title'            => $this->input->post('title'),
             'description'      => $this->input->post('description'),
             'text_color'       => $this->input->post('text_color'),
@@ -76,10 +83,10 @@ class HighlightController extends CI_Controller {
         }
         else
         {
-            $data['button_status']    = $this->input->post('button_status')??0;
-            $data['status']           = $this->input->post('status')??0;
+            $data['button_status']    = 0;
+            $data['status']           = 0;
             
-            $totalRecords = $this->Sitefunction->fetchData("dashboard_highlights", array("deleted_at" => '0000-00-00 00:00:00')) ?? "";
+            $totalRecords = $this->Sitefunction->fetchData("dashboard_highlights", array("company_id"=>$this->company_id, "deleted_at" => '0000-00-00 00:00:00')) ?? "";
             if(count($totalRecords)>=3)
             {
                 $message = 'Maximum 3 record can be added in Highlights!';
