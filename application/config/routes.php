@@ -3932,5 +3932,8 @@ $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerV
 #@Nilesh@20112025#- qrlable file upload
 $route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
 $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
+
+//@bhavesh@01122025 - Predco API
+$route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
 ?>
 
