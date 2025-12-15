@@ -88,7 +88,7 @@
                         <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="image" class="form-label">Background Image</label>
-                                <input class="form-control m-input" type="file" name="background_image">
+                                <input class="form-control m-input" type="file" name="background_image" accept="image/*">
                             </div>
                         </div>
                         <div class="col-md-4">
