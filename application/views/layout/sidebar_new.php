@@ -385,6 +385,7 @@ if($module_id){
                                
                                $can_access_data_api = true;
                                $can_access_external_bot_api = true;
+                               $can_access_highlights = false;
 
                                if($user_role == 7)
                                {
@@ -405,6 +406,10 @@ if($module_id){
                                         }
                                         
                                     }
+                                }
+                                else if($user_role == 2)
+                                {
+                                    $can_access_highlights = false;
                                 }
                                 
                                 ?>
@@ -443,6 +448,10 @@ if($module_id){
                                 ?>
                             <?php endif; ?>
 
+                            <?php
+                            if($can_access_highlights)
+                            {
+                            ?>
                             <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <a href="<?= site_url('admin/settings/manage_highlights'); ?>" class="m-menu__link ">
                                     <i class="m-menu__link-bullet">
@@ -452,6 +461,9 @@ if($module_id){
                                     <span class="m-menu__link-text">Manage Highlights</span>
                                 </a>
                             </li>
+                            <?php
+                            }
+                            ?>
                         </ul>
                     </div>
                     <?php /*else : ?>
