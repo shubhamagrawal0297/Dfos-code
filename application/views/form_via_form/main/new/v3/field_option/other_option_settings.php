@@ -37,19 +37,19 @@
 <?php if ($answer_type == 'Scoring') : ?>
     <div class="p-4">
         <div class="row mb-4">
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Min Score<span id="alert">*</span></label>
                     <input class="form-control m-input" type="number" placeholder="Enter Min Score" name="scoring_min_range" value="<?= $question_data->scoring_min_range; ?>">
                 </div>
             </div>
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Max Score<span id="alert">*</span></label>
                     <input class="form-control m-input" type="number" placeholder="Enter Max Score" name="scoring_max_range" value="<?= $question_data->scoring_max_range; ?>">
                 </div>
             </div>
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Step Range<span id="alert">*</span></label>
                     <input class="form-control m-input" type="number" placeholder="Enter Step Range" name="scoring_step_range" value="<?= $question_data->scoring_step_range; ?>">

@@ -79,6 +79,7 @@
     function saveQuestionOptions(fieldId) {
         var formId = 'optionSettingsForm_' + fieldId;
         var $form = $('#' + formId);
+        var answer_type = `<?= htmlspecialchars($answer_type ?? '', ENT_QUOTES, 'UTF-8'); ?>`;
         
         if (!$form.length) {
             console.error('Form not found: ' + formId);
@@ -97,10 +98,12 @@
         $saveBtn.html('<i class="la la-spinner la-spin"></i> Saving...').prop('disabled', true);
         
         // Validate form
-        var isValid = validateOptionsForm(fieldId);
-        if (!isValid) {
-            $saveBtn.html(originalText).prop('disabled', false);
-            return;
+        if(answer_type == 'Dropdown' || answer_type == 'Radio' || answer_type == 'Checkbox'){
+            var isValid = validateOptionsForm(fieldId);
+            if (!isValid) {
+                $saveBtn.html(originalText).prop('disabled', false);
+                return;
+            }
         }
         
         // Create FormData for file uploads

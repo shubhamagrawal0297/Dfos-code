@@ -10,7 +10,7 @@ Hash : #fvfQuestionCreateTableDesignV3
 set_time_limit(0); // No time limit
 ini_set('max_execution_time', 0);
 ini_set('display_errors', 0);
-error_reporting(E_ALL); 
+error_reporting(E_ALL);
 
 class FormQuestionCreateController extends CI_Controller {
     
@@ -370,11 +370,12 @@ class FormQuestionCreateController extends CI_Controller {
                 case 'Dropdown':
                     $this->saveOptionsWithType($field_id, $answer_type);
                     break;
-                case 'Text':
-                case 'Textarea':
+                case 'Textbox':
                 case 'Date':
                 case 'Number':
-                    $this->saveSimpleFieldOptions($field_id);
+                case 'Scoring':
+                case 'Bluetooth':
+                    $this->saveRangeFieldOptions($field_id , $answer_type);
                     break;
                 default:
                     echo json_encode(['success' => false, 'message' => 'Unsupported answer type: ' . $answer_type]);
@@ -399,7 +400,7 @@ class FormQuestionCreateController extends CI_Controller {
         if ($answer_type === 'Radio' && isset($radio_viewtype)) {
             $update_data = [
                 'radio_viewtype' => $radio_viewtype ? 1 : 0,
-                'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => CURRENT_DATETIME
             ];
             $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);
         }
@@ -461,7 +462,7 @@ class FormQuestionCreateController extends CI_Controller {
                 } else {
                     // Insert new option
                     $option_data['fvf_main_field_id'] = $field_id;
-                    $option_data['created_at'] = date('Y-m-d H:i:s');
+                    $option_data['created_at'] = CURRENT_DATETIME;
                     $new_option_id = $this->Sitefunction->insertData("form_via_form_main_field_options", $option_data);
                     if ($new_option_id) {
                         $processed_ids[] = $new_option_id;
@@ -530,7 +531,7 @@ class FormQuestionCreateController extends CI_Controller {
                     // Update option with new image
                     $update_data = [
                         'fvf_main_field_option_image' => $upload_data['file_name'],
-                        'updated_at' => date('Y-m-d H:i:s')
+                        'updated_at' => CURRENT_DATETIME
                     ];
                     
                     $this->Sitefunction->updateData(
@@ -552,6 +553,51 @@ class FormQuestionCreateController extends CI_Controller {
         
         return false;
     }
+    private function saveRangeFieldOptions($field_id, $answer_type){
+        $number_min_range = $this->input->post('number_min_range');
+        $number_max_range = $this->input->post('number_max_range');
+        $is_remark_outrange = $this->input->post('is_remark_outrange');
+        $is_outrange_nc_enabled = $this->input->post('is_outrange_nc_enabled');
+
+        $scoring_min_range = $this->input->post('scoring_min_range');
+        $scoring_max_range = $this->input->post('scoring_max_range');
+        $scoring_step_range = $this->input->post('scoring_step_range');
+
+        $bluetooth_min_range = $this->input->post('bluetooth_min_range');
+        $bluetooth_max_range = $this->input->post('bluetooth_max_range');
+
+        if($answer_type == 'Number'):
+            $updateQnData = [
+                'number_min_range' => $number_min_range !=='' ? $number_min_range : 0,
+                'number_max_range' => $number_max_range !=='' ? $number_max_range : 0,
+                'is_remark_outrange' => $is_remark_outrange ? 1 : 0,
+                'is_outrange_nc_enabled' => $is_outrange_nc_enabled ? 1 : 0,
+                'is_number_range' => ($number_min_range != 0 || $number_max_range != 0) ? 1 : 0
+            ];
+        endif;
+
+        if($answer_type == 'Scoring'):
+            $updateQnData = [
+                'scoring_min_range' => $scoring_min_range !=='' ? $scoring_min_range : 0,
+                'scoring_max_range' => $scoring_max_range !=='' ? $scoring_max_range : 0,
+                'scoring_step_range' => $scoring_step_range !=='' ? $scoring_step_range : 0,
+            ];
+        endif;
+
+        if($answer_type == 'Bluetooth'):
+            $updateQnData = [
+                'number_min_range' => $bluetooth_min_range !=='' ? $bluetooth_min_range : NULL,
+                'number_max_range' => $bluetooth_max_range !=='' ? $bluetooth_max_range : NULL,
+            ];
+        endif;
+
+        if(!empty($updateQnData)){
+            $updateQnData['updated_at'] = CURRENT_DATETIME;
+            $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $updateQnData);
+            echo json_encode(['success' => true, 'message' => 'Range options updated']);
+        }
+    }
+    
     /*-------------------------------End answer options -------------------------------------*/
 
     /*--------------------------------- Information Popup data store-------------------------*/
