@@ -507,7 +507,14 @@ $this->load->view("layout/header");
                                         </a>
                                     </div>
                                 <?php endif; ?>
-
+                                
+                                <!-- @bhavesh@15122025 Module Machine mapping -->
+                                <div class="col-2 controls_btn">
+                                    <a class="btn moduleuMachineMap" rel="<?= $module_id ?>" title="Module Machine"><img src="<?= $base_url ?>assets/image_used/module_control/frame.png"  style="height: 40px; width: 40px;"alt="no img" />
+                                        <h5 class="pt-2">Module Machine</h5>
+                                    </a>
+                                </div>
+                                <!-- @bhavesh@15122025 Module Machine mapping -->
                             <?php
                             endif; ?>
                             <div class="col-2 controls_btn">
@@ -925,6 +932,30 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end -->
+<!-- Machine assign module  -->
+<div class="modal fade" id="moduleuMachineMap" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Machine Mapping
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="moduleMachine_div"></div>
+            </div>
+            <div class="modal-footer">
+
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end  -->
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
@@ -1452,5 +1483,23 @@ $this->load->view("layout/header");
         });
     }
     //end@kiran
+
+    /*module user model view */
+    $(".module_controls").on("click", ".moduleuMachineMap", function() {
+        var module_id = $(this).attr("rel");
+        if (module_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/module/ModuleController/moduleMachineModel',
+                data: {
+                    module_id: module_id
+                },
+                success: function(response) {
+                    $(".moduleMachine_div").html(response);
+                    $('#moduleuMachineMap').modal('toggle');
+                }
+            });
+        }
+    });
 
 </script>
