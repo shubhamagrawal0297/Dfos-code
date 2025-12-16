@@ -88,7 +88,7 @@
                         <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="image" class="form-label">Background Image</label>
-                                <input class="form-control m-input" type="file" name="background_image">
+                                <input class="form-control m-input" type="file" name="background_image" accept="image/*">
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -103,25 +103,6 @@
                                 <input class="form-control m-input" type="text" value="<?= !empty($edit_data) ? $edit_data->button_url : '' ?>" name="button_url" placeholder="Enter button URL" required="">
                             </div>
                         </div>
-                        <?php
-                        if(empty($edit_data))
-                        {
-                        ?>
-                        <div class="col-md-2 hide_btn mt-2">
-                            <div class="form-group">
-                                <label class="form-label">Show Button</label>
-                                <input type="checkbox" name="button_status" value="1" <?= !empty($edit_data) && $edit_data->button_status==1 ? 'checked' : '' ?>>
-                            </div>
-                        </div>
-                        <div class="col-md-2 hide_btn mt-2">
-                            <div class="form-group">
-                                <label class="form-label">Show Highlights</label>
-                                <input type="checkbox" name="status" value="1" <?= !empty($edit_data) && $edit_data->status ? 'checked' : '' ?>>
-                            </div>
-                        </div>
-                        <?php
-                        }
-                        ?>
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
