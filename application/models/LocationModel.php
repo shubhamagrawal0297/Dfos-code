@@ -493,6 +493,17 @@ Class LocationModel extends CI_Model
             //old code
             //$this->db->having("(locations.location_name LIKE '%".$arg['git']."%' OR locations.location_id LIKE '%".$arg['searchValue']."%' OR assigned_module_names LIKE '%".$arg['searchValue']."%')");
         }
+
+        #@Nilesh@12112025# module filter apply to machine list 
+        if($arg['module'] && !empty($arg['module'])){
+            // $this->db->where_in("machine_maps.module_id",array_filter($arg['module']));
+            $module_ids = array_filter($arg['module']);
+            $module_list = implode(',', $module_ids);
+            $where_clause = "locations.location_id IN (SELECT location_id FROM machine_maps WHERE module_id IN({$module_list}))";
+            $this->db->where($where_clause);
+        }
+        // end
+
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }

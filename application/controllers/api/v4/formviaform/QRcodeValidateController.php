@@ -119,6 +119,14 @@ class QRcodeValidateController extends REST_Controller
             $separator = strpos($report_url_final, '?') !== false ? '&' : '?';
             $report_url_final .= $separator . 'login-userid=' . $user_id_encrypted;
         }
+        //@kiran@18112025#heronewurlchanges
+        if ($host === 'dfosreport.heromotocorp.com') {
+            $user_id_encrypted = $this->Sitefunction->encrypt($data['user_id']);
+            $report_url_final = site_url() . "admin/bold-report/view?reporturl=" . urlencode($url);
+            $separator = strpos($report_url_final, '?') !== false ? '&' : '?';
+            $report_url_final .= $separator . 'login-userid=' . $user_id_encrypted;
+        }
+        //end
 
         return $report_url_final;
 

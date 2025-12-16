@@ -64,7 +64,7 @@ $route['admin/user/mapuser/store'] = 'admin/user/UserController/mapuserStore';
 $route['admin/camera/list'] = 'admin/alarms/camera/CameraController/CameraList';
 $route['admin/camera/store'] = 'admin/alarms/camera/CameraController/CameraStore';
 //testing code
-$route['admin/dashboard'] = 'admin/DashboardController/dashboardModule';
+$route['admin/dashboard'] = 'admin/DashboardController/dashboardModuleNewDesign'; //'admin/DashboardController/dashboardModule';
 $route['admin/dashboard/audit'] = 'admin/DashboardController/dashboard_new_design';
 $route['admin/audit/dashboard'] = 'admin/DashboardController/dashboardOption';
 $route['admin/dashboard/iot/audit'] = 'admin/DashboardController/dashboard_iot_new_design';
@@ -3927,5 +3927,31 @@ $route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDat
 #@mitesh@15102025#BotRetrigger
 $route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaFormReportController/botRetrigger";
 #end@mitesh@15102025
+
+#@Nilesh@11112025#parameter sorting - re-order set
+$route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
+
+#@mitesh@20112025#QueueJobWorkerAPI
+$route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
+#@Nilesh@20112025#- qrlable file upload
+$route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
+$route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
+
+#@mitesh@01122025#DepartmentSorting
+$route['admin/department/sorting'] = 'admin/reason_master/ReasonMasterController/sortDepartment';
+$route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterController/saveDepartmentSorting';
+
+//@kiran@01102024
+$route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+//end
+
+#@mitesh@11122025#DashboardHighlights
+$route['admin/settings/manage_highlights'] = 'admin/settings/HighlightController/index';
+$route['admin/settings/save_highlights'] = 'admin/settings/HighlightController/store';
+$route['admin/settings/highlights/edit/(:num)'] = 'admin/settings/HighlightController/index/$1';
+$route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightController/delete/$1';
+$route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
+#end@mitesh@11122025#DashboardHighlights
+
 ?>
 

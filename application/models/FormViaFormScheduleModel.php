@@ -599,6 +599,10 @@ Class FormViaFormScheduleModel extends CI_Model
         $offset = $arg['offset'];
         //$filter_status = $offset && !$filter_status ? 1 : $filter_status;
 
+        //@kiran@05112025#scheduledayselection - 397874 // Map current date to numeric day: Monday=1 ... Sunday=7
+        $today = date('N', strtotime($date));
+        //end@kiran
+
         $this->db->select("
             sd.*,
             sdinter.id,
@@ -634,6 +638,14 @@ Class FormViaFormScheduleModel extends CI_Model
         //@kiran@02072024 - Bug :- Schedule has expired in 2023, but even after that it is still visible in today's date.
         $this->db->where("('".$date."' BETWEEN DATE(sd.fvf_schedule_startdate) AND DATE(sd.fvf_schedule_enddate))");
         //End
+
+        //@kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected // If sd.active_days is NULL or empty -> allow (no restriction), else require today's day to be present in active_days
+        $this->db->group_start();
+            $this->db->where("sd.active_days IS NULL");
+            $this->db->or_where("sd.active_days = ''");
+            $this->db->or_where("FIND_IN_SET(".$today.",sd.active_days) !=",0);
+        $this->db->group_end();
+        //end@kiran@05112025
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
 
@@ -878,7 +890,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
     public function getAllSchedules($arg){
 
-        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
+        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,fs.active_days,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
         $this->db->from("form_via_form_schedules fs");
         $this->db->join("form_via_form_main_forms fm","fs.fvf_main_form_id = fm.fvf_main_form_id");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
@@ -959,6 +971,11 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->is_not_planned = $value->is_not_planned ? "Yes" : "No";
 
             $value->fvf_schedule_frequency_name = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." - (".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
+            
+            //@kiran@10112025#scheduledayselection - 397874
+            $active_days_selection = $this->getScheduleActiveDaysName($value->active_days);
+            $value->active_days = $active_days_selection ?? "All Days";
+            //end@kiran
 
             $data[] = $value;
             
@@ -1243,6 +1260,70 @@ Class FormViaFormScheduleModel extends CI_Model
             ->row();
         return $nodeData ? $nodeData : false;
     }
+
+    //@kiran@05112025#scheduledayselection - 397874
+    function getScheduleActiveDaysName($active_days){
+        if(!$active_days) return "All Days";
+        $dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+        $active_days_names = [];
+        $active_days_array = explode(',',$active_days);
+        foreach($active_days_array as $day_index){
+            $day_index = trim($day_index);
+            if(is_numeric($day_index) && isset($dayFull[$day_index - 1])){
+                $active_days_names[] = $dayFull[$day_index - 1];
+            }
+        }
+        $active_days_names = implode(', ',$active_days_names);
+        return $active_days_names;
+    }
+    function getScheduleActiveDaysValue($active_days){
+        if(!$active_days) return null;
+        if($active_days == 'All Days') return null;
+        $dayMap = [
+            'monday'    => 1,
+            'tuesday'   => 2,
+            'wednesday' => 3,
+            'thursday'  => 4,
+            'friday'    => 5,
+            'saturday'  => 6,
+            'sunday'    => 7,
+        ];
+
+        $parts = explode(',', $active_days);
+        $numbers = [];
+
+        foreach($parts as $part){
+            $token = strtolower(trim($part));
+            if($token === '') continue;
+
+            // If already numeric and in valid range, accept it
+            if(is_numeric($token)){
+                $n = (int)$token;
+                if($n >= 1 && $n <= 7) $numbers[] = $n;
+                continue;
+            }
+
+            // Exact match to full name
+            if(isset($dayMap[$token])){
+                $numbers[] = $dayMap[$token];
+                continue;
+            }
+
+            // Try prefix match (e.g., "mon" -> "monday")
+            foreach($dayMap as $name => $num){
+                if(strpos($name, $token) === 0 || strpos($token, $name) === 0){
+                    $numbers[] = $num;
+                    break;
+                }
+            }
+        }
+
+        // Remove duplicates while preserving order
+        $numbers = array_values(array_unique($numbers));
+
+        return count($numbers) ? implode(',', $numbers) : null;
+    }
+    //end@kiran@05112025
 
 }
 

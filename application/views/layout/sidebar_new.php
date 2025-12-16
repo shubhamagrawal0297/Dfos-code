@@ -182,7 +182,7 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-menu__link">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/home.svg" alt="Home" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            dFOS
+                            Df-OS
                         </span>
                     </a>
                 </li>
@@ -385,6 +385,7 @@ if($module_id){
                                
                                $can_access_data_api = true;
                                $can_access_external_bot_api = true;
+                               $can_access_highlights = false;
 
                                if($user_role == 7)
                                {
@@ -405,6 +406,10 @@ if($module_id){
                                         }
                                         
                                     }
+                                }
+                                else if($user_role == 2)
+                                {
+                                    $can_access_highlights = false;
                                 }
                                 
                                 ?>
@@ -442,6 +447,23 @@ if($module_id){
                                 }
                                 ?>
                             <?php endif; ?>
+
+                            <?php
+                            if($can_access_highlights)
+                            {
+                            ?>
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/settings/manage_highlights'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">Manage Highlights</span>
+                                </a>
+                            </li>
+                            <?php
+                            }
+                            ?>
                         </ul>
                     </div>
                     <?php /*else : ?>
@@ -880,7 +902,8 @@ if($module_id){
                 <?php
                 //@kiran@05092024 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
                 $isHero = parse_url(base_url(), PHP_URL_HOST);
-                if ($isHero == 'dfos.azurewebsites.net'):
+                // if ($isHero == 'dfos.azurewebsites.net'):
+                if ($isHero == HERO_URL):
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_id}");
                 else:
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_id}");

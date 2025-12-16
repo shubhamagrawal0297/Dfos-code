@@ -217,7 +217,7 @@ class ServiceTicketApiController extends REST_Controller
         // @maulik@13012025 ## uncommented mail functionality when new tidket is raised
         // @maulik@05032025 ## changes in raise ticket mail content that send to support
         $company = $this->Sitefunction->fetchData('companies',array('company_id' => $decodedToken->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
-        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name')[0]??[];
+        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
         
         $subject = 'Service Ticket Raised - Action Required ('.$ticket_insert['service_ticket_no'].')';
         $base_url = site_url() . 'uploads/service_images/';
@@ -247,14 +247,22 @@ class ServiceTicketApiController extends REST_Controller
         $message .= "<br>Please take the necessary action.<br><br>";
         $message .= "Thanks & Regards,<br>Df-OS";
         $email = 'support@dfos.ai';
-        $cc = ['ritik.suppal@dfos.ai', 'srijan.srivastava@dfos.ai']; //@Nilesh@03112025# email udpated to dfos.ai domain
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai']; //@Nilesh@03112025# email udpated to dfos.ai domain
         // $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
         //add attachment in mail #vipin@21Dec2023
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
         // end@maulik
         
-        $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team Designx';
+        //@kiran@27112025#showExpireOnModuleclick
+        if($module && $module->expiring_soon == 1){
+            $subject = "License Expired - Contact Admin (".$service_ticket_no.")";
+            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. This is to inform you that your license has expired. Support can be continued only after the renewal is completed. Please contact your administrator to renew the license at the earliest<br><br>Thanks,<br>Team DFOS';
+        }else{
+            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team DFOS';
+        }
+        //end@kiran
+
         $arg_mail = (object) array("email"=>$decodedToken->email,"subject"=>$subject,"message"=>$message_user);
         $this->EmailModel->sendMailNew($arg_mail);
         /* end*/

@@ -705,7 +705,22 @@ class FormViaFormWorkFlowController extends CI_Controller {
     */
     public function ifBlockFlowDelete($id)
     {
-        $this->Sitefunction->deleteData("form_via_form_if_blocks","unique_id",$id);
+        //$this->Sitefunction->deleteData("form_via_form_if_blocks","unique_id",$id); //code commented @kiran@12112025#ifblocksoftdelete
+        //@kiran@12112025#ifblocksoftdelete - soft delete
+        $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
+        $this->Sitefunction->updateData("form_via_form_if_blocks","unique_id",$id,$deleted_at);
+        #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "form_via_form_if_blocks",
+            "table_id" => $id,
+            "log_type" => 'if_block_condition_delete',
+            "additional_data" => "unique_id = $id",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
+        //end@kiran@12112025#ifblocksoftdelete
         $this->session->set_flashdata('success', 'Deleted success');
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1104,7 +1119,24 @@ class FormViaFormWorkFlowController extends CI_Controller {
     {
         $unique_ids = $this->input->post('unique_ids');
         foreach ($unique_ids as $key => $id) {
-            $this->Sitefunction->deleteData("form_via_form_if_blocks","unique_id",$id);
+            
+            //$this->Sitefunction->deleteData("form_via_form_if_blocks","unique_id",$id); // code commented by @kiran@12112025#ifblocksoftdelete
+            
+            //@kiran@12112025#ifblocksoftdelete - soft delete
+            $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
+            $this->Sitefunction->updateData("form_via_form_if_blocks","unique_id",$id,$deleted_at);
+            #ActivityLog-start
+            $logData = [
+                "action" => "delete",
+                "table_name" => "form_via_form_if_blocks",
+                "table_id" => $id,
+                "log_type" => 'if_block_condition_delete',
+                "additional_data" => "unique_id = $id",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+            //end@kiran@12112025#ifblocksoftdelete
         }
         redirect($_SERVER['HTTP_REFERER']);
     }

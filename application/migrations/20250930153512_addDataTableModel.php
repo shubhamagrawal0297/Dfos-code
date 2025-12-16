@@ -6,7 +6,7 @@ class Migration_AddDataTableModel extends CI_Migration {
     public function up() {
         // Add your migration logic here
 
-         if(!$this->db->table_exists('data_model')){
+        if(!$this->db->table_exists('data_model')){
             $this->dbforge->add_field([
                 'data_model_id' => [
                     'type'           => 'INT',

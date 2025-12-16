@@ -16,6 +16,12 @@ class SetModuleID {
                 $moduleData = $CI->CommonConnectionModel->getIdWiseData("modules","module_id",$module_id);
                 if($moduleData)
                 {
+                    //@kiran@01122025#showExpireOnModuleclick - Migration to add 'show_expiry_alert_on_click' column to 'modules' table
+                    if($moduleData->show_expiry_alert_on_click == 1){
+                        redirect('admin/dashboard/new?clear=1');
+                    }
+                    //end@kiran
+
                     $sessionData = $CI->session->userdata("is_user_logged_in");
 
                     #Set last selected module data into session
@@ -44,7 +50,19 @@ class SetModuleID {
                     }
                     redirect($full_url);
                 }
+            } 
+            
+            //@kiran@01122025#showExpireOnModuleclick - Migration to add 'show_expiry_alert_on_click' column to 'modules' table
+            else if(isset($CI->session->userdata("is_user_logged_in")['module_id']) && $CI->session->userdata("is_user_logged_in")['module_id'] !='') {
+                $existing_module_id = $CI->session->userdata("is_user_logged_in")['module_id'];
+                $moduleData = $CI->Sitefunction->fetchDataSingleRow("modules",["module_id" => $existing_module_id],"show_expiry_alert_on_click");
+                if($moduleData && $moduleData->show_expiry_alert_on_click == 1){
+                    $CI->User->setSessionModuleId($CI->session->userdata("is_user_logged_in")['USER_ID'], null);
+                    redirect('admin/dashboard/new?clear=1');
+                }
             }
+            //end@kiran
+
         }
     }
 }

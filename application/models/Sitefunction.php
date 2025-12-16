@@ -442,6 +442,9 @@ class SiteFunction extends CI_Model
 
     protected $table_dataApi = "dataAPi";//@bhavsh@24092025#DataAPI
     protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
+    
+    protected $table_dfos_credentials = "dfos_credentials";//@kiran@11112025
+    protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
 
     public function __construct()
     {
@@ -2317,5 +2320,76 @@ class SiteFunction extends CI_Model
         $this->db->where($where_conditions);
         $this->db->update($tablename, $data);
         return true;
+    }
+
+    public function getAirflowUrl($type = null)
+    {
+        $slugName = ($type == "qa" ? 'airflow_qa_url' : 'airflow_prod_url');
+        $this->db->select("value");
+        $this->db->from('dfos_credentials');
+        $this->db->where('slug',$slugName);
+        $this->db->where('cred_type','airflow');
+        $data = $this->db->get();
+        $data = $data->row();
+        return $data->value;
+    }
+
+    public function processJob($jobId)
+    {        
+        // PHP CLI path
+        $phpPath = trim(shell_exec('which php'));
+
+        $currentWorkingDirectory = getcwd();
+        // Path to your CI index.php
+        $indexPath = $currentWorkingDirectory.'/index.php';
+
+        // Worker command with specific jobId
+        $command = "$phpPath $indexPath Worker run $jobId";
+
+        // Execute in background (non-blocking)
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            // Windows
+            pclose(popen("start /B $command", "r"));
+        } else {
+            // Linux / Unix
+            exec("$command > /dev/null 2>&1 &");
+        }
+
+        log_message('info',"Job ID {$jobId} triggered successfully!\nCommand = ".$command);
+    }
+
+    //@mitesh@09122025#ProcessQueueForFvfCombined
+    public function addQueueForFvfCombined($auditId)
+    {
+        if(isWorkspaceUrl())
+        {
+            //@mitesh@19112025#ProcessJob
+            
+            //For TESTING sending 20 emails
+            // $insertJob = [
+            //     'job_type' => 'send_email',
+            //     'payload'  => json_encode([
+            //         'email'=>'mitesh.panchal@dfos.ai',
+            //         'subject'=>'Dynamic Queue Testing '.date("Y-m-d H:i:s"),
+            //         'message'=>'Testing from Mitesh Panchal',
+            //     ]),
+            // ];
+
+            $insertJob = [
+                'job_type' => 'manage_fvf_combined',
+                'payload'  => json_encode([
+                    'audit_id'=>$auditId,
+                    'api_url'=>site_url() . "api/v3/queue-job-worker/".$auditId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+            //end@mitesh@19112025
+        }
     }
 }

@@ -17,9 +17,9 @@ class BotModel extends CI_Model{
         try{
             $form_id = $arg['form_id'];
             $audit_id = $arg['audit_id'];
-            $audit_date = $arg['audit_date'];
-            $is_debug = $arg['is_debug']; // Pass 1 for debug mode
-            $nc_id = $arg['nc_id']; //@kiran@16082024 - pass nc_id in bot
+            $audit_date = isset($arg['audit_date']) ? $arg['audit_date'] : null;
+            $is_debug = isset($arg['is_debug']) ? $arg['is_debug'] : null ; // Pass 1 for debug mode
+            $nc_id = isset($arg['nc_id']) ? $arg['nc_id'] : null; //@kiran@16082024 - pass nc_id in bot
             
             //Check Bot Exits
             $botcheck = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$form_id} AND nodeName = 'bot'")->row();
@@ -63,9 +63,13 @@ class BotModel extends CI_Model{
 
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[]; //Ex : { "test" : "hello", "wow" : "What"}
             $paramNote = $botData->bot_note;
+
+            if ($param_conf === null) {
+                $param_conf = (object)[];
+            }
             
             //@kiran@11072024#botApiImplementation - Feature - Variables to be added in bot - (audit_id, form_id)
-            $param_conf->form_id= $form_id;
+            $param_conf->form_id= isset($form_id) ? $form_id : '';
             $param_conf->audit_id = $audit_id;
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
@@ -98,7 +102,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30); //@kiran@19112025
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
@@ -209,7 +213,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
@@ -292,11 +296,13 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/php_api_hit/dagRuns'; //Fixed
+            $botUrl = $airflowProdURL.'/api/v1/dags/php_api_hit/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             //Mention api urls which is going to called on this bot
@@ -319,6 +325,37 @@ class BotModel extends CI_Model{
             );
             $data->conf = $param_conf;
             $dataJson = json_encode($data);
+
+            //@mitesh
+            // Build headers for logging
+            $headers = [
+                'Content-Type: application/json',
+            ];
+
+            // Build equivalent cURL command for Postman
+            $curlCommand = "curl -X POST '$botUrl' \\\n";
+            foreach ($headers as $h) {
+                $curlCommand .= "  -H '$h' \\\n";
+            }
+            if ($apiUser && $apiPass) {
+                $curlCommand .= "  -u '$apiUser:$apiPass' \\\n";
+            }
+            $curlCommand .= "  -d '$dataJson'";
+            $curlCommand = trim($curlCommand);
+
+            // Log all parameters
+            $logData = [
+                'url' => $botUrl,
+                'api_user' => $apiUser,
+                'api_pass' => $apiPass,
+                'headers' => $headers,
+                'payload' => $dataJson,
+                'curl_for_postman' => $curlCommand,
+            ];
+
+            log_message('error', "BOT REQUEST: " . print_r($logData, true));
+            //end@mitesh
+
             $ch = curl_init($botUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
@@ -373,11 +410,13 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
+
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            $botUrl = $airflowQaURL.'/api/v1/dags/fvf_bot/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             $data = (object) array(
@@ -440,10 +479,12 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
 
             
@@ -509,10 +550,12 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             $data = (object) array(
@@ -576,11 +619,13 @@ class BotModel extends CI_Model{
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
 
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
             // $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //dev testing url 
-            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //production url 
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //production url 
             $param_conf = (object)$arg;
             
             $data = (object) array(
@@ -635,7 +680,7 @@ class BotModel extends CI_Model{
 
     //@kiran@25092025 - Added two new url in bot whitelisted urls
     function botWhitelistedURLs(){
-        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co");
+        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080","dfosreport.heromotocorp.com");
     }
  
 }

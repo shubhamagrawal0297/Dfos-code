@@ -160,6 +160,7 @@ class Form_audit_model extends CI_Model
             $this->db->where("a.is_secondary_audit", 0);
         } elseif ($arg->activity_type == 2) {
             $this->db->where("a.is_draft_save", 1);
+            $this->db->where("a.is_secondary_audit", 0); //@kiran@13112025 - Remove secondary form from mydraft list .. only show main form audit in my draft
             //$this->db->where("(a.user_id = {$arg->user_id} OR f.is_section_wise_audit = 1)");//code commented @kiran@01052024
             //@kiran@28032024#activityadvancedfilter
 
@@ -1394,6 +1395,12 @@ class Form_audit_model extends CI_Model
 
     public function processCategorizationApi($arg)
     {
+        //@kiran@21112025 - Task: Process categorization issue. Added condition to check if there's already a value in the database's process_cate_auditcolor column; otherwise, perform manual process categorization checking
+        if(isset($arg['process_cate_auditcolor']) && $arg['process_cate_auditcolor']){
+            return $arg['process_cate_auditcolor'];
+        }
+        //end@kiran
+
         $fvfMainFormId = $arg['fvf_main_form_id'];
         $fvfMainAuditId = $arg['fvf_main_audit_id'];
         // Check if any categorization icon is assigned for this question

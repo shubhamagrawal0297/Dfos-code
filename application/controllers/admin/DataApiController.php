@@ -69,7 +69,12 @@ class DataApiController extends CI_Controller
             $userQuery = ''; // Initialize user query variable
             if ($queryCode) {
                 foreach ($queryCode as $query) {
-                    $userQuery .= '<!-- Write your query here -->' . PHP_EOL . $query . PHP_EOL . '<!-- End your query -->' . PHP_EOL;
+                    $updatedQuery = preg_replace(
+                                    '/\$current_values\[\'([a-zA-Z0-9_]+)\'\]/',    // Pattern to match 
+                                    '$$1',
+                                    $query
+                                );
+                    $userQuery .= '<!-- Write your query here -->' . PHP_EOL . $updatedQuery . PHP_EOL . '<!-- End your query -->' . PHP_EOL;
                 }
             }
             
@@ -87,7 +92,7 @@ class DataApiController extends CI_Controller
                 "request_type" => $fetchData->method ?? '',
                 "parameters"   => $fetchData->parameters ?? '[]',
                 "description"  => $fetchData->description ?? '',
-                "code"         => ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
+                "code"         => ($fetchData->method != 'GET' ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
             ); 
         }
         //echo '<pre>';print_r($editData);die;
@@ -128,6 +133,19 @@ class DataApiController extends CI_Controller
     // Extract the condition from the provided code content.
     function extractAdditionalCode($content)
     {
+        if (preg_match('/\/\/\s*User original code begin(.*?)\/\/\s*User original code end/s', $content, $matches)) {
+            // Remove /* at the beginning if it exists
+            $code = preg_replace('/^\s*\/\*\s*/', '', $matches[1]);
+            
+            // Remove */ at the end if it exists  
+            $code = preg_replace('/\s*\*\/\s*$/', '', $code);
+            
+            // Remove any standalone /* and */ in the middle
+            $code = str_replace(['/*', '*/'], '', $code);
+            
+            return trim($code);
+        }
+        
         if (preg_match('/\/\/\s*Write your condition here(.*?)\/\/\s*End your condition/s', $content, $matches)) {
             //return trim($matches[1]);
 
@@ -138,6 +156,150 @@ class DataApiController extends CI_Controller
             return trim($cleanCode);
         }
         return '';
+    }
+
+    function replaceQueryParameters($query, $formDataJson) {
+        // Extract variable names from form data
+        $userJson = json_decode($formDataJson, true);
+        $variables = [];
+        
+        foreach ($userJson as $obj) {
+            foreach ($obj as $key => $fieldId) {
+                // Skip sum variables
+                if(strpos($key, 'sum') === 0 ){ // starts with sum
+                    continue; // Skip to next iteration
+                }
+                $variables[] = $key;
+            }
+        }
+        
+        // Replace variable references in query
+        if(empty($variables)) {
+            return $query; // No variables to replace
+        }
+        
+        foreach ($variables as $var) {
+            // Use regex with word boundary to avoid partial matches
+            $query = preg_replace('/\$' . preg_quote($var, '/') . '\b/', '$current_values[\'' . $var . '\']', $query);
+        }
+        
+        return $query;
+    }
+
+    private function processConditionsForRepeatedQuestions($conditionCode, $formDataJson, $querySections) {
+        // Extract variable names from form data
+        $userJson = json_decode($formDataJson, true);
+        $variables = [];
+        
+        foreach ($userJson as $obj) {
+            foreach ($obj as $key => $fieldId) {
+                // Skip sum variables
+                if(strpos($key, 'sum') === 0 ){ // starts with sum
+                    continue; // Skip to next iteration
+                }
+                $variables[] = $key;
+            }
+        }
+        
+        // Build dynamic wrapper code
+        $wrapperCode = '
+            // Initialize validation variables
+            $allConditionsPassed = true;
+            $errorMessages = [];
+
+            // Group all array data by repeat_id
+            $grouped_data = [];
+            $repeat_ids = [];
+            $previous_values = []; // Store values from previous repetitions
+
+            // Collect all repeat_ids from array variables
+            ';
+
+        // Add code to collect repeat_ids from all array variables
+        foreach ($variables as $var) {
+            $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+            $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+            $wrapperCode .= "        \$repeat_id = \$data['repeat_id'];\n";
+            $wrapperCode .= "        \$section_id = \$data['section_id'];\n";
+            $wrapperCode .= "        // Group data by repeat_id and section id\n";
+            $wrapperCode .= "        \$combined_key = \$section_id . '_' . \$repeat_id;\n";
+            $wrapperCode .= "        if(!in_array(\$combined_key, \$repeat_ids)) {\n";
+            $wrapperCode .= "            \$repeat_ids[] = \$combined_key;\n";
+            $wrapperCode .= "        }\n";
+            $wrapperCode .= "    }\n";
+            $wrapperCode .= "}\n";
+        }
+
+        $wrapperCode .= '
+            // Process each repeat_id
+            foreach($repeat_ids as $repeat_id) {
+                $current_values = [];
+                $message = "";
+                
+                // Get current values for this repeat_id
+                ';
+                
+                // Add code to get current values for each variable
+                foreach ($variables as $var) {
+                    $wrapperCode .= "// For variable \${$var}\n";
+                    $wrapperCode .= "if(isset(\${$var}) && is_array(\${$var})) {\n";
+                    $wrapperCode .= "    \$found = false;\n";
+                    $wrapperCode .= "    foreach(\${$var} as \$data) {\n";
+                    $wrapperCode .= "       \$compare_id = \$data['section_id'] . '_' . \$data['repeat_id'];\n";
+                    $wrapperCode .= "        if(\$compare_id == \$repeat_id) {\n";
+                    $wrapperCode .= "            \$current_values['{$var}'] = \$data['answer'];\n";
+                    $wrapperCode .= "            \$previous_values['{$var}'] = \$data['answer']; // Update previous value\n";
+                    $wrapperCode .= "            \$found = true;\n";
+                    $wrapperCode .= "            break;\n";
+                    $wrapperCode .= "        }\n";
+                    $wrapperCode .= "    }\n";
+                    $wrapperCode .= "    // If not found in current repeat, use previous value if available\n";
+                    $wrapperCode .= "    if (!\$found && isset(\$previous_values['{$var}'])) {\n";
+                    $wrapperCode .= "        \$current_values['{$var}'] = \$previous_values['{$var}'];\n";
+                    $wrapperCode .= "    }\n";
+                    $wrapperCode .= "} else {\n";
+                    $wrapperCode .= "    \$current_values['{$var}'] = \${$var};\n";
+                    $wrapperCode .= "    \$previous_values['{$var}'] = \${$var};\n";
+                    $wrapperCode .= "}\n";
+                }
+                
+                // Replace variable references in condition code
+                $processedCondition = $conditionCode;
+                // Sort variables by length (longest first) to avoid partial replacements
+                usort($variables, function($a, $b) {
+                    return strlen($b) - strlen($a);
+                });
+                
+                foreach ($variables as $var) {
+                    // Use regex with word boundary to avoid partial matches
+                    $processedCondition = preg_replace('/\$' . preg_quote($var, '/') . '\b/', '$current_values[\'' . $var . '\']', $processedCondition);
+                }
+                
+                $wrapperCode .= '
+                // include query execution code
+                ' . $querySections . '
+
+                // Apply conditions for this repetition
+                ' . $processedCondition . '
+                
+                // If any condition failed for this repetition, collect the error
+                if($message !== "") {
+                    $errorMessages[] = $message; //$message . " (Repetition: " . $repeat_id . ")";
+                    $allConditionsPassed = false;
+                }
+            }
+
+            // If any repetition failed validation, return all errors
+            if(!$allConditionsPassed) {
+                $combinedMessage = $errorMessages[0]; //implode("; ", $errorMessages);
+                http_response_code(400); 
+                header("Content-Type: application/json"); 
+                echo json_encode(["status" => "error", "message" => $combinedMessage]);    
+                die;
+            }
+        ';
+
+        return $wrapperCode;
     }
 
     // Extract the user form data from the provided code content.
@@ -226,6 +388,12 @@ class DataApiController extends CI_Controller
         $modifiedCode = "";     // Initialize modified code variable for condition handling
         $formData = "";
         $querySections = '';
+        
+        // Extract user code
+        if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
+            $formData = trim(stripslashes($matches[1]));
+        }
+
         if ($requested_method == 'VALIDATION') {
             // Extract Query
             if (preg_match_all('/<!--\s*Write your query here\s*-->(.*?)<!--\s*End your query\s*-->/s', $code, $matches)) {
@@ -233,42 +401,6 @@ class DataApiController extends CI_Controller
                 // $matches[1] will contain all snippets
                 $snippets = array_map('trim', $matches[1]);
                 $query = $snippets ?? '';
-            }
-
-            // Extract Condition
-            if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $code, $matches)) {
-                $condition = $matches[1];
-                //echo '<pre>';print_r($condition);die;
-                foreach ($condition as $cond) {
-                    // Pattern to match if conditions
-                    $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
-                    if (preg_match($pattern, $cond)) {
-                        // Add JSON response inside the if block
-                        $modifiedCode .= preg_replace(
-                            '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
-                            '$1$2 http_response_code(400); header("Content-Type: application/json"); echo json_encode(["status" => "error", "message" => $message]);    die;  $3',
-                            $cond
-                        ) . "\n";
-                    }
-                }
-                // Pattern to match if conditions
-                // $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
-
-                // if (preg_match($pattern, $condition)) {
-                //     // Add JSON response inside the if block
-                //     $modifiedCode = preg_replace(
-                //         '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
-                //         '$1$2 http_response_code(200); header("Content-Type: application/json"); echo json_encode(["status" => "success", "message" => $message]);    die;  $3',
-                //         $condition
-                //     );
-                    
-                //     //echo $modifiedCode;
-                // }
-            }
-
-            // Extract user code
-            if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
-                $formData = trim(stripslashes($matches[1]));
             }
 
             // If no query found, set a default message
@@ -283,6 +415,10 @@ class DataApiController extends CI_Controller
                     if (empty($snippet)) {
                         continue;
                     }
+
+                    // Build query execution sections
+                    $snippet = $this->replaceQueryParameters($snippet, $formData);
+
                     //$code = $snippet; // Use the last snippet found
                     $querySections .= "
                         \$query{$i} = \"{$snippet}\";
@@ -340,17 +476,53 @@ class DataApiController extends CI_Controller
                     $i++;
                 }
             }
+
+            // Extract Condition
+            if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $code, $matches)) {
+                $condition = $matches[1];
+                //echo '<pre>';print_r($condition);die;
+                /*foreach ($condition as $cond) {
+                    // Pattern to match if conditions
+                    $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
+                    if (preg_match($pattern, $cond)) {
+                        // Add JSON response inside the if block
+                        $modifiedCode .= preg_replace(
+                            '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
+                            '$1$2 http_response_code(400); header("Content-Type: application/json"); echo json_encode(["status" => "error", "message" => $message]);    die;  $3',
+                            $cond
+                        ) . "\n";
+                    }
+                }*/
+
+                // Repeat question processing
+                $modifiedCode = '';
+                
+                foreach ($condition as $conditionBlock) {
+                    // Clean up the condition block
+                    $conditionBlock = trim($conditionBlock);
+                    
+                    // Process the condition for repeated questions
+                    $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData, $querySections);
+                    $modifiedCode .= $processedCondition . "\n";
+                }
+                
+            }
+        }
+
+        if ($requested_method == 'POST') {
+            // Remove the entire form data section including comments
+            $pattern = '/<!--\s*Write form data\s*-->.*?<!--\s*End form data\s*-->/s';
+            $code = preg_replace($pattern, '', $code);
         }
 
         // Clean up the code by removing comments
-        $code = $this->removeCommentLines(($requested_method == 'VALIDATION') ? $query : $code);
+        $code = $this->removeCommentLines(($requested_method != 'VALIDATION') ? $code : '');
 
         // If not validation api, wrap the query execution and response handling
         if ($requested_method != 'VALIDATION') {
             $querySections = "
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
-
             \$queryResult = \$this->db->query(\$query);
             // Check for database errors
             if (!\$queryResult) {
@@ -428,20 +600,66 @@ class {$className}
     // Extract answer by field ID from JSON data
     function getAnswerByFieldId($jsonData, $fieldId) {
         $formData = json_decode($jsonData, true);
+        $answers = [];
         // loop through sections and questions to find the answer
         foreach ($formData as $section) {
+            $sectionId = 0; // Initialize section ID
             // loop through question_array which is an array of arrays
             foreach ($section['question_array'] as $questionGroup) {
                 // loop through each question in the group
                 foreach ($questionGroup as $question) {
                     // Check if the question has the desired field ID
                     if ($question['fvf_main_field_id'] == $fieldId) {
-                        return $question['answer']; // Return the answer if found
+                        //return $question['answer']; // Return the answer if found
+                        // Repeat question processing
+                        $answers[] = [
+                            'answer' => $question['answer'],
+                            'repeat_id' => $question['question_repeat_id'],
+                            'section_id' => $sectionId++,   // Include section ID if needed
+                            'full_question' => $question
+                        ];
                     }
                 }
             }
         }
-        return null; // Return null if not found
+        //return null; // Return null if not found
+        return $answers;
+    }
+
+    // Extract answer optional question ID from JSON data
+    function getOptionQuestionAnswerByFieldId($jsonData, $optQuestionId) {
+        $formData = json_decode($jsonData, true);
+        $answers = []; 
+
+        // loop through sections and questions to find the answer
+        foreach ($formData as $section) {
+            $sectionId = 0; // Initialize section ID
+            // loop through question_array which is an array of arrays
+            foreach ($section['question_array'] as $questionGroup) {
+                // loop through each question in the group
+                foreach ($questionGroup as $question) {
+                    // Check if this question has option_question_answer data
+                    if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                        // Loop through option_question_answer to find the matching opt_question_id
+                        foreach ($question['option_question_answer'] as $optAnswer) {
+                            if ($optAnswer['opt_question_id'] == $optQuestionId) {
+                                //return $optAnswer['fvf_main_op_quest_answer'];
+                                // Repeat question processing
+                                $answers[] = [
+                                    'answer' => $optAnswer['fvf_main_op_quest_answer'],
+                                    'repeat_id' => $question['question_repeat_id'],
+                                    'section_id' => $sectionId++,   // Include section ID if needed
+                                    'main_answer' => $question['answer'], // Include main dropdown value
+                                    'full_question' => $question
+                                ];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        //return null; // Return null if not found
+        return $answers;
     }
 
     // Generic function to get value by key from JSON data
@@ -482,6 +700,72 @@ class {$className}
         
         return $results;
     }
+
+    // Sum values by field ID from JSON data
+    function getSumByFieldId($jsonData, $fieldId) {
+        $totalSum = 0;
+
+        if (is_string($jsonData)) {
+            $jsonData = json_decode($jsonData, true);
+        }
+
+        if (!is_array($jsonData)) {
+            return 0; // not valid JSON
+        }
+        
+        // Iterate through each section
+        foreach ($jsonData as $section) {
+            // Iterate through each question in the question_array
+            foreach ($section['question_array'] as $questionGroup) {
+                foreach ($questionGroup as $question) {
+                    // Check if this question matches the target field ID
+                    if ($question['fvf_main_field_id'] == $fieldId) {
+                        
+                        // Check if this question has option_question_answer
+                        if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                            // Sum from fvf_main_op_quest_answer
+                            foreach ($question['option_question_answer'] as $optionAnswer) {
+                                if (isset($optionAnswer['fvf_main_op_quest_answer']) && is_numeric($optionAnswer['fvf_main_op_quest_answer'])) {
+                                    $totalSum += (float)$optionAnswer['fvf_main_op_quest_answer'];
+                                }
+                            }
+                        } else {
+                            // Sum from answer field (if it's numeric)
+                            if (isset($question['answer']) && is_numeric($question['answer'])) {
+                                $totalSum += (float)$question['answer'];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        return $totalSum;
+    }
+
+    // Extract answer by question ID from JSON data
+    function getAnswerByQuestionId($jsonData, $questionId) {
+        if (is_string($jsonData)) {
+            $jsonData = json_decode($jsonData, true);
+        }
+        
+        if (!is_array($jsonData)) {
+            return null;
+        }
+        
+        foreach ($jsonData as $group) {
+            if (is_array($group)) {
+                foreach ($group as $item) {
+                    if (isset($item['question_id']) && $item['question_id'] == $questionId) {
+                        return $item['answer'] ?? null;
+                    }
+                }
+            }
+        }
+        
+        return null;
+    }
+    
     
     public function index($token = "", $user_id="")
     {
@@ -507,11 +791,67 @@ class {$className}
                 }
             }
 
+            if($method == 'POST') {
+                $selecteValues = $this->ci->input->post('selected_values');
+                $sectionKey = $this->ci->input->post('current_section_key');
+                $exclude_same_option = false;
+
+                if (!empty($selecteValues)) {
+                    // Decode JSON to array
+                    $selecteValues = json_decode($selecteValues, true);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        http_response_code(400);
+                        header('Content-Type: application/json');
+                        echo json_encode(['status' => 'error', 'message' => "Invalid JSON in selected_values.", 'data' => ['records' => []] ]);
+                        die;
+                    }
+                    
+                    // Create variables dynamically
+                    foreach ($selecteValues as $key => $value) {
+                        // Sanitize keys to be valid variable names
+                        $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
+                        $$safe_key = $value;
+                    }
+
+                    $current_section_data = $selecteValues[$sectionKey];  // Get current section data.
+                    $currentQuestions = $current_section_data[0]['question_id']; // Get current questions.
+                    
+                    
+                    // Check if drilldoem exclude same option for current question is enabled from using query.
+                    $drilldownExcludeQry = 'SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE drilldown_relational_qn_id = '.$currentQuestions.' and drilldown_exclude_same_option = 1 LIMIT 1';
+                    $drilldownExcludeResult = $this->db->query($drilldownExcludeQry);
+                    if($drilldownExcludeResult && $drilldownExcludeResult->num_rows() > 0){
+                        $exclude_same_option = true;
+                        $drilldownExcludeData = $drilldownExcludeResult->row_array();
+                        $drilldown_question = $drilldownExcludeData['fvf_main_field_id'];
+                        
+                        //Extract all answer values for question_id matching drilldown_question
+                        $answersToRemove = [];
+
+                        //log_message('debug', 'Drilldown Exclude Same Option Enabled for Question ID: ' . $drilldown_question);
+                        // Collect answers to remove
+                        foreach ($selecteValues as $group) {
+                            foreach ($group as $item) {
+                                if (isset($item['question_id']) && $item['question_id'] == $drilldown_question) {
+                                    $answersToRemove[] = $item['answer'];
+                                }
+                            }
+                        }
+
+                        // Remove duplicates in case there are multiple same answers
+                        $answersToRemove = array_unique($answersToRemove);
+                    }
+                } else {
+                    $selecteValues = [];
+                }
+                //log_message('debug', 'form_data JSON: ' . print_r($selecteValues, true));
+            }
+
             // Prepare arguments
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
-                $full_data = $this->ci->input->post('form_data');  // for full form data if needed
+                //$full_data = $this->ci->input->post('form_data');  // for full form data if needed
                 //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
                  // Decode JSON to array and create variables dynamically
                 if ($form_data) {
@@ -545,31 +885,51 @@ class {$className}
             {$arguments_check_code}
 
             // Write form data
-            if($method == 'VALIDATION') {
+            if($method != 'GET') {
                 $userJson = json_decode('{$formData}');
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    http_response_code(400);
-                    header('Content-Type: application/json');
-                    echo json_encode(['status' => 'error', 'message' => "Invalid JSON in form data section.", 'data' => ['records' => []] ]);
-                    die;
-                }
+                
+                if (is_array($userJson)) {
+                    // Example: Extract specific fields if needed
+                    // $exampleField = $this->getAnswerByFieldId('{$formData}', 'example_field_id');
+                    // You can extract more fields as needed using the getAnswerByFieldId method
+                    // Use $userJson as needed in your query
+                    // Loop through all items in userJson
+                    foreach ($userJson as $obj) {
+                        foreach ($obj as $key => $fieldId) {
+                            if($method == 'POST') {
+                                $$key = $this->getAnswerByQuestionId(json_encode($selecteValues), $fieldId);
+                            }
+                            else 
+                            {
+                                // For VALIDATION method
+                            
+                                // Handle special case for option_question_id
+                                if(strpos($key, 'option_question_id') === 0 ){ // starts with option_question_id
+                                    // Try to get option question answer
+                                    $$key = $this->getOptionQuestionAnswerByFieldId(json_encode($form_data), $fieldId);
+                                    continue; // Skip to next iteration
+                                }
 
-                // Example: Extract specific fields if needed
-                // $exampleField = $this->getAnswerByFieldId('{$formData}', 'example_field_id');
-                // You can extract more fields as needed using the getAnswerByFieldId method
-                // Use $userJson as needed in your query
-                // Loop through all items in userJson
-                foreach ($userJson as $obj) {
-                    foreach ($obj as $key => $fieldId) {
-                        $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
-                        if ($$key === null) {
-                            $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                if(strpos($key, 'sum') === 0 ){ // starts with sum
+                                    // Try to get sum of answers for the field ID
+                                    $$key = $this->getSumByFieldId($form_data, $fieldId);
+                                    continue; // Skip to next iteration
+                                }
+                                
+                                // Try to get main question answer
+                                $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
+                                if(empty($$key)) {
+                                    $$key = null;   // Set to null if no answers found
+                                }
+                                // if ($$key === null) {
+                                //     // Fallback to generic value extraction
+                                //     $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                // }
+                            }
                         }
                     }
                 }
-                
                 //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
-                //log_message('debug', 'Validation_api: Var2 ' . print_r($var2, true));
             }
             // End form data
 
@@ -582,6 +942,17 @@ class {$className}
 
             $result = $data;
             if($method == 'POST') {
+                if($exclude_same_option && !empty($answersToRemove)){
+                    // Filter out records with answers to remove
+                    $filteredData = [];
+                    foreach ($data as $record) {
+                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
+                            $filteredData[] = $record;
+                        }
+                    }
+                    $data = $filteredData;
+                }
+
                 $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
             }
             if($method == 'VALIDATION') {
@@ -596,6 +967,11 @@ class {$className}
             http_response_code(500);
             header('Content-Type: application/json');
             echo json_encode(['status' => 'error', 'message' => $e->getMessage(), 'data' => ['records' => []] ]);
+
+            die;
+            // User original code begin
+            {$userOriginalCode}
+            // User original code end
         }
     }
 }
@@ -606,7 +982,11 @@ PHP;
         $template = str_replace('{$className}', $className, $template);
         $template = str_replace('{$requested_method}', $requested_method == 'VALIDATION' ? 'POST' : $requested_method, $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
+        if ($requested_method != 'VALIDATION') {
         $template = str_replace('{$userCode}', $querySections, $template);
+        } else {
+            $template = str_replace('{$userCode}', '', $template);
+        }
         
         // Prepare argument handling code if needed
         $arguments   = $this->input->post("argument_key");
@@ -649,6 +1029,41 @@ PHP;
         } else {
             $template = str_replace('{$formData}', '', $template);
         }
+
+        // Store the original user code in a comment
+        $userOriginalCode = $this->input->post("code");
+        //$encodedUserCode = base64_encode($userOriginalCode); // Optional: encode to avoid syntax issues
+        // In your template replacement:
+        //$template = str_replace('{$userOriginalCode}', "/* " . $encodedUserCode . " */", $template);
+        // OR store as plain comment (if no syntax issues)
+        $originalConditionCode = '';
+        if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $userOriginalCode, $matches)) {
+            $condition = $matches[1];
+            foreach ($condition as $cond) {
+                // Pattern to match if conditions
+                $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
+                if (preg_match($pattern, $cond)) {
+                    // Add JSON response inside the if block
+                    $originalConditionCode .= preg_replace(
+                        '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
+                        '$1$2  $3',
+                        $cond
+                    ) . "\n";
+                }
+            }
+        }
+
+        // Prepare condition code if needed
+        if (!empty($originalConditionCode)) {
+            //$condition_code = '';
+            //$condition_code .= 'if (!(' . $condition . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Condition failed.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+            $template = str_replace('{$userOriginalCode}', "/*\n" . $originalConditionCode . "\n*/", $template);
+        } else {
+            $template = str_replace('{$userOriginalCode}', '', $template);
+        }
+
+
+        //$template = str_replace('{$userOriginalCode}', "/*\n" . $userOriginalCode . "\n*/", $template);
         
         // If editing, keep the same file name
         // if($edit_file && $edit_file != ''){
@@ -677,338 +1092,6 @@ PHP;
         if(!file_put_contents($save_path . $api_name, $template)) {
             die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
         }
-        // Redirect to appropriate page
-        $url_redirect = 'admin/data_api';
-        redirect($url_redirect);
-    }
-
-    //This method will save the API code to a file after processing and validation
-    public function DataAPIStore_old()
-    {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
-        // Retrieve form data
-        
-        $api_name        = $this->input->post("api_url");
-        $api_description = $this->input->post("api_description");
-        $code            = $this->input->post("code");
-        $edit_file       = $this->input->post("edit_file");
-        
-        // Ensure PHP tag exists
-        if (strpos(trim($code), '<?php') !== 0) {
-            $code = "<?php\n" . $code;
-        }
-        
-        $api_name = ucfirst(str_replace(' ', '_', $api_name)); // Replace spaces with underscores
-        // Check if input contains a dot (potential extension)
-        if (strpos($api_name, '.') !== false) {
-            // Split into name and extension
-            $parts = explode('.', $api_name);
-            $extension = array_pop($parts); // Get the last part as extension
-            $name = implode('_', $parts);   // Rejoin the rest as filename
-            
-            $api_name = $name . '_' . date('Ymd_His') . '.php'; // Append timestamp to ensure uniqueness
-        } else {
-            // No extension found, append default extension
-            $api_name = $api_name . '_' . date('Ymd_His') . '.php'; // Append timestamp to ensure uniqueness
-        }
-
-        if($edit_file && $edit_file != ''){
-            $api_name = $edit_file; // Use existing file name for edits
-        }
-
-        // Extract name and extension for class name validation
-        $fileParts = explode('.', $api_name);
-        $className = ucfirst($fileParts[0]); // Class name should match file name without extension.
-
-        // Insert into database
-        $insert_data = array(
-            "api_name"        => $api_name,
-            "api_description" => $api_description,
-            "code"            => $code,
-            "company_id"      => $this->company_id ?? 0, // replace with your session value
-            "created_by"      => $this->user_id ?? 0,    // replace with your session value
-            "created_at"      => date("Y-m-d H:i:s")
-        );
-        //echo '<pre>';print_r($insert_data);exit;
-
-        //$userCode = trim(str_replace('<?php', '', $code)); // Remove any existing PHP tags from user code
-        // Template for API
-//         $template = <<<'PHP'
-// <?php
-// defined('BASEPATH') OR exit('No direct script access allowed');
-
-// class {$className} extends CI_Controller {
-
-//     protected $db;
-
-//     public function __construct()
-//     {
-//         $CI =& get_instance();
-//         // Load readonly DB connection
-//         $this->db = $CI->load->database('readonly', TRUE);
-//     }
-
-//     public function index()
-//     {
-//         {$userCode}
-//     }
-// }
-// PHP;
-        // <-- PHP; closing template must be at start of line, no spaces otherwise it won't work
-        // Replace placeholder with actual user code
-        //$userCode = trim(str_replace('<?php', '', $code)); // Remove any existing PHP tags from user code
-        //$code = str_replace('{$userCode}', $userCode, $template);
-
-        // if($edit_file && $edit_file != ''){
-        //     $template = $code; // Use existing file name for edits
-        // }
-
-        //$template = $code;
-
-        // Raw content from editor
-        $userContent = $code;
-        
-        // Remove PHP tags and duplicates
-        $userContent = preg_replace('/^\s*<\?(php)?/i', '', $userContent);
-        $userContent = preg_replace('/\?>\s*$/', '', $userContent);
-        // Remove BASEPATH line
-        $userContent = preg_replace('/if\s*\(\s*!\s*defined\s*\(\s*[\'"]BASEPATH[\'"]\s*\)\s*\)\s*exit\s*\([^\)]*\)\s*;\s*/i', '', $userContent);
-        // Remove any require/import for REST_Controller added by user
-        $userContent = preg_replace(
-            '/require\s+.*REST_Controller\.php.*;\s*/i',
-            '',
-            $userContent
-        );
-        // Remove any existing class declarations and closing braces
-        $userContent = preg_replace('/class\s+[a-zA-Z0-9_]+\s*(extends\s+[a-zA-Z0-9_]+)?\s*\{/', '', $userContent);
-        $userContent = preg_replace('/}\s*$/', '', trim($userContent));
-        
-        // Remove any user-defined $ci property and constructor
-        $userContent = preg_replace('/public\s+\$ci;/', '', $userContent);
-
-        // Remove any user-defined constructor and $db property
-        $userContent = preg_replace('/protected\s+\$db;/', '', $userContent);
-        
-        //$userContent = preg_replace('/public\s+function\s+__construct\s*\([^)]*\)\s*\{[^}]*\}/s', '', $userContent);
-        $userContent = preg_replace('/public\s+function\s+__construct\s*\([^)]*\)\s*(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})/s', '', $userContent);
-        
-        // Remove validate token code from editor
-        /*$userContent = preg_replace(
-            '/\/\/\s*Validate token.*?\$decodedToken.*?die;\s*}/is',
-            '',
-            $userContent
-        );*/
-        
-        // Remove any preg_match / query security code from editor
-        /*$userContent = preg_replace(
-            '/if\s*\(\s*!preg_match\s*\(.*?\)\s*\)\s*\{.*?die;\s*\}/is',
-            '',
-            $userContent
-        );
-        
-        // Remove any $this->db->query() calls that have custom checks
-        $userContent = preg_replace(
-            '/\/\/\s*Query security check.*?\$this->db->query.*?;/is',
-            '',
-            $userContent
-        );*/
-        //echo '<pre>';print_r($userContent);die;
-        
-        // Block direct DB connections
-        $patternsToBlock = [
-            '/mysqli_connect\s*\(/i',
-            '/new\s+PDO\s*\(/i',
-            '/mysql_connect\s*\(/i',
-            '/->\s*load\s*->\s*database\s*\(/i'
-        ];
-        $userContent = preg_replace($patternsToBlock, '// [BLOCKED UNSAFE DB CALL]', $userContent);
-
-        // Enforce our SELECT-only check on all db->query()
-        /*$userContent = preg_replace_callback(
-            '/(\$this->db->query\s*\(\s*)([\'"])(.*?)([\'"]\s*\))/is',
-            function ($matches) {
-                $query = $matches[3];
-                return <<<PHP
-// Query security check (injected by generator)
-if (!preg_match('/^SELECT\\s/i', trim("{$query}"))) {
-http_response_code(400);
-echo json_encode(['status' => 'error', 'message' => 'Only SELECT queries are allowed.']);
-die;
-}
-{$matches[1]}{$matches[2]}{$query}{$matches[4]}
-PHP;
-            },
-            $userContent
-        );*/
-
-        // Block Query Builder methods too
-        $qbPatterns = [
-            '/\$this->db->insert\s*\(/i',
-            '/\$this->db->update\s*\(/i',
-            '/\$this->db->delete\s*\(/i',
-            '/\$this->db->replace\s*\(/i',
-            '/\$this->db->truncate\s*\(/i',
-            '/\$this->db->empty_table\s*\(/i',
-            '/\$this->db->query\s*\(\s*("|\')\s*(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE)\s+/i'
-        ];
-
-        foreach ($qbPatterns as $pattern) {
-            $userContent = preg_replace(
-                $pattern,
-                'throw new Exception("Only SELECT queries are allowed (blocked by generator)."); // [BLOCKED]',
-                $userContent
-            );
-        }
-
-        // Trim whitespace
-        $userContent = trim($userContent);
-
-        // Check if index() method exists
-        $indexSignature = 'public function index($token = "", $user_id="")';
-        
-        // Find all public functions
-        preg_match_all('/public\s+function\s+([a-zA-Z0-9_]+)\s*\(/', $userContent, $matches);
-        $functions = $matches[1] ?? [];
-
-        // Ensure token validation exists
-        //$tokenValidationCode = '';
-        $tokenValidationCode = <<<PHP
-        // Validate token
-        \$decodedToken = \$this->Sitefunction->validateHeaderToken(\$this->token ?? \$token, \$this->user_id ?? \$user_id);
-        if (!\$decodedToken) {
-            http_response_code(401);
-            echo json_encode(['status' => 'error', 'message' => "Invalid or expired token."]);
-            die;
-        }
-
-PHP;
-
-        //echo '<pre>';print_r($userContent);die;
-        // Wrap code in index() if not present
-        if (in_array('index', $functions)) {
-            // User already has index() → inject token check if not present
-            if (!preg_match('/\$this->Sitefunction->validateHeaderToken/', $userContent)) {
-                // Inject after first opening brace of index()
-                $userContent = preg_replace(
-                    '/public\s+function\s+index\s*\([^)]*\)\s*\{/',
-                    "{\$indexSignature} {\n$tokenValidationCode",
-                    $userContent,
-                    1
-                );
-            } else {
-                // Ensure index() has correct signature
-                $userContent = preg_replace(
-                    '/public\s+function\s+index\s*\([^)]*\)/',
-                    $indexSignature,
-                    $userContent,
-                    1
-                );
-            }
-            //$userContent = $userContent; // Use modified user code
-        } else {
-            // If index() doesn't exist, create it and call the first function if available
-            if (!empty($functions)) {
-                $mainMethod = $functions[0];
-                $indexWrapper = <<<PHP
-{$indexSignature}
-{
-    // Default GET method check
-    if (\$_SERVER['REQUEST_METHOD'] !== 'GET') {
-        http_response_code(405);
-        echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
-        die;
-    }
-    
-    try {
-        // Validate token
-        {$tokenValidationCode}
-
-        \$this->{$mainMethod}(\$token, \$user_id);
-    } catch (Exception \$e) {
-        http_response_code(500);
-        echo json_encode(['status' => 'error', 'message' => \$e->getMessage()]);
-    }
-}
-PHP;
-        $userContent .= $indexWrapper;
-    } else {
-        // Wrap all code in index() if no functions exist
-        $indentedUserCode = preg_replace('/^/m', '        ', $userContent);
-        $userContent = <<<PHP
-
-{$indexSignature}
-{
-    // Default GET method check
-    if (\$_SERVER['REQUEST_METHOD'] !== 'GET') {
-        http_response_code(405);
-        echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
-        die;
-    }
-
-    try {
-        // Validate token
-        {$tokenValidationCode}
-
-        {$indentedUserCode}
-    } catch (Exception \$e) {
-        http_response_code(500);
-        echo json_encode(['status' => 'error', 'message' => \$e->getMessage()]);
-    }
-}
-PHP;
-    }
-}
-
-// Indent user code for class scope
-$indentedCode = preg_replace('/^/m', '    ', $userContent);
-//$indentedCode = $userContent;
-
-// Build final template
-$finalContent = <<<PHP
-<?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
-
-class {$className}
-{
-    public \$ci;
-    protected \$db;
-
-    public function __construct()
-    {
-        // Get CI instance from wrapper
-        if (function_exists('get_instance')) {
-            \$this->ci =& get_instance();
-            \$this->db = \$this->ci->load->database('readonly', TRUE);
-            \$this->Sitefunction = \$this->ci->Sitefunction;
-            
-            // Get token and user_id from headers
-            \$this->token = \$this->ci->input->get_request_header('Authorization', TRUE);
-            \$this->user_id = \$this->ci->input->get_request_header('user_id', TRUE);
-        }
-    }
-
-    
-    
-{$indentedCode}
-}
-PHP;
-        // <-- PHP; closing template must be at start of line, no spaces otherwise it won't work
-        
-        // Save as a file
-        $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
-
-        if (!is_dir($save_path)) {
-            //mkdir($save_path, 0777, true);
-            if (!mkdir($save_path, 0777, true)) {
-                die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
-            }
-        }
-        
-        if(!file_put_contents($save_path . $api_name, $finalContent)) {
-            die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
-        }
-
-        
         // Redirect to appropriate page
         $url_redirect = 'admin/data_api';
         redirect($url_redirect);
@@ -1180,73 +1263,66 @@ PHP;
         $randomNo = rand(100, 999);
         $dag_run_id = $miliseconds.$randomNo;
         // Prepare payload (replace null with empty string)
-        $payload = [
-            "dag_run_id" => $dag_run_id,
-            "conf" => [
-                "dfos_file_path" => $filePath ?? "",
-                "url"            => site_url(),
-                //"dag_id"       => $api_name ?? "",
-                "php_dag_id"     => str_replace('.txt', '', $api_name) ?? "", // Remove .txt for dag_id
-                "date"           => date("Y_m_d"), // or pass from form
-                "description"    => $api_description ?? "",
-                "user_id"        => $this->user_id ?? 0,    // replace with your session value
-            ]
-        ];
-        //echo '<pre>';print_r($payload);//exit;
-        // Encode as JSON
-        $jsonData = json_encode($payload);
+        if($edit_file && $edit_file != ''){
+            $payload = [
+                "dag_run_id" => $dag_run_id,
+                "conf" => [
+                    "dfos_file_path" => $filePath ?? "",
+                    "url"            => site_url(),
+                    //"dag_id"       => $api_name ?? "",
+                    "php_dag_id"     => str_replace('.txt', '', $api_name) ?? "", // Remove .txt for dag_id
+                    "date"           => date("Y_m_d"), // or pass from form
+                    "description"    => $api_description ?? "",
+                    "user_id"        => $this->user_id ?? 0,    // replace with your session value
+                ]
+            ];
+            //echo '<pre>';print_r($payload);//exit;
+            // Encode as JSON
+            $jsonData = json_encode($payload);
 
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                // API endpoint
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                // API endpoint
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
             // API endpoint
-            $burl = "https://qabot.dfos.co:8080/";
-        } else {
-            // API endpoint
-            $burl = "https://bot.dfos.co:8080/";
+            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            // cURL init
+            $ch = curl_init($url);
+
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "BOT External DAG API error: $error_msg");
+            }
+
+            curl_close($ch);
+
+            // Decode response
+            $result = json_decode($response, true);
         }
-
-        // API endpoint
-        $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
-        // cURL init
-        $ch = curl_init($url);
-
-        /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Content-Type: application/json",
-            "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
-        ]);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
-        curl_setopt($ch, CURLOPT_ENCODING ,'');
-        curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-        curl_setopt($ch, CURLOPT_TIMEOUT ,0);
-        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        if($apiUser && $apiPass):
-            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
-        endif;
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json',
-        ));
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-
-        $response = curl_exec($ch);
-
-        if (curl_errno($ch)) {
-            $error_msg = curl_error($ch);
-            log_message('error', "BOT External DAG API error: $error_msg");
-        }
-
-        curl_close($ch);
-
-        // Decode response
-        $result = json_decode($response, true);
-
+        /*
         // Handle success / failure
         if (isset($result['dag_run_id'])) {
             if($edit_file && $edit_file != ''){
@@ -1266,7 +1342,23 @@ PHP;
             echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
         } else {
             echo "Failed to trigger DAG. Response: " . $response;
+        }*/
+
+        if($edit_file && $edit_file != ''){
+            // Update existing record
+            $insert_data["updated_at"] = date("Y-m-d H:i:s");
+
+            $this->db->where('dag_run_id', $edit_dag);
+            $this->db->update('externalBotApi', $insert_data);
+        } else {
+            // Insert new record
+            $insert_data["dag_run_id"] = $dag_run_id;
+            $insert_data["created_at"] = date("Y-m-d H:i:s");
+
+            $this->db->insert('externalBotApi', $insert_data);
         }
+
+        echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
         
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
@@ -1299,5 +1391,281 @@ PHP;
 
         echo $api->$methodName();
     }
+
+    // Trigger the DAG via Airflow API to deploy the bot API file created
+    public function deployBotAPI()
+    {
+        $userRole = $this->user_role;
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        // Retrieve form data
+        $dag_run_id        = $this->input->post("dag_run_id");
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        // Insert into database
+        try {
+            $payload = [
+                "dag_run_id" => $dag_run_id,
+                "conf" => [
+                    "dfos_file_path" => base_url('uploads/botApis/' . $data->name) ?? "",
+                    "url"            => site_url(),
+                    //"dag_id"       => $name ?? "",
+                    "php_dag_id"     => str_replace('.txt', '', $data->name) ?? "", // Remove .txt for dag_id
+                    "date"           => date("Y_m_d"), // or pass from form
+                    "description"    => $data->description ?? "",
+                    "user_id"        => $this->user_id ?? 0,    // replace with your session value
+                ]
+            ];
+            //echo '<pre>';print_r($payload);exit;
+            // Encode as JSON
+            $jsonData = json_encode($payload);
+
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                // API endpoint
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                // API endpoint
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
+            // API endpoint
+            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            // cURL init
+            $ch = curl_init($url);
+
+            /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                "Content-Type: application/json",
+                "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
+            ]);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
+
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "BOT External DAG API error: $error_msg");
+            }
+
+            curl_close($ch);
+
+            // Decode response
+            $result = json_decode($response, true);
+            
+            // Handle success / failure
+            if (isset($result['dag_run_id'])) {
+                $this->db->where('dag_run_id', $dag_run_id);
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 1, "dag_user" => $this->user_id));
+
+                echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
+                $this->session->set_flashdata('success', "DAG triggered successfully! Run ID: " . $result['dag_run_id']);
+            } else {
+                echo "Failed to trigger DAG. Response: " . $response;
+                $this->session->set_flashdata('error', "Failed to trigger DAG. Response: " . $response);
+            }
+        } catch (Exception $e) {
+            echo $e->getMessage();
+        }
+        
+        // Redirect to appropriate page
+        //$url_redirect = 'admin/bot_external_api';
+        //redirect($url_redirect);
+    }
+
+    public function changeBotAPIStatus()
+    {
+        $userRole = $this->user_role;
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        // Retrieve form data
+        $dag_run_id = $this->input->post("dag_run_id");
+        $status    = $this->input->post("status"); // 2 = start, 3 = pause
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        $php_dag_id = str_replace('.txt', '', $data->name);
+
+        // Validate DAG creation using curl (check if DAG exists)
+        try {
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
+            // First, verify DAG exists
+            $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            
+            $ch = curl_init($checkUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "Failed to verify DAG creation: $error_msg");
+                curl_close($ch);
+                echo "Failed to verify DAG creation: $error_msg"; die;
+            }
+
+            curl_close($ch);
+
+            // Check if DAG exists (HTTP 200)
+            if ($httpCode !== 200) {
+                $this->session->set_flashdata('error', "DAG does not exist or is inaccessible.");
+                echo "DAG does not exist or is inaccessible."; die;
+            }
+
+            $dagData = json_decode($response, true);
+            if (!isset($dagData['dag_id'])) {
+                echo "Invalid DAG response from server"; die;
+            }
+
+            // DAG exists, proceed with status change
+            $payload = ["is_paused" => $status == 2 ? false : true];
+            $jsonData = json_encode($payload);
+            $url = $burl . "api/v1/dags/" . $php_dag_id;
+            
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "PATCH");
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "BOT External DAG API error: $error_msg");
+                curl_close($ch);
+                $this->session->set_flashdata('error', "BOT External DAG API error: $error_msg ");
+                echo $error_msg; die;
+            }
+
+            curl_close($ch);
+            $result = json_decode($response, true);
+            log_message('info', "DAG status change response: " . print_r($result, true));
+            if (isset($result['is_paused']) && $result['is_paused'] == true) {
+                $this->db->where('dag_run_id', $dag_run_id);
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 3, "dag_user" => $this->user_id));
+                
+                $this->session->set_flashdata('success', "DAG status changed successfully!");
+                echo "DAG is paused!"; die;
+            } if (isset($result['is_paused']) && $result['is_paused'] == false) {
+                $this->db->where('dag_run_id', $dag_run_id);
+                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 2, "dag_user" => $this->user_id));
+                
+                $this->session->set_flashdata('success', "DAG status changed successfully!");
+                echo "DAG is started!"; die;
+            } else {
+                $this->session->set_flashdata('error', "Failed to change DAG status");
+                echo "Failed to change DAG status"; die;
+            }
+        } catch (Exception $e) {
+            log_message('error', "DAG operation failed: " . $e->getMessage());
+            $this->session->set_flashdata('error', $e->getMessage());
+            echo "Error: " . $e->getMessage(); die;
+        }
+    }
+
+    public function checkDag()
+    {
+        $userRole = $this->user_role;
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        // Retrieve form data
+        $dag_run_id = $this->input->post("dag_run_id");
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        $php_dag_id = str_replace('.txt', '', $data->name);
+
+        // Validate DAG creation using curl (check if DAG exists)
+        try {
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                $burl = "https://qabot.dfos.co:8080/";
+            } else {
+                $burl = "https://bot.dfos.co:8080/";
+            }
+
+            // First, verify DAG exists
+            $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
+            $apiUser = 'bot_engine';
+            $apiPass = ')zY^D9z=5;j`vHyh';
+            
+            $ch = curl_init($checkUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                log_message('error', "Failed to verify DAG creation: $error_msg");
+                curl_close($ch);
+                echo "Failed to verify DAG creation: $error_msg"; die;
+            }
+
+            curl_close($ch);
+
+            // Check if DAG exists (HTTP 200)
+            if ($httpCode !== 200) {
+                $this->session->set_flashdata('error', "DAG does not exist or is inaccessible.");
+                echo "DAG does not exist or is inaccessible."; die;
+            }
+
+            $dagData = json_decode($response, true);
+            if (!isset($dagData['dag_id'])) {
+                echo "Invalid DAG response from server"; die;
+            }
+            
+            $this->db->where('dag_run_id', $dag_run_id);
+            $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 4, "dag_user" => $this->user_id));
+            
+            $this->session->set_flashdata('success', "DAG is active now start dag!");
+            echo "DAG is active now start DAG"; die;
+        } catch (Exception $e) {
+            log_message('error', "DAG operation failed: " . $e->getMessage());
+            $this->session->set_flashdata('error', $e->getMessage());
+            echo "Error: " . $e->getMessage(); die;
+        }
+    }
+     
     // @bhavesh@18092025 - End Data API
 }

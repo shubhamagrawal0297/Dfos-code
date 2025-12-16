@@ -868,6 +868,13 @@ $this->load->view("layout/header");
                             body: function(data, row, column, node) {
                                 var table = $.fn.dataTable.Api('#sample_1');
                                 var rowData = table.row($(node).closest('tr')).data();
+
+                                //@kiran@03122025 - Datatable export issue for checksheet name column showing view-more in excel
+                                let exportData = $(node).find('[data-export]').attr('data-export');
+                                if (exportData) {
+                                    return exportData;
+                                }
+                                //end@kiran
                                 
                                 // Get the actual DOM node instead of HTML string
                                 var cellContent = $(node).text().trim();    
@@ -1176,9 +1183,9 @@ $this->load->view("layout/header");
 
                         let datanew = encodeURIComponent(data);
 
-                        // HTML structure for truncated name with "View more" functionality
+                        // HTML structure for truncated name with "View more" functionality //@kiran@03122025 - Datatable export issue for checksheet name column showing view-more in excel - added data-export attribute
                         let viewMoreHtml = `
-                            <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;">${truncatedData}</span>
+                            <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;" data-export="${data}">${truncatedData}</span>
                             <span class="formNameFull${fvf_main_form_id}" style="display: none; white-space: normal;">${data}</span>
                             <a href="javascript:void(0);" onclick="toggleViewMore(${fvf_main_form_id})" 
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 10px; color: blue;white-space: nowrap;">View more</a>
@@ -1764,6 +1771,7 @@ $this->load->view("layout/header");
 
     function openChecksheetModal_kiran22042024(formId, formName, workflowApproveStatus) {
         var host = "<?php echo $_SERVER['HTTP_HOST']; ?>"; // @maulik@07032025 - ## host name
+        var hero_url = "<?= HERO_URL?>";
         // Reset modal content before applying conditions
         $("#clone_chesheet_modal .clonning_checksheet_name").text('Clone - ' + formName);
 
@@ -1806,7 +1814,8 @@ $this->load->view("layout/header");
         }
         //@end
         //@maulik@07032025 - added condition to hide create copy radio button if workflow approval status is 1,2 and 10 1:accept, 2:reject, 10:npd draft
-        else if(host == 'dfos.azurewebsites.net' && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
+        // else if(host == 'dfos.azurewebsites.net' && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
+        else if(host == hero_url && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
         // else if(workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10'){
              // Hide the first radio button
             $("#clone_chesheet_modal input[name=form_id]").val(formId);

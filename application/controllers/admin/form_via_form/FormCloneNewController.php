@@ -5,6 +5,11 @@ Date : 21-01-2025
 Des : Used for clonning workflow
 Hash : #checksheetclonenewkiran
 */
+
+// For specific long-running scripts
+set_time_limit(0); // No time limit
+ini_set('max_execution_time', 0);
+
 class FormCloneNewController extends CI_Controller {
     
     protected $user_id;
@@ -279,7 +284,7 @@ class FormCloneNewController extends CI_Controller {
 
             //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
             // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
-            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
+            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == HERO_URL){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
                 $currentModuleData = $this->db->select('module_id,module_department')
                     ->from('modules')
                     ->where('module_id', $this->module_id)
@@ -488,6 +493,7 @@ class FormCloneNewController extends CI_Controller {
                     //Update ifblock conditions question ID #updateblockupdate //@kiran@28082025 - check any conditions exists before update
                     $ifblockExists = $this->db->where('left_form_id', $new_form_id)
                         ->where('question_id', $question->fvf_main_field_id)
+                        ->where('deleted_at',null) //@kiran@12112025#ifblocksoftdelete
                         ->count_all_results('form_via_form_if_blocks');
                     if ($ifblockExists > 0) {
                         $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
@@ -710,6 +716,7 @@ class FormCloneNewController extends CI_Controller {
             //Update IFblock conditions connectorID #updateblockupdate
             $this->db->where('connector_id', $oldConnectorID);
             $this->db->where('form_id',$new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $insertedId]);
         }
     }
@@ -758,6 +765,7 @@ class FormCloneNewController extends CI_Controller {
         foreach ($old_to_new_connector_ids as $old_id => $new_id) {
             $this->db->where('connector_id', $old_id);
             $this->db->where('form_id', $new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $new_id]);
         }
     
@@ -806,6 +814,7 @@ class FormCloneNewController extends CI_Controller {
         foreach ($old_to_new_connector_ids as $old_id => $new_id) {
             $this->db->where('connector_id', $old_id);
             $this->db->where('form_id', $new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $new_id]);
         }
     
@@ -833,6 +842,7 @@ class FormCloneNewController extends CI_Controller {
             //Update uniqueID to new entries #updateblockupdate
             $this->db->where('unique_id', $ifblockdata->unique_id);
             $this->db->where('form_id',$new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['unique_id' => $insertedId]);
         }
     }
@@ -841,6 +851,7 @@ class FormCloneNewController extends CI_Controller {
     private function cloneIFblockconditions($formData, $new_form_id) {
         $ifconditions = $this->db->get_where('form_via_form_if_blocks', [
             'form_id' => $formData->fvf_main_form_id,
+            'deleted_at' => null //@kiran@12112025#ifblocksoftdelete
         ])->result_array(); // Fetch as array
     
         if (empty($ifconditions)) {
@@ -881,6 +892,7 @@ class FormCloneNewController extends CI_Controller {
         foreach ($old_to_new_unique_ids as $old_id => $new_id) {
             $this->db->where('unique_id', $old_id);
             $this->db->where('form_id', $new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['unique_id' => $new_id]);
         }
     
@@ -946,6 +958,7 @@ class FormCloneNewController extends CI_Controller {
         // Update ifblock conditions: left_form_id //@kiran@28082025 - check any conditions exists before update
         $exists = $this->db->where('form_id', $linkedMainForm)
             ->where('left_form_id', $formData->fvf_main_form_id)
+            ->where('deleted_at',null) //@kiran@12112025#ifblocksoftdelete
             ->count_all_results('form_via_form_if_blocks');
         if ($exists > 0) {
             $this->db->query("UPDATE form_via_form_if_blocks SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id}");
@@ -954,6 +967,7 @@ class FormCloneNewController extends CI_Controller {
         // Update ifblock conditions: right_form_id //@kiran@28082025 - check any conditions exists before update
         $exists = $this->db->where('form_id', $linkedMainForm)
             ->where('right_form_id', $formData->fvf_main_form_id)
+            ->where('deleted_at',null) //@kiran@12112025#ifblocksoftdelete
             ->count_all_results('form_via_form_if_blocks');
         if ($exists > 0) {
             $this->db->query("UPDATE form_via_form_if_blocks SET right_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND right_form_id = {$formData->fvf_main_form_id}");

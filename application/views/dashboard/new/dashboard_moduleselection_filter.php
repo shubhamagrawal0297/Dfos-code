@@ -14,8 +14,8 @@
     //end
     ?>
 
-    <div class="browser-window mt-[12px]">
-        <div class="tab-container">
+    <div class="browser-window mt-[5px]">
+        <div class="tab-container" style="align-items: center;">
             <button class="scroll-btn scroll-left" disabled>
                 <img src="<?= site_url()?>assets/image_used/arrow-left.svg" />
             </button>
@@ -121,7 +121,20 @@
                         ?>
                                 <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[0px]">
                                     <div class="justify-between">
-                                        <a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">
+                                        <!--<a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">-->
+
+                                        <a  <?php if ($target == 1) echo 'target="_blank"'; ?>
+                                            class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
+                                                <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
+                                            module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
+                                            <?php if ($target == 2): ?>
+                                                onclick="return handleModuleExpiry(
+                                                    <?= $value->show_expiry_alert_on_click ?>, 
+                                                    '<?= addslashes($value->show_expiry_alert_on_click_message) ?>'
+                                                )"
+                                            <?php endif; ?>
+                                            href="<?= $url ?>">
+
                                             <div class="py-[10px] px-[10px]" style="width: 100%;">
                                                 <img src="<?= $image_url; ?>" alt="" style="float: left; width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
                                                 <div class="ml-[80px]">
@@ -182,7 +195,13 @@
                                                             font-weight: bold;
                                                         }
                                                     </style>
-                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0"><?=$licenseExpiringMsg['label'];?></button>
+                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0" style="line-height:12px;height:25px;">
+                                                        <?php if($licenseExpiringMsg['label'] != 'Active'):?>
+                                                            <marquee scrollamount="5"><?=$licenseExpiringMsg['label'];?></marquee> <!-- @kiran@21112025 - Marquee effect added for expire message -->
+                                                        <?php else:?>
+                                                            <?=$licenseExpiringMsg['label'];?>
+                                                        <?php endif;?>
+                                                    </button>
                                                     <!-- end -->
                                                      
                                                 </div>
@@ -949,3 +968,50 @@
         });
     });
 </script>
+<!-- @kiran@21112025 -->
+<script>
+    // Simple marquee restart for tab changes
+    function restartMarquees() {
+        const marquees = document.querySelectorAll('marquee');
+        marquees.forEach(marquee => {
+            // Stop and restart the marquee
+            marquee.stop();
+            setTimeout(() => {
+                marquee.start();
+            }, 10);
+        });
+    }
+
+    // Restart marquees when tabs are clicked
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.tab')) {
+            setTimeout(restartMarquees, 100);
+        }
+    });
+
+    // Also restart when browser tab becomes visible
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+            setTimeout(restartMarquees, 100);
+        }
+    });
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function handleModuleExpiry(is_expired, message) {
+        // Convert to number and check
+        if (parseInt(is_expired) === 1) {
+            let module_name_attr = event.currentTarget.getAttribute('module-name-attr') || 'This module';
+            Swal.fire({
+                title: 'Module Expired - ' + module_name_attr,
+                text: message || 'This module has expired and is no longer accessible.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return false; // Prevent default action
+        }
+        return true; // Allow default action
+    }
+    //end@kiran@27112025
+
+</script>
+<!-- end -->

@@ -2850,7 +2850,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                                            <input type="checkbox" name="drilldown_exclude_same_option_drilldown[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
                                                                                                             <span></span>
                                                                                                         </label>
                                                                                                     </span>
@@ -2933,7 +2933,7 @@ if (!$isQuestionCreationAvailable):
                                                     <div class="col-md-7">
                                                         <div class="form-group">
                                                             <label class="form-label">Answer Type</label>
-                                                            <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                            <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>,1)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
                                                                 <option value="DateTime" data-rel='assets/image_used/video-time.svg' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
                                                                 <option value="Date" data-rel='assets/image_used/calendar-2.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
 
@@ -7552,7 +7552,7 @@ if (!$isQuestionCreationAvailable):
     }
 
     //vipin
-    function showDataPopUp(question_id) {
+    function showDataPopUp(question_id,isanswertypedrp=null) {
 
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
@@ -7827,6 +7827,7 @@ if (!$isQuestionCreationAvailable):
             // end
 
             if (inputType == 'Textbox') {
+
                 // alert(id_split[1])
                 // var html = '';   
                 // html = $('#QuestionOptions #TextboxOption').clone();
@@ -7834,7 +7835,13 @@ if (!$isQuestionCreationAvailable):
                 // html.find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
                 $('#textbox_model_view').html('');
                 $('.textbox_model_view').html($('#QuestionOptions #TextboxOption').clone());
-                $('#textboxSettingModel').modal('toggle');
+                
+                //@kiran@09122025 - Hide textbox setting modal on the basis while select answer type
+                if (isanswertypedrp == null) {
+                    $('#textboxSettingModel').modal('toggle');
+                }
+                //end@kiran
+
                 $('.textbox_model_view').find('[name="type_settings_value[]"]').attr('name', 'type_settings_value[' + id_split[1] + ']');
                 $('.textbox_model_view').attr('data-rel', id_split[1]);
                 $('.textbox_model_view').find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
@@ -8205,7 +8212,7 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
-            onchange: 'showDataPopUp(' + newEle + ')',
+            onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
         answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');

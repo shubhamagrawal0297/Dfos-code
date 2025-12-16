@@ -22,6 +22,7 @@ $this->load->view("layout/header");
 					</span>
 					<h3 class="m-portlet__head-text">
 						Department Master
+						<a href="<?= site_url('admin/department/sorting') ?>"><button class="btn btn-white p-5 float-right"><img src="<?=site_url();?>assets/image_used/sorting.svg" width="16px" style="margin-right: 8px;">Manage Sorting</button></a>
 					</h3>
 				</div>
 			</div>
@@ -36,7 +37,7 @@ $this->load->view("layout/header");
 						<thead>
 							<tr>
 								<th>Master</th>
-								<th id="col-sm" class="text-center" align="center">Action</th>
+								<!-- <th id="col-sm" class="text-center" align="center">Action</th> -->
 							</tr>
 						</thead>
 						<tbody>
@@ -48,9 +49,9 @@ $this->load->view("layout/header");
 											<input type="text" class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->master_name : ''); ?>" name="master_name[1]" placeholder="Department Master">
 										</div>
 									</td>
-									<td id="col-sm" align="center">
+									<!-- <td id="col-sm" align="center">
 										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
-									</td>
+									</td> -->
 								</tr>
 							<?php else : ?>
 								<tr>
@@ -60,9 +61,9 @@ $this->load->view("layout/header");
 											<input type="text" class="form-control m-input" value="" name="master_name[1]" placeholder="Department Master">
 										</div>
 									</td>
-									<td id="col-sm" align="center">
+									<!-- <td id="col-sm" align="center">
 										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="">
-									</td>
+									</td> -->
 								</tr>
 							<?php endif; ?>
 						</tbody>
@@ -72,7 +73,7 @@ $this->load->view("layout/header");
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12">
-								<button type="button" class="btn btn-add addNewKpiRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+								<!-- <button type="button" class="btn btn-add addNewKpiRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button> -->
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>

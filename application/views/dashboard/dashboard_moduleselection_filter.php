@@ -116,7 +116,22 @@
                                             $divBgColor = $bgColor;
                                         }
                                     ?>
-                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" href="<?= $url; ?>" style="width: 82px;height: 82px;font-size: 48px;border-radius: 12px;background-color: <?= $divBgColor; ?>; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
+                                        <!-- <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" href="<?= $url; ?>" style="width: 82px;height: 82px;font-size: 48px;border-radius: 12px;background-color: <?= $divBgColor; ?>; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;"> -->
+                                        
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
+                                                <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : ''; ?>"
+                                        module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
+                                        onclick="return handleModuleExpiry(
+                                            <?= $value->show_expiry_alert_on_click ?>, 
+                                            '<?= addslashes($value->show_expiry_alert_on_click_message) ?>'
+                                        )" href="<?= $url; ?>" style="width: 82px; 
+                                                height: 82px; 
+                                                font-size: 48px; 
+                                                border-radius: 12px; 
+                                                background-color: <?= $divBgColor; ?>; 
+                                                box-shadow: 0 6px 6px rgba(0, 0, 0, 0.7); 
+                                                position: relative;">
+
                                             <!-- RIBBON -->
                                             <?php if ($value->module_tagline) : ?>
                                                 <div class="ribbon ribbon-top-right"><span style="text-shadow: 2px 2px 5px red;"><?= $value->module_tagline; ?></span></div>
@@ -147,7 +162,10 @@
                                             $divBgColor = $bgColor;
                                         }
                                     ?>
-                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $url; ?>" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor; ?>; position:relative;">
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : ''; ?>" href="<?= $url; ?>" module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>" onclick="return handleModuleExpiry(
+                                            <?= $value->show_expiry_alert_on_click ?>, 
+                                            '<?= addslashes($value->show_expiry_alert_on_click_message) ?>'
+                                        )" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor; ?>; position:relative;">
                                             <!-- RIBBON -->
                                             <?php if ($value->module_tagline) : ?>
                                                 <div class="ribbon ribbon-top-right"><span><?= $value->module_tagline; ?></span></div>
@@ -172,7 +190,7 @@
                                         </a>
                                     <?php } ?>
                                 </div>
-                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">
+                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; width:100%;">
                                     <?= $value->module_name; ?>
                                     <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                                     <?php
@@ -195,7 +213,9 @@
                                             )
                                         );
                                     ?>
-                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 pt-0"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></button>
+                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 p-0 pt-1" style="background:#f6cfd3 !important;color:#a64d50 !important;font-weight:bold;">
+                                        <marquee scrollamount="5"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></marquee> <!-- @kiran@21112025 - Marquee effect added for expire message -->
+                                    </button>
                                     <?php endif;?>
                                     <!-- end -->
                                 </div>
@@ -211,7 +231,7 @@
                                     <span class="fa fa-plus modulePopup " data-toggle="modal" data-target="#exampleModal_<?= $value->module_id; ?>" style="font-size: 40px; line-height: 80px; margin-left: 25px;"></span>
                                 </a>
                             </div>
-                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">Add Module</div>
+                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; width:100%;">Add Module</div>
                         </div>
                         <div id="exampleModal_<?= $value->module_id; ?>" class="modal">
                             <!-- Modal content -->
@@ -392,4 +412,21 @@
             }
         });
     });
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function handleModuleExpiry(is_expired, message) {
+        // Convert to number and check
+        if (parseInt(is_expired) === 1) {
+            let module_name_attr = event.currentTarget.getAttribute('module-name-attr') || 'This module';
+            Swal.fire({
+                title: 'Module Expired - ' + module_name_attr,
+                text: message || 'This module has expired and is no longer accessible.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return false; // Prevent default action
+        }
+        return true; // Allow default action
+    }
+    //end@kiran@27112025
 </script>

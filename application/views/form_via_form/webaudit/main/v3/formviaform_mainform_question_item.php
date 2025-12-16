@@ -105,6 +105,10 @@ if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
         $queAnswer = $value->scoring_min_range;
     }
 }
+if($value->is_repeat_question == 1)
+{
+    $columnstyle = "col-md-12";//@mitesh@24112025#RepeatQuestionStyle=FullWidth
+}
 ?>
 <div class="<?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
@@ -179,23 +183,26 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             // print_r($questionJSON);
                             // echo "</pre>";
 
-                            if (!$questionJSON) {
-                                $data->info1->flag = 1;
-                                $data->info2->flag = 1;
-                                $data->info3->flag = 1;
-                                $data->info4->flag = 1;
-                                $data->info5->flag = 1;
-                                $data->info1->color = 'red';
-                                $data->info2->color = 'red';
-                                $data->info3->color = 'red';
-                                $data->info4->color = 'red';
-                                $data->info5->color = 'red';
-                            } else if ($value->is_critical_point_mapping) {
-                                $data->info1->color = 'red';
-                                $data->info2->color = 'red';
-                                $data->info3->color = 'red';
-                                $data->info4->color = 'red';
-                                $data->info5->color = 'red';
+                            if($data)
+                            {
+                                if (!$questionJSON) {
+                                    $data->info1->flag = 1;
+                                    $data->info2->flag = 1;
+                                    $data->info3->flag = 1;
+                                    $data->info4->flag = 1;
+                                    $data->info5->flag = 1;
+                                    $data->info1->color = 'red';
+                                    $data->info2->color = 'red';
+                                    $data->info3->color = 'red';
+                                    $data->info4->color = 'red';
+                                    $data->info5->color = 'red';
+                                } else if ($value->is_critical_point_mapping) {
+                                    $data->info1->color = 'red';
+                                    $data->info2->color = 'red';
+                                    $data->info3->color = 'red';
+                                    $data->info4->color = 'red';
+                                    $data->info5->color = 'red';
+                                }
                             }
                             ?>
                             <?php if ($value->fvf_main_field_info && $data->info1->flag) : ?>
@@ -1165,7 +1172,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             id="audit_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                         <input
                             type="file"
-                            accept=".xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif,.bmp,.txt"
+                            accept=".xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif,.bmp,.txt,.mp4"
                             <?= $value->attachment_upload_limit > 1 ? "multiple" : "" ?>
                             data-is_mandatory="<?= $value->is_attachment_mandatory_required; // @mitesh@20022024#MultipleAttachment 
                                                 ?>"

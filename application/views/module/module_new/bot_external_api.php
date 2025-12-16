@@ -50,8 +50,15 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
         overflow-x: auto;
 
     }
-
-
+    th:nth-child(1) { text-align: center; }
+    td:nth-child(1), th:nth-child(1) {
+        min-width: 85px;
+    }
+    td:nth-child(2), th:nth-child(2) {
+        max-width: 100px !important;
+        min-width: 100px !important;
+    }
+    .gray-color { width: 90px !important;}
 
     /* #sample_1.dataTable tbody td {
         word-wrap: break-word;
@@ -148,11 +155,12 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
             <table class="table-bordered display hidden" id="sample_1" style="width: 100%;">
                 <thead>
                     <tr>
+                        <th>Action</th>
+                        <th>Status</th>
                         <th>Name</th>
                         <th>Descrption</th>
                         <th>Dag run id</th>
                         <th>URL</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -163,29 +171,41 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                             $fileName = $fileParts[0];
                     ?>
                     <tr>
-                        <td><?=$fileName;?></td>
-                        <td><?=$value->description;?></td>
-                        <td><?= $value->dag_run_id; ?></td>
-                        <td><?= $burl . 'api/v1/dags/'.$fileName.'/dagRuns' ?></td>
                         <td>
-                            <div class="dropdown mt-2">
+                            <div class="dropdown mt-2" style="display: inline-block;">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                     <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
-                                    <?php
-                                    if($value->user_id == $this->user_id)
-                                    {
-                                    ?>
+                                    <?php if($value->run_status == 0) { ?>
+                                    <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
+                                    <?php } ?>
+                                    <?php if($value->user_id == $this->user_id) { ?>
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <?php
-                                    }
-                                    ?>
+                                    <?php } ?>
+                                    <?php if( in_array($value->run_status, [2,3,4]) ) { ?>
                                     <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
+                                    <?php } ?>
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
+                                    
                                 </div>
                             </div>
+                            <?php if($value->run_status >= 1) { ?>
+                            <a title="<?= $value->run_status == 1 ? 'Refresh' : ($value->run_status == 2 ? 'Pause' : ($value->run_status == 3 ? 'Play' : 'Active') ) ?>" href="javascript:void(0)" class="<?= $value->run_status == 1 ? 'refresh_dag' : ($value->run_status == 2 ? 'pause_dag changeBotState' : ($value->run_status == 3 ? 'play_dag changeBotState' : 'play_dag changeBotState') ) ?>" style="display: inline-block;" rel="<?=$value->dag_run_id?>" data-status="<?= $value->run_status; ?>">
+                                <img src="<?= site_url(); ?>assets/image_used/<?= $value->run_status == 1 ? 'refresh_icon.svg' : ($value->run_status == 2 ? 'pause_icon.svg' : ($value->run_status == 3 ? 'play_icon.svg' : 'play_icon.svg') ) ?>"> 
+                            </a>
+                            <?php } ?>
                         </td>
+                        <td>
+                            <?php if($value->run_status) { ?>
+                            <button type="button" class="btn btn-status <?= $value->run_status == 1 ? 'gray-color' : ($value->run_status == 2 ? 'active-color' : ($value->run_status == 3 ? 'stopped-color' : 'active-color')) ?> "><?= $value->run_status == 1 ? 'In Process' : ($value->run_status == 2 ? 'Playing' : ($value->run_status == 3 ? 'Paused' : 'Active')) ?></button>
+                            <?php } ?>
+                            
+                        </td>
+                        <td><?=$fileName;?></td>
+                        <td><?=$value->description;?></td>
+                        <td><?= $value->dag_run_id; ?></td>
+                        <td><?= $burl . 'api/v1/dags/'.$fileName.'/dagRuns' ?></td>
                     </tr>
                     <?php
                         endforeach;
@@ -230,6 +250,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
         "ordering": false,
         order: [],
         dom: 'fBrtlip',
+        stateSave: true,
         buttons: [
             //'excel'
             {
@@ -264,4 +285,61 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
             return false; // Cancel the deletion
         }
     }
+
+    $(document).on('click', '.deployed', function() {
+        var dag_id = $(this).attr("rel");
+        if(typeof dag_id !='undefined'){
+            //window.location.href = site_url + "admin/bot_external_api/deployBotApi?dag_run_id=" + dag_id;
+            $.ajax({
+                url: site_url + "admin/DataApiController/deployBotAPI",
+                type: 'post',
+                data: {
+                    dag_run_id: dag_id,
+                },
+                success: function(result) {
+                    //alert(result);
+                    //console.log(result);
+                    location.reload();
+                }
+            });
+        }
+    });
+
+    $(document).on('click', '.changeBotState', function() {
+        var dag_id = $(this).attr("rel");
+        var status = $(this).data("status");
+        status = status == 2 ? 3 : 2; // Toggle status between 2 and 3
+        
+        if(typeof dag_id !='undefined'){
+            $.ajax({
+                url: site_url + "admin/DataApiController/changeBotAPIStatus",
+                type: 'post',
+                data: {
+                    dag_run_id: dag_id,
+                    status: status,
+                },
+                success: function(result) {
+                    location.reload();
+                }
+            });
+        }
+    });
+
+    $(document).on('click', '.refresh_dag', function() {
+        var dag_id = $(this).attr("rel");
+        
+        if(typeof dag_id !='undefined'){
+            $.ajax({
+                url: site_url + "admin/DataApiController/checkDag",
+                type: 'post',
+                data: {
+                    dag_run_id: dag_id,
+                },
+                success: function(result) {
+                    alert(result);
+                    location.reload();
+                }
+            });
+        }
+    });
 </script>

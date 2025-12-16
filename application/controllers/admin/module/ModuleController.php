@@ -463,7 +463,8 @@ class ModuleController extends CI_Controller
                 $url = site_url() . "admin/dashboard/form_via_form?module_id=" . $module_data->module_id;
                 //@kiran@05092024 && @kiran@22012025 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
                 $isHero = parse_url(base_url(), PHP_URL_HOST);
-                if ($isHero == 'dfos.azurewebsites.net'):
+                // if ($isHero == 'dfos.azurewebsites.net'):
+                if ($isHero == HERO_URL):
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_data->module_id}");
                 else:
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_data->module_id}");
@@ -4889,7 +4890,6 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
-                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );
@@ -5550,6 +5550,36 @@ class ModuleController extends CI_Controller
                 "table_id" => $module_id,
                 "log_type" => 'module_expiring_status_change',
                 "additional_data" => "Module expiring staus - " . $action,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
+    }
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function moduleShowExpireyAlertOnClickStatus(){
+        $status = $this->input->post("status");
+        $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($module_id != '') {
+            $status = $status == 'Enable' ? '1' : '0';
+            $data_up = array(
+                "show_expiry_alert_on_click" => $status,
+            );
+            $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+
+            #ActivityLog-start @kiran@10102025
+            $action = $status == 1 ? 'module_show_expire_on_click_status_enabled' : 'module_show_expire_on_click_status_disabled';
+            $logData = [
+                "action" => $action,
+                "table_name" => "modules",
+                "table_id" => $module_id,
+                "log_type" => 'module_show_expire_on_click_status',
+                "additional_data" => "Module show expire on click status - " . $action,
                 "existing_entry" => null
             ];
             $this->ActivityLogModel->log_activity($logData);

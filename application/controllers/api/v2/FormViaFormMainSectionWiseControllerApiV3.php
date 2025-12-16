@@ -622,6 +622,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
     public function mainformInsertRepeatSection_post(){
 
+        //log_message('info',"AuditSubmissionPayload = ".json_encode($_POST));
+
         try 
         {
             $isDraft = trim($this->input->post("is_draft"));//@mitesh-saveasdraft
@@ -938,7 +940,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 }
                 //end@kiran@18072025
 
-                if($audit_data->audit_duration):
+                if($audit_data->audit_duration && $audit_duration):
                     $audit_duration_old = strtotime($audit_data->audit_duration) - strtotime('TODAY');
                     $audit_duration_final = $audit_duration_old + $audit_duration;
                     $audit_duration_new = gmdate("H:i:s",$audit_duration_final);
@@ -1688,7 +1690,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
             }
             //end@kiran
-
+            
+            //@mitesh@09122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id);
+            //end@mitesh@09122025#ProcessQueueForFvfCombined
+            
             $status = "success";
             $message = "Audited successfully.";
             $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);

@@ -273,7 +273,12 @@
     var userEmail = `<?=$userEmail;?>`;
     var secretCodeKey = `<?=$secretCode;?>`;
     var report_path = "";
-    var reportServerBaseUrl = `<?=$reportServerBaseUrl;?>`;//@kiran@13062025#boldreportsite2-387441 - Without login needs to implement in Xreport Site 2 
+    var reportServerBaseUrl = `<?=$reportServerBaseUrl;?>`;//@kiran@13062025#boldreportsite2-387441 - Without login needs to implement in Xreport Site 2
+    //@kiran@12112025 - Hero - Code changes required for New URL related to Bold Report
+    var boldReportHostname = `<?=$boldReportHostname;?>`;
+    var reportServiceDynamicUrl = `https://${boldReportHostname}/reporting/reportservice/api/Viewer`;
+    var reportServerBaseUrlViewer = `<?=$reportServerBaseUrlViewer;?>`;
+    //end
 </script>
 
 <script type="text/javascript">
@@ -454,9 +459,9 @@
     function loadBoldReport(access_token) {
         const reportParameters = getFormattedParameters(`<?=$reporturl;?>`);//@kiran@11112024
         $("#viewer").boldReportViewer({
-            reportServiceUrl: "https://xreport.dfos.co/reporting/reportservice/api/Viewer",
+            reportServiceUrl: reportServiceDynamicUrl,
             //reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
-            reportServerUrl: reportServerBaseUrl, //@kiran@13062025#boldreportsite2
+            reportServerUrl: reportServerBaseUrlViewer, //@kiran@13062025#boldreportsite2
             serviceAuthorizationToken: `bearer ${access_token}`,
             reportPath: report_path,
             toolbarRenderMode: "Classic",

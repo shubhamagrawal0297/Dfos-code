@@ -5012,8 +5012,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             if (strpos($excelDate, '.') !== false) {
                                 $answer = $excelDate;
                             } else {
-                                if ($excelDate != '') {
-                                    $unixDate = ($excelDate - 25569) * 86400;
+                                if ($excelDate != '' && $excelDate != 0) {
+                                    $unixDate = (floatval($excelDate) - 25569) * 86400;
                                     $answer = gmdate("d-m-Y", $unixDate);
                                 } else {
                                     $answer = '';
@@ -5390,6 +5390,16 @@ class FormViaFormMainQuestionController extends CI_Controller
             'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
         ];
 
+        //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
+        $staticReports = $this->pqcsStaticReports(
+            [
+                "fvf_main_form_id"=>$data['fvf_main_form_id'],
+                "auditId" => $data['auditId']
+            ]
+        );
+        $data['staticReports'] = $staticReports;
+        //end@kiran
+
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){
             $this->load->view('form_via_form/main/new/upload_excel_new', $data);
@@ -5402,6 +5412,484 @@ class FormViaFormMainQuestionController extends CI_Controller
         // {
         //     redirect($_SERVER['HTTP_REFERER']);
         // }
+    }
+
+    //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
+    function pqcsStaticReports($arg)
+    {
+        $auditId = $arg['auditId'];
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
+        $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
+        
+        if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
+        {
+            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
+
+            $reportUrls = [
+                "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+                "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+                "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}"
+            ];
+        }
+        else
+        {
+            $reportUrls = [
+                "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+                "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+                "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}"
+            ];
+        }
+
+        return $reportUrls;
+    }
+    //end@kiran@20112025
+
+    public function processExcel_meetesh()
+    {
+        if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+            $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+
+            #Update main form flags => is_section_wise_audit and is_section_show
+            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, array(
+                'is_section_wise_audit' => 1,
+                'is_section_show' => 1,
+            ));
+
+            if (!isset($_FILES["question_excel_file"]["name"]) || !$_FILES["question_excel_file"]["name"]) {
+                $this->session->set_flashdata('error', 'Please select excel file.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+
+            /*
+            #### Save General Section
+            */
+
+            $generalSectionName = "General Details";
+            $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+
+            $generalSectionQuestion = $this->getGeneralSectionQuestion();
+            foreach ($generalSectionQuestion as $question) {
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = $question['question_type'];
+                $data->qvalue = $question['question_name'];
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec3 = "";
+                $data->queSpec4 = "";
+                $data->mainFieldInfo1 = "";
+                $data->mainFieldInfo2 = "";
+                $data->mainFieldInfo3 = "";
+                $data->mainFieldInfo4 = "";
+                $data->mainFieldInfo5 = "";
+                $data->criticalPointMapping = 0;
+                $data->is_na = 0;
+                $data->is_answer_remark = 0;
+                $data->image_attachment = 0;
+                $data->show_external_view_flag = 0;
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = '';
+                $this->insertQuestion($data);
+            }
+            /*
+            #### End - Save General Section
+            */
+
+            $path = $_FILES["question_excel_file"]["tmp_name"];
+
+            // $this->load->library("SpreadsheetLib");
+            $object = IOFactory::load($path);
+
+            /*
+            #### Tier-II Supplier Confirmation - Start -10062024
+            # Read worksheet 1 - Suggested PQCS 1
+            */
+
+            $partNo = 11; #Column L from Sheet 1
+            $partName = 12; #Column M from Sheet 1
+            $info1 = 14; #O column from Sheet 1
+            $info2 = 15; #P column from Sheet 1
+            $info3 = 16; #Q column from Sheet 1
+            $info4 = 17; #R column from Sheet 1
+            $info5 = 18; #S column from Sheet 1
+
+            $staticFieldType = "Dropdown";
+
+            $staticDropDownAnswers = [
+                "Conforming" => [
+                    'question' => [],
+                    'is_notok_flag' => null,
+                    'is_option_remark_required' => 0
+                ],
+                "Non-Conforming" => [
+                    'question' => [],
+                    'is_notok_flag' => null,
+                    'is_option_remark_required' => 1
+                ]
+            ];
+
+            $sectionName = "Tier-II Supplier Confirmation";
+            $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id);
+            $worksheet = $object->getSheet(0); // Index 1 represents the second sheet
+            $highestRow = $worksheet->getHighestRow();
+
+            $supplierValueTitle = trim($worksheet->getCell("O6")->getValue());
+            $locationByTitle = trim($worksheet->getCell("P6")->getValue());
+            $rawMaterialMethodTitle = trim($worksheet->getCell("Q6")->getValue());
+            $supplierRMSourceTitle = trim($worksheet->getCell("R6")->getValue());
+            $rmLocationTitle = trim($worksheet->getCell("S6")->getValue());
+
+            for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
+            {
+                $partNoValue = trim($worksheet->getCellByColumnAndRow($partNo, $row)->getValue());
+                $partNameValue = trim($worksheet->getCellByColumnAndRow($partName, $row)->getValue());
+
+                $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCellByColumnAndRow($info1, $row)->getValue());
+                $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCellByColumnAndRow($info2, $row)->getValue());
+                $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCellByColumnAndRow($info3, $row)->getValue());
+                $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCellByColumnAndRow($info4, $row)->getValue());
+                $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCellByColumnAndRow($info5, $row)->getValue());
+
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = $staticFieldType;
+
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec4 = "";
+
+                $data->is_na = 0;
+                $data->is_answer_remark = 0;
+                $data->image_attachment = 0;
+                $data->show_external_view_flag = 0;
+
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = 1;
+
+                if ($partNoValue || $partNameValue) {
+                    $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
+                    $data->qvalue = $questionTitle;
+                    $data->mainFieldInfo1 = $mainFieldInfo1_1;
+                    $data->mainFieldInfo2 = $mainFieldInfo2_1;
+                    $data->mainFieldInfo3 = $mainFieldInfo3_1;
+                    $data->mainFieldInfo4 = $mainFieldInfo4_1;
+                    $data->mainFieldInfo5 = $mainFieldInfo5_1;
+
+                    $data->criticalPointMapping = 0;
+                    $data->is_na = 0;
+                    $data->globalTagId = 29;
+                    $questionID = $this->insertQuestion($data);
+
+                    #Save Dropdown Answers
+                    $queAnswer = new stdClass();
+                    $queAnswer->questionId = $questionID;
+                    $queAnswer->fieldType = $staticFieldType;
+                    $queAnswer->answerOption = $staticDropDownAnswers;
+
+                    $this->insertQuestionAnswer($queAnswer);
+                    //echo "questionID = ".$questionID."<br>";
+                } else {
+                    break;
+                }
+            }
+
+            /*
+            #### Tier-II Supplier Confirmation - End
+            */
+
+            //$worksheet = $object->getSheet(1); // Index 1 represents the second sheet
+            $sheet_name = 'PQCS_2';
+            $worksheet = $object->getSheetByName($sheet_name);
+            $highestRow = $worksheet->getHighestRow();
+            $currentProcessName = "";
+
+            #StaticColumns
+            $processColumn = 2; #C Column
+            $seqOfProcessColumn = 0; #A Column
+
+            $questionColumn_1 = 7; #H - Control Item
+            $questionColumn_2 = 14;
+
+            $specifiedValue_1 = 8;
+            $specifiedValue_2 = 15;
+
+            $inspectedBy_1 = 9;
+            $inspectedBy_2 = 16;
+
+            $inspectionMethod_1 = 10;
+            $inspectionMethod_2 = 17;
+
+            $inspectionFrquency_1 = 11;
+            $inspectionFrquency_2 = 18;
+
+            $dataFrom_1 = 12;
+            $dataFrom_2 = 19;
+
+            $queSpec1Col = 4; #E-Trouble Mode
+            $queSpec2Col = 3; #D-Cycle Time
+
+            $queSpec3Col_1 = 1; #B-Machine Name/Type
+            $queSpec3Col_2 = 1; #B-Machine Name/Type
+
+            $queSpec4Col = 20; #Details of Process/Sketch
+            $queSpec5Col_1 = 5; #F-Important Term
+            $queSpec5Col_2 = 13; #N-Important Term
+
+            $staticCriticalPointCheckText = ["CTQ", "CTS", "CTP", "P"];
+            $staticFieldType = "Dropdown";
+
+            $specifiedValueTitle = trim($worksheet->getCell("I5")->getValue());
+            $inspectedByTitle = trim($worksheet->getCell("J5")->getValue());
+            $inspectedMethodTitle = trim($worksheet->getCell("K5")->getValue());
+            $inspecttionFrequencyTitle = trim($worksheet->getCell("L5")->getValue());
+            $dataFromTitle = trim($worksheet->getCell("M5")->getValue());
+
+            $staticCheboxValues = [
+                '1. Adequacy of Product / Process Parameters & Insp Freq',
+                '2. Adherence',
+                '3. Manpower Adequacy',
+                '4. Poka Yoke & its validation',
+                '5. Set up approval.',
+                '6. Insp Method (Gauges / Masters)',
+                '7. Handling /Ergonomics',
+                '8. Daily Maint / PM  (M/c / Jig / Fixture / Die )',
+                '9. CP / CPK (CTQs)',
+                '10. Rejection %',
+                '11. Data Recording',
+                '12. Other Reason (Please Specify in Remarks/Observations)',
+            ];
+
+            $staticDropDownAnswers = [
+                "Conforming" => [
+                    'question' => [],
+                    'is_notok_flag' => null,
+                    'is_option_remark_required' => 0
+                ],
+                "Non-Conforming" => [
+                    'question' => [
+                        'question_name' => 'Category of NCs',
+                        'answer_type' => 'Checkbox',
+                        'answer_values' => $staticCheboxValues
+                    ],
+                    'is_notok_flag' => 1,
+                    'is_option_remark_required' => 1
+                ],
+                "Needs Improvement" => [
+                    'question' => [
+                        'question_name' => 'Category of NCs',
+                        'answer_type' => 'Checkbox',
+                        'answer_values' => $staticCheboxValues,
+                        'is_notok_flag' => 1
+                    ],
+                    'is_notok_flag' => 1,
+                    'is_option_remark_required' => 1
+                ]
+            ];
+
+            for ($row = 7; $row <= $highestRow; $row++) #For - QUALITY CHARACTERISTICS- Part 1
+            {
+                #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                $processName = trim($worksheet->getCellByColumnAndRow($processColumn, $row)->getValue());
+                if (!$processName) {
+                    break;
+                }
+
+                $sequenceProcess = trim($worksheet->getCellByColumnAndRow($seqOfProcessColumn, $row)->getValue());
+
+                if ($sequenceProcess) {
+                    $processName = $sequenceProcess . " - " . $processName;
+                }
+
+                if ($currentProcessName != $processName) {
+                    $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                }
+
+                $question_1 = trim($worksheet->getCellByColumnAndRow($questionColumn_1, $row)->getValue());
+
+                $mainFieldInfo1_1 = $specifiedValueTitle . " - " . trim($worksheet->getCellByColumnAndRow($specifiedValue_1, $row)->getValue());
+                $mainFieldInfo2_1 = $inspectedByTitle . " - " . trim($worksheet->getCellByColumnAndRow($inspectedBy_1, $row)->getValue());
+                $mainFieldInfo3_1 = $inspectedMethodTitle . " - " . trim($worksheet->getCellByColumnAndRow($inspectionMethod_1, $row)->getValue());
+                $mainFieldInfo4_1 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCellByColumnAndRow($inspectionFrquency_1, $row)->getValue());
+                $mainFieldInfo5_1 = $dataFromTitle . " - " . trim($worksheet->getCellByColumnAndRow($dataFrom_1, $row)->getValue());
+
+                // echo "<pre>";
+                // echo "Section Name = ".$processName."<br>";
+                // echo "Question 1 = ".$question_1."<br>";
+                // echo "Question 2 = ".$question_2."<br><br>";   
+
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = $staticFieldType;
+
+                $data->queSpec1 = trim($worksheet->getCellByColumnAndRow($queSpec1Col, $row)->getValue());
+                $data->queSpec2 = trim($worksheet->getCellByColumnAndRow($queSpec2Col, $row)->getValue());
+                $data->queSpec4 = trim($worksheet->getCellByColumnAndRow($queSpec4Col, $row)->getValue());
+
+                $data->is_na = 1;
+                $data->is_answer_remark = 1;
+                $data->image_attachment = 1;
+                $data->show_external_view_flag = 1;
+
+                $data->is_improvement = 0;
+                $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
+                $data->is_rnc = 1;
+                $data->is_info_display_view = 1;
+
+                if ($question_1) {
+                    $data->qvalue = $question_1 . " - QUALITY";
+                    $data->mainFieldInfo1 = $mainFieldInfo1_1;
+                    $data->mainFieldInfo2 = $mainFieldInfo2_1;
+                    $data->mainFieldInfo3 = $mainFieldInfo3_1;
+                    $data->mainFieldInfo4 = $mainFieldInfo4_1;
+                    $data->mainFieldInfo5 = $mainFieldInfo5_1;
+                    $data->queSpec3 = trim($worksheet->getCellByColumnAndRow($queSpec3Col_1, $row)->getValue());
+
+                    $data->queSpec5 = trim($worksheet->getCellByColumnAndRow($queSpec5Col_1, $row)->getValue());
+                    $data->criticalPointMapping = (in_array($data->queSpec5, $staticCriticalPointCheckText)) ? 1 : 0;
+
+                    $data->globalTagId = 29;
+                    $questionID = $this->insertQuestion($data);
+
+                    #Save Dropdown Answers
+                    $queAnswer = new stdClass();
+                    $queAnswer->questionId = $questionID;
+                    $queAnswer->fieldType = $staticFieldType;
+                    $queAnswer->answerOption = $staticDropDownAnswers;
+
+                    $this->insertQuestionAnswer($queAnswer);
+                    //echo "questionID = ".$questionID."<br>";
+                }
+                $currentProcessName = $processName;
+            }
+
+            #Part 2
+            $currentProcessName = "";
+            for ($row = 7; $row <= $highestRow; $row++) # For - CONTROL OF MANUFACTURING CONDITIONS
+            {
+                #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                $processName = trim($worksheet->getCellByColumnAndRow($processColumn, $row)->getValue());
+                if (!$processName) {
+                    break;
+                }
+
+                $sequenceProcess = trim($worksheet->getCellByColumnAndRow($seqOfProcessColumn, $row)->getValue());
+
+                if ($sequenceProcess) {
+                    $processName = $sequenceProcess . " - " . $processName;
+                }
+
+                if ($currentProcessName != $processName) {
+                    $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                }
+
+                $question_2 = trim($worksheet->getCellByColumnAndRow($questionColumn_2, $row)->getValue());
+
+                $mainFieldInfo1_2 = $specifiedValueTitle . " - " . trim($worksheet->getCellByColumnAndRow($specifiedValue_2, $row)->getValue());
+                $mainFieldInfo2_2 = $inspectedByTitle . " - " . trim($worksheet->getCellByColumnAndRow($inspectedBy_2, $row)->getValue());
+                $mainFieldInfo3_2 = $inspectedMethodTitle . " - " . trim($worksheet->getCellByColumnAndRow($inspectionMethod_2, $row)->getValue());
+                $mainFieldInfo4_2 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCellByColumnAndRow($inspectionFrquency_2, $row)->getValue());
+                $mainFieldInfo5_2 = $dataFromTitle . " - " . trim($worksheet->getCellByColumnAndRow($dataFrom_2, $row)->getValue());
+
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = $staticFieldType;
+                $data->queSpec1 = trim($worksheet->getCellByColumnAndRow($queSpec1Col, $row)->getValue());
+                $data->queSpec2 = trim($worksheet->getCellByColumnAndRow($queSpec2Col, $row)->getValue());
+                $data->queSpec4 = trim($worksheet->getCellByColumnAndRow($queSpec4Col, $row)->getValue());
+
+                $data->is_na = 1;
+                $data->is_answer_remark = 1;
+                $data->image_attachment = 1;
+                $data->show_external_view_flag = 1;
+
+                $data->is_improvement = 0;
+                $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
+                $data->is_rnc = 1;
+                $data->is_info_display_view = 1;
+
+                if ($question_2) {
+                    $data->qvalue = $question_2 . " - MANUFACTURING";
+                    $data->mainFieldInfo1 = $mainFieldInfo1_2;
+                    $data->mainFieldInfo2 = $mainFieldInfo2_2;
+                    $data->mainFieldInfo3 = $mainFieldInfo3_2;
+                    $data->mainFieldInfo4 = $mainFieldInfo4_2;
+                    $data->mainFieldInfo5 = $mainFieldInfo5_2;
+                    $data->queSpec3 = trim($worksheet->getCellByColumnAndRow($queSpec3Col_2, $row)->getValue());
+
+                    $data->queSpec5 = trim($worksheet->getCellByColumnAndRow($queSpec5Col_2, $row)->getValue());
+                    $data->criticalPointMapping = (in_array($data->queSpec5, $staticCriticalPointCheckText)) ? 1 : 0;
+
+                    $data->globalTagId = 30;
+                    $questionID = $this->insertQuestion($data);
+
+                    #Save Dropdown Answers
+                    $queAnswer = new stdClass();
+                    $queAnswer->questionId = $questionID;
+                    $queAnswer->fieldType = $staticFieldType;
+                    $queAnswer->answerOption = $staticDropDownAnswers;
+
+                    $this->insertQuestionAnswer($queAnswer);
+                    //echo "questionID = ".$questionID."<br>";
+                }
+                $currentProcessName = $processName;
+            }
+
+            /*
+            #### Save General Highlight
+            */
+
+            $generalSectionName = "General Highlights";
+            $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+
+            $generalSectionQuestion = $this->getGeneralHighlightQuestion();
+            foreach ($generalSectionQuestion as $question) {
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = $question['question_type'];
+                $data->qvalue = $question['question_name'];
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec3 = "";
+                $data->queSpec4 = "";
+                $data->mainFieldInfo1 = "";
+                $data->mainFieldInfo2 = "";
+                $data->mainFieldInfo3 = "";
+                $data->mainFieldInfo4 = "";
+                $data->mainFieldInfo5 = "";
+                $data->criticalPointMapping = 0;
+                $data->is_na = 0;
+                $data->is_answer_remark = 0;
+                $data->image_attachment = 0;
+                $data->show_external_view_flag = 0;
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = '';
+                $this->insertQuestion($data);
+            }
+            /*
+            #### End - Save General Section
+            */
+
+            //echo "Done";die;
+            $this->session->set_flashdata('success', 'Excel Imported Successfully');
+
+            redirect(site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id);
+        } else {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
     }
 
     public function getQuestionJson($data, $informationTextColor = "#000000")
@@ -5477,8 +5965,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
-
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            
+            if(!empty($worksheet)){
+                $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            }
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -7469,6 +7959,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         // Get linked form id against main form id
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
+
+        if(!$linkedFormID)
+        {
+            $this->session->set_flashdata('error', 'Please upload information form questions using standard excel upload'); //echo "last555";
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
 
         // Check entry in audit table for linked form
         $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows(); #NPD_PQCS_DELETE_AND_REUPLOAD

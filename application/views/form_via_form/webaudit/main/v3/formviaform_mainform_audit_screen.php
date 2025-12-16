@@ -682,9 +682,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
 
                     //@mitesh@10032025#DrillDownWithDifferentSection
-                    $(`.drillDown-select-${nextRepeatSectionNumber}[data-section-id='${section_id}']`).each(function() {
+                    $(`.drillDown-select-${nextRepeatSectionNumber}-${questionCounter}[data-section-id='${section_id}']`).each(function() {
                         let drillDownQuestionId = $(this).attr('data-drilldownqueid');
-                        let parentQuestion = $(".question_" + drillDownQuestionId + "_0");
+                        let parentQuestion = $(".question_" + drillDownQuestionId + "_0_"+questionCounter);
                         if (parentQuestion.length) {
                             let parentQuestionId = parentQuestion.attr("id");
                             let parentSectionId = $("#" + parentQuestionId).attr("data-section-id");
@@ -694,8 +694,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 //alert(fieldType);
                                 //alert(parentSectionId + " - " + currentSectionId);
                                 if (fieldType == "radio") {
-                                    parentQuestion = $(".question_" + drillDownQuestionId + "_0:checked");
+                                    parentQuestion = $(".question_" + drillDownQuestionId + "_0_"+questionCounter+":checked");
                                 }
+                                
                                 getDrillDownSelect("6", drillDownQuestionId, fieldType, null, nextRepeatSectionNumber, questionCounter, parentSectionId, parentQuestion);
                             }
                         }
@@ -1119,6 +1120,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $('.dropdown_' + questionSelector).prop('disabled', false); //All dropdown has same class so no need to specify each select input class here
 
             let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
+            $("#answer_file_ma_"+questionSelector).attr("required",true);//@mitesh@24112025#NA_In_MultipleImageAnswerType
             hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
         } else {
 
@@ -1131,6 +1133,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#preview_attachment_" + questionSelector).attr("href", "").hide();
             closeCamera(question_id, cloneId, 'MultipleImage'); //Close the camera if its open
             closeCamera(question_id, cloneId, 'image_attachment'); //Close the camera if its open
+
+            //@mitesh@24112025#NA_In_MultipleImageAnswerType
+            $(".imagepreviewdiv_ma_"+questionSelector).html("");
+            $(".attachment_preview_"+questionSelector).html("");
+            $("#answer_file_ma_"+questionSelector).val("").attr("data-multi_imageupload_limit",parseInt($("#answer_file_ma_"+questionSelector).attr("data-max_upload_limit")));
+            //end@mitesh@24112025#NA_In_MultipleImageAnswerType
 
             /*Disable all other options */
             $(".question_div_" + questionSelector).css("background", "whitesmoke").css("pointer-events", "none");
@@ -1690,7 +1698,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let updatedQuestionSelector = questionSelector;
                 if (callFrom == "6") { //6 = Repeat Section in case of different section drill down //@mitesh@10032025#DrillDownWithDifferentSection
                     let parts = questionSelector.split("_");
-                    updatedQuestionSelector = parts[0] + "_0";
+                    updatedQuestionSelector = parts[0] + "_0_"+questionCounter;
                     //alert(callFrom+"-- "+updatedQuestionSelector);
                     //alert("Inside = dropdownAnswerType_" + updatedQuestionSelector);
                 }
@@ -1711,7 +1719,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let updatedQuestionSelector = questionSelector;
                 if (callFrom == "6") {
                     let parts = questionSelector.split("_");
-                    updatedQuestionSelector = parts[0] + "_0";
+                    updatedQuestionSelector = parts[0] + "_0_"+questionCounter;
                 }
                 inputSelector = "#api_answer_type_" + updatedQuestionSelector;
                 // alert("Parent SectionId = " + parentSectionId);
@@ -1735,7 +1743,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let updatedQuestionSelector = questionSelector;
                 if (callFrom == "6") { //6 = Repeat Section in case of different section drill down //@mitesh@10032025#DrillDownWithDifferentSection
                     let parts = questionSelector.split("_");
-                    updatedQuestionSelector = parts[0] + "_0";
+                    updatedQuestionSelector = parts[0] + "_0_"+questionCounter;
                     //alert(callFrom+"-- "+updatedQuestionSelector);
                     //alert("Inside = dropdownAnswerType_" + updatedQuestionSelector);
                 }
