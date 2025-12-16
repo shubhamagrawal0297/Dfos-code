@@ -510,7 +510,7 @@ $this->load->view("layout/header");
                                 
                                 <!-- @bhavesh@15122025 Module Machine mapping -->
                                 <div class="col-2 controls_btn">
-                                    <a class="btn moduleuMachineMap" rel="<?= $module_id ?>" title="Module Machine"><img src="<?= $base_url ?>assets/image_used/module_control/frame.png"  style="height: 40px; width: 40px;"alt="no img" />
+                                    <a class="btn moduleuMachineMap" rel="<?= $module_id ?>" title="Module Machine"><img src="<?= $base_url ?>assets/image_used/cpu.svg"  style="height: 40px; width: 40px;"alt="no img" />
                                         <h5 class="pt-2">Module Machine</h5>
                                     </a>
                                 </div>
