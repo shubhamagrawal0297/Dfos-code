@@ -577,7 +577,7 @@ if($module_id){
                     <?php endif; */?>
                 </li>
                 <!-- @bhavesh01122025 - Chat bot -->
-                <?php if (in_array($user_role, array(2,7))) : ?>
+                <?php if (in_array($user_role, array(2))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="javascript:void(0)" class="m-menu__link" id="redirectPredcoUrl">
                         <img src="<?= site_url(); ?>assets/image_used/story.svg" alt="Chat Bot" class="m-menu__link-icon m-menu__link-icon-img">

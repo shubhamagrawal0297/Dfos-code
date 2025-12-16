@@ -180,9 +180,9 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                     <?php if($value->run_status == 0) { ?>
                                     <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
                                     <?php } ?>
-                                    <?php if($value->user_id == $this->user_id) { ?>
+                                    <?php //if($value->user_id == $this->user_id) { ?>
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <?php } ?>
+                                    <?php //} ?>
                                     <?php if( in_array($value->run_status, [2,3,4]) ) { ?>
                                     <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
                                     <?php } ?>
