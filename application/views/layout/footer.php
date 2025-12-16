@@ -514,3 +514,19 @@
 	});
 </script>
 <!-- end -->
+
+<!-- @bhavesh@01122025 - ## Predco redirection with quthentication token code -->
+<script>
+	// Example button click to trigger redirection with secure token
+	document.getElementById('redirectPredcoUrl').addEventListener('click', async function() {
+		// Fetch the secure token from your server.
+		const token = document.getElementById('authToken').value;
+		if (!token) {
+			alert('Authentication token is missing.');
+			return;
+		}
+		// Submit form to open client URL in new tab
+		document.getElementById('clientRedirectPredcoForm').submit();
+	});
+</script>
+<!-- end -->

@@ -598,6 +598,24 @@ if($module_id){
                     </div>
                     <?php endif; */?>
                 </li>
+                <!-- @bhavesh01122025 - Chat bot -->
+                <?php if (in_array($user_role, array(2))) : ?>
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="javascript:void(0)" class="m-menu__link" id="redirectPredcoUrl">
+                        <img src="<?= site_url(); ?>assets/image_used/story.svg" alt="Chat Bot" class="m-menu__link-icon m-menu__link-icon-img">
+                        <!-- <i class="m-menu__link-bullet">
+                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                            <span></span>
+                        </i> -->
+                        <span class="m-menu__link-text">Chat Bot</span>
+                    </a>
+                </li>
+                <form id="clientRedirectPredcoForm" method="POST" target="_blank" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                    <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
+                    <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
+                </form>
+                <?php endif; ?>
+                <!-- @bhavesh - end -->
                 <!-- #userperson@maulik@16082024 -->
                 <?php if (in_array($user_role, array(2))) : ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
