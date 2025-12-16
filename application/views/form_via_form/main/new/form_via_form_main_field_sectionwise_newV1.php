@@ -1581,8 +1581,7 @@ if (!$isQuestionCreationAvailable):
                                                                                     <div class="row">
                                                                                         <div class="col-md-12">
                                                                                             <div class="form-group">
-                                                                                                <!-- <label class="form-label"> QR Types </label> -->
-                                                                                                <div class="m-radio-inline mt-4">
+                                                                                                    <div class="m-radio-inline mt-4">
                                                                                                     <label class="m-radio">
                                                                                                         <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="" <?= ($qvalue->qrcode_type == '') ? "checked" : ''; ?> /> None
                                                                                                         <span></span>

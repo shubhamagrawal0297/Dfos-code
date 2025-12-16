@@ -64,12 +64,17 @@ $icon_base_url = site_url('assets/image_used/');
         <input type="text" name="tag_id[]" value="<?= htmlspecialchars($tag_id); ?>" class="form-control tag-id" placeholder="Enter tag ID">
     </td>
     <td style="border-right: 1px solid #dee2e6 !important;">
+        <?php
+            $noSettingAnsType = ['DrillDown','ExternalApi','Email','rfid','ocr_scan','Location','no_answer_type','Time'];
+            if(!$question_data->fvf_main_field_type || ($question_data->fvf_main_field_type && !in_array($question_data->fvf_main_field_type,$noSettingAnsType)) ):
+        ?>
         <div class="btn-group">
             <button type="button" class="btn btn-sm btn-outline-primary settings-btn" data-field-id="<?= $field_id; ?>" data-answer-type="<?= $answer_type; ?>" 
             <?=empty($question_data->fvf_main_field_id) ? 'disabled' : '';?> >
                 <i class="la la-cog"></i> Settings
             </button>
         </div>
+        <?php endif; ?>
     </td>
     <td>
         <div class="dropdown">

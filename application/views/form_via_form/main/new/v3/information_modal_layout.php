@@ -41,7 +41,7 @@
     .tab-content { display: block !important; }
     .nav-pills .nav-link { background-color: #F8FAFC;}
     .nav { flex-wrap: nowrap; }
-    .border { padding: 15px 10px;}
+    .border { padding: 10px;}
     .round-switch { margin-bottom: 0px;}
     .m-switch input:empty ~ span { margin-top: 5px;}
     .nav.nav-pills .nav-item { margin-left: 15px; height: 42px; line-height: 28px; }
@@ -264,7 +264,7 @@
                                                                 <span></span>
                                                             </label>
                                                         </span>
-                                                        &nbsp; Is hide question (Dynamic calculation)
+                                                        &nbsp; Is hide question <small>(Dynamic calculation)</small>
                                                     </div>
                                                     <!-- @shraddha#06062024- add new block -->
                                                     <?php if (isset($mainform_data->is_informationform) && $mainform_data->is_informationform == 1) { ?>
@@ -565,17 +565,17 @@
                                                             <span style="float: right;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removePDF('<?= htmlspecialchars($qvalue->fvf_main_field_pdf ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
                                                             <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf" onchange="readPDFUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoPDF<?= $qvalue->question_id ?>">
 
-                                                            <?php 
+                                                            <?php
                                                             $cond_p = 'style="display:none;"';
                                                             if (!empty($qvalue->fvf_main_field_pdf)) {
-                                                                $question_pdf = site_url() . 'uploads/form_via_form/question_pdf/' . $qvalue->fvf_main_field_pdf;
+                                                                $question_pdf = site_url() . IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_pdf/' . $qvalue->fvf_main_field_pdf;
                                                                 $cond_p = 'src="' . htmlspecialchars($question_pdf, ENT_QUOTES, 'UTF-8') . '"';
                                                             ?>
                                                                 <input type="hidden" name="existing_question_pdf" value="<?= htmlspecialchars($qvalue->fvf_main_field_pdf, ENT_QUOTES, 'UTF-8'); ?>">
+                                                                <a href="<?=$question_pdf;?>" target="_blank">View</a>
                                                             <?php
                                                             }
                                                             ?>
-                                                            <embed <?= $cond_p; ?> type="application/pdf" height="400px" width="100%" id="pdfpreview<?= $qvalue->question_id ?>">
                                                         </div>
                                                     </div>
                                                 </div>

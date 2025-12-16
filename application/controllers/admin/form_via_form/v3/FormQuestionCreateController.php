@@ -108,7 +108,7 @@ class FormQuestionCreateController extends CI_Controller {
         // Load the template view
         $this->load->view('form_via_form/main/new/v3/question_row_template', $data);
     }
-
+    
     public function get_answer_settings($field_id)
     {
         $answer_type = $this->input->post('answer_type');
@@ -142,6 +142,14 @@ class FormQuestionCreateController extends CI_Controller {
             $template_name = 'checkbox_settings';
         } else if(in_array($answer_type, ['Textbox'])) {
             $template_name = 'textbox_settings';
+        } else if(in_array($answer_type, ['Resource','Material','sku','User'])) {
+            $template_name = 'resource_material_user_sku_settings';
+        } else if(in_array($answer_type, ['QrCode','QrBarCode','SpecialBarcode'])) {
+            $template_name = 'qrcode_settings';
+        } else if(in_array($answer_type, ['Linked'])) {
+            $template_name = 'linkedanswer_settings';
+        } else if(in_array($answer_type, ['Api'])) {
+            $template_name = 'apianswer_settings';
         } else {
             $template_name = 'other_option_settings';
         }
@@ -578,15 +586,10 @@ class FormQuestionCreateController extends CI_Controller {
                 'global_tag_id' => $postData['global_tag_id'] ?? NULL,
                 'question_prefix' => $postData['question_prefix'] ?? NULL,
                 'fvf_main_field_info' => $postData['question_info'] ?? NULL, // Changed from question_info
-                'informationTextColor1' => $postData['informationTextColor1'] ?? '#000000', // Note: This field doesn't exist in DB
                 'fvf_main_field_info2' => $postData['question_info_2'] ?? NULL,
-                'informationTextColor2' => $postData['informationTextColor2'] ?? '#000000', // Note: This field doesn't exist in DB
                 'fvf_main_field_info3' => $postData['question_info_3'] ?? NULL,
-                'informationTextColor3' => $postData['informationTextColor3'] ?? '#000000', // Note: This field doesn't exist in DB
                 'fvf_main_field_info4' => $postData['question_info_4'] ?? NULL,
-                'informationTextColor4' => $postData['informationTextColor4'] ?? '#000000', // Note: This field doesn't exist in DB
                 'fvf_main_field_info5' => $postData['question_info_5'] ?? NULL,
-                'informationTextColor5' => $postData['informationTextColor5'] ?? '#000000', // Note: This field doesn't exist in DB
                 'fvf_main_question_specification_first' => $postData['question_specification1'] ?? NULL,
                 'fvf_main_question_specification_second' => $postData['question_specification2'] ?? NULL,
                 'fvf_main_question_specification_third' => $postData['question_specification3'] ?? NULL,
@@ -594,13 +597,6 @@ class FormQuestionCreateController extends CI_Controller {
                 'fvf_main_question_specification_fifth' => $postData['question_specification5'] ?? NULL,
                 'drilldown_api' => $postData['drilldown_api'] ?? NULL,
                 'drilldown_relational_qn_id' => $postData['drilldown_relational_qn_id'] ?? NULL,
-                
-                // Missing boolean/flag fields from original code
-                'is_nc_label_first' => isset($postData['is_nc_label_first']) ? 1 : 0,
-                'is_nc_label_second' => isset($postData['is_nc_label_second']) ? 1 : 0,
-                'is_nc_label_third' => isset($postData['is_nc_label_third']) ? 1 : 0,
-                'is_nc_label_fourth' => isset($postData['is_nc_label_fourth']) ? 1 : 0,
-                
                 'is_nc_flag' => isset($postData['is_nc_flag']) ? 1 : 0,
                 'is_nc_hold' => isset($postData['is_nc_hold']) ? 1 : 0,
                 'is_answer_remark' => isset($postData['is_answer_remark']) ? 1 : 0,
@@ -639,68 +635,22 @@ class FormQuestionCreateController extends CI_Controller {
                 'drilldown_exclude_same_option' => isset($postData['drilldown_exclude_same_option']) ? 1 : 0,
                 'is_outrange_nc_enabled' => isset($postData['is_outrange_nc_enabled']) ? 1 : 0,
                 'is_sku_reference_field' => isset($postData['is_sku_reference_field']) ? 1 : 0,
-                
-                // Missing text/string fields from original code
-                'question_resources' => $postData['question_resources'] ?? '',
-                'question_material' => $postData['question_material'] ?? '',
-                'question_sku' => $postData['question_sku'] ?? '',
-                'question_user' => $postData['question_user'] ?? '',
-                'api_url' => $postData['api_url'] ?? NULL,
-                'api_param_name' => $postData['api_param_name'] ?? NULL,
-                'api_parameters' => $postData['api_parameters'] ?? '',
-                'linked_module_id' => $postData['linked_module_id'] ?? NULL,
-                'linked_checksheet_id' => $postData['linked_checksheet_id'] ?? NULL,
-                'linked_question_id' => $postData['linked_question_id'] ?? '',
-                'linked_range_type' => $postData['linked_range_type'] ?? NULL,
-                'special_barcode_module_id' => $postData['special_barcode_module_id'] ?? NULL,
-                'special_barcode_checksheet_id' => $postData['special_barcode_checksheet_id'] ?? NULL,
-                'special_barcode_question_id' => $postData['special_barcode_question_id'] ?? NULL,
-                'special_barcode_parameters' => $postData['special_barcode_parameters'] ?? '',
-                'qrcode_type' => $postData['qrcode_type'] ?? NULL,
-                'qr_linked_checksheet_id' => $postData['qr_linked_checksheet_id'] ?? NULL,
-                'qr_linked_question_id' => $postData['qr_linked_question_id'] ?? NULL,
-                'question_nc_approvers' => $postData['question_nc_approvers'] ?? NULL,
-                
-                // Missing numeric fields from original code
-                //'scoring_min_range' => $postData['scoring_min_range'] ?? NULL,
-                //'scoring_max_range' => $postData['scoring_max_range'] ?? NULL,
-                //'scoring_step_range' => $postData['scoring_step_range'] ?? NULL,
-
+                'question_nc_approvers' => $postData['question_nc_approvers'] ?? NULL,           
                 'displayIngreaterEqual' => isset($postData['displayIngreaterEqual']) ? 1 : 0,
                 'displayInlesserEqual' => isset($postData['displayInlesserEqual']) ? 1 : 0,
-                'api_view_type' => $postData['api_view_type'] ?? 1,
-                'number_min_range' => $postData['number_min_range'] ?? NULL,
-                'number_max_range' => $postData['number_max_range'] ?? NULL,
-                'past_days' => $postData['past_days'] ?? 0,
-                'future_days' => $postData['future_days'] ?? 0,
-                'attachment_upload_limit' => $postData['attachment_upload_limit'] ?? 1,
-                'multi_imageupload_limit' => $postData['multi_imageupload_limit'] ?? 1,
                 'is_attachment_mandatory_required' => isset($postData['is_attachment_mandatory_required']) ? 1 : 0,
                 'is_multiimage_mandatory_required' => isset($postData['is_multiimage_mandatory_required']) ? 1 : 0,
                 'is_number_range' => isset($postData['is_number_range']) ? 1 : 0,
                 'type_settings' => $postData['type_settings'] ?? 0,
-                'universal_tag_id' => $postData['universal_tag_id'] ?? NULL,
                 'updated_at' => date('Y-m-d H:i:s')
             );
 
-            // If you need to store text colors in JSON
-            $questionJson = array(
-                'informationTextColors' => array(
-                    'color1' => $postData['informationTextColor1'] ?? '#000000',
-                    'color2' => $postData['informationTextColor2'] ?? '#000000',
-                    'color3' => $postData['informationTextColor3'] ?? '#000000',
-                    'color4' => $postData['informationTextColor4'] ?? '#000000',
-                    'color5' => $postData['informationTextColor5'] ?? '#000000'
-                ),
-                'specificationTextColors' => array(
-                    'color1' => $postData['specificationTextColor1'] ?? '#000000',
-                    'color2' => $postData['specificationTextColor2'] ?? '#000000',
-                    'color3' => $postData['specificationTextColor3'] ?? '#000000',
-                    'color4' => $postData['specificationTextColor4'] ?? '#000000',
-                    'color5' => $postData['specificationTextColor5'] ?? '#000000'
-                )
-            );
-            $updateQnData['is_question_json'] = json_encode($questionJson);
+            //Question specification color & enable flag
+            $questionJson = $this->findInfoJsonData();
+            $updateQnData['is_question_json'] = $questionJson;
+
+            //File uploads pdf , image , video
+            $this->handleQuestionFileUploads($postData['field_id'], $updateQnData);
 
             $result = $this->Sitefunction->updateData(
                 'form_via_form_main_fields',
@@ -717,6 +667,91 @@ class FormQuestionCreateController extends CI_Controller {
 
         }catch (Exception $e) {
             echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+    function findInfoJsonData(){
+        // If you need to store text colors in JSON
+        $infoData = array();
+        for ($i = 1; $i <= 5; $i++) {
+            $infoData["info$i"] = array(
+                'color' => $this->input->post("informationTextColor$i"),
+                'flag' => $this->input->post("informationCheckbox$i") ? 1 : 0
+            );
+        }
+        // Specification Text Colors and Checkboxes
+        $specData = array();
+        for ($i = 1; $i <= 5; $i++) {
+            $specData["speci$i"] = array(
+                'color' => $this->input->post("specificationTextColor$i"),
+                'flag' => $this->input->post("specificationCheckbox$i") ? 1 : 0
+            );
+        }
+        // Combine both sets of data into one array
+        $data_infojson = array_merge($infoData, $specData);
+        $questionJson = json_encode($data_infojson);
+        return $questionJson;
+    }
+    // First, add this function to handle file uploads
+    private function handleQuestionFileUploads($field_id, &$updateQnData) {
+        try{
+            // Handle question image upload
+            if (!empty($_FILES['question_image']['name'])) {
+                $valid_image = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_image']['name'], 'image');
+                if ($valid_image) {
+                    $_FILES['fvf_main_field_image'] = array(
+                        'name' => $_FILES['question_image']['name'],
+                        'type' => $_FILES['question_image']['type'],
+                        'tmp_name' => $_FILES['question_image']['tmp_name'],
+                        'error' => $_FILES['question_image']['error'],
+                        'size' => $_FILES['question_image']['size']
+                    );
+                    if ($_FILES['fvf_main_field_image']['name']) {
+                        $upload_path = FVF_QUESTION_IMAGE_PATH;
+                        $updateQnData['fvf_main_field_image'] = $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_image');
+                    }
+                }
+            }
+            // Handle question video upload
+            if (!empty($_FILES['question_video']['name'])) {
+                $valid_video = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_video']['name'], 'video');
+                if ($valid_video) {
+                    if ($_FILES['question_video']['size'] <= 10485760) { // 10MB limit
+                        $_FILES['fvf_main_field_video'] = array(
+                            'name' => $_FILES['question_video']['name'],
+                            'type' => $_FILES['question_video']['type'],
+                            'tmp_name' => $_FILES['question_video']['tmp_name'],
+                            'error' => $_FILES['question_video']['error'],
+                            'size' => $_FILES['question_video']['size']
+                        );
+    
+                        if ($_FILES['fvf_main_field_video']['name']) {
+                            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_video/' . date('Y/m/d') . '/';
+                            $updateQnData['fvf_main_field_video'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_video');
+                        }
+                    }
+                }
+            }
+            // Handle question PDF upload
+            if (!empty($_FILES['question_pdf']['name'])) {
+                $valid_pdf = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_pdf']['name'], 'pdf');
+                if ($valid_pdf) {
+                    if ($_FILES['question_pdf']['size'] <= 10485760) { // 10MB limit
+                        $_FILES['fvf_main_field_pdf'] = array(
+                            'name' => $_FILES['question_pdf']['name'],
+                            'type' => $_FILES['question_pdf']['type'],
+                            'tmp_name' => $_FILES['question_pdf']['tmp_name'],
+                            'error' => $_FILES['question_pdf']['error'],
+                            'size' => $_FILES['question_pdf']['size']
+                        );
+                        if ($_FILES['fvf_main_field_pdf']['name']) {
+                            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_pdf/' . date('Y/m/d') . '/';
+                            $updateQnData['fvf_main_field_pdf'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_pdf');
+                        }
+                    }
+                }
+            }
+        }catch(Exception $e){
+            return false;
         }
     }
     /*--------------------------------- End -------------------------------------------------*/
