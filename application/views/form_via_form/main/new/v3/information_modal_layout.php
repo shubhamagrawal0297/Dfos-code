@@ -98,7 +98,6 @@
                                                 <a class="nav-item nav-link btn btn-twins" id="nav-formula-tab" data-toggle="tab" href="#nav-formula<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
                                                 <a class="nav-item nav-link btn btn-twins" id="nav-tag-tab" data-toggle="tab" href="#nav-tag<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
                                                 <a class="nav-item nav-link btn btn-twins" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
-                                                <a class="nav-item nav-link btn btn-twins" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-drilldown" aria-selected="true" style="display:<?= isset($aPIDataTabStyle) ? $aPIDataTabStyle : 'none'; ?>">API Data</a>
                                             <?php endif; ?>
                                         </div>
                                     </nav>
@@ -839,55 +838,6 @@
                                                                 </label>
                                                                 <input class="ml-3" type="color" id="textColor" name="specificationTextColor5" value="<?= isset($data['speci5']['color']) ? htmlspecialchars($data['speci5']['color'], ENT_QUOTES, 'UTF-8') : ''; ?>">
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="tab-pane fade" id="nav-drilldown<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-drilldown-tab">
-                                                <div class="row">
-                                                    <!-- @kiran@17102024#answerreferenceaudit -->
-                                                    <div class="col-md-6 mb-3">
-                                                        <div class="form-group">
-                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
-                                                                    <input type="checkbox" name="is_answer_reference_audit" value="1" <?= (isset($qvalue->is_answer_reference_audit) && $qvalue->is_answer_reference_audit == 1) ? "checked" : ''; ?>>
-                                                                    <span></span>
-                                                                </label>
-                                                            </span>
-                                                            &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6 mb-3">
-                                                        <div class="form-group">
-                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                    <input type="checkbox" name="drilldown_exclude_same_option_drilldown" value="1" <?= (isset($qvalue->drilldown_exclude_same_option) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
-                                                                    <span></span>
-                                                                </label>
-                                                            </span>
-                                                            &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
-                                                        </div>
-                                                    </div>
-                                                    <!-- End@kiran -->
-                                                    <div class="col-md-6 mb-3">
-                                                        <div class="form-group">
-                                                            <label class="form-label"> Add API URL </label>
-                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue->drilldown_api) ? htmlspecialchars($qvalue->drilldown_api, ENT_QUOTES, 'UTF-8') : ''; ?>" name="drilldown_api" placeholder="Enter API URL">
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6 mb-3">
-                                                        <div class="form-group">
-                                                            <label for="example-email-input" class="form-label">
-                                                                Select Relational Question
-                                                            </label>
-                                                            <select class="form-control " id="drilldown_relational_qn_id" name="drilldown_relational_qn_id" style="width: 100%;" placeholder="Select Question">
-                                                                <option value="">---Select Question---</option>
-                                                                <?php if (isset($relational_data) && !empty($relational_data)): ?>
-                                                                    <?php foreach ($relational_data as $key => $qData): ?>
-                                                                        <option value="<?= htmlspecialchars($qData->fvf_main_field_id, ENT_QUOTES, 'UTF-8'); ?>" <?= isset($qvalue->drilldown_relational_qn_id) && $qvalue->drilldown_relational_qn_id == $qData->fvf_main_field_id ? 'selected' : ''; ?>>#<?= htmlspecialchars($qData->fvf_main_field_id, ENT_QUOTES, 'UTF-8'); ?> - <?= htmlspecialchars($qData->fvf_main_field_name, ENT_QUOTES, 'UTF-8'); ?></option>
-                                                                    <?php endforeach; ?>
-                                                                <?php endif; ?>
-                                                            </select>
                                                         </div>
                                                     </div>
                                                 </div>

@@ -148,7 +148,8 @@ class FormQuestionCreateController extends CI_Controller {
             $template_name = 'qrcode_settings';
         } else if(in_array($answer_type, ['Linked'])) {
             $template_name = 'linkedanswer_settings';
-        } else if(in_array($answer_type, ['Api'])) {
+        } else if(in_array($answer_type, ['Api','DrillDown'])) {
+            //$relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
             $template_name = 'apianswer_settings';
         } else {
             $template_name = 'other_option_settings';
@@ -174,7 +175,6 @@ class FormQuestionCreateController extends CI_Controller {
         // Load question data from database
         $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*");
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show,module_id,company_id");
-        $relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
 
         $this->load->model('FormViaFormMainModel');
         $array_arg = array("company_id" => $formData->company_id, "global_tag_type" => "question", "id" => $question_id, "fvf_main_form_id" => $formData->fvf_main_form_id, "module_id" => $formData->module_id);
@@ -194,7 +194,6 @@ class FormQuestionCreateController extends CI_Controller {
             'Esgflags' => $Esgflags ?? [],
             'globaltag_list' => $globaltag_list ?? [],
             'ncapprovers' => $ncapprovers ?? [],
-            'relational_data' => $relational_data ?? []
         ];
 
         echo $this->load->view('form_via_form/main/new/v3/information_modal_layout', $modal_data, TRUE);
@@ -353,7 +352,7 @@ class FormQuestionCreateController extends CI_Controller {
     public function saveQuestionOptions() {
         // Set JSON header
         header('Content-Type: application/json');
-
+        
         try {
             $field_id = $this->input->post('field_id');
             $answer_type = $this->input->post('answer_type');
@@ -362,7 +361,6 @@ class FormQuestionCreateController extends CI_Controller {
                 echo json_encode(['success' => false, 'message' => 'Field ID is required']);
                 return;
             }
-
             // Process based on answer type
             switch ($answer_type) {
                 case 'Radio':
@@ -375,6 +373,8 @@ class FormQuestionCreateController extends CI_Controller {
                 case 'Number':
                 case 'Scoring':
                 case 'Bluetooth':
+                case 'Attachment':
+                case 'MultipleImage':
                     $this->saveRangeFieldOptions($field_id , $answer_type);
                     break;
                 default:
@@ -566,6 +566,13 @@ class FormQuestionCreateController extends CI_Controller {
         $bluetooth_min_range = $this->input->post('bluetooth_min_range');
         $bluetooth_max_range = $this->input->post('bluetooth_max_range');
 
+        $past_days = $this->input->post('past_days');
+        $future_days = $this->input->post('future_days');
+
+        //This works for both Attachment & MultiImage answer type
+        $multi_imageupload_limit = $this->input->post('multi_imageupload_limit');
+        $is_multiimage_mandatory_required = $this->input->post('is_multiimage_mandatory_required');
+
         if($answer_type == 'Number'):
             $updateQnData = [
                 'number_min_range' => $number_min_range !=='' ? $number_min_range : 0,
@@ -588,6 +595,27 @@ class FormQuestionCreateController extends CI_Controller {
             $updateQnData = [
                 'number_min_range' => $bluetooth_min_range !=='' ? $bluetooth_min_range : NULL,
                 'number_max_range' => $bluetooth_max_range !=='' ? $bluetooth_max_range : NULL,
+            ];
+        endif;
+
+        if($answer_type == 'Date'){
+            $updateQnData = [
+                'past_days' => $past_days && $past_days <= 365 ? $past_days : 0,
+                'future_days' => $future_days && $future_days <= 365 ? $future_days : 0,
+            ];
+        }
+
+        if($answer_type == 'MultipleImage'):
+            $updateQnData = [
+                'multi_imageupload_limit' => $multi_imageupload_limit,
+                'is_multiimage_mandatory_required' => $is_multiimage_mandatory_required ? 1 : 0
+            ];
+        endif;
+
+        if($answer_type == 'Attachment'):
+            $updateQnData = [
+                'attachment_upload_limit' => $multi_imageupload_limit,
+                'is_attachment_mandatory_required' => $is_multiimage_mandatory_required ? 1 : 0
             ];
         endif;
 
