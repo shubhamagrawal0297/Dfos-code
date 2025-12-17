@@ -111,6 +111,7 @@ $this->load->view("layout/header");
 
                                         <?php endif; ?>
                                            <button class="btn action_btn copyBtn ml-2"  title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"></button>
+                                           <span class="copy-msg" style="display:none; color:#5670F1; margin-left:6px;">Copied!</span>
                                     <?php endif; ?>
                                 </td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
@@ -176,25 +177,25 @@ $this->load->view("layout/header");
 
         copyButtons.forEach(button => {
             button.addEventListener('click', function() {
-                // Start looking for the previous 'a' tag from the button's parent (the <td>)
-                // or by looking at the previous sibling elements.
-                
-                // In the provided PHP code, the button is a sibling of the <a> tag.
-                // We use 'previousElementSibling' to find the <a> tag.
-                // If the structure changes, you might need a more robust method like:
-                // let anchorTag = button.closest('td').querySelector('a'); 
-                
                 let anchorTag = button.previousElementSibling;
 
                 // Check if the element found is indeed an anchor tag and has an href
                 if (anchorTag && anchorTag.tagName === 'A' && anchorTag.href) {
                     const urlToCopy = anchorTag.href;
+                    const msg = button.nextElementSibling;
+
 
                     // Use the modern Clipboard API
                     navigator.clipboard.writeText(urlToCopy)
                         .then(() => {
                             // Success Feedback (Optional: for user experience)
                             console.log('URL successfully copied to clipboard: ' + urlToCopy);
+                            msg.style.display = 'inline';
+
+                            setTimeout(() => {
+                                msg.style.display = 'none';
+                            }, 2000);
+
                             
                             // You can provide visual feedback to the user, e.g.,
                             const originalTitle = button.title;
