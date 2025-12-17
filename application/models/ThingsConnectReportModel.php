@@ -258,6 +258,23 @@ Class ThingsConnectReportModel extends CI_Model
     }
     #end
 
+    #@Nilesh@16122025#- downtime report excel query 
+    public function downtime_excel_data($arg){
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+
+        $resource_ids = implode(",", $arg['resource_id']);
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+        $sql = "WITH dtagg AS (SELECT dm.id AS hd_id,dm.resource_id,dm.model_id,dm.shift_hours_start,dm.shift_hours_end,DATE(dm.rejection_date) AS rej_date,rm.reason AS reasons_list,(CASE WHEN rm.planned_reason = 1 THEN dm.downtime_minutes ELSE 0 END) AS planned_downtime,(CASE WHEN rm.planned_reason = 0 THEN dm.downtime_minutes ELSE 0 END) AS unplanned_downtime,stm.master_name AS station_master,dm.remark AS remark FROM tbl_hourly_downtime_reason dm LEFT JOIN tbl_reason_master rm ON rm.id = dm.rejection_id LEFT JOIN tbl_station_master stm ON stm.id = dm.station_master_id WHERE dm.deleted_at = '0000-00-00 00:00:00' GROUP BY dm.resource_id,dm.model_id,dm.shift_hours_start,dm.shift_hours_end,dm.id,DATE(dm.rejection_date)) SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 END) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,CASE WHEN ROUND(SUM(p.downtime) - SUM(p.npa)) <= 0 THEN 0 ELSE ROUND(SUM(p.downtime) - SUM(p.npa)) END AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (', ROUND(SUM(p.available_minutes)), ' mins)') END) AS model_name,COALESCE(dtagg.hd_id, 0) AS reason_id,COALESCE(dtagg.reasons_list, '') AS reasons_list,COALESCE(dtagg.planned_downtime, 0) AS planned_downtime,COALESCE(dtagg.unplanned_downtime, 0) AS unplanned_downtime,COALESCE(dtagg.station_master, '') AS station_master,COALESCE(dtagg.remark, '') AS remark FROM ".$arg['tablename']." AS p LEFT JOIN dtagg ON dtagg.resource_id = p.machine_id AND dtagg.model_id = p.model_id AND dtagg.shift_hours_start = TIME(p.starttime_working) AND dtagg.shift_hours_end = TIME(p.endtime_working) AND dtagg.rej_date = p.shift_date WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND p.machine_id IN (".$resource_ids.") ".$shift_filter." GROUP BY p.starttime_working,p.machine_id,p.model_id,dtagg.hd_id HAVING hour_minutes > 0 ORDER BY report_date_time ASC";
+
+        $query = $this->db->query($sql);
+        return $query->result_array() ?? array();
+    }
+
     public function get_downtime_count($arg){
         return $this->db->query("SELECT SUM(dm.downtime_minutes) as downtime_minutes FROM tbl_hourly_downtime_reason AS dm JOIN tbl_reason_master AS rm ON rm.id = dm.rejection_id WHERE dm.resource_id = ".$arg['resource_id']." AND DATE(dm.rejection_date) = '".$arg['shift_date']."' AND dm.shift_hours_start = '".$arg['shift_start']."' AND dm.shift_hours_end =  '".$arg['shift_end']."' AND dm.model_id = ".$arg['model_id']." AND rm.planned_reason = ".$arg['planned_status'])->row()->downtime_minutes ?? 0;
     }

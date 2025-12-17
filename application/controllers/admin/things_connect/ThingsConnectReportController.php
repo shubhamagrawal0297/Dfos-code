@@ -1,5 +1,10 @@
 <?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-	class ThingsConnectReportController extends CI_Controller
+	// Import the PhpSpreadsheet classes
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
+    class ThingsConnectReportController extends CI_Controller
 	{		
 		public function __construct()
 		{
@@ -337,11 +342,6 @@
 				$fromdate = date('Y-m-d');
                 $todate = date('Y-m-d');
 			}
-
-            // $monthtemp = date('m',strtotime($fromdate));
-            // $year = date('Y',strtotime($fromdate));
-            // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
 
             // @Nilesh@23012025##-update combined table to partitioned datatable
             $tablename = "tbl_oee_partitioned_".$this->module_id; 
@@ -1248,6 +1248,270 @@
             echo json_encode($subReasonList); // Return data as JSON
         }
     
+        #@Nilesh@16122025#- generate excel from downtime report data and download
+        public function downtimeExcel(){
+			$postData = $this->input->get();
+			$fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
+            $resource_id = $postData['resource_id'];
+            $shift = $postData['shift'];
+            $planning_type = $postData['planning_type'];
+
+			if(!empty($fromdate) && !empty($todate)){
+				$fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
+			}else{
+				$fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
+			}
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+			$arg_total = array("fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
+			$records = $this->ThingsConnectReportModel->downtime_excel_data($arg_total);
+
+            // echo "<pre>"; print_r($records); exit;
+			
+			// 2. Generate and stream the Excel file using PhpSpreadsheet (or PHPExcel/CSV method)
+            $this->generateExcelFile($records);
+		}
+
+        /**
+        * Helper function to handle the actual Excel generation and streaming.
+        */
+
+        private function generateExcelFile_old($data) {
+
+            // 1. Initialize Spreadsheet and Sheet
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Downtime Report Data');
+            
+            // Define Headers
+            $headers = ['Date', 'Hour', 'Machine Name', 'Model/SKU', 'Uptime','Available Min','Total Downtime (mins.)','Planned Downtime (mins.)','UnPlanned Downtime (mins.)','Downtime Reason','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+
+            // 2. Prepare and Add Data (Crucial Step)
+            $row = 2; // Start writing data from the second row
+            $startRow = 2; // Where the identical group starts
+            $currentRow = 2;
+
+            $previousKey = null; // We will use one key instead of 7 variables
+            // Iterate over each record in your potentially complex data array
+            foreach ($data as $record) {
+                // --- MERGE LOGIC FOR COLUMN A (Date) ---
+
+                $currentKey = $record['shift_date'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['uptime']. '|' . $record['available_minutes'] . '|' . $record['downtime'];
+                // Column A: Date
+                $sheet->setCellValueByColumnAndRow(1, $row, $record['shift_date']); 
+
+                // Column B: Hour
+                $sheet->setCellValueByColumnAndRow(2, $row, $record['hours']); 
+                
+                // Column C: Machine Name
+                $sheet->setCellValueByColumnAndRow(3, $row, $record['machine_name']); 
+                
+                // Column D: Model/SKU
+                $sheet->setCellValueByColumnAndRow(4, $row, $record['model_name']); // Assuming your DB result uses 'model_name'
+                
+                // Column E: Uptime
+                $sheet->setCellValueByColumnAndRow(5, $row, $record['uptime']); 
+                
+                // Column F: Available Min
+                $sheet->setCellValueByColumnAndRow(6, $row, $record['available_minutes']);
+                
+                // Column G: Total Downtime (mins.)
+                $sheet->setCellValueByColumnAndRow(7, $row, $record['downtime']); 
+                
+                // Column H: Planned Downtime (mins.)
+                $sheet->setCellValueByColumnAndRow(8, $row, $record['planned_downtime']); 
+
+                // Column I: UnPlanned Downtime (mins.)
+                $sheet->setCellValueByColumnAndRow(9, $row, $record['unplanned_downtime']); 
+
+                // Column J: Downtime Reason
+                $sheet->setCellValueByColumnAndRow(10, $row, $record['reasons_list']); // Assuming this key exists
+
+                // Column K: Remark
+                $sheet->setCellValueByColumnAndRow(11, $row, $record['remark']); 
+                // Check if the Hour value has changed
+                // 2. Check for Group Change
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    
+                    if ($endRow > $startRow) {
+                        $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+                        // foreach ($columnsToMerge as $col) {
+                        //     $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                        //     $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical('left')->setHorizontal('left');
+                        // }
+                        foreach ($columnsToMerge as $col) {
+                            $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                            
+                            // Always keep merged content vertically in the middle
+                            $style = $sheet->getStyle("{$col}{$startRow}")->getAlignment();
+                            $style->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+
+                            // 2. Conditional Horizontal Alignment
+                            // Text columns (A, B, C, D) -> Left
+                            // Numeric columns (E, F, G) -> Right
+                            if (in_array($col, ['A', 'B', 'C', 'D'])) {
+                                $style->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                            } else {
+                                $style->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+                            }
+                        }
+                    }
+                    $startRow = $currentRow; // New group starts here
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+                $row++;
+
+            }
+
+            // 3. Final merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+                foreach ($columnsToMerge as $col) {
+                    $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                    $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical('left')->setHorizontal('left');
+                }
+            }
+            // Text Columns (Left)
+            foreach (['A', 'B', 'C', 'D', 'J', 'K'] as $col) {
+                $sheet->getStyle($col)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+
+            // Number Columns (Right)
+            foreach (['E', 'F', 'G', 'H', 'I'] as $col) {
+                $sheet->getStyle($col)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+
+            // 4. Formatting & Export
+            foreach (range('A', 'K') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+            
+            // 3. Optional: Auto-size columns
+            // $highestColumn = $sheet->getHighestColumn();
+            // for ($col = 'A'; $col <= $highestColumn; $col++) {
+            //     $sheet->getColumnDimension($col)->setAutoSize(true);
+            // }
+
+            // *** ADD THIS CRITICAL BLOCK ***
+            if (ob_get_contents()) {
+                ob_end_clean(); // Clear any residual output buffer contents
+            }
+
+            // 4. Set Headers for download and stream the file
+            $filename = 'Custom_Downtime_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            
+            exit;
+        }
+        private function generateExcelFile($data) {
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Downtime Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Hour', 'Machine Name', 'Model/SKU', 'Uptime','Available Min','Total Downtime (mins.)','Planned Downtime (mins.)','UnPlanned Downtime (mins.)','Downtime Reason','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['uptime']. '|' . $record['available_minutes'] . '|' . $record['downtime'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']); 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['hours']); 
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['machine_name']); 
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['model_name']); 
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['uptime']); 
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['available_minutes']);
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['downtime']); 
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['planned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['unplanned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['reasons_list']);
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['remark']); 
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMerge($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMerge($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'D', 'J', 'K'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['E', 'F', 'G', 'H', 'I'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'K') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'Downtime_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+
+        // Helper function to keep the code clean
+        private function applyGroupMerge($sheet, $startRow, $endRow) {
+            $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+            foreach ($columnsToMerge as $col) {
+                $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+            }
+        }
+        #end
 
     }
 ?>
