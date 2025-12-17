@@ -3951,5 +3951,7 @@ $route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightCon
 $route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
 #end@mitesh@11122025#DashboardHighlights
 
+//@bhavesh@01122025 - Predco API
+$route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
 ?>
 

@@ -60,6 +60,14 @@ $this->load->view("layout/header");
     .btn.preview:hover {
         background-color: #F8FAFC !important;
     }
+
+    .btn-primary,
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:active,
+    .btn-primary:visited {
+        color: #fff !important;
+    }
 </style>
 <div class="m-content" style="padding: 0px 20px 20px 20px;">
     <div class="row">
