@@ -143,8 +143,66 @@ class FormQuestionCreateController extends CI_Controller {
         } else if(in_array($answer_type, ['Textbox'])) {
             $template_name = 'textbox_settings';
         } else if(in_array($answer_type, ['Resource','Material','sku','User'])) {
+            if($answer_type == 'Resource'){
+                $this->load->model('LocationModel');
+                $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+                $answer_options = $this->LocationModel->getResourceListCompanyWise($array_arg);
+                $data['answer_options'] = $answer_options ? $answer_options : [];
+            }
+            if($answer_type == 'Material'){
+                $this->load->model('MaterialModel');
+                $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+                $answer_options = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
+                $data['answer_options'] = $answer_options ? $answer_options : [];
+            }
+            if($answer_type == 'sku'){
+                $this->load->model('MaterialModel');
+                $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+                $answer_options = $this->MaterialModel->getAssignedMaterialsNew($array_arg);
+                $data['answer_options'] = $answer_options ? $answer_options : [];
+            }
+            if($answer_type == 'User'){
+                $this->load->model('User');
+                $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+                $answer_options = $this->User->getUserlistResponsiblity($array_arg);
+                $data['answer_options'] = $answer_options ? $answer_options : [];
+            }
             $template_name = 'resource_material_user_sku_settings';
         } else if(in_array($answer_type, ['QrCode','QrBarCode','SpecialBarcode'])) {
+            if($answer_type == 'QrCode'):
+                $qrConfig = $this->db->select('parameter_value')
+                     ->from('form_via_form_main_field_configurations')
+                     ->where('question_id', $question_id)
+                     ->where('configuration_type', 'is_view_info_button')
+                     ->get()
+                     ->row();
+                $data['is_view_info_button'] = $qrConfig ? $qrConfig->parameter_value : 0;
+            endif;
+            if($answer_type == 'QrBarCode'):
+                $qr_checklist = $this->Sitefunction->fetchData("form_via_form_main_forms", 
+                    array(
+                        "module_id" => $this->module_id, 
+                        "deleted_at" => 0, 
+                        "is_secondary" => 0,
+                        "is_informationform" => 0,
+                        "flowdata !=" => '',
+                        "fvf_main_form_status" => 0,
+                        "fvf_main_form_name !=" => '',
+                    ),
+                    "fvf_main_form_id,fvf_main_form_name");
+                $data['qr_checklist'] = $qr_checklist;
+            endif;
+            if($answer_type == 'SpecialBarcode'):
+                $fvf_modules = $this->Sitefunction->fetchData(
+                    "modules", 
+                    array(
+                        "module_type" => "form_via_form", 
+                        "deleted_at" => 0, 
+                        "company_id" => $this->company_id, 
+                        "module_status" => 0
+                    ), "module_id,module_name");
+                $data['fvf_modules'] = $fvf_modules;
+            endif;
             $template_name = 'qrcode_settings';
         } else if(in_array($answer_type, ['Linked'])) {
             $template_name = 'linkedanswer_settings';
@@ -257,90 +315,97 @@ class FormQuestionCreateController extends CI_Controller {
 
             $sanitized_question = str_replace(array('-->', '<--'), '', trim($names[$index]));
             if(!$sanitized_question)continue;
-
-            $ques_data = array(
-                "fvf_main_form_id" => $form_id,
-                "fvf_section_id" => $section_id,
-                "fvf_main_field_type" => $types[$index] ?? 'Textbox', 
-                "universal_tag_id" => $tag_ids[$index] ? $tag_ids[$index] : null,
-                "fvf_main_field_name" => trim($sanitized_question),
-                "fvf_main_field_nc_name" => "",
-                "fvf_main_field_mask_name" => "",
-                "global_tag_id" => 0,
-                "is_nc_label_first" => 0,
-                "is_nc_label_second" => 0,
-                "is_nc_label_third" => 0,
-                "is_nc_label_fourth" => 0,
-                "scoring_min_range" => 0,
-                "scoring_max_range" => 0,
-                "scoring_step_range" => 0,
-                "is_critical_point_mapping" => 0,
-                "show_external_view_flag" => 0,
-                "is_camera_only" => 0,
-                "is_answer_image" => 0,
-                "image_attachment_mandatory" => 0,
-                "question_resources" => '',
-                "question_material" => '',
-                "question_user" => '',
-                "is_answer_remark" => '',
-                "is_nc_flag" => 0,
-                "is_improvement" => 0,
-                "is_task_completion_image_required" => 0,
-                "is_dynamic_completion_date" => 0,
-                "is_autofill_answer" => 0,
-                "is_value" => NULL,
-                "api_url" => NULL,
-                "api_param_name" => NULL,
-                "api_parameters" => '',
-                "fvf_max_question_number" => '',
-                "is_displayIn_QR" => NULL,
-                "displayIngreaterEqual" => 0,
-                "displayInlesserEqual" => 0,
-                "linked_module_id" => '',
-                "linked_checksheet_id" => '',
-                "linked_question_id" => '',
-                "linked_range_type" => '',
-                "special_barcode_module_id" => '',
-                "special_barcode_checksheet_id" => '',
-                "special_barcode_question_id" => '',
-                "special_barcode_parameters" => '',
-                "is_concern_question" => 0,
-                "is_rpn_question" => 0,
-                "esg_report_flag" => null,
-                "esg_answer_formula" => null,
-                "is_hide_question" => 0,
-                "api_view_type" => '',
-                "number_min_range" => NULL,
-                "number_max_range" => NULL,
-                "is_remark_outrange" => 0,
-                "is_answer_remark_required" => NULL,
-                "is_value_operation" => 1,
-                "is_option_shuffle" => NULL,
-                "is_local_directory" => NULL,
-                "local_directory_path" => NULL,
-                "is_value_approval" => NULL,
-                "is_fetchqty_btn" => NULL,
-                "is_energy_consumption_formula" => NULL,
-                "is_energy_difference_report" => NULL,
-                "is_submit_onselect" => NULL,
-                "is_na" => 0,
-                "is_countermeasure_required" => 0,
-                "is_targetdate_required" => 0,
-                "is_nc_hold" => NULL,
-                "is_qrcode_answer" => 0,
-                "is_qrcode_showalert" => 0,
-                "qr_linked_checksheet_id" => '',
-                "qr_linked_question_id" => '',
-                "radio_viewtype" => 0,
-                "is_outrange_nc_enabled" => 0
-            );
+            
             if (strpos($field_id, 'new_') === 0) {
-                $ques_data['created_at'] = CURRENT_DATETIME;
+                $ques_data = array(
+                    "fvf_main_form_id" => $form_id,
+                    "fvf_section_id" => $section_id,
+                    "fvf_main_field_type" => $types[$index] ?? 'Textbox', 
+                    "universal_tag_id" => $tag_ids[$index] ? $tag_ids[$index] : null,
+                    "fvf_main_field_name" => trim($sanitized_question),
+                    "fvf_main_field_nc_name" => "",
+                    "fvf_main_field_mask_name" => "",
+                    "global_tag_id" => 0,
+                    "is_nc_label_first" => 0,
+                    "is_nc_label_second" => 0,
+                    "is_nc_label_third" => 0,
+                    "is_nc_label_fourth" => 0,
+                    "scoring_min_range" => 0,
+                    "scoring_max_range" => 0,
+                    "scoring_step_range" => 0,
+                    "is_critical_point_mapping" => 0,
+                    "show_external_view_flag" => 0,
+                    "is_camera_only" => 0,
+                    "is_answer_image" => 0,
+                    "image_attachment_mandatory" => 0,
+                    "question_resources" => '',
+                    "question_material" => '',
+                    "question_user" => '',
+                    "is_answer_remark" => '',
+                    "is_nc_flag" => 0,
+                    "is_improvement" => 0,
+                    "is_task_completion_image_required" => 0,
+                    "is_dynamic_completion_date" => 0,
+                    "is_autofill_answer" => 0,
+                    "is_value" => NULL,
+                    "api_url" => NULL,
+                    "api_param_name" => NULL,
+                    "api_parameters" => '',
+                    "fvf_max_question_number" => '',
+                    "is_displayIn_QR" => NULL,
+                    "displayIngreaterEqual" => 0,
+                    "displayInlesserEqual" => 0,
+                    "linked_module_id" => '',
+                    "linked_checksheet_id" => '',
+                    "linked_question_id" => '',
+                    "linked_range_type" => '',
+                    "special_barcode_module_id" => '',
+                    "special_barcode_checksheet_id" => '',
+                    "special_barcode_question_id" => '',
+                    "special_barcode_parameters" => '',
+                    "is_concern_question" => 0,
+                    "is_rpn_question" => 0,
+                    "esg_report_flag" => null,
+                    "esg_answer_formula" => null,
+                    "is_hide_question" => 0,
+                    "api_view_type" => '',
+                    "number_min_range" => NULL,
+                    "number_max_range" => NULL,
+                    "is_remark_outrange" => 0,
+                    "is_answer_remark_required" => NULL,
+                    "is_value_operation" => 1,
+                    "is_option_shuffle" => NULL,
+                    "is_local_directory" => NULL,
+                    "local_directory_path" => NULL,
+                    "is_value_approval" => NULL,
+                    "is_fetchqty_btn" => NULL,
+                    "is_energy_consumption_formula" => NULL,
+                    "is_energy_difference_report" => NULL,
+                    "is_submit_onselect" => NULL,
+                    "is_na" => 0,
+                    "is_countermeasure_required" => 0,
+                    "is_targetdate_required" => 0,
+                    "is_nc_hold" => NULL,
+                    "is_qrcode_answer" => 0,
+                    "is_qrcode_showalert" => 0,
+                    "qr_linked_checksheet_id" => '',
+                    "qr_linked_question_id" => '',
+                    "radio_viewtype" => 0,
+                    "is_outrange_nc_enabled" => 0,
+                    "created_at" => CURRENT_DATETIME
+                );
                 $this->Sitefunction->insertData("form_via_form_main_fields", $ques_data);
             } else {
-                // Existing question - update
-                $ques_data['updated_at'] = CURRENT_DATETIME;
-                $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id" , $field_id, $ques_data);
+                // Existing question - update only the 5 basic fields
+                $update_data = array(
+                    "fvf_main_form_id" => $form_id,
+                    "fvf_section_id" => $section_id,
+                    "fvf_main_field_type" => $types[$index] ?? 'Textbox', 
+                    "universal_tag_id" => $tag_ids[$index] ? $tag_ids[$index] : null,
+                    "fvf_main_field_name" => trim($sanitized_question),
+                    "updated_at" => CURRENT_DATETIME
+                );
+                $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id" , $field_id, $update_data);
             }
         }
 
@@ -375,6 +440,13 @@ class FormQuestionCreateController extends CI_Controller {
                 case 'Bluetooth':
                 case 'Attachment':
                 case 'MultipleImage':
+                case 'Resource':
+                case 'Material':
+                case 'sku':
+                case 'User':
+                case 'QrCode':
+                case 'QrBarCode':
+                case 'SpecialBarcode':
                     $this->saveRangeFieldOptions($field_id , $answer_type);
                     break;
                 default:
@@ -554,18 +626,22 @@ class FormQuestionCreateController extends CI_Controller {
         return false;
     }
     private function saveRangeFieldOptions($field_id, $answer_type){
+        //Number
         $number_min_range = $this->input->post('number_min_range');
         $number_max_range = $this->input->post('number_max_range');
         $is_remark_outrange = $this->input->post('is_remark_outrange');
         $is_outrange_nc_enabled = $this->input->post('is_outrange_nc_enabled');
 
+        //Scoring
         $scoring_min_range = $this->input->post('scoring_min_range');
         $scoring_max_range = $this->input->post('scoring_max_range');
         $scoring_step_range = $this->input->post('scoring_step_range');
 
+        //Bluetooth
         $bluetooth_min_range = $this->input->post('bluetooth_min_range');
         $bluetooth_max_range = $this->input->post('bluetooth_max_range');
 
+        //Date
         $past_days = $this->input->post('past_days');
         $future_days = $this->input->post('future_days');
 
@@ -573,6 +649,38 @@ class FormQuestionCreateController extends CI_Controller {
         $multi_imageupload_limit = $this->input->post('multi_imageupload_limit');
         $is_multiimage_mandatory_required = $this->input->post('is_multiimage_mandatory_required');
 
+        //Resoice
+        $question_resources = $this->input->post('question_resources');
+
+        //Material
+        $question_material = $this->input->post('question_material');
+        $is_value = $this->input->post('is_value');
+        $is_fetchqty_btn = $this->input->post('is_fetchqty_btn');
+        $is_value_approval = $this->input->post('is_value_approval');
+        $is_value_operation = $this->input->post('is_value_operation');
+
+        //Sku
+        $question_sku = $this->input->post('question_sku');
+
+        //User
+        $question_user = $this->input->post('question_user');
+
+        //Qrcode
+        $qrcode_type = $this->input->post('qrcode_type');
+        $is_view_info_button = $this->input->post('is_view_info_button');
+
+        //QrBarCode
+        $is_qrcode_answer = $this->input->post('is_qrcode_answer');
+        $is_qrcode_showalert = $this->input->post('is_qrcode_showalert');
+        $qr_linked_checksheet_id = $this->input->post('qr_linked_checksheet_id');
+        $qr_linked_question_id = $this->input->post('qr_linked_question_id');
+
+        //SpecialBarCode
+        $special_barcode_module_id = $this->input->post('special_barcode_module_id');
+        $special_barcode_checksheet_id = $this->input->post('special_barcode_checksheet_id');
+        $special_barcode_question_id = $this->input->post('special_barcode_question_id');
+        $special_barcode_parameters = $this->input->post('special_barcode_parameters');
+        
         if($answer_type == 'Number'):
             $updateQnData = [
                 'number_min_range' => $number_min_range !=='' ? $number_min_range : 0,
@@ -619,13 +727,125 @@ class FormQuestionCreateController extends CI_Controller {
             ];
         endif;
 
+        if($answer_type == 'Resource'):
+            $question_resources = is_array($question_resources) ? implode(',',array_filter($question_resources)) : '';
+            $updateQnData = [
+                'question_resources' => $question_resources
+            ];
+        endif;
+
+        if($answer_type == 'Material'):
+            $question_material = is_array($question_material) ? implode(',',array_filter($question_material)) : '';
+            $updateQnData = [
+                'question_material' => $question_material,
+                'is_value' => $is_value ? 1 : 0,
+                'is_fetchqty_btn' => $is_fetchqty_btn ? 1 : 0,
+                'is_value_approval' => $is_value_approval ? 1 : 0,
+                'is_value_operation' => $is_value_operation ? $is_value_operation :0 
+            ];
+        endif;
+
+        if($answer_type == 'sku'):
+            $question_sku = is_array($question_sku) ? implode(',',array_filter($question_sku)) : '';
+            $updateQnData = [
+                'question_sku' => $question_sku
+            ];
+        endif;
+
+        if($answer_type == 'User'):
+            $question_user = is_array($question_user) ? implode(',',array_filter($question_user)) : '';
+            $updateQnData = [
+                'question_user' => $question_user
+            ];
+        endif;
+        
+        if($answer_type == 'QrCode'):
+            $updateQnData = [
+                'qrcode_type' => $qrcode_type ? $qrcode_type : ''
+            ];
+            // Prepare QR code configuration data
+            $qrCodeData = [
+                'question_id' => $field_id,
+                'question_type' => 'QrCode',
+                'configuration_type' => 'is_view_info_button',
+                'parameter_key' => '',
+                'parameter_value' => $is_view_info_button ? 1 : NULL,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ];
+            // Delete existing configuration for this question
+            $this->db->delete('form_via_form_main_field_configurations', 
+                ['question_id' => $field_id]
+            );
+            // Insert single configuration record
+            $this->db->insert('form_via_form_main_field_configurations', $qrCodeData);
+        endif;
+
+        if($answer_type == 'QrBarCode'):
+            $updateQnData = [
+                'is_qrcode_answer' => $is_qrcode_answer ? 1 : 0,
+                'is_qrcode_showalert' => $is_qrcode_showalert ? 1 : 0,
+                'qr_linked_checksheet_id' => $qr_linked_checksheet_id ? $qr_linked_checksheet_id : NULL,
+                'qr_linked_question_id' => $qr_linked_question_id ? $qr_linked_question_id : NULL
+            ];
+        endif;
+
+        if($answer_type == 'SpecialBarcode'):
+            $special_barcode_parameters = is_array($special_barcode_parameters) ? implode(',',array_filter($special_barcode_parameters)) : '';
+            $updateQnData = [
+                'special_barcode_parameters' => $special_barcode_parameters,
+                'special_barcode_module_id' => $special_barcode_module_id,
+                'special_barcode_checksheet_id' => $special_barcode_checksheet_id,
+                'special_barcode_question_id' => $special_barcode_question_id
+            ];
+        endif;
+
         if(!empty($updateQnData)){
             $updateQnData['updated_at'] = CURRENT_DATETIME;
             $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $updateQnData);
             echo json_encode(['success' => true, 'message' => 'Range options updated']);
         }
     }
-    
+    function getModuleChecksheets(){
+        // Get checksheet_id from POST/GET request
+        $module_id = $this->input->get('module_id');
+        if (empty($module_id)) {
+            echo json_encode([]);
+            return;
+        }
+        $checksheets = $this->Sitefunction->fetchData("form_via_form_main_forms", 
+            array(
+                "module_id" => $module_id, 
+                "deleted_at" => 0, 
+                "is_secondary" => 0,
+                "is_informationform" => 0,
+                "flowdata !=" => '',
+                "fvf_main_form_status" => 0,
+                "fvf_main_form_name !=" => '',
+            ),
+            "fvf_main_form_id,fvf_main_form_name");
+        // Return as JSON
+        echo json_encode($checksheets);
+    }
+    function getChecksheetQuestions(){
+        // Get checksheet_id from POST/GET request
+        $checksheet_id = $this->input->get('checksheet_id');
+        if (empty($checksheet_id)) {
+            echo json_encode([]);
+            return;
+        }
+        // Fetch questions for the selected checksheet
+        $questions = $this->Sitefunction->fetchData(
+            "form_via_form_main_fields", 
+            array(
+                "fvf_main_form_id" => $checksheet_id,
+                "deleted_at" => 0
+            ), 
+            "fvf_main_field_id,fvf_main_field_name"
+        );
+        // Return as JSON
+        echo json_encode($questions);
+    }
     /*-------------------------------End answer options -------------------------------------*/
 
     /*--------------------------------- Information Popup data store-------------------------*/
@@ -765,7 +985,6 @@ class FormQuestionCreateController extends CI_Controller {
         $questionJson = json_encode($data_infojson);
         return $questionJson;
     }
-    // First, add this function to handle file uploads
     private function handleQuestionFileUploads($field_id, &$updateQnData) {
         try{
             // Handle question image upload
