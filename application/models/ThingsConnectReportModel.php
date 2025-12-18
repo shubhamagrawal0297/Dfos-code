@@ -1203,5 +1203,71 @@ Class ThingsConnectReportModel extends CI_Model
     public function location_list($company_id){
         return $this->db->query("SELECT location_id,location_name  FROM locations WHERE company_id = ".$company_id." AND location_status = 1 AND (compatibility_status = '1' OR batch_compatible = '1') AND (plc_table_name IS NOT NULL OR plc_table_name != '') AND deleted_at = '0000-00-00 00:00:00' ORDER BY location_id DESC")->result() ?? array();
     }
+
+    // @Nilesh@18122025# onchange downtime report coustom excel download query 
+       public function onchangeDowntimeExcelData($arg){
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $resource_ids = implode(",", $arg['resource_id']);
+
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+
+        $sql = "WITH dtagg AS (SELECT dm.id AS reason_id,dm.resource_id, dm.model_id, dm.shift_hours_start, dm.shift_hours_end, DATE(dm.rejection_date) AS rej_date, rm.reason AS reasons_list, (CASE WHEN rm.planned_reason = 1 THEN dm.downtime_minutes ELSE 0 END) AS planned_downtime, (CASE WHEN rm.planned_reason = 0 THEN dm.downtime_minutes ELSE 0 END) AS unplanned_downtime, stm.master_name AS station_master, dm.remark AS remark FROM tbl_hourly_downtime_reason dm LEFT JOIN tbl_reason_master rm ON rm.id = dm.rejection_id LEFT JOIN tbl_station_master stm ON stm.id = dm.station_master_id WHERE dm.deleted_at = '0000-00-00 00:00:00' GROUP BY dm.resource_id, dm.model_id, dm.shift_hours_start, dm.shift_hours_end, DATE(dm.rejection_date),dm.id) SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time, p.machine_id, p.machine_name, CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN LEAST(60, ROUND(SUM(p.uptime) / 60)) ELSE 0 END AS uptime_old,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN LEAST(LEAST(60, ROUND(SUM(p.uptime) / 60)), (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END))ELSE 0 END AS uptime,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE CASE WHEN ROUND(SUM(p.downtime)) <= 0 THEN 0 ELSE ROUND(SUM(p.downtime)) END END ELSE 0 END AS downtime, CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) ELSE 0 END AS available_minutes, (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS hour_minutes, CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.npa)) ELSE 0 END AS npa, p.starttime_working, p.endtime_working, p.model_id, CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan(', (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END), ')') END AS model_name, CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN 1 ELSE 0 END AS plan_status, COALESCE(dtagg.reasons_list, '') AS reasons_list, COALESCE(dtagg.planned_downtime, 0) AS planned_downtime, COALESCE(dtagg.unplanned_downtime, 0) AS unplanned_downtime, COALESCE(dtagg.station_master, '') AS station_master, COALESCE(dtagg.remark, '') AS remark, dtagg.reason_id FROM ".$arg['tablename']." AS p LEFT JOIN dtagg ON dtagg.resource_id = p.machine_id AND dtagg.model_id = p.model_id AND dtagg.shift_hours_start = TIME(p.starttime_working) AND dtagg.shift_hours_end = TIME(p.endtime_working) AND dtagg.rej_date = p.shift_date  WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND p.machine_id IN (" .$resource_ids . ") " . $shift_filter . " GROUP BY p.starttime_working, p.machine_id, p.model_id, dtagg.reason_id HAVING hour_minutes > 0 ORDER BY report_date_time ASC";
+
+        
+        $res = $this->db->query($sql);
+        
+        // echo $this->db->last_query();exit;
+        return $res->result_array() ?? array();
+    }
+    // end
+
+    public function onchageRejectionExcelData($arg){
+
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $resource_ids = implode(",", $arg['resource_id']);
+
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+
+        $sql = "WITH main_data AS (SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.model_id, CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' END AS model_name, p.machine_id, p.machine_name, ROUND(SUM(p.plan_production)) AS plan_production, SUM(CASE WHEN p.countbool_id IN ('-1', '-2', '-3') THEN 0 WHEN p.active_multipler = 0 THEN ROUND(p.actual_production) ELSE ROUND(p.actual_production) END) AS actual_production, p.starttime_working, p.endtime_working FROM ".$arg['tablename']." p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$shift_filter." AND p.machine_id IN (".$resource_ids.") GROUP BY p.starttime_working, p.machine_id, p.model_id), rejection_data AS (SELECT dt.id AS rejection_id,dt.resource_id, dt.model_id, dt.reason_date, dt.start_time, dt.end_time, dt.rejection_quantity AS rejection_qty, dt.rejection_weight AS rejection_weight, rm.reason AS rejection_reason, sm.master_name AS station_master, (CASE WHEN dt.reason_id = 123456 THEN dt.rejection_quantity ELSE 0 END) AS rework_trial_qty, dt.remark AS remark FROM tbl_up_down_time_reason dt LEFT JOIN tbl_reason_master rm ON rm.id = dt.reason_id LEFT JOIN tbl_station_master sm ON sm.id = dt.station_master_id WHERE dt.deleted_at = '0000-00-00 00:00:00' GROUP BY dt.resource_id, dt.model_id, dt.reason_date, dt.start_time, dt.end_time,dt.id) SELECT m.*, r.rejection_id,COALESCE(r.rejection_qty, 0) AS rejection_qty, COALESCE(r.rejection_weight, 0) AS rejection_weight, COALESCE(r.rejection_reason, '') AS rejection_reason, COALESCE(r.station_master, '') AS station_master, COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty, COALESCE(r.remark, '') AS remark FROM main_data m LEFT JOIN rejection_data r ON r.resource_id = m.machine_id AND r.model_id = m.model_id AND r.reason_date = m.shift_date AND r.start_time = TIME(m.starttime_working) AND r.end_time = TIME(m.endtime_working) ORDER BY m.starttime_working ASC";
+      
+        $res = $this->db->query($sql);
+       
+        return $res->result_array() ?? array();
+    
+    }
+
+    #@Nilesh@rejection report custom excel data 
+     public function rejectionExcelData($arg){
+
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $resource_ids = implode(",", $arg['resource_id']);
+
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+
+        $sql = "WITH main_data AS (SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' END AS model_name,p.machine_id,p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN p.countbool_id IN ('-1', '-2', '-3') THEN 0 WHEN p.active_multipler = 0 THEN ROUND(p.actual_production) ELSE ROUND(p.actual_production) END) AS actual_production,p.starttime_working,p.endtime_working FROM ".$arg['tablename']." p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$shift_filter."  AND p.machine_id IN (".$resource_ids.") GROUP BY p.starttime_working, p.machine_id, p.model_id), rejection_data AS (SELECT dt.id AS rejection_id,dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time,dt.rejection_quantity AS rejection_qty,dt.rejection_weight AS rejection_weight,rm.reason AS rejection_reason,sm.master_name AS station_master,(CASE WHEN dt.reason_id = 123456 THEN dt.rejection_quantity ELSE 0 END) AS rework_trial_qty,dt.remark AS remark FROM tbl_up_down_time_reason dt LEFT JOIN tbl_reason_master rm ON rm.id = dt.reason_id LEFT JOIN tbl_station_master sm ON sm.id = dt.station_master_id WHERE dt.deleted_at = '0000-00-00 00:00:00' GROUP BY dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time,dt.id) SELECT m.*,r.rejection_id,COALESCE(r.rejection_qty, 0) AS rejection_qty,COALESCE(r.rejection_weight, 0) AS rejection_weight,COALESCE(r.rejection_reason, '') AS rejection_reason,COALESCE(r.station_master, '') AS station_master,COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty,COALESCE(r.remark, '') AS remark FROM main_data m LEFT JOIN rejection_data r ON r.resource_id = m.machine_id AND r.model_id = m.model_id AND r.reason_date = m.shift_date AND r.start_time = TIME(m.starttime_working) AND r.end_time = TIME(m.endtime_working) ORDER BY m.starttime_working ASC";
+
+
+        $res = $this->db->query($sql);
+       
+       return $res->result_array() ?? array();
+       
+    }
+    #end
+
 }
 ?>

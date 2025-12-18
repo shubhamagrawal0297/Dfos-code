@@ -1278,144 +1278,6 @@
         /**
         * Helper function to handle the actual Excel generation and streaming.
         */
-
-        private function generateExcelFile_old($data) {
-
-            // 1. Initialize Spreadsheet and Sheet
-            $spreadsheet = new Spreadsheet();
-            $sheet = $spreadsheet->getActiveSheet();
-            $sheet->setTitle('Downtime Report Data');
-            
-            // Define Headers
-            $headers = ['Date', 'Hour', 'Machine Name', 'Model/SKU', 'Uptime','Available Min','Total Downtime (mins.)','Planned Downtime (mins.)','UnPlanned Downtime (mins.)','Downtime Reason','Remark'];
-            $sheet->fromArray($headers, NULL, 'A1'); 
-
-            // 2. Prepare and Add Data (Crucial Step)
-            $row = 2; // Start writing data from the second row
-            $startRow = 2; // Where the identical group starts
-            $currentRow = 2;
-
-            $previousKey = null; // We will use one key instead of 7 variables
-            // Iterate over each record in your potentially complex data array
-            foreach ($data as $record) {
-                // --- MERGE LOGIC FOR COLUMN A (Date) ---
-
-                $currentKey = $record['shift_date'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['uptime']. '|' . $record['available_minutes'] . '|' . $record['downtime'];
-                // Column A: Date
-                $sheet->setCellValueByColumnAndRow(1, $row, $record['shift_date']); 
-
-                // Column B: Hour
-                $sheet->setCellValueByColumnAndRow(2, $row, $record['hours']); 
-                
-                // Column C: Machine Name
-                $sheet->setCellValueByColumnAndRow(3, $row, $record['machine_name']); 
-                
-                // Column D: Model/SKU
-                $sheet->setCellValueByColumnAndRow(4, $row, $record['model_name']); // Assuming your DB result uses 'model_name'
-                
-                // Column E: Uptime
-                $sheet->setCellValueByColumnAndRow(5, $row, $record['uptime']); 
-                
-                // Column F: Available Min
-                $sheet->setCellValueByColumnAndRow(6, $row, $record['available_minutes']);
-                
-                // Column G: Total Downtime (mins.)
-                $sheet->setCellValueByColumnAndRow(7, $row, $record['downtime']); 
-                
-                // Column H: Planned Downtime (mins.)
-                $sheet->setCellValueByColumnAndRow(8, $row, $record['planned_downtime']); 
-
-                // Column I: UnPlanned Downtime (mins.)
-                $sheet->setCellValueByColumnAndRow(9, $row, $record['unplanned_downtime']); 
-
-                // Column J: Downtime Reason
-                $sheet->setCellValueByColumnAndRow(10, $row, $record['reasons_list']); // Assuming this key exists
-
-                // Column K: Remark
-                $sheet->setCellValueByColumnAndRow(11, $row, $record['remark']); 
-                // Check if the Hour value has changed
-                // 2. Check for Group Change
-                if ($previousKey !== null && $currentKey !== $previousKey) {
-                    $endRow = $currentRow - 1;
-                    
-                    if ($endRow > $startRow) {
-                        $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-                        // foreach ($columnsToMerge as $col) {
-                        //     $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
-                        //     $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical('left')->setHorizontal('left');
-                        // }
-                        foreach ($columnsToMerge as $col) {
-                            $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
-                            
-                            // Always keep merged content vertically in the middle
-                            $style = $sheet->getStyle("{$col}{$startRow}")->getAlignment();
-                            $style->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
-
-                            // 2. Conditional Horizontal Alignment
-                            // Text columns (A, B, C, D) -> Left
-                            // Numeric columns (E, F, G) -> Right
-                            if (in_array($col, ['A', 'B', 'C', 'D'])) {
-                                $style->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-                            } else {
-                                $style->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-                            }
-                        }
-                    }
-                    $startRow = $currentRow; // New group starts here
-                }
-
-                $previousKey = $currentKey;
-                $currentRow++;
-                $row++;
-
-            }
-
-            // 3. Final merge for the last group
-            $endRow = $currentRow - 1;
-            if ($endRow > $startRow) {
-                $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-                foreach ($columnsToMerge as $col) {
-                    $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
-                    $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical('left')->setHorizontal('left');
-                }
-            }
-            // Text Columns (Left)
-            foreach (['A', 'B', 'C', 'D', 'J', 'K'] as $col) {
-                $sheet->getStyle($col)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-            }
-
-            // Number Columns (Right)
-            foreach (['E', 'F', 'G', 'H', 'I'] as $col) {
-                $sheet->getStyle($col)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-            }
-
-            // 4. Formatting & Export
-            foreach (range('A', 'K') as $col) {
-                $sheet->getColumnDimension($col)->setAutoSize(true);
-            }
-            
-            // 3. Optional: Auto-size columns
-            // $highestColumn = $sheet->getHighestColumn();
-            // for ($col = 'A'; $col <= $highestColumn; $col++) {
-            //     $sheet->getColumnDimension($col)->setAutoSize(true);
-            // }
-
-            // *** ADD THIS CRITICAL BLOCK ***
-            if (ob_get_contents()) {
-                ob_end_clean(); // Clear any residual output buffer contents
-            }
-
-            // 4. Set Headers for download and stream the file
-            $filename = 'Custom_Downtime_Report_' . date('Ymd_His') . '.xlsx';
-            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            header('Content-Disposition: attachment;filename="' . $filename . '"');
-            header('Cache-Control: max-age=0');
-            
-            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-            $writer->save('php://output');
-            
-            exit;
-        }
         private function generateExcelFile($data) {
             $spreadsheet = new Spreadsheet();
             $sheet = $spreadsheet->getActiveSheet();
@@ -1513,5 +1375,360 @@
         }
         #end
 
+        #@Nilesh@18122025#- onchange downtime report excel download function 
+        public function onchangeDowntimeExcel(){
+            $postData = $this->input->get();
+            // Extract filter parameters
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : date('Y-m-d');
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : date('Y-m-d');
+            $resource_id = $postData['resource_id'] ?? '';
+            $shift = $postData['shift'] ?? '';
+            
+            // Define partitioned table name
+            $tablename = "tbl_oee_partitioned_" . $this->module_id;
+
+             // Fetch total records count
+            $arg_total = [
+                "company_id" => $this->company_id,
+                "fromdate" => $fromdate,
+                "todate" => $todate,
+                "resource_id" => $resource_id,
+                "shift" => $shift,
+                "tablename" => $tablename
+            ];
+
+            $totalRecords = $this->ThingsConnectReportModel->onchangeDowntimeExcelData($arg_total);
+            // 2. Generate and stream the Excel file using PhpSpreadsheet (or PHPExcel/CSV method)
+            $this->generateExcelFileForOnchange($totalRecords);
+        }
+        #end
+          /**
+        * Helper function to handle the actual Excel generation and streaming.
+        */
+        private function generateExcelFileForOnchange($data) {
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('On-change Downtime Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Hour', 'Machine Name', 'Model/SKU', 'Uptime','Available Min','Total Downtime (mins.)','Planned Downtime (mins.)','UnPlanned Downtime (mins.)','Downtime Reason','Station Master','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['uptime']. '|' . $record['available_minutes'] . '|' . $record['downtime'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']); 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['hours']); 
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['machine_name']); 
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['model_name']); 
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['uptime']); 
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['available_minutes']);
+                // $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['npa']);
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['downtime']); 
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['planned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['unplanned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['reasons_list']);
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['station_master']);
+                $sheet->setCellValueByColumnAndRow(12, $currentRow, $record['remark']); 
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMerge($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMerge($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'D', 'J','K', 'L'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['E', 'F', 'G', 'H', 'I'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'L') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'OnChange_Downtime_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+        #end
+
+        #@Nilesh@18122025#- onchange rejection report custom excel get data function
+        public function onchangeRejectionExcel(){
+            $postData = $this->input->get();
+            // Extract and sanitize input parameters
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : date('Y-m-d');
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : date('Y-m-d');
+            $resource_id = $postData['resource_id'] ?? '';
+            $shift = $postData['shift'] ?? '';
+            
+            // Define partitioned table name
+            $tablename = "tbl_oee_partitioned_" . $this->module_id;
+            
+            // Fetch total records count
+            $arg_array = [
+                "company_id" => $this->company_id,
+                "fromdate" => $fromdate,
+                "todate" => $todate,
+                "resource_id" => $resource_id,
+                "shift" => $shift,
+                "tablename" => $tablename
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->onchageRejectionExcelData($arg_array);
+            // echo "<pre>"; print_r($totalRecords);exit;
+            $this->generateExcelFileForOnchangeRejectionData($totalRecords);
+        }
+        #end
+
+        private function generateExcelFileForOnchangeRejectionData($data){
+             $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('On-change Rejection Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Shift', 'Hour', 'Machine Name', 'Model/SKU', 'Production','Rejection Qty','Rejection Reasons(In Gram)','Rejection Weight','Station Master','Rework/Trial Qty','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['shift'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['actual_production'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']);     //A 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['shift']);           //B
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['hours']);           //C
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['machine_name']);    //D
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['model_name']);      //E
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['actual_production']);//f
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['rejection_qty']);   //G
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['rejection_reason']); //H
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['rejection_weight']); //I
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['station_master']);//J
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['rework_trial_qty']);//K
+                $sheet->setCellValueByColumnAndRow(12, $currentRow, $record['remark']);         //L
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'E', 'H','J', 'L'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['F', 'G', 'I', 'K'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'L') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'OnChange_Rejection_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+
+        private function applyGroupMergeForRejection($sheet, $startRow, $endRow) {
+            $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F'];
+            foreach ($columnsToMerge as $col) {
+                $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+            }
+        }
+        #end
+
+        #@Nilesh@18122025#- rejection report custom excel generation 
+         public function RejectionExcel(){
+			$postData = $this->input->get();
+			$fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
+            $resource_id = $postData['resource_id'];
+            $shift = $postData['shift'];
+
+			if(!empty($fromdate) && !empty($todate)){
+				$fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
+			}else{
+				$fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
+			}
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+			$arg_array = array("fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
+			$totalRecords = $this->ThingsConnectReportModel->rejectionExcelData($arg_array);
+            // echo  "<pre>";print_r($totalRecords);exit;
+            $this->generateExcelFileForRejectionData($totalRecords);
+		}
+
+        private function generateExcelFileForRejectionData($data){
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Rejection Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Shift', 'Hour', 'Machine Name', 'Model/SKU', 'Production','Rejection Qty','Rejection Reasons(In Gram)','Rejection Weight','Station Master','Rework/Trial Qty','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['shift'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['actual_production'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']);     //A 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['shift']);           //B
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['hours']);           //C
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['machine_name']);    //D
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['model_name']);      //E
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['actual_production']);//f
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['rejection_qty']);   //G
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['rejection_reason']); //H
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['rejection_weight']); //I
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['station_master']);//J
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['rework_trial_qty']);//K
+                $sheet->setCellValueByColumnAndRow(12, $currentRow, $record['remark']);         //L
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'E', 'H','J', 'L'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['F', 'G', 'I', 'K'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'L') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'Rejection_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+        #end
     }
 ?>
