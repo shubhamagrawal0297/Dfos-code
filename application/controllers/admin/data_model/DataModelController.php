@@ -598,8 +598,8 @@ class DataModelController extends CI_Controller
         $this->load->view('data_model/data_model_lineup', [
             'row_list' => $row_list,
             'unique_column' => $unique_column,
-            //'columns_list' => $columns_list,
-            //'tags_list' => $tags_list,
+            'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data
@@ -643,6 +643,7 @@ class DataModelController extends CI_Controller
         $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
             ->from('data_model_tags')
             ->where('data_model_id',$data_model_id)
+            ->where('disp_status',1)
             ->where('deleted_at','0000-00-00 00:00:00')
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
             ->get()
