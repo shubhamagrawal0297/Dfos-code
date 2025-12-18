@@ -5586,4 +5586,56 @@ class ModuleController extends CI_Controller
             #ActivityLog-end
         }
     }
+
+    //@bhavesh - @15122025 Module Machine Model
+    public function moduleMachineModel()
+    {
+        $module_id = $this->input->get("module_id");
+        $this->data['machinelist'] = $this->LocationModel->getMachineListFromModules($this->company_id); //$this->ModuleModel->getUserListModules($this->company_id);
+        $this->data['module_id'] = $module_id;
+        $this->load->view("module/module_new/module_model/module_machine_map", $this->data);
+    }
+
+    public function assignMachineStore()
+    {
+        $module_id = $this->input->post("module_id");
+        $module_machine = $this->input->post("module_machine");
+        $machine_ids = $this->input->post("machine_ids");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $assigned_machine = $module_machine ? explode(',', $module_machine) : array();
+
+        $add_array = array_diff($machine_ids, $assigned_machine);
+        $add_array = array_filter($add_array);
+        $remove_array = array_diff($assigned_machine, $machine_ids);
+        $remove_array = array_filter($remove_array);
+
+        if ($add_array) {
+            foreach ($add_array as $key => $value) {
+                $insert_data = array(
+                    "user_id" => $this->user_id,
+                    "location_id" => $value,
+                    "module_id" => $module_id,
+                    "area_id" => 0,
+                    "line_id" => 0,
+                    "created_at" => CURRENT_DATETIME,
+                );
+                $id = $this->Sitefunction->insertData("machine_maps", $insert_data);
+            }
+        }
+
+        if ($remove_array) {
+            foreach ($remove_array as $key => $value) {
+                $this->db->query("DELETE FROM machine_maps WHERE module_id = '" . $module_id . "' AND location_id = '" . $value . "'");
+            }
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 }
