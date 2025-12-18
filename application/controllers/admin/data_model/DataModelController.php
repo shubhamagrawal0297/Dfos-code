@@ -576,6 +576,7 @@ class DataModelController extends CI_Controller
         $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
             ->from('data_model_tags')
             ->where('data_model_id',$data_model_id)
+            ->where('disp_status',1)
             ->where('deleted_at','0000-00-00 00:00:00')
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
             ->get()
@@ -996,4 +997,99 @@ class DataModelController extends CI_Controller
         echo json_encode("Status Update Successfully");
     }
     // End - unique status change for data model tags
+    #@Nilesh@13112025#column display status updated base on switch
+    public function tagDispStatus(){
+        $status = $this->input->post("status");
+        $data_tag_id = $this->input->post("data_tag_id");
+        if($data_tag_id){
+            $update_array = array("disp_status" => $status,"updated_at"=>CURRENT_DATETIME);
+            $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+            echo json_encode("Column Display Status Update Successfully");
+        }
+    }
+    #end 
+
+    /**
+ * Handles AJAX request to update a single existing row.
+ */
+    public function updateSingleRow() {
+        // Set content type to JSON
+        header('Content-Type: application/json');
+
+        $row_id = $this->input->post('id');
+        $data_model_id = $this->input->post('data_model_id');
+        $columns = $this->input->post('columns'); // This will be an array of [column_name => value]
+
+        if (empty($row_id) || empty($data_model_id) || empty($columns)) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing data.']);
+            return;
+        }
+
+        // Get the table name from the data model ID
+        $table_name = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($table_name)) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid Data Model.']);
+            return;
+        }
+
+        // Data to update
+        $update_data = [];
+        foreach ($columns as $column_name => $value) {
+            // You should sanitize your inputs here
+            $update_data[$column_name] = $value;
+        }
+
+        $update_data['updated_at'] = CURRENT_DATETIME;
+        // Perform the update
+        $this->db->where('id', $row_id);
+        $success = $this->db->update($table_name, $update_data);
+
+        if ($success) {
+            echo json_encode(['status' => 'success']);
+        } else {
+            echo json_encode(['status' => 'error', 'message' => 'Database update failed.']);
+        }
+    }
+
+    /**
+     * Handles AJAX request to save a new row.
+     */
+    public function saveNewRow() {
+        // Set content type to JSON
+        header('Content-Type: application/json');
+
+        $data_model_id = $this->input->post('data_model_id');
+        $columns = $this->input->post('columns'); // This will be an array of [column_name => value]
+
+        if (empty($data_model_id) || empty($columns)) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing data.']);
+            return;
+        }
+
+        // Get the table name
+        $table_name = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($table_name)) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid Data Model.']);
+            return;
+        }
+        // Data to insert
+        $insert_data = [];
+        foreach ($columns as $column_name => $value) {
+            // You should sanitize your inputs here
+            $insert_data[$column_name] = $value;
+        }
+
+        $insert_data['updated_at'] = CURRENT_DATETIME;
+        $insert_data['created_at'] = CURRENT_DATETIME;
+
+        // Perform the insert
+        $success = $this->db->insert($table_name, $insert_data);
+        $new_id = $this->db->insert_id();
+
+        if ($success) {
+            echo json_encode(['status' => 'success', 'new_id' => $new_id]);
+        } else {
+            echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);
+        }
+    }
 }

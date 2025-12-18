@@ -113,6 +113,7 @@ $this->load->view("layout/header");
 						<th>Data Type</th>
 						<th>Data Length</th>
 						<th>Indexing</th>
+						<th>Display Status</th>
 						<th>Unique</th>
 						<th>Action</th>
 					</tr>
@@ -146,6 +147,14 @@ $this->load->view("layout/header");
                                     </label>
                                 </span>
 
+							</td>
+							<td>
+								<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="disp_status" name="disp_status" rel="<?=$value->data_tag_id; ?>" <?=$value->disp_status == 1 ? 'checked' : '';?> >
+                                        <span></span>
+                                    </label>
+                                </span>
 							</td>
 							<td>
 								<div class="form-group">
@@ -379,7 +388,7 @@ $this->load->view("layout/header");
 		if (!isValid) e.preventDefault();
 	});
 
-	 $(document).on('change', '.index_status', function(e) {
+	$(document).on('change', '.index_status', function(e) {
         e.preventDefault();
         var $this = $(this);
         var status_state = e.target.checked;
@@ -421,6 +430,28 @@ $this->load->view("layout/header");
 			}
 		});
 	});
+	// @Nilesh@13112025#display column status 
+	$(document).on('change', '.disp_status', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 1 : 0;
+        var data_tag_id = $this.attr("rel");
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/data_model/DataModelController/tagDispStatus',
+            data: {
+                status: status,
+                data_tag_id: data_tag_id
+            },
+            success: function (data) {
+				var alert_message = JSON.parse(data);
+				// alert(alert_message);
+				console.log(data);
+			}
+        });
+    });
+	// end
 	
 </script>
 
