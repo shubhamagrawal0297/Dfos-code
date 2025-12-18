@@ -205,9 +205,23 @@ class FormQuestionCreateController extends CI_Controller {
             endif;
             $template_name = 'qrcode_settings';
         } else if(in_array($answer_type, ['Linked'])) {
+            if($answer_type == 'Linked'):
+                $fvf_modules = $this->Sitefunction->fetchData(
+                    "modules",
+                    array(
+                        "module_type" => "form_via_form", 
+                        "deleted_at" => 0, 
+                        "company_id" => $this->company_id, 
+                        "module_status" => 0
+                    ), "module_id,module_name");
+                $data['fvf_modules'] = $fvf_modules;
+            endif;
             $template_name = 'linkedanswer_settings';
         } else if(in_array($answer_type, ['Api','DrillDown'])) {
-            //$relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
+            if($answer_type == 'DrillDown'):
+                $relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
+                $data['relational_data'] = $relational_data;
+            endif;
             $template_name = 'apianswer_settings';
         } else {
             $template_name = 'other_option_settings';
@@ -447,7 +461,12 @@ class FormQuestionCreateController extends CI_Controller {
                 case 'QrCode':
                 case 'QrBarCode':
                 case 'SpecialBarcode':
+                case 'Linked':
                     $this->saveRangeFieldOptions($field_id , $answer_type);
+                    break;
+                case 'Api':
+                case 'DrillDown':
+                    $this->saveApiFieldOptions($field_id , $answer_type);
                     break;
                 default:
                     echo json_encode(['success' => false, 'message' => 'Unsupported answer type: ' . $answer_type]);
@@ -680,6 +699,13 @@ class FormQuestionCreateController extends CI_Controller {
         $special_barcode_checksheet_id = $this->input->post('special_barcode_checksheet_id');
         $special_barcode_question_id = $this->input->post('special_barcode_question_id');
         $special_barcode_parameters = $this->input->post('special_barcode_parameters');
+
+        //Linked
+        $linked_module_id = $this->input->post('linked_module_id');
+        $linked_checksheet_id = $this->input->post('linked_checksheet_id');
+        $linked_question_id = $this->input->post('linked_question_id');
+        $linked_range_type = $this->input->post('linked_range_type');
+        $is_sku_reference_field = $this->input->post('is_sku_reference_field');
         
         if($answer_type == 'Number'):
             $updateQnData = [
@@ -793,10 +819,61 @@ class FormQuestionCreateController extends CI_Controller {
         if($answer_type == 'SpecialBarcode'):
             $special_barcode_parameters = is_array($special_barcode_parameters) ? implode(',',array_filter($special_barcode_parameters)) : '';
             $updateQnData = [
-                'special_barcode_parameters' => $special_barcode_parameters,
                 'special_barcode_module_id' => $special_barcode_module_id,
                 'special_barcode_checksheet_id' => $special_barcode_checksheet_id,
-                'special_barcode_question_id' => $special_barcode_question_id
+                'special_barcode_question_id' => $special_barcode_question_id,
+                'special_barcode_parameters' => $special_barcode_parameters,
+            ];
+        endif;
+        
+        if($answer_type == 'Linked'):
+            $linked_question_id = is_array($linked_question_id) ? implode(',',array_filter($linked_question_id)) : '';
+            $updateQnData = [
+                'linked_module_id' => $linked_module_id,
+                'linked_checksheet_id' => $linked_checksheet_id,
+                'linked_question_id' => $linked_question_id,
+                'linked_range_type' => $linked_range_type,
+                'is_sku_reference_field' => $is_sku_reference_field
+            ];
+        endif;
+
+        if(!empty($updateQnData)){
+            $updateQnData['updated_at'] = CURRENT_DATETIME;
+            $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $updateQnData);
+            echo json_encode(['success' => true, 'message' => 'Range options updated']);
+        }
+    }
+    private function saveApiFieldOptions($field_id, $answer_type){
+        //Number
+        $api_url = $this->input->post('api_url');
+        $api_view_type = $this->input->post('api_view_type');
+        $api_param_name = $this->input->post('api_param_name');
+        $api_parameters = $this->input->post('api_parameters');
+        $api_exclude_same_option = $this->input->post('api_exclude_same_option');
+
+        //DrillDown
+        $is_answer_reference_audit = $this->input->post('is_answer_reference_audit');
+        $drilldown_exclude_same_option = $this->input->post('drilldown_exclude_same_option');
+        $drilldown_api = $this->input->post('drilldown_api');
+        $drilldown_relational_qn_id = $this->input->post('drilldown_relational_qn_id');
+        
+        if($answer_type == 'Api'):
+            $api_parameters = is_array($api_parameters) ? implode(',',array_filter($api_parameters)) : '';
+            $updateQnData = [
+                'api_url' => $api_url,
+                'api_view_type' => $api_view_type,
+                'api_param_name' => $api_param_name,
+                'api_parameters' => $api_parameters,
+                'drilldown_exclude_same_option' => $api_exclude_same_option ? 1 : 0
+            ];
+        endif;
+
+        if($answer_type == 'DrillDown'):
+            $updateQnData = [
+                'drilldown_api' => $drilldown_api,
+                'is_answer_reference_audit' => $is_answer_reference_audit,
+                'drilldown_exclude_same_option' => $drilldown_exclude_same_option ? 1 : 0,
+                'drilldown_relational_qn_id' => $drilldown_relational_qn_id
             ];
         endif;
 
