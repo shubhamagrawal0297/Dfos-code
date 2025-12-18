@@ -64,17 +64,50 @@ if ($mainform_data->is_secondary == 1) {
     }
     ?>
     <!--  create section -->
-    <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == HERO_URL && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
-    
 
+    <?php
+    if($is_informationform == 0)
+    {
+    ?>
+    <div class="row" style="padding-top: 19px;display:block">
+        <div class="col-md-12">
+            <div class="m-portlet m-portlet--tab bg-white">
+                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
+                        <div class="form-group m-form__group col-md-7">
+                            <label for="Standard Excel Upload">Standard Excel Upload</label>
+                            <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                        </div>
+                        <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
+                            <button type="Submit" class="btn btn-success">
+                                Upload
+                            </button>
+                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
+                                Sample File
+                            </a>  
+                        </div>
+                        <!-- @maulik@20092024 - add note -->
+                        <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!--  end -->
+    <?php
+    }
+    ?>
+    
     <?php
     if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 13 for Hero url
     {
     ?>
     <!-- ndp pqcs show-->
-       <div class="row" style="padding-top: 19px;display:block;">
+       <div class="row " style="padding-top: 19px;display:block;">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                     <!--@gunjan@17102024-NDP PQCS excel file upload --> 
                     <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
@@ -121,7 +154,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- NPD pqcs 2 show-->
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                 <form id="npdpqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -173,7 +206,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- standard excel hide -->
         <div class="row" style="padding-top: 19px;display:none">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                     <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
@@ -204,7 +237,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- pqcs 1 show-->
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                     <!--@gunjan@15062024-PQCS2 excel file upload --> 
                     <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
@@ -251,7 +284,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- pqcs 2 show-->
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                 <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -293,7 +326,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- ndp pqcs show-->
         <div class="row" style="padding-top: 19px;display:none;">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                     <!--@gunjan@17102024-NDP PQCS excel file upload --> 
                     <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
@@ -348,7 +381,7 @@ if ($mainform_data->is_secondary == 1) {
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
                 
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                     <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
@@ -379,7 +412,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- pqcs 1 hide-->
         <div class="row" style="padding-top: 19px;display:none">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                     <!--@gunjan@15062024-PQCS2 excel file upload --> 
                     <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
@@ -426,7 +459,7 @@ if ($mainform_data->is_secondary == 1) {
         <!-- pqcs 2 hide-->
         <div class="row" style="padding-top: 19px;display:none">
             <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab">
+                <div class="m-portlet m-portlet--tab bg-white">
                 <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -521,41 +554,6 @@ if ($mainform_data->is_secondary == 1) {
         </div>
     <?php } ?>
     <!--  end -->
-
-    <?php
-    if($is_informationform == 0)
-    {
-    ?>
-    <div class="row" style="padding-top: 19px;display:block">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
-                        <div class="form-group m-form__group col-md-7">
-                            <label for="Standard Excel Upload">Standard Excel Upload</label>
-                            <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                        </div>
-                        <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
-                            <button type="Submit" class="btn btn-success">
-                                Upload
-                            </button>
-                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
-                                Sample File
-                            </a>  
-                        </div>
-                        <!-- @maulik@20092024 - add note -->
-                        <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!--  end -->
-    <?php
-    }
-    ?>
 
 </div>
 

@@ -53,7 +53,7 @@ if ($mainform_data->is_secondary == 1) {
             </div>
         </div>
 		<div class="m-portlet__body">
-        `  <?php $this->load->view("layout/flash_messages"); ?>
+            <?php $this->load->view("layout/flash_messages"); ?>
             <?php if($mainform_data &&  $mainform_data->fvf_main_form_name) : ?>
                 <h4 style="text-align: center;color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?><div>
                     </h4>
