@@ -827,6 +827,15 @@ class DataModelController extends CI_Controller
         $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
         $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
 
+        if($unique_column == ''){
+            $response = array(
+                'status' => 'error',
+                'message' => 'Unique column not defined in data model tags!'
+            );
+            echo json_encode($response);
+            exit;
+        }
+
         if (!isset($_FILES["machine_data_file"]["name"])) {
             $response = array(
                 'status' => 'error',
