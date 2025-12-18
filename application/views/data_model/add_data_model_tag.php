@@ -113,6 +113,7 @@ $this->load->view("layout/header");
 						<th>Data Type</th>
 						<th>Data Length</th>
 						<th>Indexing</th>
+						<th>Unique</th>
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -145,6 +146,16 @@ $this->load->view("layout/header");
                                     </label>
                                 </span>
 
+							</td>
+							<td>
+								<div class="form-group">
+									<div class="m-checkbox-list">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" value="1" name="is_unique" class="is_unique" rel="<?=$value->data_tag_id; ?>" <?=$value->is_unique == 1 ? 'checked' : '';?> >
+											<span style="margin-top: -10px;"></span>
+										</label>
+									</div>
+								</div>
 							</td>
                             <td>
                                 <div class="dropdown">
@@ -390,6 +401,26 @@ $this->load->view("layout/header");
         });
     });
 
+	$(document).on('click', '.is_unique', function(){
+		// Uncheck all other checkboxes
+		$('.is_unique').not(this).prop('checked', false);
+
+		var data_tag_id = $(this).attr("rel");
+		var is_unique = $(this).is(':checked') ? 1 : 0;
+		$.ajax({
+			type: 'POST',
+			url: site_url + 'admin/data_model/DataModelController/uniqueStatusChange',
+			data: {
+				is_unique: is_unique,
+				data_tag_id: data_tag_id,
+				data_model_id : '<?=$data_model_id;?>'
+			},
+			success: function (data) {
+				var alert_message = JSON.parse(data);
+				//alert(alert_message);
+			}
+		});
+	});
 	
 </script>
 

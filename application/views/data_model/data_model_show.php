@@ -52,7 +52,7 @@ $this->load->view("layout/header");
 						<?=$data_model_label_data->label_name;?>
 					</h3>
 				</div>
-                <a href="<?=site_url('admin/data/model/view');?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
+                <a href="<?=site_url('admin/data/model/lineup/');?><?=$data_model_id?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
 			</div>
 		</div>
         <?php $this->load->view("layout/flash_messages"); ?>
@@ -78,7 +78,9 @@ $this->load->view("layout/header");
                                     <tr>
                                         <td>
                                             <input type="hidden" name="id[<?=$rowindex;?>]" value="<?=$row->id?>">
-                                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"></i>
+                                            <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"></i> -->
+                                            <a class="deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0">  </a>
+                                            <a class="viewDetail" data-rel="<?=$data_model_id?>" data-id="<?=(!empty($row->id) ? $row->id : '');?>"><img src="<?= site_url(); ?>assets/image_used/view.svg?>" alt="Machine Map"> </a>
                                         </td>
                                         <?php foreach ($tags_list as $key => $value) : ?>
                                             <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
@@ -107,7 +109,7 @@ $this->load->view("layout/header");
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/data/model/data/edit/');?><?=$data_model_id;?>'" class="btn btn-secondary">Cancel</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/data/model/lineup/');?><?=$data_model_id;?>'" class="btn btn-secondary">Cancel</button>
                             </div>
                         </div>
                     </div>
@@ -120,6 +122,26 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 </div>	
+
+<div class="modal fade" id="dataModeldata" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+            Data Model Details
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">
+            &times;
+          </span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <div class="data-modeldata"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
@@ -181,6 +203,20 @@ $this->load->view("layout/header");
             }
         });
     }
+
+    $("#sample_2").on("click", ".viewDetail", function(){
+	    var id = $(this).attr("data-id");
+        var data_model_id = $(this).attr("data-rel");
+	    $.ajax({
+	        type: 'get',
+	        url: site_url+'admin/data_model/DataModelController/dataModelDetail',
+	        data:{data_model_id:data_model_id, id:id},
+	        success:function(data){
+	            $(".data-modeldata").html(data);
+	            $('#dataModeldata').modal('toggle');
+	        }
+	    });
+	});
 </script>
 
 

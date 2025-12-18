@@ -517,25 +517,51 @@ class DataModelController extends CI_Controller
         $this->load->view('data_model/data_model_list', $this->data);
     }
 
-    public function showDataModelData($data_model_id){
-        $limit = 25; // Show 10 records per page
-        $page = $this->input->get('page') ?? 0;
-        $offset = $page;
+    public function dataModelDetail()
+    {
+        $data_model_id = $this->input->get('data_model_id');
+        $id = $this->input->get('id');
 
-        // echo $offset;exit;
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
 
+        $data_model_detail = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $this->load->view("data_model/data_model_detail", [
+            'data_model_detail' => $data_model_detail,
+            'columns_list' => $columns_list,
+            'tags_list' => $tags_list
+        ]);
+    }
+
+    public function dataModelLineup($data_model_id){
         $tablename = "data_model_" . $data_model_id;
         if(!$this->db->table_exists($tablename)){
             $this->session->set_flashdata('error', 'Raw Table not exists.');
             redirect($_SERVER['HTTP_REFERER'],"refresh");
         }
 
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+
+       // echo $unique_column;die();
+
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
         // Get total record count
-        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->group_by($unique_column)
                             ->count_all_results($tablename);
 
         // Fetch limited records
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->group_by($unique_column)
                             ->limit($limit, $offset)
                             ->order_by('id','ASC')
                             ->get($tablename)
@@ -557,7 +583,73 @@ class DataModelController extends CI_Controller
 
         // Generate pagination links (optional, using CI pagination library)
         $this->load->library('pagination');
-        $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id);
+        $config['base_url'] = site_url('admin/data/model/lineup/'.$data_model_id);
+        $config['total_rows'] = $total_rows;
+        $config['per_page'] = $limit;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+        $this->pagination->initialize($config);
+
+        $pagination_links = $this->pagination->create_links();
+
+        $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+
+        $this->load->view('data_model/data_model_lineup', [
+            'row_list' => $row_list,
+            'unique_column' => $unique_column,
+            //'columns_list' => $columns_list,
+            //'tags_list' => $tags_list,
+            'pagination_links' => $pagination_links,
+            'data_model_id' => $data_model_id,
+            'data_model_label_data' => $data_model_label_data
+        ]);
+    }
+
+    public function showDataModelData($data_model_id,$unique_id){
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
+        // echo $offset;exit;
+
+        $tablename = "data_model_" . $data_model_id;
+        if(!$this->db->table_exists($tablename)){
+            $this->session->set_flashdata('error', 'Raw Table not exists.');
+            redirect($_SERVER['HTTP_REFERER'],"refresh");
+        }
+
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+
+        // Get total record count
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_id)
+                            ->count_all_results($tablename);
+
+        // Fetch limited records
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_id)
+                            ->limit($limit, $offset)
+                            ->order_by('id','ASC')
+                            ->get($tablename)
+                            ->result();
+
+        //echo $this->db->last_query();exit;
+
+
+        // Fetch columns list as before
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+
+        // Generate pagination links (optional, using CI pagination library)
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id.'/'.$unique_id);
         $config['total_rows'] = $total_rows;
         $config['per_page'] = $limit;
         $config['page_query_string'] = TRUE;
@@ -728,6 +820,11 @@ class DataModelController extends CI_Controller
             echo json_encode($response);
             exit;
         }
+
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+
         if (!isset($_FILES["machine_data_file"]["name"])) {
             $response = array(
                 'status' => 'error',
@@ -782,8 +879,13 @@ class DataModelController extends CI_Controller
                 if ($tag_data !== '') {
                     $upload_status = true;
                 }
+                // Handle unique column value assignment @bhavesh@18122025
+                $uniqueValue = '';
+                if($cal_key == 0) {
+                    $uniqueValue = $tag_data;
+                }
 
-                $data_object->$col_id = $tag_data;
+                $data_object->$col_id = ($col_id == $unique_column) ? $uniqueValue : $tag_data; // Assign unique value if column matches unique column @bhavesh@18122025
             }
 
             if ($upload_status) {
@@ -876,4 +978,22 @@ class DataModelController extends CI_Controller
             $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=" . $v['sort'] . " WHERE data_tag_id=" . $v['section']);
         }
     }
+
+    // @bhavesh@17122025 - unique status change for data model tags
+    public function uniqueStatusChange(){
+        $status = $this->input->post("is_unique");
+        $data_tag_id = $this->input->post("data_tag_id");
+        $data_model_id = $this->input->post("data_model_id");
+
+        // update all is_unique to 0 for the data_model_id
+        if($status == 1){
+            $update_all = array("is_unique" => 0,"updated_at"=>CURRENT_DATETIME);
+            $this->SitefunctionIot->updateData("data_model_tags", "data_model_id", $data_model_id, $update_all);
+        }
+
+        $update_array = array("is_unique" => $status,"updated_at"=>CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+        echo json_encode("Status Update Successfully");
+    }
+    // End - unique status change for data model tags
 }
