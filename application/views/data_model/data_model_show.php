@@ -79,6 +79,7 @@ $this->load->view("layout/header");
                         <thead>
                             <tr>
                                 <th>Action</th>
+                                <th>Reference audit ID</th>
                                 <?php foreach ($tags_list as $key => $value) : ?>
                                     <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
                                         <th><?=$value->data_tag_name;?></th>
@@ -100,6 +101,7 @@ $this->load->view("layout/header");
                                         <a class="deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0">  </a>
                                         <a class="viewDetail" data-rel="<?=$data_model_id?>" data-id="<?=(!empty($row->id) ? $row->id : '');?>"><img src="<?= site_url(); ?>assets/image_used/view.svg?>" alt="View"> </a>
                                     </td>
+                                    <td><?= $row->reference_audit_id?></td>
                                     <?php foreach ($tags_list as $key => $value) : ?>
                                         <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
                                             <?php $columnname = $value->data_tag_column; ?>

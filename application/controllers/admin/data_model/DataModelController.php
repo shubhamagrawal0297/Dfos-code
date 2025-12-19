@@ -203,7 +203,7 @@ class DataModelController extends CI_Controller
 
         if(!$this->db->table_exists($tablename)){
             // Start building the SQL statement
-            $sql = "CREATE TABLE `" . $tablename . "`(`id` INT NOT NULL AUTO_INCREMENT,`reference_audit_id` INT NOT NULL DEFAULT 0,`created_at` DATETIME NOT NULL,`updated_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',`deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',PRIMARY KEY (`id`) USING BTREE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+            $sql = "CREATE TABLE `" . $tablename . "`(`id` INT NOT NULL AUTO_INCREMENT,`reference_audit_id` VARCHAR(255) DEFAULT NULL,`created_at` DATETIME NOT NULL,`updated_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',`deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',PRIMARY KEY (`id`) USING BTREE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
 
             // Execute the query
             $result = $this->db->query($sql);
@@ -548,7 +548,7 @@ class DataModelController extends CI_Controller
 
         // Get unique column info for validation (if needed) @bhavesh@18122025
         $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
-        $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
 
        // echo $unique_column;die();
 
@@ -621,7 +621,7 @@ class DataModelController extends CI_Controller
 
         // Get unique column info for validation (if needed) @bhavesh@18122025
         $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
-        $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
 
         // Get total record count
         $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_id)
@@ -826,15 +826,16 @@ class DataModelController extends CI_Controller
         // Get unique column info for validation (if needed) @bhavesh@18122025
         $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
         $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+        // if no unique column is defined, then reference_audit_id will be used from $tablename table
 
-        if($unique_column == ''){
-            $response = array(
-                'status' => 'error',
-                'message' => 'Unique column not defined in data model tags!'
-            );
-            echo json_encode($response);
-            exit;
-        }
+        // if($unique_column == ''){
+        //     $response = array(
+        //         'status' => 'error',
+        //         'message' => 'Unique column not defined in data model tags!'
+        //     );
+        //     echo json_encode($response);
+        //     exit;
+        // }
 
         if (!isset($_FILES["machine_data_file"]["name"])) {
             $response = array(
@@ -878,6 +879,7 @@ class DataModelController extends CI_Controller
 
         // ✅ Now read data rows
         $data_array = [];
+        $uniqueValue = '';  // Variable to hold unique column value @bhavesh@18122025
         for ($row = 2; $row <= $highestRow; $row++) {
             $data_object = new stdClass();
             $upload_status = false;
@@ -891,15 +893,29 @@ class DataModelController extends CI_Controller
                     $upload_status = true;
                 }
                 // Handle unique column value assignment @bhavesh@18122025
-                $uniqueValue = '';
-                if($cal_key == 0) {
-                    $uniqueValue = $tag_data;
+                if($row == 2 && $col_id == $unique_column) { 
+                    $uniqueValue = $tag_data; // Store unique value from first data row
                 }
-
                 $data_object->$col_id = ($col_id == $unique_column) ? $uniqueValue : $tag_data; // Assign unique value if column matches unique column @bhavesh@18122025
             }
 
             if ($upload_status) {
+                // Handle reference_audit_id generation
+                if($row == 2){
+                    // For first data row, generate reference_audit_id
+                    $referenceID = $this->SitefunctionIot->get_data_by_id($tablename,"reference_audit_id","EX_","reference_audit_id",array("deleted_at"=>"0000-00-00 00:00:00"),"id","DESC","1","row",true);
+                    //echo $this->db->last_query();exit;
+                    if($referenceID && !empty($referenceID->reference_audit_id)){
+                        $ref = explode("_",$referenceID->reference_audit_id);
+                        $data_object->reference_audit_id = 'EX_'.intval($ref[1]+1);
+                    }else{
+                        $data_object->reference_audit_id = 'EX_1';
+                    }
+                }else{
+                    // For subsequent rows, use the last inserted reference_audit_id
+                    $last_ref = end($data_array);
+                    $data_object->reference_audit_id = $last_ref->reference_audit_id ?? '';
+                }
                 $data_object->created_at = CURRENT_DATETIME;
                 $data_object->updated_at = CURRENT_DATETIME;
                 $data_array[] = $data_object;
