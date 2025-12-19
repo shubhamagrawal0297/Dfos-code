@@ -883,12 +883,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     var number_min_range = $("#numberidv_" + selector).attr("number_min_range");
                     var number_max_range = $("#numberidv_" + selector).attr("number_max_range");
+                    var is_outrange_nc_enabled = $("#numberidv_" + selector).attr("is_outrange_nc_enabled");
+                    var is_remark_outrange = $("#numberidv_" + selector).attr("is_remark_outrange");
                     if (number_max_range >
                         0.0000
                     ) { //@kiran@6052024 - Bug :- In the formula validation, if we don't define range in the number answer type then it's considered as out of range (NC) Question.
                         if (result < number_min_range || result > number_max_range) {
                             $("#numberidv_" + selector).attr('style', 'border-color:red !important');
-                            markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
+                            if(is_outrange_nc_enabled == 1)
+                            {
+                                markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
+                            }
+                            if(is_remark_outrange == 1)
+                            {
+                                $("#answer_remark_div_" + selector).css('display', 'block'); 
+                            }
                         }
                     }
                 }

@@ -1020,6 +1020,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             number_min_range="<?= $value->number_min_range ?>"
                             is_number_range="<?= $value->is_number_range ?>"
                             is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
+                            is_remark_outrange="<?= $value->is_remark_outrange ?>"
                             required>
                     <?php }
                     //end
