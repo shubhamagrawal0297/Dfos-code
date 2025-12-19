@@ -114,7 +114,7 @@ $this->load->view("layout/header");
 						<th>Data Length</th>
 						<th>Indexing</th>
 						<th>Display Status</th>
-						<th>Unique</th>
+						<th>Unique Column</th>
 						<th>Action</th>
 					</tr>
 				</thead>
