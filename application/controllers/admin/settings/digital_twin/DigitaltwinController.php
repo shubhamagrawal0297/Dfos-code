@@ -2936,4 +2936,12 @@ class DigitaltwinController extends CI_Controller {
         echo json_encode($result);
     }
 
+    public function get_plan_extended_data(){
+        $plan_id = $this->input->get('plan_id');
+        $data['plan_extend_data'] = $this->SitefunctionIot->get_data_by_id('tbl_production_planning_log','planning_id',$plan_id,"*",array(),"","","","row");
+        if(!empty($data['plan_extend_data'])){
+            $this->load->view("settings/digital_twin/matrix/plan_extend_data_view",$data);
+        }
+    }
+
 }
