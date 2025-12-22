@@ -56,6 +56,9 @@ $this->load->view("layout/header");
         border-color: #4f46e5;
         color: white;
     }
+    th:first-child, td:first-child {
+        min-width: 70px;
+    }
 </style>
 
 <div class="m-content">
