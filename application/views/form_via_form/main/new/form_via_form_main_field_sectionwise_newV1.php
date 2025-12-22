@@ -7976,14 +7976,7 @@ if (!$isQuestionCreationAvailable):
 
             if (html != '') {
                 $('#' + eleID + ' .hiddenTypes1 .modalBodyContent').html(html);
-                //$('#' + eleID + ' .hiddenTypes1 .modal').show(); //@kiran@22122025 - Line commented : Hide Setting popup for number answer type on selection
-                //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
-                if(isanswertypedrp && inputType == 'Number'){
-                    $('#' + eleID + ' .hiddenTypes1 .modal').hide();
-                }else{
-                    $('#' + eleID + ' .hiddenTypes1 .modal').show();
-                }
-                //end@kiran@22122025
+                $('#' + eleID + ' .hiddenTypes1 .modal').show();
                 if (inputType == 'Resource') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_resources').select2({
                         placeholder: 'Select Resource'
