@@ -60,6 +60,24 @@ $this->load->view("layout/header");
     .btn.preview:hover {
         background-color: #F8FAFC !important;
     }
+
+    .btn-primary,
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:active,
+    .btn-primary:visited {
+        color: #fff !important;
+    }
+
+    .bg-img{
+        background-repeat: no-repeat;
+        background-size: contain;
+        background-position: center;
+        /* aspect-ratio: 16 / 9; */
+    }
+    .grid-div{
+        min-height: 175px;
+    }
 </style>
 <div class="m-content" style="padding: 0px 20px 20px 20px;">
     <div class="row">
@@ -78,10 +96,46 @@ $this->load->view("layout/header");
             ));
             //end
             ?>
-            <div class="py-[7px] lg:py-[15px]">
-                <p class="homeTitle">Digital Factory Operating System</p>
+            <div class="py-[7px] lg:py-[15px] ">
+                <p class="homeTitle ">Digital Factory Operating System</p>
                 <img src="<?= site_url() ?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full" />
             </div>
+            <?php
+            #@mitesh@11122025#DashboardHighlights
+            if($highlights)
+            {
+            ?>
+            <div class="py-[7px] lg:py-[8px]">
+                <?php $count = count($highlights); 
+                ?>
+                <div class="grid-div grid gap-4 <?= $count == 1 ? 'grid-cols-1' : ($count == 2 ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3 xl:grid-cols-3') ?>">
+                    <?php foreach($highlights as $item): ?>
+                        <?php
+                        $backgroundImage = site_url(IMAGES_UPLOAD_DISPLAY_PATH."dashboard_highlights/".$item->background_image);  
+                        $buttonEnabled = $item->button_status;
+                        $buttonText = $item->button_title;  
+                        $buttonUrl = $item->button_url; 
+                        $textColor = $item->text_color; 
+                        ?>
+                        <div class="bg-white p-4 shadow rounded flex flex-col justify-between bg-img" style="background-image: url('<?= $backgroundImage ?>');">
+                            <!-- your item content -->
+                            <h3 class="font-extrabold" style="color:<?= $textColor ?> !important"><?= $item->title ?></h3>
+                            <p style="color:<?= $textColor ?> !important"><?= $item->description ?></p>
+                            <?php
+                            if($buttonEnabled)
+                            {
+                                ?>
+                                <a target="_blank" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
+                                <?php
+                            }
+                            ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php
+            }
+            ?>
             <!-- Factory Insights -->
             <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[5px] py-[7px] lg:py-[15px]">
                 <div class="">

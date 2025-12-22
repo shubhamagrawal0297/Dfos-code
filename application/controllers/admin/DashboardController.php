@@ -6710,6 +6710,8 @@ class DashboardController extends CI_Controller
     {
         if($this->selected_theme == 2)
         {
+            #@mitesh@11122025#DashboardHighlights
+            $data['highlights'] = $this->Sitefunction->fetchData("dashboard_highlights", array("company_id"=> $this->company_id ,"deleted_at" => '0000-00-00 00:00:00',"status"=>1)) ?? "";
             $clear = $this->input->get("clear");
             $search_data = trim(urlencode($this->input->post('search_data')));
             $isFilterCall = $this->input->post('filter');

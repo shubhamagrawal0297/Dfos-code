@@ -50,6 +50,11 @@
             color: #6C7D91 !important;
             border-radius: 8px;
         }
+
+        .rounded-shadow {
+            border-radius: 10px;
+            overflow: hidden;   /* FIXES SHARP EDGES */
+        }
     </style>
 
     <div class="browser-window mt-[5px]">
@@ -165,7 +170,7 @@
                                             ?>
                                                 <a <?php if ($target == 1)
                                                         echo 'target="_blank"'; ?>
-                                                    class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
+                                                    class="shadow rounded-shadow flex text-decoration-none animate appIcon flat-shadow text-white pointer 
                                                         <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
                                                     module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
                                                     onclick="return handleModuleExpiry(

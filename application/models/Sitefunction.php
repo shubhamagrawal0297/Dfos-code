@@ -444,6 +444,7 @@ class SiteFunction extends CI_Model
     protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
     
     protected $table_dfos_credentials = "dfos_credentials";//@kiran@11112025
+    protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
 
     public function __construct()
     {

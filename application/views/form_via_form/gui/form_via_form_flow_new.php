@@ -385,8 +385,6 @@ $this->load->view("layout/header");
 				</div> -->
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <div class="m-portlet__body">
-                    
-
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
@@ -671,11 +669,6 @@ $this->load->view("layout/header");
                     </div>
                 </form>
             </div>
-            <!-- <div class="modal-footer">
-                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
-                    Submit
-                </button>
-            </div> -->
         </div>
     </div>
 </div>
@@ -722,11 +715,6 @@ $this->load->view("layout/header");
                     </div>
                 </form>
             </div>
-            <!-- <div class="modal-footer">
-                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
-                    Submit
-                </button>
-            </div> -->
         </div>
     </div>
 </div>
@@ -1612,7 +1600,7 @@ $this->load->view("layout/header");
                 success: function(response) {
                     // $('#formName' + fvf_main_form_id).html(newfname);
                     // $('.editIconval' + fvf_main_form_id).data('name', newfname);
-                    location.reload();
+                    // location.reload();
 
                 },
             });
