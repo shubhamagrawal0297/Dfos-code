@@ -136,7 +136,7 @@ tfoot tr td {
                         <i class="la la-arrow-left"></i> Back 
                     </a>
                     
-                    <button id="addQuestionBtn" class="btn btn-secondary float-right ml-3">
+                    <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
                         <i class="la la-plus"></i> Add Questions
                     </button>
 
@@ -193,8 +193,8 @@ tfoot tr td {
                                     <button type="submit" class="btn btn-primary">
                                         <i class="la la-save"></i> Save Questions
                                     </button>
-                                    <button type="button" class="btn btn-outline-secondary ml-2" id="cancelBtn">
-                                        <i class="la la-times"></i> Cancel
+                                    <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
+                                        <i class="la la-plus"></i> Add Questions
                                     </button>
                                 </td>
                             </tr>
@@ -230,7 +230,7 @@ $(document).ready(function() {
             type: 'POST',
             data: { row_number: nextRowNumber },
             beforeSend: function() {
-                $('#addQuestionBtn').html('<i class="la la-spinner la-spin"></i> Adding...').prop('disabled', true);
+                $('.addQuestionBtn').html('<i class="la la-spinner la-spin"></i> Adding...').prop('disabled', true);
             },
             success: function(response) {
                 // Remove empty row message if it exists
@@ -271,7 +271,7 @@ $(document).ready(function() {
                 console.error('AJAX Error:', error);
             },
             complete: function() {
-                $('#addQuestionBtn').html('<i class="la la-plus"></i> Add Questions').prop('disabled', false);
+                $('.addQuestionBtn').html('<i class="la la-plus"></i> Add Questions').prop('disabled', false);
             }
         });
     }
@@ -317,7 +317,7 @@ $(document).ready(function() {
     }
     
     // Event Listeners
-    $('#addQuestionBtn').click(function() {
+    $('.addQuestionBtn').click(function() {
         addNewRow();
     });
     
@@ -478,7 +478,9 @@ $(document).ready(function() {
                 // Initialize Select2 in modal if exists
                 if ($.fn.select2) {
                     modal.find('.m-select2').select2({
-                        width: '100%'
+                        width: '100%',
+                        dropdownParent: modal, // @kiran@22122025 - added To resolve search on select2 dropdown
+                        dropdownPosition: 'below' // @kiran@22122025 - added To resolve search on select2 dropdown
                     });
                 }
                 

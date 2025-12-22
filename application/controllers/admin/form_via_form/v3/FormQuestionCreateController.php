@@ -250,6 +250,7 @@ class FormQuestionCreateController extends CI_Controller {
         
         $ncapprovers = $this->getNCApprovers($formData->company_id,$formData->module_id);
         $question_tags = $this->getQuestionTags($formData->company_id,$formData->module_id);
+        $Esgflags = $this->esgReportFlags();
 
         // Drilldown Answer type related tab
         $aPIDataTabStyle = $question_data->fvf_main_field_type == 'DrillDown' ? true : false; 
@@ -269,7 +270,6 @@ class FormQuestionCreateController extends CI_Controller {
 
         echo $this->load->view('form_via_form/main/new/v3/information_modal_layout', $modal_data, TRUE);
     }
-
     function getNCApprovers($company_id,$module_id){
         $this->db->select("CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_designation,department");
         $this->db->from('users');
@@ -298,6 +298,47 @@ class FormQuestionCreateController extends CI_Controller {
         } else {
             return array();
         }
+    }
+    function esgReportFlags()
+    {
+
+        $flag_ar = array(
+
+            "first_aid" => "First Aid Question",
+            "rwc" => "RWC",
+            "mtc" => "MTC",
+            "lta" => "LTA",
+            "man_hours_worked" => "Man Hours Worked",
+
+            "production_mt" => "Total Production volume (MT)",
+            "production_case" => "Production Volume (Case)",
+            "production_each" => "Production Volume (Each)",
+
+            "electricity_renewable" => "Electricity Renewable",
+            "electricity_non_renewable" => "Electricity non-renewable",
+
+            "fuel_renewable" => "Fuel Renewable",
+            "fuel_non_renewable" => "Fuel non-renewable",
+
+            "water_withdrawn" => "Water withdrawn",
+            "water_consumption" => "Water Consumption",
+            "effluent_generated" => "Effluent Generated",
+            "effluent_recycled" => "Effluent Recycled",
+
+            "waste_sludge" => "Waste STP/ETP Sludge",
+            "waste_hazardous" => "Others hazardous waste",
+            "waste_plastic" => "Plastic waste (Non-hazardous)",
+            "waste_solid" => "Other Solid waste",
+
+            "training_total_ehs_employee" => "Number of EHS training for employees",
+            "training_total_ehs_other" => "No of EHS training for others",
+            "training_total_employee" => "Total no of employees in EHS Training",
+            "training_total_other" => "Total No of others in EHS training",
+            "training_total_hour_employee" => "Total EHS training hours for employees",
+            "training_total_hour_other" => "Total EHS training hours for others",
+
+        );
+        return $flag_ar;
     }
     
     public function deleteQuestion() {
@@ -974,7 +1015,7 @@ class FormQuestionCreateController extends CI_Controller {
     /*-------------------------------End answer options -------------------------------------*/
 
     /*--------------------------------- Information Popup data store-------------------------*/
-    public function saveQuestionSettings()
+    public function saveQuestionInformation()
     {
         // Get POST data
         $postData = $this->input->post();

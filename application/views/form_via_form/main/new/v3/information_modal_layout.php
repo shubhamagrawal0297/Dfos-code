@@ -8,6 +8,7 @@
 // - $qvalue: The question data object (must be checked before use)
 ?>
 <style>
+    .select2-dropdown {z-index: 1050 !important;}
     .informationModalDiv {
         max-width: 100% !important;
         margin: 0 !important;
@@ -80,7 +81,7 @@
             
             <!-- Modal Body with Form -->
             <div class="modal-body p-0">
-                <form id="settingsForm_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" class="settings-form" action="<?= site_url('admin/form_via_form/v3/FormQuestionCreateController/saveQuestionSettings'); ?>" method="POST" enctype="multipart/form-data">
+                <form id="settingsForm_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" class="settings-form" action="<?= site_url('admin/form_via_form/v3/FormQuestionCreateController/saveQuestionInformation'); ?>" method="POST" enctype="multipart/form-data">
                     <!-- Hidden field for question/field ID -->
                     <input type="hidden" name="field_id" value="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
                     <!-- CSRF token if needed -->
@@ -455,7 +456,7 @@
                                                     <div class="col-md-3">
                                                         <div class="form-group">
                                                             <label>ESG Report Flags</label>
-                                                            <select class="form-control flagDrp" name="esg_report_flag" style="width: 100%;" placeholder="Select Flag">
+                                                            <select class="m-select2 form-control flagDrp" name="esg_report_flag" style="width: 100%;" placeholder="Select Flag">
                                                                 <option value="">Select Flag</option>
                                                                 <?php if (isset($Esgflags)): ?>
                                                                     <?php foreach ($Esgflags as $flg => $flg_vl) : ?>
@@ -941,7 +942,9 @@ $(document).ready(function() {
         // Initialize any select2 elements
         $('.m-select2').select2({
             width: '100%',
-            placeholder: 'Select option'
+            placeholder: 'Select option',
+            dropdownParent: $('#informationModal_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>'), // @kiran@22122025 - added To resolve search on select2 dropdown
+            dropdownPosition: 'below' // @kiran@22122025 - added To resolve search on select2 dropdown
         });
     });
 });
