@@ -92,7 +92,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                             <button class="btn btn-white hidden btn-tag-ref" title="Export Tag Reference?" rel="<?=$value->data_model_id;?>" data-rel="row" style="width:185px;" >Export Tag Reference</button>&nbsp;&nbsp;
                            
                             <!-- <button class="btn btn-warring btn-log-view" rel="<?=$value->data_model_id;?>" title="Log Report" ><i class="fa fa-folder-open-o"></i> Log Report</button> -->
-                            <a href="<?=site_url('admin/data/model/data/edit/')?><?=$value->data_model_id;?>" class="btn btn-white hidden add-edit" title="Add/Edit Data" >Add/Edit Data</a>
+                            <a href="<?=site_url('admin/data/model/lineup/')?><?=$value->data_model_id;?>" class="btn btn-white hidden add-edit" title="Add/Edit Data" >Add/Edit Data</a>
 
                             <label class="custom-file hidden">
                                 <input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="<?=$value->data_model_id;?>" >
