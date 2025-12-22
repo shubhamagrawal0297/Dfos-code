@@ -71,6 +71,11 @@ $this->load->view("layout/header");
             {
                 $backUrl = site_url()."admin/formviaform/main/field/sections-questions/$fvf_main_form_id/$fvf_section_id";
             }
+            //@kiran@22122025 - #fvfQuestionCreateTableDesignV3
+            if($_GET['redirect'] && $_GET['redirect'] !=''){
+                $backUrl = urldecode($_GET['redirect']);
+            }
+            //end@kiran22122025
             ?>
 			<a href="<?= $backUrl ;?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
 			

@@ -635,8 +635,8 @@
                                                                     }
                                                                 }
                                                                 ?>
-                                                                <?php if (isset($globaltag_list)): ?>
-                                                                    <?php foreach ($globaltag_list as $key => $tvalue) : ?>
+                                                                <?php if (isset($question_tags)): ?>
+                                                                    <?php foreach ($question_tags as $key => $tvalue) : ?>
                                                                         <option value="<?= htmlspecialchars($tvalue->global_tag_id, ENT_QUOTES, 'UTF-8'); ?>" <?= isset($qvalue->global_tag_id) && $qvalue->global_tag_id == $tvalue->global_tag_id ? 'selected' : ''; ?>><?= htmlspecialchars($tvalue->global_tag_name, ENT_QUOTES, 'UTF-8'); ?></option>
                                                                     <?php endforeach; ?>
                                                                 <?php endif; ?>

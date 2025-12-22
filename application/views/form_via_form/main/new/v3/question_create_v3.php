@@ -141,8 +141,9 @@ tfoot tr td {
                         <i class="la la-plus"></i> Add Questions
                     </button>
 
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> 
-                        <i class="la la-exchange"></i> Change Preview
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $section_id ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> 
+                        <i class="la la-exchange"></i>
+                        <span style="vertical-align: super;margin-left: 6px;">Change Preview</span>
                     </a>
 
                     <h5 class="form-section-name"><?= $formData->fvf_main_form_name; ?> > <?= $sectionData->fvf_section_name ?></h5>
@@ -503,6 +504,13 @@ $(document).ready(function() {
                 alert('Error loading settings: ' + error);
                 $btn.html('<i class="la la-cog"></i> Settings').prop('disabled', false);
             }
+        });
+    });
+    $(document).on('click','.cloneQuestion',function(){
+        Swal.fire({
+            title: 'Clone Question',
+            html: "<b>The clone feature is currently unavailable. We plan to add it in a future update.</b>",
+            icon: 'warning',
         });
     });
 </script>

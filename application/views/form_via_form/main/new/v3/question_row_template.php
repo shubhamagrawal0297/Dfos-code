@@ -86,9 +86,9 @@ $icon_base_url = site_url('assets/image_used/');
                     <a class="dropdown-item" href="" onclick="return showInformationSettings('<?=$field_id;?>')">
                         <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Information
                     </a>
-                    <a class="dropdown-item" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Clone</a>
+                    <a class="dropdown-item cloneQuestion" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Clone</a>
                     <?php if($question_data && $question_data->fvf_main_field_type == 'Dropdown'):?>
-                        <a class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>">
+                        <a class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>?redirect=<?= urlencode(current_url()); ?>">
                             <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Add Dropdown Questions
                         </a>
                     <?php endif;?>

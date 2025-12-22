@@ -247,14 +247,13 @@ class FormQuestionCreateController extends CI_Controller {
         // Load question data from database
         $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*");
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show,module_id,company_id");
-
-        $this->load->model('FormViaFormMainModel');
-        $array_arg = array("company_id" => $formData->company_id, "global_tag_type" => "question", "id" => $question_id, "fvf_main_form_id" => $formData->fvf_main_form_id, "module_id" => $formData->module_id);
-        $globaltag_list = $this->FormViaFormMainModel->formviaformMainQuestionTagsBymodule($array_arg);
+        
+        $ncapprovers = $this->getNCApprovers($formData->company_id,$formData->module_id);
+        $question_tags = $this->getQuestionTags($formData->company_id,$formData->module_id);
 
         // Drilldown Answer type related tab
         $aPIDataTabStyle = $question_data->fvf_main_field_type == 'DrillDown' ? true : false; 
-
+        
         // Load the common modal layout
         $modal_data = [
             'field_id' => $question_data->fvf_main_field_id ?? 'new',
@@ -264,11 +263,41 @@ class FormQuestionCreateController extends CI_Controller {
             'mainform_data' => $formData ?? null,
             'aPIDataTabStyle' => $aPIDataTabStyle ?? 'none',
             'Esgflags' => $Esgflags ?? [],
-            'globaltag_list' => $globaltag_list ?? [],
+            'question_tags' => $question_tags ?? [],
             'ncapprovers' => $ncapprovers ?? [],
         ];
 
         echo $this->load->view('form_via_form/main/new/v3/information_modal_layout', $modal_data, TRUE);
+    }
+
+    function getNCApprovers($company_id,$module_id){
+        $this->db->select("CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_designation,department");
+        $this->db->from('users');
+        $this->db->where('(user_role > 2 AND user_role !=4)');
+        $this->db->where('deleted_at',0);
+        $this->db->where('company_id',$company_id);
+        $this->db->where("FIND_IN_SET($module_id, user_modules) > 0");
+        $this->db->where('user_status',0);
+        $res = $this->db->get();
+        if ($res->num_rows() > 0) {
+            return $res->result();
+        } else {
+            return array();
+        }
+    }
+    function getQuestionTags($company_id,$module_id){
+        $this->db->select("global_tag_id,global_tag_name");
+        $this->db->from('global_tags');
+        $this->db->where("company_id",$company_id);
+        $this->db->where("global_tag_type",'question');
+        $this->db->where("FIND_IN_SET({$module_id}, module_id)", null, false);
+        $this->db->where("deleted_at",0);
+        $res = $this->db->get();
+        if ($res->num_rows() > 0) {
+            return $res->result();
+        } else {
+            return array();
+        }
     }
     
     public function deleteQuestion() {
