@@ -3955,5 +3955,6 @@ $route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightCon
 $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
 
 $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
+$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 ?>
 

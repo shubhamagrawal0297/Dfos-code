@@ -606,7 +606,7 @@ class DataModelController extends CI_Controller
         ]);
     }
 
-    public function showDataModelData($data_model_id,$unique_id){
+    public function showDataModelData($data_model_id,$unique_id=NULL){
         $limit = 25; // Show 10 records per page
         $page = $this->input->get('page') ?? 0;
         $offset = $page;
