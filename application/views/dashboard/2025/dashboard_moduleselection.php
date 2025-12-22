@@ -68,6 +68,16 @@ $this->load->view("layout/header");
     .btn-primary:visited {
         color: #fff !important;
     }
+
+    .bg-img{
+        background-repeat: no-repeat;
+        background-size: contain;
+        background-position: center;
+        /* aspect-ratio: 16 / 9; */
+    }
+    .grid-div{
+        min-height: 175px;
+    }
 </style>
 <div class="m-content" style="padding: 0px 20px 20px 20px;">
     <div class="row">
@@ -98,7 +108,7 @@ $this->load->view("layout/header");
             <div class="py-[7px] lg:py-[8px]">
                 <?php $count = count($highlights); 
                 ?>
-                <div class="grid gap-4 <?= $count == 1 ? 'grid-cols-1' : ($count == 2 ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3 xl:grid-cols-3') ?>">
+                <div class="grid-div grid gap-4 <?= $count == 1 ? 'grid-cols-1' : ($count == 2 ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3 xl:grid-cols-3') ?>">
                     <?php foreach($highlights as $item): ?>
                         <?php
                         $backgroundImage = site_url(IMAGES_UPLOAD_DISPLAY_PATH."dashboard_highlights/".$item->background_image);  
@@ -107,7 +117,7 @@ $this->load->view("layout/header");
                         $buttonUrl = $item->button_url; 
                         $textColor = $item->text_color; 
                         ?>
-                        <div class="bg-white p-4 shadow rounded flex flex-col justify-between" style="background-image: url('<?= $backgroundImage ?>');background-repeat: no-repeat;background-size: cover;background-position: center;">
+                        <div class="bg-white p-4 shadow rounded flex flex-col justify-between bg-img" style="background-image: url('<?= $backgroundImage ?>');">
                             <!-- your item content -->
                             <h3 class="font-extrabold" style="color:<?= $textColor ?> !important"><?= $item->title ?></h3>
                             <p style="color:<?= $textColor ?> !important"><?= $item->description ?></p>

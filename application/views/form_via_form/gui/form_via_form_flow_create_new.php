@@ -269,7 +269,8 @@
                 } elseif ($screen == "workflow_list") {
                     $backURL = site_url() . "admin/formviaform/gui/flow?fvfflowview=1";
                 } else if ($screen == "schedule_list") {
-                    $backURL = site_url() . "admin/formviaform/schedule/list/" . $fvf_main_form_id;
+                    $backURL = site_url('admin/formviaform/gui/flow');
+                    // $backURL = site_url() . "admin/formviaform/schedule/list/" . $fvf_main_form_id;
                 }
             ?>
                 <!-- <a href="<?=site_url();?>admin/formviaform/gui/flow?fvfflowview=1" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a> -->

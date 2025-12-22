@@ -8432,6 +8432,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@gunjan@24062024-Get linked form id and check if audit is done against linked form or not
         $form_via_form_main_form = $this->db->query("SELECT *  FROM form_via_form_main_forms WHERE fvf_main_form_id =$formId ")->result();
 
+        $is_informationform = $form_via_form_main_form[0]->is_informationform; 
         $module_id = $form_via_form_main_form[0]->module_id;
         $company_id = $form_via_form_main_form[0]->company_id;
 
@@ -8452,6 +8453,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data = [
             'fvf_main_form_id' => $formId,
             'company_id' => $company_id,
+            'is_informationform' => $is_informationform,
             'module_id' =>   $module_id,
             'auditCount' => $getAuditCount,
             'mainFormAuditCount' => $getMainFormAuditCount,
