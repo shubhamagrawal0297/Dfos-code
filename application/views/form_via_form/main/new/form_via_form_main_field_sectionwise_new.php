@@ -2117,7 +2117,7 @@ if (!$isQuestionCreationAvailable):
                                             <div class="col-md-4">
                                                 <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                                                     <div class="col-md-8 btn-group pr-0">
-                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>,1)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
                                                             <option value="Textbox" data-rel='assets/image_used/texr_blue.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                             <option value="DateTime" data-rel='assets/image_used/datetime_blue.png' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
                                                             <option value="Date" data-rel='assets/image_used/date_blue.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
@@ -4342,7 +4342,7 @@ if (!$isQuestionCreationAvailable):
     }
 
     //vipin
-    function showDataPopUp(question_id) {
+    function showDataPopUp(question_id,isanswertypedrp=null) {
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
 
@@ -4632,7 +4632,14 @@ if (!$isQuestionCreationAvailable):
                 // html.find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
                 $('#textbox_model_view').html('');
                 $('.textbox_model_view').html($('#QuestionOptions #TextboxOption').clone());
-                $('#textboxSettingModel').modal('toggle');
+                
+                //$('#textboxSettingModel').modal('toggle');
+                //@kiran@09122025 - Hide textbox setting modal on the basis while select answer type
+                if (isanswertypedrp == null) {
+                    $('#textboxSettingModel').modal('toggle');
+                }
+                //end@kiran
+                
                 $('.textbox_model_view').find('[name="type_settings_value[]"]').attr('name', 'type_settings_value[' + id_split[1] + ']');
                 $('.textbox_model_view').attr('data-rel', id_split[1]);
                 $('.textbox_model_view').find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
@@ -4769,7 +4776,15 @@ if (!$isQuestionCreationAvailable):
 
             if (html != '') {
                 $('#' + eleID + ' .hiddenTypes1 .modalBodyContent').html(html);
-                $('#' + eleID + ' .modal').show();
+                
+                //$('#' + eleID + ' .modal').show(); //@kiran@22122025 - Line commented : Hide Setting popup for number answer type on selection
+                //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+                if(isanswertypedrp && inputType == 'Number'){
+                    $('#' + eleID + ' .modal').hide();
+                }else{
+                    $('#' + eleID + ' .modal').show();
+                }
+                //end@kiran@22122025
                 if (inputType == 'Resource') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_resources').select2({
                         placeholder: 'Select Resource'
@@ -5016,10 +5031,14 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
-            onchange: 'showDataPopUp(' + newEle + ')',
+            onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
-        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');
+        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');//@kiran@22122025 - Line commmented : Hide Setting popup for number answer type on selection
+        //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+        answerTypes.find('#popData').attr('id','popData'+newEle);
+        answerTypes.find('#popData'+newEle).attr('onclick', 'showDataPopUp(' + newEle + ')');
+        //end@kiran
         answerTypes.find('[value="Textbox"]').prop('checked', true);
 
 
