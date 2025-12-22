@@ -110,7 +110,6 @@ tfoot tr td {
     font-weight: bold;
     color: #575962;
     text-align: center;
-    user-select: none;
 }
 
 /* Error styling */

@@ -449,6 +449,16 @@ class FormQuestionCreateController extends CI_Controller {
                     "updated_at" => CURRENT_DATETIME
                 );
                 $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id" , $field_id, $update_data);
+
+                //@kiran@22122025 - Improvement :While adding question, If options once entered lets for say radio, but If I change the answer type to checkbox or dropdown, the options should remain as it is.
+                if(in_array($types[$index],['Dropdown','Radio','Checkbox'])){
+                    $updateOpn = [
+                        'fvf_main_field_type' => $types[$index],
+                        'updated_at' => CURRENT_DATETIME
+                    ];
+                    $this->Sitefunction->updateData("form_via_form_main_field_options", "fvf_main_field_id" , $field_id, $updateOpn);
+                }
+                //end@kiran
             }
         }
 
