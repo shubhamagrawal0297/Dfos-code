@@ -132,7 +132,7 @@ tfoot tr td {
         <div class="m-portlet__head p-3" style="margin-bottom: 15px;">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title" style="width:100%;">
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white back-btn float-left mr-3"> 
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $form_id; ?>" class="btn btn-white back-btn float-left mr-3"> 
                         <i class="la la-arrow-left"></i> Back 
                     </a>
                     

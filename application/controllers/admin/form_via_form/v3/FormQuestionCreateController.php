@@ -32,8 +32,8 @@ class FormQuestionCreateController extends CI_Controller {
 
         $isAdmin = $this->User->checkModuleAdmin();
         if (!$isAdmin):
-            //show_error('Access Denied', 403);
-            //die;
+            show_error('Access Denied', 403);
+            die;
         endif;
     }
     
