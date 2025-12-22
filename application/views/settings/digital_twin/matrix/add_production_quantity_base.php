@@ -26,11 +26,11 @@ $this->load->view("layout/header");
 	#sample_1 th:nth-child(1) { min-width: 40px; }
 	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3),  #sample_1 th:nth-child(9), #sample_1 th:nth-child(16) { min-width: 140px; }
 	#sample_1 th:nth-child(5),  #sample_1 th:nth-child(7), #sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(15) { min-width: 75px; }
-	#sample_1 > thead, #sample_2 > thead, #sample_6 > thead{ background-color: #fff; }
+	#sample_1 > thead, #sample_2 > thead, #sample_6 > thead, #sample_7 > thead{ background-color: #fff; }
 	#sample_2_wrapper { margin-top: 0;}
 	div.dt-buttons{ right: 0 !important;}
     button.dt-button { margin-right: 0 !important;}
-    table#sample_1.dataTable.no-footer, table#sample_6.dataTable.no-footer { border-bottom: none !important;}
+    table#sample_1.dataTable.no-footer, table#sample_6.dataTable.no-footer ,table#sample_7.dataTable.no-footer { border-bottom: none !important;}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>

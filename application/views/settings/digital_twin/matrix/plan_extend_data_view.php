@@ -1,3 +1,9 @@
+<style>
+    .m-portlet .m-portlet__body{
+        color: #212529 !important;
+    }
+</style>
+
 <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12" style="margin: 20px !important;" >
     <div class="m-portlet__head pl-0 border-bottom-0">
         <div class="m-portlet__head-caption">
