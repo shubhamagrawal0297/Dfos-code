@@ -7976,7 +7976,14 @@ if (!$isQuestionCreationAvailable):
 
             if (html != '') {
                 $('#' + eleID + ' .hiddenTypes1 .modalBodyContent').html(html);
-                $('#' + eleID + ' .hiddenTypes1 .modal').show();
+                //$('#' + eleID + ' .hiddenTypes1 .modal').show(); //@kiran@22122025 - Line commented : Hide Setting popup for number answer type on selection
+                //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+                if(isanswertypedrp && inputType == 'Number'){
+                    $('#' + eleID + ' .hiddenTypes1 .modal').hide();
+                }else{
+                    $('#' + eleID + ' .hiddenTypes1 .modal').show();
+                }
+                //end@kiran@22122025
                 if (inputType == 'Resource') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_resources').select2({
                         placeholder: 'Select Resource'
@@ -8213,7 +8220,11 @@ if (!$isQuestionCreationAvailable):
             onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
-        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');
+        //answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');//@kiran@22122025 - Line commmented : Hide Setting popup for number answer type on selection
+        //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+        answerTypes.find('#popData').attr('id','popData'+newEle);
+        answerTypes.find('#popData'+newEle).attr('onclick', 'showDataPopUp(' + newEle + ')');
+        //end@kiran
         answerTypes.find('[value="Textbox"]').prop('checked', true);
 
 
