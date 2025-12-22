@@ -834,49 +834,52 @@ Class FormViaFormScheduleModel extends CI_Model
                 }
             }
             //end@kiran@19082025
-
-            //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+            
+            //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button ////@kiran@22122025 - Bug :-Once pm (schedule) done reschedule option should not be visible or clickable
             $return_response['reschedule_data'] = null;
-            $rescheduleButtonData = $this->db->select('title as button_name,url as button_url,checksheet_id,disp_new_tab')
-                ->from('modules_url')
-                ->where('module_id' , $scheduledata->module_id)
-                ->where('checksheet_id' , $scheduledata->fvf_main_form_id)
-                ->where('is_button_location',12)
-                ->where('button_url_type','1')
-                ->where("url != '' AND url IS NOT NULL")
-                ->get()
-                ->row();
-            if($rescheduleButtonData){
-                $reschedule_data['reschedule_btn_status'] = $date == $todayDate ? 1 : 0; //0 : Hide button , 1 as Pending(Blue), 2 : Completed(Green)
-                $reschedule_data['reschedule_button_name'] = $rescheduleButtonData->button_name;
-                $reschedule_data['fvf_main_form_id'] = $rescheduleButtonData->checksheet_id;
-                $reschedule_data['reschedule_button_url'] = $rescheduleButtonData->button_url;
-                $reschedule_data['disp_new_tab'] = $rescheduleButtonData->disp_new_tab;
-                
-                $reschedule_data['reschedule_form_id'] = null;
-                $reschedule_data['reschedule_audit_id'] = null;
-                // Extract form id from URL (e.g., .../formfields/8670) Find reschedule audit id for current user for current date
-                if (preg_match('/formfields\/(\d+)/', $rescheduleButtonData->button_url, $matches)) {
-                    $reschedule_data['reschedule_form_id'] = $matches[1];
-                }
-                if($reschedule_data['reschedule_form_id']){
-                    $findAuditData = $this->db->select('fvf_main_audit_id')
-                        ->from('form_via_form_main_audits')
-                        ->where('fvf_main_form_id' , $reschedule_data['reschedule_form_id'])
-                        ->where('user_id' , $user_id)
-                        ->where('DATE(created_at)',$date) //Calendar selected date
-                        ->where('deleted_at', '0000-00-00 00:00:00')
-                        ->where('bot_engine',$scheduledata->fvf_schedule_id) //@kiran@16092025#reschedulebutton - In the bot_engine, we store the value passed as the botref_schedule_id parameter in the submit API as the re-scheduled schedule ID.
-                        ->order_by('fvf_main_audit_id', 'DESC')
-                        ->limit(1)
-                        ->get()
-                        ->row();
-                    if($findAuditData){
-                        $reschedule_data['reschedule_btn_status'] = 2; //1 as Pending(Blue), 2 : Completed(Green)
-                        $reschedule_data['reschedule_audit_id'] = $findAuditData->fvf_main_audit_id;
+            if($return_response['schedule_audit_status'] == 'Pending')
+            {
+                $rescheduleButtonData = $this->db->select('title as button_name,url as button_url,checksheet_id,disp_new_tab')
+                    ->from('modules_url')
+                    ->where('module_id' , $scheduledata->module_id)
+                    ->where('checksheet_id' , $scheduledata->fvf_main_form_id)
+                    ->where('is_button_location',12)
+                    ->where('button_url_type','1')
+                    ->where("url != '' AND url IS NOT NULL")
+                    ->get()
+                    ->row();
+                if($rescheduleButtonData){
+                    $reschedule_data['reschedule_btn_status'] = $date == $todayDate ? 1 : 0; //0 : Hide button , 1 as Pending(Blue), 2 : Completed(Green)
+                    $reschedule_data['reschedule_button_name'] = $rescheduleButtonData->button_name;
+                    $reschedule_data['fvf_main_form_id'] = $rescheduleButtonData->checksheet_id;
+                    $reschedule_data['reschedule_button_url'] = $rescheduleButtonData->button_url;
+                    $reschedule_data['disp_new_tab'] = $rescheduleButtonData->disp_new_tab;
+                    
+                    $reschedule_data['reschedule_form_id'] = null;
+                    $reschedule_data['reschedule_audit_id'] = null;
+                    // Extract form id from URL (e.g., .../formfields/8670) Find reschedule audit id for current user for current date
+                    if (preg_match('/formfields\/(\d+)/', $rescheduleButtonData->button_url, $matches)) {
+                        $reschedule_data['reschedule_form_id'] = $matches[1];
                     }
+                    if($reschedule_data['reschedule_form_id']){
+                        $findAuditData = $this->db->select('fvf_main_audit_id')
+                            ->from('form_via_form_main_audits')
+                            ->where('fvf_main_form_id' , $reschedule_data['reschedule_form_id'])
+                            ->where('user_id' , $user_id)
+                            ->where('DATE(created_at)',$date) //Calendar selected date
+                            ->where('deleted_at', '0000-00-00 00:00:00')
+                            ->where('bot_engine',$scheduledata->fvf_schedule_id) //@kiran@16092025#reschedulebutton - In the bot_engine, we store the value passed as the botref_schedule_id parameter in the submit API as the re-scheduled schedule ID.
+                            ->order_by('fvf_main_audit_id', 'DESC')
+                            ->limit(1)
+                            ->get()
+                            ->row();
+                        if($findAuditData){
+                            $reschedule_data['reschedule_btn_status'] = 2; //1 as Pending(Blue), 2 : Completed(Green)
+                            $reschedule_data['reschedule_audit_id'] = $findAuditData->fvf_main_audit_id;
+                        }
+                    }
+                    $return_response['reschedule_data'] = $reschedule_data;
                 }
-                $return_response['reschedule_data'] = $reschedule_data;
             }
             //end@kiran@03092025
 
