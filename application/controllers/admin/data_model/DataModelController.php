@@ -557,11 +557,11 @@ class DataModelController extends CI_Controller
         $offset = $page;
 
         // Get total record count
-        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->group_by($unique_column)
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->group_by($unique_column)
                             ->count_all_results($tablename);
 
         // Fetch limited records
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->group_by($unique_column)
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->group_by($unique_column)
                             ->limit($limit, $offset)
                             ->order_by('id','ASC')
                             ->get($tablename)
@@ -624,11 +624,11 @@ class DataModelController extends CI_Controller
         $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
 
         // Get total record count
-        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_id)
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->where($unique_column,$unique_id)
                             ->count_all_results($tablename);
 
         // Fetch limited records
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_id)
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->where($unique_column,$unique_id)
                             ->limit($limit, $offset)
                             ->order_by('id','ASC')
                             ->get($tablename)
