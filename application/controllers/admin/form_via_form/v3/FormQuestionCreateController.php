@@ -706,6 +706,9 @@ class FormQuestionCreateController extends CI_Controller {
         $linked_question_id = $this->input->post('linked_question_id');
         $linked_range_type = $this->input->post('linked_range_type');
         $is_sku_reference_field = $this->input->post('is_sku_reference_field');
+
+        //Textbox
+        $type_setting_value = $this->input->post('type_setting_value');
         
         if($answer_type == 'Number'):
             $updateQnData = [
@@ -836,6 +839,12 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_sku_reference_field' => $is_sku_reference_field
             ];
         endif;
+        
+        if($answer_type == 'Textbox'){
+            $updateQnData = [
+              'type_settings' => $type_setting_value ? $type_setting_value : 0
+            ];
+        }
 
         if(!empty($updateQnData)){
             $updateQnData['updated_at'] = CURRENT_DATETIME;
