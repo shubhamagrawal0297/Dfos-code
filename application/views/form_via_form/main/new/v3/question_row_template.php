@@ -70,7 +70,7 @@ $icon_base_url = site_url('assets/image_used/');
         ?>
         <div class="btn-group">
             <button type="button" class="btn btn-sm btn-outline-primary settings-btn" data-field-id="<?= $field_id; ?>" data-answer-type="<?= $answer_type; ?>" 
-            <?=empty($question_data->fvf_main_field_id) ? 'disabled' : '';?> >
+            <?=empty($question_data->fvf_main_field_id) ? 'disabled style="color:grey;border-color:grey;"' : '';?> >
                 <i class="la la-cog"></i> Settings
             </button>
         </div>

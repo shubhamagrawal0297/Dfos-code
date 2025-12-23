@@ -189,7 +189,7 @@ tfoot tr td {
                         </tbody>
                         <tfoot id="tableFooter" style="display: <?= (isset($existing_questions) && !empty($existing_questions)) ? 'table-footer-group' : 'none'; ?>;">
                             <tr>
-                                <td colspan="6" class="text-center py-3" style="border-top: 2px solid #dee2e6 !important;">
+                                <td colspan="6" class="text-left py-3" style="border-top: 2px solid #dee2e6 !important;">
                                     <button type="submit" class="btn btn-primary">
                                         <i class="la la-save"></i> Save Questions
                                     </button>
