@@ -445,7 +445,7 @@ $(document).ready(function() {
         const answerType = $('#row_' + fieldId).find('.answer-type').val();
         
         // Show loading
-        $btn.html('<i class="la la-spinner la-spin"></i> Loading...').prop('disabled', true);
+        $btn.html('<i class="la la-spinner la-spin"></i>').prop('disabled', true);
 
         // Check if modal already exists and is open
         const existingModal = $('#settingsModal_' + fieldId);
