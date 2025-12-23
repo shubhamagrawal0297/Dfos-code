@@ -838,7 +838,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
-        let showRemark = true;
+        // let showRemark = true;
+        let showRemark = false; //@mitesh@22122025
         checkNumberRange(thiselement, range_object, cloneId, questionCounter, callFrom, showRemark);
         var fields_array = (validation_fields && validation_fields.trim() !== "") ? JSON.parse(validation_fields) : (validationFields ? JSON.parse(validationFields) : false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
         if (!fields_array) {
@@ -883,12 +884,22 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     var number_min_range = $("#numberidv_" + selector).attr("number_min_range");
                     var number_max_range = $("#numberidv_" + selector).attr("number_max_range");
+                    var is_outrange_nc_enabled = $("#numberidv_" + selector).attr("is_outrange_nc_enabled");
+                    var is_remark_outrange = $("#numberidv_" + selector).attr("is_remark_outrange");
                     if (number_max_range >
                         0.0000
                     ) { //@kiran@6052024 - Bug :- In the formula validation, if we don't define range in the number answer type then it's considered as out of range (NC) Question.
                         if (result < number_min_range || result > number_max_range) {
                             $("#numberidv_" + selector).attr('style', 'border-color:red !important');
-                            markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
+                            if(is_outrange_nc_enabled == 1)
+                            {
+                                markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
+                            }
+                            if(is_remark_outrange == 1)
+                            {
+                                //@mitesh@22122025
+                                hideShowRemark(true, key, cloneId, questionCounter, callFrom); 
+                            }
                         }
                     }
                 }
@@ -1592,6 +1603,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
         }
 
+        //@mitesh@25122025
+        if(!is_remark_outrange)
+        {
+            is_remark_outrange = $(thiselement).attr('is_remark_outrange');
+        }
+
+        //@mitesh@22122025
+        if(is_remark_outrange == 0)
+        {
+            hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
+        }
+
         var parts = current_val ? current_val.split('.') : [];
         if (parts.length > 1 && parts[1].length > 4) {
             $(thiselement).val(parts[0] + '.' + parts[1].substr(0, 4)); // Limit to 4 digits after decimal
@@ -1605,7 +1628,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(thiselement).attr('style', 'border-color:red !important');
 
             if (showRemark) {
-                $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
+                // $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
+                //@mitesh@22122025
+                hideShowRemark(true, question_id, cloneId, questionCounter, callFrom);
             }
 
             // @mitesh@25042025#is_outrange_nc_enabled

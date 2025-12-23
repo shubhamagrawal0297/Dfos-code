@@ -86,6 +86,15 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 }
 
+//@mitesh@22122025 - Default value will be selected in date and time related fields
+if ($value->fvf_main_field_type == "DateTime") {
+    $queAnswer = date("Y-m-d H:i:s");
+} else if ($value->fvf_main_field_type == "Date") {
+    $queAnswer = date("Y-m-d");
+} else if ($value->fvf_main_field_type == "Time") {
+    $queAnswer = date("H:i:s");
+}
+
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
 if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
     if (
@@ -1020,6 +1029,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             number_min_range="<?= $value->number_min_range ?>"
                             is_number_range="<?= $value->is_number_range ?>"
                             is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
+                            is_remark_outrange="<?= $value->is_remark_outrange ?>"
                             required>
                     <?php }
                     //end

@@ -33,14 +33,19 @@ class SitefunctionIot extends CI_Model
             return false;
         }
     }
-	public function get_data_by_id($table_name = '', $column_name = '', $column_value = '', $data = '*', $condition_array = array(), $order_by = '', $sort_by = 'ASC', $limit = '', $result = 'array')
+	public function get_data_by_id($table_name = '', $column_name = '', $column_value = '', $data = '*', $condition_array = array(), $order_by = '', $sort_by = 'ASC', $limit = '', $result = 'array', $use_like = false)
     {
 
     	if ($this->db->table_exists($table_name)){
 
 	        $this->db->select($data);
 	        $this->db->from($table_name);
-	        $this->db->where($column_name, $column_value);
+            if ($use_like) {
+                $this->db->like($column_name, $column_value, 'after');
+            } else {
+                $this->db->where($column_name, $column_value);
+            }
+	        //$this->db->where($column_name, $column_value);
 
 	        if (!empty($condition_array)) {
 	            $this->db->where($condition_array);
