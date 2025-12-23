@@ -497,6 +497,14 @@ class FormNCassignApiController extends REST_Controller {
                 $this->response($response, 500);
             }
 
+            $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/formviaform/FormNCassignApiController.php > ncassignRaiseNC_post');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+
             $response = [
                 'status' => 'success',
                 'message' => 'Nc assigned successfully',
@@ -663,6 +671,18 @@ class FormNCassignApiController extends REST_Controller {
                 } catch (\Throwable $e) {
                     log_message('error', 'API call ncassign enable factory form error: ' . $e->getMessage());
                 }
+            }
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v3/formviaform/FormNCassignApiController.php > ncassignApproveNC_post > For Audit ID');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
+            $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/formviaform/FormNCassignApiController.php > ncassignApproveNC_post > For Answer ID');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
             }
 
             $response = [
@@ -983,6 +1003,14 @@ class FormNCassignApiController extends REST_Controller {
         $this->db->where_in('form_id', $formIdArry);
         $this->db->where('audit_id', $linkedAuditId);
         $this->db->update('form_via_form_ifblock_status', ['is_auditable' => $isAuditable ? 1 : 0]);
+
+        $auditId = $this->Sitefunction->getAuditIdFromLinkedAuditId($linkedAuditId);
+        if($auditId)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditId, 'application/controllers/api/v3/formviaform/FormNCassignApiController.php > deleteFormAudit');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
     }
 
     /**
@@ -1140,6 +1168,10 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             $this->db->trans_complete();
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditData->linked_mainaudit_id,'application/controllers/api/v3/formviaform/FormNCassignApiController.php > adminEditRejectMarkDraft_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
 
             $response = [
                 'status' => 'success',

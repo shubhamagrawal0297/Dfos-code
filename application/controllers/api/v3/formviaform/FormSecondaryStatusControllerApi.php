@@ -353,6 +353,14 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
     function updateNCsecondaryusers($nc_answer_id,$nc_secondary_users){
         //$this->db->query("UPDATE form_via_form_main_audit_answers SET nc_secondary_users = CONCAT(COALESCE(nc_secondary_users,''), ',{$nc_secondary_users}') WHERE fvf_main_ans_id = {$nc_answer_id}");
         $this->db->query("UPDATE form_via_form_main_audit_answers SET nc_secondary_users = CASE WHEN nc_secondary_users IS NULL THEN '{$nc_secondary_users}' ELSE CONCAT(nc_secondary_users, ',{$nc_secondary_users}') END WHERE fvf_main_ans_id = {$nc_answer_id}");
+
+        $auditIdQueue = $this->Sitefunction->getAuditId($nc_answer_id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/formviaform/FormSecondaryStatusControllerApi.php > updateNCsecondaryusers');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
     }
 
     //@kiran@14052025 - Flowy level bot call on IFblock API
