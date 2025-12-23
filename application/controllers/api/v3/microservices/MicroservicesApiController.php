@@ -394,6 +394,14 @@ class MicroservicesApiController extends REST_Controller
                 if ($is_npd_ncclosure == 1 && $nc_id) {
                     $this->db->where('fvf_main_ans_id', $nc_id);
                     $this->db->update('form_via_form_main_audit_answers', array('nc_secondary_users' => $userId));
+
+                    $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+                    if($auditIdQueue)
+                    {
+                        //@mitesh@16122025#ProcessQueueForFvfCombined
+                        $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > secondaryAuditable_post');
+                        //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    }
                 }
                 //end@kiran
 
@@ -670,6 +678,10 @@ class MicroservicesApiController extends REST_Controller
                 $message .= " | Not updated fields: " . implode(', ', $not_updated_fields);
             }
 
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($audit_id,'application/controllers/api/v3/microservices/MicroservicesApiController.php > formAnswerUpdate_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             $this->response([
                 'status' => $status,
                 'message' => $message
@@ -717,6 +729,15 @@ class MicroservicesApiController extends REST_Controller
                         $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answer_id, $update_data);
                         $status = "success";
                         $message = "Updated Sucessfully.";
+                        
+                        $auditIdQueue = $this->Sitefunction->getAuditId($answer_id);
+                        if($auditIdQueue)
+                        {
+                            //@mitesh@16122025#ProcessQueueForFvfCombined
+                            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > updateResponsibilityId_post');
+                            //end@mitesh@16122025#ProcessQueueForFvfCombined
+                        }
+
                     } else {
                         $status = "invalid";
                         $message = SESSION_EXPIRE_MSG;
@@ -1026,6 +1047,14 @@ class MicroservicesApiController extends REST_Controller
                         $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $nc_id, $update_data);
                         $status = "success";
                         $message = "Task Status updated successfully.";
+
+                        $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+                        if($auditIdQueue)
+                        {
+                            //@mitesh@16122025#ProcessQueueForFvfCombined
+                            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > changeTaskStatus_post');
+                            //end@mitesh@16122025#ProcessQueueForFvfCombined
+                        }
                     } else {
                         $status = "invalid";
                         $message = SESSION_EXPIRE_MSG;

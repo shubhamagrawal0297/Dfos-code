@@ -1155,6 +1155,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $is_deleted = $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}'");
         //end@kiran
 
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v2/FormViaFormMainControllerApi.php > draftDelete_post');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+
         //@kiran@16092025 - #ActivityLog-start
         $logData = [
             "action" => "delete",
@@ -1681,7 +1685,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //end
 
         //@mitesh@09122025#ProcessQueueForFvfCombined
-        $this->Sitefunction->addQueueForFvfCombined($answer_data->fvf_main_audit_id);
+        $this->Sitefunction->addQueueForFvfCombined($answer_data->fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > answerDataEditStore_post');
         //end@mitesh@09122025#ProcessQueueForFvfCombined
 
         $status = "success";
@@ -1863,6 +1867,15 @@ class FormViaFormMainControllerApi extends REST_Controller {
         endif;
         //End
     }
+
+        $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > fvmNCApprove_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
+
         $status = "success";
         $message = $approve_status_name." successfully.";
         $techfiles = (object) array("fvf_main_ans_id"=>$fvf_main_ans_id);
@@ -1911,6 +1924,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $update_ans = array("is_value_approved"=>$is_approved ?? 0,"is_value_approvedby"=>$user_id);
         $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_ans);
         
+        $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > fvmMaterialQtyApprove_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
+
         $status = "success";
         $message = $approve_status_name." successfully.";
         $techfiles = (object) array("fvf_main_ans_id"=>$fvf_main_ans_id);
@@ -2285,7 +2306,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($fvf_main_audit_id)
         {
             //@mitesh@09122025#ProcessQueueForFvfCombined
-            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id);
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v2/FormViaFormMainControllerApi.php > hideAnswerStore_post');
             //end@mitesh@09122025#ProcessQueueForFvfCombined
         }
         //end@mitesh@09122025#ProcessQueueForFvfCombined

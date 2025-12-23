@@ -1486,6 +1486,10 @@ class FormViaFormReportmpcpController extends CI_Controller {
             $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$fvf_main_audit_id,$delete_audit);
             $this->db->query("UPDATE form_via_form_sub_audit_answers SET deleted_at = '".CURRENT_DATETIME."' WHERE fvf_sub_audit_id IN (SELECT fvf_sub_audit_id FROM form_via_form_sub_audits WHERE fvf_main_audit_id = '".$fvf_main_audit_id."')");
             
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormReportmpcpController.php > deleteFormAudit');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -1864,6 +1868,10 @@ class FormViaFormReportmpcpController extends CI_Controller {
         if($audit_data->fvf_main_audit_id){
             $update_adt = array("is_hide_inserted"=>0);
             $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$audit_data->fvf_main_audit_id,$update_adt);
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($audit_data->fvf_main_audit_id, 'application/controllers/admin/form_via_form/FormViaFormReportmpcpController.php > auditMainEditAction');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
         }
         
         $this->session->set_flashdata('success', 'Answer updated.');
@@ -2103,6 +2111,10 @@ class FormViaFormReportmpcpController extends CI_Controller {
         $this->db->query("UPDATE form_via_form_main_audits SET created_at = CONCAT('".$audit_date." ', TIME(created_at)) , updated_at = CONCAT('".$audit_date." ', TIME(updated_at)) WHERE fvf_main_audit_id = ".$fvf_main_audit_id."");
         
         $this->db->query("UPDATE form_via_form_main_audit_answers SET created_at = CONCAT('".$audit_date." ', TIME(created_at)) , updated_at = CONCAT('".$audit_date." ', TIME(updated_at)) WHERE fvf_main_audit_id = ".$fvf_main_audit_id."");
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormReportmpcpController.php > auditDateChangeStore');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
 
         $this->session->set_flashdata('success', 'Audit date changed for audit_id.'.$fvf_main_audit_id);
         redirect($_SERVER['HTTP_REFERER']);

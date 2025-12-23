@@ -209,34 +209,42 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         if (!empty($ids)) {
             foreach ($ids as $ids) { 
 
-            if ($action == 'Approve') {
-                $status = 1; 
-            } elseif ($action == 'Reject') {
-                $status = 2; 
-            }
-            $is_remark_checked = 2;
+                if ($action == 'Approve') {
+                    $status = 1; 
+                } elseif ($action == 'Reject') {
+                    $status = 2; 
+                }
+                $is_remark_checked = 2;
 
-            $post_data = array("fvf_main_ans_id"=>$ids,"nc_approve_status"=>$status,"nc_approver_remark"=>$nc_approver_remark,"user_id"=>$this->user_id,"sentForApproval"=>$sentForApproval,"is_remark_checked"=>$is_remark_checked);
-            $url  = site_url()."api/v2/formviaform/task/nc-approve-submit";
-            $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
-            if($api_response && $api_response->status == "error"){
-                $this->session->set_flashdata('error', $api_response->message);
-                redirect($_SERVER['HTTP_REFERER']);
-            }
-            // Insert into form_via_form_nc_approvers table
-                // $insert_data = array(
-                //     'fvf_main_ans_id' => $ids,
-                //     'nc_approver_id' => $userId,
-                //     'nc_approve_status' => $status,
-                //     'nc_approval_stage' => 1,
-                //     'nc_audit_type' => 'main',
-                //     'created_at' => $currentDateTime
-                // );
-                
-                // $this->db->insert('form_via_form_nc_approvers', $insert_data); 
+                $post_data = array("fvf_main_ans_id"=>$ids,"nc_approve_status"=>$status,"nc_approver_remark"=>$nc_approver_remark,"user_id"=>$this->user_id,"sentForApproval"=>$sentForApproval,"is_remark_checked"=>$is_remark_checked);
+                $url  = site_url()."api/v2/formviaform/task/nc-approve-submit";
+                $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
+                if($api_response && $api_response->status == "error"){
+                    $this->session->set_flashdata('error', $api_response->message);
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+                // Insert into form_via_form_nc_approvers table
+                    // $insert_data = array(
+                    //     'fvf_main_ans_id' => $ids,
+                    //     'nc_approver_id' => $userId,
+                    //     'nc_approve_status' => $status,
+                    //     'nc_approval_stage' => 1,
+                    //     'nc_audit_type' => 'main',
+                    //     'created_at' => $currentDateTime
+                    // );
+                    
+                    // $this->db->insert('form_via_form_nc_approvers', $insert_data); 
 
-            $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$ids,$updateAuditStatus);
+                $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$ids,$updateAuditStatus);
+
+                $auditIdQueue = $this->Sitefunction->getAuditId($ids);
+                if($auditIdQueue)
+                {
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                }
             } 
             $url = $_SERVER['HTTP_REFERER'];
             $this->session->set_flashdata('success', 'Selected audit successufully updated');

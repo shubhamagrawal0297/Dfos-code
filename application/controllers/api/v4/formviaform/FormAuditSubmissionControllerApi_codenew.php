@@ -643,6 +643,10 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
                         $this->response($error, 500);
                     }
 
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v4/formviaform/FormAuditSubmissionControllerApi_codenew.php > processAnswerData');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+
                     // Handle relational questions (hide questions) for dropdown answers
                     if ($answerData->fvf_main_field_type == 'Dropdown' && $answerData->option_question_answer && $answerData->fvf_main_ans_id) {
                         $argDataHide = ["answerId" => $answerData->fvf_main_ans_id, "user_id" => $input['user_id'],"currentDateTime"=> $currentDateTime];
@@ -815,6 +819,18 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
             "is_remark_checked" => 0 //@gunjan@13082024 - add is_remark_checked=0 while completing NC form task
         );
         $isSuccess = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
+        
+        if($isSuccess)
+        {
+            $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v4/formviaform/FormAuditSubmissionControllerApi_codenew.php > checkNCclosureSubmission');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+        }
+        
         if(!$isSuccess):
             $this->db->trans_rollback();
             $error = [
