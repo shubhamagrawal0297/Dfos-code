@@ -245,7 +245,7 @@ class FormQuestionCreateController extends CI_Controller {
         $question_id = $this->input->post('question_id') ?: $field_id;
         
         // Load question data from database
-        $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*");
+        $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*,fvf_main_field_id as question_id");
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show,module_id,company_id");
         
         $ncapprovers = $this->getNCApprovers($formData->company_id,$formData->module_id);
@@ -1032,8 +1032,8 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_hide_question' => isset($postData['is_hide_question']) ? 1 : 0,
                 'is_defaultdate_selected' => isset($postData['is_defaultdate_selected']) ? 1 : 0,
                 'is_repeat_question' => isset($postData['is_repeat_question']) ? 1 : 0,
-                'is_number_value' => isset($postData['is_number_value']) ? 1 : 0,
-                'enable_attachment' => isset($postData['enable_attachment_val']) ? 1 : 0,
+                'is_number_value' => isset($postData['is_number_val']) ? $postData['is_number_val'] : 0,
+                'enable_attachment' => isset($postData['enable_attachment_val']) ? $postData['enable_attachment_val'] : 0,
                 'fvf_max_question_number' => $postData['fvf_max_question_number'] ?? 0,
                 'local_directory_path' => $postData['local_directory_path'] ?? NULL,
                 'esg_report_flag' => $postData['esg_report_flag'] ?? NULL,

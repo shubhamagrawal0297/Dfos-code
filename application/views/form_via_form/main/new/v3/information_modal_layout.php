@@ -389,14 +389,14 @@
                                                                 </label>
                                                             </span>
                                                             &nbsp; Number Value&nbsp;&nbsp;&nbsp;
-                                                            <div class="alphaNumericVal mt-3" id="alphaNumeric_<?= $qvalue->question_id ?>" style="<?php if (isset($qvalue->is_number_value) && $qvalue->is_number_value == 0) { echo 'display:none;'; } ?>">
+                                                            <div class="alphaNumericVal mt-3" id="alphaNumeric_<?= $qvalue->question_id ?>" style="<?php if(!$qvalue->is_number_value) { echo 'display:none;'; } ?>">
                                                                 <div class="m-radio-inline">
                                                                     <label class="m-radio mt-3">
-                                                                        <input type="radio" id="value<?= $qvalue->question_id ?>" name="is_number_val<?= $qvalue->question_id ?>" value="1" <?= (isset($qvalue->is_number_value) && $qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Value
+                                                                        <input type="radio" id="value<?= $qvalue->question_id ?>" name="is_number_val" value="1" <?= (isset($qvalue->is_number_value) && $qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Value
                                                                         <span></span>
                                                                     </label>
                                                                     <label class="m-radio">
-                                                                        <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= (isset($qvalue->is_number_value) && $qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3" /> Alpha Numeric
+                                                                        <input type="radio" name="is_number_val" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= (isset($qvalue->is_number_value) && $qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3" /> Alpha Numeric
                                                                         <span></span>
                                                                     </label>
                                                                 </div>
@@ -412,14 +412,14 @@
                                                                 </label>
                                                             </span>
                                                             &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
-                                                            <div class="emageAttachmentVal mt-3" id="enable_attachment<?= $qvalue->question_id ?>" style="<?php if (isset($qvalue->enable_attachment) && $qvalue->enable_attachment == 0) { echo 'display:none;'; } ?>">
+                                                            <div class="emageAttachmentVal mt-3" id="enable_attachment<?= $qvalue->question_id ?>" style="<?php if (isset($qvalue->enable_attachment) && !$qvalue->enable_attachment) { echo 'display:none;'; } ?>">
                                                                 <div class="m-radio-inline">
                                                                     <label class="m-radio mt-3">
-                                                                        <input type="radio" id="mendatory<?= $qvalue->question_id ?>" name="enable_attachment_val<?= $qvalue->question_id ?>" value="1" <?= (isset($qvalue->enable_attachment) && $qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Mandatory
+                                                                        <input type="radio" id="mendatory<?= $qvalue->question_id ?>" name="enable_attachment_val" value="1" <?= (isset($qvalue->enable_attachment) && $qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Mandatory
                                                                         <span></span>
                                                                     </label>
                                                                     <label class="m-radio">
-                                                                        <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= (isset($qvalue->enable_attachment) && $qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3" /> Non Mandatory
+                                                                        <input type="radio" name="enable_attachment_val" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= (isset($qvalue->enable_attachment) && $qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3" /> Non Mandatory
                                                                         <span></span>
                                                                     </label>
                                                                 </div>
@@ -954,6 +954,24 @@ $(document).on('click', '.show_external_view_flag', function() {
     } else {
         $('.externalViewOptions').hide();
         $('.externalViewOptions').find('input').prop('checked', false);
+    }
+});
+$(document).on('click', '.enableAttachment', function() {
+    if ($(this).prop('checked')) {
+        $('.emageAttachmentVal').show();
+        $('.emageAttachmentVal input[type=radio]:first').prop("checked", true);
+    } else {
+        $('.emageAttachmentVal').hide();
+        $('.emageAttachmentVal').find('input').prop('checked', false);
+    }
+});
+$(document).on('click', '.isNumberVal', function() {
+    if ($(this).prop('checked')) {
+        $('.alphaNumericVal').show();
+        $('.alphaNumericVal input[type=radio]:first').prop("checked", true);
+    } else {
+        $('.alphaNumericVal').hide();
+        $('.alphaNumericVal').find('input').prop('checked', false);
     }
 });
 </script>
