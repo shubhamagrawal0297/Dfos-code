@@ -32,7 +32,7 @@
             
             <!-- Modal Body -->
             <div class="modal-body p-0">
-                <div class="settings-tabs-container" style="min-height: 400px;">
+                <div class="settings-tabs-container mb-4" style="min-height: auto;">
                     <form id="optionSettingsForm_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" 
                         class="option-settings-form" 
                         action="<?= site_url('admin/form_via_form/v3/FormQuestionCreateController/saveQuestionOptions'); ?>" 

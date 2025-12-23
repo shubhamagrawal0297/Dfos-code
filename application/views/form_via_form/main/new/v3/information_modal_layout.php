@@ -948,4 +948,12 @@ $(document).ready(function() {
         });
     });
 });
+$(document).on('click', '.show_external_view_flag', function() {
+    if ($(this).prop('checked')) {
+        $('.externalViewOptions').show();
+    } else {
+        $('.externalViewOptions').hide();
+        $('.externalViewOptions').find('input').prop('checked', false);
+    }
+});
 </script>

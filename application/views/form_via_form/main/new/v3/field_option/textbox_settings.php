@@ -37,7 +37,7 @@
     </div>
 </div>
 <!-- Case Selection Footer -->
-<div class="row w-100 align-items-center">
+<div class="row w-100 align-items-center p-4">
     <div class="col-md-12">
         <!-- Hidden field for storing selected value -->
         <input type="hidden" id="typeSettingValue_<?= $question_data->fvf_main_field_id ?>" name="type_setting_value" value="<?= $current_setting ?>">
