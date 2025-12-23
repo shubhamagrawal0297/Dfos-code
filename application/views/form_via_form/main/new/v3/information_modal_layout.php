@@ -951,27 +951,34 @@ $(document).ready(function() {
 $(document).on('click', '.show_external_view_flag', function() {
     if ($(this).prop('checked')) {
         $('.externalViewOptions').show();
+        $('.externalViewOptions').find('input').prop('disabled', false);
     } else {
         $('.externalViewOptions').hide();
         $('.externalViewOptions').find('input').prop('checked', false);
+        $('.externalViewOptions').find('input').prop('disabled', true);
     }
 });
 $(document).on('click', '.enableAttachment', function() {
     if ($(this).prop('checked')) {
         $('.emageAttachmentVal').show();
+        $('.emageAttachmentVal').find('input').prop('disabled', false);
         $('.emageAttachmentVal input[type=radio]:first').prop("checked", true);
     } else {
         $('.emageAttachmentVal').hide();
         $('.emageAttachmentVal').find('input').prop('checked', false);
+        $('.emageAttachmentVal').find('input').prop('disabled', true);
     }
 });
+
 $(document).on('click', '.isNumberVal', function() {
     if ($(this).prop('checked')) {
         $('.alphaNumericVal').show();
+        $('.alphaNumericVal').find('input').prop('disabled', false);
         $('.alphaNumericVal input[type=radio]:first').prop("checked", true);
     } else {
         $('.alphaNumericVal').hide();
         $('.alphaNumericVal').find('input').prop('checked', false);
+        $('.alphaNumericVal').find('input').prop('disabled', true);
     }
 });
 </script>
