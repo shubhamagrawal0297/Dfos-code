@@ -2229,7 +2229,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             "local_directory_path",
             "number_value_label",
             "esg_answer_formula",
-            "options_value" // @maulik@30012025 ## Add column display_type and options_value
+            "options_value", // @maulik@30012025 ## Add column display_type and options_value
+            "is_outrange_nc_enabled",
         );
 
 
@@ -2335,6 +2336,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->number_value_label);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->esg_answer_formula);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $value->is_outrange_nc_enabled);
                 // end@maulik
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
