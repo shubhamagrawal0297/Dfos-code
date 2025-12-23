@@ -71,32 +71,33 @@ $icon_base_url = site_url('assets/image_used/');
         <div class="btn-group">
             <button type="button" class="btn btn-sm btn-outline-primary settings-btn" data-field-id="<?= $field_id; ?>" data-answer-type="<?= $answer_type; ?>" 
             <?=empty($question_data->fvf_main_field_id) ? 'disabled style="color:grey;border-color:grey;"' : '';?> >
-                <i class="la la-cog"></i> Settings
+                <i class="la la-cog"></i>
             </button>
         </div>
         <?php endif; ?>
+        <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="return showInformationSettings('<?=$field_id;?>')" <?=empty($question_data->fvf_main_field_id) ? 'disabled style="color:grey;border-color:grey;"' : '';?>>
+                <i class="la la-info"></i>
+            </button>
+        </div>
     </td>
     <td>
-        <div class="dropdown">
-            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
-            </a>
-            <div class="dropdown-menu dropdown-menu-right">
-                <?php if(!empty($question_data->fvf_main_field_id)):?>
-                    <a class="dropdown-item" href="" onclick="return showInformationSettings('<?=$field_id;?>')">
-                        <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Information
-                    </a>
-                    <a class="dropdown-item cloneQuestion" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Clone</a>
-                    <?php if($question_data && $question_data->fvf_main_field_type == 'Dropdown'):?>
-                        <a class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>?redirect=<?= urlencode(current_url()); ?>">
-                            <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Information">Add Dropdown Questions
-                        </a>
-                    <?php endif;?>
-                    <a class="dropdown-item" href="" onclick="return deleteQuestion(<?=$field_id;?>)">
-                        <img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="Delete Question">Delete
-                    </a>
-                <?php endif;?>
+        <?php if(!empty($question_data->fvf_main_field_id)):?>
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-outline-primary cloneQuestion" href="#" >
+                    <i class="la la-clone" alt="Clone Question"></i>
+                </button>
             </div>
-        </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="return deleteQuestion(<?=$field_id;?>)" >
+                    <i class="la la-trash"></i>
+                </button>
+            </div>
+            <?php if($question_data && $question_data->fvf_main_field_type == 'Dropdown'):?>
+                <a type="button" class="btn btn-sm btn-outline-primary" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>?redirect=<?= urlencode(current_url()); ?>" target="_blank">
+                    <i class="la la-plus" alt="Add Dropdown Questions"></i>
+                </a>
+            <?php endif;?>
+        <?php endif;?>
     </td>
 </tr>

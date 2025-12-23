@@ -160,10 +160,10 @@ tfoot tr td {
                             <tr>
                                 <th style="width: 10%; border-right: 1px solid #dee2e6 !important;">Field ID</th>
                                 <th style="width: 38%; border-right: 1px solid #dee2e6 !important;">Question</th>
-                                <th style="width: 18%; border-right: 1px solid #dee2e6 !important;">Answer Types</th>
+                                <th style="width: 12%; border-right: 1px solid #dee2e6 !important;">Answer Types</th>
                                 <th style="width: 15%;border-right: 1px solid #dee2e6 !important;">Universal Tag ID</th>
                                 <th style="width: 10%; border-right: 1px solid #dee2e6 !important;">Settings</th>
-                                <th style="width: 10%;">Action</th>
+                                <th style="width: 15%;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="questionsTableBody">
@@ -451,7 +451,7 @@ $(document).ready(function() {
         const existingModal = $('#settingsModal_' + fieldId);
         if (existingModal.length && existingModal.hasClass('show')) {
             existingModal.modal('show');
-            $btn.html('<i class="la la-cog"></i> Settings').prop('disabled', false);
+            $btn.html('<i class="la la-cog"></i>').prop('disabled', false);
             return;
         }
         
@@ -499,11 +499,11 @@ $(document).ready(function() {
                 });
 
                 // Reset button
-                $btn.html('<i class="la la-cog"></i> Settings').prop('disabled', false);
+                $btn.html('<i class="la la-cog"></i>').prop('disabled', false);
             },
             error: function(xhr, status, error) {
                 alert('Error loading settings: ' + error);
-                $btn.html('<i class="la la-cog"></i> Settings').prop('disabled', false);
+                $btn.html('<i class="la la-cog"></i>').prop('disabled', false);
             }
         });
     });
