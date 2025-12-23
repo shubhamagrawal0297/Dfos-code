@@ -838,7 +838,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
-        let showRemark = true;
+        // let showRemark = true;
+        let showRemark = false; //@mitesh@22122025
         checkNumberRange(thiselement, range_object, cloneId, questionCounter, callFrom, showRemark);
         var fields_array = (validation_fields && validation_fields.trim() !== "") ? JSON.parse(validation_fields) : (validationFields ? JSON.parse(validationFields) : false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
         if (!fields_array) {
@@ -896,7 +897,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             }
                             if(is_remark_outrange == 1)
                             {
-                                $("#answer_remark_div_" + selector).css('display', 'block'); 
+                                //@mitesh@22122025
+                                hideShowRemark(true, key, cloneId, questionCounter, callFrom); 
                             }
                         }
                     }
@@ -1601,6 +1603,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
         }
 
+        //@mitesh@25122025
+        if(!is_remark_outrange)
+        {
+            is_remark_outrange = $(thiselement).attr('is_remark_outrange');
+        }
+
+        //@mitesh@22122025
+        if(is_remark_outrange == 0)
+        {
+            hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
+        }
+
         var parts = current_val ? current_val.split('.') : [];
         if (parts.length > 1 && parts[1].length > 4) {
             $(thiselement).val(parts[0] + '.' + parts[1].substr(0, 4)); // Limit to 4 digits after decimal
@@ -1614,7 +1628,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(thiselement).attr('style', 'border-color:red !important');
 
             if (showRemark) {
-                $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
+                // $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
+                //@mitesh@22122025
+                hideShowRemark(true, question_id, cloneId, questionCounter, callFrom);
             }
 
             // @mitesh@25042025#is_outrange_nc_enabled
