@@ -16,9 +16,9 @@ class Migration_Alter_reference_audit_id extends CI_Migration {
                 $this->db->query($sql);
             } else {
                 echo "Column 'reference_audit_id' added in '{$row->data_model_table_name}'.\n";
-                // $sql = "ALTER TABLE `{$row->data_model_table_name}`
-                //     ADD COLUMN `reference_audit_id` VARCHAR(255) NULL";
-                // $this->db->query($sql);
+                $sql = "ALTER TABLE `{$row->data_model_table_name}`
+                    ADD COLUMN `reference_audit_id` VARCHAR(255) NULL";
+                $this->db->query($sql);
             }
         }
     }
