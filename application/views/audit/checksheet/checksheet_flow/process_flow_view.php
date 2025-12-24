@@ -4,6 +4,14 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 $login_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
 $process_flow_type = $this->input->get('type');
 $this->load->view("layout/header");
+
+//@Nilesh@24122025#RemarkDynamicLabel
+$remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+    array(
+        'labelKey' => 'label_clone_remark',
+        'module_id' => $this->module_id
+    )
+);
 ?>
 
 <style type="text/css">
@@ -43,7 +51,7 @@ $this->load->view("layout/header");
                         <th>Resource</th>
                         <th>Users</th>
                         <th>Approver</th>
-                        <th>Clone Remark</th>
+                        <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
                         <?php if($user_role == 2) : ?>
                             <th>Send To Master</th>
                         <?php endif; ?>
@@ -94,7 +102,7 @@ $this->load->view("layout/header");
                                     <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?=site_url();?>admin/temperatureList/<?=$value->parameter_id;?>?alarm_id=<?=$value->alarm_id;?>" title="Trigger"><img src="<?= site_url(); ?>/assets/image_used/clock.svg"  width="16px" ></a>
                             <?php } ?>
 
-                            <a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(<?=$value->alarm_id;?>,'<?=$value->alarm_name;?>')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg"  width="16px" ></a>;
+                            <a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(<?=$value->alarm_id;?>,'<?=$value->alarm_name;?>')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg"  width="16px" ></a>
 
                             <a class="mr-2 config-btn" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="javascript:void(0)"  rel="<?=$value->alarm_id;?>" data-id="<?=$value->alarm_process_status;?>" title="Status Config"><img src="<?= site_url(); ?>/assets/image_used/checksheet-control.svg"  width="16px" ></a>
 
@@ -273,7 +281,7 @@ $this->load->view("layout/header");
                                 <div class="select_error"></div>
                             </div>
                             <div class="remarkFD">
-                                <label class="form-group remark" for="remark"> Clone Remark <span style="color:red;">*</span></label>
+                                <label class="form-group remark" for="remark"><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
                                 <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
                                 <div class="remark_error"></div>
                             </div>
