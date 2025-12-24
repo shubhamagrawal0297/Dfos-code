@@ -855,6 +855,21 @@ $remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
 <!-- @Nilesh@24/12/2025 - Improvement - We can give clone feature for iOT workflows -->
 <script type="text/javascript">
+    $(document).ready(function() {
+        $('#versionCopy').on('submit', function() {
+            // 1. Select the submit button
+            var btn = $(this).find('button[type="submit"]');
+            
+            // 2. Disable it so it can't be clicked again
+            btn.attr('disabled', true);
+            
+            // 3. Optional: Add a spinner or change text so the user knows it's working
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Cloning...');
+            
+            // Return true to allow the form to actually submit to the server
+            return true; 
+        });
+    });
     /**
      * Opens the checksheet cloning modal with appropriate options 
      */
