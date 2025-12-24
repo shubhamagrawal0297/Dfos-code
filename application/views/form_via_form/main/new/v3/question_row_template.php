@@ -61,7 +61,7 @@ $icon_base_url = site_url('assets/image_used/');
             <option value="DrillDown" data-rel="<?= $icon_base_url; ?>external-drive.svg" <?= $answer_type == 'DrillDown' ? 'selected' : ''; ?>>DrillDown</option>
     </td>
     <td style="border-right: 1px solid #dee2e6 !important;">
-        <input type="text" name="tag_id[]" value="<?= htmlspecialchars($tag_id); ?>" class="form-control tag-id" placeholder="Enter tag ID">
+        <input type="number" name="tag_id[]" value="<?= htmlspecialchars($tag_id); ?>" class="form-control tag-id" placeholder="Enter tag ID">
     </td>
     <td style="border-right: 1px solid #dee2e6 !important;">
         <?php

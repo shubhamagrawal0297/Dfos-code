@@ -281,7 +281,7 @@
                                                     <!-- @end-shraddha code -->
                                                             
                                                     <!-- @kiran@16042025- Date Auto select based on flag-->
-                                                    <div class="col-md-3 border" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= (isset($qvalue->answer_type) && $qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>;">
+                                                    <div class="col-md-3 border" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= (isset($qvalue->answer_type) && $qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>">
                                                         <span class="m-switch m-switch--outline m-switch--warning">
                                                             <label class="round-switch">
                                                                 <input type="checkbox" name="is_defaultdate_selected" value="1" <?= (isset($qvalue->is_defaultdate_selected) && $qvalue->is_defaultdate_selected == 1) ? "checked" : ''; ?>>

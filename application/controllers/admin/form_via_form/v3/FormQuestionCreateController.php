@@ -245,7 +245,7 @@ class FormQuestionCreateController extends CI_Controller {
         $question_id = $this->input->post('question_id') ?: $field_id;
         
         // Load question data from database
-        $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*,fvf_main_field_id as question_id");
+        $question_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "*,fvf_main_field_id as question_id,fvf_main_field_type as answer_type");
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show,module_id,company_id");
         
         $ncapprovers = $this->getNCApprovers($formData->company_id,$formData->module_id);
@@ -1095,7 +1095,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'drilldown_exclude_same_option' => isset($postData['drilldown_exclude_same_option']) ? 1 : 0,
                 'is_outrange_nc_enabled' => isset($postData['is_outrange_nc_enabled']) ? 1 : 0,
                 'is_sku_reference_field' => isset($postData['is_sku_reference_field']) ? 1 : 0,
-                'question_nc_approvers' => $postData['question_nc_approvers'] ?? NULL,           
+                'question_nc_approvers' => $postData['question_nc_approvers'] && is_array($postData['question_nc_approvers']) ? implode(',',$postData['question_nc_approvers']) : NULL,
                 'displayIngreaterEqual' => isset($postData['displayIngreaterEqual']) ? 1 : 0,
                 'displayInlesserEqual' => isset($postData['displayInlesserEqual']) ? 1 : 0,
                 'is_attachment_mandatory_required' => isset($postData['is_attachment_mandatory_required']) ? 1 : 0,

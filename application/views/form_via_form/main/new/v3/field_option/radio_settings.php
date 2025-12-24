@@ -7,27 +7,28 @@ $answer_options = isset($answer_options) ? $answer_options : [];
 
 // Generate empty row template for JavaScript
 $empty_row_html = '';
+$new_random_id = 'new_'.time().rand(10,100);
 ob_start();
 ?>
 <tr class="new-option-row">
     <td>
         <div class="form-group mb-0">
-            <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Radio Name">
+            <input type="text" name="answer_option[<?=$new_random_id;?>]" value="" class="form-control m-input" placeholder="Enter Radio Name">
         </div>
     </td>
     <td>
         <div class="form-group mb-0">
-            <input type="text" name="ans_option_value[]" value="" class="form-control m-input" placeholder="Enter Radio Value">
+            <input type="text" name="ans_option_value[<?=$new_random_id;?>]" value="" class="form-control m-input" placeholder="Enter Radio Value">
         </div>
     </td>
     <td>
-        <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[]">
+        <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[<?=$new_random_id;?>]">
     </td>
     <td>
         <div class="form-group mb-0">
             <div class="m-checkbox-inline">
                 <label class="m-checkbox m-checkbox--brand">
-                    <input type="checkbox" value="1" name="is_notok_flag[]" class="IsNotOkFlag" />
+                    <input type="checkbox" value="1" name="is_notok_flag[<?=$new_random_id;?>]" class="IsNotOkFlag" />
                     <span></span>
                 </label>
             </div>
@@ -37,7 +38,7 @@ ob_start();
         <div class="form-group mb-0">
             <div class="m-checkbox-inline">
                 <label class="m-checkbox m-checkbox--brand">
-                    <input type="checkbox" value="1" name="is_option_remark_required[]" class="dataFlag" />
+                    <input type="checkbox" value="1" name="is_option_remark_required[<?=$new_random_id;?>]" class="dataFlag" />
                     <span></span>
                 </label>
             </div>
@@ -47,7 +48,7 @@ ob_start();
         <div class="form-group mb-0">
             <div class="m-checkbox-inline">
                 <label class="m-checkbox m-checkbox--brand">
-                    <input type="checkbox" value="1" name="enable_color_code_flag[]" class="enableColorCodeFlag" />
+                    <input type="checkbox" value="1" name="enable_color_code_flag[<?=$new_random_id;?>]" class="enableColorCodeFlag" />
                     <span></span>
                 </label>
             </div>
@@ -55,7 +56,7 @@ ob_start();
     </td>
     <td>
         <div class="form-group mb-0">
-            <input type="color" name="is_color_flag[]" value="#000000" class="form-control color-picker">
+            <input type="color" name="is_color_flag[<?=$new_random_id;?>]" value="#000000" class="form-control color-picker">
         </div>
     </td>
     <td>
@@ -213,20 +214,26 @@ function addRadioOption(fieldId) {
     var randomId = 'new_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
     // Get the template from PHP
     var template = '<?= $empty_row_js ?>';
-    // Replace all field names with random ID
+    
+    // PHP random ID that needs to be replaced
+    var phpRandomId = '<?= $new_random_id; ?>';
+    
+    // Replace all field names with new random ID
     template = template
-        .replace(/name="answer_option\[\]"/g, 'name="answer_option[' + randomId + ']"')
-        .replace(/name="ans_option_value\[\]"/g, 'name="ans_option_value[' + randomId + ']"')
-        .replace(/name="ans_option_image\[\]"/g, 'name="ans_option_image[' + randomId + ']"')
-        .replace(/name="is_notok_flag\[\]"/g, 'name="is_notok_flag[' + randomId + ']"')
-        .replace(/name="is_option_remark_required\[\]"/g, 'name="is_option_remark_required[' + randomId + ']"')
-        .replace(/name="enable_color_code_flag\[\]"/g, 'name="enable_color_code_flag[' + randomId + ']"')
-        .replace(/name="is_color_flag\[\]"/g, 'name="is_color_flag[' + randomId + ']"');
+        .replace(new RegExp('name="answer_option\\[' + phpRandomId + '\\]"', 'g'), 'name="answer_option[' + randomId + ']"')
+        .replace(new RegExp('name="ans_option_value\\[' + phpRandomId + '\\]"', 'g'), 'name="ans_option_value[' + randomId + ']"')
+        .replace(new RegExp('name="ans_option_image\\[' + phpRandomId + '\\]"', 'g'), 'name="ans_option_image[' + randomId + ']"')
+        .replace(new RegExp('name="is_notok_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_notok_flag[' + randomId + ']"')
+        .replace(new RegExp('name="is_option_remark_required\\[' + phpRandomId + '\\]"', 'g'), 'name="is_option_remark_required[' + randomId + ']"')
+        .replace(new RegExp('name="enable_color_code_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="enable_color_code_flag[' + randomId + ']"')
+        .replace(new RegExp('name="is_color_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_color_flag[' + randomId + ']"');
+    
     // Add data-random-id attribute to the remove button
     template = template.replace(
-        /data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>/g,
+        /data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>"/g,
         'data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" data-random-id="' + randomId + '"'
     );
+    
     $(tableId + ' tbody').append(template);
 }
 
@@ -234,5 +241,4 @@ function addRadioOption(fieldId) {
 window.addOptionRow_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?> = function() {
     addRadioOption('<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>');
 };
-
 </script>

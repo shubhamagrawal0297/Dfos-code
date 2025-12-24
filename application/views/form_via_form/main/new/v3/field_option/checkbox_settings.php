@@ -7,19 +7,20 @@ $answer_options = isset($answer_options) ? $answer_options : [];
 
 // Generate empty row template for JavaScript
 $empty_row_html = '';
+$new_random_id = 'new_'.time().rand(10,100);
 ob_start();
 ?>
 <tr class="new-option-row">
     <td style="width: 60%;">
         <div class="form-group mb-0">
-            <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Checkbox Value" required>
+            <input type="text" name="answer_option[<?=$new_random_id;?>]" value="" class="form-control m-input" placeholder="Enter Checkbox Value" required>
         </div>
     </td>
     <td style="width: 30%;">
         <div class="form-group mb-0">
             <div class="m-checkbox-inline">
                 <label class="m-checkbox m-checkbox--brand">
-                    <input type="checkbox" value="1" name="is_option_remark_required[]" class="dataFlag" />
+                    <input type="checkbox" value="1" name="is_option_remark_required[<?=$new_random_id;?>]" class="dataFlag" />
                     Is Remark Required
                     <span></span>
                 </label>
@@ -121,15 +122,21 @@ function addCheckboxOption(fieldId) {
     var randomId = 'new_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
     // Get the template from PHP
     var template = '<?= $empty_row_js ?>';
-    // Replace all field names with random ID
+    
+    // Get the PHP random ID from the template
+    var phpRandomId = '<?= $new_random_id; ?>';
+    
+    // Replace all field names with new random ID
     template = template
-        .replace(/name="answer_option\[\]"/g, 'name="answer_option[' + randomId + ']"')
-        .replace(/name="is_option_remark_required\[\]"/g, 'name="is_option_remark_required[' + randomId + ']"');
+        .replace(new RegExp('name="answer_option\\[' + phpRandomId + '\\]"', 'g'), 'name="answer_option[' + randomId + ']"')
+        .replace(new RegExp('name="is_option_remark_required\\[' + phpRandomId + '\\]"', 'g'), 'name="is_option_remark_required[' + randomId + ']"');
+    
     // Add data-random-id attribute to the remove button
     template = template.replace(
-        /data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>/g,
+        /data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>"/g,
         'data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" data-random-id="' + randomId + '"'
     );
+    
     $(tableId + ' tbody').append(template);
 }
 
