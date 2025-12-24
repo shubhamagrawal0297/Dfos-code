@@ -6803,19 +6803,11 @@ class DashboardController extends CI_Controller
 
                 $module_list = array_values($filteredModules);
             }
-
-            #@Nilesh@24122025#- sorting error in old ui module listing screen not shwoing department order correctly resolved.
-            
+   
             // Sort the array by module_category_id in descending order
             usort($module_list, function ($a, $b) {
                 return strcmp($b->module_category_id, $a->module_category_id);
             });
-
-            // usort($module_list, function ($a, $b) {
-            //     return strcmp($a->order_sequence, $b->order_sequence);
-            // });
-
-            #@end@Nilesh
 
             // Group the sorted array by module_category_id
             $grouped = [];
