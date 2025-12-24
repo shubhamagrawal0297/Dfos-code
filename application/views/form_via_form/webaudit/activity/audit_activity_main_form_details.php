@@ -42,11 +42,11 @@
     }
 
     .m-accordion .m-accordion__item .m-accordion__item-head.collapsed .m-accordion__item-mode>i:before {
-        content: "\f113";
+        content: "\f110";
     }
 
     .m-accordion .m-accordion__item .m-accordion__item-head .m-accordion__item-mode>i:before {
-        content: "\f110";
+        content: "\f113";
     }
 
     .task-icon {
@@ -57,6 +57,12 @@
         vertical-align: super;
         margin-bottom: 6px;
         margin-top: 17px;
+    }
+    .expandAll .la-plus:before {
+        content: "\f110";
+    }
+    .collapsedAll .la-plus:before {
+        content: "\f113";
     }
 </style>
 
@@ -71,6 +77,13 @@ if(isset($call_from) && $call_from == "audit_screen")
 if (!empty($main_form)) {
 ?>
     <div class="m-accordion__item lineno-78 main_form_accordian">
+        <div style="position:absolute; margin-top:15px; right:80px; top:12px;">
+            <div class="btn btn-default expandAll expCollbtn" style="background-color:#F8FAFC">
+                <text>Expand All</text>
+                <i class="la la-plus" style="color:#575962; margin-left:5px"></i>
+            </div>
+            
+        </div>
         <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab"
             id="m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_<?= $main_form->lastAuditData->fvf_main_audit_id ?>_head"
             data-toggle="collapse"
@@ -417,4 +430,6 @@ if (!empty($secondary_forms)) {
             });
         }
     }
+
+    
 </script>
