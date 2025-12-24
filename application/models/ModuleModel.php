@@ -83,7 +83,7 @@ Class ModuleModel extends CI_Model
         $path = site_url()."uploads/module_image/";
         
         $sql = "SELECT *, IFNULL(module_bgcolor,'') as module_bgcolor, CASE WHEN module_image !='' THEN CONCAT('".$path."','',module_image) ELSE '' END as module_image 
-            ,CASE WHEN module_department ='0' THEN 'Others' ELSE (select master_name from tbl_department_master where id = modules.module_department) END as module_category,CASE WHEN module_department ='0' THEN (SELECT MAX(id) FROM tbl_department_master) ELSE (select order_sequence from tbl_department_master where id = modules.module_department) END as order_sequence,'".$is_module_category."' as is_module_category,module_department as module_category_id
+            ,CASE WHEN module_department ='0' THEN 'Others' ELSE (select master_name from tbl_department_master where id = modules.module_department) END as module_category,'".$is_module_category."' as is_module_category,module_department as module_category_id
 
             FROM modules WHERE deleted_at = '0000-00-00 00:00:00'";
 
