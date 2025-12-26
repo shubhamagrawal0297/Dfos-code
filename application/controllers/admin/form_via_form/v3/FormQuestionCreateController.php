@@ -630,6 +630,7 @@ class FormQuestionCreateController extends CI_Controller {
                     // Update existing option
                     $this->Sitefunction->updateData("form_via_form_main_field_options", "fvf_main_field_option_id", $option_id, $option_data);
                     $processed_ids[] = $option_id;
+                    $db_option_id = $option_id;
                 } else {
                     // Insert new option
                     $option_data['fvf_main_field_id'] = $field_id;
@@ -637,12 +638,12 @@ class FormQuestionCreateController extends CI_Controller {
                     $new_option_id = $this->Sitefunction->insertData("form_via_form_main_field_options", $option_data);
                     if ($new_option_id) {
                         $processed_ids[] = $new_option_id;
-                        $option_id = $new_option_id; // Update for file upload
+                        $db_option_id = $new_option_id; // Update for file upload
                     }
                 }
                 
-                // Handle image upload
-                $this->handleOptionImageUpload($option_id);
+                // Handle image upload //$db_option_id - id which is stored in db , $option_id - it will be like new_434343_34 first time when option is not stored
+                $this->handleOptionImageUpload($option_id,$db_option_id);
             }
         }
         
@@ -663,66 +664,53 @@ class FormQuestionCreateController extends CI_Controller {
             'deleted' => count($deleted_ids) + count($options_to_delete)
         ]);
     }
-    private function handleOptionImageUpload($option_id) {
-        // Check if file was uploaded
-        if (isset($_FILES['ans_option_image']) && 
-            isset($_FILES['ans_option_image']['name'][$option_id]) && 
-            !empty($_FILES['ans_option_image']['name'][$option_id])) {
-            // Check if there's actually a file uploaded (not just an empty entry)
-            if ($_FILES['ans_option_image']['error'][$option_id] === 0 && 
-                $_FILES['ans_option_image']['size'][$option_id] > 0) {
-                
-                $config['upload_path'] = IMAGES_UPLOAD_DISPLAY_PATH.'form_via_form/option_image/';
-                $config['allowed_types'] = 'jpg|jpeg|png|gif|webp';
-                $config['max_size'] = 2048; // 2MB
-                $config['file_name'] = time().rand(10, 50);
-                $config['overwrite'] = true;
-                
-                $this->load->library('upload', $config);
-                
-                // For CI's do_upload to work with array file inputs,
-                // we need to restructure the $_FILES array
-                $file_data = [
-                    'name' => $_FILES['ans_option_image']['name'][$option_id],
-                    'type' => $_FILES['ans_option_image']['type'][$option_id],
-                    'tmp_name' => $_FILES['ans_option_image']['tmp_name'][$option_id],
-                    'error' => $_FILES['ans_option_image']['error'][$option_id],
-                    'size' => $_FILES['ans_option_image']['size'][$option_id]
-                ];
-                
-                // Temporarily set the restructured file data
-                $_FILES['option_image_temp'] = $file_data;
-                
-                if ($this->upload->do_upload('option_image_temp')) {
-                    $upload_data = $this->upload->data();
-                    
-                    // Clean up temporary file reference
-                    unset($_FILES['option_image_temp']);
-                    
-                    // Update option with new image
-                    $update_data = [
-                        'fvf_main_field_option_image' => $upload_data['file_name'],
-                        'updated_at' => CURRENT_DATETIME
-                    ];
-                    
-                    $this->Sitefunction->updateData(
-                        "form_via_form_main_field_options", 
-                        "fvf_main_field_option_id", 
-                        $option_id, 
-                        $update_data
-                    );
-                    
-                    return $upload_data['file_name'];
-                } else {
-                    // Clean up temporary file reference
-                    unset($_FILES['option_image_temp']);
-                    log_message('error', 'Upload failed: ' . $this->upload->display_errors());
-                    return false;
-                }
-            }
-        }
+    private function handleOptionImageUpload($optionId, $dbOptionId): bool
+    {
+        // 1. Validate file upload exists and is valid
+        $isFileUploaded = isset($_FILES['ans_option_image']['name'][$optionId]) && 
+                        !empty($_FILES['ans_option_image']['name'][$optionId]);
         
-        return false;
+        $hasNoUploadErrors = $_FILES['ans_option_image']['error'][$optionId] === 0;
+        $hasValidFileSize = $_FILES['ans_option_image']['size'][$optionId] > 0;
+        
+        if (!$isFileUploaded || !$hasNoUploadErrors || !$hasValidFileSize) {
+            return false;
+        }
+
+        // 2. Prepare upload data
+        $uploadPath = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/option_image/';
+        
+        $fileData = [
+            'name'     => $_FILES['ans_option_image']['name'][$optionId],
+            'type'     => $_FILES['ans_option_image']['type'][$optionId],
+            'tmp_name' => $_FILES['ans_option_image']['tmp_name'][$optionId],
+            'error'    => $_FILES['ans_option_image']['error'][$optionId],
+            'size'     => $_FILES['ans_option_image']['size'][$optionId]
+        ];
+        
+        // 3. Upload file
+        $_FILES['option_image_temp'] = $fileData;
+        $fileName = $this->ImageUpload->file_upload($uploadPath, 'option_image_temp');
+        unset($_FILES['option_image_temp']);
+        
+        if (!$fileName) {
+            return false;
+        }
+
+        // 4. Update database
+        $updateData = [
+            'fvf_main_field_option_image' => $fileName,
+            'updated_at' => CURRENT_DATETIME
+        ];
+        
+        $this->Sitefunction->updateData(
+            "form_via_form_main_field_options", 
+            "fvf_main_field_option_id", 
+            $dbOptionId, 
+            $updateData
+        );
+        
+        return true;
     }
     private function saveRangeFieldOptions($field_id, $answer_type){
         //Number

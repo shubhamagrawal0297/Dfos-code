@@ -272,12 +272,11 @@
             const currentChecksheetId = `<?=$selected_checksheet_id;?>`;
             
             console.log('Initial load - Module ID:', currentModuleId, 'Checksheet ID:', currentChecksheetId);
-            
-            if (currentModuleId) {
+            if (currentModuleId && currentModuleId != 0) {
                 // If module is selected, load checksheets first
                 loadChecksheets(currentModuleId);
             }
-            if (currentChecksheetId) {
+            if (currentChecksheetId && currentChecksheetId != 0) {
                 // If no module but checksheet is selected, load questions directly
                 loadQuestions(currentChecksheetId);
             }
