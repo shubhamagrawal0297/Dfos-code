@@ -190,17 +190,38 @@ class FormViaFormReportController extends CI_Controller
         foreach ($arr as $id) {
 
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $updateData, 'fvf_main_ans_id', $id);
+            $auditIdQueue = $this->Sitefunction->getAuditId($id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         }
 
         //$removeArr = explode(",",$remove_idArr);
         foreach ($removeArr as $id) {
 
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $removeData, 'fvf_main_ans_id', $id);
+            $auditIdQueue = $this->Sitefunction->getAuditId($id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         }
 
 
         foreach ($defaultIdArr as $key => $id) {
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $updateData, 'fvf_main_ans_id', $id);
+            $auditIdQueue = $this->Sitefunction->getAuditId($id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         }
     }
 
@@ -2639,12 +2660,27 @@ class FormViaFormReportController extends CI_Controller
                 $this->db->query("UPDATE form_via_form_sub_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_sub_audit_id IN (SELECT fvf_sub_audit_id FROM form_via_form_sub_audits WHERE fvf_main_audit_id = '" . $fvf_main_audit_id[$i] . "')");
                 $this->Sitefunction->updateData("material_store", "audit_id", $fvf_main_audit_id[$i], $delete_audit);
 
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id[$i], 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteMultipleAuditData - For Audit ID');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+                
                 // deleted data in addition tables as required #vipin@18May2023                
                 $update = array('audit_id' => 0);
                 $this->Sitefunction->updateData("form_via_form_schedule_intervals", "audit_id", $fvf_main_audit_id[$i], $update);
                 $this->Sitefunction->updateData("form_via_form_main_audits", "linked_mainaudit_id", $fvf_main_audit_id[$i], $delete_audit);
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers", "linked_mainaudit_id", $fvf_main_audit_id[$i], $delete_audit);
                 //end deleted data in addition tables as required
+
+                $auditIdData = $this->Sitefunction->getAuditIdFromLinkedAuditId($fvf_main_audit_id[$i]);
+                if($auditIdData)
+                {
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($auditIdData, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteMultipleAuditData - For Linked Audit Id');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                }
+                
+                $this->Sitefunction->addQueueForDeleteCompany($fvf_main_audit_id[$i],'audit_id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
 
                 #ActivityLog-start
                 $logData = [
@@ -2713,12 +2749,24 @@ class FormViaFormReportController extends CI_Controller
             $this->db->query("UPDATE form_via_form_sub_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_sub_audit_id IN (SELECT fvf_sub_audit_id FROM form_via_form_sub_audits WHERE fvf_main_audit_id = '" . $fvf_main_audit_id . "')");
             $this->Sitefunction->updateData("material_store", "audit_id", $fvf_main_audit_id, $delete_audit);
 
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteFormAudit - For Audit ID');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             // deleted data in addition tables as required #vipin@18May2023
             $update = array('audit_id' => 0);
             $this->Sitefunction->updateData("form_via_form_schedule_intervals", "audit_id", $fvf_main_audit_id, $update);
             $this->Sitefunction->updateData("form_via_form_main_audits", "linked_mainaudit_id", $fvf_main_audit_id, $delete_audit);
             $this->Sitefunction->updateData("form_via_form_main_audit_answers", "linked_mainaudit_id", $fvf_main_audit_id, $delete_audit);
             //end deleted data in addition tables as required
+
+            $auditIdData = $this->Sitefunction->getAuditIdFromLinkedAuditId($fvf_main_audit_id);
+            if($auditIdData)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdData, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteFormAudit - For Linked Audit Id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
 
             #ActivityLog-start
             $logData = [
@@ -3171,6 +3219,14 @@ class FormViaFormReportController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue,'application/controllers/admin/form_via_form/FormViaFormReportController.php > auditMainEditAction');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
+
         $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", array("fvf_main_ans_id" => $fvf_main_ans_id), "fvf_main_audit_id")[0] ?? "";
         if ($audit_data->fvf_main_audit_id) {
             $update_adt = array("is_hide_inserted" => 0);
@@ -3458,6 +3514,10 @@ class FormViaFormReportController extends CI_Controller
         $this->db->query("UPDATE form_via_form_main_audits SET created_at = CONCAT('" . $audit_date . " ', TIME(created_at)) , updated_at = CONCAT('" . $audit_date . " ', TIME(updated_at)) , proxy_date = CONCAT('" . $proxy_date . " ', TIME(proxy_date)) WHERE fvf_main_audit_id = " . $fvf_main_audit_id . "");
 
         $this->db->query("UPDATE form_via_form_main_audit_answers SET created_at = CONCAT('" . $audit_date . " ', TIME(created_at)) , updated_at = CONCAT('" . $audit_date . " ', TIME(updated_at)) WHERE fvf_main_audit_id = " . $fvf_main_audit_id . "");
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormReportController.php > auditDateChangeStore');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
 
         $this->session->set_flashdata('success', 'Audit date changed for audit_id.' . $fvf_main_audit_id);
         redirect($_SERVER['HTTP_REFERER']);

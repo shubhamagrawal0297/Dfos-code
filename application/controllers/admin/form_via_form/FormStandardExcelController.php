@@ -249,6 +249,7 @@ class FormStandardExcelController extends CI_Controller {
             'number_min_range' => ['default' => 0.0000],
             'number_max_range' => ['default' => 0.0000],
             'is_remark_outrange' => ['default' => 0],
+            'is_outrange_nc_enabled' => ['default' => 0],
             'scoring_min_range' => ['default' => 0],
             'scoring_max_range' => ['default' => 0],
             'scoring_step_range' => ['default' => 0],
@@ -517,7 +518,7 @@ class FormStandardExcelController extends CI_Controller {
             "local_directory_path" => $rowData['local_directory_path'],
             "number_value_label" => $rowData['number_value_label'],
             "is_info_display_view" => $rowData['is_info_display_view'],
-            "is_outrange_nc_enabled" => 0,
+            "is_outrange_nc_enabled" => $rowData['is_outrange_nc_enabled'] ?? 0,
             "created_at" => CURRENT_DATETIME
         );
         
