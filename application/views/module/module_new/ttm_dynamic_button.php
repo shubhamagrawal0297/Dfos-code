@@ -108,7 +108,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                             <?php if ($button_url_type == 1): ?>
                                 <div class="noteSection">
                                     <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id} , {module_id} , {nc_id} ,
-                                        {form_id} , {section_id}</P>
+                                        {form_id} , {section_id} , {question_answer_id}</P>
                                 </div>
                             <?php endif; ?>
                         </div>

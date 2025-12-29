@@ -157,7 +157,7 @@ class ModuleDynamicButtonController extends CI_Controller
             $insert_data['updated_at'] = CURRENT_DATETIME;
             $this->Sitefunction->updateData("modules_url","modules_url_id",$modules_url_id,$insert_data);
             $this->session->set_flashdata('success', 'Updated Successfully');
-            $url_redirect = 'admin/module/formviaform/ttm-dynamic-button?module_id='.$moduleId;
+            $url_redirect = 'admin/module/formviaform/ttm-dynamic-button?module_id='.$moduleId."&button_url_type=".$button_url_type;
         } else {
             $insert_data['created_at'] = CURRENT_DATETIME;
             $modules_url_id = $this->Sitefunction->insertData("modules_url",$insert_data);
