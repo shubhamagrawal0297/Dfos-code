@@ -84,7 +84,7 @@ if ($mainform_data->is_secondary == 1) {
             <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == HERO_URL && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
             
             <?php
-            if($is_informationform == 0)
+            if($is_informationform == 0 && false)
             {
             ?>
             <div class="row" style="padding-top: 19px;display:block">
@@ -218,7 +218,7 @@ if ($mainform_data->is_secondary == 1) {
             {
             ?>
                 <?php
-                if(false)
+                if(true)
                 {
                 ?>
                 <!-- standard excel hide -->
@@ -414,7 +414,7 @@ if ($mainform_data->is_secondary == 1) {
                 } else if ((($_SERVER['HTTP_HOST'] == HERO_URL && !in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && !in_array($modDept, [70, 71])))) {
             ?>
                 <?php
-                if(false)
+                if(true)
                 {
                 ?>
                 <!-- standard excel show -->
@@ -540,7 +540,7 @@ if ($mainform_data->is_secondary == 1) {
             <?php } else {  ?>
                 <!-- standard excel show -->
                 <?php
-                if(false)
+                if(true)
                 {
                 ?>
                 <div class="row" style="display:block">
