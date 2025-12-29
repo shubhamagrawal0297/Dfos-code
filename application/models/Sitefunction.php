@@ -2359,7 +2359,7 @@ class SiteFunction extends CI_Model
     }
 
     //@mitesh@09122025#ProcessQueueForFvfCombined
-    public function addQueueForFvfCombined($auditId)
+    public function addQueueForFvfCombined($auditId,$call_from = '')
     {
         if(isWorkspaceUrl())
         {
@@ -2378,6 +2378,7 @@ class SiteFunction extends CI_Model
             $insertJob = [
                 'job_type' => 'manage_fvf_combined',
                 'payload'  => json_encode([
+                    'call_from'=>$call_from,
                     'audit_id'=>$auditId,
                     'api_url'=>site_url() . "api/v3/queue-job-worker/".$auditId //passing api url to be call as there is issue in creating dynamic api url in cli 
                 ]),
@@ -2391,5 +2392,41 @@ class SiteFunction extends CI_Model
             $this->Sitefunction->processJob($jobId);
             //end@mitesh@19112025
         }
+    }
+
+    public function addQueueForDeleteCompany($id,$field)
+    {
+        if(isWorkspaceUrl())
+        {
+            // $fvfCombinedTable = "fvf_combined_product";
+            $fvfCombinedTable = "fvf_combined";
+            $this->db->where($field, $id)->update($fvfCombinedTable, [
+                'deleted_at' => date("Y-m-d H:i:s"),
+            ]);
+        }
+    }
+
+    public function getAuditId($answerId)
+    {
+        $where = ['fvf_main_ans_id'=>$answerId];
+        $auditId = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_audit_answers',$where,'fvf_main_audit_id');
+
+        if($auditId)
+        {
+            return $auditId->fvf_main_audit_id;
+        }
+        return false;
+    }
+
+    public function getAuditIdFromLinkedAuditId($id)
+    {
+        $where = ['linked_mainaudit_id'=>$id];
+        $auditId = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_audit_answers',$where,'fvf_main_audit_id');
+
+        if($auditId)
+        {
+            return $auditId->fvf_main_audit_id;
+        }
+        return false;
     }
 }

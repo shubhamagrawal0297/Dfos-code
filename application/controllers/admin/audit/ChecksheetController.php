@@ -275,6 +275,7 @@ class ChecksheetController extends CI_Controller {
     }
     public function create_process_flow_view()
     {
+
         // @Nilesh@25082025##-get theme type(newUi/OldUI) from the user login 
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
@@ -286,7 +287,13 @@ class ChecksheetController extends CI_Controller {
         // echo "<pre>";print_r($data);exit();
         $data['flowview'] = $fvfflowview;
 
-        $this->load->view('audit/checksheet/checksheet_flow/process_flow_view',$data);
+        if(isset($selected_theme) && $selected_theme == 1){
+            $this->load->view('audit/checksheet/checksheet_flow/process_flow_view_old',$data);
+        }else{
+            $this->load->view('audit/checksheet/checksheet_flow/process_flow_view',$data);
+        }
+
+        // $this->load->view('audit/checksheet/checksheet_flow/process_flow_view',$data);
     }
     public function checksheetMobilePreviewPop($checksheet_id)
     {
@@ -568,6 +575,40 @@ class ChecksheetController extends CI_Controller {
         $data = array('alarm_process_status'=>$status);
 
         return $this->Sitefunction->updateData("alarms","alarm_id",$alarm_id,$data);
+    }
+
+    #@nilesh@23122025# clone checksheet store
+    public function cloneChecksheet(){
+        $postData = $this->input->post();
+        $checksheet_id = $postData['checksheet_id'] ?? null;
+        $select_option = $postData['select_option'] ?? null;
+        $remark = $postData['remark'] ?? null;
+
+        if($checksheet_id && $remark){
+            $workflow_data = $this->SitefunctionIot->get_data_by_id("alarms","alarm_id",$checksheet_id)[0] ?? null;
+            if($workflow_data){
+                unset($workflow_data->alarm_id);
+                unset($workflow_data->created_at);
+                unset($workflow_data->updated_at);
+                $workflow_data->alarm_name = $workflow_data->alarm_name. ' - Copy';
+                if($select_option != 'with_resource'){
+                    unset($workflow_data->resource_id);
+                    unset($workflow_data->parameter_id);
+                }
+                $workflow_data->alarm_process_status = 0;
+                $workflow_data->clone_alarm_id = $checksheet_id;
+                $workflow_data->clone_remark = $remark;
+                $workflow_data->created_at = CURRENT_DATETIME;
+                $workflow_data->updated_at = CURRENT_DATETIME;
+
+                $this->SitefunctionIot->insertData("alarms",$workflow_data);
+                $this->session->set_flashdata('success', 'Checksheet Clone Successfully.');
+                // echo "<pre>";print_r($workflow_data);exit;
+            }
+        }else{
+            $this->session->set_flashdata('error', 'Please complete all fields.');
+        }
+        redirect($_SERVER['HTTP_REFERER']);
     }
 }
 

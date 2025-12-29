@@ -719,6 +719,17 @@ Class LocationModel extends CI_Model
         return $response_array;
     }
 
+
+    public function getMachineListFromModules($company_id){
+        // @maulik@10022025 - add user_status = 0 check so that only active user will be show in list
+        $res = $this->db->query("SELECT location_name as name,location_id FROM locations where company_id = '".$company_id."' AND location_status = 1 AND deleted_at = '0000-00-00 00:00:00'");
+        if($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }
+    }
+
 }
 
 ?>

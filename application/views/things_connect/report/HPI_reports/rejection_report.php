@@ -334,7 +334,47 @@
             dom: 'lBfrtip',
             scrollX: true,
             buttons: [
-                'excel'
+                'excel',
+					{
+                    text: 'Custom Excel', // <-- NEW BUTTON TEXT
+                    className: 'btn-custom-2', // <-- NEW CUSTOM CLASS
+                    id: 'newCustomButtonExcel', // <-- NEW ID
+                    action: function (e, dt, node, config) {
+                        // --- Custom Excel Download Logic ---
+						var downloadUrl = site_url + 'admin/things_connect/ThingsConnectReportController/RejectionExcel'; 
+
+						var fromdate = $('input[name=fromdate').val();
+						var todate = $('input[name=todate').val();
+						var resource_id = $("#resource_id").val();
+						var shift = $("#shift").find("option:selected").val();
+
+						// 2. Construct the parameters object
+						var params = {
+							fromdate: fromdate,
+							todate: todate,
+							resource_id: resource_id,
+							shift: shift
+						};
+						
+						// Convert the parameters object to a URL-encoded string (using jQuery.param)
+						var queryString = $.param(params);
+
+						// 3. Trigger the file download by creating a temporary link
+						var link = document.createElement('a');
+						link.href = downloadUrl + '?' + queryString;
+						link.target = '_blank'; // Optional: opens download in a new tab
+
+						// Append and click the link to force download
+						document.body.appendChild(link);
+						link.click();
+						
+						// Clean up
+						document.body.removeChild(link);
+
+						// Optional feedback
+						// alert('Custom Excel download initiated. Check your downloads folder.');
+                    }
+                }
             ],
             pageLength: 50,
 			paging: true,     // Enable pagination

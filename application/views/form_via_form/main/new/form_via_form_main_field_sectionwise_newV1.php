@@ -2934,15 +2934,14 @@ if (!$isQuestionCreationAvailable):
                                                         <div class="form-group">
                                                             <label class="form-label">Answer Type</label>
                                                             <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>,1)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                                <option value="Textbox" data-rel='assets/image_used/text.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                                 <option value="DateTime" data-rel='assets/image_used/video-time.svg' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
                                                                 <option value="Date" data-rel='assets/image_used/calendar-2.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
-
                                                                 <option value="Time" data-rel='assets/image_used/clock.svg' <?= ($qvalue->answer_type == 'Time') ? 'selected' : ''; ?>> Time</option>
                                                                 <option value="no_answer_type" data-rel='assets/image_used/minus-square.svg' <?= ($qvalue->answer_type == 'no_answer_type') ? 'selected' : ''; ?>>No Answer Type</option>
                                                                 <option value="Checkbox" data-rel='assets/image_used/tick-circle.svg' <?= ($qvalue->answer_type == 'Checkbox') ? 'selected' : ''; ?>>Checkbox</option>
                                                                 <option value="Dropdown" data-rel='assets/image_used/arrow-square-down.svg' <?= ($qvalue->answer_type == 'Dropdown') ? 'selected' : ''; ?>>Dropdown</option>
                                                                 <option value="Number" data-rel='assets/image_used/24-support.svg' <?= ($qvalue->answer_type == 'Number') ? 'selected' : ''; ?>>Number</option>
-                                                                <option value="Textbox" data-rel='assets/image_used/text.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                                 <option value="Scoring" data-rel='assets/image_used/align-horizontally.svg' <?= ($qvalue->answer_type == 'Scoring') ? 'selected' : ''; ?>>Scoring</option>
                                                                 <option value="Radio" data-rel='assets/image_used/level.svg' <?= ($qvalue->answer_type == 'Radio') ? 'selected' : ''; ?>>Radio</option>
                                                                 <option value="Resource" data-rel='assets/image_used/box.svg' <?= ($qvalue->answer_type == 'Resource') ? 'selected' : ''; ?>>Resource</option>
@@ -6690,15 +6689,14 @@ if (!$isQuestionCreationAvailable):
                                     <div class="form-group">
                                         <label class="form-label">Answer Type</label>
                                         <select class="form-control m-input" style="width:100%" onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
-                                            <option value="DateTime" data-rel='assets/image_used/video-time.svg' selected> DateTime</option>
+                                            <option value="Textbox" data-rel='assets/image_used/text.svg' selected>Textbox</option>
+                                            <option value="DateTime" data-rel='assets/image_used/video-time.svg'> DateTime</option>
                                             <option value="Date" data-rel='assets/image_used/calendar-2.svg'>Date</option>
-
                                             <option value="Time" data-rel='assets/image_used/clock.svg'> Time</option>
                                             <option value="no_answer_type" data-rel='assets/image_used/minus-square.svg'>No Answer Type</option>
                                             <option value="Checkbox" data-rel='assets/image_used/tick-circle.svg'>Checkbox</option>
                                             <option value="Dropdown" data-rel='assets/image_used/arrow-square-down.svg'>Dropdown</option>
                                             <option value="Number" data-rel='assets/image_used/24-support.svg'>Number</option>
-                                            <option value="Textbox" data-rel='assets/image_used/text.svg'>Textbox</option>
                                             <option value="Scoring" data-rel='assets/image_used/align-horizontally.svg'>Scoring</option>
                                             <option value="Radio" data-rel='assets/image_used/level.svg'>Radio</option>
                                             <option value="Resource" data-rel='assets/image_used/box.svg'>Resource</option>
@@ -7255,6 +7253,7 @@ if (!$isQuestionCreationAvailable):
                         <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                             <div class="col-md-8 btn-group pr-0">
                                 <select class="form-control m-input " onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
+                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox">Textbox</option>
                                     <option data-rel='assets/image_used/datetime_blue.png' selected value="DateTime">DateTime</option>
                                     <option data-rel='assets/image_used/date_blue.svg' value="Date">Date</option>
                                     <option data-rel='assets/image_used/datetime_blue.png' value="Time">Time</option>
@@ -7262,7 +7261,6 @@ if (!$isQuestionCreationAvailable):
                                     <option data-rel='assets/image_used/check-box_blue.svg' value="Checkbox">Checkbox</option>
                                     <option data-rel='assets/image_used/drodown_blue.svg' value="Dropdown">Dropdown</option>
                                     <option data-rel='assets/image_used/number_blue.svg' value="Number">Number</option>
-                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox">Textbox</option>
                                     <option data-rel='assets/image_used/slider_blue.svg' value="Scoring">Scoring</option>
                                     <option data-rel='assets/image_used/radiobutton_blue.svg' value="Radio">Radio</option>
                                     <option data-rel='assets/image_used/resources_blue.svg' value="Resource">Resource</option>
@@ -7978,7 +7976,14 @@ if (!$isQuestionCreationAvailable):
 
             if (html != '') {
                 $('#' + eleID + ' .hiddenTypes1 .modalBodyContent').html(html);
-                $('#' + eleID + ' .hiddenTypes1 .modal').show();
+                //$('#' + eleID + ' .hiddenTypes1 .modal').show(); //@kiran@22122025 - Line commented : Hide Setting popup for number answer type on selection
+                //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+                if(isanswertypedrp && inputType == 'Number'){
+                    $('#' + eleID + ' .hiddenTypes1 .modal').hide();
+                }else{
+                    $('#' + eleID + ' .hiddenTypes1 .modal').show();
+                }
+                //end@kiran@22122025
                 if (inputType == 'Resource') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_resources').select2({
                         placeholder: 'Select Resource'
@@ -8215,8 +8220,12 @@ if (!$isQuestionCreationAvailable):
             onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
-        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');
-        answerTypes.find('[value="DateTime"]').prop('checked', true);
+        //answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');//@kiran@22122025 - Line commmented : Hide Setting popup for number answer type on selection
+        //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+        answerTypes.find('#popData').attr('id','popData'+newEle);
+        answerTypes.find('#popData'+newEle).attr('onclick', 'showDataPopUp(' + newEle + ')');
+        //end@kiran
+        answerTypes.find('[value="Textbox"]').prop('checked', true);
 
 
         lastDiv.after(answerTypes);

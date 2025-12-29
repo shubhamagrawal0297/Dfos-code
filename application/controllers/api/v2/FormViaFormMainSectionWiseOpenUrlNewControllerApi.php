@@ -1229,8 +1229,20 @@ class FormViaFormMainSectionWiseOpenUrlNewControllerApi extends REST_Controller 
                 "task_completion_at"=>CURRENT_DATETIME
             );
             $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
+
+            $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainSectionWiseOpenUrlNewControllerApi.php > mainformInsertRepeatSection_post > For NC ID');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         endif;
         // end
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainSectionWiseOpenUrlNewControllerApi.php > mainformInsertRepeatSection_post > For Main Audit');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
 
         $status = "success";
         $message = "Audited successfully.";

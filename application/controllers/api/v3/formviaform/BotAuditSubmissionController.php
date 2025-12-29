@@ -119,6 +119,14 @@ class BotAuditSubmissionController extends REST_Controller {
             if($nc_id && $isFreshAudit == 1){
                 $updatencaudit = array("closureform_audit_id"=>$audit_id);
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$updatencaudit);
+
+                $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+                if($auditIdQueue)
+                {
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/formviaform/BotAuditSubmissionController.php > botHandleSubmission_post > FOR NC');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                }
             }
             //end
 
@@ -139,6 +147,10 @@ class BotAuditSubmissionController extends REST_Controller {
             //     $this->Form_audit_model->fnIfblockApiCall($user_id, $audit_id);
             // }
             //end
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($audit_id,'application/controllers/api/v3/formviaform/BotAuditSubmissionController.php > botHandleSubmission_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
             
             $response = [
                 'status' => 'success',

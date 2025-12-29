@@ -3905,7 +3905,7 @@ $route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelContro
 $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
 $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
-$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+$route['admin/data/model/data/edit/(:num)/(:any)'] = "admin/data_model/DataModelController/showDataModelData/$1/$2";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
@@ -3953,5 +3953,10 @@ $route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightCon
 $route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
 #end@mitesh@11122025#DashboardHighlights
 
+//@bhavesh@01122025 - Predco API
+$route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
+
+$route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
+$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 ?>
 

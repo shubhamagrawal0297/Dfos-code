@@ -152,6 +152,10 @@ class FormViaFormDigitalAuditController extends CI_Controller {
                     $insert_ar['created_at'] = $date_ar[$key];
                     $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
                 }
+
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormDigitalAuditController.php > digitalAuditStore');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
             }
         }
 

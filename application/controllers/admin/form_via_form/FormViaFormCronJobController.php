@@ -1169,6 +1169,10 @@ class FormViaFormCronJobController extends CI_Controller {
                     //$audit_up = array("answer"=>$answer_calculated);
                     //$this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_field_id",$is_already->fvf_main_ans_id,$audit_up);
                     $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE fvf_main_ans_id = ".$is_already->fvf_main_ans_id." AND fvf_main_audit_id = ".$audit->fvf_main_audit_id."");
+
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($audit->fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormCronJobController.php > hideQuestionInsertCron');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
                 }
                 
                 $insert_ar = array(
@@ -1198,6 +1202,10 @@ class FormViaFormCronJobController extends CI_Controller {
 
             $audit_up = array("is_hide_inserted"=>1);
             $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$audit->fvf_main_audit_id,$audit_up);
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($audit->fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormCronJobController.php > hideQuestionInsertCron');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
         }
 
         redirect($_SERVER['HTTP_REFERER']);

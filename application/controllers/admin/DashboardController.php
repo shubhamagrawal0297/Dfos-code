@@ -6711,7 +6711,8 @@ class DashboardController extends CI_Controller
         if($this->selected_theme == 2)
         {
             #@mitesh@11122025#DashboardHighlights
-            $data['highlights'] = $this->Sitefunction->fetchData("dashboard_highlights", array("deleted_at" => '0000-00-00 00:00:00',"status"=>1)) ?? "";
+            $data['highlights'] = $this->Sitefunction->fetchData("dashboard_highlights", array("company_id"=> $this->company_id ,"deleted_at" => '0000-00-00 00:00:00',"status"=>1)) ?? "";
+            
             $clear = $this->input->get("clear");
             $search_data = trim(urlencode($this->input->post('search_data')));
             $isFilterCall = $this->input->post('filter');
@@ -6763,6 +6764,8 @@ class DashboardController extends CI_Controller
             $search_data = trim(urlencode($this->input->post('search_data')));
             $isFilterCall = $this->input->post('filter');
 
+            
+
             $clear = 1; //@kiran@24042025 - Remove Module session in module listing screen
 
             if ($clear) {
@@ -6783,9 +6786,13 @@ class DashboardController extends CI_Controller
             // Check if module list is already came in post request or not @mitesh@23092024 #localsearch
             $module_list = json_decode($this->input->post('module_list_api_result'));
 
+           
+
             if (!$module_list || $clear) { // Call API only if data is not in session or if clear is set @mitesh@23092024 #localsearch
                 $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id . "&search_data=" . $search_data;
                 $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+                // echo $this->db->last_query();
+                //  echo "<pre>";print_r($module_list);die;
                 $data['module_list_api_result'] = $module_list;
                 //echo "<pre>";print_r($module_list);die;
             } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
@@ -6796,7 +6803,7 @@ class DashboardController extends CI_Controller
 
                 $module_list = array_values($filteredModules);
             }
-            
+   
             // Sort the array by module_category_id in descending order
             usort($module_list, function ($a, $b) {
                 return strcmp($b->module_category_id, $a->module_category_id);
@@ -6856,13 +6863,12 @@ class DashboardController extends CI_Controller
 
             $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
             $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
-            // echo "<pre>";print_r($data['dashboard_data']);exit;
 
             $data['module_list'] = $grouped;
             $data['search_option'] = false;
             $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
             $data['moduleList'] = $module_list; // @bhavesh@11072025 - pass module list to view 
-
+            // 
             if ($isFilterCall) {
                 $data['design_option'] = false;
                 $data['search_option'] = true;

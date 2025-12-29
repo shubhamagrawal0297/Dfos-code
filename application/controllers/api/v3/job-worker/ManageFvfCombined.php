@@ -208,9 +208,12 @@ class ManageFvfCombined extends REST_Controller {
         echo "<pre>";
         echo "Deleting data for audit_id: {$audit_id} if exists\n";
         try {
+            // $fvfCombinedTable = "fvf_combined_product";
+            $fvfCombinedTable = "fvf_combined";
+
             $this->db->trans_start();
             $this->db->where('audit_id', $audit_id);
-            $this->db->delete('fvf_combined_product');
+            $this->db->delete($fvfCombinedTable);
             $affected = $this->db->affected_rows();
             $this->db->trans_complete();
 
@@ -558,6 +561,9 @@ class ManageFvfCombined extends REST_Controller {
 
     protected function insert_fvf_combined_data(array $data_to_insert)
     {
+        // $fvfCombinedTable = "fvf_combined_product";
+        $fvfCombinedTable = "fvf_combined";
+
         if (empty($data_to_insert)) {
             echo "No data to insert." . PHP_EOL;
             return;
@@ -583,7 +589,7 @@ class ManageFvfCombined extends REST_Controller {
         $chunks = array_chunk($normalized, $batch_size);
         foreach ($chunks as $chunk) {
             $this->db->trans_start();
-            $this->db->insert_batch('fvf_combined_product', $chunk);
+            $this->db->insert_batch($fvfCombinedTable, $chunk);
             $this->db->trans_complete();
 
             if ($this->db->trans_status() === FALSE) {
