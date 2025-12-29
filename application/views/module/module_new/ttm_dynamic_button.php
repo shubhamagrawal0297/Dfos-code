@@ -105,16 +105,40 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
                             <h3 class="m-portlet__head-text"> <?= ($button_url_type == 2) ? ' BOT' : ($button_url_type == 1 ? 'Button URL' : '');?> </h3>
-                            <?php if ($button_url_type == 1): ?>
-                                <div class="noteSection">
-                                    <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id} , {module_id} , {nc_id} ,
-                                        {form_id} , {section_id} , {question_answer_id}</P>
-                                </div>
-                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
                 <div class="m-portlet__body">
+                    <!-- //@kiran@29122025 - Improvement - Button URL : question_answer_id to be passed as a new parameter using question mark -->
+                    <?php if ($button_url_type == 1): ?>
+                        <div class="col-md-12">
+                            <div class="alert alert-info" role="alert">
+                                <h6 class="alert-heading mb-2">
+                                    <i class="bi bi-info-circle me-2"></i>Dynamic Variables Note
+                                </h6>
+                                <p class="mb-2"><strong>Available dynamic variables:</strong></p>
+                                <div class="mb-2">
+                                    <code class="bg-light px-2 py-1 rounded me-2">{audit_id}</code>
+                                    <code class="bg-light px-2 py-1 rounded me-2">{module_id}</code>
+                                    <code class="bg-light px-2 py-1 rounded me-2">{nc_id}</code>
+                                    <code class="bg-light px-2 py-1 rounded me-2">{form_id}</code>
+                                    <code class="bg-light px-2 py-1 rounded me-2">{section_id}</code>
+                                    <code class="bg-light px-2 py-1 rounded">{question_answer_id}</code>
+                                </div>
+                                <hr class="my-2">
+                                <div class="small">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    <strong>Important:</strong> <code>{question_answer_id}</code> only works when:
+                                    <ul class="mb-0 mt-1 ps-3">
+                                        <li><code>{audit_id}</code> is present in the URL</li>
+                                        <li>A static <code>question_id</code> parameter is passed in the URL</li>
+                                        <li>Button location is set to "Secondary form"</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    <!-- end@kiran -->
                     <div class="row col-md-12">
                         <div class="col-md-3 mt-20 ml-1">
                             <label class="form-label">Module</label>
