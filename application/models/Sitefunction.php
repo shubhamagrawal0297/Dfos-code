@@ -2398,7 +2398,9 @@ class SiteFunction extends CI_Model
     {
         if(isWorkspaceUrl())
         {
-            $this->db->where($field, $id)->update('fvf_combined_product', [
+            // $fvfCombinedTable = "fvf_combined_product";
+            $fvfCombinedTable = "fvf_combined";
+            $this->db->where($field, $id)->update($fvfCombinedTable, [
                 'deleted_at' => date("Y-m-d H:i:s"),
             ]);
         }
