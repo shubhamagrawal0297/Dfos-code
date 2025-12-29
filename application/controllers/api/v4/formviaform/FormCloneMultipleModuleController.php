@@ -31,9 +31,6 @@ class FormCloneMultipleModuleController extends REST_Controller {
             $module_ids = is_array($input['module_ids']) ? $input['module_ids'] : explode(',',$input['module_ids']);
             $input['module_ids'] = array_map('intval', $module_ids);
             
-            // PRELOAD ALL DATA ONCE - Key optimization
-            $preloadedData = $this->preloadAllFormData($formData->fvf_main_form_id);
-            
             // Get module data in single query
             $modulesList = $this->db->from('modules')
                 ->select('module_id,company_id,module_name')
@@ -41,7 +38,6 @@ class FormCloneMultipleModuleController extends REST_Controller {
                 ->where('deleted_at','0000-00-00 00:00:00')
                 ->get()
                 ->result();
-                
             if(empty($modulesList)){
                 $response = ['status' => 'error', 'message' => 'Module Data not found'];
                 $this->response($response, 400);
@@ -61,6 +57,9 @@ class FormCloneMultipleModuleController extends REST_Controller {
                 $this->response($response, 200);
             }
 
+            // PRELOAD ALL DATA ONCE - Key optimization (main call)
+            $preloadedData = $this->preloadAllFormDataRecursive($formData->fvf_main_form_id);
+
             // Process in chunks
             $chunkSize = 10;
             $chunks = array_chunk($modulesToProcess, $chunkSize);
@@ -71,7 +70,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
                 'skipped' => count($modulesList) - count($modulesToProcess),
                 'errors' => []
             ];
-
+                        
             foreach($chunks as $chunkIndex => $chunk) {
                 $chunkResult = $this->processModuleChunk($chunk, $formData, $preloadedData);
                 $results['successful'] += $chunkResult['successful'];
@@ -96,8 +95,35 @@ class FormCloneMultipleModuleController extends REST_Controller {
         }
     }
 
-    // PRELOAD ALL FORM DATA ONCE
-    private function preloadAllFormData($formId) {
+    // SINGLE RECURSIVE METHOD TO LOAD ALL FORMS
+    private function preloadAllFormDataRecursive($formId, $isSecondary = null, &$allData = []) {
+        // Prevent infinite recursion
+        if (isset($allData[$formId])) {
+            return $allData;
+        }
+        
+        // Load current form data
+        $currentFormData = $this->loadSingleFormData($formId, $isSecondary);
+        $allData[$formId] = $currentFormData;
+        
+        // Recursively load secondary forms
+        if (!empty($currentFormData['secondary_forms'])) {
+            foreach ($currentFormData['secondary_forms'] as $secondaryForm) {
+                $this->preloadAllFormDataRecursive($secondaryForm->fvf_main_form_id, 1, $allData);
+            }
+        }
+        
+        // Recursively load information forms
+        if (!empty($currentFormData['information_forms'])) {
+            foreach ($currentFormData['information_forms'] as $infoForm) {
+                $this->preloadAllFormDataRecursive($infoForm->fvf_main_form_id, 1, $allData);
+            }
+        }
+        
+        return $allData;
+    }
+    // Helper method to load single form data
+    private function loadSingleFormData($formId, $isSecondary = null) {
         // Preload questions first to use in options query
         $questions = $this->db->from('form_via_form_main_fields')
             ->where('fvf_main_form_id', $formId)
@@ -106,7 +132,53 @@ class FormCloneMultipleModuleController extends REST_Controller {
             ->get()->result();
         
         $questionIds = array_column($questions, 'fvf_main_field_id');
-
+        
+        $connectors = [];
+        $if_conditions = [];
+        $process_conditions = [];
+        $secondary_forms = [];
+        $information_forms = [];
+        $sequence_approvers = [];
+        $external_forms = [];
+        
+        if ($isSecondary == null) {
+            $connectors = $this->db->get_where('form_via_form_node_connector', [
+                'deleted_at' => '0000-00-00 00:00:00',
+                'fvf_main_form_id' => $formId,
+            ])->result();
+            
+            $if_conditions = $this->db->get_where('form_via_form_if_blocks', [
+                'form_id' => $formId,
+                'deleted_at' => null
+            ])->result();
+            
+            $process_conditions = $this->db->get_where('form_via_form_processcate_conditions', [
+                'form_id' => $formId,
+            ])->result();
+            
+            $secondary_forms = $this->db->from('form_via_form_main_forms')
+                ->where('linked_main_form', $formId)
+                ->where('is_secondary', 1)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get()->result();
+            
+            $information_forms = $this->db->from('form_via_form_main_forms')
+                ->where('linked_main_form', $formId)
+                ->where('is_informationform', 1)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get()->result();
+                
+            $sequence_approvers = $this->db->get_where('form_via_form_main_approvers', [
+                'form_id' => $formId,
+                'deleted_at' => '0000-00-00 00:00:00'
+            ])->result();
+            
+            $external_forms = $this->db->get_where('form_via_form_external_questions', [
+                'form_id' => $formId,
+                'deleted_at' => NULL
+            ])->result();
+        }
+        
         return [
             'sections' => $this->db->from('form_via_form_main_sections')
                 ->where('fvf_main_form_id', $formId)
@@ -127,42 +199,20 @@ class FormCloneMultipleModuleController extends REST_Controller {
                 ->where_in('question_id', $questionIds)
                 ->where('deleted_at', '0000-00-00 00:00:00')
                 ->get()->result() : [],
+            
+            'connectors' => $connectors,
+            
+            'if_conditions' => $if_conditions,
+            
+            'process_conditions' => $process_conditions,
+            
+            'secondary_forms' => $secondary_forms,
+            
+            'information_forms' => $information_forms,
                 
-            'connectors' => $this->db->get_where('form_via_form_node_connector', [
-                'deleted_at' => '0000-00-00 00:00:00',
-                'fvf_main_form_id' => $formId,
-            ])->result(),
+            'sequence_approvers' => $sequence_approvers,
             
-            'if_conditions' => $this->db->get_where('form_via_form_if_blocks', [
-                'form_id' => $formId,
-                'deleted_at' => null
-            ])->result(),
-            
-            'process_conditions' => $this->db->get_where('form_via_form_processcate_conditions', [
-                'form_id' => $formId,
-            ])->result(),
-            
-            'secondary_forms' => $this->db->from('form_via_form_main_forms')
-                ->where('linked_main_form', $formId)
-                ->where('is_secondary', 1)
-                ->where('deleted_at', '0000-00-00 00:00:00')
-                ->get()->result(),
-                
-            'information_forms' => $this->db->from('form_via_form_main_forms')
-                ->where('linked_main_form', $formId)
-                ->where('is_informationform', 1)
-                // ->where('deleted_at', '0000-00-00 00:00:00')
-                ->get()->result(),
-                
-            'sequence_approvers' => $this->db->get_where('form_via_form_main_approvers', [
-                'form_id' => $formId,
-                'deleted_at' => '0000-00-00 00:00:00'
-            ])->result(),
-            
-            'external_forms' => $this->db->get_where('form_via_form_external_questions', [
-                'form_id' => $formId,
-                'deleted_at' => NULL
-            ])->result()
+            'external_forms' => $external_forms
         ];
     }
 
@@ -218,32 +268,35 @@ class FormCloneMultipleModuleController extends REST_Controller {
     }
 
     private function cloneToSingleModule($formData, $moduleData, $preloadedData) {
+
+        $existingMainFormID = $formData->fvf_main_form_id;
+
         // Clone main form data
-        $mainFormID = $this->cloneFormDataOptimized($formData, null, $moduleData, $preloadedData);
+        $mainFormID = $this->cloneFormDataOptimized($formData, null, $moduleData, $preloadedData[$existingMainFormID]);
         
         if(!$formData->linked_main_form) {
-            $this->cloneIFblockconditionsOptimized($formData, $mainFormID, $preloadedData['if_conditions']);
-            $this->cloneProcessConditionsOptimized($formData, $mainFormID, $preloadedData['process_conditions']);
+            $this->cloneIFblockconditionsOptimized($formData, $mainFormID, $preloadedData[$existingMainFormID]['if_conditions']);
+            $this->cloneProcessConditionsOptimized($formData, $mainFormID, $preloadedData[$existingMainFormID]['process_conditions']);
         }
 
         // Clone all related data using preloaded information
-        $this->cloneConnectorDataOptimized($formData, $mainFormID, $preloadedData['connectors']);
+        $this->cloneConnectorDataOptimized($formData, $mainFormID, $preloadedData[$existingMainFormID]['connectors']);
         
-        $this->cloneSequenceApproversOptimized($formData, $mainFormID, $preloadedData['sequence_approvers']);
+        $this->cloneSequenceApproversOptimized($formData, $mainFormID, $preloadedData[$existingMainFormID]['sequence_approvers']);
         
         if(!$formData->is_informationform) {
             $this->cloneBotDataOptimized($formData, $mainFormID);
         }
         
         // Clone sections and questions
-        $sectionIdMap = $this->cloneSectionQuestionsOptimized($formData, $mainFormID, $preloadedData);
+        $sectionIdMap = $this->cloneSectionQuestionsOptimized($formData, $mainFormID, $preloadedData[$existingMainFormID]);
         
         // Clone secondary and information forms
-        $this->cloneSecondaryFormsOptimized($formData, $mainFormID, $moduleData, $preloadedData['secondary_forms'], $sectionIdMap);
-        $this->cloneInformationFormOptimized($formData, $mainFormID, $moduleData, $preloadedData['information_forms'], $sectionIdMap);
+        $this->cloneSecondaryFormsOptimized($formData, $mainFormID, $moduleData, $preloadedData);
+        $this->cloneInformationFormOptimized($formData, $mainFormID, $moduleData, $preloadedData);
         
         // Clone external forms
-        $this->cloneExternalFormDataOptimized($formData, $mainFormID, $preloadedData['external_forms']);
+        $this->cloneExternalFormDataOptimized($formData, $mainFormID, $preloadedData[$existingMainFormID]['external_forms']);
     }
 
     // OPTIMIZED CLONE METHODS USING PRELOADED DATA
@@ -588,12 +641,20 @@ class FormCloneMultipleModuleController extends REST_Controller {
         }
     }
 
-    private function cloneSecondaryFormsOptimized($formData, $new_form_id, $moduleData, $secondaryForms, $sectionIdMap) {
+    private function cloneSecondaryFormsOptimized($formData, $new_form_id, $moduleData, $preloadedData) {
+
+        $secondaryForms = isset($preloadedData[$formData->fvf_main_form_id]['secondary_forms']) ? $preloadedData[$formData->fvf_main_form_id]['secondary_forms'] : null;
+        
         if(!$secondaryForms) return;
         
         foreach($secondaryForms as $form){
+            
+            //Clone secondary form
             $new_secondary_form_id = $this->cloneFormDataOptimized($form, $new_form_id, $moduleData);
             
+            //Clone secondary form questions
+            $this->cloneSectionQuestionsOptimized($formData, $new_secondary_form_id, $preloadedData[$form->fvf_main_form_id]);
+
             //Clone main form bot data
             $this->cloneBotDataOptimized($form, $new_secondary_form_id);
 
@@ -601,12 +662,17 @@ class FormCloneMultipleModuleController extends REST_Controller {
         }
     }
 
-    private function cloneInformationFormOptimized($formData, $new_form_id, $moduleData, $informationForms, $sectionIdMap) {
-        if(!$informationForms) return;
+    private function cloneInformationFormOptimized($formData, $new_form_id, $moduleData, $preloadedData) {
+        $informationForms = isset($preloadedData[$formData->fvf_main_form_id]['information_forms']) ? $preloadedData[$formData->fvf_main_form_id]['information_forms'] : null;
         
         foreach($informationForms as $form){
+            
+            //Clone information form
             $new_information_form_id = $this->cloneFormDataOptimized($form, $new_form_id, $moduleData);
-           
+            
+            //Clone section questions
+            $this->cloneSectionQuestionsOptimized($formData, $new_information_form_id, $preloadedData[$form->fvf_main_form_id]);
+
             //@kiran@11122025 - Update TypeID for information Form Node
             $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_information_form_id} WHERE fvf_main_form_id = {$new_form_id} AND typeID = {$form->fvf_main_form_id}");
         }
