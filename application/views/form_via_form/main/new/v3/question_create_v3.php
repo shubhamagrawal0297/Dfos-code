@@ -200,6 +200,7 @@ tfoot tr td {
                             </tr>
                         </tfoot>
                     </table>
+                    <p class="mt-2"><strong>Note : </strong>The settings and info icons become available only after you save the question.</p>
                 </form>
             </div>
         </div>
