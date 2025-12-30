@@ -611,6 +611,8 @@ class DataModelController extends CI_Controller
         $page = $this->input->get('page') ?? 0;
         $offset = $page;
 
+        $question_answer_id = $this->input->get('question_answer_id');
+        $unique_id = $unique_id ?? $question_answer_id;
         // echo $offset;exit;
 
         $tablename = "data_model_" . $data_model_id;
