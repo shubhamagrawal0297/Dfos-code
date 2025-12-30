@@ -26,25 +26,13 @@
     </div>
 </div>
 <div class="modal-footer d-block">
-    <img src="<?= site_url(); ?>assets/image_used/qrcode.png" width="50px" > <?= $qr_string ?>
-    <button type="button" class="btn btn-blueButton" >Print QR</button>
+    <img src="data:image/png;base64,<?=base64_encode($qrCode);?>" width="50px" > 
+    <button type="button" class="btn btn-blueButton" onclick="downloadQR()" >Print QR</button>
 </div>
 
-<?php 
-    $imagedir = QR_CODE_PATH . "resources/";
-    if (!file_exists($imagedir)) {
-        mkdir($imagedir, 0777, true);
-    }
-    $image_name = "resource_qr_" . $location_id . ".png";
-    $codeContents = "";
-    $codeContents .= "location_id:";
-    $codeContents .= $location_id;
-    $codeContents .= "\n";
-    $codeContents .= "type:";
-    $codeContents .= 'resource';
-    $codeContents .= "\n";
-    $data['codeContents'] = $codeContents;
-    $data['image_name'] = $image_name;
-    $data['imagedir'] = $imagedir;
-    $image_name = $this->Sitefunction->generateQRcode($data);
-?>
+
+<script>
+function downloadQR() {
+    window.location.href = '<?= site_url("admin/data_model/DataModelController/downloadQRDataModel?text=" . urlencode($qr_string)) ?>';
+}
+</script>

@@ -559,12 +559,15 @@ class DataModelController extends CI_Controller
             $qr = $qr_string->concatenated_values;
         }
 
+        $qrCode = $this->generateQRDataModel($qr); // Generate QR code image
+
         $data_model_detail = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
         $this->load->view("data_model/data_model_detail", [
             'data_model_detail' => $data_model_detail,
             'columns_list' => $columns_list,
             'tags_list' => $tags_list,
-            'qr_string' => $qr
+            'qr_string' => $qr,
+            'qrCode' => $qrCode
         ]);
     }
 
@@ -1162,34 +1165,81 @@ class DataModelController extends CI_Controller
     }
     // End - QR string for data model tags
 
-    public function generateQRDataModel() {
-        // Get POST data
-        $text = $this->input->post('text', TRUE);
-        $size = $this->input->post('size', TRUE) ?: 4;
-        
-        if (empty($text)) {
-            echo json_encode(['error' => 'Please enter text to generate QR code']);
-            return;
-        }
+    public function generateQRDataModel($text = '') {
+        // Load the necessary libraries and configurations
+        $this->load->library('ci_qr_code');
+        $this->config->load('qr_code');
         
         // Configure QR code
         $config['cacheable']    = $this->config->item('cacheable');
         $config['cachedir']     = $this->config->item('cachedir');
         $config['errorlog']     = $this->config->item('errorlog');
         $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
-        $config['quality']      = TRUE;
-        $config['size']         = 1024;
+        $config['quality']      = $this->config->item('quality');
+        $config['size']         = $this->config->item('size');
+        $config['black']        = $this->config->item('black');
+        $config['white']        = $this->config->item('white');
         
         $this->ci_qr_code->initialize($config);
+
+        // Start output buffering
+        ob_start();
         
         // Generate QR code directly to output buffer
         $params = array(
             'data'  => $text,
             'level' => 'H',
-            'size'  => $size
+            'size'  => 2
         );
         
         // Output QR code as PNG image
         $this->ci_qr_code->generate($params);
+
+        // Get the image data
+        $imageData = ob_get_clean();
+
+        return $imageData;
+    }
+
+    public function downloadQRDataModel() {
+        // Load the necessary libraries and configurations
+        $this->load->library('ci_qr_code');
+        $this->config->load('qr_code');
+
+        $this->input->get('text') ? $text = $this->input->get('text') : $text = '';
+        
+        // Configure QR code
+        $config['cacheable']    = $this->config->item('cacheable');
+        $config['cachedir']     = $this->config->item('cachedir');
+        $config['errorlog']     = $this->config->item('errorlog');
+        $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
+        $config['quality']      = $this->config->item('quality');
+        $config['size']         = $this->config->item('size');
+        $config['black']        = $this->config->item('black');
+        $config['white']        = $this->config->item('white');
+        
+        $this->ci_qr_code->initialize($config);
+
+        // Clear any previous output
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        // Set headers for download
+        header('Content-Type: image/png');
+        header('Content-Disposition: attachment; filename="qrcode_' . urlencode($text) . '.png"');
+        header('Cache-Control: no-cache, no-store, must-revalidate');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        
+        // Generate QR code directly to output
+        $params = array(
+            'data'  => $text,
+            'level' => 'H',
+            'size'  => 4
+        );
+        
+        $this->ci_qr_code->generate($params);
+        exit;
     }
 }
