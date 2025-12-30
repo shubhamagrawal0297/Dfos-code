@@ -400,6 +400,11 @@ class BotModel extends CI_Model{
 
     //@kiran@20062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit:
     public function auditSubmitCombinedTableBotStatic($arg){
+        if(isWorkspaceUrl())
+        {
+            return true;
+        }
+        
         try{
             $audit_id = $arg['audit_id'];
             if(!$audit_id){

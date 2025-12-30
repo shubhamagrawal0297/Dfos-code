@@ -66,7 +66,7 @@ if ($mainform_data->is_secondary == 1) {
     <!--  create section -->
 
     <?php
-    if($is_informationform == 0)
+    if($is_informationform == 0 && false)
     {
     ?>
     <div class="row" style="padding-top: 19px;display:block">
@@ -230,7 +230,7 @@ if ($mainform_data->is_secondary == 1) {
     {
     ?>
         <?php
-        if(false)
+        if(true)
         {
         ?>
         <!-- standard excel hide -->
@@ -404,7 +404,7 @@ if ($mainform_data->is_secondary == 1) {
     ?>
 
         <?php
-        if(false)
+        if(true)
         {
         ?>
         <!-- standard excel show -->
@@ -530,7 +530,7 @@ if ($mainform_data->is_secondary == 1) {
     <?php } else {  ?>
         <!-- standard excel show -->
         <?php
-        if(false)
+        if(true)
         {
         ?>    
         <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
