@@ -530,12 +530,41 @@ class DataModelController extends CI_Controller
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
             ->get()
             ->result();
+        // Fetch columns marked as qr_string = 1 @bhavesh@30122025
+        $qrStringData = $this->db->select('data_tag_column')
+            ->from('data_model_tags')
+            ->where('data_model_id', $data_model_id)
+            ->where('qr_string', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC");
+        $columns_result = $this->db->get()->result_array();
+
+        // Build column list with CONCAT_WS
+        $column_list = [];
+        foreach ($columns_result as $col) {
+            $column_name = $col['data_tag_column'];
+            $column_list[] = "IFNULL(`{$column_name}`, '')"; // Handle NULL values
+        }
+        $qr = '';
+        // Build and execute dynamic query
+        if (!empty($column_list)) {
+            // Concatenate columns with '/'
+            $concat_expression = "CONCAT_WS('/', " . implode(', ', $column_list) . ") as concatenated_values";
+            
+            $this->db->select($concat_expression)
+                ->from("data_model_".$data_model_id)
+                ->where('id', $id);
+            $qr_string = $this->db->get()->row();
+            
+            $qr = $qr_string->concatenated_values;
+        }
 
         $data_model_detail = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
         $this->load->view("data_model/data_model_detail", [
             'data_model_detail' => $data_model_detail,
             'columns_list' => $columns_list,
-            'tags_list' => $tags_list
+            'tags_list' => $tags_list,
+            'qr_string' => $qr
         ]);
     }
 
@@ -1119,5 +1148,48 @@ class DataModelController extends CI_Controller
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);
         }
+    }
+
+    // @bhavesh@30122025 - QR string for data model tags
+    public function qrStringChange(){
+        $status = $this->input->post("qr_string");
+        $data_tag_id = $this->input->post("data_tag_id");
+        $data_model_id = $this->input->post("data_model_id");
+
+        $update_array = array("qr_string" => $status,"updated_at"=>CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+        echo json_encode("Status Update Successfully");
+    }
+    // End - QR string for data model tags
+
+    public function generateQRDataModel() {
+        // Get POST data
+        $text = $this->input->post('text', TRUE);
+        $size = $this->input->post('size', TRUE) ?: 4;
+        
+        if (empty($text)) {
+            echo json_encode(['error' => 'Please enter text to generate QR code']);
+            return;
+        }
+        
+        // Configure QR code
+        $config['cacheable']    = $this->config->item('cacheable');
+        $config['cachedir']     = $this->config->item('cachedir');
+        $config['errorlog']     = $this->config->item('errorlog');
+        $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
+        $config['quality']      = TRUE;
+        $config['size']         = 1024;
+        
+        $this->ci_qr_code->initialize($config);
+        
+        // Generate QR code directly to output buffer
+        $params = array(
+            'data'  => $text,
+            'level' => 'H',
+            'size'  => $size
+        );
+        
+        // Output QR code as PNG image
+        $this->ci_qr_code->generate($params);
     }
 }
