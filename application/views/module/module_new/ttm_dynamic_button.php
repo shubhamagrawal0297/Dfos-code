@@ -133,6 +133,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                         <li><code>{audit_id}</code> is present in the URL</li>
                                         <li>A static <code>question_id</code> parameter is passed in the URL</li>
                                         <li>Button location is set to "Secondary form"</li>
+                                        <li>When above conditions are met, <code>{question_answer_id}</code> will be replaced with the actual answer corresponding to the specified question in the given audit.</li>
                                     </ul>
                                 </div>
                             </div>

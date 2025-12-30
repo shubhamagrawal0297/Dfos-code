@@ -35,14 +35,16 @@
                     ->where("fvf_main_field_id", $question_id)
                     ->get()
                     ->row();
-                $question_answer_id = $buttonAnsData->fvf_main_ans_id ?? 0;
-
-                // Replace placeholders
-                $audit_dynamic_button->url = str_replace(
-                    ["{audit_id}", "{question_id}", "{question_answer_id}"],
-                    [$url_audit_id, $question_id, $question_answer_id],
-                    $audit_dynamic_button->url
-                );
+                $question_answer_id = $buttonAnsData->answer ?? 0;
+                
+                if($question_answer_id !== ''){
+                    // Replace placeholders
+                    $audit_dynamic_button->url = str_replace(
+                        ["{audit_id}", "{question_id}", "{question_answer_id}"],
+                        [$url_audit_id, $question_id, $question_answer_id],
+                        $audit_dynamic_button->url
+                    );
+                }
             }
             //end@kiran@29122025
         ?>
