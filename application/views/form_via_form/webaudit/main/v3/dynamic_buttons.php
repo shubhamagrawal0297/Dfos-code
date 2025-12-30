@@ -29,7 +29,7 @@
                 }
 
                 // Get question answer ID from database
-                $buttonAnsData = $this->db->select("fvf_main_ans_id")
+                $buttonAnsData = $this->db->select("fvf_main_ans_id,answer")
                     ->from("form_via_form_main_audit_answers")
                     ->where("fvf_main_audit_id", $url_audit_id)
                     ->where("fvf_main_field_id", $question_id)
