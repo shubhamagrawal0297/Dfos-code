@@ -222,6 +222,14 @@ if ($mainform_data->is_secondary == '1') {
                             <?php endif;?>
                             <!-- end -->
 
+                            <!-- //@kiran@31122025 - FR - Option to set dynamic information on audit QR code. -->
+                            <?php if($mainform_data->is_secondary == 0):?>
+                            <div class="form-group m-form__group col-md-3" style="padding-top: 15px;">
+                                <input type="checkbox" class="checkbox" <?= $mainform_data->show_auditqr_dynamicdata == '1' ? 'checked' : ''; ?> name="show_auditqr_dynamicdata">&nbsp;<span title="This flag determines whether to show dynamic info like week number, month, and year on the audit QR code download.">Show Audit-QR Dynamic-data</span> &emsp;
+                            </div>
+                            <?php endif;?>
+                            <!-- end@kiran -->
+
                         </div>
                         <div class="col-12 row mt-3" style="<?= $display; ?>">
                             <div class="form-group m-form__group col-md-12">
