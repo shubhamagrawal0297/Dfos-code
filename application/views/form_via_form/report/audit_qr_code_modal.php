@@ -33,7 +33,7 @@
     .bg-february { background-color: #00B050; }
     .bg-march { background-color: #673C37; }
     .bg-april { background-color: #0070C0; }
-    .bg-may { background-color: ; #262626;}
+    .bg-may { background-color: #262626;}
     .bg-june { background-color: #FF9999; }
     .bg-july { background-color: #FF0000; }
     .bg-august { background-color: #00B050; }
@@ -44,7 +44,7 @@
 </style>
 
 <div class="preview-wrapper">
-    <img id="modalPreviewImage" title="Preview" width="100%" class="image_upload_preview" src="<?= $audit_qrcode; ?>" alt="Preview">
+    <img id="modalPreviewImage1" title="Preview" width="100%" class="image_upload_preview" src="<?= $audit_qrcode; ?>" alt="Preview">
     
     <?php
     // Store whether to show dynamic data in a JavaScript variable
@@ -143,8 +143,7 @@ function getMonthColor(monthClass) {
 
 function downloadAuditImage() {
     // Get the QR code image
-    const qrCodeImg = document.getElementById('modalPreviewImage');
-    
+    const qrCodeImg = document.getElementById('modalPreviewImage1');
     // Create a canvas element
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -154,7 +153,7 @@ function downloadAuditImage() {
         // Set canvas dimensions
         const qrWidth = qrCodeImg.width;
         const qrHeight = qrCodeImg.height;
-        
+                
         if (showDynamicData && dynamicText) {
             // WITH dynamic data
             const timestampHeight = 75; // Fixed height for timestamp area
