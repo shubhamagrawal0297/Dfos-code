@@ -500,6 +500,11 @@ class FormQuestionCreateController extends CI_Controller {
                     $this->Sitefunction->updateData("form_via_form_main_field_options", "fvf_main_field_id" , $field_id, $updateOpn);
                 }
                 //end@kiran
+                //@kiran@31122025 - Remove options if it is not Dropdown/Radio/Checkbox
+                if(!in_array($types[$index],['Dropdown','Radio','Checkbox'])){
+                    $this->Sitefunction->updateData("form_via_form_main_field_options", "fvf_main_field_id" , $field_id, array("deleted_at" => CURRENT_DATETIME));
+                }
+                //end@kiran
             }
         }
 
