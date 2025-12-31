@@ -530,12 +530,44 @@ class DataModelController extends CI_Controller
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
             ->get()
             ->result();
+        // Fetch columns marked as qr_string = 1 @bhavesh@30122025
+        $qrStringData = $this->db->select('data_tag_column')
+            ->from('data_model_tags')
+            ->where('data_model_id', $data_model_id)
+            ->where('qr_string', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC");
+        $columns_result = $this->db->get()->result_array();
+
+        // Build column list with CONCAT_WS
+        $column_list = [];
+        foreach ($columns_result as $col) {
+            $column_name = $col['data_tag_column'];
+            $column_list[] = "IFNULL(`{$column_name}`, '')"; // Handle NULL values
+        }
+        $qr = '';
+        // Build and execute dynamic query
+        if (!empty($column_list)) {
+            // Concatenate columns with '/'
+            $concat_expression = "CONCAT_WS('/', " . implode(', ', $column_list) . ") as concatenated_values";
+            
+            $this->db->select($concat_expression)
+                ->from("data_model_".$data_model_id)
+                ->where('id', $id);
+            $qr_string = $this->db->get()->row();
+            
+            $qr = $qr_string->concatenated_values;
+        }
+
+        $qrCode = $this->generateQRDataModel($qr); // Generate QR code image
 
         $data_model_detail = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
         $this->load->view("data_model/data_model_detail", [
             'data_model_detail' => $data_model_detail,
             'columns_list' => $columns_list,
-            'tags_list' => $tags_list
+            'tags_list' => $tags_list,
+            'qr_string' => $qr,
+            'qrCode' => $qrCode
         ]);
     }
 
@@ -1119,5 +1151,95 @@ class DataModelController extends CI_Controller
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);
         }
+    }
+
+    // @bhavesh@30122025 - QR string for data model tags
+    public function qrStringChange(){
+        $status = $this->input->post("qr_string");
+        $data_tag_id = $this->input->post("data_tag_id");
+        $data_model_id = $this->input->post("data_model_id");
+
+        $update_array = array("qr_string" => $status,"updated_at"=>CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+        echo json_encode("Status Update Successfully");
+    }
+    // End - QR string for data model tags
+
+    public function generateQRDataModel($text = '') {
+        // Load the necessary libraries and configurations
+        $this->load->library('ci_qr_code');
+        $this->config->load('qr_code');
+        
+        // Configure QR code
+        $config['cacheable']    = $this->config->item('cacheable');
+        $config['cachedir']     = $this->config->item('cachedir');
+        $config['errorlog']     = $this->config->item('errorlog');
+        $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
+        $config['quality']      = $this->config->item('quality');
+        $config['size']         = $this->config->item('size');
+        $config['black']        = $this->config->item('black');
+        $config['white']        = $this->config->item('white');
+        
+        $this->ci_qr_code->initialize($config);
+
+        // Start output buffering
+        ob_start();
+        
+        // Generate QR code directly to output buffer
+        $params = array(
+            'data'  => $text,
+            'level' => 'H',
+            'size'  => 2
+        );
+        
+        // Output QR code as PNG image
+        $this->ci_qr_code->generate($params);
+
+        // Get the image data
+        $imageData = ob_get_clean();
+
+        return $imageData;
+    }
+
+    public function downloadQRDataModel() {
+        // Load the necessary libraries and configurations
+        $this->load->library('ci_qr_code');
+        $this->config->load('qr_code');
+
+        $this->input->get('text') ? $text = $this->input->get('text') : $text = '';
+        
+        // Configure QR code
+        $config['cacheable']    = $this->config->item('cacheable');
+        $config['cachedir']     = $this->config->item('cachedir');
+        $config['errorlog']     = $this->config->item('errorlog');
+        $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
+        $config['quality']      = $this->config->item('quality');
+        $config['size']         = $this->config->item('size');
+        $config['black']        = $this->config->item('black');
+        $config['white']        = $this->config->item('white');
+        
+        $this->ci_qr_code->initialize($config);
+
+        // Clear any previous output
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        // Set headers for download
+        header('Content-Type: image/png');
+        header('Content-Disposition: attachment; filename="qrcode_' . urlencode($text) . '.png"');
+        header('Cache-Control: no-cache, no-store, must-revalidate');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        
+        // Generate QR code directly to output
+        $params = array(
+            'data'  => $text,
+            'level' => 'H',
+            'size'  => 4
+        );
+        
+        $this->ci_qr_code->generate($params);
+        exit;
     }
 }
