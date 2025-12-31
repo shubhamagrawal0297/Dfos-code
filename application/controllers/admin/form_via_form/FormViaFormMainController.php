@@ -555,6 +555,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
         $is_checksheet_offline = $this->input->post("is_checksheet_offline");
 
+        //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+        $show_auditqr_dynamicdata = $this->input->post("show_auditqr_dynamicdata");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -622,6 +625,9 @@ class FormViaFormMainController extends CI_Controller
            
             //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
             $array_up['enable_edit_auditing'] = $enable_edit_auditing ? 1 : 0;
+            
+            //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+            $array_up['show_auditqr_dynamicdata'] = $show_auditqr_dynamicdata ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {

@@ -147,7 +147,7 @@ $auditQRcode = "";
                                 ?>
                             </div>
                             <div class="col-md-6 text-center">
-                                <img src="<?= $auditQRcode; ?>" style="width: 85%;" title="Click here to preview" class="cursor_pointer" onclick="showDetails('<?= $auditQRcode; ?>')">
+                                <img src="<?= $auditQRcode; ?>" style="width: 85%;" title="Click here to preview" class="cursor_pointer" onclick="showAuditQRcode('<?= $auditValue->fvf_main_audit_id; ?>')">
                             </div>
                         </div>
                         <div class="col-md-3"></div>
@@ -156,14 +156,52 @@ $auditQRcode = "";
             </div>
         </div>
     </div>
+    
+    <!-- @kiran@31122025 - FR - Option to set dynamic information on audit QR code. -->
+    <div class="modal fade" id="auditQRcodeModel">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header p-3">
+                    <h4 class="modal-title">QR Preview</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="padding: 23px;cursor:pointer">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- Dynamic Content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end -->
+
     <script type="text/javascript">
         var site_url = "<?= site_url(); ?>";
     </script>
     <script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
     <script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
     <?php
-    $this->load->view("layout/image_preview");
+        $this->load->view("layout/image_preview");
     ?>
+    
+    <script>
+        //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+        function showAuditQRcode(fvf_main_audit_id) {
+            if(!fvf_main_audit_id){
+                return;
+            }
+            $.ajax({
+                url: site_url+"admin/form_via_form/FormViaFormReportController/getAuditQRcodeModal",
+                method:'POST',
+                data:{fvf_main_audit_id:fvf_main_audit_id},
+                success:function(response){
+                    $("#auditQRcodeModel .modal-body").html(response);
+                    $("#auditQRcodeModel").modal('show');
+                }
+            });
+        }
+        //end@kiran
+    </script>
 </body>
 
 </html>
