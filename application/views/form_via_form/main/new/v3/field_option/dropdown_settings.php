@@ -56,7 +56,7 @@ ob_start();
     </td>
     <td>
         <div class="form-group mb-0">
-            <input type="color" name="is_color_flag[<?=$new_random_id;?>]" value="#000000" class="form-control color-picker">
+            <input type="color" name="is_color_flag[<?=$new_random_id;?>]" value="#000000" class="form-control color-picker p-0">
         </div>
     </td>
     <td>
@@ -160,7 +160,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                 <div class="form-group mb-0">
                                     <input type="color" name="is_color_flag[<?= $ovalue->ans_option_id ?>]" 
                                            value="<?= isset($ovalue->is_color_flag) && !empty($ovalue->is_color_flag) ? htmlspecialchars($ovalue->is_color_flag, ENT_QUOTES, 'UTF-8') : '#000000'; ?>" 
-                                           class="form-control color-picker">
+                                           class="form-control color-picker p-0">
                                 </div>
                             </td>
                             <td>
