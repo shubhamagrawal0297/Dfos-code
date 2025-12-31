@@ -271,28 +271,31 @@ if (!empty($secondary_forms)) {
                         //@mitesh@27052025#AllowEditSecondaryForm - $page_screen Value changed from secondary_form to task_to_me_secondary
                         if (isset($page_screen) && ($page_screen == 'task_to_me_secondary' || $page_screen == 'ncclosure_secondary')) //@kiran@30072024#ncsecondaryclosure
                         {
-                            //@mitesh-27062024-- if this page called from secondary form detail page then following details will be attached
-                            if ($secondary_form->is_allow_multiple_audit) {
-                                //changes by vipin#18nov2023
-                                set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                            if (!in_array($secondary_form->fvf_main_form_id, $plusSignDisplayed)) {
+                                $plusSignDisplayed[] = $secondary_form->fvf_main_form_id;
+                                //@mitesh-27062024-- if this page called from secondary form detail page then following details will be attached
+                                if ($secondary_form->is_allow_multiple_audit) {
+                                    //changes by vipin#18nov2023
+                                    set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
-                                $varRedirect = $page_screen == 'ncclosure_secondary' ? 'ncclosure_secondary' : 'tasktome_secondary';
-                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=" . $varRedirect;
-                                if ($secondary_form->is_section_wise_audit) {
-                                    if ($secondary_form->is_section_show) {
-                                        $redirectionUrl = site_url() . "admin/web/formviaform/main/section/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=" . $varRedirect;
+                                    $varRedirect = $page_screen == 'ncclosure_secondary' ? 'ncclosure_secondary' : 'tasktome_secondary';
+                                    $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->lastAuditData->linked_mainaudit_id . "&redirect=" . $varRedirect;
+                                    if ($secondary_form->is_section_wise_audit) {
+                                        if ($secondary_form->is_section_show) {
+                                            $redirectionUrl = site_url() . "admin/web/formviaform/main/section/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->lastAuditData->linked_mainaudit_id . "&redirect=" . $varRedirect;
+                                        }
+                                        if ($secondary_form->fvf_section_id && !$secondary_form->is_section_show) {
+                                            $redirectionUrl .= "&fvf_section_id=" . $secondary_form->fvf_section_id;
+                                        }
                                     }
-                                    if ($secondary_form->fvf_section_id && !$secondary_form->is_section_show) {
-                                        $redirectionUrl .= "&fvf_section_id=" . $secondary_form->fvf_section_id;
-                                    }
-                                }
 
-                                if ($redirectionUrl) {
-                                    $redirectionUrl .= "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                                    if ($redirectionUrl) {
+                                        $redirectionUrl .= "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                                    }
+                            ?>
+                                    <a title="Click here to open form" href="<?= $redirectionUrl; ?>"><i class="fa fa-plus-circle no-expand" style="margin-top: 0px;margin-left: -87%;font-size: 30px;color: black;vertical-align: middle;padding-right:21px"></i></a>
+                            <?php
                                 }
-                        ?>
-                                <a title="Click here to open form" href="<?= $redirectionUrl; ?>"><i class="fa fa-plus-circle no-expand" style="margin-top: 0px;margin-left: -87%;font-size: 30px;color: black;vertical-align: middle;padding-right:21px"></i></a>
-                        <?php
                             }
                         }
                         ?>
