@@ -104,6 +104,13 @@ class FormViaFormReportController extends CI_Controller
         $url = site_url() . "api/v3/formviaform/audit-detail/$fvf_main_audit_id?user_id=" . $this->user_id."&is_QRscan=1";
         $api_response = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, true);
         $data['api_response'] = $api_response;
+        // @kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+        if($api_response->Root && $api_response->Root->other_data->fvf_main_form_id){
+            $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $api_response->Root->other_data->fvf_main_form_id), "fvf_main_form_name,show_auditqr_dynamicdata")[0] ??     "";
+            $data['show_auditqr_dynamicdata'] = $formData->show_auditqr_dynamicdata;
+            $data['audit_created_at'] = $api_response->Root->other_data->audit_created_at;
+        }
+        //end@kiran@31122025
         $this->load->view('form_via_form/report/report_audit_scanner', $data);
     }
 
@@ -4145,4 +4152,20 @@ class FormViaFormReportController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     // end
+    
+    // @kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+    public function getAuditQRcodeModal(){
+        $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+        $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "fvf_main_audit_id,form_unique_number,created_at,updated_at,fvf_main_form_id")[0] ?? "";
+        $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $auditData->fvf_main_form_id), "fvf_main_form_name,show_auditqr_dynamicdata")[0] ?? "";
+
+        // Audit QR code path
+        $auditqrpath = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/audit_qrcodes/qrcodeaudit_" . $fvf_main_audit_id . ".png";
+        $data['audit_qrcode'] = file_exists($auditqrpath) ? site_url() . $auditqrpath : '';
+        $data['audit_created_at'] = $auditData->created_at;
+        $data['show_auditqr_dynamicdata'] = $formData->show_auditqr_dynamicdata;
+
+        $this->load->view('form_via_form/report/audit_qr_code_modal',$data);
+    }
+    // end@kiran
 }

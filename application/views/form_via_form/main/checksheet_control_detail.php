@@ -592,6 +592,23 @@ if ($mainform_data->is_secondary == '1') {
                     <?php endif;?>
                     <!-- end -->
 
+                    <!-- //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API -->
+                    <?php if($mainform_data->is_secondary == 0):?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="show_auditqr_dynamicdata" <?= $mainform_data->show_auditqr_dynamicdata == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Show Audit-QR Dynamic-data</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag determines whether to show dynamic info like week number, month, and year on the audit QR code download.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <?php endif;?>
+                    <!-- end@kiran -->
+
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
