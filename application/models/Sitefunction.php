@@ -2349,7 +2349,11 @@ class SiteFunction extends CI_Model
         // Execute in background (non-blocking)
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             // Windows
-            pclose(popen("start /B $command", "r"));
+            // PHP CLI path
+            $phpPath = trim(shell_exec('where php'));
+            $indexPath = realpath(FCPATH . 'index.php');
+            $command = "\"{$phpPath}\" \"{$indexPath}\" Worker run {$jobId}";
+            exec($command);
         } else {
             // Linux / Unix
             exec("$command > /dev/null 2>&1 &");
