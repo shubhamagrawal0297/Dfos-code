@@ -77,13 +77,14 @@ if(isset($call_from) && $call_from == "audit_screen")
 if (!empty($main_form)) {
 ?>
     <div class="m-accordion__item lineno-78 main_form_accordian">
+        <?php if(isset($showExpandIcon) && $showExpandIcon){ ?>
         <div style="position:absolute; margin-top:15px; right:80px; top:12px;">
             <div class="btn btn-default expandAll expCollbtn" style="background-color:#F8FAFC">
                 <text>Expand All</text>
                 <i class="la la-plus" style="color:#575962; margin-left:5px"></i>
             </div>
-            
         </div>
+        <?php } ?>
         <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab"
             id="m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_<?= $main_form->lastAuditData->fvf_main_audit_id ?>_head"
             data-toggle="collapse"
