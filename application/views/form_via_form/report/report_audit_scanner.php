@@ -55,6 +55,33 @@ $auditQRcode = "";
         .f-14 {
             font-size: 14px;
         }
+
+        /* Month-wise background colors */
+        .bg-january { background-color: #FF0000; }
+        .bg-february { background-color: #00B050; }
+        .bg-march { background-color: #673C37; }
+        .bg-april { background-color: #0070C0; }
+        .bg-may { background-color: ; #262626;}
+        .bg-june { background-color: #FF9999; }
+        .bg-july { background-color: #FF0000; }
+        .bg-august { background-color: #00B050; }
+        .bg-september { background-color: #673C37; }
+        .bg-october { background-color: #0070C0; }
+        .bg-november { background-color: #262626; }
+        .bg-december { background-color: #FF9999; }
+        .timestamp-container {
+            position: relative;
+            width: 100%;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: -5px;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            border-radius: 0 0 4px 4px;
+        }
+        /* end week,day display */
     </style>
 </head>
 
@@ -148,6 +175,71 @@ $auditQRcode = "";
                             </div>
                             <div class="col-md-6 text-center">
                                 <img src="<?= $auditQRcode; ?>" style="width: 85%;" title="Click here to preview" class="cursor_pointer" onclick="showAuditQRcode('<?= $auditValue->fvf_main_audit_id; ?>')">
+
+                                <?php
+                                // @kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+                                // Store whether to show dynamic data in a JavaScript variable
+                                $show_dynamic_data = ($show_auditqr_dynamicdata == 1);
+                                if($show_dynamic_data) 
+                                {
+                                    // Function to get week number of month
+                                    function getWeekOfMonth($date) {
+                                        $firstDayOfMonth = date("Y-m-01", strtotime($date));
+                                        $dayOfMonth = date("d", strtotime($date));
+                                        $firstDayWeekDay = date("N", strtotime($firstDayOfMonth));
+                                        
+                                        $weekOfMonth = ceil(($dayOfMonth + $firstDayWeekDay - 1) / 7);
+                                        return $weekOfMonth;
+                                    }
+                                    
+                                    // Function to get month abbreviation
+                                    function getMonthAbbr($month) {
+                                        $months = [
+                                            1 => 'JAN', 2 => 'FEB', 3 => 'MAR', 4 => 'APR',
+                                            5 => 'MAY', 6 => 'JUN', 7 => 'JUL', 8 => 'AUG',
+                                            9 => 'SEP', 10 => 'OCT', 11 => 'NOV', 12 => 'DEC'
+                                        ];
+                                        return $months[$month];
+                                    }
+                                    
+                                    // Function to get CSS class for month
+                                    function getMonthBgClass($month) {
+                                        $monthClasses = [
+                                            1 => 'bg-january',
+                                            2 => 'bg-february',
+                                            3 => 'bg-march',
+                                            4 => 'bg-april',
+                                            5 => 'bg-may',
+                                            6 => 'bg-june',
+                                            7 => 'bg-july',
+                                            8 => 'bg-august',
+                                            9 => 'bg-september',
+                                            10 => 'bg-october',
+                                            11 => 'bg-november',
+                                            12 => 'bg-december'
+                                        ];
+                                        return $monthClasses[$month] ?? 'bg-january';
+                                    }
+                                    
+                                    if (!empty($audit_created_at)) {
+                                        // Parse the timestamp
+                                        $timestamp = strtotime($audit_created_at);
+                                        $weekNumber = getWeekOfMonth($audit_created_at);
+                                        $month = date('n', $timestamp); // Numeric month (1-12)
+                                        $year = date('Y', $timestamp);
+                                        
+                                        $monthAbbr = getMonthAbbr($month);
+                                        $monthClass = getMonthBgClass($month);
+                                        
+                                        // Format: "Week 1 JAN 2025"
+                                        $formattedText = "Week $weekNumber $monthAbbr $year";
+                                        
+                                        echo '<div class="timestamp-container ' . $monthClass . '" style = "margin:0 auto;width:85%;">' . $formattedText . '</div>';
+                                    }
+                                }
+                                // end@kiran@31122025
+                                ?>
+                                
                             </div>
                         </div>
                         <div class="col-md-3"></div>
@@ -156,25 +248,6 @@ $auditQRcode = "";
             </div>
         </div>
     </div>
-    
-    <!-- @kiran@31122025 - FR - Option to set dynamic information on audit QR code. -->
-    <div class="modal fade" id="auditQRcodeModel">
-        <div class="modal-dialog modal-md">
-            <div class="modal-content">
-                <div class="modal-header p-3">
-                    <h4 class="modal-title">QR Preview</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="padding: 23px;cursor:pointer">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <!-- Dynamic Content will be loaded here -->
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- end -->
-
     <script type="text/javascript">
         var site_url = "<?= site_url(); ?>";
     </script>
@@ -183,25 +256,6 @@ $auditQRcode = "";
     <?php
         $this->load->view("layout/image_preview");
     ?>
-    
-    <script>
-        //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
-        function showAuditQRcode(fvf_main_audit_id) {
-            if(!fvf_main_audit_id){
-                return;
-            }
-            $.ajax({
-                url: site_url+"admin/form_via_form/FormViaFormReportController/getAuditQRcodeModal",
-                method:'POST',
-                data:{fvf_main_audit_id:fvf_main_audit_id},
-                success:function(response){
-                    $("#auditQRcodeModel .modal-body").html(response);
-                    $("#auditQRcodeModel").modal('show');
-                }
-            });
-        }
-        //end@kiran
-    </script>
 </body>
 
 </html>

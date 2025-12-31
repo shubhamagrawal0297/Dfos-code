@@ -104,6 +104,11 @@ class FormViaFormReportController extends CI_Controller
         $url = site_url() . "api/v3/formviaform/audit-detail/$fvf_main_audit_id?user_id=" . $this->user_id."&is_QRscan=1";
         $api_response = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, true);
         $data['api_response'] = $api_response;
+        if($api_response->Root && $api_response->Root->other_data->fvf_main_form_id){
+            $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $api_response->Root->other_data->fvf_main_form_id), "fvf_main_form_name,show_auditqr_dynamicdata")[0] ??     "";
+            $data['show_auditqr_dynamicdata'] = $formData->show_auditqr_dynamicdata;
+            $data['audit_created_at'] = $api_response->Root->other_data->audit_created_at;
+        }
         $this->load->view('form_via_form/report/report_audit_scanner', $data);
     }
 

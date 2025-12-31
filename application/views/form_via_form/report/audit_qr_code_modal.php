@@ -157,7 +157,7 @@ function downloadAuditImage() {
         
         if (showDynamicData && dynamicText) {
             // WITH dynamic data
-            const timestampHeight = 50; // Fixed height for timestamp area
+            const timestampHeight = 75; // Fixed height for timestamp area
             canvas.width = qrWidth;
             canvas.height = qrHeight + timestampHeight;
             
