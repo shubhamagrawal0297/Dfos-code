@@ -26,8 +26,10 @@
     </div>
 </div>
 <div class="modal-footer d-block">
+    <?php if(isset($qr_string) && !empty($qr_string)):?>
     <img src="data:image/png;base64,<?=base64_encode($qrCode);?>" width="50px" > 
-    <button type="button" class="btn btn-blueButton" onclick="downloadQR()" >Print QR</button>
+    <button type="button" class="btn btn-blueButton" onclick="downloadQR()" >Print QR</button>    
+    <?php endif; ?>
 </div>
 
 
