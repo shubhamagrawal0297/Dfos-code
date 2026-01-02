@@ -2228,6 +2228,185 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             }
         });
     }
+    
+    //@kiran@02012026#scantoapi
+    function fetchScanToApiData(question_id, cloneId, questionCounter = '0') {
+        const questionSelector = `${question_id}_${cloneId}_${questionCounter}`;
+        const answerInput = $(`#scantoapi_answer_${questionSelector}`);
+        const apiUrl = answerInput.data('api-url');
+        const apiPreview = $(`#scantoapipreview_${questionSelector}`);
+        
+        // Validation
+        if (!answerInput.length || !apiUrl) {
+            console.error('Missing required elements');
+            return false;
+        }
+
+        const answer = answerInput.val().trim();
+        if (!answer) {
+            apiPreview.html('<div class="alert alert-warning">Please enter an answer first.</div>');
+            return false;
+        }
+
+        // Construct URL safely
+        const separator = apiUrl.includes('?') ? '&' : '?';
+        const encodedAnswer = encodeURIComponent(answer);
+        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}`;
+
+        // Add loading state
+        apiPreview.html('<div class="alert alert-info">Loading API response...</div>');
+        
+        $.ajax({
+            type: 'GET',
+            url: newApiURL,
+            dataType: 'json',
+            timeout: 10000,
+            cache: false,
+            success: function(response) {
+                console.log('API Response:', response);
+                
+                try {
+                    // Format the response as Key in bold : Value in normal font
+                    const formattedResponse = formatApiResponse(response);
+                    apiPreview.html(formattedResponse);
+                    
+                    // Optional: Trigger event for other components
+                    $(document).trigger('apiDataFetched', {
+                        questionId: question_id,
+                        selector: questionSelector,
+                        data: response
+                    });
+                } catch (e) {
+                    console.error('Formatting error:', e);
+                    apiPreview.html('<div class="alert alert-warning">Invalid API response format.</div>');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('API Error:', error, 'Status:', status);
+                
+                let errorMessage = 'Failed to fetch API data. ';
+                if (status === 'timeout') {
+                    errorMessage += 'Request timed out.';
+                } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMessage += xhr.responseJSON.message;
+                } else if (error) {
+                    errorMessage += error;
+                }
+                
+                apiPreview.html(`<div class="alert alert-danger">${errorMessage}</div>`);
+            }
+        });
+    }
+    function formatApiResponse(data) {
+        // Handle null or undefined
+        if (data === null || data === undefined) {
+            return '<div class="api-response">null</div>';
+        }
+        
+        // Handle strings, numbers, booleans
+        if (typeof data !== 'object') {
+            return `<div class="api-response">${data}</div>`;
+        }
+        
+        // Handle arrays
+        if (Array.isArray(data)) {
+            // If array is empty
+            if (data.length === 0) {
+                return '<div class="api-response">Empty array</div>';
+            }
+            
+            let html = '<div class="api-response">';
+            
+            // Check if array contains objects
+            if (typeof data[0] === 'object' && data[0] !== null) {
+                // Array of objects
+                data.forEach((item, index) => {
+                    html += `<div class="api-item mb-3">`;
+                    html += `<h6 class="mb-2 text-primary">Item ${index + 1}:</h6>`;
+                    html += formatObject(item);
+                    html += `</div>`;
+                });
+            } else {
+                // Plain array (strings, numbers, etc.)
+                html += '<div class="api-plain-array">';
+                data.forEach((item, index) => {
+                    html += `<div class="api-array-item">
+                        <strong>${index}:</strong> ${formatValue(item)}
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // Handle plain object
+        return `<div class="api-response">${formatObject(data)}</div>`;
+    }
+    function formatObject(obj) {
+        if (!obj || typeof obj !== 'object') {
+            return formatValue(obj);
+        }
+        
+        if (Array.isArray(obj)) {
+            // This shouldn't happen, but just in case
+            return formatApiResponse(obj);
+        }
+        
+        let html = '<div class="api-object">';
+        
+        // Sort keys alphabetically for better readability
+        const sortedKeys = Object.keys(obj).sort();
+        
+        sortedKeys.forEach(key => {
+            const value = obj[key];
+            html += `<div class="api-key-value mb-2">
+                <strong class="api-key">${escapeHtml(key)}:</strong>
+                <span class="api-value">${formatValue(value)}</span>
+            </div>`;
+        });
+        
+        html += '</div>';
+        return html;
+    }
+    function formatValue(value) {
+        if (value === null || value === undefined) {
+            return '<span class="text-muted">null</span>';
+        }
+        
+        if (typeof value === 'boolean') {
+            return `<span class="text-primary">${value}</span>`;
+        }
+        
+        if (typeof value === 'number') {
+            return `<span class="text-success">${value}</span>`;
+        }
+        
+        if (typeof value === 'string') {
+            // Check if it's a date or just a regular string
+            if (value.match(/^\d{4}-\d{2}-\d{2}/) || value.match(/^\d{2}\/\d{2}\/\d{4}/)) {
+                return `<span class="text-info">${escapeHtml(value)}</span>`;
+            }
+            return escapeHtml(value);
+        }
+        
+        if (typeof value === 'object') {
+            if (Array.isArray(value)) {
+                return formatApiResponse(value);
+            }
+            // Nested object
+            return formatObject(value);
+        }
+        
+        return escapeHtml(String(value));
+    }
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    //end@kiran@02012025#scantoapi
 
     function radioOptionSelected(
         thiselement,
