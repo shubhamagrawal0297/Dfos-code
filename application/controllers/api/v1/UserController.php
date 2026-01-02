@@ -1920,10 +1920,13 @@ class UserController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
         }
 
+        $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+        $res->url = site_url();
+
         // Process the DFOS Chat AI API request here
         $status = "success";
         $message = "Success.";
-        $techfiles = (object)array("user_id" => $res->user_id, "url" => site_url());
+        $techfiles = $res;
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
     
