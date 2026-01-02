@@ -111,10 +111,11 @@ class Worker extends CI_Controller
 
                         if (curl_errno($curl)) {
                             $error_msg = curl_error($curl);
-                            echo "Curl error = ".$error_msg."\n";
+                            //echo "Curl error = ".$error_msg."\n";
                             //die;
                         }
-                        echo "Result = ".$result;
+                        //echo "Result = ".$result;
+                        log_message("info", "Worker Result = " . $result);
                         if($result)
                         {
                             $this->db->where('id', $job->id)->update('jobs', [
