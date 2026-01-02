@@ -524,3 +524,78 @@
     }
     </style>
 <?php endif; ?>
+<?php if ($answer_type == 'scan_to_api') : //@kiran@02012026#scantoapi ?>
+    <?php
+    // Get preselected values
+    $api_url = $question_data->api_url ?? '';
+    $api_view_type = $question_data->api_view_type ?? 1;
+    $drilldown_exclude_same_option = $question_data->drilldown_exclude_same_option ?? 0;
+    ?>
+    <div class="p-4">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label fw-bold mb-2">Scan View Type</label>
+                    <div class="m-radio-inline">
+                        <label class="m-radio m-radio--brand">
+                            <input type="radio" name="api_view_type" value="4" <?= $api_view_type == 4 ? 'checked' : ''; ?> />
+                            Textbox
+                            <span></span>
+                        </label>
+                        <label class="m-radio m-radio--brand">
+                            <input type="radio" name="api_view_type" value="2" <?= $api_view_type == 2 ? 'checked' : ''; ?> />
+                            Qrcode
+                            <span></span>
+                        </label>
+                        <label class="m-radio m-radio--brand">
+                            <input type="radio" name="api_view_type" value="3" <?= $api_view_type == 3 ? 'checked' : ''; ?> />
+                            Barcode
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label fw-bold">Scan to Api URL <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input class="form-control m-input" type="text" 
+                               placeholder="Enter API URL" 
+                               name="api_url" 
+                               id="api_url_<?= $question_data->question_id ?>"
+                               value="<?= htmlspecialchars($api_url, ENT_QUOTES, 'UTF-8'); ?>" 
+                               required>
+                    </div>
+                    <small class="form-text text-muted">Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3">
+                <div class="form-group">
+                    <div class="m-checkbox-inline">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" 
+                                   name="scan_to_api_exclude_same_option" 
+                                   value="1" 
+                                   id="drilldown_exclude_<?= $question_data->question_id ?>"
+                                   <?= $drilldown_exclude_same_option == 1 ? "checked" : ''; ?> />
+                            Exclude Same Option Selection (In Repeat Section)
+                            <span></span>
+                        </label>
+                    </div>
+                    <small class="form-text text-muted">
+                        <i class="fa fa-info-circle me-1"></i>
+                        In case of repeat section, exclude all those values which were selected in another section(s)
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+    .btn-success:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    </style>
+<?php endif; ?>

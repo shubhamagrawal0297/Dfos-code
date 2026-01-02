@@ -217,7 +217,7 @@ class FormQuestionCreateController extends CI_Controller {
                 $data['fvf_modules'] = $fvf_modules;
             endif;
             $template_name = 'linkedanswer_settings';
-        } else if(in_array($answer_type, ['Api','DrillDown'])) {
+        } else if(in_array($answer_type, ['Api','DrillDown','scan_to_api'])) {
             if($answer_type == 'DrillDown'):
                 $relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
                 $data['relational_data'] = $relational_data;
@@ -551,6 +551,7 @@ class FormQuestionCreateController extends CI_Controller {
                     break;
                 case 'Api':
                 case 'DrillDown':
+                case 'scan_to_api': //@kiran@02012026#scantoapi
                     $this->saveApiFieldOptions($field_id , $answer_type);
                     break;
                 default:
@@ -926,7 +927,7 @@ class FormQuestionCreateController extends CI_Controller {
         }
     }
     private function saveApiFieldOptions($field_id, $answer_type){
-        //Number
+        //Api
         $api_url = $this->input->post('api_url');
         $api_view_type = $this->input->post('api_view_type');
         $api_param_name = $this->input->post('api_param_name');
@@ -938,6 +939,11 @@ class FormQuestionCreateController extends CI_Controller {
         $drilldown_exclude_same_option = $this->input->post('drilldown_exclude_same_option');
         $drilldown_api = $this->input->post('drilldown_api');
         $drilldown_relational_qn_id = $this->input->post('drilldown_relational_qn_id');
+
+        //scan_to_api //@kiran@02012026#scantoapi
+        $api_url = $this->input->post('api_url');
+        $api_view_type = $this->input->post('api_view_type');
+        $scan_to_api_exclude_same_option = $this->input->post('scan_to_api_exclude_same_option');
         
         if($answer_type == 'Api'):
             $api_parameters = is_array($api_parameters) ? implode(',',array_filter($api_parameters)) : '';
@@ -956,6 +962,15 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_answer_reference_audit' => $is_answer_reference_audit,
                 'drilldown_exclude_same_option' => $drilldown_exclude_same_option ? 1 : 0,
                 'drilldown_relational_qn_id' => $drilldown_relational_qn_id
+            ];
+        endif;
+
+        //@kiran@02012026#scantoapi
+        if($answer_type == 'scan_to_api'):
+            $updateQnData = [
+                'api_url' => $api_url,
+                'api_view_type' => $api_view_type,
+                'drilldown_exclude_same_option' => $scan_to_api_exclude_same_option ? 1 : 0
             ];
         endif;
 
