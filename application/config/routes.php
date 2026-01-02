@@ -3956,5 +3956,7 @@ $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco i
 
 $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+#@mitesh@02012026#ManageFvfCombined
+$route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
 ?>
 
