@@ -3956,5 +3956,9 @@ $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco i
 
 $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+
+//@bhavesh@01012026 - DFOS Chat AI API
+$route['api/v1/dfos/chat/ai'] = "api/v1/UserController/dfosChatAiApi"; // Api for DFOS Chat AI integration
+//end
 ?>
 

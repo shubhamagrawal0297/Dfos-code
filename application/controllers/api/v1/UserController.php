@@ -1888,5 +1888,43 @@ class UserController extends REST_Controller
         $techfiles = (object)array("user_id" => $res->user_id, "url" => site_url());
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
+
+    public function dfosChatAiApi_post()
+    {
+        // CORS headers for actual POST request
+        $this->output->set_header("Access-Control-Allow-Origin: *");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        // print_r($headers);
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $res = $this->Sitefunction->getIdWiseData("users", "Authorization", $headers['Authorization']);
+        if (!$res) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        if ($res->user_status == 1) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        // Process the DFOS Chat AI API request here
+        $status = "success";
+        $message = "Success.";
+        $techfiles = (object)array("user_id" => $res->user_id, "url" => site_url());
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
     
 }

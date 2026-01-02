@@ -616,6 +616,20 @@ if($module_id){
                 </form>
                 <?php endif; ?>
                 <!-- @bhavesh - end -->
+                <!-- @bhavesh01012026 - DFOS Chat AI -->
+                <?php if (in_array($user_role, array(2,7))) : ?>
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="javascript:void(0)" class="m-menu__link" id="redirectDfosChatAiUrl">
+                        <img src="<?= site_url(); ?>assets/image_used/story.svg" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img">
+                        <span class="m-menu__link-text">DFOS Chat AI</span>
+                    </a>
+                </li>
+                <form id="clientRedirectDfosChat" method="POST" action="https://chat.dfos.co/dfos_login" style="display: none;">
+                    <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
+                    <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
+                </form>
+                <?php endif; ?>
+                <!-- @bhavesh - end -->
                 <!-- #userperson@maulik@16082024 -->
                 <?php if (in_array($user_role, array(2))) : ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
