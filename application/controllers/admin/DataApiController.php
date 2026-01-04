@@ -1256,12 +1256,9 @@ PHP;
             die("Directory is not writable: " . $save_path);
         }
         
-        // if(!file_put_contents($save_path . $api_name, $code)) {
-        //     die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
-        // }
-
-        file_put_contents($save_path . $api_name, $code);
-
+        if(!file_put_contents($save_path . $api_name, $code)) {
+            die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
+        }
 
         //DAG file create
         // Suppose you already handled upload
