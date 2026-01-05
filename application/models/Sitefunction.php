@@ -2381,6 +2381,7 @@ class SiteFunction extends CI_Model
 
             $insertJob = [
                 'job_type' => 'manage_fvf_combined',
+                'created_at' => date('Y-m-d H:i:s'),
                 'payload'  => json_encode([
                     'call_from'=>$call_from,
                     'audit_id'=>$auditId,
