@@ -1923,6 +1923,11 @@ class UserController extends REST_Controller
         $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
         $res->url = site_url();
 
+        $companies = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+        $res->company_base_url = $companies ? $companies->company_base_url : "";
+        $res->company_name = $companies->company_name ?? "";
+
+
         // Process the DFOS Chat AI API request here
         $status = "success";
         $message = "Success.";
