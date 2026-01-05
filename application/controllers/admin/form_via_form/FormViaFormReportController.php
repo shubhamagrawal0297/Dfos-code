@@ -4061,48 +4061,71 @@ class FormViaFormReportController extends CI_Controller
     }
 
     #@mitesh@15102025#BotRetrigger
-    public function getBot()
+    public function getBot($auditId,$formId)
     {
-        $auditId = $this->input->get('audit_id');
-        $formId = $this->input->get('form_id');
+        $auditId = $auditId;
+        $formId = $formId;
 
-        // ✅ Use Query Builder for safety
-        $botData = $this->db->where('deleted_at IS NULL', null, false)
-                        ->where('form_id', $formId)
-                        ->get('bot_configurations')
-                        ->result();
-        $data = [
-            'botData' => $botData,
-            'audit_id' => $auditId,
-            'form_id' => $formId,
-        ];
+        $allFormIds = $this->db->select('GROUP_CONCAT(fvf_main_form_id) as form_ids')
+                                ->from('form_via_form_main_forms')
+                                ->where('fvf_main_form_id',$formId)
+                                ->or_where('linked_main_form',$formId)
+                                ->get()
+                                ->row()->form_ids;
 
-        // print_r($data);exit;
-        if (!empty($data)) {
-            // ✅ View rendering
-            $view = $this->load->view('form_via_form/report/bot_popup', $data, true);
-            $response = [
-                'status' => true,
-                'view'   => $view
-            ];
-        } else {
-            $response = [
-                'status' => false,
-                'view'   => '' // ✅ Prevent undefined variable error
-            ];
-        }
+        $formIdArray = array_map('intval', explode(',', $allFormIds));
+        
+        $latestAirflowSubQuery = "
+            SELECT
+                MAX(al.id) AS last_log_id,
+                CAST(JSON_UNQUOTE(JSON_EXTRACT(al.bot_data,'$.conf.audit_id')) AS UNSIGNED) AS audit_id
+            FROM airflow_logs al
+            GROUP BY audit_id
+        ";
 
-        echo json_encode($response);
-        exit;
+        $auditedForms = $this->db
+            ->select('
+                a.fvf_main_audit_id,
+                a.created_at as audit_created_at,
+                CONCAT(u.firstname, " ", u.lastname) as audited_by,
+                f.fvf_main_form_id,
+                f.fvf_main_form_name,
+                f.is_secondary,
+                b.id as bot_id,
+                b.bot_name,
+                al.response_status as bot_status,
+                al.created_at as last_bot_triggered_time
+            ')
+            ->from('form_via_form_main_audits a')
+            ->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id')
+            ->join('bot_configurations b', 'b.form_id = f.fvf_main_form_id')
+            ->join('users u', 'a.user_id = u.user_id')
+
+            // 🔥 join latest airflow log per audit
+            ->join("($latestAirflowSubQuery) last_al",
+                'last_al.audit_id = a.fvf_main_audit_id',
+                'INNER',
+                false
+            )
+            ->join(
+                'airflow_logs al',
+                'al.id = last_al.last_log_id',
+                'INNER'
+            )
+
+            ->where_in('f.fvf_main_form_id', $formIdArray)
+            ->order_by('a.fvf_main_audit_id', 'DESC')
+            ->get()
+            ->result();
+            
+        $data['auditedForms'] = $auditedForms;
+
+        $this->load->view('form_via_form/report/bot_popup', $data);
     }
 
     #@mitesh@15102025#BotRetrigger
-    public function botRetrigger()
+    public function botRetrigger($auditId,$formId,$botId)
     {
-        $botId = $this->input->post('bot_id');
-        $auditId = $this->input->post('audit_id');
-        $formId = $this->input->post('form_id');
-
         if($botId && $auditId && $formId)
         {
             $this->load->model("v3/BotModel");
