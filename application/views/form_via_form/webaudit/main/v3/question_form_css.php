@@ -528,4 +528,19 @@
         pointer-events: none !important;
         cursor: not-allowed;
     }
+    /* @Nilesh@02012026#preview model css  */
+    .preview-question-card {
+        border: 1px solid #ebedf2 !important;
+        border-radius: 0.75rem !important;
+    }
+    .preview-section-header {
+        border-radius: 4px 4px 0 0;
+    }
+    .shadow-xs {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    #previewContent {
+        background-color: #f4f5f8 !important; /* Slightly grey background to make cards pop */
+    }
+    /* @end@nilesh */
 </style>

@@ -428,6 +428,8 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             <button type="Submit"
                                                 class="btn m-btn--pill btn-primary btn-lg m-btn m-btn--custom"
                                                 id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+
+                                            <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-info" id="btnPreview" >Preview</button>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
@@ -3087,6 +3089,99 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 </script>
 <!-- end@kiran -->
+
+<!-- @Nilesh@02012026--button preview  -->
+<script>
+    $(document).on("click", "#btnPreview", function(){
+        let previewHtml = '';
+    
+        // 1. Loop through each Section Div
+        $('.section-div').each(function() {
+            const sectionName = $(this).find('.section-name span').text().trim();
+            // #d6eded
+            previewHtml += `
+                <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
+                    <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
+                        <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
+                        <strong style="font-size: 1.1rem;">${sectionName}</strong>
+                    </div>
+                    <div class="preview-section-body p-3 bg-light">`;
+
+                // 2. Target the actual question rows inside the section
+                $(this).find('.sectionQuestions .form-group').each(function() {
+                    const labelElement = $(this).find('label').first();
+                    const label = labelElement.text().replace('*', '').trim();
+                    let value = '';
+
+                    // Handle standard inputs (Text, Number, Date)
+                    const input = $(this).find('input[type="text"], input[type="number"], input[type="date"], textarea');
+                    if (input.length > 0) {
+                    
+                        value = input.val();
+
+                    }
+                    // Handle Dropdowns
+                    const select = $(this).find('select');
+                    if (select.length > 0) {
+                        if (!select.is(':visible')){
+                            console.log("Skipping hidden or dynamic select:", select.attr('name'));
+                        }else{
+                            const selectedOption = select.find('option:selected');
+                            const val = selectedOption.val();
+                            const text = selectedOption.text();
+                            if (val !== undefined && val !== null && val.trim() !== '' ) {
+                                value = val;
+                            } else {
+                                value = "";
+                            }
+                        }
+                    }
+
+                    // Handle Radio Buttons
+                    const radio = $(this).find('input[type="radio"]:checked');
+                    if (radio.length > 0) {
+                        // Often the label for a radio is a sibling span or label
+                        value = radio.closest('label').text().trim() || radio.next().text().trim();
+                    }
+
+                    // Handle Checkboxes
+                    const checkboxes = $(this).find('input[type="checkbox"]:checked');
+                    if (checkboxes.length > 0) {
+                        let vals = [];
+                        checkboxes.each(function() {
+                            vals.push($(this).closest('label').text().trim() || $(this).next().text().trim());
+                        });
+                        value = vals.join(', ');
+                    }
+
+
+
+                    // Only add to preview if a label exists and it's not a hidden field
+                    if (label && label !== "" && !$(this).parents('.d-none').length) {
+                        
+                        let background_color = (value && value.trim() !== "") ? "#d6eded" : "#fcfcfc";
+                        
+                        previewHtml += `
+                            <div class="preview-question-card mb-3 p-3 border rounded bg-white shadow-xs">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="font-weight-bold text-dark">${label}</span>
+                                </div>
+                                <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:${background_color} !important;">
+                                    ${value ? value : '<span class="text-muted"><i>No answer provided</i></span>'}
+                                </div>
+                            </div>`;
+                    
+                    }
+                });
+
+                previewHtml += `</div></div>`;
+        });
+
+        $('#previewContent').html(previewHtml);
+        $('#previewModal').modal('show');
+    });
+</script>
+<!-- @end@Nilesh -->
 
 <?php
 //JS code for setup infra
