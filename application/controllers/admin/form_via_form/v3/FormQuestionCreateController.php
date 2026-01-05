@@ -1146,6 +1146,20 @@ class FormQuestionCreateController extends CI_Controller {
     }
     private function handleQuestionFileUploads($field_id, &$updateQnData) {
         try{
+
+            //@kiran@05012026 Remove OLD image/pdf/video
+            if(!empty($this->input->post('question_image_remove'))){
+                $updateQnData['fvf_main_field_image'] = '';
+            }
+            if(!empty($this->input->post('question_pdf_remove'))){
+                $updateQnData['fvf_main_field_pdf'] = '';
+            }
+            if(!empty($this->input->post('question_video_remove'))){
+                $updateQnData['fvf_main_field_video'] = '';
+                $updateQnData['fvf_main_field_video_url'] = '';
+            }
+            //end@kiran@05012026
+
             // Handle question image upload
             if (!empty($_FILES['question_image']['name'])) {
                 $valid_image = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_image']['name'], 'image');
