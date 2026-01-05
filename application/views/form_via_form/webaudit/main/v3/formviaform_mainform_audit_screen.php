@@ -3114,9 +3114,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     let value = '';
 
                     // Handle standard inputs (Text, Number, Date)
-                    const input = $(this).find('input[type="text"], input[type="number"], input[type="date"], textarea');
+                    const input = $(this).find('input[type="text"], input[type="email"], input[type="number"], input[type="date"], textarea');
                     if (input.length > 0) {
-                    
                         value = input.val();
 
                     }
@@ -3153,6 +3152,65 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         });
                         value = vals.join(', ');
                     }
+
+                    // --- Handle File/Image Attachments ---
+                    const fileInput = $(this).find('input[type="file"]');
+
+                    if (fileInput.length > 0) {
+                        const imgContainer = $(this).find('.imagepreviewdiv');
+                        const imgs = imgContainer.find('img');
+
+                        if (imgs.length > 0) {
+                            // CASE 1: Image thumbnails are available
+                            let grid = '<div class="d-flex flex-wrap">';
+                            imgs.each(function() {
+                                grid += `<img src="${$(this).attr('src')}" class="img-thumbnail m-1" style="width:70px;height:70px;object-fit:cover;">`;
+                            });
+                            grid += '</div>';
+                            value = grid;
+                        } else {
+                            // CASE 2: No image preview, show the file name instead
+                            let fileName = "";
+                            
+                            // Try to get name from the input value (removes C:\fakepath\)
+                            if (fileInput[0].files && fileInput[0].files.length > 0) {
+                                // For multiple files, join names with a comma
+                                fileName = Array.from(fileInput[0].files).map(f => f.name).join(', ');
+                            } else if (fileInput.val()) {
+                                fileName = fileInput.val().split('\\').pop();
+                            }
+
+                            if (fileName) {
+                                value = `<div class="p-1"><i class="fa fa-paperclip mr-2"></i>${fileName}</div>`;
+                            }
+                        }
+                    }
+
+                    // --- Handle Single and Multiple Images ---
+                    // Look for the preview container (it always has 'imagepreviewdiv' class in your HTML)
+                    // const imgPreviewDiv = $(this).find('.imagepreviewdiv');
+
+                    // if (imgPreviewDiv.length > 0) {
+                    //     // Find all images inside the preview div
+                    //     const images = imgPreviewDiv.find('img');
+                        
+                    //     if (images.length > 0) {
+                    //         let imageGridHtml = '<div class="row no-gutters">';
+                            
+                    //         images.each(function() {
+                    //             const src = $(this).attr('src');
+                    //             imageGridHtml += `
+                    //                 <div class="col-auto mb-2 mr-2">
+                    //                     <div class="img-thumbnail-wrapper border p-1 bg-white shadow-sm">
+                    //                         <img src="${src}" style="width: 100px; height: 100px; object-fit: cover; display: block;">
+                    //                     </div>
+                    //                 </div>`;
+                    //         });
+                            
+                    //         imageGridHtml += '</div>';
+                    //         value = imageGridHtml; // Assign the HTML grid to the value variable
+                    //     }
+                    // }
 
 
 
