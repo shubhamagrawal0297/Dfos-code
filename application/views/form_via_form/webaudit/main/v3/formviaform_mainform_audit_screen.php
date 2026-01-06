@@ -2251,7 +2251,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         // Construct URL safely
         const separator = apiUrl.includes('?') ? '&' : '?';
         const encodedAnswer = encodeURIComponent(answer);
-        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}`;
+        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}&user_id=<?=$user_id;?>&token=<?= $this->Authorization ?>`;
 
         // Add loading state
         apiPreview.html('<div class="alert alert-info">Loading API response...</div>');
