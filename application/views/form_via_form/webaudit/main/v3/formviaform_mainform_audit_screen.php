@@ -3153,47 +3153,109 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         value = vals.join(', ');
                     }
 
-                    // --- Handle File/Image Attachments (Multiple Inputs) ---
+                    // Target the container for the specific question
+                    const $questionContainer = $(this); 
                     let attachmentHtml = "";
 
-                    // 1. Capture Images from the Image Preview container
-                    const imgContainer = $(this).find('.imagepreviewdiv');
-                    const imgs = imgContainer.find('img');
+                    // Find ALL file inputs within this section (Images and Attachments)
+                    const allFileInputs = $questionContainer.find('input[type="file"]');
 
-                    if (imgs.length > 0) {
-                        attachmentHtml += '<div class="d-flex flex-wrap mb-2">';
-                        imgs.each(function() {
-                            attachmentHtml += `
-                                <div class="text-center mr-2">
-                                    <img src="${$(this).attr('src')}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;">
-                                    <div style="font-size:10px; color:#666;">Image</div>
-                                </div>`;
-                        });
-                        attachmentHtml += '</div>';
+                    allFileInputs.each(function() {
+                        const currentInput = $(this);
+                        const inputFiles = currentInput[0].files; // Correct way to access the DOM element
+
+                        // 1. Check for Image Previews (Generated after upload)
+                        // We look for the sibling preview div of the current input
+                        const imgPreview = currentInput.closest('div').find('.imagepreviewdiv img');
+                        
+                        if (imgPreview.length > 0) {
+                            imgPreview.each(function() {
+                                attachmentHtml += `
+                                    <div class="d-inline-block m-1 text-center">
+                                        <img src="${$(this).attr('src')}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;">
+                                    </div>`;
+                            });
+                        } 
+                        
+                        // 2. Check for Document Previews (The "Preview Attachment" link)
+                        const docLink = currentInput.closest('div').find('a[id^="preview_ans_attachment_"]');
+                        if (docLink.length > 0 && docLink.is(':visible')) {
+                            const linkHref = docLink.attr('href');
+                            const fileName = linkHref.split('/').pop(); // Gets the filename from URL
+                            // attachmentHtml += `<div class="p-1"><i class="fa fa-file mr-2"></i>${fileName} (Uploaded)</div>`;
+                            const fileNames = Array.from(inputFiles).map(f => f.name).join(', ');
+                            attachmentHtml += `<div class="p-1"><i class="fa fa-paperclip mr-2"></i>${fileNames}</div>`;
+                        }
+
+                        // 3. Fallback: If file is selected but not yet uploaded/previewed
+                        else if (inputFiles && inputFiles.length > 0) {
+                            const fileNames = Array.from(inputFiles).map(f => f.name).join(', ');
+                            attachmentHtml += `<div class="p-1"><i class="fa fa-paperclip mr-2"></i>${fileNames}</div>`;
+                        }
+                    });
+
+                    // Assign the final HTML to your value variable
+                    if (attachmentHtml !== "") {
+                        value = `<div class="preview-attachments-wrapper">${attachmentHtml}</div>`;
                     }
 
-                    // 2. Capture Document/File Attachments (like .xlsx, .pdf)
-                    // We look for the Preview link or the file input value
-                    const docContainer = $(this).find('[id^="AnswerAttachmentFieldDiv_"]');
-                    const docLink = docContainer.find('a[id^="preview_ans_attachment_"]');
+                    // // --- Handle File/Image Attachments (Multiple Inputs) ---
+                    // let attachmentHtml = "";
 
-                    // if (docLink.length > 0 && docLink.is(':visible')) {
-                    //     // If a file is already uploaded and has a preview link
-                    //     const fileName = docLink.text().replace('Preview Attachment', '').trim() || "Attached Document";
-                    //     attachmentHtml += `<div class="p-1 text-primary"><i class="fa fa-file-excel-o mr-2"></i> ${fileName}</div>`;
-                    // } else {
-                        // If a file was just selected but not yet uploaded to the server
-                        const fileInput = docContainer.find('input[type="file"]');
-                        if (fileInput.length > 0 && fileInput[0].files && fileInput[0].files.length > 0) {
-                            const selectedFileName = fileInput[0].files[0].name;
-                            attachmentHtml += `<div class="p-1 text-muted"><i class="fa fa-paperclip mr-2"></i> ${selectedFileName}</div>`;
-                        }
+                    // // 1. Capture Images from the Image Preview container
+                    // const imgContainer = $(this).find('.imagepreviewdiv');
+                    // const imgs = imgContainer.find('img');
+
+                    // if (imgs.length > 0) {
+                    //     attachmentHtml += '<div class="d-flex flex-wrap mb-2">';
+                    //     imgs.each(function() {
+                    //         attachmentHtml += `
+                    //             <div class="text-center mr-2">
+                    //                 <img src="${$(this).attr('src')}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;">
+                    //                 <div style="font-size:10px; color:#666;">Image</div>
+                    //             </div>`;
+                    //     });
+                    //     attachmentHtml += '</div>';
                     // }
 
-                    // Assign the combined HTML to your preview value
-                    if (attachmentHtml !== "") {
-                        value = attachmentHtml;
-                    }
+                    // // 2. Capture Document/File Attachments (like .xlsx, .pdf)
+                    // // We look for the Preview link or the file input value
+                    // const docContainer = $(this).find('[id^="AnswerAttachmentFieldDiv_"]');
+                    // const fileInput = docContainer.find('input[type="file"]');
+                    // if (fileInput.length > 0 && fileInput[0].files && fileInput[0].files.length > 0) {
+                    //     const selectedFileName = fileInput[0].files[0].name;
+                    //     attachmentHtml += `<div class="p-1 text-muted"><i class="fa fa-paperclip mr-2"></i> ${selectedFileName}</div>`;
+                    // }
+
+                    // // Assign the combined HTML to your preview value
+                    // if (attachmentHtml !== "") {
+                    //     value = attachmentHtml;
+                    // }
+
+                    // const fileInputTest = $(this).find('input[type="file"]');
+
+                    // if (fileInputTest.length > 0) {
+                    //     const imgContainer = $(this).find('.imagepreviewdiv');
+                    //     const imgs = imgContainer.find('img');
+                    //     if (imgs.length > 0) {
+
+                    //     } else {
+                    //         // CASE 2: No image preview, show the file name instead
+                    //         let fileName = "";
+                            
+                    //         // Try to get name from the input value (removes C:\fakepath\)
+                    //         if (fileInputTest[0].files && fileInputTest[0].files.length > 0) {
+                    //             // For multiple files, join names with a comma
+                    //             fileName = Array.from(fileInputTest[0].files).map(f => f.name).join(', ');
+                    //         } else if (fileInputTest.val()) {
+                    //             fileName = fileInputTest.val().split('\\').pop();
+                    //         }
+
+                    //         if (fileName) {
+                    //             value = `<div class="p-1"><i class="fa fa-paperclip mr-2"></i>${fileName}</div>`;
+                    //         }
+                    //     }
+                    // }
 
                     // // --- Handle File/Image Attachments ---
                     // const fileInput = $(this).find('input[type="file"]');
