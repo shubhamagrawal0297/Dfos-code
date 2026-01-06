@@ -508,7 +508,8 @@
                                                                 $is_display = 'display:block;';
                                                             }
                                                             ?>
-                                                            <span style="float: right;<?= $is_display ?>" id="removeImageIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeImage('<?= htmlspecialchars($qvalue->fvf_main_field_image ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove Image</a></span>
+                                                            <span style="float: right;<?= $is_display ?>" id="removeImageIcon<?= $qvalue->question_id ?>"><a href="javascript:void(0);" onclick="removeImage('<?= htmlspecialchars($qvalue->fvf_main_field_image ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove Image</a></span>
+                                                            <input type="hidden" name="question_image_remove" id="question_image_remove" value="">
                                                             <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image" onchange="readImageUpload1(this,<?= $qvalue->question_id ?>);" id="questionInfoImage<?= $qvalue->question_id ?>">
                                                             <img id="imagepreview<?= $qvalue->question_id ?>" src="" alt="" />
 
@@ -536,7 +537,8 @@
                                                                 $is_display_v = 'display:block;';
                                                             }
                                                             ?>
-                                                            <span style="float: right;<?= $is_display_v ?>" id="removeVideoIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeVideo('<?= htmlspecialchars($qvalue->fvf_main_field_video ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove Video</a></span>
+                                                            <span style="float: right;<?= $is_display_v ?>" id="removeVideoIcon<?= $qvalue->question_id ?>"><a href="javascript:void(0);" onclick="removeVideo('<?= htmlspecialchars($qvalue->fvf_main_field_video ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove Video</a></span>
+                                                            <input type="hidden" name="question_video_remove" id="question_video_remove" value="">
                                                             <input class="form-control m-input" accept="video/mp4,video/x-m4v,video/*" type="file" value="" name="question_video" onchange="readVideoUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoVideo<?= $qvalue->question_id ?>">
                                                             <?php 
                                                             $cond = 'style="display:none;"';
@@ -562,7 +564,8 @@
                                                                 $is_display_p = 'display:block;';
                                                             }
                                                             ?>
-                                                            <span style="float: right;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removePDF('<?= htmlspecialchars($qvalue->fvf_main_field_pdf ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
+                                                            <span style="float: right;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="javascript:void(0);" onclick="removePDF('<?= htmlspecialchars($qvalue->fvf_main_field_pdf ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
+                                                            <input type="hidden" name="question_pdf_remove" id="question_pdf_remove" value="">
                                                             <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf" onchange="readPDFUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoPDF<?= $qvalue->question_id ?>">
 
                                                             <?php
@@ -981,4 +984,23 @@ $(document).on('click', '.isNumberVal', function() {
         $('.alphaNumericVal').find('input').prop('disabled', true);
     }
 });
+
+//@kiran@05012026
+function removePDF(filename,question_id){
+    $('#question_pdf_remove').val(filename);
+    //hide remove button
+    $('#removePDFIcon'+question_id).hide();
+}   
+function removeVideo(filename,question_id){
+    $('#question_video_remove').val(filename);
+    //hide remove button
+    $('#removeVideoIcon'+question_id).hide();
+}
+function removeImage(filename,question_id){
+    $('#question_image_remove').val(filename);
+    //hide remove button
+    $('#removeImageIcon'+question_id).hide();
+}
+//end@kiran@05012026
+
 </script>

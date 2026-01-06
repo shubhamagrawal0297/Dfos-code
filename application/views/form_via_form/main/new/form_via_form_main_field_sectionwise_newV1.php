@@ -1770,6 +1770,73 @@ if (!$isQuestionCreationAvailable):
                                                                     </div>
                                                                 </div>
                                                             <?php endif; ?>
+                                                            
+                                                            <!-- //@kiran@02012026#scantoapi - FR - New answer type to be introduced similar to API answer type in which QR details can be fetched and be displayed -->
+                                                            <?php if ($qvalue->answer_type == 'scan_to_api') : ?>
+                                                                <div id="scanToApiOption_<?= $qvalue->question_id ?>" class="scan_to_api">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Scan To Api Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label fw-bold mb-2">Scan View Type</label>
+                                                                                                <div class="m-radio-inline mt-2">
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="4" <?= $qvalue->api_view_type == 4 ? 'checked' : ''; ?> /> Textbox
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="2" <?= $qvalue->api_view_type == 2 ? 'checked' : ''; ?> /> Qrcode
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="3" <?= $qvalue->api_view_type == 3 ? 'checked' : ''; ?> /> Barcode
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Scan To Api URL<span id="alert">*</span></label>
+                                                                                                <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
+                                                                                                <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                                                        <div class="col-md-12 d-flex">
+                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                <label title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                                    <input type="checkbox" name="drilldown_exclude_same_option_scan_to_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                                    <span></span>
+                                                                                                </label>
+                                                                                            </span>
+                                                                                            <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            <!-- end@kiran -->
 
                                                             <?php if ($qvalue->answer_type == 'Linked') : ?>
                                                                 <div id="linkedOption_<?= $qvalue->question_id ?>" class="Linked linkedOptionClass">
@@ -2962,6 +3029,7 @@ if (!$isQuestionCreationAvailable):
                                                                 <option value="ExternalApi" data-rel='assets/image_used/keyboard.svg' <?= ($qvalue->answer_type == 'ExternalApi') ? 'selected' : ''; ?>>External API</option>
                                                                 <option value="Shift" data-rel='assets/image_used/people.svg' <?= ($qvalue->answer_type == 'Shift') ? 'selected' : ''; ?>>Shift</option>
                                                                 <option value="DrillDown" data-rel='assets/image_used/external-drive.svg' <?= ($qvalue->answer_type == 'DrillDown') ? 'selected' : ''; ?>>DrillDown</option>
+                                                                <option value="scan_to_api" data-rel='assets/image_used/scan-barcode.svg' <?= ($qvalue->answer_type == 'scan_to_api') ? 'selected' : ''; ?>>Scan To Api</option>
                                                             </select>
                                                         </div>
                                                     </div>
@@ -5524,6 +5592,71 @@ if (!$isQuestionCreationAvailable):
                                     </div>
                                 </div>
 
+                                <!-- //@kiran@02012026#scantoapi -->
+                                <div id="scanToApiOption">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Scan To Api Option</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="m-portlet__body">
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label fw-bold mb-2">Scan View Type</label>
+                                                                <div class="m-radio-inline mt-2">
+                                                                    <label class="m-radio">
+                                                                        <input type="radio" name="api_view_type[]" value="4" /> Textbox
+                                                                        <span></span>
+                                                                    </label>
+                                                                    <label class="m-radio">
+                                                                        <input type="radio" name="api_view_type[]" value="2" /> Qrcode
+                                                                        <span></span>
+                                                                    </label>
+                                                                    <label class="m-radio">
+                                                                        <input type="radio" name="api_view_type[]" value="3" /> Barcode
+                                                                        <span></span>
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label">Scan To Api URL<span id="alert">*</span></label>
+                                                                <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[]" value="" required="">
+                                                                <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                                                            </div>
+                                                        </div>
+                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                        <div class="col-md-12 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                    <input type="checkbox" name="drilldown_exclude_same_option_scan_to_api[]" value="1">
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                    <div class="m-form__actions">
+                                                        <div class="row">
+                                                            <div class="col-12">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- end@kiran -->
+
                                 <div id="linkedOption" class="linkedOptionClass">
                                     <div class="modal-header">
                                         <h5 class="modal-title">Linked Option</h5>
@@ -6717,6 +6850,7 @@ if (!$isQuestionCreationAvailable):
                                             <option value="ExternalApi" data-rel='assets/image_used/keyboard.svg'>External API</option>
                                             <option value="Shift" data-rel='assets/image_used/people.svg'>Shift</option>
                                             <option value="DrillDown" data-rel='assets/image_used/external-drive.svg'>DrillDown</option>
+                                            <option value="scan_to_api" data-rel='assets/image_used/scan-barcode.svg'>Scan To Api</option>
                                         </select>
                                     </div>
                                 </div>
@@ -7281,6 +7415,7 @@ if (!$isQuestionCreationAvailable):
                                     <option data-rel='assets/image_used/api_blue.png' value="ExternalApi">External API</option>
                                     <option data-rel='assets/image_used/shift_blue.png' value="Shift">Shift</option>
                                     <option data-rel='assets/image_used/drill_down.png' value="DrillDown">DrillDown</option>
+                                    <option data-rel="assets/image_used/scan-barcode.svg" value="scan_to_api">Scan To Api</option>
                                 </select>
                                 <a class="btn btn-secondary popData" onclick="showDataPopUp(1)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                             </div>
@@ -7926,6 +8061,14 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="api_parameters[]"]').attr('name', 'api_parameters[' + id_split[1] + '][]');
                 html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
             }
+
+            //@kiran@02012026#scantoapi
+            if (inputType == 'scan_to_api') {
+                var html = $('#QuestionOptions #scanToApiOption').clone();
+                html.find('[name="api_url[]"]').attr('name', 'api_url[' + id_split[1] + ']');
+                html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
+            }
+            //end@kiran
 
             if (inputType == 'QrBarCode') {
                 // var html = '';    
@@ -9120,6 +9263,14 @@ if (!$isQuestionCreationAvailable):
         } else {
             $("#" + eleID + " #apiOption").css("display", "none");
         }
+
+        //@kiran@02012026#scantoapi
+        if (answer_type == 'scan_to_api') {
+            $("#" + eleID + " #scanToApiOption").css("display", "flex");
+        } else {
+            $("#" + eleID + " #scanToApiOption").css("display", "none");
+        }
+        //end@kiran
 
         if (answer_type == 'Linked') {
             $("#" + eleID + " #linkedOption").css("display", "flex");
