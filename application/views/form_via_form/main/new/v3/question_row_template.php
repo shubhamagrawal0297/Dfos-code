@@ -59,6 +59,7 @@ $icon_base_url = site_url('assets/image_used/');
             <option value="ExternalApi" data-rel="<?= $icon_base_url; ?>keyboard.svg" <?= $answer_type == 'ExternalApi' ? 'selected' : ''; ?>>External API</option>
             <option value="Shift" data-rel="<?= $icon_base_url; ?>people.svg" <?= $answer_type == 'Shift' ? 'selected' : ''; ?>>Shift</option>
             <option value="DrillDown" data-rel="<?= $icon_base_url; ?>external-drive.svg" <?= $answer_type == 'DrillDown' ? 'selected' : ''; ?>>DrillDown</option>
+            <option value="scan_to_api" data-rel="<?= $icon_base_url; ?>scanner.svg" <?= $answer_type == 'scan_to_api' ? 'selected' : ''; ?>>Scan To Api</option>
     </td>
     <td style="border-right: 1px solid #dee2e6 !important;">
         <input type="number" name="tag_id[]" value="<?= htmlspecialchars($tag_id); ?>" class="form-control tag-id" placeholder="Enter tag ID">
