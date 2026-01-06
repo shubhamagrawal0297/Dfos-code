@@ -1,4 +1,5 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH'))
+    exit('No direct script access allowed');
 //ini_set("display_errors", 1);
 class FormViaFormReportController extends CI_Controller
 {
@@ -50,12 +51,12 @@ class FormViaFormReportController extends CI_Controller
         // $fromdate = date("Y-m-d", strtotime("-60 days"));
         // $todate = date("Y-m-d");
         // $data['audit_list'] = $this->FormViaFormReportModel->getReportAuditList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"plant_id"=>$this->plant_id,"fromdate"=>$fromdate,"todate"=>$todate));
-        
+
         //@mitesh@30102024
         $token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
         $data['csrf'] = $token;
 
-        $this->load->view('form_via_form/report/report_audit_list',$data);
+        $this->load->view('form_via_form/report/report_audit_list', $data);
     }
     // function to make filter and pagintion of audit report #vipin@14Apr2023
     public function reportAuditListFilter()
@@ -101,12 +102,12 @@ class FormViaFormReportController extends CI_Controller
     public function showAuditQrCode($fvf_main_audit_id)
     {
         $data['fvf_main_audit_id'] = $fvf_main_audit_id;
-        $url = site_url() . "api/v3/formviaform/audit-detail/$fvf_main_audit_id?user_id=" . $this->user_id."&is_QRscan=1";
+        $url = site_url() . "api/v3/formviaform/audit-detail/$fvf_main_audit_id?user_id=" . $this->user_id . "&is_QRscan=1";
         $api_response = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, true);
         $data['api_response'] = $api_response;
         // @kiran@31122025 - FR - Option to set dynamic information on audit QR code.
-        if($api_response->Root && $api_response->Root->other_data->fvf_main_form_id){
-            $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $api_response->Root->other_data->fvf_main_form_id), "fvf_main_form_name,show_auditqr_dynamicdata")[0] ??     "";
+        if ($api_response->Root && $api_response->Root->other_data->fvf_main_form_id) {
+            $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $api_response->Root->other_data->fvf_main_form_id), "fvf_main_form_name,show_auditqr_dynamicdata")[0] ?? "";
             $data['show_auditqr_dynamicdata'] = $formData->show_auditqr_dynamicdata;
             $data['audit_created_at'] = $api_response->Root->other_data->audit_created_at;
         }
@@ -157,13 +158,13 @@ class FormViaFormReportController extends CI_Controller
 
         $arr = explode(",",$idArr);
         foreach($arr as $id){
-    
+
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $updateData, 'fvf_main_ans_id',$id); 
          }
-    
+
          $removeArr = explode(",",$remove_idArr);
          foreach($removeArr as $id){
-    
+
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $removeData, 'fvf_main_ans_id',$id); 
          }
      }*/
@@ -176,7 +177,7 @@ class FormViaFormReportController extends CI_Controller
         //echo "<pre>"; print_r($_POST); die;
         $idArr = $this->input->post("add_idArr");
         $remove_idArr = $this->input->post("remove_idArr");
-        $updateData =  array('is_remark_checked' => 1);
+        $updateData = array('is_remark_checked' => 1);
         $removeData = array('is_remark_checked' => 2);
         $defaultIds = $_POST['defaultCheckArr'];
         $defaultIdArr = explode(",", $defaultIds);
@@ -198,8 +199,7 @@ class FormViaFormReportController extends CI_Controller
 
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $updateData, 'fvf_main_ans_id', $id);
             $auditIdQueue = $this->Sitefunction->getAuditId($id);
-            if($auditIdQueue)
-            {
+            if ($auditIdQueue) {
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
@@ -211,8 +211,7 @@ class FormViaFormReportController extends CI_Controller
 
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $removeData, 'fvf_main_ans_id', $id);
             $auditIdQueue = $this->Sitefunction->getAuditId($id);
-            if($auditIdQueue)
-            {
+            if ($auditIdQueue) {
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
@@ -223,8 +222,7 @@ class FormViaFormReportController extends CI_Controller
         foreach ($defaultIdArr as $key => $id) {
             $this->FormViaFormReportModel->updatetable('form_via_form_main_audit_answers', $updateData, 'fvf_main_ans_id', $id);
             $auditIdQueue = $this->Sitefunction->getAuditId($id);
-            if($auditIdQueue)
-            {
+            if ($auditIdQueue) {
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
@@ -243,11 +241,11 @@ class FormViaFormReportController extends CI_Controller
     {
         $form_id = $this->input->get('form_id');
         $this->data['mainQue'] = $this->FormViaFormReportModel->getMainformQueData(array('form_id' => $form_id, "company_id" => $this->company_id, "module_id" => $this->module_id, "plant_id", $this->plant_id));
-        $this->data['audits'] =  $this->FormViaFormReportModel->getConsolidatedReportAuditlist(array('form_id' => $form_id));
+        $this->data['audits'] = $this->FormViaFormReportModel->getConsolidatedReportAuditlist(array('form_id' => $form_id));
         $audit_array = array();
 
         foreach ($this->data['audits'] as $key_a => $value_a) {
-            $audit_array[$key_a]['username'] =  $value_a->firstname . ' ' . $value_a->lastname;
+            $audit_array[$key_a]['username'] = $value_a->firstname . ' ' . $value_a->lastname;
             $audit_array[$key_a]['audit_date'] = $value_a->created_at;
             $ans_arrya = array();
             foreach ($this->data['mainQue'] as $keyQ => $value_q) {
@@ -296,7 +294,7 @@ class FormViaFormReportController extends CI_Controller
         $highestColumn = $object->getActiveSheet()->getHighestDataColumn();
 
         foreach ($audits as $key_a => $value_a) {
-            $username =  $value_a->firstname . ' ' . $value_a->lastname;
+            $username = $value_a->firstname . ' ' . $value_a->lastname;
             $object->getActiveSheet()->setCellValueByColumnAndRow(0, $excel_row, $username);
             $object->getActiveSheet()->setCellValueByColumnAndRow(1, $excel_row, $value_a->created_at);
 
@@ -599,7 +597,8 @@ class FormViaFormReportController extends CI_Controller
             }
             if ($formdata->fvf_main_subresource_question) {
                 $subresource_data = $this->Sitefunction->fetchData("subresources", array("subresource_id" => $value->subresource_id, "deleted_at" => "0000-00-00 00:00:00"), "subresource_name")[0] ?? "";
-                $temp_row_data[] = $subresource_data ? $subresource_data->subresource_name : "";;
+                $temp_row_data[] = $subresource_data ? $subresource_data->subresource_name : "";
+                ;
             }
 
 
@@ -638,7 +637,7 @@ class FormViaFormReportController extends CI_Controller
                             $hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer_image, $value->created_at);
                         }
 
-                        if ($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer ||  $answer_data->answer_image)) {
+                        if ($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer || $answer_data->answer_image)) {
                             $answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3" alt="' . $answer_data->answer . '" >
                                 <strong style="word-break: break-word;">
                                     <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
@@ -815,9 +814,9 @@ class FormViaFormReportController extends CI_Controller
             if ($mttr_column->is_display) {
                 $mttr_column_html = '';
                 if ($lastncdata) {
-                    $seconds  = strtotime($lastncdata->task_completion_at) - strtotime($value->created_at);
+                    $seconds = strtotime($lastncdata->task_completion_at) - strtotime($value->created_at);
                     $time_diff = $this->Sitefunction->findDateDiffInMinutes($seconds);
-                    $mttr_column_html .=  trim($time_diff, ' minutes');
+                    $mttr_column_html .= trim($time_diff, ' minutes');
                 } else {
                     $mttr_column_html .= "Not applicable";
                 }
@@ -827,7 +826,7 @@ class FormViaFormReportController extends CI_Controller
             if ($mttr2_column->is_display) {
                 $mttr2_column_html = '';
                 if ($subformdata) {
-                    $seconds  = strtotime($subformdata->created_at) - strtotime($value->created_at);
+                    $seconds = strtotime($subformdata->created_at) - strtotime($value->created_at);
                     $time_diff = $this->Sitefunction->findDateDiffInMinutes($seconds);
                     $mttr2_column_html .= trim($time_diff, ' minutes');
                 } else {
@@ -839,7 +838,7 @@ class FormViaFormReportController extends CI_Controller
             if ($prod_loss_bd->is_display) {
                 $prod_loss_bd_html = '';
                 if ($lastncdata) {
-                    $prod_loss_bd_html .=  $time_diff;
+                    $prod_loss_bd_html .= $time_diff;
                 }
                 $temp_row_data[] = $prod_loss_bd_html;
             }
@@ -1042,7 +1041,7 @@ class FormViaFormReportController extends CI_Controller
             if ($mttr_secondary->is_display) {
                 $mttr_secondary_html = '';
                 if ($secondryformdata) {
-                    $seconds  = strtotime($secondryformdata->created_at) - strtotime($value->created_at);
+                    $seconds = strtotime($secondryformdata->created_at) - strtotime($value->created_at);
                     $time_diff = $this->Sitefunction->findDateDiffInMinutes($seconds);
                     $mttr_secondary_html .= trim($time_diff, ' minutes');
                 } else {
@@ -1295,7 +1294,7 @@ class FormViaFormReportController extends CI_Controller
             foreach ($userids as $u_k => $u_val) {
                 $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $u_val);
                 if ($user_data && $user_data->is_email_notification == 1) {
-                    $email =  $user_data->email;
+                    $email = $user_data->email;
                     // $email = "nilesh.pandit@designx.in";
                     $res = $this->EmailModel->sendEmail($email, null, $subject, $message);
                     // echo "<pre>";print_r($res);exit();
@@ -1594,7 +1593,7 @@ class FormViaFormReportController extends CI_Controller
                 }
                 $rowArray[$value_q->fvf_main_field_id] = !empty($multiAnswers) ? $multiAnswers->answer : "";
             }
-            $product_kg_daywise =  0;
+            $product_kg_daywise = 0;
             if (!empty($product_type) && !empty($resource_name)) {
                 $fvf_main_form_id_new = 1020;
                 $sql_query = "select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_audit_id in(select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_form_id = 1020 and answer = '" . $product_type . "' and fvf_main_field_type = 'Material') and fvf_main_form_id = 1020  and answer = '" . $resource_name . "' and fvf_main_field_type = 'Resource';";
@@ -1740,8 +1739,8 @@ class FormViaFormReportController extends CI_Controller
                 }
                 $rowArray[$value_q->fvf_main_field_id] = !empty($multiAnswers) ? $multiAnswers->answer : "";
             }
-            $product_kg_daywise =  0;
-            $product_kg_shift =  0;
+            $product_kg_daywise = 0;
+            $product_kg_shift = 0;
             if (!empty($product_type) && !empty($resource_name)) {
                 $fvf_main_form_id_new = 1020;
                 $sql_query = "select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_audit_id in(select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_form_id = 1020 and answer = '" . $product_type . "' and fvf_main_field_type = 'Material') and fvf_main_form_id = 1020  and answer = '" . $resource_name . "' and fvf_main_field_type = 'Resource';";
@@ -1792,7 +1791,7 @@ class FormViaFormReportController extends CI_Controller
         $month = $this->input->get("monthSelected");
         $year = date('Y');
         $this->data['start_date'] = date('Y-m-d', strtotime($year . '-' . $month . '-01')); // hard-coded '01' for first day
-        $this->data['end_date']  = date('Y-m-t', strtotime($year . '-' . $month . '-01'));
+        $this->data['end_date'] = date('Y-m-t', strtotime($year . '-' . $month . '-01'));
         $this->data['last_day'] = date('t', strtotime($this->data['end_date']));
         // echo "<pre>";print_r($this->data);exit();
         $this->load->view('form_via_form/report/daily_production/daily_production_report_filter', $this->data);
@@ -2007,7 +2006,7 @@ class FormViaFormReportController extends CI_Controller
         $end_date = date("Y-m-t", strtotime($start_date));
 
         $this->data['start_date'] = strtotime($start_date);
-        $this->data['end_date']  = strtotime($end_date);
+        $this->data['end_date'] = strtotime($end_date);
         $this->data['total_days'] = date('d', strtotime($end_date));
         $this->data['fromdate'] = $fromdate ?? date('m-Y');
         // get form list 
@@ -2169,7 +2168,7 @@ class FormViaFormReportController extends CI_Controller
         /*foreach($users as $user){ 
             $message = "<p>Dear ".$user->name." ,</p>";
             $message .="<p>Please find attachment for nc schedule report.</p>";
-            
+
             $user_email = $user->email;
             $res = $this->EmailModel->sendEmail($user_email,null,$subject,$message,null,$attach,"excel_report");    
         }*/
@@ -2216,7 +2215,7 @@ class FormViaFormReportController extends CI_Controller
             $message.= "<html><head></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find NC Report Below</p>";
             $message.= $htmlFilter;
             $message.= "</table></div></body></html>";*/
-            if ((!empty($data['nc_list']))  && (!empty($data['module_id']))) {
+            if ((!empty($data['nc_list'])) && (!empty($data['module_id']))) {
 
                 $htmlFilter = $this->load->view('form_via_form/report/ncreport/ncreport_list_mail', $data, TRUE);
                 $message .= "<html><head></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find NC Report Below</p>";
@@ -2230,7 +2229,7 @@ class FormViaFormReportController extends CI_Controller
             foreach ($userids as $u_k => $u_val) {
                 $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $u_val);
                 if ($user_data && $user_data->is_email_notification == 1) {
-                    $email =  $user_data->email;
+                    $email = $user_data->email;
                     // $email = "nilesh.pandit@designx.in";
                     $res = $this->EmailModel->newSendEmail($email, $subject, $message);
                     //$res = $this->EmailModel->sendEmail($email, null, $subject, $message);
@@ -2656,7 +2655,7 @@ class FormViaFormReportController extends CI_Controller
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_ids');
 
         //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit
-        
+
         if (in_array($this->user_role, array(2, 7, 5)) && $fvf_main_audit_id) {
             $delete_audit = array("deleted_at" => CURRENT_DATETIME);
 
@@ -2670,7 +2669,7 @@ class FormViaFormReportController extends CI_Controller
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id[$i], 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteMultipleAuditData - For Audit ID');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
-                
+
                 // deleted data in addition tables as required #vipin@18May2023                
                 $update = array('audit_id' => 0);
                 $this->Sitefunction->updateData("form_via_form_schedule_intervals", "audit_id", $fvf_main_audit_id[$i], $update);
@@ -2679,14 +2678,13 @@ class FormViaFormReportController extends CI_Controller
                 //end deleted data in addition tables as required
 
                 $auditIdData = $this->Sitefunction->getAuditIdFromLinkedAuditId($fvf_main_audit_id[$i]);
-                if($auditIdData)
-                {
+                if ($auditIdData) {
                     //@mitesh@16122025#ProcessQueueForFvfCombined
                     $this->Sitefunction->addQueueForFvfCombined($auditIdData, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteMultipleAuditData - For Linked Audit Id');
                     //end@mitesh@16122025#ProcessQueueForFvfCombined
                 }
-                
-                $this->Sitefunction->addQueueForDeleteCompany($fvf_main_audit_id[$i],'audit_id');
+
+                $this->Sitefunction->addQueueForDeleteCompany($fvf_main_audit_id[$i], 'audit_id');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
 
                 #ActivityLog-start
@@ -2717,7 +2715,7 @@ class FormViaFormReportController extends CI_Controller
                     'Admin - Multiple Audits Deleted',
                     array(
                         // "Module ID" => $this->module_id,
-                        "Company ID" =>  $this->company_id,
+                        "Company ID" => $this->company_id,
                         'Audit Id' => $fvf_main_audit_id[$i],
                     )
                 );
@@ -2745,7 +2743,7 @@ class FormViaFormReportController extends CI_Controller
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
 
         //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit
-        
+
         if (in_array($this->user_role, array(2, 7, 5)) && $fvf_main_audit_id) {
 
             $delete_audit = array("deleted_at" => CURRENT_DATETIME);
@@ -2768,8 +2766,7 @@ class FormViaFormReportController extends CI_Controller
             //end deleted data in addition tables as required
 
             $auditIdData = $this->Sitefunction->getAuditIdFromLinkedAuditId($fvf_main_audit_id);
-            if($auditIdData)
-            {
+            if ($auditIdData) {
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForFvfCombined($auditIdData, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteFormAudit - For Linked Audit Id');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
@@ -2803,7 +2800,7 @@ class FormViaFormReportController extends CI_Controller
                 'Admin - Audit Deleted',
                 array(
                     // "Module ID" => $this->module_id,
-                    "Company ID" =>  $this->company_id,
+                    "Company ID" => $this->company_id,
                     'Audit Id' => $fvf_main_audit_id,
                 )
             );
@@ -3227,10 +3224,9 @@ class FormViaFormReportController extends CI_Controller
         }
 
         $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
-        if($auditIdQueue)
-        {
+        if ($auditIdQueue) {
             //@mitesh@16122025#ProcessQueueForFvfCombined
-            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue,'application/controllers/admin/form_via_form/FormViaFormReportController.php > auditMainEditAction');
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > auditMainEditAction');
             //end@mitesh@16122025#ProcessQueueForFvfCombined
         }
 
@@ -3325,7 +3321,7 @@ class FormViaFormReportController extends CI_Controller
     public function formReportAuditEditView()
     {
         $answer_data = $this->input->get("answer_data");
-        $this->load->view("form_via_form/report/detailedreport/report_formaudits_edit_answer", ["answer_data" => (object)$answer_data]);
+        $this->load->view("form_via_form/report/detailedreport/report_formaudits_edit_answer", ["answer_data" => (object) $answer_data]);
     }
 
     /* PM schedule report */
@@ -3476,7 +3472,7 @@ class FormViaFormReportController extends CI_Controller
             $message .= "<p>Please find attachment for pm schedule report.</p>";
             $res = $this->EmailModel->sendEmail($user_data->email, null, $subject, $message, null, $attach, "excel_report");
 
-            if ($res) :
+            if ($res):
                 $arg_lg = array("company_id" => $user_data->company_id, "module_id" => $this->module_id, "email_id" => $user_data->email, "type" => "fvf_pmschedule_report", "success_flag" => 1);
                 $this->EmailModel->storeEmailLog($arg_lg);
             endif;
@@ -3523,7 +3519,7 @@ class FormViaFormReportController extends CI_Controller
         $this->db->query("UPDATE form_via_form_main_audit_answers SET created_at = CONCAT('" . $audit_date . " ', TIME(created_at)) , updated_at = CONCAT('" . $audit_date . " ', TIME(updated_at)) WHERE fvf_main_audit_id = " . $fvf_main_audit_id . "");
 
         //@mitesh@16122025#ProcessQueueForFvfCombined
-        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormReportController.php > auditDateChangeStore');
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > auditDateChangeStore');
         //end@mitesh@16122025#ProcessQueueForFvfCombined
 
         $this->session->set_flashdata('success', 'Audit date changed for audit_id.' . $fvf_main_audit_id);
@@ -3743,10 +3739,12 @@ class FormViaFormReportController extends CI_Controller
     {
 
         $audit_id = $this->input->get('audit_id');
-        if (!$audit_id) redirect($_SERVER['HTTP_REFERER']);
+        if (!$audit_id)
+            redirect($_SERVER['HTTP_REFERER']);
 
         $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $audit_id), "fvf_main_audit_id,form_unique_number,created_at")[0] ?? "";
-        if (!$auditData) redirect($_SERVER['HTTP_REFERER']);
+        if (!$auditData)
+            redirect($_SERVER['HTTP_REFERER']);
 
         $filesQ = $this->db->query("SELECT GROUP_CONCAT(CASE WHEN `fvf_main_field_type` = 'MultipleImage' THEN `answer` ELSE `answer_image` END) as images FROM `form_via_form_main_audit_answers` WHERE (`answer_image` != '' OR (`fvf_main_field_type` = 'MultipleImage' AND answer !='')) AND fvf_main_audit_id = " . $audit_id . "");
         if (!$filesQ->num_rows() > 0) {
@@ -3758,13 +3756,14 @@ class FormViaFormReportController extends CI_Controller
             $this->session->set_flashdata('error', 'No images found for this audit.');
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $filesToDownload = is_string($filesToDownload) ? array_filter(explode(',', $filesToDownload)) :[];
+        $filesToDownload = is_string($filesToDownload) ? array_filter(explode(',', $filesToDownload)) : [];
 
         $uploadsFolder = ANSWER_IMAGE_PATH . date('Y/m/', strtotime($auditData->created_at));
 
         $fileName = $auditData->form_unique_number ? $auditData->form_unique_number : $audit_id;
         $zipTmpDir = "uploads/form_via_form/tmp_zip/";
-        if (!is_dir($zipTmpDir)) mkdir($zipTmpDir, 0777, true);
+        if (!is_dir($zipTmpDir))
+            mkdir($zipTmpDir, 0777, true);
         $zipName = $fileName . '.zip';
         $zipPath = $zipTmpDir . $zipName;
 
@@ -3806,8 +3805,8 @@ class FormViaFormReportController extends CI_Controller
                 $this->session->set_flashdata('error', 'There are no images to download for this audit.');
                 redirect($_SERVER['HTTP_REFERER']);
             }
-        }else{
-            $this->session->set_flashdata('error','Unable to create zip file. Please try again later (Extension Not found).');
+        } else {
+            $this->session->set_flashdata('error', 'Unable to create zip file. Please try again later (Extension Not found).');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -3951,7 +3950,7 @@ class FormViaFormReportController extends CI_Controller
         }
         // call audit data api 
         // $login_url = "https://dfos.azurewebsites.net/hero-gurgaon/getAPI.php?aid=" . $fvf_main_audit_id;
-        $login_url = "https://".HERO_URL."/hero-gurgaon/getAPI.php?aid=" . $fvf_main_audit_id;
+        $login_url = "https://" . HERO_URL . "/hero-gurgaon/getAPI.php?aid=" . $fvf_main_audit_id;
         $audit_data = $this->callCurlApi($login_url, "");
 
         // check audit data not null
@@ -4035,11 +4034,12 @@ class FormViaFormReportController extends CI_Controller
     }
 
     // @maulik@10102024 - ##sendObservationsBOTLabAuditReport and ##sendObservationsBOTSupplierAuditReport
-    public function checkAllRemarksStatus() {
+    public function checkAllRemarksStatus()
+    {
         // Get all the remarks with their status
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
         $results = $this->getRemarksStatus($fvf_main_audit_id);
-    
+
         // Check if all remarks are 1 (is_remark_checked = 1)
         $allChecked = true;
         foreach ($results as $result) {
@@ -4048,11 +4048,12 @@ class FormViaFormReportController extends CI_Controller
                 break;
             }
         }
-    
+
         echo json_encode(['allChecked' => $allChecked]);
     }
 
-    public function getRemarksStatus($audit_id) {
+    public function getRemarksStatus($audit_id)
+    {
         $this->db->select('is_remark_checked');
         $this->db->from('form_via_form_main_audit_answers');
         $this->db->where('fvf_main_audit_id', $audit_id);
@@ -4061,20 +4062,20 @@ class FormViaFormReportController extends CI_Controller
     }
 
     #@mitesh@15102025#BotRetrigger
-    public function getBot($auditId,$formId)
+    public function getBot($auditId, $formId)
     {
         $auditId = $auditId;
         $formId = $formId;
 
         $allFormIds = $this->db->select('GROUP_CONCAT(fvf_main_form_id) as form_ids')
-                                ->from('form_via_form_main_forms')
-                                ->where('fvf_main_form_id',$formId)
-                                ->or_where('linked_main_form',$formId)
-                                ->get()
-                                ->row()->form_ids;
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $formId)
+            ->or_where('linked_main_form', $formId)
+            ->get()
+            ->row()->form_ids;
 
         $formIdArray = array_map('intval', explode(',', $allFormIds));
-        
+
         $latestAirflowSubQuery = "
             SELECT
                 MAX(al.id) AS last_log_id,
@@ -4102,7 +4103,8 @@ class FormViaFormReportController extends CI_Controller
             ->join('users u', 'a.user_id = u.user_id')
 
             // 🔥 join latest airflow log per audit
-            ->join("($latestAirflowSubQuery) last_al",
+            ->join(
+                "($latestAirflowSubQuery) last_al",
                 'last_al.audit_id = a.fvf_main_audit_id',
                 'INNER',
                 false
@@ -4114,33 +4116,33 @@ class FormViaFormReportController extends CI_Controller
             )
 
             ->where_in('f.fvf_main_form_id', $formIdArray)
+            ->where('a.fvf_main_audit_id', $auditId)
+            ->or_where('a.linked_mainaudit_id', $auditId)
             ->order_by('a.fvf_main_audit_id', 'DESC')
             ->get()
             ->result();
-            
+
         $data['auditedForms'] = $auditedForms;
 
         $this->load->view('form_via_form/report/bot_popup', $data);
     }
 
     #@mitesh@15102025#BotRetrigger
-    public function botRetrigger($auditId,$formId,$botId)
+    public function botRetrigger($auditId, $formId, $botId)
     {
-        if($botId && $auditId && $formId)
-        {
+        if ($botId && $auditId && $formId) {
             $this->load->model("v3/BotModel");
- 
+
             $formData = $this->db->query("SELECT * FROM form_via_form_main_audits f WHERE f.fvf_main_audit_id=$auditId")->row();
-            if($formData)
-            {
-                $nc_id = $formData->nc_id??null;
-            
+            if ($formData) {
+                $nc_id = $formData->nc_id ?? null;
+
                 if ($formData->linked_mainaudit_id && !$formData->nc_id) {
                     $this->db->select('nc_id')
-                            ->from('form_via_form_main_audits')
-                            ->where('(nc_id IS NOT NULL OR nc_id != 0)', null, false)
-                            ->where('fvf_main_audit_id', $formData->linked_mainaudit_id)
-                            ->where('deleted_at', '0000-00-00 00:00:00');
+                        ->from('form_via_form_main_audits')
+                        ->where('(nc_id IS NOT NULL OR nc_id != 0)', null, false)
+                        ->where('fvf_main_audit_id', $formData->linked_mainaudit_id)
+                        ->where('deleted_at', '0000-00-00 00:00:00');
                     $ncData = $this->db->get()->row();
                     $nc_id = ($ncData && $ncData->nc_id) ? $ncData->nc_id : $data->nc_id;
                 }
@@ -4155,29 +4157,24 @@ class FormViaFormReportController extends CI_Controller
                 );
                 $botResponse = $this->BotModel->auditSubmitBotApi($argb);
 
-                if($botResponse)
-                {
+                if ($botResponse) {
                     $this->session->set_flashdata('success', 'BOT Re-triggered successfully.');
-                }
-                else
-                {
+                } else {
                     $this->session->set_flashdata('success', 'BOT Re-trigger failed.');
                 }
-            }
-            else
-            {
+            } else {
                 $this->session->set_flashdata('error', 'Audit data not found.');
             }
-        }
-        else{
+        } else {
             $this->session->set_flashdata('error', 'Invalid parameters.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
     // end
-    
+
     // @kiran@31122025 - FR - Option to set dynamic information on audit QR code.
-    public function getAuditQRcodeModal(){
+    public function getAuditQRcodeModal()
+    {
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
         $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "fvf_main_audit_id,form_unique_number,created_at,updated_at,fvf_main_form_id")[0] ?? "";
         $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $auditData->fvf_main_form_id), "fvf_main_form_name,show_auditqr_dynamicdata")[0] ?? "";
@@ -4188,7 +4185,7 @@ class FormViaFormReportController extends CI_Controller
         $data['audit_created_at'] = $auditData->created_at;
         $data['show_auditqr_dynamicdata'] = $formData->show_auditqr_dynamicdata;
 
-        $this->load->view('form_via_form/report/audit_qr_code_modal',$data);
+        $this->load->view('form_via_form/report/audit_qr_code_modal', $data);
     }
     // end@kiran
 }
