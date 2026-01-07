@@ -136,6 +136,16 @@ Task : Popup view for section setting
 				</div>
 			</div>
         </div>
+        <div class="row">
+            <div class="col-md-6">
+				<div class="form-group">
+					<label for="example-email-input" class="form-label">
+						Section Value <span class="required-star">*</span>
+					</label>
+					<input class="form-control m-input sectionValue" type="text" value="<?= $section->fvf_section_value ?>" name="fvf_section_value" required="" placeholder="Section Value*" step="1" oninput="this.value = this.value.replace(/[^0-9]/g, '');" >
+				</div>
+            </div>
+        </div>
         <!-- end -->
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
