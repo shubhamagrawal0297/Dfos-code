@@ -40,7 +40,8 @@
 							<?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
 								'main_form' => $main_form->main_form,
 								'secondary_forms' => $main_form->secondary_forms,
-								'dynamic_labels' => $dynamic_labels
+								'dynamic_labels' => $dynamic_labels,
+								'showExpandIcon' => true //@bhavesh@31122025 - To hide expand icon
 							]); ?>
 						</div>
 					</div>
@@ -125,6 +126,24 @@
 			var url = $(this).data('url');
 			callAPI(url); // function for calling api url in background
 		});
+	});
+	$(document).on('click', '.expandAll', function() {console.log('clicked');
+		$('.show .m-accordion__item-head.collapsed').each(function() {
+			$(this).removeClass('collapsed');
+			$(this).next('.m-accordion__item-body').addClass('show');
+		});
+		$(this).find('text').text('Collapse All');
+		$(this).removeClass('expandAll').addClass('collapsedAll');
+	});
+
+	$(document).on('click', '.collapsedAll', function() {
+		$('.show .m-accordion__item-head').each(function() {
+			if (!$(this).hasClass('collapsed')) {
+				$(this).click();
+			}
+		});
+		$(this).find('text').text('Expand All');
+		$(this).removeClass('collapsedAll').addClass('expandAll');
 	});
 </script>
 <!-- end#M0307@maulik -->

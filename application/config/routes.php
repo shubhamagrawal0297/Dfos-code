@@ -3925,7 +3925,8 @@ $route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/ins
 // @Nilesh@29102025#api to store data in data-model table
 $route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDataModelData";
 #@mitesh@15102025#BotRetrigger
-$route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaFormReportController/botRetrigger";
+$route['admin/formviaform/report/get-bot/(:num)/(:num)'] = "admin/form_via_form/FormViaFormReportController/getBot/$1/$2";
+$route['admin/formviaform/report/bot-retrigger/(:num)/(:num)/(:num)'] = "admin/form_via_form/FormViaFormReportController/botRetrigger/$1/$2/$3";
 #end@mitesh@15102025
 
 #@Nilesh@11112025#parameter sorting - re-order set
@@ -3958,5 +3959,7 @@ $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco i
 
 $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+#@mitesh@02012026#ManageFvfCombined
+$route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
 ?>
 

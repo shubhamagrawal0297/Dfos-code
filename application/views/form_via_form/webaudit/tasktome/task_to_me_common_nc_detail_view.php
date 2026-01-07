@@ -359,7 +359,8 @@
                         'dynamic_labels' => $dynamic_labels,
                         'page_screen' => 'ncclosure_secondary',
                         'ncFormObject' => $ncFormObject, //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
-                        'showPlusSignForMF' => $showPlusSignForMF //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
+                        'showPlusSignForMF' => $showPlusSignForMF, //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
+                        'showExpandIcon' => false //@bhavesh@31122025 - To hide expand icon
                     ]);
                 }
             }

@@ -2795,7 +2795,7 @@ Class FormViaFormMainModel extends CI_Model
     public function formViaFormNewGetMainGuiType($array_arg){
         //add edit_disable_option#vipin@19Dec2023
         // @maulik@27012025 ## is_allow_share_report
-        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report');
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary');
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $array_arg['company_id']);
         $this->db->where("module_id", $array_arg['module_id']);
@@ -2805,6 +2805,22 @@ Class FormViaFormMainModel extends CI_Model
 
         $this->db->order_by('created_at', 'DESC');
 
+        $res = $this->db->get($this->table_form_via_form_main_forms);
+        if ($res->num_rows() > 0) {
+            return $res->result();
+        } else {
+            return array();
+        }
+    }
+
+    public function formViaFormNewGetSecondaryFormDetails($array_arg){
+        //@mitesh@06012026#SecondaryFormCheckSheetStyle
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary');
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("company_id", $array_arg['company_id']);
+        $this->db->where("module_id", $array_arg['module_id']);
+        $this->db->where("fvf_main_form_id", $array_arg['fvf_main_form_id']);
+        $this->db->order_by('created_at', 'DESC');
         $res = $this->db->get($this->table_form_via_form_main_forms);
         if ($res->num_rows() > 0) {
             return $res->result();

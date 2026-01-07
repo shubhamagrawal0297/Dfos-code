@@ -17,8 +17,14 @@ class ManageFvfCombined extends REST_Controller {
     {
         try {
             $this->process_audits([$audit_id]);
+            log_message('info', "FVF_Combined: Success - Job with {$audit_id} executed successfully");
+            echo true;
+            die;
         } catch (Exception $e) {
-            echo "Error: " . $e->getMessage() . "\n";
+            //echo "Error: " . $e->getMessage() . "\n";
+            log_message('info', "FVF_Combined: Error: " . $e->getMessage());
+            echo false;
+            die;
         }
     }
 
@@ -31,20 +37,22 @@ class ManageFvfCombined extends REST_Controller {
             $this->delete_existing_data($audit_id);
 
             $module_id = $this->get_module_id($audit_id);
-            echo ("Module ID for audit {$audit_id}: {$module_id}\n");
-            log_message('info', "Module ID for audit {$audit_id}: {$module_id}");
+            //echo ("Module ID for audit {$audit_id}: {$module_id}\n");
+            log_message('info', "FVF_Combined: Module ID for audit {$audit_id}: {$module_id}");
 
             $audit_data = $this->get_audit_data($audit_id);
 
             if (empty($audit_data)) {
-                echo "No audit data for audit_id {$audit_id}\n";
+                // echo "No audit data for audit_id {$audit_id}\n";
+                log_message('info', "FVF_Combined: No audit data for audit_id {$audit_id}");
                 $i++;
                 continue;
             }
 
             $nc_audit_id = isset($audit_data[0]['nc_audit_id']) ? $audit_data[0]['nc_audit_id'] : null;
             if (!empty($nc_audit_id)) {
-                echo "appending nc: {$nc_audit_id}\n";
+                //echo "appending nc: {$nc_audit_id}\n";
+                log_message('info',"FVF_Combined: appending nc: {$nc_audit_id}");
                 $audit_ids[] = (int)$nc_audit_id;
             }
 
@@ -100,7 +108,8 @@ class ManageFvfCombined extends REST_Controller {
 
                 // Try single option fetch; if multiple IDs detected (comma separated), use multiple fetch
                 if (strpos($q_option_id, ',') !== false) {
-                    echo "multiple options: {$q_option_id}\n";
+                    //echo "multiple options: {$q_option_id}\n";
+                    log_message('info', "FVF_Combined: multiple options: {$q_option_id}");
                     $options_list = $this->get_options_data_multiple($q_option_id);
                     foreach ($options_list as $opt) {
                         $merged = array_merge($row, $opt);
@@ -113,7 +122,8 @@ class ManageFvfCombined extends REST_Controller {
                         $data_to_insert[] = $merged;
                     } catch (Exception $e) {
                         // fallback to multiple
-                        echo "Exception fetching option {$q_option_id}: {$e->getMessage()}\n";
+                        //echo "Exception fetching option {$q_option_id}: {$e->getMessage()}\n";
+                        log_message('info', "FVF_Combined: Exception fetching option {$q_option_id}: {$e->getMessage()}");
                         $options_list = $this->get_options_data_multiple($q_option_id);
                         foreach ($options_list as $opt) {
                             $merged = array_merge($row, $opt);
@@ -193,9 +203,11 @@ class ManageFvfCombined extends REST_Controller {
             unset($d);
 
             // Debug print first few rows
+            /*
             foreach (array_slice($data_to_insert, 0, 5) as $r) {
                 print_r($r);
             }
+            */
 
             $this->insert_fvf_combined_data($data_to_insert);
 
@@ -205,8 +217,9 @@ class ManageFvfCombined extends REST_Controller {
 
     protected function delete_existing_data(int $audit_id)
     {
-        echo "<pre>";
-        echo "Deleting data for audit_id: {$audit_id} if exists\n";
+        // echo "<pre>";
+        //echo "Deleting data for audit_id: {$audit_id} if exists\n";
+        log_message('info', "FVF_Combined: Deleting data for audit_id: {$audit_id} if exists");
         try {
             // $fvfCombinedTable = "fvf_combined_product";
             $fvfCombinedTable = "fvf_combined";
@@ -222,12 +235,15 @@ class ManageFvfCombined extends REST_Controller {
             }
 
             if ($affected === 0) {
-                echo "No data found for audit_id: {$audit_id}\n";
+                //echo "No data found for audit_id: {$audit_id}\n";
+                log_message('info', "FVF_Combined: No data found for audit_id: {$audit_id}");
             } else {
-                echo "$affected rows deleted successfully for audit_id: {$audit_id}\n";
+                //echo "$affected rows deleted successfully for audit_id: {$audit_id}\n";
+                log_message('info', "FVF_Combined: $affected rows deleted successfully for audit_id: {$audit_id}");
             }
         } catch (Exception $e) {
-            echo "Error deleting data for audit_id {$audit_id}: {$e->getMessage()}\n";
+            //echo "Error deleting data for audit_id {$audit_id}: {$e->getMessage()}\n";
+            log_message('info', "FVF_Combined: Error deleting data for audit_id {$audit_id}: {$e->getMessage()}");
             throw $e;
         }
     }
@@ -565,7 +581,8 @@ class ManageFvfCombined extends REST_Controller {
         $fvfCombinedTable = "fvf_combined";
 
         if (empty($data_to_insert)) {
-            echo "No data to insert." . PHP_EOL;
+            //echo "No data to insert." . PHP_EOL;
+            log_message('info', "FVF_Combined: No data to insert.");
             return;
         }
 
@@ -595,7 +612,8 @@ class ManageFvfCombined extends REST_Controller {
             if ($this->db->trans_status() === FALSE) {
                 throw new Exception('Insert batch failed');
             }
-            echo "Inserted " . count($chunk) . " records successfully." . PHP_EOL;
+            //echo "Inserted " . count($chunk) . " records successfully." . PHP_EOL;
+            log_message('info', "FVF_Combined: Inserted " . count($chunk) . " records successfully.");
         }
     }
 
@@ -620,5 +638,52 @@ class ManageFvfCombined extends REST_Controller {
         }
 
         return 0;
+    }
+
+    function getCronJobData_get()
+    {
+        $this->db->select("j.*");
+        $this->db->from("jobs j");
+        $this->db->where("j.job_type", "manage_fvf_combined");
+        $this->db->where("j.status !=", "done");
+
+        // time filter: last 12 hours only
+        $this->db->where("j.created_at >=", date('Y-m-d H:i:s', strtotime('-12 hours')));
+        $this->db->where("j.created_at <", date('Y-m-d H:i:s'));
+
+        $this->db->order_by("j.id", "desc");
+        $query = $this->db->get();
+
+        $data =  $query->result_array();
+      
+        foreach($data as $record)
+        {
+            $payload = json_decode($record['payload'], true);   
+            $jobId = $record['id'];
+            $auditId = $payload['audit_id'];
+            $apiUrl = $payload['api_url'];
+            $url = $apiUrl;
+            $curl = curl_init();
+            curl_setopt($curl, CURLOPT_URL, $url);
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+            // EXECUTE:
+            $result = curl_exec($curl);
+
+            if (curl_errno($curl)) {
+                $error_msg = curl_error($curl);
+                echo "Curl error = ".$error_msg."\n";
+                //die;
+            }
+            
+            if($result)
+            {
+                $this->db->where('id', $jobId)->update('jobs', [
+                    'status' => 'done',
+                    'updated_at' => date("Y-m-d H:i:s"),
+                ]);
+            }
+        }
     }
 }
