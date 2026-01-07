@@ -173,8 +173,11 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																		<label for="control-limit-3" class="form-label">
 																			Upload Image
 																		</label>
-																		<a href="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" target="_blank">
-																		<img src="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
+																		<?php
+																			$img_url = 'https://devn.dfos.co/app/uploads/alarmClosure/' . $chkClosure->image;
+																		?>
+																		<a href="javascript:void(0)">
+																		<img src="<?= $img_url; ?>" onclick="showDetails('<?= $img_url ?>')" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
 																		</a>
 																	</div>
 																</div>
@@ -302,6 +305,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/image_preview"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
