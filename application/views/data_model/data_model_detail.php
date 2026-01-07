@@ -115,7 +115,7 @@
     }
 
     // Print QR Code using Zebra Browser Print
-    function printQR(qrString) {
+    /*function printQR(qrString) {
         console.log("Printing QR Code:", qrString);
         
         // Check if printer is initialized
@@ -158,5 +158,36 @@
             console.error("Send error:", error);
             alert("Failed to send to printer: " + error);
         });
+    }*/
+
+    function printQR(qrString) {
+        console.log("Printing QR Code:", qrString);
+
+        if (!selectedPrinter) {
+            //alert("Printer not ready. Initializing...");
+            initializePrinter();
+            return;
+        }
+
+        const zpl = `
+            ^XA
+            ^FO100,100
+            ^BQN,2,18,H
+            ^FDLA,${qrString}^FS
+            ^XZ
+            `;
+
+        console.log("Sending ZPL:", zpl);
+
+        selectedPrinter.send(
+            zpl,
+            function () {
+                console.log("Print job sent successfully");
+            },
+            function (error) {
+                console.error("Print failed:", error);
+                alert("Print failed: " + error);
+            }
+        );
     }
 </script>
