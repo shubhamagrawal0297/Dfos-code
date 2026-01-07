@@ -174,7 +174,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																			Upload Image
 																		</label>
 																		<?php
-																			$img_url = 'https://devn.dfos.co/app/uploads/alarmClosure/' . $chkClosure->image;
+																			$img_url = site_url() . 'uploads/alarmClosure/' . $chkClosure->image;
 																		?>
 																		<a href="javascript:void(0)">
 																		<img src="<?= $img_url; ?>" onclick="showDetails('<?= $img_url ?>')" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
