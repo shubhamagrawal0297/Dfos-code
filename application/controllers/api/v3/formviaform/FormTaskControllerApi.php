@@ -962,6 +962,19 @@ class FormTaskControllerApi extends REST_Controller {
                 //End checksheet-name
                 //@end
 
+                //@kiran@07012026#ttmsecondarytabformbutton
+                $this->load->model('v3/Dynamic_label_model');
+                $showNextSecondaryTtmCard = $this->Dynamic_label_model->getDynamicSingleLabel((object)array('label_slug'=>'show_nextsecondary_ttmcard','module_id'=>$module_id,'is_web'=>1));
+                if($showNextSecondaryTtmCard){
+                    $args = array('fvf_main_form_id'=>$audit->fvf_main_form_id,'fvf_main_audit_id'=>$audit->fvf_main_audit_id,'user_id' => $user_id);
+                    $secondaryFormData = $this->Form_task_model->getNextSecondaryFormName($args);
+                    if($secondaryFormData){
+                        $audit->secondaryFormData = $secondaryFormData;
+                        $audit->secondaryFormData->labelData = $showNextSecondaryTtmCard;
+                    }
+                }
+                //end@kiran
+
                 $data[] = $audit;
             endforeach;
 
