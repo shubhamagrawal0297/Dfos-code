@@ -1335,7 +1335,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 data-api-url="<?= htmlspecialchars($value->api_url); ?>"
                                 required>
                             
-                            <div class="input-group-append">
+                            <div class="input-group-append" style="margin-left: 20px;">
                                 <button
                                     type="button"
                                     class="btn btn-primary fetch-api-btn"
