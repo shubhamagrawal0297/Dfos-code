@@ -1,3 +1,8 @@
+<?php
+$showLineFilter	= isset($showLineFilter) ? $showLineFilter : false;
+$showAuditDateFilter = isset($showAuditDateFilter) ? $showAuditDateFilter : false;
+?>
+
 <div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   	<div class="modal-dialog modal-lg" role="document">
     	<div class="modal-content">
@@ -71,6 +76,47 @@
 					</div>
 				</div>
 
+				<?php
+				if($showLineFilter)
+				{
+				?>
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Line</label>
+					<div class="col-sm-9">
+						<select name="line" class="form-control">
+							<option value="">Select Line</option>
+							<?php
+							foreach($linesData as $line)
+							{
+							?>
+							<option value="<?=$line->line_id?>" <?=(isset($_GET['line']) && $_GET['line'] == $line->line_id ?'selected':'')?>><?=$line->line_name?></option>
+							<?php
+							}
+						?>
+					</select>
+				</div>
+				</div>
+				<?php
+				}
+				?>
+
+				<?php
+				if($showAuditDateFilter)
+				{
+				?>
+				<div class="form-group row">
+					<label class="col-sm-3 col-form-label">Audit Date</label>
+					<div class="col-sm-5">
+						<input autocomplete="off" type="text" name="audit_from_date" class="form-control audit_date_filter" placeholder="Audit From Date" value="<?=(isset($_GET['audit_from_date']) ?$_GET['audit_from_date']:'')?>">
+					</div>
+					<div class="col-sm-4">
+						<input autocomplete="off" type="text" name="audit_to_date" class="form-control audit_date_filter" placeholder="Audit To Date" value="<?=(isset($_GET['audit_to_date']) ?$_GET['audit_to_date']:'')?>">
+					</div>
+				</div>
+				<?php
+				}
+				?>
+
 				<div class="form-group row">
 					<label class="col-sm-3 col-form-label">Status</label>
 					<?php
@@ -115,6 +161,16 @@
 <!-- // start@mitesh@28042025#filter_btn_ttm -->
 <script>
 	$(function(){
+		$(".audit_date_filter").datepicker({
+			format: 'dd-mm-yyyy',
+			autoclose: true,
+			todayHighlight: true,
+			todayBtn: true,
+			//startDate: new Date(),
+			container: '#exampleModal',
+			clearBtn: true,
+		});
+
 		$(".filter-btn").click(function(){
 			$("#filter [name='filter_status']").val($(this).data('value'));
 			$("#loading_ajax").show();

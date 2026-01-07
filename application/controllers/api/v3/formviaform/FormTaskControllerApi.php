@@ -1276,5 +1276,42 @@ class FormTaskControllerApi extends REST_Controller {
             $this->response($response, 400);
         }
     }
+
+    function getLineList_get(){
+        try {
+            $module_id = $this->input->get("module_id");
+            $query = "SELECT GROUP_CONCAT(f.fvf_main_lines) as module_lines FROM form_via_form_main_forms f WHERE f.fvf_main_lines!='' AND f.fvf_main_lines IS NOT NULL AND f.module_id = ".$module_id;
+            $result = $this->db->query($query);
+            $lines = $result->row_array();
+            $lines = $lines['module_lines'];
+            $lines = explode(',', $lines);
+            $lines = array_unique($lines);
+            $lines = array_filter($lines);
+            $lines = array_values($lines);
+            $lines = implode(',', $lines);
+
+            $lineData = false;
+            if($lines)
+            {
+                $lineData = "SELECT * FROM `lines` l WHERE l.line_id IN ($lines) and l.status = 0";
+                $result = $this->db->query($lineData);
+                $linesData = $result->result_array();
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Listed successfully',
+                'Root'=> $linesData
+            ];
+            $this->response($response, 200);
+        }
+        catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
 }
 ?>

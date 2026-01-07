@@ -425,7 +425,39 @@ Class Form_task_model extends CI_Model {
             if (isset($filter_json_ex->resource_name) && $filter_json_ex->resource_name) :
                 $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
             endif;
+            if (isset($filter_json_ex->line) && $filter_json_ex->line) :
+                $this->db->or_where("FIND_IN_SET('".$filter_json_ex->line."',f.fvf_main_lines) !=", 0);
+            endif;
+            
+            if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+
+                $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_from_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+                $this->db->where("DATE(a.created_at) >= '{$fromDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_to_date)) {
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+                $this->db->where("DATE(a.created_at) <= '{$toDate}'");
+            }
             $this->db->group_end();
+
         endif;
     }
 

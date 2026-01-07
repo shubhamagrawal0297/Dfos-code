@@ -219,6 +219,15 @@ class FormWebTaskToMeController extends CI_Controller
         if (isset($filterData['filter_status']) && $filterData['filter_status'] !=  '') {
             $requestHeader['filter_status'] = $filterData['filter_status'];
         }
+        if (isset($filterData['line']) && $filterData['line'] !=  '') {
+            $requestHeader['line'] = $filterData['line'];
+        }
+        if (isset($filterData['audit_from_date']) && $filterData['audit_from_date'] !=  '') {
+            $requestHeader['audit_from_date'] = $filterData['audit_from_date'];
+        }
+        if (isset($filterData['audit_to_date']) && $filterData['audit_to_date'] !=  '') {
+            $requestHeader['audit_to_date'] = $filterData['audit_to_date'];
+        }
 
         if ($requestHeader) {
             $requestHeader = [
@@ -274,7 +283,26 @@ class FormWebTaskToMeController extends CI_Controller
 
         $filter_status = $_GET['filter_status'] ?? 1;
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', ['secondary_form_list' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'secondary-form-list', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+        $showLineFilter = true;
+        $showAuditDateFilter = true;
+
+        if($showLineFilter)
+        {
+            $url = site_url() . "api/v3/formviaform/task-to-me/get-line-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id;
+            $lineData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', [
+            'secondary_form_list' => $data->Root,
+            'offset' => $data->offset,
+            'is_more_data' => $data->is_more_data,
+            'activebtn' => 'secondary-form-list',
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+            'showLineFilter' => $showLineFilter,
+            'showAuditDateFilter' => $showAuditDateFilter,
+            'linesData' => $showLineFilter && $lineData ? $lineData->Root : [],
+        ]);
     }
 
     public function secondaryFormTaskListFilter()
@@ -288,6 +316,7 @@ class FormWebTaskToMeController extends CI_Controller
         $requestHeader = $this->getRequestFilter();
 
         $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        
         $secondary_form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
         $dynamic_labels = $this->getDynamicLabel();
@@ -301,7 +330,7 @@ class FormWebTaskToMeController extends CI_Controller
         $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data', [
             'secondary_form_list' => $secondary_form_list->Root,
             'dynamic_labels' => $dynamic_labels,
-            'filter_status' => $filter_status,
+            'filter_status' => $filter_status
         ], TRUE);
 
         $secondary_form_list->view = $view;
