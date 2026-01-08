@@ -13,8 +13,7 @@ class Migration_AddSectionValueToFVFSection extends CI_Migration {
                     'constraint' => 11,
                     'null' => TRUE,
                     'default' => 0,       // Optional: Default value
-                    'comment' => '', // Column comment
-                    'after' => 'fvf_section_name', // Column comment
+                    'comment' => 'added for section value to be store', // Column comment
                 ),
             );
             // Add the column to the table
