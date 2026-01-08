@@ -283,14 +283,20 @@ class FormWebTaskToMeController extends CI_Controller
 
         $filter_status = $_GET['filter_status'] ?? 1;
 
-        $showLineFilter = true;
-        $showAuditDateFilter = true;
-
-        if($showLineFilter)
-        {
-            $url = site_url() . "api/v3/formviaform/task-to-me/get-line-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id;
-            $lineData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id,'company_id'=>$this->company_id));
+        if($showLineFilter && $showLineFilter->is_display == 1){
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
         }
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id,'company_id'=>$this->company_id));
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1){
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
 
         $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', [
             'secondary_form_list' => $data->Root,
@@ -301,7 +307,6 @@ class FormWebTaskToMeController extends CI_Controller
             'filter_status' => $filter_status,
             'showLineFilter' => $showLineFilter,
             'showAuditDateFilter' => $showAuditDateFilter,
-            'linesData' => $showLineFilter && $lineData ? $lineData->Root : [],
         ]);
     }
 

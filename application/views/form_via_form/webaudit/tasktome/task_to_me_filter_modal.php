@@ -1,6 +1,16 @@
 <?php
 $showLineFilter	= isset($showLineFilter) ? $showLineFilter : false;
 $showAuditDateFilter = isset($showAuditDateFilter) ? $showAuditDateFilter : false;
+
+if($showLineFilter)
+{
+	$url = site_url() . "api/v3/formviaform/task-to-me/get-line-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id;
+	$lineData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
+	if($lineData)
+	{
+		$linesData = $lineData->Root;
+	}
+}
 ?>
 
 <div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">

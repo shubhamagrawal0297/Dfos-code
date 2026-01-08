@@ -1280,24 +1280,10 @@ class FormTaskControllerApi extends REST_Controller {
     function getLineList_get(){
         try {
             $module_id = $this->input->get("module_id");
-            $query = "SELECT GROUP_CONCAT(f.fvf_main_lines) as module_lines FROM form_via_form_main_forms f WHERE f.fvf_main_lines!='' AND f.fvf_main_lines IS NOT NULL AND f.module_id = ".$module_id;
-            $result = $this->db->query($query);
-            $lines = $result->row_array();
-            $lines = $lines['module_lines'];
-            $lines = explode(',', $lines);
-            $lines = array_unique($lines);
-            $lines = array_filter($lines);
-            $lines = array_values($lines);
-            $lines = implode(',', $lines);
-
-            $lineData = false;
-            if($lines)
-            {
-                $lineData = "SELECT * FROM `lines` l WHERE l.line_id IN ($lines) and l.status = 0";
-                $result = $this->db->query($lineData);
-                $linesData = $result->result_array();
-            }
-
+            $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0;";
+            $result = $this->db->query($lineData);
+            $linesData = $result->result_array();
+            
             $response = [
                 'status' => 'success',
                 'message' => 'Listed successfully',
