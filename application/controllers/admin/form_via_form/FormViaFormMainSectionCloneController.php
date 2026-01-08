@@ -59,6 +59,7 @@ class FormViaFormMainSectionCloneController extends CI_Controller
             $section_data = array(
                 // "fvf_section_name" => $currentSectionName .' Clone',
                 "fvf_section_name" => $newSectionName ?? '',
+                "fvf_section_value" => $currentSection->fvf_section_value ?? 0,
                 "fvf_main_form_id" => $fvf_main_form_id ?? 0,
                 "fvf_section_users" => $currentSection->fvf_section_users ?? null,
                 "is_repeat_section" => $currentSection->is_repeat_section ?? 0,
