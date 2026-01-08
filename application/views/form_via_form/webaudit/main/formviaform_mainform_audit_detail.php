@@ -202,7 +202,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 									$multi_ans = explode(',', $value->answer);
 									foreach ($multi_ans as $img_url) :
 									?>
-										<a href="<?= $img_url; ?>" target="_blank"><img src="<?= $img_url; ?>" width="100"></a>
+										<a href="javascript:void(0)" ><img src="<?= $img_url; ?>" onclick="showDetails('<?= $img_url ?>')" width="100"></a>
 									<?php
 									endforeach;
 									?>
@@ -234,7 +234,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 										$multi_ans = explode(',', $value->answer_image);
 										foreach ($multi_ans as $img_url) :
 										?>
-											<img src="<?= $img_url; ?>" width="100">
+											<img src="<?= $img_url; ?>" onclick="showDetails('<?= $img_url ?>')" width="100">
 										<?php
 										endforeach;
 										?>
@@ -328,7 +328,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 											$multi_ans = explode(',', $value->answer_image);
 											foreach ($multi_ans as $img_url) :
 											?>
-												<img src="<?= $img_url; ?>" width="100">
+												<img src="<?= $img_url; ?>" onclick="showDetails('<?= $img_url ?>')" width="100">
 											<?php
 											endforeach;
 											?>
@@ -659,6 +659,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 <!-- Audit edit model -->
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/image_preview"); ?>
 
 <script type="text/javascript">
 	$('.DynamicSelect').select2({

@@ -65,7 +65,8 @@
                             'main_form'=>$main_form,
                             'secondary_forms'=>$secondary_forms,
                             'dynamic_labels'=>$dynamic_labels,
-                            'page_screen'=>'audit_detail'
+                            'page_screen'=>'audit_detail',
+                            'showExpandIcon' => true //@bhavesh@31122025 - To hide expand icon
                         ]); ?>
                         <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                         

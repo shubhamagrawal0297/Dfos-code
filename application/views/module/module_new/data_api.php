@@ -313,8 +313,22 @@ PHP;
     <?php endif; ?>
 
     // Before form submit, copy editor content into hidden textarea
-    document.querySelector("form").addEventListener("submit", function() {
-        document.getElementById("code").value = editor.getValue();
+    // document.querySelector("form").addEventListener("submit", function() {
+    //     document.getElementById("code").value = editor.getValue();
+    // });
+
+    $('form').on('submit', function(e) {
+        console.log("jQuery submit event fired!");
+        //alert("Form submitting via jQuery!");
+
+        e.preventDefault();
+
+        var code = editor.getValue();
+        console.log("Editor value retrieved:", code.substring(0, 50) + "...");
+        console.log("Full value:", code);
+
+        document.getElementById("code").value = code;
+        this.submit(); // Proceed with form submission
     });
 </script>
 <script type="text/javascript">
