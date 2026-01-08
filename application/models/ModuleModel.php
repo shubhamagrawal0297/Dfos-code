@@ -2010,7 +2010,7 @@ Class ModuleModel extends CI_Model
 
             // Only include image files
             $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-            if (in_array($ext, array('png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'bmp'))) {
+            if (in_array($ext, array('png'))) {
                 if($isOnlyFilePath){
                     $data_images[] = $directory . $file;
                 } else {

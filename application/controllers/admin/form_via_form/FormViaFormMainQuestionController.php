@@ -5209,6 +5209,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
                 //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
 
+                $this->create_pqcs1_checksheet($fvf_main_form_id,true);
+
                 //@uditprajapati@22072025 - upload excel file
                 $file_type =  $this->input->post("file_type");
 
@@ -8878,41 +8880,47 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
 
     #@mitesh@04112025#PQCS_Custom_Script
-    public function create_pqcs1_checksheet($fvf_main_form_id)
+    public function create_pqcs1_checksheet($fvf_main_form_id,$internal = false)
     {
-        if(!$this->module_id)
+        if(!$internal)
         {
-            echo "Please select module first";
-            die;
-        }
-        
-        $sql = "
-            ALTER TABLE `form_via_form_main_forms`
-            ADD `parent_form_id` INT NULL DEFAULT NULL
-            COMMENT 'For PQCS, Main form ID will be stored here when Checksheet created from PQCS 1 and 2';
-        ";
+            if(!$this->module_id)
+            {
+                echo "Please select module first";
+                die;
+            }
+            
+            $sql = "
+                ALTER TABLE `form_via_form_main_forms`
+                ADD `parent_form_id` INT NULL DEFAULT NULL
+                COMMENT 'For PQCS, Main form ID will be stored here when Checksheet created from PQCS 1 and 2';
+            ";
 
-        if (!$this->db->field_exists('parent_form_id', 'form_via_form_main_forms')) {
-            $this->db->query($sql);
-            echo 'parent_form_id column added successfully!';
-        }
+            if (!$this->db->field_exists('parent_form_id', 'form_via_form_main_forms')) {
+                $this->db->query($sql);
+                echo 'parent_form_id column added successfully!';
+            }
 
-        $sql = "
-            ALTER TABLE `form_via_form_main_forms`
-            ADD `is_pqcs_processed` INT NULL DEFAULT NULL
-            COMMENT 'For PQCS Custom Script Identification';
-        ";
+            $sql = "
+                ALTER TABLE `form_via_form_main_forms`
+                ADD `is_pqcs_processed` INT NULL DEFAULT NULL
+                COMMENT 'For PQCS Custom Script Identification';
+            ";
 
-        if (!$this->db->field_exists('is_pqcs_processed', 'form_via_form_main_forms')) {
-            $this->db->query($sql);
-            echo 'is_pqcs_processed column added successfully!';
+            if (!$this->db->field_exists('is_pqcs_processed', 'form_via_form_main_forms')) {
+                $this->db->query($sql);
+                echo 'is_pqcs_processed column added successfully!';
+            }
         }
     
         $isProcessed = $this->db->query("SELECT * FROM form_via_form_main_forms f WHERE f.is_pqcs_processed = 1 AND f.fvf_main_form_id = $fvf_main_form_id")->row();
         
-        if(!$isProcessed) #UnCommentThis
+        if(!$isProcessed || $internal) #UnCommentThis
         {
-            echo "PQCS 1 process started<br>";
+            if(!$internal)
+            {
+                echo "PQCS 1 process started<br>";
+            }
             // Get linked form id against main form id
             $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->row();
             if($linkedFormResult)
@@ -8973,7 +8981,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                         ];
 
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
-                        echo "Workflow Created with id = ".$fvfMainFormId."<br>";
+                        if(!$internal)
+                        {
+                            echo "Workflow Created with id = ".$fvfMainFormId."<br>";
+                        }
+
                         if($fvfMainFormId)
                         {
                             /** Insert into form_via_form_node_connector */
@@ -9011,7 +9023,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                             
                             //Create Section
                             $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
-                            echo "Section created with id = ".$sectionId."<br>";
+                            if(!$internal)
+                            {
+                                echo "Section created with id = ".$sectionId."<br>";
+                            }
                             
                             //Get Questions for PQCS in reference of linked form
                             $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
@@ -9028,28 +9043,34 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 $this->Sitefunction->insertData("form_via_form_main_fields", $question);
                             }
 
-                            echo "Checksheet creation done with name = ".$checkSheetName;
+                            if(!$internal)
+                            {
+                                echo "Checksheet creation done with name = ".$checkSheetName;
+                            }
                         }
                     }
                 }
             }
 
-            echo "PQCS 1 process end<br>";
+            if(!$internal)
+            {
+                echo "PQCS 1 process end<br>";
 
-            echo "PQCS 2 process started<br>";
-            //CTQ
+                echo "PQCS 2 process started<br>";
+                //CTQ
 
-            $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
-            $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
-            
-            //CTP
-            $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
-            $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
-            //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
-            echo "PQCS 2 process end<br>";
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
+                
+                //CTP
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
+                //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+                echo "PQCS 2 process end<br>";
 
-            $update_qr = array("is_pqcs_processed" => 1);
-            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+                $update_qr = array("is_pqcs_processed" => 1);
+                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+            }
         }
         else
         {
