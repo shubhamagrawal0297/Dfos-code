@@ -7,7 +7,7 @@ class Migration_Add_ttm_secondary_form_filter_flag extends CI_Migration {
         $query = $this->db->get_where('new_dynamic_label', ['label_slug' => 'show_ttm_line_filter']);
         if ($query->num_rows() == 0) {
             $data = [
-                'label_name'   => 'Line',
+                'label_name'   => 'Show line filter to TTM Secondary Form Filter',
                 'label_type'    => '2',
                 'platform_type' => 2,
                 'label_slug'=> 'show_ttm_line_filter',
@@ -25,7 +25,7 @@ class Migration_Add_ttm_secondary_form_filter_flag extends CI_Migration {
         $query = $this->db->get_where('new_dynamic_label', ['label_slug' => 'show_ttm_audit_date_filter']);
         if ($query->num_rows() == 0) {
             $data = [
-                'label_name'   => 'Audit Date',
+                'label_name'   => 'Show audit date filter to TTM Secondary Form Filter',
                 'label_type'    => '2',
                 'platform_type' => 2,
                 'label_slug'=> 'show_ttm_audit_date_filter',

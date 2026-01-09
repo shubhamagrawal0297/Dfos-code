@@ -91,7 +91,7 @@ if($showLineFilter)
 				{
 				?>
 				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Line</label>
+					<label class="col-sm-3 col-form-label"><?=$lineFilterLabel?></label>
 					<div class="col-sm-9">
 						<select name="line" class="form-control">
 							<option value="">Select Line</option>
@@ -115,7 +115,7 @@ if($showLineFilter)
 				{
 				?>
 				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Audit Date</label>
+					<label class="col-sm-3 col-form-label"><?=$auditDateFilterLabel?></label>
 					<div class="col-sm-5">
 						<input autocomplete="off" type="text" name="audit_from_date" class="form-control audit_date_filter" placeholder="Audit From Date" value="<?=(isset($_GET['audit_from_date']) ?$_GET['audit_from_date']:'')?>">
 					</div>
