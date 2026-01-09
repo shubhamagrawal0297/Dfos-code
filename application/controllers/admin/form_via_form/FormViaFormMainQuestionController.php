@@ -2515,6 +2515,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@kiran@15042025#universal_tag_id
         $universal_tag_id = $this->input->post("universal_tag_id");
 
+        // @Nilesh@07012026#section value
+        $fvf_section_value = $this->input->post("fvf_section_value");
+
         // Check if the section already exists (Avoid duplicates)
         $isAlready = $this->Sitefunction->fetchData(
             "form_via_form_main_sections",
@@ -2531,6 +2534,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_section_users = $fvf_section_users ? implode(',', $fvf_section_users) : '';
         $sectionData = array(
             "fvf_section_name" => trim($section_name), //Update section name on update
+            "fvf_section_value" => $fvf_section_value ?? 0, #@nilesh@07012026#store section value
             "is_repeat_section" => $is_repeat_section ? 1 : 0,
             "is_repeat_label" => $is_repeat_section ? $is_repeat_label : null,
             "fvf_section_users" => $fvf_section_users ? $fvf_section_users : null,
@@ -2538,7 +2542,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_hide_section" => $is_hide_section ? 1 : 0,
             "required_section_id" => $required_section_id ? $required_section_id : null,
             "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
-            "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null
+            "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
+            "updated_at" => CURRENT_DATETIME
         );
 
         $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
