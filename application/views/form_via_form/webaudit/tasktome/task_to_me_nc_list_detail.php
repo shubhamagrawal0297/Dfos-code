@@ -113,6 +113,24 @@
 				<div class="float-right mt-3 mr-3">
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
 					<?php
+					if($_SERVER['HTTP_HOST'] == HERO_URL)
+					{
+						$selectedModuleId = $this->module_id;
+						$moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ($selectedModuleId)")->row();
+						if($moduleDepartment)
+						{
+							$modDept = $moduleDepartment->module_department;
+							if(in_array($modDept, [2]))
+							{
+								?>
+								<a target="_blank" type="button" class="btn btn-primary text-white" href="<?= site_url(); ?>reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+								<?php
+							}
+						}
+					}
+					?>
+					
+					<?php
 						//@kiran@23092025#ncassigntab_itc - Added condition to show this button in hero url only
 						if($_SERVER['HTTP_HOST'] == HERO_URL): 
 					?>
