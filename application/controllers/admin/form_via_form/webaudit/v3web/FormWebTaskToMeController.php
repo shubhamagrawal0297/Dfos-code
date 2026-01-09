@@ -315,6 +315,56 @@ class FormWebTaskToMeController extends CI_Controller
         ]);
     }
 
+    public function secondaryFormTaskListTableView()
+    {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        if (!isset($dynamic_labels->tab_secondaryform)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
+
+        $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0";
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+
+        $filter_status = $_GET['filter_status'] ?? 1;
+
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', [
+            'secondary_form_list' => $data->Root,
+            'offset' => $data->offset,
+            'is_more_data' => $data->is_more_data,
+            'activebtn' => 'secondary-form-list',
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+            'showLineFilter' => $showLineFilter,
+            'showAuditDateFilter' => $showAuditDateFilter,
+            'lineFilterLabel' => $lineFilterLabel,
+            'auditDateFilterLabel' => $auditDateFilterLabel,
+        ]);
+    }
+
     public function secondaryFormTaskListFilter()
     {
         $newURL = $this->input->post('newUrl');
