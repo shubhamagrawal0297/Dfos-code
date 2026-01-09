@@ -425,11 +425,8 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 <div class="m-form__actions">
                                     <div class="row">
                                         <div class="col-md-12 col-sm-12">
-                                            <button type="Submit"
-                                                class="btn m-btn--pill btn-primary btn-lg m-btn m-btn--custom"
-                                                id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
-
-                                            <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-info" id="btnPreview" >Preview</button>
+                                            
+                                            <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary " id="btnPreview" >Preview</button>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
@@ -438,6 +435,10 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             <?php
                                             }
                                             ?>
+                                            <button type="Submit"
+                                                class="btn m-btn--pill btn-success btn-lg m-btn m-btn--custom"
+                                                id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+
                                             <span id="timer"></span>
                                             <?php if ($is_secondary) {
                                                 $back_url = $previous_url;
@@ -454,6 +455,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             }
 
                                             ?>
+
                                             <a href="<?= $back_url; ?>"
                                                 class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
 

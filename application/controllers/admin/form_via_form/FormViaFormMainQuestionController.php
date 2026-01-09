@@ -2542,7 +2542,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_hide_section" => $is_hide_section ? 1 : 0,
             "required_section_id" => $required_section_id ? $required_section_id : null,
             "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
-            "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null
+            "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
+            "updated_at" => CURRENT_DATETIME
         );
 
         $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
