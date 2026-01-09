@@ -101,7 +101,7 @@ if ($secondary_form_list) {
                             <!-- //@kiran@07012026#ttmsecondarytabformbutton -->
                             <?php
                                 if (isset($data->secondaryFormData) && $data->secondaryFormData) { 
-                                    $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                                    $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list' . '?' . $_SERVER['QUERY_STRING']);
                             ?>
                                 <div class="col-md-12 row mt-2">
                                     <a href="<?=$redirectionUrl?>" class="btn btn-warning">
