@@ -8685,7 +8685,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
 
     //@mitesh@19082025#PQCS_Create_Checksheet
-    function createCheckSheetCTPCTQ($mainFormId, $questions,$type)
+    function createCheckSheetCTPCTQ($mainFormId, $questions,$type,$workflow_approve_status = 3) #3 = Draft
     {
         if(count($questions) > 0)
         {
@@ -8728,7 +8728,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "is_secondary" => 0,
                     "created_at" => CURRENT_DATETIME,
                     "parent_form_id" => $mainFormId,
-                    "workflow_approve_status" => 3, #3 = Draft
+                    "workflow_approve_status" => $workflow_approve_status, #3 = Draft
                 ];
 
                 $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -8917,6 +8917,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         
         if(!$isProcessed || $internal) #UnCommentThis
         {
+            $mainFormData = $this->db->query("SELECT * FROM form_via_form_main_forms f WHERE f.fvf_main_form_id = $fvf_main_form_id")->row();
+            
             if(!$internal)
             {
                 echo "PQCS 1 process started<br>";
@@ -8977,7 +8979,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "is_secondary" => 0,
                             "created_at" => CURRENT_DATETIME,
                             "parent_form_id" => $fvf_main_form_id,
-                            "workflow_approve_status" => 3, #3 = Draft
+                            "workflow_approve_status" => !$internal?($mainFormData->workflow_approve_status):3, #3 = Draft
                         ];
 
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -9060,11 +9062,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //CTQ
 
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
-                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ',$mainFormData->workflow_approve_status);
                 
                 //CTP
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
-                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP',$mainFormData->workflow_approve_status);                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
                 echo "PQCS 2 process end<br>";
 
@@ -9085,5 +9087,68 @@ class FormViaFormMainQuestionController extends CI_Controller
                                         WHERE f.fvf_main_form_id = $fvf_main_form_id AND 
                                         (f.fvf_main_question_specification_fifth = '$type')";
 
+    }
+
+    function bulk_run_legacy_data()
+    {
+        $sql = "
+            SELECT 
+                main.parent_form_id,main.is_pqcs_processed,main.fvf_main_form_id, main.fvf_main_form_name, m.module_id, m.module_name,main.workflow_approve_status,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450822 THEN u.user_id END)    AS user1_id,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450822 THEN u.email END)      AS user1_email,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450823 THEN u.user_id END)    AS user2_id,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450823 THEN u.email END)      AS user2_email
+            
+            FROM modules AS m
+            JOIN form_via_form_main_forms AS main ON main.module_id = m.module_id
+            JOIN (
+                    SELECT 
+                        MIN(ans.fvf_main_audit_id) AS fvf_main_audit_id,
+                        ans.fvf_main_field_option_id AS module_id
+                    FROM form_via_form_main_audit_answers AS ans
+                    WHERE ans.fvf_main_field_id = 5450821
+                    AND ans.deleted_at = 0
+                    GROUP BY ans.fvf_main_field_option_id
+            ) AS audit_map ON audit_map.module_id = m.module_id
+            JOIN form_via_form_main_audit_answers AS ans_users 
+                ON ans_users.fvf_main_audit_id = audit_map.fvf_main_audit_id 
+            AND ans_users.deleted_at = 0 
+            AND ans_users.fvf_main_field_id IN (5450822, 5450823)
+            JOIN users AS u 
+                ON u.user_id = ans_users.fvf_main_field_option_id 
+            AND u.deleted_at = 0
+            WHERE 
+                m.deleted_at = 0  
+                AND m.module_department = 2 
+                AND main.deleted_at = 0 
+                AND main.workflow_approve_status NOT IN (7,8,0,2)
+                AND main.clone_reference_id = 0 
+                AND main.parent_form_id is NULL
+                AND (main.is_pqcs_processed IS NULL OR main.is_pqcs_processed = 0) 
+                AND main.module_id = ".$this->module_id."
+            GROUP BY 
+                main.fvf_main_form_id,
+                main.fvf_main_form_name, 
+                m.module_id, 
+                m.module_name;
+            ";
+
+            $query = $this->db->query($sql);
+
+            /**
+             * Extract only fvf_main_form_id into array
+             * CI 3 compatible
+             */
+            $formIds = array_column($query->result_array(), 'fvf_main_form_id');
+            // echo "<pre>";
+            // print_r($formIds);
+            // die;
+            foreach ($formIds as $fvf_main_form_id) {
+            try {
+                $this->create_pqcs1_checksheet($fvf_main_form_id);
+            } catch (Exception $e) {
+                log_message('error', 'PQCS error for form ID '.$fvf_main_form_id.' : '.$e->getMessage());
+            }
+        }
     }
 }

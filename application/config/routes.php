@@ -3919,6 +3919,7 @@ $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_f
 
 #@mitesh@04112025#PQCS_Custom_Script
 $route['admin/pqcs_custom_script/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_pqcs1_checksheet/$1';
+$route['admin/bulk_run_legacy_data'] = 'admin/form_via_form/FormViaFormMainQuestionController/bulk_run_legacy_data';
 #@Nilesh@03112025#insert user api
 $route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
 
