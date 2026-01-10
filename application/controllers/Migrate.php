@@ -77,9 +77,9 @@ class Migrate extends CI_Controller {
             $this->load->dbforge();
             $this->dbforge->add_field([
                 'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => TRUE, 'auto_increment' => TRUE],
-                'file_name' => ['type' => 'TEXT'],
-                'status' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
-                'executed_at' => ['type' => 'DATETIME', 'null' => TRUE],
+                'file_name' => ['type' => 'TEXT','comment' => 'Migration file name'],
+                'status' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0,'comment' => 'Migration status 0 as migration pending , 1 : migration done'],
+                'executed_at' => ['type' => 'DATETIME', 'null' => TRUE,'comment' => 'Migration executed at'],
             ]);
             $this->dbforge->add_key('id', TRUE);
             // Add index with key length (e.g., first 100 characters)
