@@ -384,6 +384,7 @@ class UserController extends CI_Controller
             $data['company_department_list'] = $this->Sitefunction->getIdWiseDataAllData("company_department", "company_id", $company_id);
             // get module list #vipin@05Oct2023
             $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+            $data['active_twin'] = 'man';
             $this->load->view('user/user_csv_upload', $data);
         } else {
             redirect("login", 'refresh');
@@ -1085,7 +1086,7 @@ class UserController extends CI_Controller
             'user_role' => $userRole,
             'mobile_number' => $mobileNumber,
             'user_aggregator_status' => isset($aggregatorStatus) && $aggregatorStatus != '' ? $aggregatorStatus : '0',
-            'group_id' => $user_group, // @maulik@29-08-2024 ##Userpersona
+            'group_id' => $user_group !=='' ? $user_group : null, // @maulik@29-08-2024 ##Userpersona
             'is_man_power_planning' => $is_man_power_planning // @Nilesh@27012025##-manpower planning checked added
         ];
 
@@ -1219,8 +1220,8 @@ class UserController extends CI_Controller
         //end@maulik
 
         $array_update = array(
-            "firstname" => $firstname,
-            "lastname" => $lastname,
+            "firstname" => $firstname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API //@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen
+            "lastname" => $lastname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API //@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen
             //"employee_id" => $employee_id,//@kiran@10042025 - email & emp edit removed profile
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
@@ -1242,11 +1243,13 @@ class UserController extends CI_Controller
         // }
         //@end
 
-        $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
-        if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name'] && $valid_img) {
-            $this->load->model('ImageUpload');
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
-            $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+        if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name']) {
+            $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
+            if($valid_img){
+                $this->load->model('ImageUpload');
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
+                $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+            }
         }
 
         $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
@@ -2067,15 +2070,29 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $employee_salary_status = $this->SitefunctionIot->get_data_by_id("companies","company_id",$company_id,"employee_salary_status",array(),"","","","row")->employee_salary_status ?? 0;
+
         $file = $_FILES['user_csv']['tmp_name'];
         $handle = fopen($file, "r");
 
         // Validate CSV header
         $headers = fgetcsv($handle, 10000, ",");
         // @maulik@16122024 - add field user designation, role type and date of joining
-        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) {
-            $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
-            redirect($_SERVER['HTTP_REFERER']);
+        
+        if($employee_salary_status == 1){
+            // echo "<pre>";print_r($headers);exit;
+            if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
+                $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }else{
+            if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) 
+            {
+                if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
+                    $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+            }
         }
 
         $second_incre = 1;
@@ -2100,8 +2117,10 @@ class UserController extends CI_Controller
 
             $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
             $mobile1 = isset($data[7]) ? addslashes($data[7]) : '';
+            $mobile1 = $mobile1 != '' ? sprintf('%.0F', $mobile1) : '';
             // $mobile2 = isset($data[8]) ? addslashes($data[8]) : '';
             $land_line_no1 = isset($data[8]) ? addslashes($data[8]) : '';
+            $land_line_no1 = $land_line_no1 != '' ? sprintf('%.0F', $land_line_no1) : '';
             // $land_line_no2 = isset($data[10]) ? addslashes($data[10]) : '';
 
             if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
@@ -2128,6 +2147,15 @@ class UserController extends CI_Controller
             $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
             $role_type = isset($data[14]) ? addslashes($data[14]) : '';
             $doj = isset($data[15]) ? addslashes($data[15]) : '';
+            $employee_salary = isset($data[16]) ? addslashes($data[16]) : '';
+          
+            //@mitesh@17062025
+            $date = DateTime::createFromFormat('d/m/Y', $doj);
+            if ($date) {
+                $doj =  $date->format('Y-m-d H:i:s');
+            } else {
+                $doj = "";
+            }
 
             // @maulik@26-07-2024 - append emp_id prefix with emp id
             $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
@@ -2155,7 +2183,8 @@ class UserController extends CI_Controller
                 "is_new_password" => 1,  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
                 "user_designation" => $user_designation ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
                 "role_type" => $role_type ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
-                "date_of_joining" => !empty($doj) ? date('Y-m-d H:i:s', strtotime($doj)) : null  //@maulik@16122024 - add field user designation, role type and date of joining
+                "date_of_joining" => !empty($doj) ? $doj : null,  //@maulik@16122024 - add field user designation, role type and date of joining
+                "employee_salary" => $employee_salary ?? null
             );
 
 
@@ -2175,9 +2204,34 @@ class UserController extends CI_Controller
                 $insert_user["site_id"] = '';
             }
 
-            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            //@kiran@03092025 - Bug - QA - User is not able to map resources to particular user using bulk upload.
+            $resource_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
+            $resource_ids = explode('##', $resource_ids_str);
+            $valid_resource_ids = [];
+            if (!empty($resource_ids_str)) {
+                foreach ($resource_ids as $resource_id) {
+                    $resource_exists = $this->Sitefunction->fetchData(
+                        "locations",
+                        array(
+                            "location_id" => $resource_id,
+                            "company_id" => $this->company_id,
+                            "deleted_at" => "0000-00-00 00:00:00"
+                        )
+                    )[0] ?? "";
+                    if ($resource_exists) {
+                        $valid_resource_ids[] = $resource_id;
+                    }
+                }
+                if (!empty($valid_resource_ids)) {
+                    $insert_user['user_resources'] = implode(',', $valid_resource_ids);
+                }
+            }
+            //end@kiran
+
+
+            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00","company_id"=>$company_id), "user_id,user_modules")[0] ?? "";
             // echo '<pre>';print_r($email_already->user_id);exit;
-            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00","company_id"=>$company_id), "user_id")[0] ?? "";
             // update records
             if ($email_already) {
                 // echo '<pre>';print_r('update');exit;
@@ -2223,6 +2277,18 @@ class UserController extends CI_Controller
                 if (empty($data[11])) {
                     $this->Sitefunction->deleteData("user_lines", "user_id", $email_already->user_id);
                 }
+
+                //@kiran@26052025-Bug :- I had previously mapped 3 NPD modules to the user Abhineet Garg: (Npd schedule , NPD QAV User Master (IT Use Only), 100141 - MOHINDRA FASTENERS LTD. - N). Now, all NPD modules have been unmapped or removed, and only "Fire & Safety Vendor Maste
+                if (!empty($insert_user['user_modules'])) {
+                    $existing_modules = explode(',', $email_already->user_modules);
+                    $new_modules = explode(',', $insert_user['user_modules']);
+                    $combined_modules = array_unique(array_merge($existing_modules, $new_modules));
+                    $insert_user['user_modules'] = implode(',', $combined_modules);
+                }else{
+                    $insert_user['user_modules'] = $email_already->user_modules;
+                }
+                //end@kiran
+
                 $this->Sitefunction->updateData("users", "user_id", $email_already->user_id, $insert_user);
                 $this->session->set_flashdata('success', 'User updated successfully');
             } else if ($employee_id_already) {
@@ -3158,6 +3224,8 @@ class UserController extends CI_Controller
         $user_designation = $this->input->post("user_designation");
         $role_type = $this->input->post("role_type");
         $date_of_joining = $this->input->post("date_of_joining");
+        $specialAccess = $this->input->post("special_access");
+        $employee_salary = $this->input->post("employee_salary");
 
         header('Content-Type: application/json');
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
@@ -3286,8 +3354,13 @@ class UserController extends CI_Controller
             'user_designation' => $user_designation ?? null,
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
-            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null
+            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
+            'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
+            'employee_salary' => $employee_salary ?? null
         );
+
+        // echo "<pre>";print_r($insert_array);exit;
+
         if ($this->user_role == 5) {
             $insert_array['site_id'] = $this->site_id;
         }
@@ -3584,6 +3657,11 @@ class UserController extends CI_Controller
 
     public function getUserModulesName($module_id)
     {
+        $module_id = trim($module_id, ',');
+        if(!$module_id){
+            return '';
+        }
+
         $listQuery = "SELECT GROUP_CONCAT(module_name) AS user_modules FROM modules WHERE module_id IN ($module_id);";
         $result = $this->db->query($listQuery)->row();
         if($result)

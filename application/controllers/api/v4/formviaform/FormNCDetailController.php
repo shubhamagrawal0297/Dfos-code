@@ -248,10 +248,15 @@ class FormNCDetailController extends REST_Controller {
                 
                             // If no duplicate found, push the current $hasVals into $data2
                             if (!$isDuplicate) { 
-                                //@gunjan@10102024 - get color against question
-                                $hasVals->activity_tabstatus_code = '';
-                                //@end
-                                array_push($data2, $hasVals);
+                                
+                                if(isset($hasVals['activity_tabstatus_code']) && is_array($data2))
+                                {
+                                    //@gunjan@10102024 - get color against question
+                                    $hasVals['activity_tabstatus_code'] = '';
+                                    //@end
+                                    array_push($data2, $hasVals);
+
+                                }
                             }
                         }
                     }
@@ -260,6 +265,12 @@ class FormNCDetailController extends REST_Controller {
             
                 //array_push($data2, $hasVals); // secondary_forms has been pushed wil closure forms.
                 //} 
+
+                //@kiran@26112025 - Added below code to resolve issue closureform audit data not getting shown
+                if(empty($data2)){ // IF there is not any data in data2 then apply below condition
+                    array_push($data2, $hasVals);
+                }
+                //end@kiran@26112025
             }
               $i++;  
             }

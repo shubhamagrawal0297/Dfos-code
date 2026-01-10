@@ -1114,10 +1114,10 @@ class FormViaFormWebController extends CI_Controller
         if ($api_responsedata->is_final_audited && $is_open_url) {
 
             //@kiran@26042024#ifblockapicall
-            if ($api_responsedata->is_final_audited) :
+            /*if ($api_responsedata->is_final_audited) :
                 $this->load->model("v3/Form_audit_model");
                 $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id);
-            endif;
+            endif;*/ //@kiran@01092025 - IFblock api call moved to auditsubmit api
             //End
 
             $this->session->set_userdata('is_open_audit', '1'); //@vipin@01Dec2023
@@ -1170,10 +1170,10 @@ class FormViaFormWebController extends CI_Controller
         }
 
         //@kiran@26042024#ifblockapicall
-        if ($api_responsedata->is_final_audited) :
+        /*if ($api_responsedata->is_final_audited) :
             $this->load->model("v3/Form_audit_model");
             $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id);
-        endif;
+        endif; */ //@kiran@01092025 - IFblock api call moved to auditsubmit api
         //End
 
         if ($nc_id) :
@@ -1322,7 +1322,7 @@ class FormViaFormWebController extends CI_Controller
         $data['screentype'] = $screentype;
         $data['is_action_tab_selected'] = ($mid || $screentype == 'tasktome') ? "yes" : null; // #tasktomeViewButton #vipin@04Apr2024
         $data['is_approve_tab_selected'] = $is_approvedetail ? "yes" : null;
-        // echo '<pre>';print_r($data); echo '</pre>';exit;
+        // echo '<pre>';print_r($data);exit;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_audit_detail', $data);
     }
 
@@ -1873,6 +1873,8 @@ class FormViaFormWebController extends CI_Controller
     }
     public function formViaFormSchedule()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $data['current_date'] = date("Y-m-d");
         $this->load->view('form_via_form/webaudit/schedule/formviaform_schedule_new', $data);
     }
@@ -2139,8 +2141,6 @@ class FormViaFormWebController extends CI_Controller
     
     public function auditEditStore()
     {
-        // echo "<pre>";
-        // print_r($_POST);die;
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id");
         $formID = $this->input->post("fvf_main_form_id"); //@shraddha@23052024
         $fvf_section_id = $this->input->post("fvf_section_id"); //@shraddha@24052024
@@ -2191,6 +2191,8 @@ class FormViaFormWebController extends CI_Controller
         //@mitesh@31012025 #StoreHiddenQuestionId
         $ans_opt_question_id = $this->input->post("ans_opt_question_id");
         $ans_opt_question_value = $this->input->post("ans_opt_question_value");
+        $fvf_main_op_quest_audit_id = $this->input->post("fvf_main_op_quest_audit_id");//@mitesh@02072025#HiddenQuestionDrillDown
+        $hidden_answer_remark = $this->input->post("hidden_answer_remark");//@mitesh@25072025#NextLevelHiddenQuestionRemark
 
         $answer_number_value = $this->input->post("answer_number_value");
         $answer_number_value_data = "";
@@ -2208,20 +2210,25 @@ class FormViaFormWebController extends CI_Controller
             $option_question_answer_pass = array();
             $option_question_answer_new = is_array($option_question_answer[$fvf_section_id]['0-0']) ? array_filter($option_question_answer[$fvf_section_id]['0-0']) : [];
 
+            
             foreach ($option_question_answer_new as $keyoq => $value_opq) {
-                if ($value_opq) {
-                    foreach ($value_opq as $hiddenAnswerKey => $hiddenAnswerValue) {
-                        $ar_add = array();
-                        $ar_add['fvf_main_op_quest_answer'] = $hiddenAnswerValue;
-                        $ar_add['answer_type'] = $answer_type[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['opt_question_name'] = $opt_question_name[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['opt_question_id'] = $opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['is_value'] = $is_value_hideq[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
+               if ($value_opq) {
+                    foreach ($value_opq as $keyRepeatQ => $valueRepeatQ) {
+                        foreach ($valueRepeatQ as $hiddenAnswerKey => $hiddenAnswerValue) {
+                            $ar_add = array();
+                            $ar_add['fvf_main_op_quest_answer'] = $hiddenAnswerValue;
+                            $ar_add['answer_type'] = $answer_type[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['opt_question_name'] = $opt_question_name[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['opt_question_id'] = $opt_question_id[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['is_value'] = $is_value_hideq[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
 
-                        //@mitesh@05022025 #StoreHiddenQuestionId
-                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
-                        $option_question_answer_pass[] = $ar_add;
+                            //@mitesh@05022025 #StoreHiddenQuestionId
+                            $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];
+                            $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];//@mitesh@02072025#HiddenQuestionDrillDown
+                            $ar_add['answer_remark'] = $hidden_answer_remark[$fvf_section_id]['0-0'][$keyoq][$keyRepeatQ][$hiddenAnswerKey];//@mitesh@25072025#NextLevelHiddenQuestionRemark
+                            $option_question_answer_pass[] = $ar_add;
+                        }
                     }
                 }
             }
@@ -2251,14 +2258,21 @@ class FormViaFormWebController extends CI_Controller
             "answer_number_value" => $answer_number_value_data //@mitesh@04072024=Save Answer Number Values
         );
 
-        // echo "<pre>";
-        // print_r($post_data);
-        // die;
-
         $url = site_url() . "api/v2/formviaform/mainform/answer-data-store";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
 
-        redirect($_SERVER['HTTP_REFERER'] . '#goto' . $fvf_main_ans_id . "_" . $formID . "_" . $fvf_section_id . "_" . $fvf_main_audit_id); //@shraddha@23052024- pass formID and section_id in url for open current particular section
+        //@kiran@23052025
+        $backBtn = site_url() . "admin/web/formviaform/main/draft/section/list/" . $formID . "/" . $fvf_main_audit_id;
+        $urlback = $_SERVER['HTTP_REFERER'];
+        // Simply replace the existing backbtn value with the new one
+        $newUrlback = preg_replace(
+            '/backbtn=[^&]*/',
+            'backbtn=' . urlencode(base64_encode($backBtn)),
+            $urlback
+        );
+        //end@kiran
+
+        redirect($urlback . '#goto' . $fvf_main_ans_id . "_" . $formID . "_" . $fvf_section_id . "_" . $fvf_main_audit_id); //@shraddha@23052024- pass formID and section_id in url for open current particular section
     }
     /* end */
 
@@ -2741,13 +2755,17 @@ class FormViaFormWebController extends CI_Controller
         //@mitesh@05022025 #StoreHiddenQuestionId
         $ans_opt_question_id = $this->input->post('ans_opt_question_id');
         $ans_opt_question_value = $this->input->post('ans_opt_question_value');
+        $fvf_main_op_quest_audit_id = $this->input->post('fvf_main_op_quest_audit_id'); //@mitesh@02072025#HiddenQuestionDrillDown
+        $hidden_answer_remark = $this->input->post('hidden_answer_remark'); //@mitesh@25072025#NextLevelHiddenQuestionRemark
 
         $post_data = array(
             "user_id" => $this->user_id, 
             "fvf_main_op_quest_audit_id" => $fvf_main_op_quest_audit_id, 
             "fvf_main_op_quest_answer" => $fvf_main_op_quest_answer,
             "ans_opt_question_id" => $ans_opt_question_id,
-            "ans_opt_question_value" => $ans_opt_question_value
+            "ans_opt_question_value" => $ans_opt_question_value,
+            "fvf_main_op_quest_audit_id" => $fvf_main_op_quest_audit_id, //@mitesh@02072025#HiddenQuestionDrillDown
+            "answer_remark" => $hidden_answer_remark //@mitesh@25072025#NextLevelHiddenQuestionRemark
         );
 
         $url = site_url() . "api/v2/formviaform/mainform/hide-answer-data-store";
@@ -2776,10 +2794,18 @@ class FormViaFormWebController extends CI_Controller
     public function workflowCheckApi()
     {
         $post_data = $this->input->post();
+
+        //@mitesh@01072025#LogForWorkflowAPICall
+        log_message("info","workflowCheckApi call begin, DateTime = ".date("Y-m-d H:i:s").", Param = ".json_encode($post_data));
+
         $post_data['user_id'] = $this->user_id;
         $url = site_url() . "api/v2/formviaform/find-action-workflow";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
         $data = $api_response ? $api_response : false;
+
+        //@mitesh@01072025#LogForWorkflowAPICall
+        log_message("info","workflowCheckApi call end, DateTime = ".date("Y-m-d H:i:s").", Response = ".json_encode($data));
+
         print_r(json_encode($data));
         die();
     }
@@ -2922,12 +2948,12 @@ class FormViaFormWebController extends CI_Controller
         }
     }
     //@end
-
+    
     //@gunjan@24062024-function for sending NC audits for approvals
     public function formviaformApproveAudit()
     {
         $ids = $this->input->post('approveAudit');
-        $fvf_main_ans_id = implode(',', $ids);
+        $fvf_main_ans_id = !empty($ids) ? implode(',', $ids) : '';
         //print_r($fvf_main_ans_id);die;
         $sentForApproval = 1;
         if (!empty($fvf_main_ans_id)) {

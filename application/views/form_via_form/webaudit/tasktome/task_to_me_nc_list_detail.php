@@ -112,7 +112,30 @@
 				</div>
 				<div class="float-right mt-3 mr-3">
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
-					<a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a>
+					<?php
+					if($_SERVER['HTTP_HOST'] == HERO_URL)
+					{
+						$selectedModuleId = $this->module_id;
+						$moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ($selectedModuleId)")->row();
+						if($moduleDepartment)
+						{
+							$modDept = $moduleDepartment->module_department;
+							if(in_array($modDept, [2]))
+							{
+								?>
+								<a style="" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+								<?php
+							}
+						}
+					}
+					?>
+					
+					<?php
+						//@kiran@23092025#ncassigntab_itc - Added condition to show this button in hero url only
+						if($_SERVER['HTTP_HOST'] == HERO_URL): 
+					?>
+						<a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a>
+					<?php endif; ?>
 				</div>
 
 			</div>
@@ -136,7 +159,7 @@
 			<div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:none;' ?>">
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditApprove" method="post">
-					<table id="sample_1" class="table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+					<table id="sample_1" class=" table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 						<thead>
 							<tr>
 								<th></th>
@@ -222,21 +245,11 @@
 										<a href="<?= $redirectUrl; ?>" style="color:#283da7;"><?= $data->question_name ?></a>
 									</td>
 									
-									<!-- @mitesh@31032025 DisplayPrefixInBold-->
-									<?php if($data->answer_json ){
-										?>
-										<p>
-											<?php 
-											foreach($data->answer_json as $ans)
-											{
-												?>
-												<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-												<?php
-											}
-										?>
-										</p>
-										<?php
-										?>
+									<!-- @uditprajapati@13062024-Add answer column in table -->
+									<?php if($data->answer) {?>
+									<td>
+									<?= $data->answer ?>
+									</td>
 									<?php } ?>
 
 									<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>

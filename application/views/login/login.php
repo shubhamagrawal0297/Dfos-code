@@ -26,17 +26,17 @@ $login_logo = $logo_data['login_logo'];
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
+<body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
 	<div class="block md:grid md:grid-cols-2 gap-4">
 		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
 			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:75?>%]" />
 			</div>
-			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
+			<!-- <div class="flex justify-center text-[14px] lg:text-[18px] 2xl:text-[18px] text-[#0f27a4] font-medium mt-[5px]">
 				<p class="w-[100%] text-center">
 					<?= LOGIN_PAGE_TEXT ?>
 				</p>
-			</div>
+			</div> -->
 			<div class="mt-[40px] flex justify-center">
 				<img
 					src="<?= site_url(); ?>assets/login/media/side_image.svg"
@@ -44,11 +44,11 @@ $login_logo = $logo_data['login_logo'];
 					class="w-[75%]" />
 			</div>
 		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
+		<div class="bg-[#1e3e9e] min-h-screen flex items-center justify-center">
 			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="flex justify-center md:hidden pt-[20px]">
+				<div class="flex justify-center md:hidden pt-[20px] pb-[30px]">
 					<img
-						src="<?= getPageLogo(); ?>"
+						src="<?= getMobilePageLogo(); ?>"
 						alt=""
 						class="h-[70px]" />
 				</div>
@@ -71,7 +71,7 @@ $login_logo = $logo_data['login_logo'];
 								type="text"
 								name="email"
 								id=""
-								value="<?= htmlspecialchars($this->session->flashdata('email')); ?>"
+								value="<?= $this->session->flashdata('email') ? htmlspecialchars($this->session->flashdata('email')) : ''; ?>"
 								autocomplete="off"
 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
 								placeholder="Enter your email" required />

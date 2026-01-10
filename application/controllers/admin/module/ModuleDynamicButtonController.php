@@ -31,8 +31,21 @@ class ModuleDynamicButtonController extends CI_Controller
         $modules_url_id = $this->input->get("modules_url_id");
         $button_url_type = $this->input->get("button_url_type");//@kiran@11072024#botforbuttonNew
 
+        //@bhavesh@01072025 - module list dropdown based on new design
+        $user_admin_modules = '';
+        if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
+            $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+        }
+
+        $arg = array("company_id" => $this->company_id, 'user_modules' => $user_admin_modules);
+        $module_list = $this->ModuleModel->module_list($arg);
+
+        $module_id = $module_id ? $module_id : (!empty($module_list) ? $module_list[0]->module_id : '');
+        //End
+
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        //$this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@31072025 - line commented as this is not required for this screen
 
         //@kiran@11072024#botforbuttonNew - Location Array
         $btnLocationArray = array(
@@ -40,7 +53,9 @@ class ModuleDynamicButtonController extends CI_Controller
             "2"=>"Secondary Form",
             "3"=>"Approval (All)",
             "4"=>"Work Flow",
-            "5"=>"Form Audit"
+            "5"=>"Form Audit",
+            "12" => "Schedule-card Calendar", //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule)
+            "13" => "NC Audit Approval", //@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
         );
         $botLocationArray = array(
             "6"=>"Audit Approval (BOT)",
@@ -68,10 +83,15 @@ class ModuleDynamicButtonController extends CI_Controller
 
         $data['checksheet_names'] = $this->Sitefunction->fetchData("form_via_form_main_forms",array("module_id"=>$module_id, "company_id"=>$this->company_id, "is_secondary"=> "0", "deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_name,fvf_main_form_id,created_at","created_at","desc");
         // $data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null),"","created_at","desc");
-        $data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null, "button_url_type !="=> '3'),"","created_at","desc"); // @maulik@12092024##botapinewmenu add condition for not getting button_url_type = 3 data
+        //$data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null, "button_url_type !="=> '3'),"","created_at","desc"); // @maulik@12092024##botapinewmenu add condition for not getting button_url_type = 3 data
+
+        $button_url_type = $button_url_type ? $button_url_type : 1;
+        $data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null, "button_url_type"=> $button_url_type),"","created_at","desc");//@kiran@31072025
         
         $data['module_id'] = $module_id;
         $data['screen_type'] = "dynamic-button";
+        $data['module_list'] = $module_list;
+        $data['active_report'] = $button_url_type == 2 ? 'bot' : ($button_url_type == 1 ? 'button' : '');
 
         // echo '<pre>';print_r($data); echo '</pre>';exit;
         $this->load->view("module/module_new/ttm_dynamic_button",$data);
@@ -102,6 +122,21 @@ class ModuleDynamicButtonController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Prevent user to create unique button checksheet wise for schedule calendar card
+        if(is_array($ttmLocation) && in_array(12,$ttmLocation) && !$modules_url_id){
+            $checkalready = $this->db->select('modules_url_id')
+                ->from('modules_url')
+                ->where('checksheet_id',$checksheetId)
+                ->where("FIND_IN_SET(12, is_button_location) > 0")
+                ->get()
+                ->row();
+            if($checkalready){
+                $this->session->set_flashdata('error', 'Record already exists for selected location & checksheet.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
+        //end
+
         // tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';
         // echo '<pre>';print_r($ttmLocationStr); echo '</pre>';exit;
@@ -122,7 +157,7 @@ class ModuleDynamicButtonController extends CI_Controller
             $insert_data['updated_at'] = CURRENT_DATETIME;
             $this->Sitefunction->updateData("modules_url","modules_url_id",$modules_url_id,$insert_data);
             $this->session->set_flashdata('success', 'Updated Successfully');
-            $url_redirect = 'admin/module/formviaform/ttm-dynamic-button?module_id='.$moduleId;
+            $url_redirect = 'admin/module/formviaform/ttm-dynamic-button?module_id='.$moduleId."&button_url_type=".$button_url_type;
         } else {
             $insert_data['created_at'] = CURRENT_DATETIME;
             $modules_url_id = $this->Sitefunction->insertData("modules_url",$insert_data);

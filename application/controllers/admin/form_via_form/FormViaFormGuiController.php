@@ -207,6 +207,19 @@ class FormViaFormGuiController extends CI_Controller
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $user_list = $this->User->getUserlistResponsiblity($array_arg);
         $data['user_list'] = $user_list;
+
+        //start@mitesh@26082025#FlowyUserNodeFilter
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+        //end@mitesh@26082025#FlowyUserNodeFilter
+        
         $data['fvf_main_form_id'] = $fvf_main_form_id ?? NULL;
 
         $data['editorRules'] = [
@@ -490,6 +503,12 @@ class FormViaFormGuiController extends CI_Controller
                 redirect($_SERVER['HTTP_REFERER']);
             }
 
+            //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+            //$fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
+
+            //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+            $fvf_main_form_name = str_replace(array("'", '"'), ' ', $fvf_main_form_name);
+
             //$arr = $_REQUEST['node'];
             //$subFormKey = array_filter ($arr, 'sub_form');
 
@@ -554,6 +573,18 @@ class FormViaFormGuiController extends CI_Controller
                 $inserted_id = $_POST['fvf_main_form_id'];
                 $this->saveSequentialApprover($_POST, 'main', $inserted_id, $main_form_node);
 
+                //@mitesh@26112025#WorkFlowLogAdded
+                $logData = [
+                    "action" => "Update",
+                    "table_name" => "form_via_form_main_forms",
+                    "table_id" => $_POST['fvf_main_form_id'],
+                    "log_type" => "workflow_form_updated",
+                    "additional_data" =>  json_encode($insert_data),
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                //end@mitesh@26112025
+
                 //@mitesh@mixpanel
                 $this->MixPanelModal->trackActivity(
                     $this->user_id,
@@ -571,6 +602,18 @@ class FormViaFormGuiController extends CI_Controller
                 $insert_data['is_total_score'] = 0;
                 $inserted_id = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
                 $this->saveSequentialApprover($_POST, 'main', $inserted_id, $main_form_node);
+
+                //@mitesh@26112025#WorkFlowLogAdded
+                $logData = [
+                    "action" => "Insert",
+                    "table_name" => "form_via_form_main_forms",
+                    "table_id" => $inserted_id,
+                    "log_type" => "workflow_form_created",
+                    "additional_data" =>  json_encode($insert_data),
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                //end@mitesh@26112025
                 
                 //@mitesh@mixpanel
                 $this->MixPanelModal->trackActivity(
@@ -784,7 +827,13 @@ class FormViaFormGuiController extends CI_Controller
 
                     //Secondary Form, main concept here is to identify which is its actual form id as secondary form itself is a main form.
                     if ($_POST['node'][$nodeID] == 'secondary_form') {
+
                         $secondaryFormName = $_POST['secondary_form_name'][$nodeID] ?? null;
+                        //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                        if($secondaryFormName){
+                            $secondaryFormName = str_replace("'", " ", $secondaryFormName);
+                        }
+                        //end@kiran
                         $array_arg_sec_check = array("fvf_main_form_name" => $secondaryFormName, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
                         
                         // @Maulik 14-05-24 checking for main form and secondary form name can;t be the same
@@ -792,6 +841,11 @@ class FormViaFormGuiController extends CI_Controller
                             $this->session->set_flashdata('error',  'Main form and secondary form name should be different.');
                             redirect($_SERVER['HTTP_REFERER'], 'refresh');
                         }
+
+                        //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                        $secondaryFormName = $_POST['secondary_form_name'][$nodeID];
+                        $secondaryFormName = str_replace(array("'", '"'), ' ', $secondaryFormName);
+
                         // @Maulik @14-05-2024 Checking whether the secondary form exists.
                         /*
                         $alreadySecForm = $this->Sitefunction->fetchData('form_via_form_main_forms', $array_arg_sec_check, "fvf_main_form_id,fvf_main_form_name");
@@ -803,7 +857,7 @@ class FormViaFormGuiController extends CI_Controller
                         */
                         // end
                         $insert_data['flowdata'] = null;
-                        $insert_data['fvf_main_form_name'] = $_POST['secondary_form_name'][$nodeID] ?? null;
+                        $insert_data['fvf_main_form_name'] = $secondaryFormName ?? null;
                         $insert_data['linked_main_form'] = $inserted_id;
                         $insert_data['is_secondary'] = 1;
 
@@ -839,9 +893,12 @@ class FormViaFormGuiController extends CI_Controller
                     //Secondary Form, main concept here is to identify which is its actual form id as secondary form itself is a main form.
                     if ($_POST['node'][$nodeID] == 'information_form') {
                         $informationFormName = $_POST['information_form_name'][$nodeID] ?? null;
+                        //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                        $informationFormName = str_replace(array("'", '"'), ' ', $informationFormName);
+
                         $array_arg_sec_check = array("fvf_main_form_name" => $informationFormName, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
                         $insert_data['flowdata'] = null;
-                        $insert_data['fvf_main_form_name'] = $_POST['information_form_name'][$nodeID] ?? null;
+                        $insert_data['fvf_main_form_name'] = $informationFormName ?? null;
                         $insert_data['linked_main_form'] = $inserted_id;
                         $insert_data['is_informationform'] = 1;
                         $insert_data['deleted_at'] = CURRENT_DATETIME;
@@ -856,7 +913,7 @@ class FormViaFormGuiController extends CI_Controller
                                 "table_name" => "form_via_form_main_forms",
                                 "table_id" => $informationFormId,
                                 "log_type" => "flowy_configuration_insert",
-                                "additional_data" =>  "Information node named ".$informationFormName. " added in flovy",
+                                "additional_data" =>  "Information node named ".$informationFormName. " added in flowy",
                                 "existing_entry" => null
                             ];
                             $this->ActivityLogModel->log_activity($logData);
@@ -924,7 +981,7 @@ class FormViaFormGuiController extends CI_Controller
                             "table_name" => "form_via_form_node_connector",
                             "table_id" => $node_connector_id,
                             "log_type" => "flowy_configuration_insert",
-                            "additional_data" =>  $connectorArray["nodeName"]. " node added in flovy",
+                            "additional_data" =>  $connectorArray["nodeName"]. " node added in flowy",
                             "existing_entry" => null
                         ];
                         $this->ActivityLogModel->log_activity($logData);
@@ -1263,6 +1320,15 @@ class FormViaFormGuiController extends CI_Controller
             //UPDATE secondary form user and approver
             if (isset($_POST['secondary_form_name']) && $_POST['secondary_form_name']) {
                 foreach ($_POST['secondary_form_name'] as $seckey => $secvalue) {
+
+                    //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                    if($secvalue){
+                        //$secvalue = str_replace("'", " ", $secvalue);
+                        //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                        $secvalue = str_replace(array("'", '"'), ' ', $secvalue);
+                    }
+                    //end@kiran
+                    
                     ///
                     $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
                     $secondaryFormID = $getSecondaryFormIDConnector->typeID ?? null;
@@ -1322,6 +1388,8 @@ class FormViaFormGuiController extends CI_Controller
                 foreach ($_POST['information_form_name'] as $seckey => $secvalue) {
                     $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
                     $informationFormID = $getSecondaryFormIDConnector->typeID ?? null;
+                    //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
+                    $secvalue = str_replace(array("'", '"'), ' ', $secvalue);
                     $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $informationFormID, array('fvf_main_form_name' => $secvalue));
                     
                     // @maulik@12082024#flowylog-Information node name change
@@ -1604,7 +1672,7 @@ class FormViaFormGuiController extends CI_Controller
             }
             //remove secodary form from main form table
             //soft delete relationship entries from table on secondary form deletion
-            if ($connectorData->nodeName == 'secondary_form') {
+            if ($connectorData->nodeName == 'secondary_form' && $connectorData->typeID) {
                 $secForm = $connectorData->typeID;
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $delete_time = CURRENT_DATETIME;
@@ -1615,6 +1683,10 @@ class FormViaFormGuiController extends CI_Controller
                 $this->Sitefunction->updateData("form_via_form_schedules", "fvf_main_form_id", $secForm, $deleteUp);
                 $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $secForm, $deleteUp);
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $secForm, $deleteUp);
+
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForDeleteCompany($secForm,'main_form_id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
 
                 //@kiran@16072024 - BUG - In flowy workflow 2 secondary form coming in pop up
                 //Node1 : Leftside Node & Node2 : Rightside Node
@@ -1637,24 +1709,24 @@ class FormViaFormGuiController extends CI_Controller
                 //     WHERE fvf_main_form_id =".$id);
 
 
-                $this->db->query("UPDATE form_via_form_sub_fields_opt_questions fsoq
-                    JOIN form_via_form_sub_fields fsf 
-                    ON fsoq.question_id = fsf.fvf_sub_field_id
-                    JOIN form_via_form_sub_forms AS sf 
-                    ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                    SET fsoq.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_sub_fields_opt_questions fsoq
+                //     JOIN form_via_form_sub_fields fsf 
+                //     ON fsoq.question_id = fsf.fvf_sub_field_id
+                //     JOIN form_via_form_sub_forms AS sf 
+                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
+                //     SET fsoq.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_sub_fields_opt_question_options sfoqo
-                    JOIN form_via_form_sub_fields_opt_questions fsoq
-                    ON sfoqo.opt_question_id = fsoq.opt_question_id
-                    JOIN form_via_form_sub_fields fsf 
-                    ON fsoq.question_id = fsf.fvf_sub_field_id
-                    JOIN form_via_form_sub_forms AS sf 
-                    ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                    SET sfoqo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_sub_fields_opt_question_options sfoqo
+                //     JOIN form_via_form_sub_fields_opt_questions fsoq
+                //     ON sfoqo.opt_question_id = fsoq.opt_question_id
+                //     JOIN form_via_form_sub_fields fsf 
+                //     ON fsoq.question_id = fsf.fvf_sub_field_id
+                //     JOIN form_via_form_sub_forms AS sf 
+                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
+                //     SET sfoqo.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
                 $this->db->query("UPDATE form_via_form_main_field_options mfo
@@ -1665,19 +1737,19 @@ class FormViaFormGuiController extends CI_Controller
 
 
 
-                $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
-                    JOIN form_via_form_main_fields fmf 
-                    ON fmoq.question_id = fmf.fvf_main_field_id
-                    SET fmoq.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
+                //     JOIN form_via_form_main_fields fmf 
+                //     ON fmoq.question_id = fmf.fvf_main_field_id
+                //     SET fmoq.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
-                    JOIN form_via_form_main_fields_opt_questions fmoq
-                    ON mfoqo.opt_question_id = fmoq.opt_question_id
-                    JOIN form_via_form_main_fields fmf 
-                    SET mfoqo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
+                //     JOIN form_via_form_main_fields_opt_questions fmoq
+                //     ON mfoqo.opt_question_id = fmoq.opt_question_id
+                //     JOIN form_via_form_main_fields fmf 
+                //     SET mfoqo.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
                 $this->db->query("UPDATE form_via_form_sub_audits fsa
@@ -1693,20 +1765,20 @@ class FormViaFormGuiController extends CI_Controller
                     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
-                    JOIN  form_via_form_main_audit_answers maa
-                    ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
-                    SET moqa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
+                //     JOIN  form_via_form_main_audit_answers maa
+                //     ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
+                //     SET moqa.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_sub_opt_quest_audits soqa
-                    JOIN  form_via_form_sub_audit_answers saa
-                    ON soqa.fvf_sub_ans_id = saa.fvf_sub_ans_id
-                    JOIN form_via_form_sub_forms sf
-                    ON saa.fvf_sub_form_id = sf.fvf_sub_form_id
-                    SET soqa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_sub_opt_quest_audits soqa
+                //     JOIN  form_via_form_sub_audit_answers saa
+                //     ON soqa.fvf_sub_ans_id = saa.fvf_sub_ans_id
+                //     JOIN form_via_form_sub_forms sf
+                //     ON saa.fvf_sub_form_id = sf.fvf_sub_form_id
+                //     SET soqa.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
             }
 
             //@kiran@15092023 - Action-node-remove
@@ -1728,37 +1800,45 @@ class FormViaFormGuiController extends CI_Controller
             //End@kiran@15092023
 
             //@kiran@31052024#informationForm - Delete Information node
-            if ($connectorData->nodeName == 'information_form') {
+            if ($connectorData->nodeName == 'information_form' && $connectorData->typeID) {
                 $infoForm = $connectorData->typeID;
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $deleteUpForm = array("deleted_at" => CURRENT_DATETIME,"is_informationform"=> 0);
                 $delete_time = CURRENT_DATETIME;
-                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $infoForm, $deleteUpForm);
-                $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_main_form_id", $infoForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_form_id", $infoForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $infoForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $infoForm, $deleteUp);
-                $this->db->query("UPDATE form_via_form_main_field_options mfo
-                    JOIN form_via_form_main_fields mf
-                    ON mfo.fvf_main_field_id = mf.fvf_main_field_id
-                    SET mfo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $infoForm);
-                $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
-                    JOIN form_via_form_main_fields fmf 
-                    ON fmoq.question_id = fmf.fvf_main_field_id
-                    SET fmoq.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $infoForm);
-                $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
-                    JOIN form_via_form_main_fields_opt_questions fmoq
-                    ON mfoqo.opt_question_id = fmoq.opt_question_id
-                    JOIN form_via_form_main_fields fmf 
-                    SET mfoqo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $infoForm);
-                $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
-                    JOIN  form_via_form_main_audit_answers maa
-                    ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
-                    SET moqa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $infoForm);
+                if($infoForm)
+                {
+                    $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $infoForm, $deleteUpForm);
+                    $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_main_form_id", $infoForm, $deleteUp);
+                    $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_form_id", $infoForm, $deleteUp);
+                    $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $infoForm, $deleteUp);
+                    $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $infoForm, $deleteUp);
+
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForDeleteCompany($infoForm,'main_form_id');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    
+                    $this->db->query("UPDATE form_via_form_main_field_options mfo
+                        JOIN form_via_form_main_fields mf
+                        ON mfo.fvf_main_field_id = mf.fvf_main_field_id
+                        SET mfo.deleted_at='" . $delete_time . "'
+                        WHERE fvf_main_form_id =" . $infoForm);
+                    // $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
+                    //     JOIN form_via_form_main_fields fmf 
+                    //     ON fmoq.question_id = fmf.fvf_main_field_id
+                    //     SET fmoq.deleted_at='" . $delete_time . "'
+                    //     WHERE fvf_main_form_id =" . $infoForm);
+                    // $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
+                    //     JOIN form_via_form_main_fields_opt_questions fmoq
+                    //     ON mfoqo.opt_question_id = fmoq.opt_question_id
+                    //     JOIN form_via_form_main_fields fmf 
+                    //     SET mfoqo.deleted_at='" . $delete_time . "'
+                    //     WHERE fvf_main_form_id =" . $infoForm);
+                    // $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
+                    //     JOIN  form_via_form_main_audit_answers maa
+                    //     ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
+                    //     SET moqa.deleted_at='" . $delete_time . "'
+                    //     WHERE fvf_main_form_id =" . $infoForm);
+                }
             }
             //end@kiran@31052024#informationForm
 
@@ -1780,6 +1860,19 @@ class FormViaFormGuiController extends CI_Controller
                 #flowylog-end
             }
             //end@kiran@31052024#botApiImplementation
+
+            //@kiran@12062025 - Delete non-conformity node //If non-conformity node is deleted then delete all the conditions related to it
+            if ($connectorData->nodeName == 'non-conformity' && $connectorData->left_node_id) {
+                //Delete Form-level non-conformity conditions
+                $this->db->query("DELETE FROM form_via_form_processcate_conditions WHERE left_form_id = {$connectorData->left_node_id} AND form_id = {$connectorData->fvf_main_form_id} AND process_type = 2");
+                //Option-level
+                $this->db->query("UPDATE form_via_form_main_field_options mfo
+                    JOIN form_via_form_main_fields mf
+                    ON mfo.fvf_main_field_id = mf.fvf_main_field_id
+                    SET is_process_termination = NULL
+                    WHERE mf.fvf_main_form_id =" . $connectorData->left_node_id);
+            }
+            //End@kiran@12062025
 
             //echo '<pre>'; print_r($connectorData);die();
             $this->db->where('fvf_main_form_id', $fvf_main_form_id);

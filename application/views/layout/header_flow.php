@@ -16,6 +16,14 @@ $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
 $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
+//@kiran@14082025 - Apply global header theme changes in flowy header
+$user_data = $this->session->userdata("is_user_logged_in");
+$selected_module = isset($user_data['selected_module']) ? $user_data['selected_module'] : "";
+$selected_theme = 2;
+$theme_color = "#fff";
+$font_color = "#45464E";
+//end
+
 ?>
 <!DOCTYPE html>
 <html lang="en" >
@@ -47,6 +55,11 @@ $login_logo = $logo_data['login_logo'];
 		<!-- <link rel="shortcut icon" href="<?=site_url();?>assets/image_used/favicon.png" /> -->
 		<link rel="shortcut icon" href="<?=$login_logo;?>" />
 		<link href="<?=site_url();?>assets/css/custom.css?<?=time();?>" rel="stylesheet" type="text/css" />
+
+		<!-- //@kiran@12082025#sidebardesign -->
+		<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css">
+		<!-- end -->
+		
 		<style type="text/css">
 			.search_txt{
 				padding: 11px 20px;
@@ -82,7 +95,7 @@ $login_logo = $logo_data['login_logo'];
 			}
 			#m_header_nav{
 				/*background-color: #1CBFDD;*/
-				/* background-color: rgb(17,28,49); */
+				/* background-color: rgb(30,62,158); */
 				background-color: <?php if($theme_color!=''){ echo $theme_color; } else { echo 'rgb(17, 28, 49)';}?>;
 			}
 		</style>
@@ -94,7 +107,7 @@ $login_logo = $logo_data['login_logo'];
 				top: 8px; 
 				position: relative;
 				/* height: 32px; */
-				width: 43px !important;
+				width: 43px;
 			}
 			@media (max-width: 992px){
 				.img-h {
@@ -147,10 +160,10 @@ $login_logo = $logo_data['login_logo'];
 														<!-- BEGIN: Topbar -->
 							<div id="m_header_menu" class="m-header-menu m-aside-header-menu-mobile m-aside-header-menu-mobile--offcanvas  m-header-menu--skin-light m-header-menu--submenu-skin-light m-aside-header-menu-mobile--skin-dark m-aside-header-menu-mobile--submenu-skin-dark "  >
 								<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
-									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel"  data-menu-submenu-toggle="click" aria-haspopup="true">
-										<a  class="m-menu__link m-menu__toggle">
-											<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;color:<?=$font_color;?> !important;">
-											<?=$company_name;?> <?=$selected_module !='' ? "- ".$module_name : "";?>
+									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" aria-haspopup="true">
+										<a class=""> <!--@kiran@12082025#sidebardesign - class changed to empty (old : m-menu__link m-menu__toggle) and form span removed : m-menu__link-text -->
+											<span class="" style="font-weight:  bold;font-size: 15px;color:<?=$font_color;?> !important;">
+												Welcome <?= $company_name; ?> <span id="module_name_text"><?= $selected_module != '' ? "- " . $module_name : ""; ?></span>
 											</span>
 										</a>
 									</li>
@@ -170,10 +183,10 @@ $login_logo = $logo_data['login_logo'];
 									<ul class="m-topbar__nav m-nav m-nav--inline">
 
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-											<a href="<?=site_url();?>admin/dashboard?clear=1" class="m-nav__link">
+											<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link">
 												<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
 												<span class="m-nav__link-icon">
-													<i class="la la-home" style="font-size: 30px;"></i>
+													<i class="la la-home" style="font-size: 30px;color: <?= $font_color;?>"></i>
 												</span>
 											</a>
 										</li>

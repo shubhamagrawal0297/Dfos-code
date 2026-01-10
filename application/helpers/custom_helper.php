@@ -193,10 +193,77 @@ if (!function_exists('getPageLogo')) { //@mitesh@18032025 - For Login and other 
     {
         if($_SERVER['HTTP_HOST'] != HERO_URL)
         {
-            return site_url()."assets/login/media/DFOS_Full.svg";
+            return site_url()."assets/login/media/DFOS_Full_new.svg"; //@kiran@30052025-logo changed
         }
         else{
             return site_url()."assets/login/media/hero.svg";
         }
+    }
+}
+
+if (!function_exists('getMobilePageLogo')) { //@mitesh@18032025 - For Login and other page logo URL
+    function getMobilePageLogo()
+    {
+        if($_SERVER['HTTP_HOST'] != HERO_URL)
+        {
+            return site_url()."assets/login/media/DFOS_Full_White.svg"; //@kiran@30052025-logo changed
+        }
+        else{
+            return site_url()."assets/login/media/hero.svg";
+        }
+    }
+}
+
+if (!function_exists('getWebDescription')) { //@mitesh@18032025 - For Login and other page logo URL
+    function getWebDescription()
+    {
+        return "DFOS (Digital Factory Operating System) is a SaaS-based DIY platform to design, analyse, automate, and measure shop floor processes.";
+    }
+}
+
+if (!function_exists('getFavIcon')) { //@mitesh@18032025 - For Login and other page logo URL
+    function getFavIcon()
+    {
+        return site_url("assets/image_used/logo_login.png");
+    }
+}
+
+if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other page logo URL
+    function canAccess()
+    {
+        return site_url("assets/image_used/logo_login.png");
+    }
+}
+
+if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and other page logo URL
+    function isWorkspaceUrl($requestFrom = '')
+    {
+        $flag = false;
+        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))
+        {
+            $flag = true;
+        }
+        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'itc'))
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'hri'))
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'cdgn-iot.mindacorp.com')
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        return $flag;
     }
 }

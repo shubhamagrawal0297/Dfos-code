@@ -87,6 +87,8 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
                     "fvf_form_main_question"=>$audit->fvf_form_main_question,
                     "sku_id"=>$audit->sku_id,
                     "resource_id"=>$audit->resource_id,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
                     "is_display_resource"=>$audit->is_display_resource,
                     "resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question
@@ -465,6 +467,14 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
         foreach ($fvf_main_ans_ids as $fvf_main_ans_id) {
             $updateAuditStatus = array("is_remark_checked" => $sentForApproval);
             $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
+
+            $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/formviaform/FormTaskAuditApprovalControllerApi.php > formviaformApproveAudit_post');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         }
 
         //@kiran@07082024#botforbuttonNew - Feature - BOT API for NC send for approval - Admin & API 

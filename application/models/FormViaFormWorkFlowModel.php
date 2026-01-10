@@ -594,8 +594,11 @@ Class FormViaFormWorkFlowModel extends CI_Model
         if($array_arg->left_node_type == "secondary_form"){
             //@kiran@20-6-23 commented
             //$connector_if_data = $this->db->get_where('form_via_form_node_connector',array('node2'=>$array_arg->left_node_id,'nodeName'=>'secondary_form','fvf_main_form_id'=>$array_arg->fvf_main_form_id))->row();
-            //@kiran@20-6-23 error related to formid
+            //@kiran@20-6-23 error related to formid //@kiran@28082025 - Connector ifblock issue resolved
             $connector_if_data = $this->db->get_where('form_via_form_node_connector',array('node2'=>$array_arg->node1,'nodeName'=>'secondary_form','fvf_main_form_id'=>$array_arg->fvf_main_form_id))->row();
+            if($connector_if_data == null){
+                return $data;
+            }
             $res = $this->db->query("SELECT fvf_main_field_id as question_id,fvf_main_field_name as question_name,fvf_main_form_id as form_id,'secondary' as form_type,fvf_main_field_type as answer_type,(SELECT fvf_main_form_name FROM form_via_form_main_forms WHERE fvf_main_form_id = fvf.fvf_main_form_id) as form_name FROM form_via_form_main_fields as fvf WHERE fvf_main_form_id = ".$connector_if_data->typeID."  AND deleted_at = '0000-00-00 00:00:00'");
             if ($res->num_rows() > 0){
                 $data = $res->result();
@@ -662,6 +665,7 @@ Class FormViaFormWorkFlowModel extends CI_Model
         //get all if block assign userlist #12june2023
         $this->db->select("*,(SELECT GROUP_CONCAT(firstname,' ',lastname) AS fbd FROM users WHERE  FIND_IN_SET (user_id,if_block_users)) AS assigned_user,if_block_users");
         $this->db->where("connector_id",$array_arg->fvf_node_connector_id);
+        $this->db->where("deleted_at",null); //@kiran@12112025#ifblocksoftdelete
         $res = $this->db->get("form_via_form_if_blocks");
         
         if ($res->num_rows() > 0){

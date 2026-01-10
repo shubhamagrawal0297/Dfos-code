@@ -423,6 +423,9 @@ class CompanyController extends CI_Controller {
         //@kiran@23042025-Improvement - Welcome text color set option for either white or black
         $font_color = trim($this->input->post('font_color'));
 
+        #@Nilesh@25112025#-employee salary status for company wise enable/disable option added
+        $employee_salary_status = $this->input->post('employee_salary_status');
+
         // if(!$company_name || !$industry_id || !$firstname || !$email || !$company_base_url){
         if(!$company_name || !$industry_id || !$firstname || !$email){
             $this->session->set_flashdata('error', 'Please fill all field.');
@@ -460,7 +463,8 @@ class CompanyController extends CI_Controller {
             "emp_id_prefix"=>$emp_id_prefix ?? NULL,
             //@gunjan@11062024-Add theme color
             "theme_color"=>$theme_color ?? NULL,
-            "font_color" => $font_color ?? NULL //@kiran@23042025
+            "font_color" => $font_color ?? NULL, //@kiran@23042025
+            "employee_salary_status" => $employee_salary_status ?? 0
         ); //print_r($insert_company);die;
         if($_FILES['company_logo'] && $_FILES['company_logo']['tmp_name']){
             //vipin@21062023
@@ -1053,6 +1057,10 @@ class CompanyController extends CI_Controller {
                 // delete main audit answers data 20/10/2023 
                 $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE fvf_main_form_id IN(SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE company_id = ".$company_id.")"); 
 
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForDeleteCompany($company_id,'company_id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+                
                 // delete iot_uploaded_data_table_test data 20/10/2023 
                 $this->db->query("DELETE FROM iot_uploaded_data_table_test WHERE tag_id IN(SELECT tag_id FROM ank_tags WHERE company_id = ".$company_id.")");
 

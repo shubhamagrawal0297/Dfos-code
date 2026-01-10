@@ -36,6 +36,8 @@ class ServiceTicketApiController extends REST_Controller
 
         $headers = $this->input->request_headers();
         $platform_type = $headers['platform_type'];
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -55,7 +57,7 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         if (count($tickets) == 0) {
@@ -85,6 +87,8 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -139,6 +143,8 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -155,7 +161,8 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $service_ticket_no = time() . $user_id;
+        // $service_ticket_no = time() . $user_id; //@Nilesh@03112025#fixed service ticket no
+        $service_ticket_no = substr(time() . str_pad($user_id, 4, '0', STR_PAD_LEFT), 0, 14);
 
         $service_images = [];
         if (isset($_FILES['service_images']) && is_array($_FILES['service_images']['tmp_name'])) {
@@ -178,24 +185,6 @@ class ServiceTicketApiController extends REST_Controller
             }
         }
 
-        // $service_images = [];
-
-        // // Image processing and upload
-        // if (isset($_FILES['service_images']) && $_FILES['service_images']) {
-        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/";
-
-        //     foreach ($_FILES["service_images"]['tmp_name'] as $index => $tmp_name) {
-        //         if ($_FILES["service_images"]['error'][$index] == UPLOAD_ERR_OK) {
-        //             $file_path = $this->ImageUpload->file_upload_new($upload_path, 'service_images', null, $index);
-        //             if ($file_path) {
-        //                 $service_images[] = $file_path;
-        //             }
-        //         }
-        //     }
-        // } else {
-        //     $this->response(array('status'=>"failed",'message'=>"No image found",'Root'=>""), 200);
-        // }
-
         $service_images_text = implode(',', $service_images);
         if (!empty($contact_number)) {
             $decodedToken->mobile_number = $contact_number;
@@ -211,7 +200,7 @@ class ServiceTicketApiController extends REST_Controller
             "user_name" => $user_name ?? null,
             "contact_number" => $contact_number,
             "status" => 1,
-            "service_ticket_no" => time() . $user_id,
+            "service_ticket_no" => $service_ticket_no,
             "created_at" => CURRENT_DATETIME,
             "updated_at" => CURRENT_DATETIME
         ];
@@ -228,7 +217,7 @@ class ServiceTicketApiController extends REST_Controller
         // @maulik@13012025 ## uncommented mail functionality when new tidket is raised
         // @maulik@05032025 ## changes in raise ticket mail content that send to support
         $company = $this->Sitefunction->fetchData('companies',array('company_id' => $decodedToken->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
-        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name')[0]??[];
+        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
         
         $subject = 'Service Ticket Raised - Action Required ('.$ticket_insert['service_ticket_no'].')';
         $base_url = site_url() . 'uploads/service_images/';
@@ -257,14 +246,23 @@ class ServiceTicketApiController extends REST_Controller
 
         $message .= "<br>Please take the necessary action.<br><br>";
         $message .= "Thanks & Regards,<br>Df-OS";
-        $email = 'support@designx.in';
-        $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        $email = 'support@dfos.ai';
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai']; //@Nilesh@03112025# email udpated to dfos.ai domain
+        // $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
         //add attachment in mail #vipin@21Dec2023
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
         // end@maulik
         
-        $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team Designx';
+        //@kiran@27112025#showExpireOnModuleclick
+        if($module && $module->expiring_soon == 1){
+            $subject = "License Expired - Contact Admin (".$service_ticket_no.")";
+            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. This is to inform you that your license has expired. Support can be continued only after the renewal is completed. Please contact your administrator to renew the license at the earliest<br><br>Thanks,<br>Team DFOS';
+        }else{
+            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team DFOS';
+        }
+        //end@kiran
+
         $arg_mail = (object) array("email"=>$decodedToken->email,"subject"=>$subject,"message"=>$message_user);
         $this->EmailModel->sendMailNew($arg_mail);
         /* end*/
@@ -294,6 +292,8 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';

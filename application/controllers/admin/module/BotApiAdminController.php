@@ -153,7 +153,7 @@ class BotApiAdminController extends CI_Controller
             $this->Sitefunction->updateData("modules_url", "modules_url_id", $modules_url_id, $insert_data);
             $this->session->set_flashdata('success', 'Updated Successfully');
             $url_redirect = 'admin/bot-api/add';
-            redirect($url_redirect);
+            //redirect($url_redirect);//@kiran@10062025 - Update issue on bot_configurations resolved by commenting this line
         } else {
             // Check for uniqueness based on module_id and company_id
             if ($moduleId != '0') {

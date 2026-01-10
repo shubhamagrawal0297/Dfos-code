@@ -8,6 +8,7 @@ class UrlAccessModel extends CI_Model
     protected $company_id;
     protected $user_role;
 
+    const ROLE_SUPER_ADMIN = 1;
     const ROLE_COMPANY_ADMIN = 2;
     const ROLE_NORMAL_USER = 3;
     const ROLE_IT_ADMIN = 7;
@@ -16,10 +17,10 @@ class UrlAccessModel extends CI_Model
     public function __construct()
     {
         parent::__construct();
-        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
-        $this->company_id = $this->session->userdata('company_data')['company_id'];
-        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
+        $this->company_id = $this->session->userdata('company_data')['company_id'] ?? null;
+        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'] ?? null;
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'] ?? null;
     }
 
     public function __destruct()
@@ -171,13 +172,24 @@ class UrlAccessModel extends CI_Model
         }
 
         $loginData = $this->Sitefunction->fetchDataSingleRow("users", ["user_id" => $this->user_id], "user_admin_modules,user_modules") ?? false;
-        $modulesAssigned = $this->user_role == self::ROLE_IT_ADMIN ? $loginData->user_admin_modules : $loginData->user_modules;
+        //$modulesAssigned = $this->user_role == self::ROLE_IT_ADMIN ? $loginData->user_admin_modules : $loginData->user_modules; //Line commented @kiran@11052025
+        $modulesAssigned = $this->mergeModules($loginData->user_modules,$loginData->user_admin_modules); //@kiran@11052025 - Allow dashboard page for all type of user role
         $modulesAssignedEx = array_filter(explode(',', $modulesAssigned));
         if (!empty($modulesAssignedEx)) {
             if (!in_array($this->module_id, $modulesAssignedEx)) {
                 $this->redirectToDashboard();
             }
         }
+    }
+
+    //@kiran@11052025 - Allow dashboard page for all type of user role
+    function mergeModules($userModules=null,$adminModules=null){
+        $array1 = explode(',', $userModules);
+        $array2 = explode(',', $adminModules);
+        $mergedArray = array_merge($array1, $array2);
+        $uniqueArray = array_unique($mergedArray);
+        $mergedString = implode(',', $uniqueArray);
+        return $mergedString;
     }
 
     //@mitesh@14112024#brokenaccesscontrol
@@ -193,8 +205,31 @@ class UrlAccessModel extends CI_Model
 
     function redirectToDashboard()
     {
-        //$this->session->set_flashdata('error', 'Access denied for the requested page.');
+        // $this->session->set_flashdata('error', 'Access denied for the requested page.');
         $this->User->setSessionModuleId($this->user_id, null);
         redirect("admin/dashboard?clear=1");
+    }
+
+    public function preventAccessForSuperAdmin($not_allowed_roles = array(1,2))
+    {
+        if (in_array($this->user_role, $not_allowed_roles)) {
+            $this->redirectToDashboard();
+        }
+    }
+    public function allowAccessForSuperAdmin($allowed_roles = array(1,2))
+    {
+        if (!in_array($this->user_role, $allowed_roles)) {
+            $this->redirectToDashboard();
+        }
+    }
+
+    public function canAccessDataAPI($user_id){
+        $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+        if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+        {
+            $specialAccessData = json_decode($specialAccessData->special_access);
+            return $specialAccessData;
+        }
+        return false;
     }
 }

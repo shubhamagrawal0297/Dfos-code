@@ -1,0 +1,181 @@
+.table.table-striped thead th {
+    border: 0;
+    background: #1f73bc !important;
+    /*background: #10ABD7;*/
+    color: white;
+    vertical-align: middle;
+}
+button.dt-button, div.dt-button, a.dt-button{
+    /*background: #10ABD7;*/
+    /*background: #1f73bc;*/
+    background: rgb(30,62,158) !important; 
+    padding: 5px 19px;
+    color: white;
+    font-size: 15px;
+    text-align: right;
+    border: 0;
+}
+button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-button:hover:not(.disabled){
+    background: #10ABD7;
+    border: 0;
+}
+.dataTables_wrapper.no-footer .dataTables_scrollBody{
+    border-bottom: 0px; 
+}
+#sample_1 > thead{
+    border: 0;
+    /*background: #10ABD7 !important;*/
+    /*background: #1f73bc !important;*/
+    /* background: rgb(30,62,158) !important;  */
+    /* color: white; */
+    vertical-align: middle;
+}
+#sample_1 tbody td {
+    max-width: 500px;
+    white-space: normal;
+}
+#sample_2 > thead{
+    border: 0;
+    /*background: #10ABD7 !important;*/
+    /*background: #1f73bc !important;*/
+    /* background: rgb(30,62,158) !important; 
+    color: white; */
+    vertical-align: middle;
+}
+#sample_2 tbody td {
+    max-width: 400px;
+    white-space: normal;
+}
+#sample_3 > thead{
+    border: 0;
+    /*background: #10ABD7 !important;*/
+    /*background: #1f73bc !important;*/
+    background: rgb(30,62,158) !important; 
+    color: white;
+    vertical-align: middle;
+}
+#sample_3 tbody td {
+    max-width: 400px;
+    white-space: normal;
+}
+#sample_4 > thead{
+    border: 0;
+    /*background: #10ABD7 !important;*/
+    /*background: #1f73bc !important;*/
+    background: rgb(30,62,158) !important; 
+    color: white;
+    vertical-align: middle;
+}
+#sample_4 tbody td {
+    max-width: 400px;
+    white-space: normal;
+}
+#sample_5 > thead{
+    border: 0;
+    /*background: #10ABD7 !important;*/
+    /*background: #1f73bc !important;*/
+    background: rgb(30,62,158) !important; 
+    color: white;
+    vertical-align: middle;
+}
+#sample_5 tbody td {
+    max-width: 400px;
+    white-space: normal;
+}
+
+/** New design css added by Bhavesh **/
+.btn.btn-white {
+        background-color: #fff;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #6C7D91;
+        padding: 9.5px 8px !important;
+        text-transform: uppercase;
+        width: 145px;
+        height: 38px;
+    }
+    .btn-white img, .buttons-excel img{ width: 16px; height: 16px;}
+    .dataTables_wrapper .dataTables_filter {
+        float: left !important;
+    }
+    #sample_1_filter img, #sample_2_filter img { position: absolute; left: 0; margin-top: 12px; margin-left: 7px; width: 12px; height: 12px;}
+    .dataTables_wrapper .dataTables_scroll { background-color: #fff; border-radius: 10px;}
+    .dataTables_wrapper { margin-top: 20px;}
+    .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}
+    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91; height: 38px;}
+    div.dt-buttons { position: relative; float: right !important; right: 301px;}
+    table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9;}
+    /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
+    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;}
+    .dataTables_wrapper .dataTables_info { clear: none !important;}
+    button.dt-button.buttons-excel{ background-color: #fff !important; color: #6C7D91 !important; border-radius: 4px; padding: 7px 26px; font-size: 14px; font-weight: 400; width: 139px; height: 38px; text-align: center; margin-bottom: 0}
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 7px 10px !important;}
+    table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd { background-color: #fff !important;}
+    .dataTables_length { margin-top: 20px;}
+    .dataTables_length label { color: #A6A8B1;}
+    .dataTables_length select { width: 58px; height: 23px !important; background-color: #5E636614 !important; margin-right: 10px; border-radius: 5px !important; display: inline-block; font-size: 12px; padding: 0 4px !important;}
+    .dataTables_info { margin-top: 12px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
+    .dataTables_wrapper .dataTables_paginate { margin-top: 10px;}
+    table.dataTable thead th, table.dataTable tfoot th { font-weight: 400 !important; color: #2C2D33; text-transform: capitalize; font-size: 14px;}
+    #sample_1_filter label, #sample_2_filter label { margin-bottom: 0px !important;}
+    .dropdown-menu.dropdown-menu-right { padding: 0 !important;}
+    .dropdown-item img { margin-right: 8px; width: 17px; height: 17px;}
+    .dropdown-menu .dropdown-item:last-child {
+        border-bottom: none;
+    }
+    table.dataTable thead .sorting_asc { background-position-y: 14px;}
+    #plantlisttable thead th, #plantlisttable td {
+        border-top: none;
+        border-bottom: none;
+    }
+    table.tbldynamic label {
+        display: inline;
+    }
+    table.tbldynamic .m-switch {
+        display: inline;
+        margin-right: 25px;
+    }
+    .tbldynamic th {
+        color: #2C2D33;
+    }
+    .tbldynamic td {
+        color: #6E7079;
+    }
+    .copyBtn { border: .2px solid #E1E1E1;
+    padding: 3px;
+    background-color: #FAFBFF !important;
+    border-radius: 3px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    -ms-border-radius: 3px;
+    -o-border-radius: 3px; }
+    .copyBtn img { width: 17px; height: 17px;}
+    .resourceTbl th,.resourceTbl td{ border-left: 1px solid #E1E2E9 !important; border-right: 1px solid #E1E2E9 !important; padding: 10px !important;} 
+    .resourceTbl.no-footer{ border-bottom: 1px solid #E1E2E9 !important;}
+    .resourceTbl select.form-control { height: 28px !important; border-radius: 3px; padding: 3px;}
+    .resourceTbl .m-checkbox > span { border: 1px solid #CFD3D4; border-radius: 8px; height: 24px; width: 24px;}
+    .resourceTbl label.m-checkbox { margin-top: 2px; margin-bottom: 3px !important; line-height: 24px; padding-left: 35px;}
+    table.dataTable label{ margin-bottom: 0;}
+    .resourceTbl .select2-container--default .select2-selection--single, .resourceTbl .select2-container--default .select2-selection--multiple { 
+        border-radius: 3px;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        -ms-border-radius: 3px;
+        -o-border-radius: 3px;
+    }
+    .resourceTbl input.form-control { border-radius: 3px;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        -ms-border-radius: 3px;
+        -o-border-radius: 3px; }
+
+    .file-upload-button { position: relative; }
+	.file-upload-button input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+	.file-upload-button:after { content: attr(data-text); color: #6C7D91; background-color: #F8FAFC; padding: 8.52px 15.9px; border-radius: 4px; display: inline-block; }
+    table.dataTable thead .sorting_asc {
+        background-image: none !important;
+    }
+    tbody tr td {
+        word-wrap: break-word;
+    }

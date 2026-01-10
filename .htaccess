@@ -27,10 +27,10 @@ RewriteRule ^(.*)$ index.php/$1 [L]
 #RewriteCond     %{SERVER_PORT} ^80$
 #RewriteRule     ^(.*)$ https://%{SERVER_NAME}%{REQUEST_URI} [L,R]
 # Force SSL for ALL domains EXCEPT dfos.azurewebsites.net @kiran@17042025
-RewriteCond %{HTTP_HOST} !^dfos\.azurewebsites\.net$ [NC]
-RewriteCond %{HTTPS} off
-RewriteCond %{SERVER_PORT} 80
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+#RewriteCond %{HTTP_HOST} !^dfos\.azurewebsites\.net$ [NC]
+#RewriteCond %{HTTPS} off
+#RewriteCond %{SERVER_PORT} 80
+#RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 
 # php -- BEGIN cPanel-generated handler, do not edit
@@ -45,7 +45,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_value max_execution_time 2500
    php_value max_input_time 25252
    php_flag display_errors Off
-   php_value max_input_vars 5000
+   php_value max_input_vars 12000
    php_value memory_limit 1024M
    php_value upload_max_filesize 500M
    php_value post_max_size 150M
@@ -57,7 +57,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_value max_execution_time 2500
    php_value max_input_time 25252
    php_flag display_errors Off
-   php_value max_input_vars 5000
+   php_value max_input_vars 12000
    php_value memory_limit 1024M
    php_value post_max_size 150M
    php_value upload_max_filesize 500M
@@ -66,4 +66,3 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_flag zlib.output_compression Off
 </IfModule>
 # END cPanel-generated php ini directives, do not edit
-

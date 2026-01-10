@@ -11,6 +11,7 @@ Class AuditDashModel extends CI_Model
         
 
         $this->db->select("Authorization,user_id,email");
+        $this->db->where('deleted_at','0000-00-00 00:00:00');//@kiran@15072025 - User not able to log production while scanning the qr amber //Validate is user available
     	$this->db->where("user_id",$user_id);
         $res = $this->db->get($this->table_users);
         

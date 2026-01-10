@@ -39,11 +39,11 @@ class ImageUpload extends CI_Model
         $allowedExtensions = [
             'jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv',
             'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx', 'json', 'ppt',
-            'octet-stream', 'docx', 'pdf', 'pptx','igs','ps2','stp','txt'
+            'octet-stream', 'docx', 'pdf', 'pptx','igs','ps2','stp','txt','PNG','svg','txt','webp'
         ];
 
         // Check if the uploaded file has an allowed extension
-        if (!in_array($fileType, $allowedExtensions, true)) {
+        if (!in_array(strtolower($fileType), $allowedExtensions, true)) {
             return ""; // Return an empty string if the file type is not allowed
         }
 
@@ -118,7 +118,7 @@ class ImageUpload extends CI_Model
         $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
         // echo '<pre>';print_r($fileType);exit;
         // Define the allowed file types
-        $allowedExtensions = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv', 'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx','json','ppt','octet-stream','docx','PDF','pptx','igs','ps2','stp','txt');
+        $allowedExtensions = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv', 'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx','json','ppt','octet-stream','docx','PDF','pptx','igs','ps2','stp','txt','PNG','svg','txt');
         
         // Check if the uploaded file has an allowed extension
         if (!in_array($fileType, $allowedExtensions)) {
@@ -259,7 +259,7 @@ class ImageUpload extends CI_Model
 
         $config['upload_path'] = $upload_path;
         // $config['allowed_types'] = '*';
-        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|swf|svg|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp';
+        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|swf|svg|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp|PNG';
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
@@ -418,7 +418,7 @@ class ImageUpload extends CI_Model
         endif;
 
         $config['upload_path'] = $upload_path;
-        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp|txt'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
+        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp|txt|PNG|svg|txt'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
@@ -426,45 +426,46 @@ class ImageUpload extends CI_Model
         if ($this->upload->do_upload($fileName)) {
             $data = $this->upload->data();
             $uploaded_file = $upload_path . $data['file_name'];
-        
+            
+            //@kiran@19062025 - Code commented related to image re-save exif remove
             // Check if the uploaded file is an image and remove EXIF data
-            $image_types = ['jpeg', 'jpg', 'png', 'gif'];
-            $extension = strtolower(pathinfo($uploaded_file, PATHINFO_EXTENSION));
-            if (in_array($extension, $image_types)) {
-                if (extension_loaded('imagick')) {
-                    // Use Imagick to remove EXIF data
-                    try {
-                        $imagick = new \Imagick($uploaded_file);
-                        $imagick->stripImage(); // Remove EXIF data
-                        $imagick->writeImage($uploaded_file); // Save the image
-                        $imagick->clear();
-                        $imagick->destroy();
-                    } catch (Exception $e) {
-                        return 'Error removing EXIF data with Imagick: ' . $e->getMessage();
-                    }
-                } else {
-                    // Fallback to GD if Imagick is not available
-                    try {
-                        if ($extension === 'jpeg' || $extension === 'jpg') {
-                            $image = imagecreatefromjpeg($uploaded_file);
-                            imagejpeg($image, $uploaded_file, 100); // Save the image without EXIF data
-                            imagedestroy($image);
-                        } elseif ($extension === 'png') {
-                            $image = imagecreatefrompng($uploaded_file);
-                            imagealphablending($image, false); // @maulik@13122024 ## Disable alpha blending 
-                            imagesavealpha($image, true); // @maulik@13122024 ## Save alpha channel (transparency)                            
-                            imagepng($image, $uploaded_file); // Save the image
-                            imagedestroy($image);
-                        } elseif ($extension === 'gif') {
-                            $image = imagecreatefromgif($uploaded_file);
-                            imagegif($image, $uploaded_file); // Save the image
-                            imagedestroy($image);
-                        }
-                    } catch (Exception $e) {
-                        return 'Error removing EXIF data with GD: ' . $e->getMessage();
-                    }
-                }
-            }
+            // $image_types = ['jpeg', 'jpg', 'png', 'gif'];
+            // $extension = strtolower(pathinfo($uploaded_file, PATHINFO_EXTENSION));
+            // if (in_array($extension, $image_types)) {
+            //     if (extension_loaded('imagick')) {
+            //         // Use Imagick to remove EXIF data
+            //         try {
+            //             $imagick = new \Imagick($uploaded_file);
+            //             $imagick->stripImage(); // Remove EXIF data
+            //             $imagick->writeImage($uploaded_file); // Save the image
+            //             $imagick->clear();
+            //             $imagick->destroy();
+            //         } catch (Exception $e) {
+            //             return 'Error removing EXIF data with Imagick: ' . $e->getMessage();
+            //         }
+            //     } else {
+            //         // Fallback to GD if Imagick is not available
+            //         try {
+            //             if ($extension === 'jpeg' || $extension === 'jpg') {
+            //                 $image = imagecreatefromjpeg($uploaded_file);
+            //                 imagejpeg($image, $uploaded_file, 100); // Save the image without EXIF data
+            //                 imagedestroy($image);
+            //             } elseif ($extension === 'png') {
+            //                 $image = imagecreatefrompng($uploaded_file);
+            //                 imagealphablending($image, false); // @maulik@13122024 ## Disable alpha blending 
+            //                 imagesavealpha($image, true); // @maulik@13122024 ## Save alpha channel (transparency)                            
+            //                 imagepng($image, $uploaded_file); // Save the image
+            //                 imagedestroy($image);
+            //             } elseif ($extension === 'gif') {
+            //                 $image = imagecreatefromgif($uploaded_file);
+            //                 imagegif($image, $uploaded_file); // Save the image
+            //                 imagedestroy($image);
+            //             }
+            //         } catch (Exception $e) {
+            //             return 'Error removing EXIF data with GD: ' . $e->getMessage();
+            //         }
+            //     }
+            // }
         
             return $data['file_name'];
         }

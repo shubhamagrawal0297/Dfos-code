@@ -21,12 +21,13 @@ $this->load->view("layout/header");
         float: right; 
         margin-top:15px;
     }
+    .m-portlet .m-portlet__head { padding: 0 20px;}
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
+            <div class="m-portlet m-portlet--mobile bg-white rounded-12">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
@@ -38,31 +39,35 @@ $this->load->view("layout/header");
                             </h3>
                         </div>
                     </div>
+                    <?php /*
                     <div class="settingIcon">
                         <!-- <button type="button" class="btn btn-primary" id="btnAddUserGroup" style="float:right;margin-bottom: 4px;margin-left: 10px;"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;Manage Groups</button> -->
                         <a href="<?= site_url();?>admin/user-persona/manage-groups" class="ml-2 hide-controls" title="Manage Groups"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e;font-size: 30px;"></i> </a>
-                    </div>
+                    </div>*/ ?>
+
+                    <button title="Add Group" type="button" class="btn btn-white hidden mt-3" id="btnAddUserGroup" style="position: absolute; right: 205px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 125px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Group
+                    </button>
+                    <a title="Show Group" href="<?= site_url();?>admin/user-persona/manage-groups" class="btn btn-white hidden mt-3" style="width: 160px; position: absolute; right: 35px; z-index:1; background-color: rgb(248, 250, 252)"><img src="<?=site_url();?>assets/image_used/user-edit.svg" width="16px" style="margin-right: 8px;">Manage groups</a>
+                    
+                    <?php /*
                     <div class="plusIcon">
                         <!-- <button type="button"  id="btnAddUserGroup" style="float:right;margin-bottom: 4px;margin-left: 10px;" title="Add New Group"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;Add Group</button> -->
                         <!-- <a href="" id="btnAddUserGroup" class="ml-2 hide-controls" title="Add Groups"> <i class="fa fa-plus  editIcon mt-2" style="color: #0f4b7e"></i> </a> -->
                         <img src="<?= site_url() ;?>/assets/image_used/plus-icon.svg" id="btnAddUserGroup" class="ml-2 hide-controls" hight="25" width="25" alt="no img" style="margin-top:-7px;">
+                    </div> */ ?>
+                    <div class="col-md-4" style="float: right; margin-right: 285px; margin-top: 15px;">
+                        <div class="form-group">
+                            <!-- <label>Group</label> -->
+                            <select class="name form-control" name="name" id="name" style="width: 100%;">
+                                <!-- <option></option> -->
+                                <?php foreach($group_list as $group) :?>
+                                    <option value="<?=$group->id?>" <?= ($group->id == $group_id) ? 'selected' : '' ?>><?= $group->name ?></option>
+                                <?php endforeach;?>
+                            </select>
+                        </div> 
                     </div>
-                    
                 </div>
                 <div class="m-portlet__body">
-                    <div class="row col-md-12">
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label>Group</label>
-                                <select class="name form-control" name="name" id="name" style="width: 100%;">
-                                    <!-- <option></option> -->
-                                    <?php foreach($group_list as $group) :?>
-                                        <option value="<?=$group->id?>" <?= ($group->id == $group_id) ? 'selected' : '' ?>><?= $group->name ?></option>
-                                    <?php endforeach;?>
-                                </select>
-                            </div> 
-                        </div>
-                    </div>
                     <!-- <div class="col-md-12">
                         <a href="" class="btn btn-primary">Submit</a>
                     </div> -->
@@ -71,8 +76,8 @@ $this->load->view("layout/header");
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 <div class="modal fade" id="userGroupAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg" role="document">
@@ -94,6 +99,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $(document).ready(function() {
@@ -141,7 +147,7 @@ $this->load->view("layout/header");
                     }
                 });
             } else {
-                $('#tableContainer').html('');
+                //$('#tableContainer').html('');
             }
         }
 

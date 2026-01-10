@@ -5,6 +5,11 @@ Date : 21-01-2025
 Des : Used for clonning workflow
 Hash : #checksheetclonenewkiran
 */
+
+// For specific long-running scripts
+set_time_limit(0); // No time limit
+ini_set('max_execution_time', 0);
+
 class FormCloneNewController extends CI_Controller {
     
     protected $user_id;
@@ -63,7 +68,7 @@ class FormCloneNewController extends CI_Controller {
         }
         //End check limit
 
-        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status')
+        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status,openurl_qr_code,nc_form_open_url')
             ->from('form_via_form_main_forms f')
             ->where('f.fvf_main_form_id', $fvf_main_form_id)
             ->where('f.deleted_at', '0000-00-00 00:00:00')
@@ -108,6 +113,11 @@ class FormCloneNewController extends CI_Controller {
             
             //Generate Form QR-code (No need to stop clonning if error ocurre in QR-code generation)
             $this->generateFormQRcode($mainFormID,$moduleID);
+
+            //@kiran@01072025 - Generate Open URL QR code for cloned form
+            if($formData->openurl_qr_code && $formData->nc_form_open_url){
+                $this->generateOpenURLQRCode($mainFormID,$moduleID);
+            }
 
             // Commit transaction
             $this->db->trans_complete();
@@ -182,7 +192,35 @@ class FormCloneNewController extends CI_Controller {
             $formInsert['updated_at'] =  CURRENT_DATETIME;
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
-            $formInsert['nc_form_id'] = NULL;//@kiran@01042025 - Remove NC form Id on clone
+            
+            /**
+             * @kiran@24092025 - Requirement for Hero
+             * NC Form ID Validation Logic
+             * When cloning a form that has an NC (Non-Conformance) form ID reference,
+             * we need to ensure the referenced closure form exists in the target module.
+             * This prevents orphaned NC form relationships after cloning.
+             */
+            if($formInsert['nc_form_id']){
+                // Query to verify existence of a valid closure form in target module
+                $checkNCForm = $this->db->select('fvf_main_form_id')
+                    ->from('form_via_form_main_forms')
+                    ->where('module_id',$formInsert['module_id'])
+                    ->where('deleted_at','0000-00-00 00:00:00')
+                    ->where('is_closure_form', 1)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                /**
+                 * Decision Logic:
+                 * - If closure form exists: preserve nc_form_id to maintain relationship
+                 * - If no closure form: clear nc_form_id to prevent invalid reference
+                 */
+                if(empty($checkNCForm)){
+                    $formInsert['nc_form_id'] = NULL;
+                }
+            }
+            //end@kiran
+
             //$formInsert['global_tag_id'] =  ""; //@gunjan@13022025 - code commented by gunjan to resolve global tag clonning issue.
             $formInsert['clone_remark'] =  $formData->clone_remark ? $formData->clone_remark : '';
             $formInsert['workflow_version'] =  0;
@@ -209,6 +247,7 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['fvf_main_resource_question'] =  null;
                 $formInsert['fvf_main_subresource_question'] =  null;
                 $formInsert['fvf_main_sku_question'] =  null;
+                $formInsert['nc_form_id'] = null;
             }
 
             //@kiran@24012025
@@ -245,7 +284,7 @@ class FormCloneNewController extends CI_Controller {
 
             //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
             // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
-            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
+            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == HERO_URL){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
                 $currentModuleData = $this->db->select('module_id,module_department')
                     ->from('modules')
                     ->where('module_id', $this->module_id)
@@ -451,11 +490,22 @@ class FormCloneNewController extends CI_Controller {
                 
                 if ($new_question_id) {
                     
-                    //Update ifblock conditions question ID #updateblockupdate
-                    $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    //Update ifblock conditions question ID #updateblockupdate //@kiran@28082025 - check any conditions exists before update
+                    $ifblockExists = $this->db->where('left_form_id', $new_form_id)
+                        ->where('question_id', $question->fvf_main_field_id)
+                        ->where('deleted_at',null) //@kiran@12112025#ifblocksoftdelete
+                        ->count_all_results('form_via_form_if_blocks');
+                    if ($ifblockExists > 0) {
+                        $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    }
 
-                    //Update process conditions question ID
-                    $this->db->query("UPDATE form_via_form_processcate_conditions SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    //Update process conditions question ID //@kiran@28082025 - check any conditions exists before update
+                    $processExists = $this->db->where('left_form_id', $new_form_id)
+                        ->where('question_id', $question->fvf_main_field_id)
+                        ->count_all_results('form_via_form_processcate_conditions');
+                    if ($processExists > 0) {
+                        $this->db->query("UPDATE form_via_form_processcate_conditions SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    }
 
                     $options = $this->db->get_where('form_via_form_main_field_options', [
                         'fvf_main_field_id' => $question->fvf_main_field_id,
@@ -506,14 +556,79 @@ class FormCloneNewController extends CI_Controller {
             if ($new_opt_question_id) {
                 $opt_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
                     'opt_question_id' => $opt_question->opt_question_id,
+                    'deleted_at' => '0000-00-00 00:00:00' //@kiran@08092025
                 ])->result();
-                $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id);
+                $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id, $new_question_id);
             }
+
+            #@mitesh@17092025 - Add Level2 Dropdown Questions
+            $level2Questions = $this->db->get_where('form_via_form_main_fields_opt_questions', [
+                    'option_id' => null,
+                    'question_id' => $opt_question->question_id,
+                    'rel_opt_question_id' => $opt_question->opt_question_id,
+                    'deleted_at' => '0000-00-00 00:00:00'
+                ])->result();
+
+            foreach($level2Questions as $level2Question)
+            {
+                $newRelOptionId = "";
+                if($level2Question->rel_option_id)
+                {
+                    $level2OptionData = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                        'ans_opt_question_id' => $level2Question->rel_question_id,
+                        'opt_question_id' => $level2Question->rel_opt_question_id,
+                        'deleted_at' => '0000-00-00 00:00:00'
+                    ])->row();
+
+                    if($level2OptionData)
+                    {
+                        $data = $this->prepareInsertData((array)$level2OptionData, [
+                            'ans_opt_question_id' => null,
+                            'opt_question_id' => $new_opt_question_id,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME
+                        ]);
+                        $newRelOptionId = $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+                    }
+                }
+
+                if($newRelOptionId)
+                {
+                    $data = $this->prepareInsertData((array)$level2Question, [
+                        'opt_question_id' => null,
+                        'question_id' => $new_question_id,
+                        'rel_opt_question_id' => $new_opt_question_id,
+                        'rel_option_id' => $newRelOptionId,
+                        'created_at' => CURRENT_DATETIME,
+                        'updated_at' => CURRENT_DATETIME
+                    ]);
+
+                    $this->db->insert('form_via_form_main_fields_opt_questions', $data);
+                    $level2OptQuestionId = $this->db->insert_id();
+
+                    $level2QuestionOptions = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                        'opt_question_id' => $level2Question->opt_question_id,
+                        'deleted_at' => '0000-00-00 00:00:00'
+                    ])->result();
+
+                    foreach($level2QuestionOptions as $level2QuestionOption)
+                    {
+                        $data = $this->prepareInsertData((array)$level2QuestionOption, [
+                            'ans_opt_question_id' => null,
+                            'opt_question_id' => $level2OptQuestionId,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME
+                        ]);
+                        $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+                    }   
+                }   
+            } 
+            #end@mitesh@17092025 - Add Level2 Dropdown Questions 
         }
     }
 
     //Clone option-questions options
-    private function cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id) {
+    private function cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id, $new_question_id=null) {
         foreach ($opt_question_options as $opt_question_option) {
             $data = $this->prepareInsertData((array)$opt_question_option, [
                 'ans_opt_question_id' => null,
@@ -522,8 +637,53 @@ class FormCloneNewController extends CI_Controller {
                 'updated_at' => CURRENT_DATETIME
             ]);
             $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+            //@kiran@21072025 - Improvement : When we clone any checksheet which has second level drilldown in dropdown answer type, then second level conditions should also be copied in case of send to master and workflow clone.
+            $new_qn_opt_id = $this->db->insert_id();
+            if ($new_qn_opt_id) {
+                $opt_relation_questions = $this->db->get_where('form_via_form_main_fields_opt_questions', [
+                    'rel_opt_question_id' => $opt_question_option->opt_question_id,
+                    'rel_option_id' => $opt_question_option->ans_opt_question_id,
+                    'deleted_at' => '0000-00-00 00:00:00'
+                ])->result();
+                $this->cloneSecondLevelRelationQuestion($opt_relation_questions, ["rel_opt_question_id"=>$new_opt_question_id,"rel_option_id"=>$new_qn_opt_id,"new_question_id"=> $new_question_id]);
+            }
+            //end@kiran
         }
     }
+
+    //@kiran@21072025 - Improvement : When we clone any checksheet which has second level drilldown in dropdown answer type, then second level conditions should also be copied in case of send to master and workflow clone.
+    private function cloneSecondLevelRelationQuestion($relation_questions,$newData){
+        foreach ($relation_questions as $rel_question) {
+            $data = $this->prepareInsertData((array)$rel_question, [
+                'opt_question_id' => null,
+                'question_id' => $newData['new_question_id'],
+                'rel_opt_question_id' => $newData['rel_opt_question_id'],
+                'rel_option_id' => $newData['rel_option_id'],
+                'option_id' => null,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_main_fields_opt_questions', $data);
+            $new_opt_question_id = $this->db->insert_id();
+            if ($new_opt_question_id) {
+                $relational_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                    'opt_question_id' => $rel_question->opt_question_id,
+                ])->result();
+                if(!empty($relational_question_options)) {
+                    foreach ($relational_question_options as $opt_question_option) {
+                        $data = $this->prepareInsertData((array)$opt_question_option, [
+                            'ans_opt_question_id' => null,
+                            'opt_question_id' => $new_opt_question_id,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME
+                        ]);
+                        $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+                    }
+                }
+            }
+        }
+    }
+    //end@kiran@21072025
     
     private function prepareInsertData($data, $overrides) {
         foreach ($overrides as $key => $value) {
@@ -556,6 +716,7 @@ class FormCloneNewController extends CI_Controller {
             //Update IFblock conditions connectorID #updateblockupdate
             $this->db->where('connector_id', $oldConnectorID);
             $this->db->where('form_id',$new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $insertedId]);
         }
     }
@@ -604,6 +765,7 @@ class FormCloneNewController extends CI_Controller {
         foreach ($old_to_new_connector_ids as $old_id => $new_id) {
             $this->db->where('connector_id', $old_id);
             $this->db->where('form_id', $new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $new_id]);
         }
     
@@ -652,6 +814,7 @@ class FormCloneNewController extends CI_Controller {
         foreach ($old_to_new_connector_ids as $old_id => $new_id) {
             $this->db->where('connector_id', $old_id);
             $this->db->where('form_id', $new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $new_id]);
         }
     
@@ -679,6 +842,7 @@ class FormCloneNewController extends CI_Controller {
             //Update uniqueID to new entries #updateblockupdate
             $this->db->where('unique_id', $ifblockdata->unique_id);
             $this->db->where('form_id',$new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['unique_id' => $insertedId]);
         }
     }
@@ -687,6 +851,7 @@ class FormCloneNewController extends CI_Controller {
     private function cloneIFblockconditions($formData, $new_form_id) {
         $ifconditions = $this->db->get_where('form_via_form_if_blocks', [
             'form_id' => $formData->fvf_main_form_id,
+            'deleted_at' => null //@kiran@12112025#ifblocksoftdelete
         ])->result_array(); // Fetch as array
     
         if (empty($ifconditions)) {
@@ -727,6 +892,7 @@ class FormCloneNewController extends CI_Controller {
         foreach ($old_to_new_unique_ids as $old_id => $new_id) {
             $this->db->where('unique_id', $old_id);
             $this->db->where('form_id', $new_form_id);
+            $this->db->where('deleted_at',null); //@kiran@12112025#ifblocksoftdelete
             $this->db->update('form_via_form_if_blocks', ['unique_id' => $new_id]);
         }
     
@@ -773,17 +939,55 @@ class FormCloneNewController extends CI_Controller {
         }
     }
     private function updateIFblockProcessConditions($formData,$linkedMainForm,$new_form_id){
-        //Update Node-connectors
-        $this->db->query("UPDATE form_via_form_node_connector SET left_node_id = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND left_node_id = {$formData->fvf_main_form_id} ");
-        $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND typeID = {$formData->fvf_main_form_id}");
-        
-        //Update ifblock conditions #updateblockupdate
-        $this->db->query("UPDATE form_via_form_if_blocks SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id} ");
-        $this->db->query("UPDATE form_via_form_if_blocks SET right_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND right_form_id = {$formData->fvf_main_form_id}");
+        // Update Node-connectors: left_node_id //@kiran@28082025 - check any conditions exists before update
+        $exists = $this->db->where('fvf_main_form_id', $linkedMainForm)
+            ->where('left_node_id', $formData->fvf_main_form_id)
+            ->count_all_results('form_via_form_node_connector');
+        if ($exists > 0) {
+            $this->db->query("UPDATE form_via_form_node_connector SET left_node_id = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND left_node_id = {$formData->fvf_main_form_id}");
+        }
 
-        //Update process conditions
-        $this->db->query("UPDATE form_via_form_processcate_conditions SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id} ");
-        $this->db->query("UPDATE form_via_form_processcate_conditions SET edit_disable_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND edit_disable_form_id = {$formData->fvf_main_form_id}");
+        // Update Node-connectors: typeID //@kiran@28082025 - check any conditions exists before update
+        $exists = $this->db->where('fvf_main_form_id', $linkedMainForm)
+            ->where('typeID', $formData->fvf_main_form_id)
+            ->count_all_results('form_via_form_node_connector');
+        if ($exists > 0) {
+            $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND typeID = {$formData->fvf_main_form_id}");
+        }
+
+        // Update ifblock conditions: left_form_id //@kiran@28082025 - check any conditions exists before update
+        $exists = $this->db->where('form_id', $linkedMainForm)
+            ->where('left_form_id', $formData->fvf_main_form_id)
+            ->where('deleted_at',null) //@kiran@12112025#ifblocksoftdelete
+            ->count_all_results('form_via_form_if_blocks');
+        if ($exists > 0) {
+            $this->db->query("UPDATE form_via_form_if_blocks SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id}");
+        }
+
+        // Update ifblock conditions: right_form_id //@kiran@28082025 - check any conditions exists before update
+        $exists = $this->db->where('form_id', $linkedMainForm)
+            ->where('right_form_id', $formData->fvf_main_form_id)
+            ->where('deleted_at',null) //@kiran@12112025#ifblocksoftdelete
+            ->count_all_results('form_via_form_if_blocks');
+        if ($exists > 0) {
+            $this->db->query("UPDATE form_via_form_if_blocks SET right_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND right_form_id = {$formData->fvf_main_form_id}");
+        }
+
+        // Update process conditions: left_form_id //@kiran@28082025 - check any conditions exists before update
+        $exists = $this->db->where('form_id', $linkedMainForm)
+            ->where('left_form_id', $formData->fvf_main_form_id)
+            ->count_all_results('form_via_form_processcate_conditions');
+        if ($exists > 0) {
+            $this->db->query("UPDATE form_via_form_processcate_conditions SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id}");
+        }
+
+        // Update process conditions: edit_disable_form_id
+        $exists = $this->db->where('form_id', $linkedMainForm)
+            ->where('edit_disable_form_id', $formData->fvf_main_form_id)
+            ->count_all_results('form_via_form_processcate_conditions');
+        if ($exists > 0) {
+            $this->db->query("UPDATE form_via_form_processcate_conditions SET edit_disable_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND edit_disable_form_id = {$formData->fvf_main_form_id}");
+        }
     }
 
     //@kiran@24102025 - Clone sequencial approvers
@@ -823,5 +1027,42 @@ class FormCloneNewController extends CI_Controller {
         }
         //End
     }
+
+    //@kiran@01072025 - Generate Open URL qrcode on clone
+    private function generateOpenURLQRCode($new_form_id, $module_id) {
+        // Build the base URL for the open URL QR code
+        $this->load->model('ChecksheetModel');
+
+        // Prepare the URL string
+        $url_str = $new_form_id . '?user_id=' . $this->user_id . '&module_id=' . $module_id . '&company_id=' . $this->company_id . '&user_role=' . $this->user_role;
+
+        // Encode the URL string
+        $encode_url = base64_encode($url_str);
+        $encode_url = str_replace('/', '_', $encode_url);
+
+        // Build the open URL
+        $nc_form_open_url = base_url() . '/admin/web/formviaform/openurl/' . $encode_url;
+
+        // @maulik@06-06-2024 - append is_open_url parameter
+        $nc_form_open_url .= '?is_open_url=1';
+
+        // Generate the QR code
+        $qrdata = array(
+            "fvf_main_form_id" => $new_form_id,
+            "userid" => $this->user_id,
+            "nc_form_open_url" => $nc_form_open_url
+        );
+        $openurl_qr_code = $this->ChecksheetModel->generateFormQRCode($qrdata);
+
+        // Prepare update data
+        $update_qr = array(
+            "openurl_qr_code" => $openurl_qr_code,
+            "nc_form_open_url" => $nc_form_open_url
+        );
+
+        // Update the form record with the new QR code and URL
+        $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $new_form_id, $update_qr);
+    }
+            
 }
 ?>

@@ -70,7 +70,7 @@ ob_start();*/
     			background-color: #cfeaef !important;
 		    }
             #general_table2 > thead tr{
-                background-color:rgb(17,28,49) !important;
+                background-color:rgb(30,62,158) !important;
                 color:#FFFFFF !important;
             }
             #sample_4 tbody td{
@@ -205,8 +205,8 @@ ob_start();*/
                                 <div class="col-md-6 table-responsive">
                                     <table class="table table-bordered table-hover" id="general_table" style="width:100%" >
                                         <thead>
-                                            <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
-                                                <th style="background-color:rgb(17,28,49) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 1</th>
+                                            <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
+                                                <th style="background-color:rgb(30,62,158) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 1</th>
                                             </tr>
                                             <tr>
                                                 <th style="background-color:rgb(0,128,0) !important;color:#FFFFFF !important;" class="questiontd">Vendor Details</th>
@@ -228,8 +228,8 @@ ob_start();*/
                                 <div class="col-md-6 table-responsive">
                                     <table class="table table-bordered table-hover" id="general_table1" style="width:100%" >
                                         <thead>
-                                            <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
-                                                <th style="background-color:rgb(17,28,49) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 2</th>
+                                            <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
+                                                <th style="background-color:rgb(30,62,158) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 2</th>
                                             </tr>
                                             <tr>
                                                 <th style="background-color:rgb(0,128,0) !important;color:#FFFFFF !important;" class="questiontd">Vendor Details</th>

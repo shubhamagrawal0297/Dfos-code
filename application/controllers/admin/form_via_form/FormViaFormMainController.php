@@ -27,6 +27,8 @@ class FormViaFormMainController extends CI_Controller
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     /* main form start */
@@ -100,7 +102,7 @@ class FormViaFormMainController extends CI_Controller
         redirect($url);
     }
 
-    public function formViaFormMainDelete()
+    public function formViaFormMainDelete_28082025()
     {
         //Validate CSRF token //@mitesh@30102024
         validateCsrf("custom_csrf_token_view_controls");
@@ -446,7 +448,6 @@ class FormViaFormMainController extends CI_Controller
 
     public function formViaFormMainQuestionAssign()
     {
-
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
@@ -466,6 +467,8 @@ class FormViaFormMainController extends CI_Controller
                 // "answer_prefix" => $answer_prefix
             );
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -549,6 +552,12 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
         $enable_edit_auditing = $this->input->post("enable_edit_auditing");
 
+        //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+        $is_checksheet_offline = $this->input->post("is_checksheet_offline");
+
+        //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+        $show_auditqr_dynamicdata = $this->input->post("show_auditqr_dynamicdata");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -616,6 +625,9 @@ class FormViaFormMainController extends CI_Controller
            
             //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
             $array_up['enable_edit_auditing'] = $enable_edit_auditing ? 1 : 0;
+            
+            //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+            $array_up['show_auditqr_dynamicdata'] = $show_auditqr_dynamicdata ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {
@@ -627,8 +639,12 @@ class FormViaFormMainController extends CI_Controller
                 }
             }
 
+            $array_up['is_checksheet_offline'] = $is_checksheet_offline && $array_up['is_section_show'] == 1 ? 1 : 0; //@kiran@14102025#checksheetofflineapi
+
             //update data
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -645,6 +661,7 @@ class FormViaFormMainController extends CI_Controller
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $array_up = array("fvf_form_main_image_question" => $fvf_form_main_image_question);
         $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+        $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -1092,7 +1109,12 @@ class FormViaFormMainController extends CI_Controller
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
 
-        $this->load->view('form_via_form/main/new/form_via_form_main_infra_setup', $data);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/form_via_form_main_infra_setup_new', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/form_via_form_main_infra_setup', $data);
+        }
     }
 
     /* Checksheet gallery*/
@@ -1122,7 +1144,12 @@ class FormViaFormMainController extends CI_Controller
 
         endforeach;
 
-        $this->load->view("form_via_form/checksheet_gallery/list", ["checksheet_data" => $checksheet_data, "gallery_images" => $gallery_images]);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view("form_via_form/checksheet_gallery/list_new", ["checksheet_data" => $checksheet_data, "gallery_images" => $gallery_images]);
+        } else {
+            $this->load->view("form_via_form/checksheet_gallery/list", ["checksheet_data" => $checksheet_data, "gallery_images" => $gallery_images]);
+        }
     }
 
     /* Checksheet control*/
@@ -1229,6 +1256,7 @@ class FormViaFormMainController extends CI_Controller
             "universal_tag_id"=> $universal_tag_id !== '' ? $universal_tag_id : null
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+        $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
     /* end */
@@ -1249,6 +1277,126 @@ class FormViaFormMainController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+
+    //@kiran@28082025 - Delete form new code
+    public function formViaFormMainDelete()
+    {
+        // Validate CSRF token
+        validateCsrf("custom_csrf_token_view_controls");
+
+        // Validate module access
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $id = $this->Sitefunction->decrypt($this->input->post('fvf_main_form_id'));
+        if (!$id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // Fetch form data with specific columns only
+        $formdata = $this->Sitefunction->fetchData(
+            "form_via_form_main_forms", 
+            ["fvf_main_form_id" => $id], 
+            "fvf_main_form_id,clone_reference_id,workflow_version,fvf_main_form_name"
+        )[0] ?? null;
+
+        if (!$formdata) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $this->db->trans_start(); # Start Transaction
+
+        # Activity Log
+        $logData = [
+            "action" => "delete",
+            "table_name" => "form_via_form_main_forms",
+            "table_id" => $id,
+            "log_type" => 'workflow_delete',
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+
+        $deleteUp = ["deleted_at" => CURRENT_DATETIME];
+        $delete_time = CURRENT_DATETIME;
+
+        // Handle workflow versioning
+        if ($formdata->workflow_version) {
+            $this->handleWorkflowVersioning($id, $deleteUp);
+        }
+
+        // Update main form and linked forms
+        $this->updateForms($id, $deleteUp);
+
+        // Track activity
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Admin - Workflow Deleted',
+            [
+                "Module ID" => $this->module_id,
+                "Form Name" => $formdata->fvf_main_form_name,
+                "Company ID" => $this->company_id
+            ]
+        );
+
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', 'Something went wrong! Please try again');
+        } else {
+            $this->db->trans_complete();
+            $this->session->set_flashdata('success', 'Deleted Successfully.');
+        }
+
+        redirect(site_url() . "admin/formviaform/gui/flow");
+    }
+    /** * Handle workflow versioning logic */
+    private function handleWorkflowVersioning($id, &$deleteUp)
+    {
+        // Get latest form data in a single query
+        $latestForm = $this->db
+            ->select('MAX(fvf_main_form_id) as latest_form, COUNT(fvf_main_form_id) as total_forms')
+            ->from('form_via_form_main_forms')
+            ->where('clone_reference_id', $id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+
+        if ($latestForm->latest_form) {
+            // Prepare update data
+            $data_up = ["clone_reference_id" => $latestForm->latest_form];
+
+            if ($latestForm->total_forms == 1) {
+                $data_up['workflow_version'] = 0;
+            }
+
+            // Update all forms with this clone reference
+            $this->db
+                ->where('clone_reference_id', $id)
+                ->where('deleted_at', '0000-00-00 00:00:00') // Only update non-deleted forms
+                ->update('form_via_form_main_forms', $data_up);
+
+            // Update the latest form
+            $this->db
+                ->where('fvf_main_form_id', $latestForm->latest_form)
+                ->where('deleted_at', '0000-00-00 00:00:00') // Only update non-deleted forms
+                ->update('form_via_form_main_forms', ["clone_reference_id" => 0]);
+        }
+        
+        $deleteUp['workflow_version'] = 0;
+        $deleteUp['clone_reference_id'] = 0;
+    }
+    /*** Update forms with deletion timestamp */
+    private function updateForms($id, $deleteUp)
+    {
+        // Update main form
+        $this->db
+            ->where('fvf_main_form_id', $id)
+            ->update('form_via_form_main_forms', $deleteUp);
+        
+        // Update linked forms
+        $this->db
+            ->where('linked_main_form', $id)
+            ->update('form_via_form_main_forms', $deleteUp);
+    }
+    //end@kiran@28082025
 }
 
 ?>

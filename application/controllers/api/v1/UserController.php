@@ -338,12 +338,13 @@ class UserController extends REST_Controller
     public function login_post()
     {
         header("Access-Control-Allow-Origin: *");
-        $email = trim($this->input->post('email'));
-        $password = trim($this->input->post('password'));
-        $is_admin = trim($this->input->post('is_admin'));
-        $device_type = trim($this->input->post('device_type'));
-        $device_token = trim($this->input->post('device_token'));
-        $ip_address = trim($this->input->post('ip_address'));
+        // Use NULL coalescing operator to provide empty string as default
+        $email = trim($this->input->post('email') ?? '');
+        $password = trim($this->input->post('password') ?? '');
+        $is_admin = trim($this->input->post('is_admin') ?? '');
+        $device_type = trim($this->input->post('device_type') ?? '');
+        $device_token = trim($this->input->post('device_token') ?? '');
+        $ip_address = trim($this->input->post('ip_address') ?? '');
         if ($ip_address == '') {
             $ip_address = getIpAddress();
         }
@@ -1044,7 +1045,8 @@ class UserController extends REST_Controller
 
         if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if ((array_key_exists('Authorization', $headers) && !empty($headers['Authorization']))  || (array_key_exists('authorization', $headers) && !empty($headers['authorization']))) {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
 
@@ -1114,10 +1116,10 @@ class UserController extends REST_Controller
                     }
 
                     if ($firstname != '') {
-                        $update_data['firstname'] = $firstname;
+                        //$update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
                     if ($lastname != '') {
-                        $update_data['lastname'] = $lastname;
+                        //$update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
 
                     $update_data['selected_module_id'] = $selected_module_id;
@@ -1233,6 +1235,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1295,6 +1299,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1454,6 +1460,8 @@ class UserController extends REST_Controller
 
         // Delete code here
 
+        /*
+        //@kiran@24092025 - Remove hard delete functionality on delete account
         $this->Sitefunction->deleteData("form_via_form_sub_opt_quest_audits", "user_id", $user_id);
         $this->Sitefunction->deleteData("form_via_form_main_opt_quest_audits", "user_id", $user_id);
         $this->Sitefunction->deleteData("form_via_form_sub_audit_answers", "user_id", $user_id);
@@ -1464,15 +1472,35 @@ class UserController extends REST_Controller
         $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
         $this->Sitefunction->deleteData("users_latitude_longitude", "user_id", $user_id);
         $this->Sitefunction->deleteData("user_attendance", "user_id", $user_id);
-        $this->Sitefunction->deleteData("users", "user_id", $user_id);
+        $this->Sitefunction->deleteData("users", "user_id", $user_id);*/
+
 
         //$this->db->query("UPDATE form_via_form_main_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_sub_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_schedules SET fvf_schedule_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(fvf_schedule_users, '(,(\s)?)?$user_id', ''))");
 
+        /*
+        //@kiran@24092025 - Remove hard delete functionality on delete account
         $this->db->query("UPDATE form_via_form_main_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
         $this->db->query("UPDATE form_via_form_sub_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
-        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");
+        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");*/
+
+        //@kiran@24092025 - Remove hard delete functionality on delete account
+        $updateDelete = array("deleted_at"=>CURRENT_DATETIME);
+        $this->Sitefunction->updateData("users", "user_id", $user_id,$updateDelete);
+        //end@kiran
+
+        //@kiran@19112025 - #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "users",
+            "table_id" => $user_id,
+            "log_type" => 'user_delete',
+            "additional_data" => "users_id = $user_id",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
 
         $status = "success";
         $message = "Account deleted permanently.";
@@ -1594,6 +1622,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+           //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1647,6 +1677,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         // print_r($headers);
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
@@ -1802,5 +1834,59 @@ class UserController extends REST_Controller
         }
     }
     //end
+
+    // ========== CHECK FOR OPTIONS REQUEST ========== @bhavesh@01122025 - Predco API
+    public function predcoApi_options()
+    {
+        $this->output->set_header("Access-Control-Allow-Origin: https://app.predco.ai");
+        $this->output->set_header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+        //$this->output->set_header("Access-Control-Allow-Credentials: true");
+        //$this->output->set_header("Access-Control-Max-Age: 86400");
+
+        header("Access-Control-Allow-Origin: https://app.predco.ai");
+        header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+        header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+        
+        $this->response([], 200);
+    }
+
+    public function predcoApi_get()
+    {
+        // CORS headers for actual GET request
+        $this->output->set_header("Access-Control-Allow-Origin: https://app.predco.ai");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+
+        $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        // print_r($headers);
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $res = $this->Sitefunction->getIdWiseData("users", "Authorization", $headers['Authorization']);
+        if (!$res) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        if ($res->user_status == 1) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $status = "success";
+        $message = "Success.";
+        $techfiles = (object)array("user_id" => $res->user_id, "url" => site_url());
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
     
 }

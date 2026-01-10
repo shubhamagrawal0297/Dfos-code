@@ -282,7 +282,19 @@ class FormAuditControllerApi extends REST_Controller
                 //End
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object) array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question);
+                $argans = (object) array(
+                    "fvf_main_audit_id" => $audit->fvf_main_audit_id, 
+                    "fvf_form_main_question" => $audit->fvf_form_main_question, 
+                    "form_hidden_questions" => $audit->form_hidden_questions, //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+                    "sku_id" => $audit->sku_id, 
+                    "resource_id" => $audit->resource_id, 
+                    "is_display_resource" => $audit->is_display_resource, 
+                    "resource_label" => $infraLabel->resource, 
+                    "sku_label" => $audit->sku_question,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                    "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
+                );
                 //@kiran@28032024 - Resource from audit list function
                 $argans->resource_name = $audit->resource_name;
                 $argans->answer_prefix = $audit->answer_prefix;
@@ -294,6 +306,10 @@ class FormAuditControllerApi extends REST_Controller
                 $audit->answer = $auditansData->answer;
                 $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
+
+                //@kiran@06062025#allowauditresubmit - 386658 Only show when login user is auditor and activity type is not a draft
+                $audit->enable_audit_resubmission = ($audit->enable_audit_resubmission && $user_id == $audit->user_id && $activity_type != 2) ? $audit->enable_audit_resubmission : 0;
+                //end
 
                 //Checksheet-Name dynamic
                 if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name):
@@ -450,6 +466,11 @@ class FormAuditControllerApi extends REST_Controller
             //@kiran@13032024#supplierapproveredit-This parameter is used to enable the edit functionality for approvers in the HeroMoto supplier audit report. 
             $is_supplier_report = $this->input->get("is_supplier_report");
 
+            //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $screen_name = $this->input->get("screen_name");//task_to_me_secondary , activity
+
+            $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //@kiran@29092025#specificanswerdetail - answer_id for only specific answer detail
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error):
@@ -465,7 +486,7 @@ class FormAuditControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan);
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [
@@ -541,7 +562,10 @@ class FormAuditControllerApi extends REST_Controller
             $task_user_ids = $ncData->task_responsibility_id ? $ncData->task_responsibility_id : $ncData->workflow_userids;
             $ncData->task_responsibility_name = $this->User->getUsernamesFromIds($task_user_ids);
 
-            $auditorData = $this->User->getUserdataFromId($ncData->user_id);
+            //@kiran@18092025#ncassigntab_itc - Task assigned by column added in db
+            $task_assignedby_id = $ncData->task_assignedby_id ? $ncData->task_assignedby_id : $ncData->user_id;
+            //end@kiran
+            $auditorData = $this->User->getUserdataFromId($task_assignedby_id);
             $ncData->task_assigned_by = $auditorData->name ?? "";
             $ncData->mobile_number = $auditorData->mobile_number ?? "";
             $ncData->task_completion_date = $ncData->task_completion_date != '0000-00-00' ? $ncData->task_completion_date : '';
@@ -676,17 +700,22 @@ class FormAuditControllerApi extends REST_Controller
             if ($fvf_main_ans_id):
                 $ncData->is_task_submit = 0;
                 $ncData->is_task_accept_btn = 0;
-                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date")[0] ?? "";
+                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date,answer_remark_label")[0] ?? ""; //@kiran@03072025#feature_answer_remark_label
                 $ncData->is_task_completion_image_required = $field_data->is_task_completion_image_required ?? "";
                 $ncData->is_dynamic_completion_date = $field_data->is_dynamic_completion_date ?? "";
+
+                //@kiran@03072025#feature_answer_remark_label
+                $ncData->answer_remark_label = $field_data->answer_remark_label ?? "";
+                //end
 
                 if ($ncData->task_status != 2):
                     $ncData->is_task_submit = 1;
                 endif;
-                if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
+                //@kiran@04072025 - Accept button related code commented hide accept button in NC-closure screen
+                /*if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
                     $ncData->is_task_accept_btn = 1;
                     $ncData->is_task_submit = 0;
-                endif;
+                endif;*/
                 if (isset($ncData->ncform_obj->nc_form_id)):
                     $ncData->ncform_obj->is_nc_form_btn = !$ncAuditData->fvf_main_audit_id && !$ncData->is_task_accept_btn && $ncData->is_task_submit ? 1 : 0;
                     $ncData->is_task_submit = 0;

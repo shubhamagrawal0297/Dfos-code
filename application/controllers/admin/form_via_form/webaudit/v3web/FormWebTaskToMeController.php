@@ -41,6 +41,7 @@ class FormWebTaskToMeController extends CI_Controller
     //Created for audit activity detail new screen #vipin@15Mar2024
     public function ncTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         $no_header_enable = 0;
@@ -218,6 +219,15 @@ class FormWebTaskToMeController extends CI_Controller
         if (isset($filterData['filter_status']) && $filterData['filter_status'] !=  '') {
             $requestHeader['filter_status'] = $filterData['filter_status'];
         }
+        if (isset($filterData['line']) && $filterData['line'] !=  '') {
+            $requestHeader['line'] = $filterData['line'];
+        }
+        if (isset($filterData['audit_from_date']) && $filterData['audit_from_date'] !=  '') {
+            $requestHeader['audit_from_date'] = $filterData['audit_from_date'];
+        }
+        if (isset($filterData['audit_to_date']) && $filterData['audit_to_date'] !=  '') {
+            $requestHeader['audit_to_date'] = $filterData['audit_to_date'];
+        }
 
         if ($requestHeader) {
             $requestHeader = [
@@ -257,6 +267,8 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function secondaryFormTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_secondaryform)) {
@@ -271,7 +283,86 @@ class FormWebTaskToMeController extends CI_Controller
 
         $filter_status = $_GET['filter_status'] ?? 1;
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', ['secondary_form_list' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'secondary-form-list', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1 && $showLineFilter->is_column_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1 && $showAuditDateFilter->is_column_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', [
+            'secondary_form_list' => $data->Root,
+            'offset' => $data->offset,
+            'is_more_data' => $data->is_more_data,
+            'activebtn' => 'secondary-form-list',
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+            'showLineFilter' => $showLineFilter,
+            'showAuditDateFilter' => $showAuditDateFilter,
+            'lineFilterLabel' => $lineFilterLabel,
+            'auditDateFilterLabel' => $auditDateFilterLabel,
+        ]);
+    }
+
+    public function secondaryFormTaskListTableView()
+    {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        if (!isset($dynamic_labels->tab_secondaryform)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
+
+        $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0";
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+
+        $filter_status = $_GET['filter_status'] ?? 1;
+
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view', [
+            'secondary_form_list' => $data->Root,
+            'offset' => $data->offset,
+            'is_more_data' => $data->is_more_data,
+            'activebtn' => 'secondary-form-list',
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+            'showLineFilter' => $showLineFilter,
+            'showAuditDateFilter' => $showAuditDateFilter,
+            'lineFilterLabel' => $lineFilterLabel,
+            'auditDateFilterLabel' => $auditDateFilterLabel,
+        ]);
     }
 
     public function secondaryFormTaskListFilter()
@@ -285,6 +376,7 @@ class FormWebTaskToMeController extends CI_Controller
         $requestHeader = $this->getRequestFilter();
 
         $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        
         $secondary_form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
         $dynamic_labels = $this->getDynamicLabel();
@@ -298,7 +390,7 @@ class FormWebTaskToMeController extends CI_Controller
         $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data', [
             'secondary_form_list' => $secondary_form_list->Root,
             'dynamic_labels' => $dynamic_labels,
-            'filter_status' => $filter_status,
+            'filter_status' => $filter_status
         ], TRUE);
 
         $secondary_form_list->view = $view;
@@ -307,6 +399,8 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function subFormTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_subform)) {
@@ -509,6 +603,8 @@ class FormWebTaskToMeController extends CI_Controller
     //@kiran@25062024#ncapprovalweb - NC approval fuctionality in web
     public function ncApprovalList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_nc_approval)) {
@@ -600,4 +696,39 @@ class FormWebTaskToMeController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     //End@kiran
+
+    //@kiran@30102025#ncauditstableview
+    public function ncAuditTaskListTableView(){
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        $no_header_enable = 0;
+        if (!isset($dynamic_labels->tab_nc_audit)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+        $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
+        $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0&filter_status=" . $filter_status;
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_audits_table_view', ['nc_list' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'nc-audit-list', 'dynamic_labels' => $dynamic_labels, 'no_header_enable' => $no_header_enable]);
+    }
+    public function ncTaskAuditListFilterTableView()
+    {
+        $newURL = $this->input->post('newUrl');
+        if ($newURL) {
+            set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
+        }
+        $offset = $this->input->post('offset');
+        $requestHeader = $this->getRequestFilter();
+        $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        $nc_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $dynamic_labels = $this->getDynamicLabel();
+        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_table_view_tbody', [
+            'nc_list' => $nc_list->Root,
+            'dynamic_labels' => $dynamic_labels
+        ], TRUE);
+        $nc_list->view = $view;
+        echo json_encode($nc_list);
+    }
+    //end@kiran@30102025#ncauditstableview
 }

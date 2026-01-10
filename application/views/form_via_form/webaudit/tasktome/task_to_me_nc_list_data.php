@@ -35,20 +35,27 @@ if ($nc_list) {
                                 <strong><?= $dynamic_labels->app_question ?></strong> <?= $data->question_name ?><br>
                             <?php } ?>
 
-                            <?php if ($data->answer && false) { //nl2br added for new line @mitesh@25032025 ?>
-                                <strong><?= $dynamic_labels->app_answer ?></strong> <?= nl2br($data->answer) ?><br>
+                            <!-- //@kiran@03072025#feature_answer_remark_label_web -->
+                            <?php if ($data->answer_remark) { ?>
+                                <strong><?= $data->answer_remark_label ? $data->answer_remark_label : 'Remark - ' ?></strong> <?= $data->answer_remark ?><br>
                             <?php } ?>
+                            <!-- end@kiran -->
 
                             <!-- @mitesh@31032025 DisplayPrefixInBold-->
+
+                            <!-- @mitesh@10062025#Activity_List_Image_Preview -->
                             <?php if($data->answer_json ){
                                 ?>
                                 <p>
                                     <?php 
                                     foreach($data->answer_json as $ans)
                                     {
-                                        ?>
-                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-                                        <?php
+                                        if($ans->fvf_main_field_type!="MultipleImage")
+                                        {
+                                            ?>
+                                            <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+                                            <?php
+                                        }
                                     }
                                 ?>
                                 </p>
@@ -67,6 +74,49 @@ if ($nc_list) {
                             <?php if (isset($dynamic_labels->audit_date_list)) { ?>
                                 <strong><?= $dynamic_labels->audit_date_list ?></strong> <?= (new DateTime($data->audit_date))->format('d F Y \a\t h:i a') ?>
                             <?php } ?>
+
+                            <?php if($data->answer_json ){ //@mitesh@10062025#Activity_List_Image_Preview
+                                ?>
+                                    <?php 
+                                    foreach($data->answer_json as $ans)
+                                    {
+                                        ?>
+                                        <?php
+                                        if($ans->fvf_main_field_type=="MultipleImage")
+                                        {
+                                            $images = explode(",",$ans->answer);
+                                            ?>
+                                            <p><b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b></p>
+                                            <div style="display: flex; overflow-x: auto; max-width: 100%;" class="mb-2">
+                                                
+                                                <div style="display: flex; gap: 10px; padding-right: 10px;">
+                                                    <?php
+                                                    foreach($images as $img)
+                                                    {
+                                                        if($img)
+                                                        {
+                                                        ?>
+                                                        <img 
+                                                            src="<?=$img?>" 
+                                                            alt="Image" 
+                                                            width="20" 
+                                                            height="20"
+                                                            title="Click here to preview"
+                                                            class="cursor_pointer"
+                                                            style="border-radius:4px"
+                                                            onclick="event.preventDefault();event.stopPropagation();showDetails('<?= $img; ?>',true,'TTM - NC List Screen')"
+                                                        />
+                                                        <?php
+                                                        }
+                                                    }
+                                                    ?>
+                                                </div>
+                                            </div>
+                                            <?php
+                                        }
+                                    }
+                                } 
+                            ?>
                         </p>
                     </div>
                 </div>
@@ -75,9 +125,11 @@ if ($nc_list) {
     <?php
     }
 } else { ?>
+    <!-- @kiran@16092025 - No record found image in task to me  -->
     <div class="col-md-12">
-        <p>
-        <h4>No record found</h4>
-        </p>
+        <div class="no-record-div">
+            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
+        </div> 
     </div>
+    <!-- end -->
 <?php } ?>

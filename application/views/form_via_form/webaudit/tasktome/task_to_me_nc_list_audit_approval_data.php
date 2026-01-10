@@ -3,7 +3,7 @@ if ($nc_list) {
     foreach ($nc_list as $data) { ?>
         <div class="col-md-6 mt-2 ">
             <!-- <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $data->audit_id ?>" class="card-link"> -->
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list-detail/<?= $data->audit_id ?>" class="card-link">
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list-detail/<?= $data->audit_id ?>?screen=tabular_view" class="card-link">
                 <div class="card">
                     <div class="card-body <?= (isset($_GET['filter_status']) && $_GET['filter_status'] && $_GET['filter_status'] == 2) ? 'completed' : ($data->process_cate_auditcolor == '' ? ($data->task_status == '3' ? 'disable' : ($data->task_status == '2' ? 'completed' : 'pending')) : '') ?>" style='<?= ($data->process_cate_auditcolor != "" ? "background-color:$data->process_cate_auditcolor;" : "") ?>'>
                         <h4 class="card-title"><?= $data->form_name ?></h4>
@@ -59,11 +59,13 @@ if ($nc_list) {
     }
 } else {
     ?>
+    <!-- @kiran@16092025 - No record found image in task to me  -->
     <div class="col-md-12">
-        <p>
-        <h4>No record found</h4>
-        </p>
+        <div class="no-record-div">
+            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
+        </div> 
     </div>
+    <!-- end -->
 <?php
 }
 ?>

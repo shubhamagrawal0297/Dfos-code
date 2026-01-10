@@ -237,6 +237,18 @@ class FormWebAuditController extends CI_Controller
         }
         //@end@maulik
 
+        //@mitesh@mixpanel
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Form Click',
+            array(
+                "Form Name" => $mainFormlist->fvf_main_form_name,
+                "Form Id" => $mainFormlist->fvf_main_form_id,
+                "Section Wise Audit" => $mainFormlist->is_section_wise_audit,
+                "Section Show" => $mainFormlist->is_section_show
+            )
+        );
+
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_fields_style_4', $data);
     }
 
@@ -604,10 +616,10 @@ class FormWebAuditController extends CI_Controller
             $api_responsedata = $api_response->Root;
 
             //@kiran@26042024#ifblockapicall
-            if ($api_responsedata->is_final_audited):
+            /*if ($api_responsedata->is_final_audited):
                 $this->load->model("v3/Form_audit_model");
                 $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id, $isAjaxCall);
-            endif;
+            endif;*/ //@kiran@01092025 - IFblock api call moved to auditsubmit api
             //End
 
         }

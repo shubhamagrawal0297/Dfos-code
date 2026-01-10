@@ -28,12 +28,21 @@ Class ReasonMasterModel extends CI_Model
 
         if ($res->num_rows() > 0){
             $data = $res->result();
+
+            // echo "<pre>";print_r($data);exit;
+
             $result = array();
             foreach ($data as $key => $value) {
                 $value->sr_no = $key + 1;
-                $site_test_url = "https://amber.dfos.co/app/";
                 $modelqrpath = QR_CODE_PATH."models/".$value->model_qrcode;
                 $value->model_qrcode = file_exists($modelqrpath) ? site_url().$modelqrpath : '';
+
+                if($value->sap_code_qrcode != ''){
+                    $sapqrpath = QR_CODE_PATH."models/".$value->sap_code_qrcode;
+                    $value->sap_code_qrcode = file_exists($sapqrpath) ? site_url().$sapqrpath : '';
+                }else{
+                    $value->sap_code_qrcode = "";
+                }
 
                 if($value->model_image != ""){
                     $modelImage = IMAGES_UPLOAD_DISPLAY_PATH . "model_image/" . $value->model_image;
@@ -55,11 +64,17 @@ Class ReasonMasterModel extends CI_Model
         }
     }
     // @Nilesh @14/02/2024 get model qr_code data 
-    public function get_model_qr_data($company_id,$limit,$offset){
+    public function get_model_qr_data($company_id,$limit,$offset,$mould_id = ""){
         $this->db->select("*");
         $this->db->from("tbl_mould_planning");
         $this->db->where("company_id",$company_id);
         $this->db->where("deleted_at",'0000-00-00 00:00:00');
+
+        if(!empty($mould_id)){
+            $array_mould_ids = explode(",",$mould_id);
+            $this->db->where_in('mould_id', array_filter($array_mould_ids)); // List of machine_ids to update
+        }
+
         // $this->db->where("model_qrcode IS NOT NULL");
         if($limit > 0 && $offset >= 0){
             $this->db->limit($limit, $offset);
@@ -69,10 +84,13 @@ Class ReasonMasterModel extends CI_Model
         $result =  $res->num_rows() > 0 ? $res->result() : array();
         $response_array = array();
         foreach ($result as $value) {
-            $site_test_url = "https://amber.dfos.co/app/";
+            // $modelqrpath = QR_CODE_PATH."models/".$value->model_qrcode;
+            // $value->model_qrcode = !empty($value->model_qrcode) && file_exists($modelqrpath) ? site_url().$modelqrpath : "";
+            
+
             $modelqrpath = QR_CODE_PATH."models/".$value->model_qrcode;
-            $value->model_qrcode = !empty($value->model_qrcode) && file_exists($modelqrpath) ? site_url().$modelqrpath : "";
-            // $value->model_qrcode = !empty($value->model_qrcode) && file_exists($modelqrpath) ? $modelqrpath : '';
+            $value->model_qrcode = file_exists($modelqrpath) ? site_url().$modelqrpath : '';
+
             $location_name = "";
             if (!empty($value->resource_ids)) {
                 $location_name = $this->db->query("SELECT GROUP_CONCAT(location_name) AS location_name FROM locations WHERE location_id IN(" . $value->resource_ids . ")")->row()->location_name ?? "";

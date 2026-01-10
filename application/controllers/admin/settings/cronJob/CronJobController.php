@@ -1191,14 +1191,14 @@ class CronJobController extends CI_Controller {
 
                     $tagSelected = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$value->tag_id);
 
-                    $table_message .= '<table class="table table-striped table-bordered" border="1" style="font-family: arial, sans-serif;border-collapse: collapse;width: 100%;"><thead style="color:#FFF;background:rgb(17,28,49) !important;"  ><tr><th style="background:rgb(17,28,49) !important;text-align: right;"><strong>Created At</strong></th><th style="background:rgb(17,28,49) !important;text-align: right;"><strong>'.$tagSelected->tag_type.'</strong></th>';
+                    $table_message .= '<table class="table table-striped table-bordered" border="1" style="font-family: arial, sans-serif;border-collapse: collapse;width: 100%;"><thead style="color:#FFF;background:rgb(30,62,158) !important;"  ><tr><th style="background:rgb(30,62,158) !important;text-align: right;"><strong>Created At</strong></th><th style="background:rgb(30,62,158) !important;text-align: right;"><strong>'.$tagSelected->tag_type.'</strong></th>';
                     // add external selected tag wise data 
                     $tag_list = $value->tag_ids ? explode(",",$value->tag_ids) : array();
                     if(!empty($tag_list)){
                         foreach ($tag_list as $tey => $tagId) {
                             // $tag_data = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$tagId);
                             $tag_data = $this->SitefunctionIot->get_data_by_id("ank_tags","tag_id",$tagId,"tag_id,tag_type",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
-                            $table_message .= '<th style="background:rgb(17,28,49) !important;text-align: right;"><strong>'.$tag_data->tag_type.'</strong></th>';
+                            $table_message .= '<th style="background:rgb(30,62,158) !important;text-align: right;"><strong>'.$tag_data->tag_type.'</strong></th>';
                         }
                     }
                     $subject = $value->alarm_name.' On '.$value->location_name;
@@ -4364,7 +4364,7 @@ class CronJobController extends CI_Controller {
         /*$message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find Device Offline Below</p>";
 
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
 
         $message .= "<th>Company Name</th>";
         $message .= "<th>Machine Name</th>";
@@ -5074,11 +5074,11 @@ class CronJobController extends CI_Controller {
 
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find Truck Monitoring Report</p>";
 
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr><th style='min-width: 101px;' >Date of range</th>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr><th style='min-width: 101px;' >Date of range</th>";
         for($i=1;$i<=count($trucks);$i++){
             $message .= "<th>Truck - No of trips</th><th>Average Trip time</th>";
         }
-        $message .= "</tr><tr style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><td>Dated / Truck</td>";
+        $message .= "</tr><tr style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><td>Dated / Truck</td>";
         foreach($trucks as $truck){
             $message .= "<td>".$truck->name."</td><td>Hrs</td>";
         }
@@ -5170,7 +5170,7 @@ class CronJobController extends CI_Controller {
         $subject = "Truck Trips Report";
         $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find Truck Trips Report</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>TRUCK</th>";
         $message .= "<th>DATE</th>";
@@ -5864,7 +5864,7 @@ class CronJobController extends CI_Controller {
             return false;
         }
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $working_days = !empty($shiftStart->working_days) ? explode(",", $shiftStart->working_days) : array();
         $start_Time = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
@@ -6319,7 +6319,7 @@ class CronJobController extends CI_Controller {
         $notification_alert = "Planned Expiry Alert for ";
        /* $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Pls find the Planned Expiry Details Below,</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>Machine Name</th>";
         $message .= "<th>Planned Date</th>";
@@ -6483,7 +6483,7 @@ class CronJobController extends CI_Controller {
         $notification_alert = "Planned Downtime Alert for ";
         $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Pls find the Planned Downtime Details Below,</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>Machine Name</th>";
         $message .= "<th>Downtime</th>";
@@ -6580,7 +6580,7 @@ class CronJobController extends CI_Controller {
         $fromdate = date('Y-m-d',strtotime('-1 days'));
         $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Pls find the Hourly Production MIS Report Below,</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>Date</th>";
         $message .= "<th>Shift</th>";

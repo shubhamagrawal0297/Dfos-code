@@ -9,6 +9,21 @@
     var fvf_schedule_id = "<?= $fvf_schedule_id; ?>";
     var sitecount = "<?= !empty($sitecount) ? $sitecount : ''; ?>";
     var plantlist = "<?= !empty($plantlist) ? count($plantlist) : 0; ?>";
+    var fvf_main_resource_id;
+    var fvf_main_plant_id;
+    var fvf_main_area_id;
+    <?php
+    //@mitesh@09062025#CloneWithInfraData
+    $infra_answers = $other_data ? $other_data->audit_data : '';
+    if(isset($is_clone_icon) && $is_clone_icon==1)
+    {
+        ?>
+        fvf_main_plant_id = "<?=$infra_answers && isset($infra_answers->plant_id) ? $infra_answers->plant_id : ''?>";
+        fvf_main_area_id = "<?=$infra_answers && isset($infra_answers->area_id) ? $infra_answers->area_id : ''?>";
+        fvf_main_resource_id = "<?=$infra_answers && isset($infra_answers->resource_id) ? $infra_answers->resource_id : ''?>";
+        <?php
+    }
+    ?>
     //End -- Variable for Setup Infra
 
     // Plant Selection Start
@@ -18,7 +33,7 @@
             var site_id = $("#infra_siteid").val();
             $("#infra_plantid").empty();
             $("#infra_areaid").empty();
-            plantlistInfra(site_id);
+            plantlistInfra(site_id,fvf_main_plant_id); //@mitesh@09062025#CloneWithInfraData - Plant Id passed as argument
         }
         $("#infra_siteid").on("change", function (e) {
             var site_id = $(this).val();
@@ -27,7 +42,7 @@
             plantlistInfra(site_id);
         }).trigger(trigger);
 
-        function plantlistInfra(site_id) {
+        function plantlistInfra(site_id,plant_id=null) { //@mitesh@09062025#CloneWithInfraData - Plant ID with default null value added as parameter
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/plantlist?is_open_url=<?= $is_open_url ?>",
@@ -43,13 +58,18 @@
 
                     var plantcount = data.length;
                     if (plantcount != 1) {
-                        plants_dp.append("<option value=\"\"></option>");
+                        plants_dp.append("<option value=\"\">Select Plant</option>");
                     }
 
                     $.each(data, function (key, value) {
                         plants_dp.append("<option value=\"" + value.plant_id + "\">" + value
                             .plant_name + "</option>");
                     });
+
+                    if(plant_id) //@mitesh@09062025#CloneWithInfraData
+                    {
+                        $("#infra_plantid").val(plant_id).trigger("change");
+                    }
 
                     if (is_fvf_main_area != 0 && plantcount == 1) {
                         arealistInfra(data[0].plant_id);
@@ -90,13 +110,18 @@
 
                     var areacount = data.length;
                     if (typeof areacount != 'undefined' && areacount != 1) {
-                        area_dp.append("<option value=\"\"></option>");
+                        area_dp.append("<option value=\"\">Select Area</option>");
                     }
 
                     $.each(data, function (key, value) {
                         area_dp.append("<option value=\"" + value.department_id + "\">" + value
                             .department_name + "</option>");
                     });
+
+                    if(fvf_main_area_id) //@mitesh@09062025#CloneWithInfraData
+                    {
+                        $("#infra_areaid").val(fvf_main_area_id).trigger("change");
+                    }
 
                     if (is_fvf_main_line != 0 && typeof areacount != 'undefined' && areacount == 1) {
                         linelistInfra(data[0].department_id);
@@ -175,7 +200,7 @@
                     line_dp.empty();
                     var linecount = data.length;
                     if (linecount != 1) {
-                        line_dp.append("<option value=\"\"></option>");
+                        line_dp.append("<option value=\"\">Select Line</option>");
                     }
                     $.each(data, function (key, value) {
                         line_dp.append("<option value=\"" + value.line_id + "\">" + value.line_name +
@@ -185,6 +210,11 @@
                     if (is_fvf_main_resource != 0 && typeof linecount != 'undefined' && linecount == 1) {
                         resourcelinelistInfra(data[0].line_id);
                     }
+                },
+                error: function (xhr, status, error) {
+                    var line_dp = $("#infra_lineid");
+                    line_dp.empty();
+                    line_dp.append("<option value=\"\">Select Line</option>");
                 }
             });
         }
@@ -216,7 +246,7 @@
                     resource_dp.empty();
                     var resourcecount = data.length;
                     if (resourcecount != 1) {
-                        resource_dp.append("<option value=\"\"></option>");
+                        resource_dp.append("<option value=\"\">Select Resource</option>");
                     }
                     $.each(data, function (key, value) {
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
@@ -261,12 +291,17 @@
                     resource_dp.empty();
                     var resourcecount = data.length;
                     if (resourcecount != 1) {
-                        resource_dp.append("<option value=\"\"></option>");
+                        resource_dp.append("<option value=\"\">Select Resource</option>");
                     }
                     $.each(data, function (key, value) {
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
                             .resource_name + "</option>");
                     });
+
+                    if(fvf_main_resource_id) //@mitesh@09062025#CloneWithInfraData
+                    {
+                        $("#infra_resourceid").val(fvf_main_resource_id).trigger("change");
+                    }
 
                     if (is_fvf_main_subresource != 0 && typeof resourcecount != 'undefined' && resourcecount ==
                         1) {
@@ -306,7 +341,7 @@
                     subresource_dp.empty();
                     var subresourcecount = data.length;
                     if (subresourcecount != 1) {
-                        subresource_dp.append("<option value=\"\"></option>");
+                        subresource_dp.append("<option value=\"\">Select Sub Resource</option>");
                     }
                     $.each(data, function (key, value) {
                         subresource_dp.append("<option value=\"" + value.subresource_id + "\">" + value

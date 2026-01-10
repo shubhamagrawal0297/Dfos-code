@@ -180,7 +180,7 @@ class CompanySelectionControllerApi extends REST_Controller
             endif;
             
             //Return Selected Module Data
-            $userData->selected_module_detail = strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
+            $userData->selected_module_detail = isset($userData->device_type) && strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
             if ($userData->selected_module_id) {
                 $userData->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $userData->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id,is_plant_asset,is_aggregator,weld_insight_status")[0] ?? (strtolower($userData->device_type) == 'iphone' ? (object)array() : null); //@mitesh@08022025
             }
@@ -196,6 +196,26 @@ class CompanySelectionControllerApi extends REST_Controller
             if($login_type && $login_type == 'email' && $userData->enable_mfa == 1){
                 $this->sendOTP($userData);
             }
+
+            // @kiran@17102025 - Update device tokens for push notifications
+            if (!empty($input['device_token']) && !empty($input['device_type'])) 
+            {
+                $deviceType = strtolower(trim($input['device_type']));
+                $deviceToken = trim($input['device_token']);
+                $updateData = [
+                    "last_logged_in" => CURRENT_DATETIME,
+                    "device_android" => "",
+                    "device_iphone" => ""
+                ];
+                // Set token only for the specified device type
+                if ($deviceType === 'android') {
+                    $updateData['device_android'] = $deviceToken;
+                } elseif ($deviceType === 'iphone') {
+                    $updateData['device_iphone'] = $deviceToken;
+                }
+                $this->Sitefunction->updateData("users", "user_id", $input['user_id'], $updateData);
+            }
+            // end device token update
 
             $response = [
                 'status' => 'success',
@@ -216,15 +236,21 @@ class CompanySelectionControllerApi extends REST_Controller
     //@kiran@08052025 - send OTP to user for selected company #socialloginenable
     private function sendOTP($userData){
         try{
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-            $emailToEncrypt = $userData->email;
-            $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-            $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+            $this->load->model('User');
+            $encryptedEmailPayload = $this->User->encryptEmailsendOtp($userData->email);
             $userData->email_encrypted = $encryptedEmailPayload;
-            $params = array("user_id" => $userData->user_id, 'email' => $encryptedEmailPayload);
+            $params = array("user_id" => $userData->user_id, 'email_encrypted' => $encryptedEmailPayload);
             $url  = site_url() . "api/v4/send_otp";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $userData, $userData->Authorization, 'response');
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $userData->Authorization, 'response');
+
+            // Convert $otp_userData to JSON format
+            $key = $this->User->getDataEncryptKey();
+            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+            $dataToEncrypt = json_encode($userData);
+            $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+            $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
+            $userData->dataValue = $encryptedPayload;
+            
         }catch(Exception $e){
             return false;
         }

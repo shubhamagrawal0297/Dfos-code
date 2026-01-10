@@ -77,9 +77,10 @@ class FormWebActivityController extends CI_Controller{
     }
 
     public function activityList(){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
-        $activity_type = 1;
+        $activity_type = 3;
         $activebtn = 'activity-list';
         if($is_draft == 1){
             $activity_type = 2;
@@ -94,18 +95,47 @@ class FormWebActivityController extends CI_Controller{
         // die;
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
     }
+
+    #@mitesh@07102025#ActivityScreenTableView
+    public function activityListTableView(){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+        $dynamic_labels = $this->getDynamicLabel();
+        $is_draft = $this->input->get('is_draft');
+        $activity_type = 3;
+        $activebtn = 'activity-list';
+        if($is_draft == 1){
+            $activity_type = 2;
+            $activebtn = 'draft-list';
+        }
+        $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => 0, 'activity_type' => $activity_type);
+        $url = site_url() . "api/v3/formviaform/audits-new";
+        $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
+        // echo $this->Authorization;
+        // echo "<pre>";
+        // print_r($data);
+        // die;
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+    }
     
     public function activityListFilter()
     {
         $offset = $this->input->post('offset');
         $activity_type = $this->input->post('activity_type');
         $filter = json_encode($this->input->post('filter'));
+        $filter = $filter && $filter !="null" ? $filter : '';
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
+        $tableView = $this->input->post('tableView');
+        
+        $viewPage = "form_via_form/webaudit/activity/audit_activity_list_cards";
+        if($tableView)
+        {
+            $viewPage = "form_via_form/webaudit/activity/audit_activity_list_table_view_tbody";
+        }
 
         $url = site_url() . "api/v3/formviaform/audits-new";
         $activity_list = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
         
-        $view = $this->load->view('form_via_form/webaudit/activity/audit_activity_list_cards',[
+        $view = $this->load->view($viewPage,[
             'activity_list'=>$activity_list->Root,
             'dynamic_labels'=>$this->getDynamicLabel(),
             'activity_type'=>$activity_type
@@ -117,6 +147,8 @@ class FormWebActivityController extends CI_Controller{
 
     public function deleteDraft($auditId) //@mitesh@25072024
     {
+        #@mitesh@07102025#ActivityScreenTableView
+        $isTableView = $this->input->get('table_view');
         if($auditId)
         {
             $url = site_url() . "api/v2/formviaform/draft/delete";
@@ -134,18 +166,33 @@ class FormWebActivityController extends CI_Controller{
             }
         }
 
-        redirect('admin/web/formviaform/main/auditedforms?is_draft=1');
+        #@mitesh@07102025#ActivityScreenTableView
+        if($isTableView)
+        {
+            redirect('admin/web/formviaform/main/auditedforms-table-view?is_draft=1');
+        }
+        else
+        {
+            redirect('admin/web/formviaform/main/auditedforms?is_draft=1');
+        }
     }
 
     public function activityDataDetail($audit_id){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $fvf_section_id = $this->input->get('fvf_section_id');//@kiran@08052024
         $is_informationform = $this->input->get('is_informationform');//@kiran@23052024#informationForm
         $is_screen = $this->input->get('is_screen');//@kiran@04062024 - detail screen as activity
+        //@kiran@23052025
+        $backbtn = $this->input->get('backbtn');
+        if($backbtn){
+            $backbtn = base64_decode($backbtn);
+        }
+        //end@kiran
         $dynamic_labels = $this->getDynamicLabel();
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/".$audit_id."?user_id=" . $this->user_id ."&module_id=".$this->module_id;
         $data = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
        
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen]);
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen,"backbtn"=>$backbtn]);
     }
 
     public function activityMultipleFormDataDetail($audit_id,$form_id){
@@ -173,9 +220,13 @@ class FormWebActivityController extends CI_Controller{
     
     public function activityDataFormDetail($auditId){
         
-        $redirect = $this->input->get('redirect') ?? ''; 
+        $redirect = $this->input->get('redirect') ?? '';
+        $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         $fvf_section_id = $this->input->get("fvf_section_id") ?? "";//@kiran@08052024
-        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id;
+        $linked_mainaudit_id = $this->input->get('linked_mainaudit_id');
+
+        //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
+        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen;
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         if($activity_details->other_data->approval_data->is_approval_history == 1):
             $aprhistory = site_url()."api/v3/formviaform/approval-history?user_id=".$this->user_id."&audit_id=".$auditId;
@@ -189,7 +240,6 @@ class FormWebActivityController extends CI_Controller{
 
 
         $labelData = $this->getDynamicLabel();
-        $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         #subformList #vipin@04Apr2024
         $this->load->view('form_via_form/webaudit/activity/audit_form_activity_detail',[
             'activity_details' => $activity_details,
@@ -197,7 +247,8 @@ class FormWebActivityController extends CI_Controller{
             "approvalhistory"=>$approvalhistory,
             "labelData"=>$labelData,
             'page_screen'=>$page_screen,
-            'current_url'=>$currentUrl
+            'current_url'=>$currentUrl,
+            'linked_mainaudit_id'=>$linked_mainaudit_id
         ]);
     }
 
@@ -212,6 +263,12 @@ class FormWebActivityController extends CI_Controller{
 
 
     public function draftSectionList($form_id,$audit_id){
+        
+        // @Nilesh@12052025##- get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
         $redirect = $this->input->get("redirect");
@@ -248,19 +305,36 @@ class FormWebActivityController extends CI_Controller{
             }
         }
         #end@mitesh@05042025#FeatureAuditEdit
+        if(isset($selected_theme) && $selected_theme == 2 && false){
 
-        //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
-        $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
-            'section_list' => $data->section_list,
-            'audit_id'=>$audit_id,
-            'dynamic_labels'=>$dynamic_labels,
-            "fvf_main_audit_id"=>$audit_id,
-            "form_unique_number"=>$form_unique_number,
-            "linked_mainaudit_id"=>$linked_mainaudit_id,
-            "is_informationform"=>$is_informationform,
-            "redirect"=>$redirect,
-            "allowEditAudit"=>$allowEditAudit
-        ]);
+            //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
+            $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
+                'section_list' => $data->section_list,
+                'audit_id'=>$audit_id,
+                'dynamic_labels'=>$dynamic_labels,
+                "fvf_main_audit_id"=>$audit_id,
+                "form_unique_number"=>$form_unique_number,
+                "linked_mainaudit_id"=>$linked_mainaudit_id,
+                "is_informationform"=>$is_informationform,
+                "redirect"=>$redirect,
+                "allowEditAudit"=>$allowEditAudit
+            ]);
+        }else{
+
+            //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
+            $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list_old_ui',[
+                'section_list' => $data->section_list,
+                'audit_id'=>$audit_id,
+                'dynamic_labels'=>$dynamic_labels,
+                "fvf_main_audit_id"=>$audit_id,
+                "form_unique_number"=>$form_unique_number,
+                "linked_mainaudit_id"=>$linked_mainaudit_id,
+                "is_informationform"=>$is_informationform,
+                "redirect"=>$redirect,
+                "allowEditAudit"=>$allowEditAudit
+            ]);
+
+        }
     }
 
     public function getDynamicLabel(){

@@ -667,6 +667,8 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1279,6 +1281,10 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
         endif;
         //End@kiran@01072024#botApiImplementation
 
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v2/FormViaFormMainSectionWiseControllerApi.php > mainformInsertRepeatSection_post');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+
         $status = "success";
         $message = "Audited successfully.";
         $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show);
@@ -1432,6 +1438,8 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';

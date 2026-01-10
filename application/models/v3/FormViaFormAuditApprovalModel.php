@@ -31,6 +31,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 ans.fvf_main_audit_id AS audit_id,
                 ans.is_remark_checked,
                 ans.fvf_main_ans_id AS answer_id,
+                ans.fvf_section_id,
                 ans.fvf_main_field_name AS question_name,
                 ans.is_secondary_audit,
                 COALESCE(app.nc_approve_status, 0) AS nc_approve_status,
@@ -113,7 +114,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         //$sql .= " AND (a.approve_status = 1 OR approval_type = 0)"; // approval_type 0 means no approval flow
         //End
         
-        $sql .=") ORDER BY audit_date DESC
+        $sql .=" GROUP BY ans.fvf_main_ans_id ) ORDER BY audit_date DESC
         LIMIT {$arg->offset}, {$arg->pagelimit}";
 
         $res = $this->db->query($sql);
@@ -430,6 +431,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.linked_main_form,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,

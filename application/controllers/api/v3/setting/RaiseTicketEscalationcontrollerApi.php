@@ -28,6 +28,8 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -71,7 +73,7 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
 
         // Send email to support team
         $email = 'support@designx.in';
-        $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
 
         // Prepare the email arguments
         $arg_mail = (object) [

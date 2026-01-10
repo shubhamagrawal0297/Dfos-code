@@ -53,6 +53,25 @@ $audit_detail = $activity_details->audit_detail;
         background-color: #598527;
         color: white;
     }
+
+    .repeat-section-btn{
+        float: right;
+        background: lightgray;
+    }
+    .answer-value-cls{
+        word-wrap: break-word;
+    }
+    .nextlevelquestion-div{
+        padding: 10px;
+        border: 2px solid #d8d8d8ff;
+        border-radius: 5px;
+        margin-top: 10px;
+        background-color: #f9f9f9;
+    }
+    .btn-inline {
+        display: inline-block;
+        margin-right: 6px;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -127,12 +146,11 @@ $audit_detail = $activity_details->audit_detail;
 
         <?php if (isset($labelData->audit_qr_details)) : ?>
             <div class="col-md-2">
-                <a href="javascript:void(0)" onclick="showDetails('<?= $other_data->auditQRcode ?>')">
+                <a href="javascript:void(0)" onclick="showAuditQRcode('<?= $other_data->fvf_main_audit_id ?>')">
                     <img src="<?= $other_data->auditQRcode ?>" alt="" width='100px'>
                 </a>
             </div>
         <?php endif; ?>
-        <!-- </div> -->
     </div>
 <?php endif; ?>
 <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_6" role="tablist">
@@ -157,7 +175,15 @@ $audit_detail = $activity_details->audit_detail;
             <div class="m-accordion__item-body collapse" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" class=" " role="tabpanel"
                 aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6"
                 style="padding-top: 11px;">
-                <?php foreach ($audit_data->question_answers as $value) { ?>
+                <?php
+                $lastIndex = is_array($audit_data->question_answers) ? (count($audit_data->question_answers) - 1) : 0;
+                $currentIndex = 0;
+                foreach ($audit_data->question_answers as $value) { 
+                    // echo "<pre>";
+                    // print_r($value);
+                    // echo "</pre>";
+                    
+                    ?>
                     <div class="col-md-12">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
@@ -168,7 +194,16 @@ $audit_detail = $activity_details->audit_detail;
                                 <i class="edit_icon audit_edit_btn<?= $other_data->fvf_main_audit_id; ?> fa fa-edit" style="z-index:2" rel="<?= $value->fvf_main_ans_id; ?>" sectionID="<?= $fvf_section_id_new; ?>" id="goto<?= $value->fvf_main_ans_id; ?>"></i>
                             <?php endif; ?>
                             <!-- @shraddha24052024- add sectionID attr -->
-                            <p><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            
+                            <?php 
+                                //@kiran@03102025 - Hide question label if it is repeat question
+                                if(!$value->question_repeat_id): 
+                            ?>
+                            <p class="mb-2"><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            <?php 
+                                endif;
+                            ?>
+
                             <?php if ($value->fvf_main_field_type == "Attachment") : ?>
                                 <?php
 
@@ -209,14 +244,175 @@ $audit_detail = $activity_details->audit_detail;
                                 <?php endforeach; ?>
                             <?php else : ?>
                                 <p><strong><?= $labelData->app_answer ?></strong> <span
-                                        style="color:<?= $value->is_answer_color; ?>"><?= $value->answer; ?></span></p>
+                                        style="color:<?= $value->is_answer_color; ?>" class="answer-value-cls"><?= $value->answer; ?></span></p><!--@kiran@28052025-answer-value-cls -->
                             <?php endif; ?>
+
+                            <?php
+                            //@mitesh@19092025#ShowAnswerSubmittedBy
+                            if($value->answer_submitted_by_name)
+                            {
+                            ?>
+                            <p><strong><?= $labelData->answer_submitted_by ?></strong>
+                                <?= $value->answer_submitted_by_name; ?>
+                            </p>
+                            <?php
+                            }
+                            ?>
+
                             <?php if ($value->answer_remark !== '') : ?>
-                                <p><strong>Remark : </strong><?= $value->answer_remark; ?></p>
+                                <!-- <p><strong>Remark : </strong><?= $value->answer_remark; ?></p> -->
+                                <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
+                                <!-- end -->
                             <?php endif; ?>
+
+                            <?php if ($value->is_nc_marked): ?>
+                                <?php
+                                    $task_assigned_by        = isset($value->task_assigned_by) && $value->task_assigned_by ? $value->task_assigned_by->name : '';
+                                    $task_responsibility_name = isset($value->task_responsibility_name) && $value->task_responsibility_name ? $value->task_responsibility_name->name : '';
+                                ?>
+
+                                <table class="table table-bordered table-sm table-responsive mt-2 mb-2">
+                                    <thead class="table-dark text-white">
+                                        <tr>
+                                            <?php if ($task_assigned_by): ?>
+                                                <th>Assigned By</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($task_responsibility_name): ?>
+                                                <th>Responsibility</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_target_date): ?>
+                                                <th>Target Date</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_remark): ?>
+                                                <th>NC Remark</th>
+                                            <?php endif; ?>
+
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
+                                            <?php 
+                                                if(!empty($value->nc_closuredata)) : 
+                                                    foreach($value->nc_closuredata as $nckey => $closureData):
+                                            ?>
+                                                <th><?=$closureData->fvf_main_field_name;?>
+                                                <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                                <?php if($closureData->answer_image):?>
+                                                    <th>Closure Image</th>
+                                                <?php endif;?>
+                                                <!-- end@kiran -->
+                                            <?php endforeach; endif;?>
+                                            <!-- end -->
+
+                                            <?php if ($value->task_status_name): ?>
+                                                <th>NC Status</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_completion_date): ?>
+                                                <th>Completion Date</th>
+                                            <?php endif; ?>
+                                            
+                                            <?php if (!empty($value->task_completion_image)): ?>
+                                                <th class="text-center">Completion Image</th>
+                                            <?php endif; ?>
+
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - NC Show approval -->
+                                            <?php 
+                                                if(!empty($value->nc_approvaldata)) : 
+                                            ?>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Action By</th>
+                                                <th class="text-center">Remark</th>
+                                                <th class="text-center">Date</th>
+                                            <?php endif;?>
+                                            <!-- end -->
+                                            
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <?php if ($task_assigned_by): ?>
+                                                <td><?= $task_assigned_by; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($task_responsibility_name): ?>
+                                                <td><?= $task_responsibility_name; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_target_date): ?>
+                                                <td><?= $value->task_target_date; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_remark): ?>
+                                                <td><?= $value->task_remark; ?></td>
+                                            <?php endif; ?>
+
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
+                                            <?php
+                                                if(!empty($value->nc_closuredata)) : 
+                                                    foreach($value->nc_closuredata as $nckey => $closureData):
+                                            ?>
+                                                <td>
+                                                    <?=$closureData->answer;?>
+                                                </td>
+                                                <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                                <?php if ($closureData->answer_image) : ?>
+                                                    <td>
+                                                        <?php
+                                                        $multi_ans = explode(',', $closureData->answer_image);
+                                                        foreach ($multi_ans as $img_url) :
+                                                        ?>
+                                                            <a href="<?= $img_url; ?>" target="_blank"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100"></a>
+                                                        <?php
+                                                        endforeach;
+                                                        ?>
+                                                    </td>
+                                                <?php endif; ?>
+                                                <!-- end@kiran@08102025 -->
+
+                                            <?php endforeach; endif;?>
+                                            <!-- end -->
+
+                                            <?php if ($value->task_status_name): ?>
+                                                <td><?= $value->task_status_name; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_completion_date): ?>
+                                                <td><?= $value->task_completion_date !='0000-00-00 00:00:00' ? $value->task_completion_date : ''; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if (!empty($value->task_completion_image)): ?>
+                                                <td class="text-center">
+                                                    <img title="Click here to preview"
+                                                        onclick="showDetails('<?= $value->task_completion_image; ?>')"
+                                                        style="border: 1px solid black; cursor: pointer;"
+                                                        src="<?= $value->task_completion_image; ?>" width="100" height="100">
+                                                </td>
+                                            <?php endif; ?>
+
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - NC Show approval -->
+                                            <?php 
+                                                if(!empty($value->nc_approvaldata)) : 
+                                            ?>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approve_status == 1 ? 'Approved' : 'Rejected';?></td>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approvedby_name;?></td>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approver_remark;?></td>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approval_date;?></td>
+                                            <?php endif;?>
+                                            <!-- end -->
+                                            
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            <?php endif; ?>
+
+
                             <?php if ($value->answer_number_value) : ?>
                                 <p><strong><?=$value->number_value_label?$value->number_value_label:'Number Value'?> : </strong><?= $value->answer_number_value; ?></p>
                             <?php endif; ?>
+
+
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
                                 <p><strong>Attachment : </strong>
@@ -248,9 +444,29 @@ $audit_detail = $activity_details->audit_detail;
                                 </p>
                             <?php endif; ?>
 
+                            <div class="mt-3">
+                                <?php if ($value->option_audit) : ?>
+                                    <button type="button" class="btn btn-primary btn-sm btn-inline"
+                                        onclick="return viewoptionaudit(event,'<?= $value->fvf_main_ans_id; ?>')">View
+                                    </button>
+                                <?php endif; ?>
+
+                                <?php
+                                if($value->is_repeat_question_btn == 1)
+                                {
+                                    $section_repeat_id_repeatqn = $audit_data->section_repeat_id;
+                                    ?>
+                                    <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>&reference_screen_name=audit_detail_screen">
+                                        <button type="button" class="btn btn-sm btn-success btn-inline" >
+                                            <i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?>
+                                        </button>
+                                    </a>
+                                    <?php
+                                }
+                                ?>
+                            </div>
+
                             <?php if ($value->option_audit) : ?>
-                                <button type="button" class="btn btn-primary"
-                                    onclick="return viewoptionaudit(event,'<?= $value->fvf_main_ans_id; ?>')">View</button>
                                 <div id="optionaudit<?= $value->fvf_main_ans_id; ?>" style="display: none;">
                                     <?php
                                     foreach ($value->option_audit as $key_opa => $value_opa) :
@@ -272,10 +488,77 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php else : ?>
                                                 <p><strong><?= $labelData->app_answer ?></strong> <?= $value_opa->fvf_main_op_quest_answer; ?></p>
                                             <?php endif; ?>
+
+                                             <?php if($value_opa->answer_remark) : //@mitesh@24072025#NextLevelHiddenQuestionRemark ?>
+                                                <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                                <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value_opa->answer_remark; ?></p>
+                                                <!-- end -->
+                                            <?php endif; ?>
+
+                                            <?php
+                                            if($value_opa->next_level_question_data) //@mitesh@02072025#HiddenQuestionDrillDown - Show hidden drilldown answers
+                                            {
+                                                $nextLevelHiddenData = $value_opa->next_level_question_data;
+                                                ?>
+                                                <div class="detailblock mt-4 nextlevelquestion-div">
+                                                    <?php
+                                                    foreach($nextLevelHiddenData as $hiddenDrilldown)
+                                                    {
+                                                        ?>
+                                                        
+                                                        <p class="mt-4">
+                                                            <strong><?= $labelData->app_question ?></strong> <?= $hiddenDrilldown->opt_question_name; ?>
+                                                        </p>
+                                                        <?php if ($hiddenDrilldown->answer_type == "Image") :
+                                                            ?>
+                                                            <p><strong><?= $labelData->app_answer ?></strong>
+                                                                <a href="javascript:void(0)" onclick="showDetails('<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>')"><img src="<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>" width="100"></a>
+                                                            </p>
+                                                        <?php else : ?>
+                                                            <p><strong><?= $labelData->app_answer ?></strong> <?= $hiddenDrilldown->fvf_main_op_quest_answer; ?></p>
+                                                        <?php endif; ?>
+
+                                                        <?php
+                                                        if ($hiddenDrilldown->answer_remark) : ?>
+                                                            <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                                            <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $hiddenDrilldown->answer_remark; ?></p>
+                                                            <!-- end -->
+                                                        <?php endif; ?>
+                                                        <?php
+                                                    }  
+                                                    ?>
+                                                </div>
+                                                <?php  
+                                                }
+
+                                            ?>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
+
+                            <?php
+                            //@mitesh@27052025#AllowEditSecondaryForm
+                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))
+                            {
+                                $repeatLabel = $audit_data->is_repeat_label;
+                                $last_section_repeat_id = $audit_data->last_section_repeat_id;
+                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+                                ?>
+                                <p>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <a href="<?=$redirectionUrl?>">
+                                            <button type="button" class="btn btn-sm repeat-section-btn rounded"><i class="fa fa-plus mr-2"></i>
+                                                <?=$repeatLabel?>
+                                            </button>
+                                        </a> 
+                                    </div>
+                                </div>
+                                </p>
+                                <?php
+                            }
+                            ?>
 
                             <?php if ($value->is_qty_apr_btn) : ?>
                                 <form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store"
@@ -356,7 +639,9 @@ $audit_detail = $activity_details->audit_detail;
                         </div>
                         <hr />
                     </div>
-                <?php } ?>
+                <?php 
+                $currentIndex++;
+                } ?>
             </div>
         </div>
     <?php } ?>
@@ -466,7 +751,7 @@ $this->load->view("layout/image_preview");
             url: site_url + "admin/web/formviaform/webaudit/mainform/audit-edit-view",
             data: {
                 fvf_main_ans_id: fvf_main_ans_id,
-                formID: <?= $formID; ?>, //@shraddha@23052024- pass form id
+                formID: '<?= $formID; ?>', //@shraddha@23052024- pass form id
                 fvf_section_id: fvf_section_id //@shraddha@24052024- add sectionID attr
             },
             success: function(data) {
@@ -474,7 +759,9 @@ $this->load->view("layout/image_preview");
                 $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`).modal({
                     backdrop: 'static',
                     keyboard: false
-                }).modal('toggle');;
+                }).modal('toggle').on('shown.bs.modal', function () {
+                    $(".ex5").slider('relayout'); // @mitesh@11082025
+                });
 
                 //@shraddha@23052024- search functionality
                 $(".DynamicSelect").select2({
@@ -489,6 +776,12 @@ $this->load->view("layout/image_preview");
 
     //@kiran@03052024 - screen freeze on NC click issue resolved by adding fvf_main_audit_id in click and content model
     $(document).on('click', '.nc<?= $other_data->fvf_main_audit_id; ?>', function(e) {
+
+        //@mitesh@27052025#AllowEditSecondaryForm
+        if ($(e.target).closest('a').length) {
+            return; // Skip the rest of the handler
+        }
+
         var fvf_main_ans_id = $(this).attr("rel");
         var fvf_main_audit_id = <?= $auditId ?>;
         $.ajax({

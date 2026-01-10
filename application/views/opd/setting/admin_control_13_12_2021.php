@@ -216,7 +216,7 @@ $this->load->view("layout/header");
     #sample_6 > thead{
       text-align: left;
       font-size: 13px;
-      background: rgb(17,28,49) !important;
+      background: rgb(30,62,158) !important;
       color: white;
       vertical-align: middle;
       border: 0;

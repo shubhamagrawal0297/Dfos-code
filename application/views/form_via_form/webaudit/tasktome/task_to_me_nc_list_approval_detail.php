@@ -140,6 +140,18 @@ padding-right: 142.8625px !important;
 					</h3>
 				</div>
 				<div class="float-right mt-3 mr-3">
+					<?php
+					//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
+					if($dynamic_button)
+					{
+						foreach($dynamicButtonData as $dynamic_button_data)
+						{
+						?>
+						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
+						<?php
+						}
+					}
+					?>
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a> -->
 				</div>
@@ -160,18 +172,36 @@ padding-right: 142.8625px !important;
 				</div> -->
 			<!-- </div> -->
 			<?php //$this->load->view("layout/flash_messages"); //@kiran@27062024 ?>
-			<div id="tabular-view" >
+			<div id="tabular-view">
+				<?php
+				if($_SERVER['HTTP_HOST'] == HERO_URL)
+				{
+					$selectedModuleId = $this->module_id;
+					$moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ($selectedModuleId)")->row();
+					if($moduleDepartment)
+					{
+						$modDept = $moduleDepartment->module_department;
+						if(in_array($modDept, [2]))
+						{
+							?>
+							<a style="float: right;margin-bottom: 25px;" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+							<?php
+						}
+					}
+				}
+				?>
 			<!-- <div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:block;' ?>"> -->
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post">
-				<table id="sample_1" class="table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+				<table id="sample_1" class="table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 					<thead>
 						<tr>
 							<th></th>
 							
-							<th><?= $dynamic_labels->app_question ?></th>
-							<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
-								<th><?= $dynamic_labels->app_answer ?></th>
+							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
+							
+							<?php if ($data->answer !== '') { ?>
+								<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
 							<?php } ?>
                             
 							<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -219,6 +249,7 @@ padding-right: 142.8625px !important;
 							$this->db->from('form_via_form_main_audits a');
 							$this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
                             $this->db->where('nc_id', $data->answer_id);
+							$this->db->order_by('a.fvf_main_audit_id', 'DESC');//@kiran@01092025 - NC approval detail - show latest audit submitted against NC first
 							$query = $this->db->get();
                             $auditDetails1 = $query->result(); 
 							$numRows = $query->num_rows();
@@ -247,39 +278,14 @@ padding-right: 142.8625px !important;
 								<td>
 								<?= $data->question_name ?>
 								</td>
-								
-								<!-- @mitesh@31032025 DisplayPrefixInBold-->
-								<?php if($data->answer_json ){
-								?>
-								<p>
-									<?php 
-									foreach($data->answer_json as $ans)
-									{
-										?>
-										<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-										<?php
-									}
-								?>
-								</p>
-								<?php
-								?>
-							<?php } ?>
-
-								<!-- @mitesh@31032025 DisplayPrefixInBold-->
-								<?php if($data->answer_json ) { ?>
-								<p>
-									<?php 
-									foreach($data->answer_json as $ans)
-									{
-										?>
-										<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-										<?php
-									}
-								?>
-								</p>
-								<?php
-								?>
+								<!-- @uditprajapati@13062024-Add answer column in table 
+								 //@kiran@06092025 - column mismatch issue resolved -->
+                                <?php if ($data->answer !== '') { ?>
+								<td>
+									<?= $data->answer ?>
+								</td>
 								<?php } ?>
+							
                                 
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
 									<td><?= $data->audited_by ?></td>

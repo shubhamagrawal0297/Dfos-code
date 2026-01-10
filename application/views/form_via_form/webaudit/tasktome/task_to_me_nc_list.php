@@ -152,3 +152,7 @@
 	// 	minimumResultsForSearch: Infinity
 	// });
 </script>
+<?php
+//@mitesh@10062025#Activity_List_Image_Preview
+$this->load->view("layout/image_preview");
+?>

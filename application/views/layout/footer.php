@@ -151,10 +151,52 @@
 </style>
 <script type="text/javascript">
 	$(function() {
+
+		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
+		$(".m-menu__link").hover(
+			function() { // Mouse enter (hover in)
+				var $link = $(this);
+				// Skip if parent <li> has a submenu (m-menu__submenu)
+				if ($link.parents("ul").hasClass("m-menu__subnav")) {
+					return; // Exit hover function
+				}
+				var img = $link.find('img');
+				var src = img.attr('src');
+				img.attr('data-original-src', src); // Store original src
+				img.attr('src', src.replace('/new/', '/new_white/')); // Change to white
+			},
+			function() { // Mouse leave (hover out)
+				var $link = $(this);
+				// Skip if parent <li> has a submenu
+				if ($link.closest("ul").hasClass("m-menu__subnav")) {
+					return;
+				}
+				var img = $link.find('img');
+				var originalSrc = img.attr('data-original-src');
+				if (originalSrc && !$link.hasClass('m-menu__item--active')) {
+					img.attr('src', originalSrc); // Revert to original (if not active)
+				}
+			}
+		);
+		$("#m_aside_left_minimize_toggle").on('toggle', function() {
+			$(".m-brand__tools").toggleClass("m-brand__tools--minimized");
+			$(".m-menu__submenu").toggleClass("m-menu__submenu--minimized");
+		});
+		//end@kiran@18082025#sidebardesign
+
 		var url = window.location.href;
 		$(".m-menu__nav a").each(function() {
 			if (url == (this.href)) {
-				$(this).closest("li").addClass("m-menu__item--active");
+				//$(this).closest("li").addClass("m-menu__item--active");//@kiran@12082025#sidebardesign - line commented
+				$(this).closest("li").find('a').addClass("m-menu__item--active"); //@kiran@12082025#sidebardesign - line added sidebar new design
+
+				//@kiran@18082025#sidebardesign - This code is used to change the image source when the sidebar is active
+				var $link = $(this);
+				var img = $link.find('img');
+				var src = img.attr('src');
+				img.attr('data-original-src', src); // Store original src
+				img.attr('src', src.replace('/new/', '/new_white/')); // Change to white
+				//end@kiran@18082025#sidebardesign
 			}
 		});
 		$(".m-menu__subnav a").each(function() {
@@ -217,7 +259,64 @@
 			}
 		}, 1000);
 
+		//@mitesh@04082025#deleteConfirmationwithSweetAlert
+		$('.delete-form').on('submit', function(e) {
+			e.preventDefault(); // Stop immediate submission
+
+			var form = this;
+
+			Swal.fire({
+				title: 'Are you sure?',
+				text: "You won't be able to revert this action!",
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#d33',
+				cancelButtonColor: '#3085d6',
+				confirmButtonText: 'Yes, delete it!',
+				cancelButtonText: 'Cancel'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					form.submit(); // Proceed only if confirmed
+				}
+			});
+		});
+
 	});
+	$(document).ready(function () {
+        //ajaxTableLoad();
+        $('.hidden').css('visibility', 'visible');
+    });
+	
+	$(document).on('change', '.design_change', function(e) {
+        e.preventDefault(); // Prevent immediate toggle
+        var $this = $(this);
+        var status_state = e.target.checked;
+		var theme = 1; // Default theme value
+        if(status_state == true) {
+			theme = 2; // Set theme to 2 if checkbox is checked
+            var redirection_url = site_url + 'admin/dashboard/new';
+        } else {
+            var redirection_url = site_url + 'admin/dashboard';
+        }
+
+		$.ajax({
+			type: 'POST',
+			beforeSend: function() {
+				$('#loading_ajax').show();
+			},
+			url: site_url + "admin/DashboardController/setTheme",
+			data: {
+				theme: theme,
+			},
+			global: false,
+			success: function(response) {
+				window.location = redirection_url;
+			},
+			complete: function() {
+				$('#loading_ajax').hide();
+			}
+		});
+    });
 </script>
 <script type="text/javascript">
 	var timeout = 7000; // in miliseconds (3*1000)
@@ -361,3 +460,73 @@
 		}
 	}
 </script>
+<!-- @kiran@22082025#sidebardesign - Show tooltip on icon hover only if body has m-brand--minimize-->
+<script>
+	document.addEventListener('DOMContentLoaded', function() {
+		// Get all menu link images
+		const menuIcons = document.querySelectorAll('.m-menu__link-icon-img');
+		
+		// Create a tooltip element
+		const tooltip = document.createElement('div');
+		tooltip.className = 'alt-tooltip';
+		document.body.appendChild(tooltip);
+		
+		// Style the tooltip with JavaScript
+		Object.assign(tooltip.style, {
+			position: 'absolute',
+			background: '#ffffff',
+			color: '#000000',
+			padding: '5px',
+			margin:'0px 0px 0px 15px',
+			borderRadius: '4px',
+			fontSize: '11px',
+			pointerEvents: 'none',
+			zIndex: '1000',
+			opacity: '0',
+			overflow:'hidden',
+			transition: 'opacity 0.3s ease',
+			boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)'
+		});
+		
+		// Add event listeners to each icon
+		menuIcons.forEach(icon => {
+			icon.addEventListener('mouseenter', function(e) {
+				// ✅ Show tooltip only if body has "m-brand--minimize"
+				if (document.body.classList.contains('m-brand--minimize')) {
+					const altText = this.getAttribute('alt');
+					if (altText) {
+						// Position and show the tooltip
+						const rect = this.getBoundingClientRect();
+						tooltip.textContent = altText;
+						tooltip.style.top = (rect.bottom + window.scrollY + 10) + 'px';
+						tooltip.style.left = (rect.left + window.scrollX + (rect.width / 2)) + 'px';
+						tooltip.style.transform = 'translateX(-30%)';
+						tooltip.style.opacity = '1';
+					}
+				}
+			});
+			
+			icon.addEventListener('mouseleave', function() {
+				// Hide the tooltip
+				tooltip.style.opacity = '0';
+			});
+		});
+	});
+</script>
+<!-- end -->
+
+<!-- @bhavesh@01122025 - ## Predco redirection with quthentication token code -->
+<script>
+	// Example button click to trigger redirection with secure token
+	document.getElementById('redirectPredcoUrl').addEventListener('click', async function() {
+		// Fetch the secure token from your server.
+		const token = document.getElementById('authToken').value;
+		if (!token) {
+			alert('Authentication token is missing.');
+			return;
+		}
+		// Submit form to open client URL in new tab
+		document.getElementById('clientRedirectPredcoForm').submit();
+	});
+</script>
+<!-- end -->

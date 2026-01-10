@@ -59,6 +59,7 @@ class FormViaFormMainSectionCloneController extends CI_Controller
             $section_data = array(
                 // "fvf_section_name" => $currentSectionName .' Clone',
                 "fvf_section_name" => $newSectionName ?? '',
+                "fvf_section_value" => $currentSection->fvf_section_value ?? 0,
                 "fvf_main_form_id" => $fvf_main_form_id ?? 0,
                 "fvf_section_users" => $currentSection->fvf_section_users ?? null,
                 "is_repeat_section" => $currentSection->is_repeat_section ?? 0,
@@ -198,6 +199,64 @@ class FormViaFormMainSectionCloneController extends CI_Controller
                                                         if ($insert_option_question_opn) {
                                                             $this->db->insert("form_via_form_main_fields_opt_question_options", $insert_option_question_opn);
                                                             $new_opt_question_option_id = $this->db->insert_id();
+
+                                                            //@kiran@21072025 - Improvement : When we clone any section which has second level drilldown in dropdown answer type, then second level conditions should also be copied.
+                                                            $where_relational = array("rel_opt_question_id" => $value_op_qn->opt_question_id, 
+                                                            "rel_option_id"=>$value_opqn_opn->ans_opt_question_id,
+                                                            "deleted_at" => "0000-00-00 00:00:00");
+                                                            $relational_questions = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions", $where_relational);
+                                                            if(!empty($relational_questions)){
+                                                                foreach ($relational_questions as $value_relational) {
+                                                                    $insert_relationaloption_question = array();
+                                                                    foreach ($value_relational as $key_op_qn_op1 => $val_op_qn_op1) {
+                                                                        if ($key_op_qn_op1 != "opt_question_id") {
+                                                                            if ($key_op_qn_op1 == "created_at" || $key_op_qn_op1 == "updated_at") {
+                                                                                $val_op_qn_op1 = CURRENT_DATETIME;
+                                                                            }
+                                                                            if ($key_op_qn_op1 == "question_id") {
+                                                                                $val_op_qn_op1 = $new_fvf_main_field_id;
+                                                                            }
+                                                                            if ($key_op_qn_op1 == "option_id") {
+                                                                                $val_op_qn_op1 = null;
+                                                                            }
+                                                                            if ($key_op_qn_op1 == "rel_option_id") {
+                                                                                $val_op_qn_op1 = $new_opt_question_option_id;
+                                                                            }
+                                                                            if ($key_op_qn_op1 == "rel_opt_question_id") {
+                                                                                $val_op_qn_op1 = $new_opt_question_id;
+                                                                            }
+                                                                            $insert_relationaloption_question[$key_op_qn_op1] = $val_op_qn_op1;
+                                                                        }
+                                                                    }
+                                                                    if (!empty($insert_relationaloption_question)) {
+                                                                        $new_relational_opt_question_id = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insert_relationaloption_question);
+
+                                                                        $where_option_opq_opn = array("opt_question_id" => $value_relational->opt_question_id);
+                                                                        $relational_option_question_options = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_question_options", $where_option_opq_opn);
+                                                                        if(!empty($relational_option_question_options)){
+                                                                            foreach ($relational_option_question_options as $value_relational_opqn_opn) {
+                                                                                $insert_relational_option_question_opn = array();
+                                                                                foreach ($value_relational_opqn_opn as $key_relq_op => $value_relqn_op) {
+                                                                                    if ($key_relq_op != "ans_opt_question_id") {
+                                                                                        if ($key_relq_op == "created_at" || $key_relq_op == "updated_at") {
+                                                                                            $value_relqn_op = CURRENT_DATETIME;
+                                                                                        }
+                                                                                        if ($key_relq_op == "opt_question_id") {
+                                                                                            $value_relqn_op = $new_relational_opt_question_id;
+                                                                                        }
+                                                                                        $insert_relational_option_question_opn[$key_relq_op] = $value_relqn_op;
+                                                                                    }
+                                                                                }
+                                                                                if (!empty($insert_relational_option_question_opn)) {
+                                                                                    $this->db->insert("form_via_form_main_fields_opt_question_options", $insert_relational_option_question_opn);
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                            //end
+                                                            //end@kiran@21072025
                                                         }
                                                     }
                                                 }

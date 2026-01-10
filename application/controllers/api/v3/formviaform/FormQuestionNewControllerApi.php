@@ -31,6 +31,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_main_field_id = $this->input->get("fvf_main_field_id");
             $fvf_main_field_option_id = $this->input->get("fvf_main_field_option_id");
             $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //@kiran@04072024#hideqnauditedit 
+            $rel_option_id = $this->input->get("rel_option_id"); //@mitesh@02072025#HiddenQuestionDrillDown
 
             $param_req = ['fvf_main_field_id', 'fvf_main_field_option_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -39,7 +40,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             // Query to get question data
-            $hideQuestions = $this->getHideQuestions($fvf_main_field_id, $fvf_main_field_option_id);
+            $hideQuestions = $this->getHideQuestions($fvf_main_field_id, $fvf_main_field_option_id,$rel_option_id);//@mitesh@02072025#HiddenQuestionDrillDown - $rel_option_id added as argument
             if (empty($hideQuestions)):
                 $response = [
                     'status' => 'error',
@@ -55,8 +56,27 @@ class FormQuestionNewControllerApi extends REST_Controller
                 //@kiran@04072024#hideqnauditedit
                 $value->answer_object_hide = (object)array();
                 if ($fvf_main_ans_id):
-                    $arg_clone_option = array("opt_question_id" => $value->opt_question_id, "fvf_main_ans_id" => $fvf_main_ans_id);
-                    $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value")[0] ?? (object)array();
+                    if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown - If rel_option_id found then first find ref audit id and then get its answer
+                    {
+                        $getRefQuestionAuditIdQuery = "SELECT a.ref_fvf_main_op_quest_audit_id FROM form_via_form_main_opt_quest_audits a LEFT JOIN form_via_form_main_opt_quest_audits b ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id WHERE (a.fvf_main_ans_id = $fvf_main_ans_id OR b.fvf_main_ans_id = $fvf_main_ans_id) AND a.opt_question_id={$value->opt_question_id} AND a.deleted_at = '0000-00-00 00:00:00' AND b.deleted_at = '0000-00-00 00:00:00'";
+                        $getOptQuestionId = $this->db->query($getRefQuestionAuditIdQuery)->row();
+                        
+                        if($getOptQuestionId && $getOptQuestionId->ref_fvf_main_op_quest_audit_id)
+                        {
+                            //@mitesh@02072025#HiddenQuestionDrillDown - answer_type is added to get answer type from ref audit - to identify if current question answer type and previously stored answer type is same
+                            //@mitesh@25072025#NextLevelHiddenQuestionRemark - answer_remark added to get remark of hidden question
+                            $arg_clone_option = array("ref_fvf_main_op_quest_audit_id" => $getOptQuestionId->ref_fvf_main_op_quest_audit_id,"opt_question_id" => $value->opt_question_id);
+                            $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_audit_id,fvf_main_op_quest_answer_remark as answer_remark")[0] ?? (object)array();
+                        }
+                    }
+                    else //@mitesh@02072025#HiddenQuestionDrillDown - Existing code below
+                    {
+                        //@mitesh@02072025#HiddenQuestionDrillDown - answer_type is added to get answer type from ref audit - to identify if current question answer type and previously stored answer type is same
+                        //@mitesh@25072025#NextLevelHiddenQuestionRemark - answer_remark added to get remark of hidden question
+                        $arg_clone_option = array("opt_question_id" => $value->opt_question_id, "fvf_main_ans_id" => $fvf_main_ans_id);
+                        $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_answer_remark as answer_remark")[0] ?? (object)array();
+                    }
+
                     if ($value->answer_type == 'Image' && $value->answer_object_hide->answer) {
                         $path_hide = $this->ImageUpload->getAnswerImageUrl($value->answer_object_hide->answer, $value->answer_object_hide->created_at);
                         $value->answer_object_hide->answer_type_image_url = $path_hide ? $path_hide : "";
@@ -67,6 +87,21 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $questionOptions = [];
                 if (in_array($value->answer_type, ["Dropdown", "Radio", "Checkbox"])):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "opt_question_id" => $value->opt_question_id));
+                    if(!$questionOptions) //@mitesh@06082025#Remove Hidden Question if there are no options in it
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        foreach($questionOptions as $opt)
+                        {
+                            $checkOptionExist = $this->db->query('SELECT * FROM form_via_form_main_fields_opt_questions f WHERE f.rel_option_id = '.$opt->ans_opt_question_id)->num_rows();
+                            if($checkOptionExist == 0)
+                            {
+                                $opt->rel_option_exists = 0;
+                            }
+                        }
+                    }
                 endif;
                 if ($value->answer_type == 'Material' && $value->question_material):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "question_material" => $value->question_material));
@@ -89,11 +124,20 @@ class FormQuestionNewControllerApi extends REST_Controller
             $this->response($response, 400);
         }
     }
-    function getHideQuestions($question_id, $option_id)
+    function getHideQuestions($question_id, $option_id,$rel_option_id=null) //@mitesh@02072025#HiddenQuestionDrillDown - $rel_option_id added as parameter
     {
         $this->db->select('*,IFNULL(is_value,0) as is_value,IFNULL(is_value_operation,0) as is_value_operation');
         $this->db->where("question_id", $question_id);
-        $this->db->where("option_id", $option_id);
+        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown
+        {
+            $this->db->where("rel_option_id", $rel_option_id);
+            $this->db->where("option_id", null);
+            $this->db->where("rel_opt_question_id", $option_id);
+        }
+        else //@mitesh@02072025#HiddenQuestionDrillDown - Earlier default working code
+        {
+            $this->db->where("option_id", $option_id);
+        }
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $res = $this->db->get("form_via_form_main_fields_opt_questions");
         if ($res->num_rows() == 0) {
@@ -105,12 +149,43 @@ class FormQuestionNewControllerApi extends REST_Controller
     {
         $options = [];
         if (in_array($arg['answer_type'], ["Dropdown", "Radio", "Checkbox"])):
+            /*
+            #Old working query commented @mitesh@02072025#HiddenQuestionDrillDown
             $this->db->select("*");
             $this->db->where("opt_question_id", $arg['opt_question_id']);
+            $this->db->where("deleted_at", "0000-00-00 00:00:00");//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
             $res = $this->db->get("form_via_form_main_fields_opt_question_options");
             if ($res->num_rows() > 0):
                 $options = $res->result();
-            endif;
+            }
+            */
+
+            /*
+            @mitesh@02072025#HiddenQuestionDrillDown - New query
+            Reason for new query - To identify if selected option has more question (Level 2 Drilldown case)
+            - Only selected columns returned instead of select *
+            //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory - Added qoq.is_option_remark_mandatory
+            */
+
+            //@mitesh@29092025- rel_option_exists is 1 only when answer_type is Dropdown otherwise 0
+            $caseCondition = "";
+            if ($arg['answer_type'] == "Dropdown") {
+                $caseCondition .= "1 as rel_option_exists ";
+            } else {
+                $caseCondition .= "0 as rel_option_exists ";
+            }
+            
+            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,qoq.is_option_remark_mandatory,$caseCondition", false); //is_option_remark_required key added - @mitesh@24072025#NextLevelHiddenQuestionRemark
+            $this->db->from("form_via_form_main_fields_opt_question_options qoq");
+            $this->db->join("form_via_form_main_fields_opt_questions qo", "qo.rel_option_id = qoq.ans_opt_question_id", "LEFT");
+            $this->db->where("qoq.opt_question_id", $arg['opt_question_id']);
+            $this->db->where("qoq.deleted_at", "0000-00-00 00:00:00");//@mitesh@06082025
+            $this->db->group_by("qoq.ans_opt_question_id"); // Group by unique identifier from qoq
+            $res = $this->db->get();
+
+            if ($res->num_rows() > 0) {
+                $options = $res->result();
+            }
         endif;
         if ($arg['answer_type'] == 'Material'):
             $this->db->select("material_id as ans_opt_question_id,material_name as ans_opt_question_name,'Material' as answer_type");
@@ -139,6 +214,11 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
+            $alarm_id = trim($this->input->get("alarm_id")); //@mitesh@10092025#PassAlarmIdInQuestionListAPI
+
+            //@kiran@02092025#isrepeatquestion - Repeat Question Button
+            $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
+            $fvf_main_field_id_repeatqn = $fvf_main_field_id;
 
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -155,9 +235,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument
+            //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
             $isDraftClone = ($is_clone_icon || $is_draft_audit) ? 1 : 0;
-            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id);
+            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id_repeatqn);
             $sections = $this->getSections($argsn);
             if (empty($sections)):
                 $response = [
@@ -176,9 +256,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-
             $formQuestions = $this->getQuestions($argsn);
-            if (!$formData):
+            if (!$formQuestions):
                 $response = [
                     'status' => 'error',
                     'message' => 'Questions data not found'
@@ -186,14 +265,15 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-            //Get answers incase of clone of audit
+            //Get answers incase of clone of audit //@kiran@01092025#isrepeatquestion - user_id parameter added in $answersArray
             $answersArray = false;
             $auditData = null;
             if ($isDraftClone && $fvf_main_audit_id):
-                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id");
+                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id,user_id");
             endif;
             if ($fvf_main_audit_id):
-                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id")[0] ?? null;
+                //@mitesh@11062025#ScheduleIdInDraft = fvf_schedule_id column added below
+                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id,fvf_schedule_id,is_draft_save")[0] ?? null;
                 $form_unique_number = $auditData->form_unique_number; //@kiran@11072023 - Section wise audit Watermark pass form-unique-number
             endif;
 
@@ -226,6 +306,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@kiran@30042025
 
+            $apiAnswersData = []; //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
                 
@@ -236,9 +317,22 @@ class FormQuestionNewControllerApi extends REST_Controller
                 }
 
                 //@kiran@02082024#saveasdraftapikiran - Added array values function to show section-repated data in draft
-                $questions = array_values(array_filter((is_array($formQuestions)?$formQuestions:[]), function ($item) use ($fvf_section_id) {
+                $is_repeatQn = false; //@kiran@08092025#isrepeatquestion
+                $questions = array_values(array_filter((is_array($formQuestions)?$formQuestions:[]), function ($item) use ($fvf_section_id, &$is_repeatQn) {
+                    if ($item->is_repeat_question == 1) {
+                        $is_repeatQn = true;
+                    }
                     return $item->fvf_section_id == $fvf_section_id;
                 }));
+
+                //@kiran@08092025#isrepeatquestion- Repeat Question Button
+                if($isDraftClone == 1 && $section->section_repeat_id !=='' && $is_repeatQn){
+                    $argsn->section_repeat_id = $section->section_repeat_id;
+                    $argsn->section_id = $section->fvf_section_id;
+                    $questionRepeated = $this->getQuestionsWithRepeated($argsn);
+                    $questions = !empty($questionRepeated) ? $questionRepeated : $questions;
+                }
+                //end@kiran
 
                 $questionArray = [];
                 foreach ($questions as $keyqn => $question) {
@@ -249,6 +343,17 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $question->number_max_range = '0';
                     }
                     //end@kiran
+                    //@kiran@26062025
+                    if($question->number_min_range === null){
+                        $question->number_min_range = '0';
+                    }
+                    //end
+
+                    //@kiran@07082025 - Scoring step range issue
+                    if($question->fvf_main_field_type == 'Scoring'){
+                        $question->scoring_step_range = $question->scoring_step_range > 0 ? $question->scoring_step_range : "1"; //Set default scoring step range
+                    } 
+                    //end
 
                     //Default parameters
                     $question->module_id = $formData->module_id; //@kiran@09072024 - Shift answer type
@@ -284,15 +389,41 @@ class FormQuestionNewControllerApi extends REST_Controller
                     //@kiran@02082024#saveasdraftapikiran - Return answer data for draft & clone
                     if ($isDraftClone && $fvf_main_audit_id):
                         $section_repeat_id = $section->section_repeat_id ? $section->section_repeat_id : 0;
-                        $answerData = array_reduce($answersArray, function ($carry, $item) use ($fvf_main_field_id, $section_repeat_id) {
-                            if ($item->fvf_main_field_id == $fvf_main_field_id && $item->section_repeat_id == $section_repeat_id) {
+                        //@kiran@08092025#isrepeatquestion - Answer_id filter added in array_reduce function
+                        $qn_answer_id = $question->fvf_main_ans_id ? $question->fvf_main_ans_id : 0;
+                        //end@kiran
+                        $answerData = array_reduce($answersArray, function ($carry, $item) use ($fvf_main_field_id, $section_repeat_id, $qn_answer_id) {
+                            if (
+                                $item->fvf_main_field_id == $fvf_main_field_id && $item->section_repeat_id == $section_repeat_id && (
+                                (
+                                    $qn_answer_id > 0 && isset($item->fvf_main_ans_id) && $item->fvf_main_ans_id == $qn_answer_id) ||
+                                    ($qn_answer_id == 0)
+                                )
+                            ) {
                                 return $item;
                             }
                             return $carry;
                         }, null);
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
+
+                            //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
+                            $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
+                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id){
+                                $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
+                            }
+                            //end
+
+                            //@kiran@25092025 - On clonning pass answers user_id as login user_id
+                            if($is_clone_icon == 1) {
+                                $answerData->user_id = $user_id;
+                            }
+                            //end
+                            
                             $question->answer_object = $this->getAuditCloneData($answerData);
+
+                            //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
+                            $apiAnswersData[$fvf_main_field_id][] = $question->answer_object->answer ?? ''; 
                         endif;
                     endif;
                     //End Clone //End@kiran@02082024#saveasdraftapikiran
@@ -391,6 +522,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                                     $fieldop->is_parent_question = 1; //Hide Question Available Based on this parameter hide question api being called on app end
                                 endif;
 
+                                //@kiran@12062025 - Process termination question level check termination node added or not
+                                $is_terminationflow = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector",array("nodeName"=>'non-conformity',"left_node_id"=>$question->fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"),"left_node_id");
+                                if(!$is_terminationflow){
+                                    $fieldop->is_process_termination = '0';
+                                }
+                                //end
+
                             endif;
                             $fieldop->option_questions = $optionQuestionsAr ?? [];
                             $fieldNewData[] = $fieldop;
@@ -410,6 +548,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&token=' . $token; 
                             $api_url .= '&url=' . site_url();
                             $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
+                            $api_url .= '&fvf_form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
+                            $api_url .= '&alarm_id=' . ($alarm_id); // @mitesh@10092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
@@ -467,10 +607,35 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                     // @kiran@30042025
                     
+                    //@kiran@01092025#isrepeatquestion - Set default value if not available
+                    $question->repeat_question_label = $question->repeat_question_label ?? 'Repeat Question';
+                    //@kiran@24092025#isrepeatquestion - Remove the "Add Observation" button on the question screen if the user arrives by clicking the "Add Observation" button from the detail screen
+                    if($fvf_main_field_id_repeatqn){
+                        $question->is_repeat_question = "0";
+                    }
+                    
                     $questionArray[] = $question;
                 }
                 $section->question_data = $questionArray;
+
+                //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
+                if ($isDraftClone && $fvf_main_audit_id)
+                {
+                    $section->saved_api_answer_data = $apiAnswersData;
+                }
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
+
+                //@kiran@16092025#isrepeatquestion- Repeat Question Button - To hide repeat section button
+                if($fvf_main_field_id_repeatqn){
+                    $section->is_repeat_section = "0";
+                }
+                //end
+
+                //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+                $auditStatus = $this->getSectionAuditStatus($section, $user_id, $fvf_main_audit_id);
+                $section->section_audit_status = $auditStatus['section_audit_status'];
+                $section->section_audit_status_new = $auditStatus['section_audit_status_new'];
+                //end@kiran@14102025
 
                 //@kiran@02082024#saveasdraftapikiran
                 if ($isDraftClone):
@@ -570,7 +735,15 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "infra_label" => $infra_label,
 
                 "fvf_main_resources" => $fvf_main_resources ? $fvf_main_resources : [],
-                "fvf_main_subresources" => []
+                "fvf_main_subresources" => [],
+                "drilldown_enabled_answer_types" => [ //@mitesh@20052025#DrillDownSelectedValuesJsonDynamic
+                    "DrillDown",
+                    "Api",
+                    "Number",
+                    "Date",
+                    "DateTime"
+                ],
+                "is_api_validation"=>$formData->is_api_validation //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
@@ -632,7 +805,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->db->where("ans.fvf_section_id", $arg->section_id);
             endif;
             $this->db->group_by('fvfms.fvf_section_id');
-            $this->db->group_by('ans.section_repeat_id');
+            //@kiran@07102025 - Bug - While Submission, showing double/repeated sections Dabur dfos.co
+            //$this->db->group_by('ans.section_repeat_id');
+            $this->db->group_by('IFNULL(ans.section_repeat_id, 0)');
+            //end@kiran
             //$this->db->order_by('fvfms.order_sequence', 'asc');
             $this->db->order_by("CASE WHEN (fvfms.order_sequence = 0 OR fvfms.order_sequence IS NULL) THEN fvfms.fvf_section_id ELSE fvfms.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
             $res = $this->db->get();
@@ -684,10 +860,35 @@ class FormQuestionNewControllerApi extends REST_Controller
         if ($arg->section_id) {
             $this->db->where("fvf_section_id", $arg->section_id);
         }
+        //@kiran@02092025#isrepeatquestion - Filter question for repeat question section
+        if ($arg->fvf_main_field_id) {
+            $this->db->where("fvf_main_field_id", $arg->fvf_main_field_id);
+        }
+        //end@kiran@02092025
         $res = $this->db->get();
         if ($res->num_rows() == 0) return array();
         return $res->result();
     }
+    //@kiran@08092025#isrepeatquestion - If repeat question button then get question with repeated else normal question fetch
+    function getQuestionsWithRepeated($arg){
+        $this->db
+            ->select('ans.fvf_main_ans_id,qn.*,IFNULL(qn.fvf_main_field_image,"") as fvf_main_field_image,IFNULL(qn.fvf_main_field_video,"") as fvf_main_field_video,IFNULL(qn.fvf_main_field_pdf,"") as fvf_main_field_pdf,IFNULL(qn.fvf_main_field_workflow_targetdate,"") as fvf_main_field_workflow_targetdate')
+            ->from('form_via_form_main_audit_answers ans')
+            ->join('form_via_form_main_fields qn', 'ans.fvf_main_field_id = qn.fvf_main_field_id', 'inner')
+            ->where('qn.fvf_main_form_id', $arg->form_id)
+            ->where('qn.deleted_at', '0000-00-00 00:00:00')
+            ->where('(qn.is_hide_question = 0 OR qn.is_hide_question IS NULL)')
+            ->where('ans.deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (qn.order_sequence = 0 OR qn.order_sequence IS NULL) THEN qn.fvf_main_field_id ELSE qn.order_sequence END", "ASC");
+        $this->db->where("qn.fvf_section_id", $arg->section_id);
+        $this->db->where("ans.section_repeat_id", $arg->section_repeat_id);
+        $this->db->where("ans.fvf_main_audit_id", $arg->audit_id);
+        $res = $this->db->get();
+        if ($res->num_rows() == 0) return array();
+        return $res->result();
+    }
+    //end@kiran@08092025
+
     function getQuestionOptions($questionData)
     {
         $question_id = $questionData->fvf_main_field_id;
@@ -932,19 +1133,18 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $section->fvf_main_audit_id = $fvf_main_audit_id ? $fvf_main_audit_id : '';
                 $section->section_audit_status = "Pending";
 
-                /*
-                    section_audit_status_new Possible status
-                    1 : Pending
-                    2 : Completed
-                    3 : Disabled OR not assiged to login user
-                    4 : Draft
-                */
-                $section->section_audit_status_new = 1;
+                //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+                $auditStatus = $this->getSectionAuditStatus($section, $user_id, $fvf_main_audit_id);
+                $section->section_audit_status = $auditStatus['section_audit_status'];
+                $section->section_audit_status_new = $auditStatus['section_audit_status_new'];
+                //end@kiran@14102025
+                
+                /*$section->section_audit_status_new = 1;
                 $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
                 if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)):
                     $section->section_audit_status_new = 3;
                     $section->section_audit_status = "Disabled";
-                endif;
+                endif;*///code commented @kiran@14102025 -
 
                 if ($fvf_main_audit_id):
 
@@ -1150,7 +1350,7 @@ class FormQuestionNewControllerApi extends REST_Controller
     }
 
     //@kiran@10042025#sectionAnswerReferenceRequired - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API
-    private function showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id = null) {
+    private function showAlertForRequiredSection_12062025_kiran($section, $requiredSectionData, $fvf_main_audit_id = null) {
         // Initialize alert properties
         $section->is_section_alert = 0;
         $section->section_alert_message = null;
@@ -1204,10 +1404,130 @@ class FormQuestionNewControllerApi extends REST_Controller
             $this->setSectionAlert($section, $message);
         }
     }
+    //@kiran@12062025 - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API
+    private function showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id = null) {
+        // Initialize alert properties to default values
+        $section->is_section_alert = 0;
+        $section->section_alert_message = null;
+        
+        // Early return if there's no required section or data is missing
+        if (!$section->required_section_id || !$requiredSectionData) return false;
+        
+        // Case 1: When no audit ID is provided - show basic dependency message
+        if (!$fvf_main_audit_id) {
+            $this->setSectionAlert($section, "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}");
+            return;
+        }
+        
+        // Check if the required section has been audited/completed
+        $isAudited = $this->db->select('ans.fvf_main_audit_id')
+            ->from("form_via_form_main_audit_answers ans")
+            ->join("form_via_form_main_fields fs", "fs.fvf_main_field_id = ans.fvf_main_field_id")
+            ->where('fs.fvf_main_form_id', $requiredSectionData->fvf_main_form_id)
+            ->where('ans.fvf_section_id', $requiredSectionData->fvf_section_id)
+            ->where("ans.fvf_main_audit_id", $fvf_main_audit_id)
+            ->get()->row();
+            
+        // Case 2: Required section not completed - show basic dependency message
+        if (!$isAudited) {
+            $this->setSectionAlert($section, "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}");
+            return;
+        }
+        
+        // Case 3: Check for pending reference audits (if this section requires them)
+        if ($section->is_referenceaudit_filled == 1) {
+            // Check if reference audit exists for the required section
+            $hasReference = $this->db->select('ans.reference_audit_id')
+                ->from("form_via_form_main_audit_answers ans")
+                ->join("form_via_form_main_fields fs", "fs.fvf_main_field_id = ans.fvf_main_field_id")
+                ->where('fs.fvf_main_form_id', $requiredSectionData->fvf_main_form_id)
+                ->where('ans.fvf_section_id', $requiredSectionData->fvf_section_id)
+                ->where("ans.fvf_main_audit_id", $fvf_main_audit_id)
+                ->where('fs.is_answer_reference_audit', 1)
+                ->where('ans.reference_audit_id !=', null)
+                ->get()->row();
+                
+            // If reference audit is missing, show specific warning
+            if (!$hasReference) {
+                // Get the question name for the reference audit field
+                $referenceQn = $this->Sitefunction->fetchDataSingleRow(
+                    "form_via_form_main_fields",
+                    [
+                        "fvf_section_id" => $requiredSectionData->fvf_section_id,
+                        "fvf_main_form_id" => $requiredSectionData->fvf_main_form_id,
+                        "is_answer_reference_audit" => 1,
+                        "deleted_at" => '0000-00-00 00:00:00'
+                    ],
+                    'fvf_main_field_name'
+                );
+                
+                // Use custom field name or fallback to "PQCS audit"
+                $refName = $referenceQn ? $referenceQn->fvf_main_field_name : 'PQCS audit';
+                $this->setSectionAlert($section, "{$refName} pending which is available under {$requiredSectionData->fvf_section_name}");
+            }
+        }
+    }
     /** Helper method to set section alert properties */
     private function setSectionAlert($section, $message) {
         $section->is_section_alert = 1;
         $section->section_alert_message = $message;
     }
     //end@kiran@10042025#sectionAnswerReferenceRequired
+
+    //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+    function getSectionAuditStatus($section, $user_id, $fvf_main_audit_id) 
+    {
+        /*
+            section_audit_status_new Possible status
+            1 : Pending
+            2 : Completed
+            3 : Disabled OR not assiged to login user
+            4 : Draft
+        */
+            
+        $status = [
+            'section_audit_status' => "Pending",
+            'section_audit_status_new' => 1
+        ];
+        // Check if user is assigned to this section
+        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
+        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)) {
+            $status['section_audit_status_new'] = 3;
+            $status['section_audit_status'] = "Disabled";
+            return $status;
+        }
+        // Only check completion status if we have an audit ID
+        if ($fvf_main_audit_id) {
+            // Check if section is completed
+            $this->db->select('fa.fvf_main_ans_id')
+                ->from('form_via_form_main_audit_answers fa')
+                ->join('form_via_form_main_fields ff', 'fa.fvf_main_field_id = ff.fvf_main_field_id', 'inner')
+                ->where('fa.fvf_main_audit_id', $fvf_main_audit_id)
+                ->where('fa.fvf_section_id', $section->fvf_section_id)
+                ->where('fa.is_draft_answer', 0)
+                ->where('fa.deleted_at', '0000-00-00 00:00:00')
+                ->where('(ff.is_hide_question IS NULL OR ff.is_hide_question = 0)')
+                ->limit(1);
+            $resultAudited = $this->db->get();
+            if ($resultAudited->num_rows() > 0) {
+                $status['section_audit_status_new'] = 2;
+                $status['section_audit_status'] = "Completed";
+                return $status;
+            }
+            // Check for draft answers if section is still pending
+            $this->db->select('fvf_main_ans_id')
+                ->from('form_via_form_main_audit_answers')
+                ->where('fvf_main_audit_id', $fvf_main_audit_id)
+                ->where('fvf_section_id', $section->fvf_section_id)
+                ->where('is_draft_answer', 1)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->limit(1);
+            $resultDraft = $this->db->get();
+            if ($resultDraft->num_rows() > 0) {
+                $status['section_audit_status_new'] = 4;
+                $status['section_audit_status'] = "Draft";
+            }
+        }
+        return $status;
+    }
 }

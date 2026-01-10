@@ -38,6 +38,15 @@
         color: #aba6a6;
     }
 
+    .deleteIcon {
+        font-size: 25px;
+        float: right;
+        cursor: pointer;
+        font-weight: normal;
+        color: #e86d6d;
+        margin-right: 1%;
+    }
+
     .closeiconimage {
         position: relative;
         font-size: 20px;
@@ -108,6 +117,7 @@
     .RadioDiv>div>label {
         float: left;
         font-size: 15px;
+        width: max-content !important
     }
 
     .RadioDiv>div>input {
@@ -485,5 +495,52 @@
 		text-decoration: none!important;
         margin-left: 8px;
 	}
+    
+    .select2-container {
+        box-sizing: border-box;
+        width: 100%;
+    }
 
+    .deleteIcon.disabled {
+        pointer-events: none;   /* Prevent click */
+        opacity: 0.5;           /* Visual indication of being disabled */
+        cursor: not-allowed;
+    }
+
+    .disableAllInputs, .disableAllInputs span,.disableAllInputs i{
+        pointer-events: none !important;   /* Prevent click */
+        opacity: 0.9;
+        cursor: not-allowed;
+    }
+
+    .question-div-disable,.question-div-disable button,.question-div-disable input,.question-div-disable textarea{
+        background: #d7d4d4ff !important;
+        cursor: not-allowed !important;
+    }
+    /* .question-div-disable input[type="radio"],
+    .question-div-disable input[type="checkbox"] {
+        accent-color: gray;
+    } */
+
+    .disableAllInputs input,
+    .disableAllInputs textarea,
+    .disableAllInputs button {
+        pointer-events: none !important;
+        cursor: not-allowed;
+    }
+    /* @Nilesh@02012026#preview model css  */
+    .preview-question-card {
+        border: 1px solid #ebedf2 !important;
+        border-radius: 0.75rem !important;
+    }
+    .preview-section-header {
+        border-radius: 4px 4px 0 0;
+    }
+    .shadow-xs {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    #previewContent {
+        background-color: #f4f5f8 !important; /* Slightly grey background to make cards pop */
+    }
+    /* @end@nilesh */
 </style>

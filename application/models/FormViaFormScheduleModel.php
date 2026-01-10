@@ -126,6 +126,18 @@ Class FormViaFormScheduleModel extends CI_Model
     }
 
     public function getTotalAuditsSchedule($array_arg){
+        //@kiran@10062025 - Bug :- Backdated Schedules: Some Users are able to see backdated schedules, and in some cases, are even able to perform audits on those, which should ideally be restricted.
+        if($array_arg['shift_id']){
+            $shiftData = $this->db->select('shift_id')
+                ->where('shift_id', $array_arg['shift_id'])
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->where('end_day', '1')
+                ->get('tbl_shift');
+            if($shiftData->num_rows() > 0){
+                $array_arg['schedule_startdate'] = date('Y-m-d', strtotime('-1 day', strtotime($array_arg['schedule_startdate'])));
+            }
+        }
+        //end@kiran@10062025
         $this->db->select('fvf_main_audit_id,created_at');
         $this->db->where("DATE(created_at) BETWEEN '".$array_arg['schedule_startdate']."' AND '".$array_arg['schedule_enddate']."'");
         $this->db->where('fvf_main_form_id',$array_arg['fvf_main_form_id']);
@@ -252,6 +264,12 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$res->num_rows() > 0){
             return array();
         }
+
+        //@mitesh@29102025#ScheduleReorder
+        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('fs.schedule_order_no', 'ASC');
+        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+
         
         $result = $res->result();
 
@@ -581,6 +599,10 @@ Class FormViaFormScheduleModel extends CI_Model
         $offset = $arg['offset'];
         //$filter_status = $offset && !$filter_status ? 1 : $filter_status;
 
+        //@kiran@05112025#scheduledayselection - 397874 // Map current date to numeric day: Monday=1 ... Sunday=7
+        $today = date('N', strtotime($date));
+        //end@kiran
+
         $this->db->select("
             sd.*,
             sdinter.id,
@@ -592,11 +614,15 @@ Class FormViaFormScheduleModel extends CI_Model
             mf.is_section_wise_audit,
             mf.is_section_shift_audit,
             mf.is_section_show,
-            (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,(SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
+            mf.is_checksheet_offline,
+            (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,
+            (SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
         ");
         $this->db->from("form_via_form_schedule_intervals sdinter");
         $this->db->join("form_via_form_schedules sd","sdinter.fvf_schedule_id = sd.fvf_schedule_id");
         $this->db->join("form_via_form_main_forms mf","sd.fvf_main_form_id = mf.fvf_main_form_id"); //@kiran@02122024
+        $this->db->join("tbl_shift sh", "sd.shift_id = sh.shift_id", "LEFT"); //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API // Join shifts table
+
         $this->db->where("sd.module_id",$module_id);
         $this->db->where("fvf_schedule_status",0);//@kiran@15092023
         //@kiran for skip schedule feature (1 as skip)
@@ -613,12 +639,84 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("('".$date."' BETWEEN DATE(sd.fvf_schedule_startdate) AND DATE(sd.fvf_schedule_enddate))");
         //End
 
+        //@kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected // If sd.active_days is NULL or empty -> allow (no restriction), else require today's day to be present in active_days
+        $this->db->group_start();
+            $this->db->where("sd.active_days IS NULL");
+            $this->db->or_where("sd.active_days = ''");
+            $this->db->or_where("FIND_IN_SET(".$today.",sd.active_days) !=",0);
+        $this->db->group_end();
+        //end@kiran@05112025
+
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
+
+        //@mitesh@29102025#ScheduleReorder
+        // $this->db->order_by('sd.schedule_order_no','asc');
+        // $this->db->order_by('sd.fvf_schedule_id','desc');
+
+        $this->db->order_by('CASE WHEN sd.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('sd.schedule_order_no', 'ASC');
+        $this->db->order_by('sd.fvf_schedule_id', 'DESC');
+
+
+        // Shift time based condition
+        // $date is in 'Y-m-d' format, get current time in 'H:i:s'
+        $currentTime = date('H:i:s');
+        $currentDate = $date;
+        $todayDate = date('Y-m-d');
+
+        //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
+        // Also match working_days column of tbl_shift table
+        $currentDay = date('l', strtotime($currentDate)); // e.g., 'Monday'
+        $this->db->group_start()
+            // Option 1: No shift assigned (shift_id = 0)
+            ->where('sd.shift_id', 0)
+            ->or_group_start()
+            // Option 2: Shift is assigned (shift_id != 0)
+            ->where('sd.shift_id !=', 0)
+            ->group_start()
+            // Sub-option 2.1: Overnight shift (end_day = 1)
+            ->group_start()
+            ->where('sh.end_day', '1')
+            ->where("(
+                (TIME('".$currentTime."') >= sh.start_time) 
+                OR 
+                (TIME('".$currentTime."') < sh.end_time)
+            )", null, false)
+            ->group_start()
+                // If working_days is blank, allow all days, else check current day
+                ->where("sh.working_days = ''")
+                ->or_where("FIND_IN_SET('".$currentDay."', sh.working_days) !=", 0)
+            ->group_end()
+            ->group_end()
+            // Sub-option 2.2: Same-day shift (end_day = 0)
+            ->or_group_start()
+            ->where('sh.end_day', '0')
+            ->where("(
+                TIME('".$currentTime."') >= sh.start_time AND 
+                TIME('".$currentTime."') < sh.end_time
+            )", null, false)
+            ->group_start()
+                // If working_days is blank, allow all days, else check current day
+                ->where("sh.working_days = ''")
+                ->or_where("FIND_IN_SET('".$currentDay."', sh.working_days) !=", 0)
+            ->group_end()
+            ->group_end()
+            ->group_end()
+            ->group_end()
+        ->group_end();
+        //end@kiran@01072025
+
         if($search_value): 
             $this->db->having(" ( form_name LIKE '%".$search_value."%' OR area_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' )");
         endif;
         if($filter_status == 1): 
+            //$this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");//@kiran@19082025 - line commented
+            //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
+            $this->db->group_start();
             $this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");
+            $this->db->or_where("sdinter.audit_id IS NOT NULL AND sdinter.audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00')");
+            $this->db->group_end();
+            //end@kiran
         endif;
         if($filter_status == 2): $this->db->where("sdinter.audit_id > ",0); endif;
         if($offset !==''):
@@ -628,6 +726,9 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$res->num_rows() > 0):
             return array();
         endif;
+
+       
+
         $schedules = $res->result();
 
         $infra_label = $this->Sitefunction->infraLabels(array("company_id"=>$company_id,"label_type"=>"infra"));
@@ -637,7 +738,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
             //$form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id ?? 0),"is_section_wise_audit,fvf_main_form_id,is_section_shift_audit,is_section_show")[0] ?? "";
             //@kiran@02122024 - Bug :Even after deleting checksheet, Schedule is visible for the user.
-            $form_data = (object) array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"is_section_wise_audit"=>$scheduledata->is_section_wise_audit,"is_section_shift_audit"=>$scheduledata->is_section_shift_audit,"is_section_show"=>$scheduledata->is_section_show);
+            $form_data = (object) array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"is_section_wise_audit"=>$scheduledata->is_section_wise_audit,"is_section_shift_audit"=>$scheduledata->is_section_shift_audit,"is_section_show"=>$scheduledata->is_section_show,"is_checksheet_offline"=>$scheduledata->is_checksheet_offline);
 
             $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$scheduledata->plant_id ?? 0),"plant_name")[0] ?? "";
             $subresource_data = $this->Sitefunction->fetchData("subresources",array("subresource_id"=>$scheduledata->subresource_id),"subresource_name")[0] ?? "";
@@ -685,16 +786,18 @@ Class FormViaFormScheduleModel extends CI_Model
                 "area_label"=>$infra_label->area ?? "",
                 "resource_label"=>$infra_label->resource ?? "",
                 "subresource_label"=>$infra_label->subresource ?? "",
+                "is_checksheet_offline" => $form_data->is_checksheet_offline //@kiran@14102025#checksheetofflineapi
             );
 
             $return_response['schedule_audit_status'] = $scheduledata->audit_id > 0 ? 'Completed' : 'Pending';
 
             $return_response['is_daily_frequency'] = 0;
             if($scheduledata->fvf_schedule_frequency == 'Daily' && $scheduledata->fvf_schedule_frequency_daily):
-                $array_check = array("schedule_startdate"=>$scheduledata->startdate,"schedule_enddate"=>$scheduledata->enddate,"fvf_schedule_id"=>$scheduledata->fvf_schedule_id,"fvf_main_form_id"=>$scheduledata->fvf_main_form_id);
+                $array_check = array("schedule_startdate"=>$scheduledata->startdate,"schedule_enddate"=>$scheduledata->enddate,"fvf_schedule_id"=>$scheduledata->fvf_schedule_id,"fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"shift_id"=>$scheduledata->shift_id);
                 $return_response['audit_done_today'] = $this->FormViaFormScheduleModel->getTotalAuditsSchedule($array_check);
                 $return_response['audit_total_today'] = $scheduledata->fvf_schedule_frequency_daily;
-                if($scheduledata->fvf_schedule_frequency_daily > $return_response['audit_done_today'] && $return_response['schedule_audit_status'] == 'Completed'):
+                //@kiran@10062025 - Bug :- Backdated Schedules: Some Users are able to see backdated schedules, and in some cases, are even able to perform audits on those, which should ideally be restricted. (Current Date comparison added)
+                if($scheduledata->fvf_schedule_frequency_daily > $return_response['audit_done_today'] && $return_response['schedule_audit_status'] == 'Completed' && $date == date('Y-m-d',strtotime(CURRENT_DATETIME))):
                     $return_response['is_daily_frequency'] = 1;
                 endif;
             endif;
@@ -712,6 +815,74 @@ Class FormViaFormScheduleModel extends CI_Model
                 }
             }
 
+            //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
+            if($scheduledata->audit_id){
+                $auditData = $this->db->select('fvf_main_audit_id, is_draft_save')
+                    ->from('form_via_form_main_audits')
+                    ->where('fvf_schedule_interval_id' , $scheduledata->id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('fvf_main_audit_id', 'DESC')
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if($auditData){
+                    $return_response['fvf_main_audit_id'] = $auditData->fvf_main_audit_id;
+                    if($auditData->is_draft_save == 1){
+                        $return_response['schedule_audit_status'] = "Draft"; //Show color code as blue in case of audit saved as draft
+                        $return_response['is_daily_frequency'] = 0; 
+                    }
+                }
+            }
+            //end@kiran@19082025
+            
+            //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button ////@kiran@22122025 - Bug :-Once pm (schedule) done reschedule option should not be visible or clickable
+            $return_response['reschedule_data'] = null;
+            if($return_response['schedule_audit_status'] == 'Pending')
+            {
+                $rescheduleButtonData = $this->db->select('title as button_name,url as button_url,checksheet_id,disp_new_tab')
+                    ->from('modules_url')
+                    ->where('module_id' , $scheduledata->module_id)
+                    ->where('checksheet_id' , $scheduledata->fvf_main_form_id)
+                    ->where('is_button_location',12)
+                    ->where('button_url_type','1')
+                    ->where("url != '' AND url IS NOT NULL")
+                    ->get()
+                    ->row();
+                if($rescheduleButtonData){
+                    $reschedule_data['reschedule_btn_status'] = $date == $todayDate ? 1 : 0; //0 : Hide button , 1 as Pending(Blue), 2 : Completed(Green)
+                    $reschedule_data['reschedule_button_name'] = $rescheduleButtonData->button_name;
+                    $reschedule_data['fvf_main_form_id'] = $rescheduleButtonData->checksheet_id;
+                    $reschedule_data['reschedule_button_url'] = $rescheduleButtonData->button_url;
+                    $reschedule_data['disp_new_tab'] = $rescheduleButtonData->disp_new_tab;
+                    
+                    $reschedule_data['reschedule_form_id'] = null;
+                    $reschedule_data['reschedule_audit_id'] = null;
+                    // Extract form id from URL (e.g., .../formfields/8670) Find reschedule audit id for current user for current date
+                    if (preg_match('/formfields\/(\d+)/', $rescheduleButtonData->button_url, $matches)) {
+                        $reschedule_data['reschedule_form_id'] = $matches[1];
+                    }
+                    if($reschedule_data['reschedule_form_id']){
+                        $findAuditData = $this->db->select('fvf_main_audit_id')
+                            ->from('form_via_form_main_audits')
+                            ->where('fvf_main_form_id' , $reschedule_data['reschedule_form_id'])
+                            ->where('user_id' , $user_id)
+                            ->where('DATE(created_at)',$date) //Calendar selected date
+                            ->where('deleted_at', '0000-00-00 00:00:00')
+                            ->where('bot_engine',$scheduledata->fvf_schedule_id) //@kiran@16092025#reschedulebutton - In the bot_engine, we store the value passed as the botref_schedule_id parameter in the submit API as the re-scheduled schedule ID.
+                            ->order_by('fvf_main_audit_id', 'DESC')
+                            ->limit(1)
+                            ->get()
+                            ->row();
+                        if($findAuditData){
+                            $reschedule_data['reschedule_btn_status'] = 2; //1 as Pending(Blue), 2 : Completed(Green)
+                            $reschedule_data['reschedule_audit_id'] = $findAuditData->fvf_main_audit_id;
+                        }
+                    }
+                    $return_response['reschedule_data'] = $reschedule_data;
+                }
+            }
+            //end@kiran@03092025
+
             $data[] = $return_response;
 
         endforeach;
@@ -722,12 +893,20 @@ Class FormViaFormScheduleModel extends CI_Model
 
     public function getAllSchedules($arg){
 
-        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
+        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,fs.active_days,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
         $this->db->from("form_via_form_schedules fs");
         $this->db->join("form_via_form_main_forms fm","fs.fvf_main_form_id = fm.fvf_main_form_id");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
+        //@mitesh@29102025#ScheduleReorder
+        // $this->db->order_by("fs.schedule_order_no",'asc');
+        // $this->db->order_by("fs.fvf_schedule_id",'desc');
+
+        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by('fs.schedule_order_no', 'ASC');
+        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+
 
         // @maulik@28012025 ## frequency_filter
         if($arg['frequency'] != '' && ($arg['frequency'] == 1)){
@@ -787,14 +966,19 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->resource_name = $resource_data->location_name ?? "";
             $value->subresource_name = $subresource_data->subresource_name ?? "";
             
-            $value->fvf_schedule_startdate = date('m/d/Y',strtotime($value->fvf_schedule_startdate));
-            $value->fvf_schedule_enddate = date('m/d/Y',strtotime($value->fvf_schedule_enddate));
+            $value->fvf_schedule_startdate = date('d-m-Y',strtotime($value->fvf_schedule_startdate));
+            $value->fvf_schedule_enddate = date('d-m-Y',strtotime($value->fvf_schedule_enddate));
 
             $value->fvf_schedule_type_name = $value->fvf_schedule_type == 1 ? 'Dynamic' : 'Static';
             $value->is_allow_once_name = $value->is_allow_once ? "Yes" : "No";
             $value->is_not_planned = $value->is_not_planned ? "Yes" : "No";
 
             $value->fvf_schedule_frequency_name = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." - (".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
+            
+            //@kiran@10112025#scheduledayselection - 397874
+            $active_days_selection = $this->getScheduleActiveDaysName($value->active_days);
+            $value->active_days = $active_days_selection ?? "All Days";
+            //end@kiran
 
             $data[] = $value;
             
@@ -1079,6 +1263,70 @@ Class FormViaFormScheduleModel extends CI_Model
             ->row();
         return $nodeData ? $nodeData : false;
     }
+
+    //@kiran@05112025#scheduledayselection - 397874
+    function getScheduleActiveDaysName($active_days){
+        if(!$active_days) return "All Days";
+        $dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+        $active_days_names = [];
+        $active_days_array = explode(',',$active_days);
+        foreach($active_days_array as $day_index){
+            $day_index = trim($day_index);
+            if(is_numeric($day_index) && isset($dayFull[$day_index - 1])){
+                $active_days_names[] = $dayFull[$day_index - 1];
+            }
+        }
+        $active_days_names = implode(', ',$active_days_names);
+        return $active_days_names;
+    }
+    function getScheduleActiveDaysValue($active_days){
+        if(!$active_days) return null;
+        if($active_days == 'All Days') return null;
+        $dayMap = [
+            'monday'    => 1,
+            'tuesday'   => 2,
+            'wednesday' => 3,
+            'thursday'  => 4,
+            'friday'    => 5,
+            'saturday'  => 6,
+            'sunday'    => 7,
+        ];
+
+        $parts = explode(',', $active_days);
+        $numbers = [];
+
+        foreach($parts as $part){
+            $token = strtolower(trim($part));
+            if($token === '') continue;
+
+            // If already numeric and in valid range, accept it
+            if(is_numeric($token)){
+                $n = (int)$token;
+                if($n >= 1 && $n <= 7) $numbers[] = $n;
+                continue;
+            }
+
+            // Exact match to full name
+            if(isset($dayMap[$token])){
+                $numbers[] = $dayMap[$token];
+                continue;
+            }
+
+            // Try prefix match (e.g., "mon" -> "monday")
+            foreach($dayMap as $name => $num){
+                if(strpos($name, $token) === 0 || strpos($token, $name) === 0){
+                    $numbers[] = $num;
+                    break;
+                }
+            }
+        }
+
+        // Remove duplicates while preserving order
+        $numbers = array_values(array_unique($numbers));
+
+        return count($numbers) ? implode(',', $numbers) : null;
+    }
+    //end@kiran@05112025
 
 }
 

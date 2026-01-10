@@ -3,13 +3,19 @@
 $user_data = $this->session->userdata("is_user_logged_in");
 $company_data = $this->session->userdata("company_data");
 
+//$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+$selected_theme = 2;
+if (is_url_in_patterns()){
+	$selected_theme = 2; // @bhavesh@15072025 - If URL matches pattern, set to new theme
+}
+
 // Extract individual fields
 $user_id = $user_data['USER_ID'];
 $user_role = $user_data['USER_ROLE'];
 $user_name = $user_data['USER_NAME'];
 $company_name = $company_data['company_name'];
-$theme_color = $company_data['theme_color'];
-$font_color = $company_data['font_color'] ?? '#ffffff';//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+$theme_color = ($selected_theme == 2) ? '#fff' : ((isset($design_option) && $design_option) ? '#fff' : $company_data['theme_color']);
+$font_color = ($selected_theme == 2) ? '#45464E' : ((isset($design_option) && $design_option) ? '#45464E' : ($company_data['font_color'] ?? '#ffffff'));//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $user_data['module_name'];
 $email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
 $module_id = $user_data['module_id'];
@@ -19,9 +25,9 @@ $selected_module = isset($user_data['selected_module']) ? $user_data['selected_m
 // Fetch logo data
 $array_logo = array("name_logo" => "yes", "login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
+//$name_logo = ((isset($design_option) && $design_option) || $selected_theme == 2) ? site_url() . '/assets/image_used/logo_n1.png'  : $logo_data['name_logo'];
 $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
-
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
 ?>
@@ -34,13 +40,24 @@ $login_logo = $logo_data['login_logo'];
 	<title>
 		<?= APP_TITLE; ?> | Dashboard
 	</title>
+
+	<!-- Open Graph Meta Tags -->
+	<meta property="og:title" content="DFOS" />
+	<meta property="og:description" content="<?=getWebDescription()?>" />
+	<meta property="og:url" content="<?=$_SERVER['HTTP_HOST']?>" />
+	<meta property="og:type" content="website" />
+	<meta property="og:image" content="<?=getPageLogo()?>"
+
+	<!-- Optional Twitter card for better preview -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="<?=getFavIcon()?>" />
+
 	<script type="text/javascript">
 		window.onbeforeunload = function() {
 			var data = window.confirm("Did you save your stuff?");
-
 		}
 	</script>
-	<meta name="description" content="Latest updates and statistic charts">
+	<meta name="description" content="<?=getWebDescription();?>">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta http-equiv="Cache-Control" content="no-cache" />
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -58,14 +75,21 @@ $login_logo = $logo_data['login_logo'];
 		});
 	</script>
 	<!--end::Web font -->
+	
 	<!--begin::Base Styles -->
 	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
 	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
 	<!--end::Base Styles -->
-	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/favicon.png" /> -->
-	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" /> -->
-	<link rel="shortcut icon" href="<?= $login_logo; ?>" />
+	<?php if((isset($design_option) && $design_option)) { ?>
+	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+	<?php } ?>
+	<link rel="shortcut icon" href="<?=getFavIcon();?>" />
 	<link href="<?= site_url(); ?>assets/css/custom.css?<?= time(); ?>" rel="stylesheet" type="text/css" />
+
+	<!-- //@kiran@12082025#sidebardesign -->
+	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css?<?= time(); ?>">
+	<!-- end -->
+
 	<style type="text/css">
 		/*.search_txt{
 	padding: 11px 20px;
@@ -121,7 +145,7 @@ $login_logo = $logo_data['login_logo'];
 			top: 8px; 
 			position: relative;
 			/* height: 32px; */
-			width: 43px !important;
+			width: 43px;
 		}
 		@media (max-width: 992px) {
 			.img-h {
@@ -138,6 +162,59 @@ $login_logo = $logo_data['login_logo'];
 		.buttons-excel {
 			margin-left: 10px;
 		}
+
+		<?php if((isset($design_option) && !$design_option)) { ?>
+			.m-switch span::before {
+				height: 20px;
+				width: 40px !important;
+			}
+			.m-switch span::after {
+				height: 15px !important;
+				width: 15px !important;
+			}
+			.m-switch span { width: 45px !important;}
+			.m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
+ 			   background-color: rgba(85, 112, 241, 0.4);
+			   border: none;
+			}
+			.m-switch.m-switch--outline.m-switch--warning input:checked ~ span:after {
+ 			   background-color: rgba(85, 112, 241, 1);
+			}
+			.m-topbar__nav li .m-switch { margin-top: 30px; color: <?=$font_color?>; font-weight: 600; }
+			#m_header_topbar .m-switch label { font-size: 15px !important; }
+		<?php } 
+		
+		if((isset($design_option) && $design_option) || $selected_theme == 2) {?>
+			#m_header_nav {
+				border-left: 1px solid #f2f2f2;
+			}
+			.m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
+				border: none;
+				box-shadow: none;
+			}
+			.m-switch input:checked ~ span:after {
+				margin-left: 22px !important;
+			}
+			#m_header_topbar .m-switch label { color: #2B2F32; font-size: 15px !important; }
+			body.m-aside-left--skin-dark .m-header .m-header-head { box-shadow: none}
+			.m-topbar__nav li .m-switch { margin-top: 28px; }
+			
+			/*.m-topbar__nav li .raise_ticket { width: 18px !important; height: 18px; top: 22px; }
+			#m_header_nav { height: 60px; display: block;}
+			#pageHeader { height: 60px; }
+			.m-topbar__nav li .m-switch { margin-top: 18px; }
+			.m-topbar__nav li .raise_ticket { width: 18px !important; height: 18px; top: 12px; }
+			.m-topbar__nav li .m-dropdown__toggle img { width: 32px; height: 32px; }
+			.m-topbar .m-topbar__nav.m-nav > .m-nav__item { padding: 0px 10px; }
+			.breadcumbs img{ margin-left: 30px; margin-top: 4px;}*/
+		<?php } ?> 
+
+		@media (min-width: 993px) and (max-width: 1200px) {
+			.m-header-menu .m-menu__nav > .m-menu__item {
+				padding: 0px 0px;
+			}
+		}
+		
 	</style>
 
 </head>
@@ -161,11 +238,18 @@ $login_logo = $logo_data['login_logo'];
 																			} ?>;>
 						<div class="m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
-								<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-brand__logo-wrapper">
+								<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-brand__logo-wrapper">
 									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:40px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 								</a>
 							</div>
 							<div class="m-stack__item m-stack__item--middle m-brand__tools">
+								
+							    <!-- @kiran@18082025#sidebardesign -->
+								<a href="javascript:;" id="m_aside_left_minimize_toggle" class="m-brand__icon m-brand__toggler m-brand__toggler--left m--visible-desktop-inline-block">
+									<span></span>
+								</a>
+								<!-- end@kiran -->
+
 								<!-- BEGIN: Responsive Aside Left Menu Toggler -->
 								<a href="javascript:;" id="m_aside_left_offcanvas_toggle" class="m-brand__icon m-brand__toggler m-brand__toggler--left m--visible-tablet-and-mobile-inline-block">
 									<span></span>
@@ -190,8 +274,8 @@ $login_logo = $logo_data['login_logo'];
 						<div id="m_header_menu" class="m-header-menu m-aside-header-menu-mobile m-aside-header-menu-mobile--offcanvas  m-header-menu--skin-light m-header-menu--submenu-skin-light m-aside-header-menu-mobile--skin-dark m-aside-header-menu-mobile--submenu-skin-dark ">
 							<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
 								<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" aria-haspopup="true">
-									<a class="m-menu__link m-menu__toggle">
-										<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;color:<?=$font_color;?> !important;">
+									<a class=""> <!--@kiran@12082025#sidebardesign - class changed to empty (old : m-menu__link m-menu__toggle) and form span removed : m-menu__link-text -->
+										<span class="" style="font-weight:  bold;font-size: 15px;color:<?=$font_color;?> !important;">
 											Welcome <?= $company_name; ?> <span id="module_name_text"><?= $selected_module != '' ? "- " . $module_name : ""; ?></span>
 										</span>
 									</a>
@@ -222,23 +306,53 @@ $login_logo = $logo_data['login_logo'];
 						<div id="m_header_topbar" class="m-topbar  m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
+									<?php if (isset($design_option) && !isWorkspaceUrl('dashboard')) : ?>
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img new-ui-switch-cls">
+										<span class="m-switch m-switch--outline m-switch--warning">
+											<label>
+												<input type="checkbox" class="design_change" name="design_change" <?= $design_option == true ? 'checked' : '';?> > New UI
+												<span style="margin-right: 8px"></span>
+											</label>
+										</span>
+									</li>
+									<?php endif; ?>
 									
-									<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->
+									<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon --><!--@kiran@21072025 - Home icon added again-->
+									
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-										<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-nav__link">
+										<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link">
 											<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
 											<span class="m-nav__link-icon">
-												<i class="la la-home" style="font-size: 30px;"></i>
+												<i class="la la-home" style="font-size: 30px;color: <?= $font_color;?>"></i>
 											</span>
 										</a>
 									</li>
+									
 
+									<?php if((isset($design_option) && $design_option) || $selected_theme == 2) { ?>
+									<!-- <li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
+										<a href="javascript:void(0)" class="m-nav__link">
+											<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/clear-night.svg" alt="No image" title="Dark Theme" />
+										</a>
+									</li> -->
+									<?php } ?>
 									<!-- @maulik@15102024 - ## add raise ticket code -->
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
 										<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
-											<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket" />
+											<?php //if((isset($design_option) && $design_option) || $selected_theme == 2) { ?>
+												<!-- <img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/message-question.svg" alt="No image" title="Raise Ticket" /> -->
+											<?php //} else { ?>
+												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket" />
+											<?php //} ?>
 										</a>
 									</li>
+									<?php if((isset($design_option) && $design_option) || $selected_theme == 2) { ?>
+									<!-- <li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
+										<a href="javascript:void(0)" class="m-nav__link">
+											<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/Notification.svg" alt="No image" title="Notification" />
+										</a>
+									</li> -->
+									<?php } ?>
 
 									<!-- end -->
 
@@ -381,7 +495,7 @@ $login_logo = $logo_data['login_logo'];
 															<?php } ?>
 
 															<li class="m-nav__item">
-																<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-nav__link">
+																<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link">
 																	<i class="m-nav__link-icon flaticon-profile-1"></i>
 																	<span class="m-nav__link-title">
 																		<span class="m-nav__link-wrap">
@@ -417,6 +531,14 @@ $login_logo = $logo_data['login_logo'];
 						</div>
 						<!-- END: Topbar -->
 					</div>
+					<!-- @bhavesh@15072025 - breacumbs -->
+					<?php if((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
+					<!-- <div class="m-stack__item m-stack__item--fluid m-header-head" id="m_header_nav" style="height: 24px !important; border-top: 1px solid #F1F3F9;">
+						<div class="breadcumbs">
+							<img src="<?= site_url(); ?>assets/image_used/Home.svg" alt="Breadcrumbs" />
+						</div>
+					</div> -->
+					<?php endif; ?>
 				</div>
 			</div>
 		</header>

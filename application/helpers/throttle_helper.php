@@ -24,9 +24,10 @@ function throttle_ratelimit($screen_name, $type = null, $limit = 10, $time_windo
     }
 
     $current_time = time();
-    
+
     $ip_address = $CI->input->ip_address();
-    $user_id = (isset($_POST['user_id']) && $_POST['user_id'] ? $_POST['user_id'] : $CI->session->userdata("is_user_logged_in")['USER_ID']);
+    $login_user_id = $CI->session->userdata("is_user_logged_in") ? $CI->session->userdata("is_user_logged_in")['USER_ID'] : null;
+    $user_id = (isset($_POST['user_id']) && $_POST['user_id'] ? $_POST['user_id'] : $login_user_id);
     $ip_address = $user_id ? $ip_address.'_'.$user_id : $ip_address;
 
     $cache_key = 'rate_limit_data_' . date('m') . '_' . date('Y'); // Global cache key
@@ -40,11 +41,12 @@ function throttle_ratelimit($screen_name, $type = null, $limit = 10, $time_windo
         log_message('debug', 'Throttle bypass for excluded screen: ' . $screen_name);
         return true;
     }
-
+    
     // Custom limits for specific endpoints
     $endpoint_limits = [
         'api/v1/forgotpassword' => ['limit' => 10, 'time_window' => 86400], // 10 mail for 24 hours
         'admin/forgetPassword' => ['limit' => 10, 'time_window' => 86400],  // 10 mail for 24 hours
+        'api/v3/audit/bot-call-submit' => ['limit' => 200, 'time_window' => 60], // @kiran@28052025 - 100 bot calls for 60 seconds
     ];
     
     foreach ($endpoint_limits as $endpoint => $config) {

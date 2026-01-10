@@ -3070,7 +3070,7 @@ $this->load->view("layout/header");
 
     $('#section_users').select2({
         placeholder:"Select Users",
-        dropdownParent: $('#exampleModal'),
+        //dropdownParent: $('#exampleModal'),
         // display: 'block',
 
     }).next().show();;

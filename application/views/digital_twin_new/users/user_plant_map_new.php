@@ -10,32 +10,46 @@
     .select2-search__field {
         width: 100px;
     }
+    table#plantlisttable { padding: 0 15px; }
+    .addNewRowDiv { border-top: 1px solid #E1E2E9; padding: 20px; }
 </style>
-<label>User</label> : <?= $user_data->firstname . " " . $user_data->lastname; ?>
-<form id="submit_map" action="<?= site_url('admin/user/UserController/mapPlantStore_new'); ?>" method="post">
+<form class="m-form m-form--fit" id="submit_map" action="<?= site_url('admin/user/UserController/mapPlantStore_new'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" name="user_id" value="<?= $user_id; ?>">
-    <div class="row">
-        <div class="col-md-8">
-            <div class="form-group">
-                <label class="form-label">Site Filter</label>
-                <select class="form-control select2" id="site_id_map" style="width: 100%;" multiple <?= !$user_data->site_id ? 'disabled' : ''; ?>>
-                    <?php
-                    if ($user_data->site_id) :
-                        $assigned_sites_ex = explode(',', $assigned_data->sites_assigned) ?? array();
-                        foreach ($sites as $key => $value) :
-                    ?>
-                            <option value="<?= $value->site_id; ?>" <?= in_array($value->site_id, $assigned_sites_ex) ? 'selected' : ''; ?>><?= $value->site_name; ?></option>
-                    <?php
-                        endforeach;
-                    endif;
-                    ?>
-                </select>
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label">
+                        User Name 
+                    </label>
+                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname. " " . $user_data->lastname; ?>"disabled>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label">Site Filter</label>
+                    <select class="form-control select2" id="site_id_map" style="width: 100%;" multiple <?= !$user_data->site_id ? 'disabled' : ''; ?>>
+                        <?php
+                        if ($user_data->site_id) :
+                            $assigned_sites_ex = explode(',', $assigned_data->sites_assigned) ?? array();
+                            foreach ($sites as $key => $value) :
+                        ?>
+                                <option value="<?= $value->site_id; ?>" <?= in_array($value->site_id, $assigned_sites_ex) ? 'selected' : ''; ?>><?= $value->site_name; ?></option>
+                        <?php
+                            endforeach;
+                        endif;
+                        ?>
+                    </select>
+                </div>
             </div>
         </div>
     </div>
-    <div class="row">
-        <div class="col-md-12">
+    
+    <div class="col-12 pl-0 pr-0">
+        <div class="">
             <table class="table table-bordered table-responsive" id="plantlisttable">
                 <thead>
                     <tr>
@@ -43,9 +57,9 @@
                         <th style="width:45%;">Area</th>
                         <th style="width:20%;">Line</th>
                         <th>Action</th> -->
-                        <th class="col-md-4">Plants</th>
-                        <th class="col-md-6">Area</th>
-                        <th class="col-md-2">Line</th>
+                        <th class="col-md-3">Plants</th>
+                        <th class="col-md-4">Area</th>
+                        <th class="col-md-4">Line</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -86,7 +100,7 @@
                                 </select>
                             </td>
 
-                            <td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= $userplant->id; ?>" data-id2="<?= $userplant->plant_id; ?>"></i></td>
+                            <td><i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?= $userplant->id; ?>" data-id2="<?= $userplant->plant_id; ?>">×</i></td>
                         </tr>
                     <?php
                     endforeach;
@@ -106,21 +120,27 @@
                             </select>
                         </td>
                         <td>
-                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" id="1"></i>
+                            <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" id="1">×</i>
                         </td>
                     </tr>
                 </tbody>
             </table>
-            <div class="mt-2 mb-3">
-                <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow">Add New Value</strong>
+            <div class="addNewRowDiv">
+                <!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow">Add New Value</strong> -->
+                 <button type="button" class="btn btn-add addNewRow" id="btnAddUser"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
             </div>
         </div>
     </div>
-    <div class="row">
-        <div class="col-10">
-            <button type="Submit" class="btn btn-success">
-                Submit
-            </button>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">
+                        Submit
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
         </div>
     </div>
 </form>
@@ -323,6 +343,22 @@
         </td>`).insertAfter($(clonedRow).find("td:eq(0)"));
         $(clonedRow).find('.plant_ids').val('0').trigger('change');
         console.log(clonedRow);
+
+        //start@mitesh@14082025
+        $(clonedRow).find('select[name="plant_ids[]"]').each(function() {
+            if ($(this).hasClass("select2-hidden-accessible") && $(this).data('select2')) {
+                $(this).select2('destroy');
+            }
+            $(this).next('.select2').remove(); // remove generated container
+        });
+
+        // Initialize Select2 fresh only for cloned select
+        $(clonedRow).find('select[name="plant_ids[]"]').select2({
+            placeholder: "Select plant",
+            allowClear: true
+        });
+        //end@mitesh@14082025
+
         // table.appendChild(clonedRow);
         $("#plantlisttable tbody").append(clonedRow);
         $('#area_id' + q_countar).select2({

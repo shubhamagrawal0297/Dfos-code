@@ -146,6 +146,41 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-sentforapproval-list?audit_id={$audit_id}&user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset={$offset}&filter_status={$filter_status}&pagelimit={$pagelimit}";
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
 
+
+        //@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
+        $dynamicButton = false;
+        if($data->Root && isset($data->Root[0]->fvf_main_form_id) && $data->Root[0]->fvf_main_form_id)
+        {
+            $form_id = $data->Root[0]->fvf_main_form_id;
+            $nc_id = $data->Root[0]->nc_id;
+            $section_id = $data->Root[0]->fvf_section_id;
+
+            $dynamicButtonData = $this->db->select('title as button_name,url as button_url,checksheet_id,disp_new_tab')
+                    ->from('modules_url')
+                    ->where('module_id' , $this->module_id)
+                    ->where('checksheet_id' , $form_id)
+                    ->where('is_button_location',13)
+                    ->where('button_url_type','1')
+                    ->where("url != '' AND url IS NOT NULL")
+                    ->get()
+                    ->result();
+
+            if($dynamicButtonData)
+            {
+                $dynamicButton = true;
+                foreach($dynamicButtonData as $dynamicButtons)
+                {
+                    $dynamicButtons->button_url = str_replace(
+                        ['{audit_id}', '{module_id}', '{nc_id}', '{form_id}', '{section_id}'],
+                        [$audit_id, $this->module_id, $nc_id, $form_id, $section_id],
+                        $dynamicButtons->button_url
+                    );
+                }
+            }
+        }
+        //end@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
+
+
         $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_approval_detail', [
             'nc_list' => $data->Root,
             'offset' => $data->offset,
@@ -154,7 +189,9 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             'dynamic_labels' => $dynamic_labels,
             'no_header_enable' => $no_header_enable,
             'screen' => $screen,
-            'audit_id'=>$audit_id
+            'audit_id'=>$audit_id,
+            'dynamic_button'=>$dynamicButton,//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
+            'dynamicButtonData'=>$dynamicButtonData//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
         ]);
     }
 
@@ -172,34 +209,42 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         if (!empty($ids)) {
             foreach ($ids as $ids) { 
 
-            if ($action == 'Approve') {
-                $status = 1; 
-            } elseif ($action == 'Reject') {
-                $status = 2; 
-            }
-            $is_remark_checked = 2;
+                if ($action == 'Approve') {
+                    $status = 1; 
+                } elseif ($action == 'Reject') {
+                    $status = 2; 
+                }
+                $is_remark_checked = 2;
 
-            $post_data = array("fvf_main_ans_id"=>$ids,"nc_approve_status"=>$status,"nc_approver_remark"=>$nc_approver_remark,"user_id"=>$this->user_id,"sentForApproval"=>$sentForApproval,"is_remark_checked"=>$is_remark_checked);
-            $url  = site_url()."api/v2/formviaform/task/nc-approve-submit";
-            $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
-            if($api_response && $api_response->status == "error"){
-                $this->session->set_flashdata('error', $api_response->message);
-                redirect($_SERVER['HTTP_REFERER']);
-            }
-            // Insert into form_via_form_nc_approvers table
-                // $insert_data = array(
-                //     'fvf_main_ans_id' => $ids,
-                //     'nc_approver_id' => $userId,
-                //     'nc_approve_status' => $status,
-                //     'nc_approval_stage' => 1,
-                //     'nc_audit_type' => 'main',
-                //     'created_at' => $currentDateTime
-                // );
-                
-                // $this->db->insert('form_via_form_nc_approvers', $insert_data); 
+                $post_data = array("fvf_main_ans_id"=>$ids,"nc_approve_status"=>$status,"nc_approver_remark"=>$nc_approver_remark,"user_id"=>$this->user_id,"sentForApproval"=>$sentForApproval,"is_remark_checked"=>$is_remark_checked);
+                $url  = site_url()."api/v2/formviaform/task/nc-approve-submit";
+                $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
+                if($api_response && $api_response->status == "error"){
+                    $this->session->set_flashdata('error', $api_response->message);
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+                // Insert into form_via_form_nc_approvers table
+                    // $insert_data = array(
+                    //     'fvf_main_ans_id' => $ids,
+                    //     'nc_approver_id' => $userId,
+                    //     'nc_approve_status' => $status,
+                    //     'nc_approval_stage' => 1,
+                    //     'nc_audit_type' => 'main',
+                    //     'created_at' => $currentDateTime
+                    // );
+                    
+                    // $this->db->insert('form_via_form_nc_approvers', $insert_data); 
 
-            $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$ids,$updateAuditStatus);
+                $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$ids,$updateAuditStatus);
+
+                $auditIdQueue = $this->Sitefunction->getAuditId($ids);
+                if($auditIdQueue)
+                {
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/FormViaFormReportController.php > remarkViewStatus');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                }
             } 
             $url = $_SERVER['HTTP_REFERER'];
             $this->session->set_flashdata('success', 'Selected audit successufully updated');

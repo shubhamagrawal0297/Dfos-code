@@ -30,6 +30,8 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -102,6 +104,8 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -153,6 +157,8 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -196,6 +202,14 @@ class FormViaFormTaskControllerApi extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        $auditIdQueue = $this->Sitefunction->getAuditId($id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormTaskControllerApi.php > taskSubmit_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
         
         $status = "success";
         $message = "Action submitted Succesfully.";
@@ -218,6 +232,8 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -251,6 +267,14 @@ class FormViaFormTaskControllerApi extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        $auditIdQueue = $this->Sitefunction->getAuditId($id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormTaskControllerApi.php > taskAcceptSubmit_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
         
         $status = "success";
         $message = "Task Accepted Successfully.";
@@ -274,6 +298,8 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -307,6 +333,14 @@ class FormViaFormTaskControllerApi extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        $auditIdQueue = $this->Sitefunction->getAuditId($id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormTaskControllerApi.php > taskReScheduleSubmit_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
         
         $status = "success";
         $message = "Task Re-schedule Successfully.";
@@ -327,6 +361,8 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -354,6 +390,14 @@ class FormViaFormTaskControllerApi extends REST_Controller {
             $message = "No record found";
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $auditIdQueue = $this->Sitefunction->getAuditId($id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormTaskControllerApi.php > taskReleaseSubmit_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
         }
         
         $status = "success";

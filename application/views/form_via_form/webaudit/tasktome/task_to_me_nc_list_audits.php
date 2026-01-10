@@ -32,6 +32,13 @@
 						}
 					}
 					?>
+					
+					<!-- @kiran@30102025#ncauditstableview  -->
+					<a id="switchToTabularView" title="Switch to Normal View" href="<?=site_url();?>admin/web/formviaform/tasktome/nc-audit-list-table-view" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
+						<img width="44" src="<?=site_url();?>assets/icons/table_view.png" alt="Table View">
+					</a>
+					<!-- end@kiran@30102025#ncauditstableview -->
+
 					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
@@ -163,3 +170,7 @@
 	// 	minimumResultsForSearch: Infinity
 	// });
 </script>
+<?php
+//@mitesh@10062025#Activity_List_Image_Preview
+$this->load->view("layout/image_preview");
+?>

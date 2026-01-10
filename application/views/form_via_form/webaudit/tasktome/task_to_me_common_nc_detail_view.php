@@ -120,10 +120,18 @@
                                 <hr />
                             <?php endif; ?>
 
-                            <?php if ($value->answer_remark) : ?>
+                            <!-- @kiran@03072025#feature_answer_remark_label_web - code commented
+                              <?php if ($value->answer_remark) : ?>
                                 <p class="col-md-6"><strong>Remark : </strong><?= $value->answer_remark; ?></p>
                                 <br>
+                            <?php endif; ?> -->
+
+                            <!-- //@kiran@03072025#feature_answer_remark_label_web -->
+                            <?php if ($value->answer_remark) : ?>
+                                <p class="col-md-6"><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
+                                <br>
                             <?php endif; ?>
+                            <!-- end -->
 
                             <?php if ($value->task_remark) : ?>
                                 <p class="col-md-6"><strong>Task Remark : </strong><?= $value->task_remark; ?></p>
@@ -188,9 +196,9 @@
 
                             <?php if (!empty(get_object_vars($value->nc_approve_data))) : ?>
                                 <br>
-                                <p class="mt-2 col-md-6"><strong>NC approve status : </strong><?= $value->nc_approve_data->nc_approve_status_name; ?></p><br>
+                                <p class="mt-2 col-md-6"><strong>NC approval status : </strong><?= $value->nc_approve_data->nc_approve_status_name; ?></p><br>
                                 <p class="col-md-6"><strong>NC approval remark : </strong><?= $value->nc_approve_data->nc_approver_remark; ?></p><br>
-                                <p class="col-md-6"><strong>NC approved by : </strong><?= $value->nc_approve_data->nc_approved_by; ?></p><br>
+                                <p class="col-md-6"><strong>NC approved/rejected by : </strong><?= $value->nc_approve_data->nc_approved_by; ?></p><br>
                             <?php endif; ?>
 
                             <?php if ($value->ncform_obj->is_nc_detail_btn) : ?>
@@ -351,7 +359,8 @@
                         'dynamic_labels' => $dynamic_labels,
                         'page_screen' => 'ncclosure_secondary',
                         'ncFormObject' => $ncFormObject, //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
-                        'showPlusSignForMF' => $showPlusSignForMF //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
+                        'showPlusSignForMF' => $showPlusSignForMF, //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
+                        'showExpandIcon' => false //@bhavesh@31122025 - To hide expand icon
                     ]);
                 }
             }

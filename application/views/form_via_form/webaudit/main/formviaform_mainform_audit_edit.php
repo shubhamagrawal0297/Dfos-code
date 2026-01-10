@@ -9,14 +9,13 @@
 
     .icon-flag {
         background: lightgrey;
-        padding: 0 10px;
+        padding: 5px 12px !important;
         border: 1px solid lightgrey;
         font-size: 14px;
         border-radius: 5px;
         cursor: pointer;
         margin-left: 5px;
         line-height: 30px;
-        padding-top: 5px;
     }
 
     .question-flags-icons {
@@ -99,12 +98,18 @@
     .max-w-100 {
         max-width: fit-content;
     }
+
+    .answer-value-cls{
+        word-wrap: break-word;
+    }
 </style>
 <div class="edit_view">
     <div class="detail_view">
         <p><strong>Question : </strong><?= $audit_data->fvf_main_field_name; ?></p>
         <?php if ($audit_data->fvf_main_field_type != "no_answer_type" && $audit_data->fvf_main_field_type != "MultipleImage" && $audit_data->fvf_main_field_type != "Attachment") { ?>
-            <p><strong>Answer : </strong><?= $audit_data->answer; ?></p>
+            <p><strong>Answer : </strong>
+                <span class="answer-value-cls"><?= $audit_data->answer; ?></span> <!--@kiran@28052025-answer-value-cls -->
+            </p>
         <?php } ?>
         <?php if ($audit_data->fvf_main_field_type == 'Material') : ?>
             <p><strong>Material value : </strong><?= $audit_data->answer_material_value; ?></p>
@@ -147,8 +152,9 @@
                         $convertFunction = 'toTitleCase';
                     }
                 ?>
+                    <!-- #@mitesh@30052025#EditAuditNcButton - on input ncCheck() function added -->
                     <textarea name="answer" id="Textbox" class="form-control"
-                        oninput="autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
+                        oninput="ncCheck(this,true);autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
                         onfocus="autoResize(this)" type-setting="<?= $audit_data->type_settings ?>"
                         required><?php echo $audit_data->answer; ?></textarea>
 
@@ -409,12 +415,12 @@
 
                 <?php if ($audit_data->fvf_main_field_type == "DateTime") { ?>
                     <input type="text" name="answer" id="dateTimeQues" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_datetime dateTimeQues" required>
+                        class="form-control m_datetimepicker_datetime dateTimeQues" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Time") { ?>
                     <input type="text" name="answer" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_time" required>
+                        class="form-control m_datetimepicker_time" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Dropdown") { ?>
@@ -640,7 +646,7 @@
                                 <input type="radio" name="answer" value="<?= $value_op->fvf_main_field_option_name; ?>"
                                     rel="<?= $value_op->is_notok_flag; ?>" targetDate="<?= $audit_data->is_targetdate_required; ?>"
                                     <?= $checked ?> style="width: 20px;height: 20px;" required
-                                    onchange="return changeRadio(this,<?= $audit_data->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>',<?= $audit_data->is_answer_remark ?>,<?= $audit_data->is_answer_remark_required ?>,<?= $value_op->is_option_remark_required; ?> )"
+                                    onchange="return changeRadio(this,<?= $audit_data->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>','<?= $audit_data->is_answer_remark ?>','<?= $audit_data->is_answer_remark_required ?>','<?= $value_op->is_option_remark_required; ?>' )"
                                     radiovalue="<?= $value_op->fvf_main_field_option_value; ?>"
                                     idname="<?= $value_op->fvf_main_field_option_id; ?>">
                                 <span class="" style=""><?= $value_op->fvf_main_field_option_name; ?></span>
@@ -703,6 +709,28 @@
                     </select>
                 <?php } ?>
 
+                <!-- #@mitesh@30052025#EditAuditNcButton -->
+                <div class="question-flags-icons">
+                    <span
+                        style="display: <?=$audit_data->is_nc_flag==1?'block':'none'?>;"
+                        title="Mark as NC"
+                        class="icon-flag ncmarked ml-0"
+                        data-question-id="<?= $audit_data->fvf_main_field_id; ?>"
+                        rel="<?= isset($audit_data->workflow_type) ? $audit_data->workflow_type : ''; ?>"
+                        checktarget="<?= $audit_data->is_targetdate_required; ?>"
+                        onclick="return markAsNCchecked(this,'<?= $audit_data->fvf_main_field_id; ?>')">
+                        <?= $audit_data->fvf_main_field_nc_name?$audit_data->fvf_main_field_nc_name:'NC'; ?>
+                    </span>
+                    <?php if ($audit_data->is_na) : ?>
+                        <input id="is_na_id" name="is_na" type="hidden" value="0">
+                        <span 
+                            style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;"
+                            class="icon-flag NAMarked"
+                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA
+                        </span>
+                    <?php endif; ?>
+                </div>
+                
                 <?php //if($audit_data->is_nc_marked) { 
                 ?>
                 <br>
@@ -773,13 +801,6 @@
                 <?php //} 
                 ?>
 
-                <div class="question-flags-icons" style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;">
-                    <?php if ($audit_data->is_na) : ?>
-                        <input id="is_na_id" name="is_na" type="hidden" value="0">
-                        <span class="icon-flag NAMarked"
-                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA</span>
-                    <?php endif; ?>
-                </div>
                 <label id="showErrMsg" class="error" for="errorMsg" style="display: none;"></label>
                 <!-- @mitesh@04072024 -->
                 <div id="AnswerNumberDiv<?= $audit_data->fvf_main_field_id; ?>" class="mt-3" style="display: <?= $audit_data->is_number_value ? 'block' : 'none'; ?>;">
@@ -825,7 +846,9 @@
                 ?>
                 <!-- <br> -->
                 <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>" class="mt-2">
-                <label class="form-label">Remark</label>
+                    <!-- @kiran@04072025#feature_answer_remark_label_web -->
+                    <label class="form-label"><?=$audit_data->answer_remark_label ? $audit_data->answer_remark_label : 'Remark';?></label>
+                    <!-- end -->
                     <input type="text" name="answer_remark" id="answerRemark"
                      value="<?php echo $audit_data->answer_remark; ?>" class="form-control" <?= $required ?>>
                 </div>
@@ -874,9 +897,7 @@
                 <?php else : ?>
                     <div class="answerImageClone<?= $audit_data->fvf_main_ans_id; ?>">
                         <div class="AnswerImageDiv<?= $audit_data->fvf_main_ans_id; ?> mb-4">
-                            <input type="hidden" name="audit_temp_image" value="<?= implode(',', $audit_image_data) ?>"
-                                class="audit_temp_image_cls"
-                                id="audit_temp_image_id<?= $audit_data->fvf_main_ans_id; ?>">
+                            <input type="hidden" name="audit_temp_image" value="<?= is_array($audit_image_data) ? implode(',', $audit_image_data) : '' ?>" class="audit_temp_image_cls" id="audit_temp_image_id<?= $audit_data->fvf_main_ans_id; ?>">
                             <input type="hidden" value="" class="audit_temp_image_file_cls"
                                 id="audit_temp_image_file_id<?= $audit_data->fvf_main_ans_id; ?>">
                             <input type="file" name="answer_image" id="answer_file<?= $audit_data->fvf_main_ans_id; ?>"
@@ -1012,11 +1033,9 @@
         var isNAMarked = $("#is_na_id").val();
         var r = $("#is_na_id").parents().eq(3).find($("input[type='radio']")).val();
 
-        // alert(isNAMarked);
         if (isNAMarked == 0) {
             $("#showErrMsg").css('display', 'block');
             var isChecked = false;
-            // alert(currentQnAnswerType);
             if (currentQnAnswerType == 'Radio') {
                 var radioVal = $("#is_na_id").parents().eq(3).find($("input[type='radio']:checked")).val();
                 if (typeof radioVal === 'undefined') {
@@ -1115,7 +1134,9 @@
                 min: min,
                 max: max,
                 step: step,
-                value: sliderValue
+                value: sliderValue,
+                ticks: [min, max], // Ticks at min and max @mitesh@11082025
+                ticks_labels: [min, max], // Labels for min and max @mitesh@11082025
             });
         });
     }
@@ -1258,7 +1279,15 @@
                     //@mitesh@17022025-#editMultipleImage
                     let currentAnswer = $("input[name=answer]").val();
                     let currentImage = $(thisa).attr("data-current-img");
-                    let newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                    let newAnswer = '';
+                    if(currentAnswer)
+                    {
+                        newAnswer = currentImage?currentAnswer.replace(currentImage, data.audit_temp_image):cleanCommaSeperatedString(currentAnswer+","+data.audit_temp_image);
+                    }
+                    else
+                    {
+                        newAnswer = data.audit_temp_image;
+                    }
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + question_id).attr("data-current-img", data.audit_temp_image);
                 }
@@ -1412,68 +1441,95 @@
             processData: false,
             contentType: false,
             success: function(res) {
-                var data = JSON.parse(res);
-                //console.log(data);
-                if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
-                    $("#csrf_token_id").val(data.csrf_token);
-                    var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
-                    var image_file_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_file_id" +
-                        id).val();
-                    var old_names = image_name_div.val();
+                res = res.trim();            
+                if(res !== '' && res !== '[]')
+                {
+                    var data = JSON.parse(res);
+                    console.log(data);
 
-                    list = old_names ? old_names.split(',') : [];
-                    let index = list.indexOf(image_file_name_div);
-                    if (index !== -1) {
-                        list.splice(index, 1); // Removes 'banana' from the array
-                    }
-                    // list.splice(list.indexOf(image_file_name_div), 1);
-                    old_names = list.join(',');
+                    if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
+                        $("#csrf_token_id").val(data.csrf_token);
+                        var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
+                        var image_file_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_file_id" +
+                            id).val();
+                        var old_names = image_name_div.val();
 
-                    //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
-                    var new_names = data.audit_temp_image;
-                    image_name_div.val(new_names);
-
-                    $(thisa).closest('div').find("#audit_temp_image_id" + id).val(new_names);
-                    $(thisa).closest('div').find("#audit_temp_image_file_id" + id).val(data.audit_temp_image);
-                    $(thisa).closest('div').find("#answer_file" + id).prop('required', false);
-                } else {
-                    //@mitesh@25022025-#editMultipleImage
-                    let currentAnswer = $("input[name=answer]").val();
-                    let currentImage = $(thisa).attr("data-current-img");
-                    var newAnswer = '';
-
-                    if (requestFrom == "Attachment") {
-                        if (!currentImage) {
-                            if (currentAnswer) {
-                                newAnswer = currentAnswer + "," + data.audit_temp_file;
-                            } else {
-                                newAnswer = data.audit_temp_file;
-                            }
-                        } else {
-                            newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
+                        list = old_names ? old_names.split(',') : [];
+                        let index = list.indexOf(image_file_name_div);
+                        if (index !== -1) {
+                            list.splice(index, 1); // Removes 'banana' from the array
                         }
-                        $(thisa).attr("data-current-img", data.audit_temp_file);
+                        // list.splice(list.indexOf(image_file_name_div), 1);
+                        old_names = list.join(',');
 
-                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
-                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
-                        $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
+                        //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
+                        var new_names = data.audit_temp_image;
+                        image_name_div.val(new_names);
+
+                        $(thisa).closest('div').find("#audit_temp_image_id" + id).val(new_names);
+                        $(thisa).closest('div').find("#audit_temp_image_file_id" + id).val(data.audit_temp_image);
+                        $(thisa).closest('div').find("#answer_file" + id).prop('required', false);
                     } else {
-                        if (!currentImage) {
-                            newAnswer = currentAnswer + "," + data.audit_temp_image;
+                        //@mitesh@25022025-#editMultipleImage
+                        let currentAnswer = $("input[name=answer]").val();
+                        let currentImage = $(thisa).attr("data-current-img");
+                        var newAnswer = '';
+
+                        if (requestFrom == "Attachment") {
+                            if (!currentImage) {
+                                if (currentAnswer) {
+                                    newAnswer = currentAnswer + "," + data.audit_temp_file;
+                                } else {
+                                    newAnswer = data.audit_temp_file;
+                                }
+                            } else {
+                                newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
+                            }
+                            $(thisa).attr("data-current-img", data.audit_temp_file);
+
+                            $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                            $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
                         } else {
-                            newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                            if (!currentImage) {
+                                newAnswer = currentAnswer + "," + data.audit_temp_image;
+                            } else {
+                                newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                            }
+                            $(thisa).attr("data-current-img", data.audit_temp_image);
+
+                            $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                            $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                         }
-                        $(thisa).attr("data-current-img", data.audit_temp_image);
 
-                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
-                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                        newAnswer = cleanCommaSeperatedString(newAnswer);
+
+                        $("input[name=answer]").val(newAnswer);
+                        $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
                     }
-
-                    $("input[name=answer]").val(newAnswer);
-                    $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
+                }
+                else
+                {
+                    swal.fire({
+                        title: "Error",
+                        text: "Something went wrong while uploading the file.",
+                        icon: "error",
+                        confirmButtonText: "OK"
+                    });
                 }
             }
         });
+    }
+
+    function cleanCommaSeperatedString(str)
+    {
+        if(str)
+        {
+            return str.split(',')        // Split into array
+                    .filter(Boolean)   // Remove empty values
+                    .join(',');
+        }
+        return '';
     }
 
     function isNAMarked(thiselement, answer_id) {
@@ -1520,8 +1576,9 @@
             });
 
         } else {
-            // alert('else')
-
+            select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
+            select_element.find('#is_nc_marked').val(0);
+            
             select_element.find('#is_na_id').val(1);
 
             /*Number NA Question*/
@@ -1644,28 +1701,47 @@
 </script>
 <!-- End -->
 
-<?php if (true) : //Before true it was "$audit_data->is_nc_marked" @mitesh@20082024 
+<?php 
+if ($audit_data->is_nc_marked){
 ?>
-    <script type="text/javascript">
-        function checkNCworkflow(question_id) {
+<script>
+    //alert("Inside");
+</script>
+<?php
+} 
+?>
+<script type="text/javascript">
+    function checkNCworkflow(question_id,is_not_ok_flag,callFrom="") {
+        let fvf_main_field_id = question_id;
+        let fvf_main_form_id = `<?= $audit_data->fvf_main_form_id; ?>`;
+        var fvf_main_field_option_id = $("#dropdownAnswerType option:selected").attr('optionid');
+        let answer = getAnswerValue();
 
-            let fvf_main_field_id = question_id;
-            let fvf_main_form_id = `<?= $audit_data->fvf_main_form_id; ?>`;
-            var fvf_main_field_option_id = $("#dropdownAnswerType option:selected").attr('optionid');
-            let answer = getAnswerValue();
+        //@kiran@03062024#EditAuditNcButton - If answer is empty then return false
+        if(answer == null || answer == undefined || answer == '') {
+            return false;
+        }
 
-            let requestData = {
-                fvf_main_field_id: fvf_main_field_id,
-                fvf_main_form_id: fvf_main_form_id,
-                fvf_main_field_option_id: fvf_main_field_option_id,
-                answer: answer
-            };
+        let requestData = {
+            fvf_main_field_id: fvf_main_field_id,
+            fvf_main_form_id: fvf_main_form_id,
+            fvf_main_field_option_id: fvf_main_field_option_id,
+            answer: answer
+        };
 
+        var ncValue = $('#is_nc_marked').val();
+        if(ncValue == 1)
+        {
             $.ajax({
                 url: site_url + 'admin/form_via_form/webaudit/FormViaFormWebController/workflowCheckApi',
                 type: 'POST',
                 data: requestData,
                 dataType: 'json',
+                beforeSend: function() {
+                    $("#loading_ajax").show();
+                    $('.responsbility-div-workflow').hide();
+                    $('#workflow_data_div').hide();
+                },
                 success: function(response) {
                     if (response) {
 
@@ -1705,42 +1781,131 @@
                                 $('#workflow_targetdate_div').hide(); //@mitesh@21082024 //Hide the task Target Date span, if data not found from api
                             }
                         }
-
                     } else {
-                        $('.responsbility-div-workflow').hide();
-                        $('select[name="task_responsibility_id_workflow"]').attr("required", false); //@mitesh@21082024
-                        // $('.responsbility-div-normal').show();
-                        $('#workflow_userids' + question_id).val('');
-                        $('#workflow_type' + question_id).val('');
-                        $("#workflow_ncform_id" + question_id).val('');
-                        $("#workflow_data_div").hide();
+                        //@mitesh@11062025
+                        hideTaskResponsibilityDetails(question_id); 
                     }
+                },
+                error:function(){
+                    $("#loading_ajax").hide();
+                },
+                complete:function(){
+                    $("#loading_ajax").hide();
                 }
             });
+        }
+        else
+        {
+            //@mitesh@11062025
+            hideTaskResponsibilityDetails(question_id); 
+        }
+    }
+
+    function hideTaskResponsibilityDetails(question_id) //Common function to hide task resp @mitesh@11062025
+    {
+        $('.responsbility-div-workflow').hide();
+        $('select[name="task_responsibility_id_workflow"]').attr("required", false); //@mitesh@21082024
+        // $('.responsbility-div-normal').show();
+        $('#workflow_userids' + question_id).val('');
+        $('#workflow_type' + question_id).val('');
+        $("#workflow_ncform_id" + question_id).val('');
+        $("#workflow_data_div").hide();
+    }
+    
+    // #@mitesh@30052025#EditAuditNcButton
+    function ncCheck(thiselement,conditional=false,setNCbuttonActive = null)
+    {   
+        var thisNc = $('.ncmarked');
+        var question_id = (thisNc).attr("data-question-id");
+        var ncValue = $('#is_nc_marked').val();
+        if (conditional) {
+            if (ncValue == 1) {
+                markAsNCchecked(thisNc, question_id,setNCbuttonActive);
+            }
+        }
+        else
+        {
+            markAsNCchecked(thisNc, question_id,setNCbuttonActive);
+        }
+    }
+    
+    // #@mitesh@30052025#EditAuditNcButton
+    function markAsNCchecked(thiselement,question_id,setNCbuttonActive){
+        //@kiran@03062024#EditAuditNcButton - Prevent NC marking if NA is active
+        if ($("#is_na_id").val() == 1) {
+            return false;
+        }
+        //end
+
+        if (setNCbuttonActive) {
+            //setNCbuttonActive will be true when is_not_ok flag is 1. so in that case Nc will applied
+            $(thiselement).addClass("active-icon");
+            $("#is_nc_marked").val(1);
+        } else if (setNCbuttonActive === false) {
+            //setNCbuttonActive will be false when is_not_ok flag is 0. so in that case Nc will removed
+            $(thiselement).removeClass("active-icon");
+            $("#is_nc_marked").val(0);
+        } else {
+            //if this function called normally then it will toggle the active-icon class to change button color with red/normal
+            $(thiselement).toggleClass("active-icon");
         }
 
-        function getAnswerValue() {
-            let answerInputs = $('.question-ans-options').find('[name]');
-            let matchingAnswerInputs = answerInputs.filter(function() {
-                return $(this).attr('name').indexOf('answer') !== -1;
-            });
-            let answerValue;
-            if (matchingAnswerInputs.length > 0) {
-                let firstInput = matchingAnswerInputs.eq(0);
-                if (firstInput.is(':checkbox')) {
-                    answerValue = firstInput.filter(':checked').map(function() {
-                        return this.value;
-                    }).get().join(', ');
-                } else if (firstInput.is(':radio')) {
-                    answerValue = firstInput.filter(':checked').val();
-                } else {
-                    answerValue = firstInput.val();
-                }
+        if ($(thiselement).hasClass("active-icon")) {
+            // $("#is_nc_marked").val(1);
+            // $('.responsbility-div-normal').show();
+            // $('select[name="task_responsibility_id"]').attr("required", true);
+
+            $('.responsbility-div-workflow').hide();
+            $('select[name="task_responsibility_id_workflow"]').attr("required", false);
+            $('.responsbility-div-normal').show();
+            $('select[name="task_responsibility_id"]').attr("required", true);
+            $('#workflow_userids' + question_id).val('');
+            $('#workflow_type' + question_id).val('');
+            $("#workflow_ncform_id" + question_id).val('');
+            $("#workflow_data_div").hide();
+            <?php
+            if ($audit_data->is_targetdate_required) { //Show target date only when flag is enalbed
+            ?>
+                $(".targetdate").show();
+            <?php
             }
-            return answerValue;
+            ?>
+            $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
+            
+            $('#is_nc_marked').val(1);
+            checkNCworkflow(question_id, 1,"A");
+            
+        } else {
+            $("#is_nc_marked").val(0);
+            $('.responsbility-div-normal').hide();
+            $('select[name="task_responsibility_id"]').attr("required", false).val("").trigger("change");
+            checkNCworkflow(question_id, "","D");
         }
-    </script>
-<?php endif; ?>
+    }
+
+    function getAnswerValue() {
+        let answerInputs = $('.question-ans-options').find('[name]');
+        let matchingAnswerInputs = answerInputs.filter(function() {
+            return $(this).attr('name').indexOf('answer') !== -1;
+        });
+        let answerValue;
+        if (matchingAnswerInputs.length > 0) {
+            let firstInput = matchingAnswerInputs.eq(0);
+            if (firstInput.is(':checkbox')) {
+                answerValue = firstInput.filter(':checked').map(function() {
+                    return this.value;
+                }).get().join(', ');
+            } else if (firstInput.is(':radio')) {
+                let radioName = firstInput.attr('name'); // Get the name of the radio group
+                let checkedRadio = $('input[name="' + radioName + '"]:checked');
+                answerValue = checkedRadio.val();
+            } else {
+                answerValue = firstInput.val();
+            }
+        }
+        return answerValue;
+    }
+</script>
 
 <script type="text/javascript">
     // Maulik @01-05-2024 show selected color in dropdown and responsibility div if notok flag is enabled
@@ -1751,7 +1916,7 @@
         if (numberRange) {
             changeNumberAns(numberRange, 
             {
-                is_number_range:<?= $audit_data->is_number_range; ?>,
+                is_number_range:<?= $audit_data->is_number_range?$audit_data->is_number_range:0; ?>,
                 number_min_range:<?= $audit_data->number_min_range; ?>,
                 number_max_range:<?= $audit_data->number_max_range; ?>,
                 question_id:<?= $audit_data->fvf_main_field_id; ?>,
@@ -1841,8 +2006,9 @@
                 }
                 ?>
                 $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
-                checkNCworkflow(question_id, is_not_ok_flag);
+                checkNCworkflow(question_id, is_not_ok_flag,"B");
                 $('#is_nc_marked').val(1);
+                $(".ncmarked").addClass("active-icon");
             } else {
                 $('.responsbility-div-workflow').hide();
                 $('select[name="task_responsibility_id_workflow"]').attr("required", false);
@@ -1852,6 +2018,7 @@
                 $("#workflow_data_div").hide();
                 $(".targetdate").hide();
                 $('#is_nc_marked').val(0);
+                $(".ncmarked").removeClass("active-icon");
             }
         } catch (e) {
             console.log('nc workflow does not exist')
@@ -1879,6 +2046,48 @@
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
+                        showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@24072025#NextLevelHiddenQuestionRemark
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
+                            placeholder: "--- Select Value ---",
+                            width: 'style'
+                        });
+
+                        //@mitesh@02072025#HiddenQuestionDrillDown - For existing answer - Draft or Clone. when Option is autoselected then based on its answer call further function
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').each(function(){
+                            let selectedValue = $(this).val();
+                            if(selectedValue)
+                            {   
+                                let hiddenDrilldownParam = {
+                                    clone_id: "0",
+                                    section_id: section_id,
+                                    question_id: question_id,
+                                    selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                    rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                    rel_option_value: $(this).val(),
+                                    fvf_main_ans_id: <?= $audit_data->fvf_main_ans_id ?>,
+                                    is_open_url: "0",
+                                    question_counter: "0"
+                                };
+                                getNextLevelHiddenQuestion(hiddenDrilldownParam);
+                            }
+                        });
+
+                        // Bind change event only if the element exists
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
+                            let selectedValue = $(this).val();
+                            let hiddenDrilldownParam = {
+                                clone_id: "0",
+                                section_id: section_id,
+                                question_id: question_id,
+                                selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                rel_option_value: $(this).val(),
+                                fvf_main_ans_id: "",
+                                is_open_url: "0",
+                                question_counter: "0"
+                            };
+                            getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                        });
                     } else {
                         hiddenQuestionSelector.html("");
                     }
@@ -1902,7 +2111,6 @@
         getOptionId(thiselement, 'checked', 'idname');
 
         if (is_option_remark_required == '1') {
-            //alert('hii');
             $('#AnswerRemarkDiv').show();
             $('#answerRemark').attr('required', true);
         } else if (is_option_remark_required == '0') {
@@ -1929,11 +2137,14 @@
 
         $('.targetdate').hide();
         $('#is_nc_marked').val('0');
+        $(".ncmarked").removeClass("active-icon"); //#@mitesh@30052025#EditAuditNcButton
         var is_notok_flag = $(thiselement).attr("rel");
         var is_targetdate_required = $(thiselement).attr("targetDate");
-        if (is_notok_flag && is_notok_flag != 0) {
+        if (is_notok_flag && is_notok_flag == 1) {
             $('#is_nc_marked').val('1');
             $('.responsbility-div-normal').show();
+            let setNCbuttonActive = true;
+            ncCheck(thiselement,false,setNCbuttonActive);//#@mitesh@30052025#EditAuditNcButton
             $('select[name="task_responsibility_id"]').attr("required", true);
 
             if (is_targetdate_required == '1') {
@@ -1942,12 +2153,18 @@
             return;
         }
 
+        if (is_notok_flag != 1)
+        {
+            //$(thisnc).removeClass('active-icon');
+            let setNCbuttonActive = false;
+            ncCheck(thiselement,false,setNCbuttonActive);//#@mitesh@30052025#EditAuditNcButton
+        }
+
         try {
-            checkNCworkflow(question_id);
+            //checkNCworkflow(question_id,'','B');
         } catch (e) {
             console.log('nc workflow does not exist')
         }
-
     }
 
     function getOptionId(thiselement, type, attrName = 'idname') {
@@ -2063,7 +2280,7 @@
         }
 
         try {
-            checkNCworkflow(question_id);
+            checkNCworkflow(question_id,'',"C");
         } catch (e) {
             console.log('nc workflow does not exist')
         }

@@ -5,6 +5,7 @@ class ModuleController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+
         // error_reporting(E_ALL);
         // ini_set('display_errors', '1');
         $this->load->model('User');
@@ -16,11 +17,14 @@ class ModuleController extends CI_Controller
         $this->load->model('LocationModel');
         $this->load->model('IOTModel');
         $this->load->model('ThingsConnectModel');
+
         $this->load->helper('directory');
+
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
         }
+
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
@@ -83,7 +87,7 @@ class ModuleController extends CI_Controller
     public function ModuleDelete($id)
     {
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $id, "is_page" => "module"));
 
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
@@ -366,33 +370,34 @@ class ModuleController extends CI_Controller
     {
         $module_id = $this->input->get("module_id");
         $view_type = $this->input->get("view_type");
+
         if (!$module_id) {
             redirect("admin/dashboard");
             die();
         }
 
-        if ($module_id == 1234 || $module_id == 12345 || $module_id == 123456) {
-            $module_type = "";
-            $module_name = "";
-            if ($module_id == 1234) {
-                $module_type = "general_module";
-                $module_name = "General Module";
-            }
-            if ($module_id == 12345) {
-                $module_type = "hectos";
-                $module_name = "Hectos";
-            }
-            if ($module_id == 123456) {
-                $module_type = "IOT";
-                $module_name = "IOT";
-            }
-            $module_group_id = $this->session->userdata("is_user_logged_in")['module_group_id'];
-            $module_group_id = $module_group_id ? $module_group_id : 0;
-            $module_data = array("module_id" => 1, "module_name" => $module_name, "module_type" => $module_type, "is_plant_asset" => 0);
-            $module_data = (object) $module_data;
-        } else {
-            $module_data = $this->CommonConnectionModel->getIdWiseData("modules", "module_id", $module_id);
-        }
+        // if ($module_id == 1234 || $module_id == 12345 || $module_id == 123456) {
+        //     $module_type = "";
+        //     $module_name = "";
+        //     if ($module_id == 1234) {
+        //         $module_type = "general_module";
+        //         $module_name = "General Module";
+        //     }
+        //     if ($module_id == 12345) {
+        //         $module_type = "hectos";
+        //         $module_name = "Hectos";
+        //     }
+        //     if ($module_id == 123456) {
+        //         $module_type = "IOT";
+        //         $module_name = "IOT";
+        //     }
+        //     $module_group_id = $this->session->userdata("is_user_logged_in")['module_group_id'];
+        //     $module_group_id = $module_group_id ? $module_group_id : 0;
+        //     $module_data = array("module_id" => 1, "module_name" => $module_name, "module_type" => $module_type, "is_plant_asset" => 0);
+        //     $module_data = (object) $module_data;
+        // } else {
+        // }
+        $module_data = $this->CommonConnectionModel->getIdWiseData("modules", "module_id", $module_id);
 
         if ($module_data->module_type == "audit") {
             $dashboard_list = $this->ModuleModel->audit_dashboard_list($module_id);
@@ -439,6 +444,8 @@ class ModuleController extends CI_Controller
         }
 
         if ($module_data->module_type == "form_via_form") {
+
+
             /* //@kiran@01052024 - code committed kiran designx 
             if(!empty($module_data->expiry_date) && $this->user_role > 2){
                 $is_expire = $this->Sitefunction->CheckExpireDate($module_data->expiry_date);
@@ -456,16 +463,25 @@ class ModuleController extends CI_Controller
                 $url = site_url() . "admin/dashboard/form_via_form?module_id=" . $module_data->module_id;
                 //@kiran@05092024 && @kiran@22012025 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
                 $isHero = parse_url(base_url(), PHP_URL_HOST);
-                if ($isHero == 'dfos.azurewebsites.net'):
+                // if ($isHero == 'dfos.azurewebsites.net'):
+                if ($isHero == HERO_URL):
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_data->module_id}");
                 else:
                     $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_data->module_id}");
                 endif;
                 if ($checkDasURLQ->num_rows() == 0) {
-                    if($this->user_role == 3 || $this->user_role == 5){//User,Normal Admin
-                        $url = site_url(). "admin/web/formviaform/main/formlist";
-                    }else if($this->user_role == 2 || $this->user_role == 7){//Companyadmin,ITadmin
-                        $url = site_url(). "admin/formviaform/gui/flow";   
+                    if ($this->user_role == 3 || $this->user_role == 5) { //User,Normal Admin
+                        $url = site_url() . "admin/web/formviaform/main/formlist";
+                    } else if ($this->user_role == 2 || $this->user_role == 7) { //Companyadmin,ITadmin
+                        //$url = site_url(). "admin/formviaform/gui/flow";  //@kiran@10052025
+                        //@kiran@10052025 - Bug-QA UAT - Module Admin purpose - If we select three modules for admin purpose and leave one module out of four, user is unable to open that left out module
+                        $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id" => $module_data->module_id]);
+                        if ($isModuleAdmin) {
+                            $url = site_url() . "admin/formviaform/gui/flow";
+                        } else {
+                            $url = site_url() . "admin/web/formviaform/main/formlist";
+                        }
+                        //end@kiran@10052025
                     }
                 }
                 //End@kiran@22012025
@@ -569,7 +585,7 @@ class ModuleController extends CI_Controller
             } else if ($module_data->module_type == "form_via_form") {
                 // new change
                 if ($module_data->dashboard_style == 3) {
-                    $url = site_url()."admin/web/formviaform/main/formlist";
+                    $url = site_url() . "admin/web/formviaform/main/formlist";
                     // $api_url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $module_data->module_id;
                     // // echo $api_url;exit();
                     // $form_list = $this->Sitefunction->callAPI("GET", $api_url, "", $this->Authorization);
@@ -917,7 +933,7 @@ class ModuleController extends CI_Controller
         $dashboard_order = $this->input->post('dashboard_order');
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         $id = $this->input->post("id");
         if (!$module_id) {
@@ -966,7 +982,7 @@ class ModuleController extends CI_Controller
         $id = $this->input->post("id");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if (!$module_id) {
             $this->session->set_flashdata('error', 'please complete all fields.');
@@ -996,12 +1012,12 @@ class ModuleController extends CI_Controller
 
                     //@kiran@14052025 - Improvement - Store Log Default Report Changes at Module level #ActivityLog-start
                     $logData = [
-                        "action"=>"update",
-                        "table_name"=>"tbl_iot_report_label",
-                        "table_id"=>$id[$rkey],
+                        "action" => "update",
+                        "table_name" => "tbl_iot_report_label",
+                        "table_id" => $id[$rkey],
                         "additional_data" => "module_id = $module_id,report_id=$rid",
-                        "log_type"=>'phpreport_update',
-                        "existing_entry"=> $report_data ? json_encode($report_data) : ''
+                        "log_type" => 'phpreport_update',
+                        "existing_entry" => $report_data ? json_encode($report_data) : ''
                     ];
                     $this->ActivityLogModel->log_activity($logData);
                     #ActivityLog-end
@@ -1013,11 +1029,11 @@ class ModuleController extends CI_Controller
 
                     //@kiran@14052025 - Improvement - Store Log Default Report Changes at Module level #ActivityLog-start
                     $logData = [
-                        "action"=>"insert",
-                        "table_name"=>"tbl_iot_report_label",
-                        "table_id"=>$inserted_id,
+                        "action" => "insert",
+                        "table_name" => "tbl_iot_report_label",
+                        "table_id" => $inserted_id,
                         "additional_data" => "module_id = $module_id,report_id=$rid",
-                        "log_type"=>'phpreport_insert'
+                        "log_type" => 'phpreport_insert'
                     ];
                     $this->ActivityLogModel->log_activity($logData);
                     #ActivityLog-end
@@ -1052,7 +1068,6 @@ class ModuleController extends CI_Controller
                 }
                 $this->session->set_flashdata('success', 'Updated Successfully.');
             }
-            
         } else {
             $this->session->set_flashdata('error', 'please complete all fields.');
         }
@@ -1096,17 +1111,17 @@ class ModuleController extends CI_Controller
     {
         $id = $this->input->get("id");
         if ($id) {
-            $data = $this->Sitefunction->fetchDataSingleRow("tbl_iot_report_label",["id"=>$id]);
-            if($data){
+            $data = $this->Sitefunction->fetchDataSingleRow("tbl_iot_report_label", ["id" => $id]);
+            if ($data) {
                 $this->Sitefunction->deleteData("tbl_iot_report_label", "id", $id);
                 //@kiran@14052025 - Improvement - Store Log Default Report Changes at Module level  #ActivityLog-start
                 $logData = [
-                    "action"=>"delete",
-                    "table_name"=>"tbl_iot_report_label",
-                    "table_id"=>$id,
+                    "action" => "delete",
+                    "table_name" => "tbl_iot_report_label",
+                    "table_id" => $id,
                     "additional_data" => "",
-                    "log_type"=>'phpreport_delete',
-                    "existing_entry"=> json_encode($data)
+                    "log_type" => 'phpreport_delete',
+                    "existing_entry" => json_encode($data)
                 ];
                 $this->ActivityLogModel->log_activity($logData);
                 #ActivityLog-end
@@ -1949,10 +1964,8 @@ class ModuleController extends CI_Controller
         $oldImagePath = $oldImageDir . $uploaded_module_image;
         $newImagePath = $newImageDir . $uploaded_module_image;
 
-        if (file_exists($oldImagePath)) 
-        {
-            if($uploaded_module_image)
-            {
+        if (file_exists($oldImagePath)) {
+            if ($uploaded_module_image) {
                 // Ensure the destination directory exists, or create it
                 if (!is_dir($newImageDir)) {
                     if (!mkdir($newImageDir, 0777, true)) {
@@ -1964,7 +1977,7 @@ class ModuleController extends CI_Controller
                 copy($oldImagePath, $newImagePath);
             }
         }
-        
+
         if ($module_type == 'form_via_form') {
             $update_data['is_aggregator'] = $is_aggregator ?? 0;
         }
@@ -2012,7 +2025,7 @@ class ModuleController extends CI_Controller
 
         $this->session->set_flashdata('success', 'Updated Successfully');
         // redirect("admin/module/new/list");
-        redirect("admin/module/list/new");
+        redirect("admin/module/edit/" . $module_id);
     }
 
     public function moduleNew_delete()
@@ -2022,14 +2035,17 @@ class ModuleController extends CI_Controller
         $id = $this->Sitefunction->decrypt($this->input->post('module_id'));
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $id, "is_page" => "module"));
 
         if ($id) {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
             //@maulik@mixpanel-11/11/2024
-            $moduleData = $this->Sitefunction->fetchData("modules",array("module_id"=>$id),"module_name")[0]??"";
-            
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $id), "module_name")[0] ?? "";
+
+            //@kiran@08072025 - Remove module id from users.user_admin_modules column on module deletion
+            $this->db->query("UPDATE users SET user_admin_modules = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', user_admin_modules, ','), ',$id,', ',')) WHERE FIND_IN_SET($id, user_admin_modules) > 0");
+
             $this->MixPanelModal->trackActivity(
                 $this->user_id,
                 'Admin - Module Deleted',
@@ -2048,11 +2064,24 @@ class ModuleController extends CI_Controller
 
     public function moduleURL()
     {
+        //@bhavesh@01072025 - module list dropdown based on new design
+
         $module_id = $this->input->get("module_id");
+        $user_admin_modules = '';
+        if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
+            $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+        }
+
+        $arg = array("company_id" => $this->company_id, 'user_modules' => $user_admin_modules);
+        $module_list = $this->ModuleModel->module_list($arg);
+
+        $module_id = $module_id ? $module_id : (!empty($module_list) ? $module_list[0]->module_id : '');
+        //End
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
-        
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
         if ($module_id) {
             $edit_data = $this->Sitefunction->fetchData("modules_url", array("module_id" => $module_id, "is_button_location" => null));
             $data['edit_data'] = $edit_data;
@@ -2060,7 +2089,8 @@ class ModuleController extends CI_Controller
         }
         $data['module_id'] = $module_id;
         $data['screen_type'] = "module_url";
-
+        $data['active_report'] = 'dashboard';
+        $data['module_list'] = $module_list;
         // echo '<pre>';print_r($data); echo '</pre>';exit;
         $this->load->view("module/module_new/module_url", $data);
     }
@@ -2077,8 +2107,8 @@ class ModuleController extends CI_Controller
         $modules_url_id = $this->input->post("modules_url_id"); // @maulik@16072024 - modules_url_id
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
-        
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
         if (!$module_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -2147,8 +2177,8 @@ class ModuleController extends CI_Controller
         if ($modules_url_id) {
             $this->Sitefunction->deleteData("modules_url", "modules_url_id", $modules_url_id);
             //@maulik@mixpanel-11/11/2024
-            $moduleURLData = $this->Sitefunction->fetchData("modules_url",array("modules_url_id"=>$modules_url_id),"title")[0]??"";  
-            
+            $moduleURLData = $this->Sitefunction->fetchData("modules_url", array("modules_url_id" => $modules_url_id), "title")[0] ?? "";
+
             $this->MixPanelModal->trackActivity(
                 $this->user_id,
                 'Admin - Module Dashboard Deleted',
@@ -2167,7 +2197,7 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->post("module_id");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if ($module_id != '') {
             $status = $status == 'Enable' ? 0 : 1;
@@ -2189,10 +2219,10 @@ class ModuleController extends CI_Controller
             $this->ActivityLogModel->log_activity($logData);
             #ActivityLog-end
 
-            if($action == 'module_status_disabled'){
+            if ($action == 'module_status_disabled') {
                 //@maulik@mixpanel-11/11/2024
-                $moduleData = $this->Sitefunction->fetchData("modules",array("module_id"=>$module_id),"module_name")[0]??"";
-                
+                $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id), "module_name")[0] ?? "";
+
                 $this->MixPanelModal->trackActivity(
                     $this->user_id,
                     'Admin - Module Disabled',
@@ -2211,7 +2241,7 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->post("module_id");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if ($module_id != '') {
             $status = $status == 'Enable' ? '1' : '0';
@@ -2240,7 +2270,7 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->post("module_id");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if ($module_id != '') {
             $status = $status == 'Enable' ? '0' : '1';
@@ -2355,7 +2385,7 @@ class ModuleController extends CI_Controller
         // echo $style_setting;exit();
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if ($module_id != '' && $dashboard_name != '') {
             $dataArray = array(
@@ -2388,8 +2418,8 @@ class ModuleController extends CI_Controller
         $pm_machine_dashboard_status = $this->input->post('pm_machine_dashboard_status');
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
-        
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
         if ($module_id != '' && $style_setting != '') {
             $dataArray = array(
                 "dashboard_style" => isset($style_setting) ? $style_setting : '1',
@@ -2442,6 +2472,7 @@ class ModuleController extends CI_Controller
         // echo $this->db->last_query();exit();
         // echo "<pre>";print_r($this->data['mainform_graph']);exit();
         $this->data['module_id'] = $module_id;
+        $this->data['active_module'] = 'module_controls';
         $this->load->view("module/module_new/edit_module_label", $this->data);
     }
     public function resourceWiseTagList()
@@ -2777,7 +2808,7 @@ class ModuleController extends CI_Controller
         $this->user_ids = $this->input->post("user_ids");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if (!$module_id) {
             redirect($_SERVER['HTTP_REFERER']);
@@ -2897,7 +2928,7 @@ class ModuleController extends CI_Controller
         $module_form_reports = $this->input->post("module_form_reports");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if (!$module_id) {
             redirect($_SERVER['HTTP_REFERER']);
@@ -2967,6 +2998,8 @@ class ModuleController extends CI_Controller
             $this->data['resource_list'] = $this->LocationModel->getLocationList($this->company_id);
             // echo "<pre>";print_r($this->data['moduleData']);exit();
             $this->data['module_id'] = $module_id;
+            $this->data['active_module'] = 'module_controls';
+        
             $this->load->view('module/module_new/edit_module_group_label', $this->data);
         }
     }
@@ -3701,6 +3734,7 @@ class ModuleController extends CI_Controller
         $this->data['resource_list'] = $this->LocationModel->getLocationList($this->company_id);
         $this->data['userlist'] = $this->ModuleModel->get_data_by_id("users", "company_id", $this->company_id, "", array("user_role" => "5"));
         $this->data['dataList'] = $this->Sitefunction->getIdWiseDataAllData("tbl_auto_mailer_report", "module_id", $module_id);
+         $this->data['active_module'] = 'module_controls';
         $this->load->view('module/custom_report/add_mailer_report', $this->data);
     }
     public function getResourceListcompanywisee()
@@ -3947,7 +3981,7 @@ class ModuleController extends CI_Controller
                         }
                     } else {
                         $columnsList = $this->IOTModel->fieldList($table_name);
-                        $columnsList = is_array($columnsList)?$columnsList:[];
+                        $columnsList = is_array($columnsList) ? $columnsList : [];
                         foreach ($tag_ids as $tk => $tv) {
                             $columns = "";
                             if ($report_type == '1') {
@@ -4543,7 +4577,7 @@ class ModuleController extends CI_Controller
     public function editModule($module_id)
     {
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if (!$module_id) {
             redirect('admin/module/new/list', 'refresh');
@@ -4555,6 +4589,7 @@ class ModuleController extends CI_Controller
         $edit_data = $this->CommonConnectionModel->getIdWiseData("modules", "module_id", $module_id);
         $data['edit_data'] = $edit_data;
         $data['module_id'] = $module_id;
+        $data['active_module'] = 'module_edit';
         $data['moduletype_list'] = $this->CommonConnectionModel->getTableData("module_static");
         $data['moduledepartment_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_department_master", "company_id", $this->company_id);
         $this->load->view("module/module_new/module_edit", $data);
@@ -4563,7 +4598,8 @@ class ModuleController extends CI_Controller
     public function listModule()
     {
         $this->UrlAccessModel->canAcessSettings([2, 7]); //@mitesh@14112024#brokenaccesscontrol
-        $this->load->view("module/module_new/module_list");
+        $data['active_module'] = 'module_list';
+        $this->load->view("module/module_new/module_list", $data);
     }
     /*@Nilesh @03/11/2023 module list filter */
     public function listFilter()
@@ -4649,7 +4685,7 @@ class ModuleController extends CI_Controller
     public function viewControls($module_id)
     {
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if ($this->user_role == 2 || $this->user_role == 7) {
             $module_data = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
@@ -4664,6 +4700,8 @@ class ModuleController extends CI_Controller
             //@mitesh@30102024
             $token = generate_csrf_token("custom_csrf_token_module_list");
             $this->data['csrf'] = $token;
+            $this->data['active_module'] = 'module_controls';
+            $this->data['company_id'] = $this->company_id;
 
             $this->load->view("module/module_new/view_module_controls", $this->data);
         } else {
@@ -4695,25 +4733,26 @@ class ModuleController extends CI_Controller
     public function moduleDetails($module_id)
     {
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
-        
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
         //@kiran@01042025#moduledetailnewrow
-        $module_details_id = $this->input->get('module_details_id'); 
+        $module_details_id = $this->input->get('module_details_id');
         $this->data['module_data'] = null;
         //end
 
         $this->data['module_id'] = $module_id;
 
         if ($module_id) {
-            if($module_details_id){
+            if ($module_details_id) {
                 $this->data['module_data'] = $this->Sitefunction->fetchData('module_details', array("id" => $module_details_id))[0] ?? '';
             }
-            $this->data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"module_id,module_name,created_at")[0] ?? '';
+            $this->data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id), "module_id,module_name,created_at")[0] ?? '';
         }
 
         //@kiran@01042025#moduledetailnewrow
-        $this->data['list'] = $this->Sitefunction->fetchData('module_details', array("module_id" => $module_id,"deleted_at"=>NULL)) ?? [];
+        $this->data['list'] = $this->Sitefunction->fetchData('module_details', array("module_id" => $module_id, "deleted_at" => NULL)) ?? [];
         //end
+        $this->data['active_module'] = 'module_detail';
 
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
         $this->load->view("module/module_new/module_details", $this->data);
@@ -4745,31 +4784,42 @@ class ModuleController extends CI_Controller
         // $company_spoc_2 = $this->input->post('company_spoc_2');
 
         // echo '<pre>';print_r($project_status);exit;
-        
+
         // @kiran@03092024
         $amc_module_type = $this->input->post('amc_module_type');
         $last_amc_date = $this->input->post('last_amc_date');
         //End
 
         $financial_year = $this->input->post('financial_year');
-        
+
         //@kiran@01042025#moduledetailnewrow
         $alreadyData = null;
-        if($module_details_id){
+        if ($module_details_id) {
             $array_arg = array("id" => $module_details_id);
             $alreadyData = $this->Sitefunction->fetchData("module_details", $array_arg);
         }
         //End
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        //@kiran@07102025 - datepicker change date format
+        if($start_date){
+            $date = DateTime::createFromFormat('d/m/Y', $start_date);
+            $start_date =  $date->format('Y-m-d');
+        }
+        if($last_amc_date){
+            $date = DateTime::createFromFormat('d/m/Y', $last_amc_date);
+            $last_amc_date =  $date->format('Y-m-d');
+        }
+        //end
 
         if ($alreadyData) {
             $update_module_details_data = array(
                 "module_id" => $module_id ?? 0,
                 "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
-                "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
+                "start_date" => $start_date ?? null,
                 "client_name" => $client_name ?? null,
                 "location" => $location ?? null,
                 "tag1" => $tag1 ?? null,
@@ -4792,25 +4842,25 @@ class ModuleController extends CI_Controller
 
             //@kiran@24042025 - Improvement - Allow Multiple attachment 2 upload in module details
             if (isset($_FILES['attachment_file2']) && !empty($_FILES['attachment_file2']['name'])) {
-                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
-                $argFile = (object)array("fileName" => 'attachment_file2',"upload_path" => $upload_path);
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file2', "upload_path" => $upload_path);
                 $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
                 if ($payment_temp_file) {
                     $update_module_details_data['attachment_file2'] = $payment_temp_file;
-                    $update_module_details_data['attachment_file2_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                    $update_module_details_data['attachment_file2_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
                 }
             }
             //end
-            
+
             //@kiran@01042025#moduledetailnewrow
             $update_module_details_data['financial_year'] = $financial_year;
             if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
-                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
-                $argFile = (object)array("fileName" => 'attachment_file',"upload_path" => $upload_path);
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file', "upload_path" => $upload_path);
                 $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
                 if ($payment_temp_file) {
                     $update_module_details_data['attachment_file'] = $payment_temp_file;
-                    $update_module_details_data['attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                    $update_module_details_data['attachment_file_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
                 }
             }
             //end
@@ -4822,7 +4872,7 @@ class ModuleController extends CI_Controller
                 "module_id" => $module_id ?? 0,
                 "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
-                "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
+                "start_date" => $start_date ?? null,
                 "client_name" => $client_name ?? null,
                 "location" => $location ?? null,
                 "tag1" => $tag1 ?? null,
@@ -4846,12 +4896,12 @@ class ModuleController extends CI_Controller
 
             //@kiran@24042025 - Improvement - Allow Multiple attachment 2 upload in module details
             if (isset($_FILES['attachment_file2']) && $_FILES['attachment_file2']) {
-                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
-                $argFile = (object)array("fileName" => 'attachment_file2',"upload_path" => $upload_path);
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file2', "upload_path" => $upload_path);
                 $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
                 if ($payment_temp_file) {
                     $insert_data['attachment_file2'] = $payment_temp_file;
-                    $insert_data['attachment_file2_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                    $insert_data['attachment_file2_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
                 }
             }
             //end
@@ -4859,12 +4909,12 @@ class ModuleController extends CI_Controller
             //@kiran@01042025#moduledetailnewrow
             $insert_data['financial_year'] = $financial_year;
             if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
-                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
-                $argFile = (object)array("fileName" => 'attachment_file',"upload_path" => $upload_path);
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file', "upload_path" => $upload_path);
                 $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
                 if ($payment_temp_file) {
                     $insert_data['attachment_file'] = $payment_temp_file;
-                    $insert_data['attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                    $insert_data['attachment_file_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
                 }
             }
             //end
@@ -4874,24 +4924,25 @@ class ModuleController extends CI_Controller
         }
         // redirect('admin/module/edit/' . $module_id);
         //redirect($_SERVER['HTTP_REFERER']);
-        redirect("admin/module/details/".$module_id);
+        redirect("admin/module/details/" . $module_id);
     }
 
-    public function moduleDetailDelete($id) {
-        if(!$id){
+    public function moduleDetailDelete($id)
+    {
+        if (!$id) {
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $moduleData = $this->Sitefunction->fetchDataSingleRow("module_details",["id"=>$id],"id,module_id") ?? false;
-        if(!$moduleData){
+        $moduleData = $this->Sitefunction->fetchDataSingleRow("module_details", ["id" => $id], "id,module_id") ?? false;
+        if (!$moduleData) {
             $this->session->set_flashdata('error', 'Record not found.');
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $deleteData = array("deleted_at"=>CURRENT_DATETIME);
-        $this->Sitefunction->updateData("module_details","id",$id,$deleteData);
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->Sitefunction->updateData("module_details", "id", $id, $deleteData);
         $this->session->set_flashdata('success', 'Updated Successfully.');
-        redirect("admin/module/details/".$moduleData->module_id);
+        redirect("admin/module/details/" . $moduleData->module_id);
     }
-    
+
     // show machine offline alert details form 
     // @Nilesh@23052024
     public function machineOfflineDataShow()
@@ -5010,6 +5061,7 @@ class ModuleController extends CI_Controller
         }
 
         $this->data['module_id'] = $module_id;
+         $this->data['active_module'] = 'module_controls';
         // echo "<pre>";print_r($this->data['alert_data']);exit();
         $this->load->view("module/module_new/offline_alert_add", $this->data);
     }
@@ -5043,6 +5095,7 @@ class ModuleController extends CI_Controller
         }
 
         $this->data['module_id'] = $module_id;
+         $this->data['active_module'] = 'module_controls';
         // echo "<pre>";print_r($this->data);exit();
         $this->load->view("module/module_new/plan_expiry_settings", $this->data);
     }
@@ -5065,7 +5118,7 @@ class ModuleController extends CI_Controller
         $downtime_form_id = $this->input->post("downtime_form_id");
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         if ((!empty($rejection_form_id) || !empty($downtime_form_id)) && !empty($module_id)) {
             $insert_data = array(
@@ -5092,5 +5145,497 @@ class ModuleController extends CI_Controller
                 write_file($indexPath, $indexContent);
             }
         }
+    }
+
+    /*@Nilesh @13062025 Add/Edit Module Info */
+    public function moduleInfoEdit($module_id)
+    {
+        $id = $this->input->get("id");
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            redirect('admin/module/new/list', 'refresh');
+        }
+
+        $edit_data = $this->SitefunctionIot->get_data_by_id("module_info", "id", $id, "*", array(), "", "", "", "row");
+
+        $data['edit_data'] = $edit_data;
+        $data['module_id'] = $module_id;
+        $data['active_module'] = 'moddule_info';
+
+        $data['list'] = $this->SitefunctionIot->get_data_by_id("module_info", "module_id", $module_id, "*", array("deleted_at" => "0000-00-00 00:00:00"));
+        $data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id), "module_id,module_name,created_at")[0] ?? '';
+
+        // echo "<pre>";print_r($this->data['module_details']);exit;
+        $this->load->view("module/module_new/module_info", $data);
+    }
+
+    // @Nilesh@13062025## module info store 
+    public function moduleInfostore()
+    {
+        $module_id = $this->input->post('module_id');
+        $info_id = $this->input->post('id');
+        $info_title = $this->input->post('info_title');
+        $info_description = $this->input->post('info_description');
+
+        //@Nilesh@13062025#moduledetailnewrow
+        $alreadyData = null;
+        if ($info_id) {
+            $alreadyData = $this->SitefunctionIot->get_data_by_id("module_info", "id", $info_id, "*", array(), "", "", "", "row");
+        }
+        //End
+
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($alreadyData) {
+            $update_module_details_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "info_title" => $info_title ?? null,
+                "info_description" => $info_description ?? null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            //@Nilesh@01042025#moduledetailnewrow
+            if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file', "upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $update_module_details_data['info_attachment'] = $payment_temp_file;
+                    $update_module_details_data['info_attachment_file_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->updateData("module_info", "id", $info_id, $update_module_details_data);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $insert_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "info_title" => $info_title ?? null,
+                "info_description" => $info_description ?? null,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            //@Nilesh@13062025#moduledetailnewrow
+            if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file', "upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $insert_data['info_attachment'] = $payment_temp_file;
+                    $insert_data['info_attachment_file_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->insertData("module_info", $insert_data);
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+        redirect("admin/module/info/" . $module_id);
+    }
+
+    // @Nilesh@13062025## delete module info data
+    public function moduleInfoDelete($id)
+    {
+        if (!$id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->SitefunctionIot->get_data_by_id("module_info", "id", $id, "*", array(), "", "", "", "row") ?? FALSE;
+        if (!$moduleData) {
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("module_info", "id", $id, $deleteData);
+        $this->session->set_flashdata('success', 'Deleted Successfully.');
+        redirect("admin/module/info/" . $moduleData->module_id);
+    }
+
+    // @Nilesh@25062025#module info view 
+    public function moduleInfoView()
+    {
+        $this->data['module_list'] = $this->ModuleModel->get_module_list($this->company_id);
+        $this->data['active_module'] = 'module_view';
+        $this->load->view("module/module_new/module_info_view", $this->data);
+    }
+    // end
+
+    // @Nilesh@25062025# module info list filter 
+    public function moduleInfolistFilter()
+    {
+        $postData = $this->input->post();
+
+        ## Read value
+        $draw = $postData['draw'];
+        $start = $postData['start'];
+        $rowperpage = $postData['length']; // Rows display per page
+        $columnIndex = $postData['order'][0]['column']; // Column index
+        $columnName = $postData['columns'][$columnIndex]['data']; // Column name
+        $searchValue = $postData['search']['value']; // Search value 
+        $module_id = $postData['module_id'];
+
+        $arg_total = array("company_id" => $this->company_id, "searchValue" => $searchValue, "is_total" => 1, "module_id" => $module_id);
+
+        $totalRecords = $this->ModuleModel->module_info_filter($arg_total);
+
+        $arg = array("company_id" => $this->company_id, "searchValue" => $searchValue, "module_id" => $module_id, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start);
+
+        $records = $this->ModuleModel->module_info_filter($arg);
+
+        $arg['is_limit'] = 0;
+        $arg['is_total'] = 1;
+        $totalRecordsWithFilter = $this->ModuleModel->module_info_filter($arg);
+
+        $response = array(
+            "draw" => intval($draw),
+            "iTotalRecords" => $totalRecords,
+            "iTotalDisplayRecords" => $totalRecordsWithFilter,
+            "aaData" => $records
+        );
+        echo json_encode($response);
+    }
+    // end
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    public function sendMailModule()
+    {
+        try {
+            $module_id = $this->input->post("module_id");
+            $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id, "deleted_at" => "0000-00-00 00:00:00"))[0] ?? "";
+            if (!$module_data) {
+                return false;
+            }
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "module_id" => $module_id,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->sendMailModuleBotStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+    //end@kiran
+
+    // @Nilesh@09072025#module cr view list
+    public function CRView($module_id)
+    {
+        $id = $this->input->get("id");
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            redirect('admin/module/new/list', 'refresh');
+        }
+
+        $edit_data = $this->SitefunctionIot->get_data_by_id("module_cr", "id", $id, "*", array(), "", "", "", "row");
+
+        $data['edit_data'] = $edit_data;
+        $data['module_id'] = $module_id;
+
+        $data['list'] = $this->SitefunctionIot->get_data_by_id("module_cr", "module_id", $module_id, "*", array("deleted_at" => "0000-00-00 00:00:00"));
+        $data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id), "module_id,module_name,created_at")[0] ?? '';
+        $data['active_module'] = 'module_controls';
+        // echo "<pre>";print_r($this->data['module_details']);exit;
+        $this->load->view("module/module_new/module_cr/module_cr", $data);
+    }
+    // @Nilesh@09072025# CR data store
+    public function CRStore()
+    {
+        $module_id = $this->input->post('module_id');
+        $cr_id = $this->input->post('id');
+        $cr_title = $this->input->post('cr_title');
+        $cr_subject = $this->input->post('cr_subject');
+
+        //@Nilesh@13062025#moduledetailnewrow
+        $alreadyData = null;
+        if ($cr_id) {
+            $alreadyData = $this->SitefunctionIot->get_data_by_id("module_cr", "id", $cr_id, "*", array(), "", "", "", "row");
+        }
+        //End
+
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($alreadyData) {
+            $update_module_details_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "cr_title" => $cr_title ?? null,
+                "cr_subject" => $cr_subject ?? null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            $this->SitefunctionIot->updateData("module_cr", "id", $cr_id, $update_module_details_data);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $insert_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "cr_title" => $cr_title ?? null,
+                "cr_subject" => $cr_subject ?? null,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            $this->SitefunctionIot->insertData("module_cr", $insert_data);
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+        redirect("admin/module/cr/view/" . $module_id);
+    }
+
+    // @nilesh@09072025#cr delete 
+    public function CRDelete($id)
+    {
+        if (!$id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->SitefunctionIot->get_data_by_id("module_cr", "id", $id, "*", array(), "", "", "", "row") ?? FALSE;
+        if (!$moduleData) {
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("module_cr", "id", $id, $deleteData);
+        $this->session->set_flashdata('success', 'Deleted Successfully.');
+        redirect("admin/module/cr/view/" . $moduleData->module_id);
+    }
+    // @Nilesh@09072025# CR points add 
+    public function CRPointAdd($module_id, $cr_id)
+    {
+        $id = $this->input->get("id");
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            redirect('admin/module/new/list', 'refresh');
+        }
+
+        if (!$cr_id) {
+            redirect('admin/module/cr/view/' . $module_id, 'refresh');
+        }
+
+        $edit_data = $this->SitefunctionIot->get_data_by_id("module_cr_points", "id", $id, "*", array(), "", "", "", "row");
+
+        $data['edit_data'] = $edit_data;
+        $data['module_id'] = $module_id;
+        $data['cr_id'] = $cr_id;
+
+        $data['list'] = $this->SitefunctionIot->get_data_by_id("module_cr_points", "cr_id", $cr_id, "*", array("deleted_at" => "0000-00-00 00:00:00"));
+        $data['cr_data'] = $this->SitefunctionIot->get_data_by_id("module_cr", "id", $cr_id)[0] ?? "";
+        $data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id), "module_id,module_name,created_at")[0] ?? '';
+
+        // echo "<pre>";print_r($data);exit;
+        $this->load->view("module/module_new/module_cr/module_cr_points", $data);
+    }
+
+    // @Nilesh@09072025#CR Points Store
+    public function CRPointsStore()
+    {
+        $module_id = $this->input->post('module_id');
+        $cr_id = $this->input->post("cr_id");
+        $point_title = $this->input->post('point_title');
+        $point_description = $this->input->post('point_description');
+        $point_id = $this->input->post('id');
+
+        //@Nilesh@13062025#moduledetailnewrow
+        $alreadyData = null;
+        if ($point_id) {
+            $alreadyData = $this->SitefunctionIot->get_data_by_id("module_cr_points", "id", $point_id, "*", array(), "", "", "", "row");
+        }
+        //End
+
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($alreadyData) {
+            $update_module_details_data = array(
+                "cr_id" => $cr_id,
+                "module_id" => $module_id ?? 0,
+                "point_title" => $point_title ?? null,
+                "point_description" => $point_description ?? null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            //@Nilesh@01042025#moduledetailnewrow
+            if (isset($_FILES['point_attachment']) && $_FILES['point_attachment']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'point_attachment', "upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $update_module_details_data['point_attachment'] = $payment_temp_file;
+                    $update_module_details_data['point_attachment_file_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->updateData("module_cr_points", "id", $point_id, $update_module_details_data);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $insert_data = array(
+                "cr_id" => $cr_id,
+                "module_id" => $module_id ?? 0,
+                "point_title" => $point_title ?? null,
+                "point_description" => $point_description ?? null,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            //@Nilesh@13062025#moduledetailnewrow
+            if (isset($_FILES['point_attachment']) && $_FILES['point_attachment']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/' . $module_id . '/module-attachments/';
+                $argFile = (object)array("fileName" => 'point_attachment', "upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $insert_data['point_attachment'] = $payment_temp_file;
+                    $insert_data['point_attachment_file_path'] = $this->company_id . '/' . $module_id . '/module-attachments/' . $payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->insertData("module_cr_points", $insert_data);
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+        redirect("admin/module/cr/points/add/" . $module_id . "/" . $cr_id);
+    }
+
+    #Nilesh@09072025#delete cr points 
+    public function CRPointDelete($id)
+    {
+        if (!$id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->SitefunctionIot->get_data_by_id("module_cr_points", "id", $id, "*", array(), "", "", "", "row") ?? FALSE;
+        if (!$moduleData) {
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("module_cr_points", "id", $id, $deleteData);
+        $this->session->set_flashdata('success', 'Deleted Successfully.');
+        redirect("admin/module/cr/points/add/" . $moduleData->module_id . "/" . $moduleData->cr_id);
+    }
+    // end
+
+    //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    public function moduleExpiringSoonStatus(){
+        $status = $this->input->post("status");
+        $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($module_id != '') {
+            $status = $status == 'Enable' ? '1' : '0';
+            $data_up = array(
+                "expiring_soon" => $status,
+            );
+            $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+
+            #ActivityLog-start @kiran@10102025
+            $action = $status == 1 ? 'module_expiring_status_enabled' : 'module_expiring_status_disabled';
+            $logData = [
+                "action" => $action,
+                "table_name" => "modules",
+                "table_id" => $module_id,
+                "log_type" => 'module_expiring_status_change',
+                "additional_data" => "Module expiring staus - " . $action,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
+    }
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function moduleShowExpireyAlertOnClickStatus(){
+        $status = $this->input->post("status");
+        $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if ($module_id != '') {
+            $status = $status == 'Enable' ? '1' : '0';
+            $data_up = array(
+                "show_expiry_alert_on_click" => $status,
+            );
+            $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+
+            #ActivityLog-start @kiran@10102025
+            $action = $status == 1 ? 'module_show_expire_on_click_status_enabled' : 'module_show_expire_on_click_status_disabled';
+            $logData = [
+                "action" => $action,
+                "table_name" => "modules",
+                "table_id" => $module_id,
+                "log_type" => 'module_show_expire_on_click_status',
+                "additional_data" => "Module show expire on click status - " . $action,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
+    }
+
+    //@bhavesh - @15122025 Module Machine Model
+    public function moduleMachineModel()
+    {
+        $module_id = $this->input->get("module_id");
+        $this->data['machinelist'] = $this->LocationModel->getMachineListFromModules($this->company_id); //$this->ModuleModel->getUserListModules($this->company_id);
+        $this->data['module_id'] = $module_id;
+        $this->load->view("module/module_new/module_model/module_machine_map", $this->data);
+    }
+
+    public function assignMachineStore()
+    {
+        $module_id = $this->input->post("module_id");
+        $module_machine = $this->input->post("module_machine");
+        $machine_ids = $this->input->post("machine_ids");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $assigned_machine = $module_machine ? explode(',', $module_machine) : array();
+
+        $add_array = array_diff($machine_ids, $assigned_machine);
+        $add_array = array_filter($add_array);
+        $remove_array = array_diff($assigned_machine, $machine_ids);
+        $remove_array = array_filter($remove_array);
+
+        if ($add_array) {
+            foreach ($add_array as $key => $value) {
+                $insert_data = array(
+                    "user_id" => $this->user_id,
+                    "location_id" => $value,
+                    "module_id" => $module_id,
+                    "area_id" => 0,
+                    "line_id" => 0,
+                    "created_at" => CURRENT_DATETIME,
+                );
+                $id = $this->Sitefunction->insertData("machine_maps", $insert_data);
+            }
+        }
+
+        if ($remove_array) {
+            foreach ($remove_array as $key => $value) {
+                $this->db->query("DELETE FROM machine_maps WHERE module_id = '" . $module_id . "' AND location_id = '" . $value . "'");
+            }
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
     }
 }

@@ -622,6 +622,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
     public function mainformInsertRepeatSection_post(){
 
+        //log_message('info',"AuditSubmissionPayload = ".json_encode($_POST));
+
         try 
         {
             $isDraft = trim($this->input->post("is_draft"));//@mitesh-saveasdraft
@@ -688,8 +690,22 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $is_local_sync = $this->input->post('is_local_sync');
 
             //@kiran@06052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API //Improvement - Repeat section option to delete
-            $deleted_answer_ids = $this->input->post('deleted_answer_ids');//Expecting array of fvf_main_ans_id 
+            $deleted_answer_ids = $this->input->post('deleted_answer_ids');//Expecting array of fvf_main_ans_id
+            $isAuditEditMode = $this->input->post('isAuditEditMode');//@kiran@23052025 - Audit submitted as Edit mode from activity screen
             //end
+
+            //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $last_section_repeat_id = $this->input->post('last_section_repeat_id');
+
+            //@kiran@06062025#allowauditresubmit - 386658 - Re-submit this audit
+            $is_resubmit_icon = $this->input->post('is_resubmit_icon');
+
+            //@kiran@03092025#reschedulebutton - 394460
+            $botref_schedule_id = trim($this->input->post("botref_schedule_id"));
+
+            //@kiran@16092025#isrepeatquestion- Repeat Question Button - Store repeat section index in case of section repeated from audit detail screen
+            $section_repeat_id_repeatqn = trim($this->input->post("section_repeat_id"));
+            //end@kiran
 
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
@@ -728,9 +744,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
 
-            //@kiran@17102024#answerreferenceaudit - Check is already audited
+            $selected_area_id = $area_id; //@kiran@28102025 - Add area level approval only if there is selection of area in audit
+
+            //@kiran@17102024#answerreferenceaudit - Check is already audited //@kiran@15102025 - Retrigger secondary based on resubmission flag
             if($reference_answer_id && $isFreshAudit) {
-                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' LIMIT 1")->row();
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1")->row();
                 if($checkAudited):
                     $status = "error";
                     $message = "This form has already been audited.";
@@ -754,8 +772,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
-            if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit):
-                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
+            //@kiran28052025 - added isFreshAudit in ifcondtion - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API //@kiran@15102025 - Retrigger secondary based on resubmission flag
+            if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit && $isFreshAudit):
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1")->row();
                 if($checkAudited):
 
                     //@kiran@27022025 - Improvement: Modify the local draft API to clear local data upon audit completion using the Audit ID or Linked Audit ID.
@@ -786,7 +805,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
                     if(empty($external_api_conf_url->parameter_value)){
                         $status = "error";
-                        $message = 'Something went wrong with External api configuration.';
+                        $message = 'Something went wrong with api configuration.';
                         $techfiles = (object) array();
                         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
                     }
@@ -859,82 +878,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
 
             //end
-
-            /* Check Material QTY */
             
-            foreach ($form_answer_array as $key_s => $value_section) {
-                $question_array = $value_section->question_array;
-                foreach ($question_array as $key_q => $value_question) {
-                    $reworktype_answer = "";
-                    if($fvf_main_form_id == 2239):
-                        $key_drp = array_search('Dropdown', array_column($value_question, 'fvf_main_field_type'));
-                        $reworktype_answer = $value_question[$key_drp] ? $value_question[$key_drp]->answer : "";
-                    endif;
-                    foreach ($value_question as $key_qvalue => $value) {
-                        if($value->fvf_main_field_type == "Material" && $value->is_value){
-                            
-                            $array_arg = array("material_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
-                            $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                            $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_field_id"=>$value->fvf_main_field_id),"is_value_operation,is_value,is_value_approval")[0] ?? "";
-                            $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_operation = $field_data->is_value_operation;
-                            $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_approval = $field_data->is_value_approval;
-                            if($material_data){
-                                //Static condition check for jorrs company
-                                $material_data->form_id = $fvf_main_form_id;
-                                $material_data->reworktype_answer = $reworktype_answer;
-
-                                $formstaticary = [2237,2238,2251,2239,2285,2638];
-                                if($fvf_main_form_id == 2772 && $value->is_value_operation == 1):
-                                    array_push($formstaticary,2772);
-                                endif;
-
-                                if(in_array($fvf_main_form_id,$formstaticary)):
-                                    $available_qty = $this->MaterialModel->getMaterialAvalQtyJorrsStaticApi($material_data);
-                                    if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
-                                        $is_not_qty = 1;
-                                    endif;
-                                else:
-                                    if($field_data->is_value_operation == 1):
-                                        $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
-                                        if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
-                                            $is_not_qty = 1;
-                                        endif;
-                                    endif;
-                                endif;
-                            }
-                        }
-                        
-                        $hide_question_ar = $value->option_question_answer;
-                        if($hide_question_ar && !$is_not_qty){
-                            foreach($hide_question_ar as $key_h => $value_hide){
-                                if($value_hide->answer_type == "Material"){
-                                    
-                                    $array_arg = array("material_name"=>$value_hide->fvf_main_op_quest_answer,"company_id"=>$decodedToken->company_id);
-                                    $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                                    $hide_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$value_hide->opt_question_id),"is_value_operation,is_value")[0] ?? "";
-                                    $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->option_question_answer[$key_h]->is_value_operation = $hide_field_data->is_value_operation;
-
-                                    if($material_data && $hide_field_data->is_value_operation == 1){
-                                        $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
-                                        if($value_hide->is_value > $available_qty){
-                                            $is_not_qty = 1;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        
-                        if($is_not_qty){
-                            $status = "error";
-                            $message = "Selected material is out of stock. So you are not allowed to proceed for this audit. ";
-                            $techfiles = (object) array();
-                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-                        }
-                    }
-                }
-            }
-            /* End */
-
             $auditor_signature = '';
             if($_FILES['auditor_signature'] && $_FILES['auditor_signature']['tmp_name']){
                 $pathext = $_FILES['auditor_signature']['name'];
@@ -977,9 +921,26 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@13122024#trycatchauditsubmit - Begin transction of audit submission
             $this->db->trans_start();
 
-            if($fvf_main_audit_id && $audit_duration):
-                $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration")[0] ?? "";
-                if($audit_data->audit_duration):
+            if($fvf_main_audit_id):
+                $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration,is_draft_save")[0] ?? "";
+                //@kiran@18072025 - Code added to resolve the audit remain in draft even after submittted all sections
+                if(
+                    !$isAuditEditMode && 
+                    !$isCloneAudit && 
+                    !$is_resubmit_icon && 
+                    $audit_data && 
+                    $audit_data->is_draft_save == 0 &&
+                    !$linked_mainaudit_id &&
+                    $section_repeat_id_repeatqn =='' //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
+                ){
+                    $status = "error";
+                    $message = "This audit has already been submitted. You can check it in the activity screen.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+                //end@kiran@18072025
+
+                if($audit_data->audit_duration && $audit_duration):
                     $audit_duration_old = strtotime($audit_data->audit_duration) - strtotime('TODAY');
                     $audit_duration_final = $audit_duration_old + $audit_duration;
                     $audit_duration_new = gmdate("H:i:s",$audit_duration_final);
@@ -1073,9 +1034,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //$insert_audit['approval_type'] = ($area_id > 0) ? 1 : ((!empty($formdata->approver_users)) ? 2 : ($this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : 0));
                 // End
                 
-                //@kiran@15052024#arealevelapprovalcheck - Check user type for area level approval
+                //@kiran@15052024#arealevelapprovalcheck - Check user type for area level approval //@kiran@28102025 - Add area level approval only if there is selection of area in audit - selected_area_id
                 $insert_audit['approval_type'] = 0;
-                if($area_id > 0){
+                if($selected_area_id > 0){
                     $areaLevelApr = $this->db->query("SELECT id FROM user_areas WHERE area_id = ".$area_id." AND user_id IN (SELECT user_id FROM users WHERE user_type = 'Approver' AND deleted_at = '0000-00-00 00:00:00')")->row();
                     if($areaLevelApr):
                         $insert_audit['approval_type'] = 1;//Area level
@@ -1085,7 +1046,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $insert_audit['approval_type'] = 2;//Approver Node level
                 endif;
                 if(!$insert_audit['approval_type']):
-                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : $insert_audit['approval_type'];
+                    //@kiran@04112025 - Bug Fix - Sequence approval type approver_id > 0 condition added
+                    $isSequenceApproval = $this->db->select('id')
+                        ->from('form_via_form_main_approvers')
+                        ->where('form_id', $fvf_main_form_id)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->where('approver_id > ',0)
+                        ->get()
+                        ->row();
+                    if($isSequenceApproval){
+                        $insert_audit['approval_type'] = 3;//Sequence Approval
+                    }
+                    //end@kiran@04112025
                 endif;
                 //End@kiran@15052024
                 
@@ -1098,6 +1070,25 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //@kiran@19032025 - Feature - Flag source audit ID while cloning an audit
                 $insert_audit['clone_reference_audit_id'] = $clone_reference_audit_id ? $clone_reference_audit_id : null;
                 //end
+
+                //@kiran@06062025#allowauditresubmit - 386658 - Default disable resubmit option
+                $insert_audit['enable_audit_resubmission'] = 0;
+
+                //@kiran@13062025#allowauditresubmit - 386658 - Schedule ID to be stored from reference audit Data in case of Re-submit Audit
+                if($clone_reference_audit_id && $is_resubmit_icon == 1){
+                    $cloneAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",["fvf_main_audit_id"=>$clone_reference_audit_id],"fvf_schedule_id,fvf_schedule_interval_id");
+                    if($cloneAuditData){
+                        $insert_audit['fvf_schedule_id'] = $cloneAuditData->fvf_schedule_id;
+                        $insert_audit['fvf_schedule_interval_id'] = $cloneAuditData->fvf_schedule_interval_id;
+                    }
+                }
+                //end@kiran
+
+                //@kiran@03092025#reschedulebutton - 394460 - This field will store the fvf_schedule_id value IF reschedule form is filled from calendar screen
+                if($botref_schedule_id){
+                    $insert_audit['bot_engine'] = $botref_schedule_id;
+                }
+                //end@kiran
 
                 $fvf_main_audit_id = $this->Sitefunction->insertData("form_via_form_main_audits",$insert_audit);
 
@@ -1172,7 +1163,15 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                 foreach ($question_array as $key_q => $value_question) {
                     
-                    $section_repeat_id = $key_q;
+                    //$section_repeat_id = $key_q; //Line commented @kiran@27052025
+                    //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+                    $section_repeat_id = $last_section_repeat_id ? ( (int)$last_section_repeat_id + (int)$key_q) : $key_q;
+
+                    //@kiran@16092025#isrepeatquestion- Repeat Question Button - To hide repeat section button
+                    if($section_repeat_id_repeatqn){
+                        $section_repeat_id = $section_repeat_id_repeatqn;
+                    }
+                    //end
 
                     foreach ($value_question as $key_qvalue => $value) {
 
@@ -1213,9 +1212,13 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             $this->copyClonnedAuditAssets($value,$argcopy);
                         }
                         //End
+                        
+                        //@kiran@08092025 - 394296 - Feature - Repeat question feature to added - Admin & API (Store User_id based on answer_json user_id parameter)
+                        $answer_user_id = $value->user_id ? $value->user_id : $user_id;
+                        //end@kiran
 
                         $insert_ar = array(
-                            "user_id"=>$user_id,
+                            "user_id"=>$answer_user_id,
                             "fvf_main_form_id"=>$fvf_main_form_id,
                             "fvf_main_audit_id"=>$fvf_main_audit_id,
                             "fvf_main_field_id"=>$value->fvf_main_field_id,
@@ -1233,6 +1236,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "fvf_section_name"=>$fvf_section_name ? $fvf_section_name : "",
                             "is_value"=>isset($value->is_value) ? $value->is_value : NULL,
                             "section_repeat_id"=>$section_repeat_id,
+                            "question_repeat_id" => $value->question_repeat_id ? $value->question_repeat_id : 0, //@kiran@18092025#isrepeatquestion
                             "is_rnc"=>$value->is_rnc ?? 0,
                             "is_improvement"=>$value->is_improvement ?? 0,
                             "answer_number_value"=>$value->answer_number_value ?? null,
@@ -1240,7 +1244,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "is_na"=>$value->is_na ? 'NA' : null,
                             "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
                             "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
-                            "created_at"=>CURRENT_DATETIME,
+                            //"created_at"=>CURRENT_DATETIME,//@kiran@30052024 - Created_at only add on insert data
                             "monthyear" => $requireYearMonth,
                             "location_latlong"=>$value->location_latlong,
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
@@ -1372,6 +1376,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $insertAnswersFlag = true;#To identify wheather have to insert the record in form_via_form_main_audit_answers table or update the record
 
                         //@kiran@13122024 - Bug :- Audit record still appearing in the draft section. Upon reviewing, audit was found completely submitted.
+                        /*
+                        //@kiran@18072025 - Code commented to resolve the audit remain in draft even after submittted all sections
                         if(!$isDraft && !$isFreshAudit && !$value->fvf_main_ans_id && $formdata->is_section_show == 1 && $fvf_section_id && $sectionData->is_repeat_section == 0) {
                             $answerDataDraft = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers",
                                 array(
@@ -1384,7 +1390,39 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($answerDataDraft){
                                 $value->fvf_main_ans_id = $answerDataDraft->fvf_main_ans_id;
                             }
+                        }*/
+                        // @kiran@18072025 - Ensure draft answer is picked up for update to avoid duplicate entries - Hero audit remain in draft issue
+                        if (
+                            empty($value->fvf_main_ans_id) &&
+                            !$isFreshAudit &&
+                            !$isAuditEditMode &&
+                            !$isCloneAudit &&
+                            !$is_resubmit_icon &&
+                            !empty($fvf_main_audit_id) &&
+                            !$value->question_repeat_id && //@kiran@18092025#isrepeatquestion
+                            $formdata->is_section_show == 1 &&
+                            !$value->repeat_question_index &&
+                            !empty($fvf_section_id)
+                        ) {
+                            $draftAnswerWhere = [
+                                "fvf_main_audit_id"   => $fvf_main_audit_id,
+                                "fvf_main_form_id"    => $fvf_main_form_id,
+                                "fvf_section_id"      => $fvf_section_id,
+                                "is_draft_answer"     => 1,
+                                "section_repeat_id"   => $section_repeat_id ? $section_repeat_id : 0,
+                                "fvf_main_field_id"   => $value->fvf_main_field_id,
+                                "deleted_at"          => "0000-00-00 00:00:00"
+                            ];
+                            $answerDataDraft = $this->Sitefunction->fetchDataSingleRow(
+                                "form_via_form_main_audit_answers",
+                                $draftAnswerWhere,
+                                "fvf_main_ans_id"
+                            );
+                            if ($answerDataDraft && !empty($answerDataDraft->fvf_main_ans_id)) {
+                                $value->fvf_main_ans_id = $answerDataDraft->fvf_main_ans_id;
+                            }
                         }
+                        // @kiran@18072025
                         //End
 
                         
@@ -1403,6 +1441,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($audited_id)
                             {
                                 $insertAnswersFlag = false;
+                                $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
                             } 
                         // } //@mitesh-before_saveasdraft
@@ -1410,6 +1449,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                         if($insertAnswersFlag)
                         {
+                            //@kiran@30052024 - Created_at only add on insert data
+                            $insert_ar['created_at'] = CURRENT_DATETIME;
+                            
                             $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
 
                             //@kiran@13122024#trycatchauditsubmit - Check if the query failed
@@ -1433,7 +1475,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         
                         if($is_material_qty_add):
                             $flag_material = $value->is_value_operation ?? 1;
-                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
+                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$answer_user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
                             if($value->is_value_approval):
                                 $material_stock['is_approved'] = 2; // Not approved
                             endif;
@@ -1441,7 +1483,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         endif;
 
                         if($audited_id && isset($value->option_question_answer) && $value->option_question_answer){
-                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
+                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$answer_user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
                             //$insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id); //@mitesh-before_saveasdraft
                             $this->insertFvFOptionQuestionAudit($insert_arg);
                         }
@@ -1567,57 +1609,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             endif;
             //End
 
-            // @kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
-            if ($isFreshAudit == 1) 
-            {
-                $this->db->from("form_via_form_main_fields fq")
-                ->join('form_via_form_main_sections fs', 'fs.fvf_section_id = fq.fvf_section_id')
-                ->select('
-                    fq.fvf_main_field_id,
-                    fq.fvf_section_id,
-                    fq.fvf_main_form_id,
-                    fq.fvf_main_field_name,
-                    fq.fvf_main_field_type,
-                    fs.fvf_section_name
-                ')
-                ->where('fq.fvf_main_form_id', $fvf_main_form_id)
-                ->where('fq.is_hide_question', 1)
-                ->where('fq.deleted_at', '0000-00-00 00:00:00')
-                ->where('fs.deleted_at', '0000-00-00 00:00:00');
-                if (!empty($fvf_section_id)) {
-                    $this->db->where('fq.fvf_section_id', $fvf_section_id);
-                }
-                $hideQuestions = $this->db->get()->result();
-                if (!empty($hideQuestions)) {
-                    $insertHideQn = [];
-                    foreach ($hideQuestions as $hideQn) {
-                        $insertHideQn[] = [
-                            "user_id" => $user_id,
-                            "fvf_main_audit_id" => $fvf_main_audit_id,
-                            "fvf_main_form_id" => $hideQn->fvf_main_form_id,
-                            "fvf_main_field_id" => $hideQn->fvf_main_field_id,
-                            "fvf_main_field_name" => $hideQn->fvf_main_field_name,
-                            "fvf_main_field_type" => $hideQn->fvf_main_field_type,
-                            "answer" => "NA",
-                            "fvf_section_id" => $hideQn->fvf_section_id,
-                            "fvf_section_name" => $hideQn->fvf_section_name ?: "",
-                            "linked_mainaudit_id" => $linked_mainaudit_id ?: 0,
-                            "is_secondary_audit" => $is_secondary_audit ?: 0,
-                            "monthyear" => $requireYearMonth ?? null,
-                            "section_repeat_id" => 0,
-                            "created_at" => CURRENT_DATETIME
-                        ];
-                    }
-                    $this->db->insert_batch('form_via_form_main_audit_answers', $insertHideQn);
-                }
-            }
-            // end@kiran@02052025
-
             if($isDraft)
             {
                 $is_final_audited = 0;//@mitesh@22072024 - Flag set to 0 if isdraft
             }
-
+            
             //@kiran@01072024#botApiImplementation - Call bot api after audit submit
             ////@kiran@14052025 - Flowy level bot call on IFblock API - below code commented
             /*if($is_final_audited):
@@ -1640,9 +1636,65 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
+            //@kiran@06062025#allowauditresubmit - 386658 - Default disable resubmit option in refenece audit
+            if($is_resubmit_icon == 1 && $isFreshAudit == 1 && $clone_reference_audit_id){
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$clone_reference_audit_id,['enable_audit_resubmission' => 0]);
+            }
+            //end
+
+            //@kiran@20052025 - store audit log
+            #ActivityLog-start
+            $_POST['platform_type'] = $platform_type;
+            $logData = [
+                "action" => $isFreshAudit ? 'insert' : 'update',
+                "table_name" => "form_via_form_main_audits",
+                "table_id" => $fvf_main_audit_id,
+                "log_type" => 'form_audit_submission',
+                "additional_data" => $_POST ? json_encode($_POST) : null,
+                "existing_entry" => null,
+                "user_id" => $user_id
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+            //end
+            
+            //@kiran@22052025#botcallsubmit - BOT call on audit submit
+            $this->load->model("v3/BotModel");
+            $this->BotModel->auditSubmitStaticBot([
+                'audit_id' => $fvf_main_audit_id,
+                'isFreshAudit' => $isFreshAudit,
+                "auditor_id" => $user_id,
+                "is_final_audited" => $is_final_audited,
+                "fvf_section_id" => $fvf_section_id,
+                "isAuditEditMode" => $isAuditEditMode ? $isAuditEditMode : '',
+                "nc_id" => $nc_id ? $nc_id : '', //@kiran@05062025#ncauditsclosurestatus- 386659 The NC Audits tab displays the status
+            ]);
+            //end@kiran
+
+            //@kiran@9062025#allowauditresubmit - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status
+            if($is_resubmit_icon == 1 && $clone_reference_audit_id){
+                $updateData = array(
+                    "deleted_at" => CURRENT_DATETIME,
+                );
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
+            }
+            //end@kiran@9062025
+
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
 
+            //@kiran@14072025 - Stop ifblock api call for android //1 : web , 2 : android , 3 : iOS , 4 : Bot
+            if( in_array($platform_type,[1,2,3]) && $is_final_audited == 1){
+                $this->load->model("v3/Form_audit_model");
+                $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
+            }
+            //end@kiran
+            
+            //@mitesh@09122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainSectionWiseControllerApiV3.php > mainformInsertRepeatSection_post');
+            //end@mitesh@09122025#ProcessQueueForFvfCombined
+            
             $status = "success";
             $message = "Audited successfully.";
             $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);
@@ -1711,8 +1763,16 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $fvfMainAnsId = $array_arg['audit_id']->fvf_main_ans_id;
         }
         //@mitesh-saveasdraft
+                
 
-        //"option_question_answer":[{"opt_question_id":8,"opt_question_name":"Test","answer_type":"Radio","fvf_main_op_quest_answer":"yes","fvf_main_op_quest_answer_remark":"test remark","is_value":"4"}]
+        //@mitesh@02072025#HiddenQuestionDrillDown - Soft Delete the existing answers if found
+        $existingRefAuditIds = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",['fvf_main_ans_id'=>$fvfMainAnsId],"GROUP_CONCAT(fvf_main_op_quest_audit_id) as fvf_main_op_quest_audit_id_list");
+        $existingRefAuditIds = $existingRefAuditIds->fvf_main_op_quest_audit_id_list;
+        if($existingRefAuditIds)
+        {
+            $this->db->query("UPDATE form_via_form_main_opt_quest_audits SET deleted_at = '".CURRENT_DATETIME."' WHERE ref_fvf_main_op_quest_audit_id IN ($existingRefAuditIds)");
+        }
+        
         foreach ($array_arg['option_question_answer'] as $key => $value) {
             $insert_array = array(
                 "user_id"=>$array_arg['user_id'],
@@ -1723,10 +1783,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 "answer_type"=>$value->answer_type,
                 //"fvf_main_op_quest_answer"=>isset($value->fvf_main_op_quest_answer) && ($value->fvf_main_op_quest_answer == 0 || $value->fvf_main_op_quest_answer) ? $value->fvf_main_op_quest_answer : "",
                 "fvf_main_op_quest_answer" => ($value->fvf_main_op_quest_answer !=='' && $value->fvf_main_op_quest_answer != null) ? $value->fvf_main_op_quest_answer : "",//@kiran@21102024 //@kiran@19112024 - null check added
-                "fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
+                //"fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
                 "is_value"=>$value->is_value ? $value->is_value : NULL,
                 "created_at"=>CURRENT_DATETIME
             );
+
             //Option question Material
             if($value->answer_type == "Material"){
                 $array_mt = array("material_name"=>$value->fvf_main_op_quest_answer,"company_id"=>$array_arg['company_id']);
@@ -1743,23 +1804,37 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@30012025#dropdownoptionquestionaudit - Feature - Hide Question option Id to be stored in DB Audits level - API
             $insert_array['ans_opt_question_id'] = $value->ans_opt_question_id ? $value->ans_opt_question_id : null;
             $insert_array['ans_opt_question_value'] = $value->ans_opt_question_value !=='' ? $value->ans_opt_question_value : null;
+            $insert_array['fvf_main_op_quest_answer_remark'] = $value->answer_remark !=='' ? $value->answer_remark : null;//@mitesh@24072025#NextLevelHiddenQuestionRemark
             //end
 
             //$inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insert_array);//@mitesh@22072024 - before save as draft
 
             //@mitesh-saveasdraft    
             $insertAnswersFlag = true;
-            
-            $dataExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",
-                array(
+
+            if($value->fvf_main_op_quest_audit_id) //@mitesh@02072025#HiddenQuestionDrillDown - If fvf_main_op_quest_audit_id then check for that record and update if not found
+            {
+                $dataCheckArray  = array(
+                    "user_id"=>$array_arg['user_id'],
+                    "fvf_main_op_quest_audit_id"=>$value->fvf_main_op_quest_audit_id
+                );
+            }
+            else //@mitesh@02072025#HiddenQuestionDrillDown - Existing code 
+            {
+                $dataCheckArray = array(
                     "user_id"=>$array_arg['user_id'],
                     "fvf_main_ans_id"=>$fvfMainAnsId,
                     "opt_question_id"=>$value->opt_question_id,
-                ),
+                );
+            }
+
+            $dataExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",
+                $dataCheckArray, //@mitesh@02072025#HiddenQuestionDrillDown - Provide array variable as created above
                 "fvf_main_op_quest_audit_id");
 
             if($dataExist)
             {
+                $insert_array['deleted_at'] = "0000-00-00 00:00:00"; //@mitesh@02072025#HiddenQuestionDrillDown - Update the deleted flag if record matched
                 $insertAnswersFlag = false;
                 $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$dataExist->fvf_main_op_quest_audit_id,$insert_array);
             }
@@ -1769,7 +1844,46 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insert_array);
             }
             //@mitesh-saveasdraft
+
+            // @mitesh@02072025#HiddenQuestionDrillDown
+            if($dataExist || $insertAnswersFlag)
+            {
+                $refHiddenDrilldown = $this->getRefHiddenDrilldown($value->opt_question_id,$fvfMainAnsId);
+                if($refHiddenDrilldown && $refHiddenDrilldown->fvf_main_op_quest_audit_id)
+                {
+                    $ref_fvf_main_op_quest_audit_id = $insertAnswersFlag?$inserted_id:($dataExist->fvf_main_op_quest_audit_id);
+                    $updateData = [
+                        'ref_fvf_main_op_quest_audit_id'=>$refHiddenDrilldown->fvf_main_op_quest_audit_id,
+                        'fvf_main_ans_id'=>null, #Updating fvf_main_ans_id as null due to avoid report related changes, as it fetch all data related to fvf_main_ans_id, To get this ans id we can join on same table with PK =  fvf_main_op_quest_audit_id with ref_fvf_main_op_quest_audit_id
+                    ];
+                    $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$ref_fvf_main_op_quest_audit_id,$updateData);
+
+                    /*
+                    To get all record based on answer id use below query 
+
+                    SELECT a.*
+                    FROM form_via_form_main_opt_quest_audits a
+                    LEFT JOIN form_via_form_main_opt_quest_audits b 
+                        ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id
+                    WHERE a.fvf_main_ans_id = 1442737 OR b.fvf_main_ans_id = 1442737
+
+                    */
+                }
+            }
+            //end@mitesh@02072025#HiddenQuestionDrillDown
         }
+    }
+
+    //@mitesh@02072025#HiddenQuestionDrillDown
+    public function getRefHiddenDrilldown($opt_question_id,$fvfMainAnsId)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id');
+        $this->db->from('form_via_form_main_fields_opt_questions f');
+        $this->db->join('form_via_form_main_opt_quest_audits a', 'f.rel_opt_question_id = a.opt_question_id');
+        $this->db->where('f.opt_question_id', $opt_question_id);
+        $this->db->where('a.fvf_main_ans_id', $fvfMainAnsId);
+        $query = $this->db->get();
+        return $query->row(); // returns a single object
     }
     
     public function insertMaterialStock($array_arg){
@@ -1909,6 +2023,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';

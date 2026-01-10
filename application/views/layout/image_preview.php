@@ -21,8 +21,25 @@
     </div>
     <!-- /.modal-dialog -->
 </div>
+<!-- @kiran@31122025 - FR - Option to set dynamic information on audit QR code. -->
+<div class="modal fade" id="auditQRcodeModel">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header p-3">
+                <h4 class="modal-title">QR Preview</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="padding: 23px;cursor:pointer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Dynamic Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
 <script>
-    function showDetails(record, showDownloadbtn = true) {
+    function showDetails(record, showDownloadbtn = true, eventFrom = null) {
         $(".image_upload_preview, .downloadImageButton").attr('src', record);
         if (showDownloadbtn) {
             $(".downloadImageButton").show();
@@ -31,6 +48,15 @@
         }
 
         $("#imagePreviewModal").modal('show');
+
+        if(eventFrom)
+        {
+            $.ajax({
+                url: site_url+"admin/mixpanel-image-preview",
+                method:'POST',
+                data:{eventFrom:eventFrom}
+            });
+        }
     }
 
     $(document).ready(function() {
@@ -53,4 +79,22 @@
             a.remove();
         });
     });
+</script>
+<script>
+    //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
+    function showAuditQRcode(fvf_main_audit_id) {
+        if(!fvf_main_audit_id){
+            return;
+        }
+        $.ajax({
+            url: site_url+"admin/form_via_form/FormViaFormReportController/getAuditQRcodeModal",
+            method:'POST',
+            data:{fvf_main_audit_id:fvf_main_audit_id},
+            success:function(response){
+                $("#auditQRcodeModel .modal-body").html(response);
+                $("#auditQRcodeModel").modal('show');
+            }
+        });
+    }
+    //end@kiran
 </script>

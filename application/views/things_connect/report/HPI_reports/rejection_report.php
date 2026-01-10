@@ -1,4 +1,19 @@
-<?php $this->load->view("layout/header");?>
+<?php 
+	$this->load->view("layout/header");
+	$cl_date = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"date");
+    $cl_shift = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"shift");
+    $cl_hour = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"hour");
+    $cl_machine_name = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"machine_name");
+    $cl_production = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"production");
+    $cl_model = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"model");
+    $cl_rejection_qty = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_qty");
+	$cl_rejection_reasons = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_reasons");
+	$cl_rejection_weight = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_weight");
+	$cl_station_master = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"station_master");
+	$cl_rework_trial_qty = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rework_trial_qty");
+	$cl_rejection_action = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_action");
+	$cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
+?>
 
 <style type="text/css">
     .buttons-excel {
@@ -54,6 +69,13 @@
         background: rgb(17, 28, 49) !important;
         color: white;
     }
+
+	div.modal-lg{
+		max-width: 1150px !important;
+	}
+	.modal-content, .modal-content-preview{
+		margin-left: auto !important;
+	}
 
 </style>
 <div class="m-content">
@@ -125,36 +147,83 @@
 						<thead>
 							<tr>
 								<th>Action</th>
-								<th id="mxwidcol">Date</th>
-                                <th>Shift</th>
-								<th id="mxwidcol">Hour</th>
-								<th id="mxwidcol">Machine Name</th>
-								<th id="mxwidcol">Model Name</th>
-								<th align="right">Production</th>
-								<!-- <th align="right">Shots</th> -->
-								<th align="right">Rejection Qty</th>
-								<th>Rejection Reasons</th>
-								<th>Rejection Weight</th>
-								<th>Station Master</th>
-								<th>Rework/Trial Qty</th>
-								<th>Remark</th>
+								<?php if($cl_date->is_display): ?>
+									<th id="mxwidcol"><?=$cl_date->columnName;?></th>	
+								<?php endif;?>
+								<?php if($cl_shift->is_display): ?>
+                                	<th><?=$cl_shift->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_hour->is_display): ?>
+									<th id="mxwidcol"><?=$cl_hour->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_machine_name->is_display): ?>
+									<th id="mxwidcol"><?=$cl_machine_name->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_model->is_display): ?>
+									<th id="mxwidcol"><?=$cl_model->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_production->is_display): ?>
+									<th align="right"><?=$cl_production->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_rejection_qty->is_display): ?>
+									<th align="right"><?=$cl_rejection_qty->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_rejection_reasons->is_display): ?>
+									<th><?=$cl_rejection_reasons->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_rejection_weight->is_display): ?>
+									<th><?=$cl_rejection_weight->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_station_master->is_display): ?>
+									<th><?=$cl_station_master->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_rework_trial_qty->is_display): ?>
+									<th><?=$cl_rework_trial_qty->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_remark->is_display): ?>
+									<th><?=$cl_remark->columnName;?></th>
+								<?php endif;?>
 							</tr>
 						</thead>
 						<tfoot>
 							<tr>
-								<th>Total</th> <!-- Empty for the action column -->
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'hours' -->
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'uptime' -->
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'downtime' -->
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
+								<th>Total</th> 
+								<?php if($cl_date->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_shift->is_display): ?>
+									<th></th> 
+								<?php endif;?>
+								<?php if($cl_hour->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_machine_name->is_display): ?>
+									<th></th> 
+								<?php endif;?>
+								<?php if($cl_model->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_production->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_rejection_qty->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_rejection_reasons->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_rejection_weight->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_station_master->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_rework_trial_qty->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_remark->is_display): ?>
+									<th></th>
+								<?php endif;?>
 							</tr>
 						</tfoot>
 					</table>
@@ -265,11 +334,51 @@
             dom: 'lBfrtip',
             scrollX: true,
             buttons: [
-                'excel'
+                'excel',
+					{
+                    text: 'Custom Excel', // <-- NEW BUTTON TEXT
+                    className: 'btn-custom-2', // <-- NEW CUSTOM CLASS
+                    id: 'newCustomButtonExcel', // <-- NEW ID
+                    action: function (e, dt, node, config) {
+                        // --- Custom Excel Download Logic ---
+						var downloadUrl = site_url + 'admin/things_connect/ThingsConnectReportController/RejectionExcel'; 
+
+						var fromdate = $('input[name=fromdate').val();
+						var todate = $('input[name=todate').val();
+						var resource_id = $("#resource_id").val();
+						var shift = $("#shift").find("option:selected").val();
+
+						// 2. Construct the parameters object
+						var params = {
+							fromdate: fromdate,
+							todate: todate,
+							resource_id: resource_id,
+							shift: shift
+						};
+						
+						// Convert the parameters object to a URL-encoded string (using jQuery.param)
+						var queryString = $.param(params);
+
+						// 3. Trigger the file download by creating a temporary link
+						var link = document.createElement('a');
+						link.href = downloadUrl + '?' + queryString;
+						link.target = '_blank'; // Optional: opens download in a new tab
+
+						// Append and click the link to force download
+						document.body.appendChild(link);
+						link.click();
+						
+						// Clean up
+						document.body.removeChild(link);
+
+						// Optional feedback
+						// alert('Custom Excel download initiated. Check your downloads folder.');
+                    }
+                }
             ],
             pageLength: 50,
 			paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200, 500],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             // pageLength: -1,
             // paging: false,
             "drawCallback": function(settings) {
@@ -295,7 +404,9 @@
             },
             'columns': [
 				{
-                    data: '',
+                    data: null,
+					orderable: false,
+					searchable: false,
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if (detail.machine_id && detail.actual_production > 0 && detail.plan_production > 0) {
@@ -304,22 +415,22 @@
                         return html_action;
                     },
                 },
-                {data: 'shift_date'},
-				{data: 'shift'},
-                {data: 'hours'},
-				{data: 'machine_name'},
-				{data: 'model_name'},
-				{data: 'actual_production',className: 'text-right'},
-				{data: 'rejection_qty',className: 'text-right'},
-				// {data: 'rejection',className: 'text-right'},
-				{data: 'rejection_reason',className: 'text-right'},
-				{data: 'rejection_weight',className: 'text-right'},
-				{data: 'station_master'},
-				{data: 'rework_trial_qty'},
-				{data: 'remark'}
+				<?php if($cl_date->is_display): ?> {data: 'shift_date'}, <?php endif;?>
+				<?php if($cl_shift->is_display): ?> {data: 'shift'}, <?php endif;?>
+                <?php if($cl_hour->is_display): ?> {data: 'hours'}, <?php endif;?>
+				<?php if($cl_machine_name->is_display): ?> {data: 'machine_name'}, <?php endif;?>
+				<?php if($cl_model->is_display): ?> {data: 'model_name'}, <?php endif;?>
+				<?php if($cl_production->is_display): ?>{data: 'actual_production',className: 'text-right'}, <?php endif;?>
+				<?php if($cl_rejection_qty->is_display): ?> {data: 'rejection_qty',className: 'text-right'}, <?php endif;?>
+				<?php if($cl_rejection_reasons->is_display): ?> {data: 'rejection_reason',className: 'text-right'}, <?php endif;?>
+				<?php if($cl_rejection_weight->is_display): ?> {data: 'rejection_weight',className: 'text-right'}, <?php endif;?>
+				<?php if($cl_station_master->is_display): ?> {data: 'station_master'}, <?php endif;?>
+				<?php if($cl_rework_trial_qty->is_display): ?> {data: 'rework_trial_qty'}, <?php endif;?>
+				<?php if($cl_remark->is_display): ?> {data: 'remark'} <?php endif;?>
                 
             ],
 			"footerCallback": function(row, data, start, end, display) {
+
 				var api = this.api();
 				
 				// Helper function to format numbers
@@ -329,19 +440,6 @@
 						typeof i === 'number' ?
 						i : 0;
 				};
-
-				// avg function 
-				var avgVal = function(columnIndex) {
-					var total = api
-						.column(columnIndex)
-						.data()
-						.reduce(function(a, b) {
-							return intVal(a) + intVal(b);
-						}, 0);
-
-					return total / api.column(columnIndex).data().length;
-				};
-				// end
 
 				// sum function
 				var samVal = function(columnIndex) {
@@ -357,10 +455,23 @@
 				// end
 
 				// Update the footer with the total values
-				$(api.column(6).footer()).html(samVal(6).toFixed(2));
-				$(api.column(7).footer()).html(samVal(7).toFixed(2));
-				$(api.column(9).footer()).html(samVal(9).toFixed(2));
-				$(api.column(10).footer()).html(samVal(10).toFixed(2));
+				api.columns().every(function(index) {
+					var data = api.column(index).data().toArray(); // convert to JS array
+
+					var isNumeric = data.every(function(val) {
+						return val !== null && val !== "" && !isNaN(intVal(val));
+					});
+
+					if(index == 0){
+						$(api.column(index).footer()).html('Total');
+					}else{
+						if (isNumeric) {
+							$(api.column(index).footer()).html(samVal(index).toFixed(2));
+						} else {
+							$(api.column(index).footer()).html('');
+						}
+					}
+				});
 			}
         });
     }

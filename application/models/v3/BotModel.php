@@ -17,9 +17,9 @@ class BotModel extends CI_Model{
         try{
             $form_id = $arg['form_id'];
             $audit_id = $arg['audit_id'];
-            $audit_date = $arg['audit_date'];
-            $is_debug = $arg['is_debug']; // Pass 1 for debug mode
-            $nc_id = $arg['nc_id']; //@kiran@16082024 - pass nc_id in bot
+            $audit_date = isset($arg['audit_date']) ? $arg['audit_date'] : null;
+            $is_debug = isset($arg['is_debug']) ? $arg['is_debug'] : null ; // Pass 1 for debug mode
+            $nc_id = isset($arg['nc_id']) ? $arg['nc_id'] : null; //@kiran@16082024 - pass nc_id in bot
             
             //Check Bot Exits
             $botcheck = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$form_id} AND nodeName = 'bot'")->row();
@@ -40,7 +40,7 @@ class BotModel extends CI_Model{
             endif;
             
             $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = array("airflow.dfos.co","airflowprod.dfos.co");
+            $urlArray = $this->botWhitelistedURLs();
             if(!in_array($hostname,$urlArray)):
                 if($is_debug):
                     return "Not a valid hostname";
@@ -63,16 +63,23 @@ class BotModel extends CI_Model{
 
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[]; //Ex : { "test" : "hello", "wow" : "What"}
             $paramNote = $botData->bot_note;
+
+            if ($param_conf === null) {
+                $param_conf = (object)[];
+            }
             
             //@kiran@11072024#botApiImplementation - Feature - Variables to be added in bot - (audit_id, form_id)
-            $param_conf->form_id= $form_id;
+            $param_conf->form_id= isset($form_id) ? $form_id : '';
             $param_conf->audit_id = $audit_id;
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
 
-            //@kiran@14052025#botApiImplementation #findnextformidbot
+            //@kiran@14052025#botApiImplementation #findnextformidbot //@kiran@10952025
             if($arg['next_form_json']){
                 $param_conf->conf = $arg['next_form_json'];
+            }
+            if($arg['url']){
+                $param_conf->url = $arg['url'];
             }
             //End
 
@@ -81,10 +88,10 @@ class BotModel extends CI_Model{
 
             $data = (object) array(
                 "dag_run_id" => $dag_run_id,
-                "data_interval_start" => $audit_date_utc_interval,
-                "data_interval_end" => $audit_date_utc_interval,
-                "execution_date" => $audit_date_utc,
-                "logical_date" => $audit_date_utc,
+                //"data_interval_start" => $audit_date_utc_interval,//@kiran@18062025-Remove dates from bot call confirmed with aviral
+                //"data_interval_end" => $audit_date_utc_interval,//@kiran@18062025-Remove dates from bot call confirmed with aviral
+                //"execution_date" => $audit_date_utc,//@kiran@18062025-Remove dates from bot call confirmed with aviral
+                //"logical_date" => $audit_date_utc,//@kiran@18062025-Remove dates from bot call confirmed with aviral
                 "note" => $paramNote
             );
             if($param_conf):
@@ -95,7 +102,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30); //@kiran@19112025
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
@@ -110,7 +117,7 @@ class BotModel extends CI_Model{
             
             //@kiran@18092024 - BOT Log to be stored in DB
             $responseData = $response ? json_decode($response) : '';
-            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '');
+            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '', "response_data"=>$response ?? '');
             $this->storeAirflowLog($logArg);
 
             if(curl_errno($ch)){
@@ -142,7 +149,7 @@ class BotModel extends CI_Model{
             endif;
             
             $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = array("airflow.dfos.co","airflowprod.dfos.co");
+            $urlArray = $this->botWhitelistedURLs();
             if(!in_array($hostname,$urlArray)):
                 return false;
             endif;
@@ -173,21 +180,28 @@ class BotModel extends CI_Model{
             }
             //end@maulilk
 
-            //@kiran@20032025#botApiImplementation #findnextformidbot
+            //@kiran@20032025#botApiImplementation #findnextformidbot //@kiran@19052025
             if($arg['next_form_json']){
                 $param_conf->conf = $arg['next_form_json'];
             }
+            $param_conf->url = site_url();
             //End
+
+            // @Nilesh@01072025##audit date pass as argument 
+            if($arg['audit_date']){
+                $param_conf->audit_date = $arg['audit_date'];
+            }
+            // end
             
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
 
             $data = (object) array(
                 "dag_run_id" => $dag_run_id,
-                "data_interval_start" => $audit_date_utc_interval,
-                "data_interval_end" => $audit_date_utc_interval,
-                "execution_date" => $audit_date_utc,
-                "logical_date" => $audit_date_utc,
+                //"data_interval_start" => $audit_date_utc_interval,//@kiran@18062025-Remove dates from bot call confirmed with aviral
+                //"data_interval_end" => $audit_date_utc_interval,//@kiran@18062025-Remove dates from bot call confirmed with aviral
+                //"execution_date" => $audit_date_utc,//@kiran@18062025-Remove dates from bot call confirmed with aviral
+                //"logical_date" => $audit_date_utc,//@kiran@18062025-Remove dates from bot call confirmed with aviral
                 "note" => $paramNote
             );
             if($param_conf):
@@ -199,7 +213,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
@@ -214,7 +228,7 @@ class BotModel extends CI_Model{
 
             //@kiran@18092024 - BOT Log to be stored in DB
             $responseData = $response ? json_decode($response) : '';
-            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '');
+            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '',"response_data"=>$response ?? '');
             $this->storeAirflowLog($logArg);
 
             if(curl_errno($ch)){
@@ -236,6 +250,7 @@ class BotModel extends CI_Model{
             $bot_data = $arg['bot_data'];
             $dag_run_id = $arg['dag_run_id'];
             $response_status = $arg['response_status'];
+            $response_data = $arg['response_data'] ?? ''; //@kiran@13062025 - Improvement - Airflow log to be stored at product end
             if(!$bot_url){
                 return false;
             }
@@ -245,6 +260,7 @@ class BotModel extends CI_Model{
                 "dag_run_id"=>$dag_run_id,
                 "bot_data"=>$bot_data ?? null,
                 "response_status"=>$response_status,
+                "response_data" => $response_data,
                 "created_at"=>CURRENT_DATETIME
             );
             $this->db->set($data);
@@ -267,5 +283,410 @@ class BotModel extends CI_Model{
         $dagRunID = (string) $audit_date_utc . $miliseconds . $randomNo;
         return $dagRunID;
     }
+
+    //@kiran@22052025#botcallsubmit - BOT call on audit submit
+    public function auditSubmitStaticBot($arg){
+        try{
+            $audit_id = $arg['audit_id'];
+            if(!$audit_id){
+                return false;
+            }
+
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = $airflowProdURL.'/api/v1/dags/php_api_hit/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+            
+            //Mention api urls which is going to called on this bot
+            $param_conf->call_api_urls = [
+                site_url()."api/v3/audit/bot-call-submit"
+            ];
+
+            //Token validation
+            $authToken = $this->Sitefunction->encrypt($dag_run_id);
+            $param_conf->dag_run_id = $dag_run_id;
+            $param_conf->token = $authToken;
+
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                //"data_interval_start" => $audit_date_utc_interval,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"data_interval_end" => $audit_date_utc_interval,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"execution_date" => $audit_date_utc,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"logical_date" => $audit_date_utc,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                "note" => 'This bot is called on audit submit api'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+
+            //@mitesh
+            // Build headers for logging
+            $headers = [
+                'Content-Type: application/json',
+            ];
+
+            // Build equivalent cURL command for Postman
+            $curlCommand = "curl -X POST '$botUrl' \\\n";
+            foreach ($headers as $h) {
+                $curlCommand .= "  -H '$h' \\\n";
+            }
+            if ($apiUser && $apiPass) {
+                $curlCommand .= "  -u '$apiUser:$apiPass' \\\n";
+            }
+            $curlCommand .= "  -d '$dataJson'";
+            $curlCommand = trim($curlCommand);
+
+            // Log all parameters
+            $logData = [
+                'url' => $botUrl,
+                'api_user' => $apiUser,
+                'api_pass' => $apiPass,
+                'headers' => $headers,
+                'payload' => $dataJson,
+                'curl_for_postman' => $curlCommand,
+            ];
+
+            log_message('error', "BOT REQUEST: " . print_r($logData, true));
+            //end@mitesh
+
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+            
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+            $logArg = array(
+                'bot_name' => 'Audit Submit Fixed bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
+
+    //@kiran@20062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit:
+    public function auditSubmitCombinedTableBotStatic($arg){
+        if(isWorkspaceUrl())
+        {
+            return true;
+        }
+        
+        try{
+            $audit_id = $arg['audit_id'];
+            if(!$audit_id){
+                return false;
+            }
+
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
+
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = $airflowQaURL.'/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+            
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'This bot is called after final audit submission for combined table related activity'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+            
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+            $logArg = array(
+                'bot_name' => 'Audit Combine Table Bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
+
+    //@udit@01072025 389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users 
+    public function sendMailUserBotStatic($arg){
+       
+        try{
+            $user_id = $arg['user_id'];
+            if(!$user_id){
+                return false;
+            }
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+
+            
+            
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'Digital Twin Welcome email will be triggered to users upon clicking the Send Email button.'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+          
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+
+
+            $logArg = array(
+                'bot_name' => 'User send mail Bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    public function sendMailModuleBotStatic($arg){
+        try{
+            $module_id = $arg['module_id'];
+            if(!$module_id){
+                return false;
+            }
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+            
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'Module Welcome email will be triggered to users upon clicking the Send Email button.'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+          
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+
+            $logArg = array(
+                'bot_name' => 'Module send mail Bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
+    //end@kiran
+
+    //@Nilesh#22072025 - Create alarm button 
+    public function createAlarmButtonStatic($arg){
+        try{
+            $alarm_id = $arg['alarm_id'];
+            if(!$alarm_id){
+                return false;
+            }
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            $airflowProdURL = $this->Sitefunction->getAirflowUrl(); //@kiran@18112025#heronewurlchanges
+
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            // $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //dev testing url 
+            $botUrl = $airflowProdURL.'/api/v1/dags/universal_standard_bot_alarm_creation_mail/dagRuns'; //production url 
+            $param_conf = (object)$arg;
+            
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'Alarm create button submit bot api call.'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+          
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+
+            $logArg = array(
+                'bot_name' => 'Alarm Create button bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
+    // EndNilesh
+
+    //@kiran@25092025 - Added two new url in bot whitelisted urls
+    function botWhitelistedURLs(){
+        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080","dfosreport.heromotocorp.com");
+    }
+ 
 }
 ?>

@@ -130,133 +130,191 @@
           }
           ?>
           <tr>
-            <th class="head_tbl">Sr No.</th>
-            <th class="head_tbl"><strong>Table Name</strong></th>
+            <th class="">Sr No.</th>
+            <th class="">Table Name</th>
             <?php if($this->db->table_exists($row_table)) : ?>
-              <td style="white-space: normal !important;font-size: 16px;"><strong><?=$row_table;?></strong></td>
+              <th style="white-space: normal !important;" colspan="4"><?=$row_table;?></th>
             <?php endif; ?>
             <?php if($this->db->table_exists($dashboard_table)) : ?>
-              <td style="white-space: normal !important;font-size: 16px;"><strong><?=$dashboard_table;?></strong></td>
+              <th style="white-space: normal !important;" colspan="4"><?=$dashboard_table;?></th>
             <?php endif; ?>
             <?php  if($this->db->table_exists($boolean_dashboard_table)) :  ?>
-              <td style="white-space: normal !important;font-size: 16px;"><strong><?=$boolean_dashboard_table;?></strong></td>
+              <th style="white-space: normal !important;" colspan="4"><?=$boolean_dashboard_table;?></th>
             <?php endif; ?>
             <?php if($this->db->table_exists($countbool_table)) : ?>
-              <td style="white-space: normal !important;font-size: 16px;"><strong><?=$countbool_table;?></strong></td>
+              <th style="white-space: normal !important;" colspan="4"><?=$countbool_table;?></th>
             <?php endif; ?>
+            <th>Copy</th>
           </tr>
           <tr>
-            <th class="head_tbl">1</th>
-            <th class="head_tbl"><strong>Table Structure</strong></th>
+            <td class="">1</td>
+            <td class="">Table Structure</td>
             <td style="white-space: normal !important;" colspan="4" >
-
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>&nbsp;
-              <input type="checkbox" id="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" value="1"> -->
               <label for="copy_text_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="copy_text_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$create_log['Create Table'];?></span>
             </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button>&nbsp;</td>
           </tr>
           <tr>
-            <th class="head_tbl">2</th>
-            <th class="head_tbl"><strong>Insert to Local</strong></th>
+            <td class="">2</td>
+            <td class="">Insert to Local</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" value="1"> -->
               <label for="insert_local_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="insert_local_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$insert_local;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr> 
           <tr>
-            <th class="head_tbl">3</th>
-            <th class="head_tbl"><strong>Cloud MaxID</strong></th>
+            <td class="">3</td>
+            <td class="">Cloud MaxID</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" value="1"> -->
               <label for="insert_max_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="insert_max_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$insert_max;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>        
           <tr>
-            <th class="head_tbl">4</th>
-            <th class="head_tbl"><strong>SelectQuery_LocalData</strong></th>
+            <td class="">4</td>
+            <td class="">SelectQuery_LocalData</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" value="1"> -->
               <label for="copy_select_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="copy_select_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$selquery;?></span>
-              
             </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>
           <tr>
-            <th class="head_tbl">5</th>
-            <th class="head_tbl"><strong>getDataFromLocal</strong></th>
+            <td class="">5</td>
+            <td class="">getDataFromLocal</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" value="1"> -->
               <label for="copy_getdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="copy_getdata_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$getdata_query;?></span>
             </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>
           <tr>
-            <th class="head_tbl">6</th>
-            <th class="head_tbl"><strong>Insert To Cloud</strong></th>
+            <td class="">6</td>
+            <td class="">Insert To Cloud</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" value="1"> -->
               <label for="copy_insertdata_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="copy_insertdata_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$insert_data;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>       
           <tr>
-            <th class="head_tbl">7</th>
-            <th class="head_tbl"><strong>Modbus Data</strong></th>
+            <td class="">7</td>
+            <td class="">Modbus Data</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" value="1"> -->
               <label for="copy_modbus_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="copy_modbus_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$modbus_data;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>       
           <tr>
-            <th class="head_tbl">8</th>
-            <th class="head_tbl"><strong>Other Data</strong></th>
+            <td class="">8</td>
+            <td class="">Other Data</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" value="1"> -->
               <label for="copy_other_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="copy_other_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$other_data;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>
           <tr>
-            <th class="head_tbl">9</th>
-            <th class="head_tbl"><strong>Get Max Id.</strong></th>
+            <td class="">9</td>
+            <td class="">Get Max Id.</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" value="1"> -->
               <label for="max_id_get_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="max_id_get_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$max_id_get;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>       
           <tr>
-            <th class="head_tbl">10</th>
-            <th class="head_tbl"><strong>Delete Local Data</strong></th>
-
+            <td class="">10</td>
+            <td class="">Delete Local Data</td>
             <td style="white-space: normal !important;" colspan="4">
-              <button class="btn action_btn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" title="Copy to clipboard" style="padding:0;border: none;"><i class="fa fa-copy"></i></button>
-              <input type="checkbox" id="delete_local_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="delete_local_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" value="1">
+              <span class="m-switch m-switch--outline m-switch--warning">
+                  <label>
+                      <input type="checkbox" id="delete_local_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="delete_local_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" value="1">
+                      <span></span>
+                  </label>
+              </span>
+              <!-- <input type="checkbox" id="delete_local_data_new_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" name="delete_local_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>" onclick="functionToShowText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" value="1"> -->
               <label for="delete_local_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>">Show Query</label>
               &nbsp;<br/>
               <span style="display:none;" id="delete_local_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$delete_local_data;?></span>
-              </td>
+            </td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
           </tr>       
       </tbody>
     </table>

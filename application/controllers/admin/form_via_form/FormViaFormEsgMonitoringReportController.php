@@ -193,6 +193,10 @@ class FormViaFormEsgMonitoringReportController extends CI_Controller {
 
         $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE is_hide_question = 1 AND fvf_main_form_id = ".$form_id." AND deleted_at = '0000-00-00 00:00:00'");
 
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForDeleteCompany($form_id,'main_form_id');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+
         redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -206,6 +210,11 @@ class FormViaFormEsgMonitoringReportController extends CI_Controller {
         $this->db->query("UPDATE form_via_form_main_audits SET is_hide_inserted = 0 WHERE is_hide_inserted = 1 AND fvf_main_form_id = '".$formData->fvf_main_form_id."' AND deleted_at = '0000-00-00 00:00:00'");
         $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE is_hide_question = 1 AND fvf_main_form_id = '".$formData->fvf_main_form_id."' AND deleted_at = '0000-00-00 00:00:00'");
         $this->session->set_flashdata('success', 'All data fresh synced.');
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForDeleteCompany($formData->fvf_main_form_id,'main_form_id');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+        
         redirect($_SERVER['HTTP_REFERER']);
     }
     public function esgSyncMonthly(){

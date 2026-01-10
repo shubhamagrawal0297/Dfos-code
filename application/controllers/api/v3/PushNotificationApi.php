@@ -82,13 +82,15 @@ class PushNotificationApi extends REST_Controller {
                         }
                     }
                 }
+                /*
+                //@kiran@02122025 - Commented code to avoid error response if user not found in push notification
                 else{
                     $response = [
                         'status' => 'error',
                         'message' => 'User not found',
                     ];
                     $this->response($response, 404);
-                }
+                }*/
             }
     
             // Response success

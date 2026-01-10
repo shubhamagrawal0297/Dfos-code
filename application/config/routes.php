@@ -64,7 +64,7 @@ $route['admin/user/mapuser/store'] = 'admin/user/UserController/mapuserStore';
 $route['admin/camera/list'] = 'admin/alarms/camera/CameraController/CameraList';
 $route['admin/camera/store'] = 'admin/alarms/camera/CameraController/CameraStore';
 //testing code
-$route['admin/dashboard'] = 'admin/DashboardController/dashboardModule';
+$route['admin/dashboard'] = 'admin/DashboardController/dashboardModuleNewDesign'; //'admin/DashboardController/dashboardModule';
 $route['admin/dashboard/audit'] = 'admin/DashboardController/dashboard_new_design';
 $route['admin/audit/dashboard'] = 'admin/DashboardController/dashboardOption';
 $route['admin/dashboard/iot/audit'] = 'admin/DashboardController/dashboard_iot_new_design';
@@ -2392,6 +2392,7 @@ $route['admin/reason/master/downtime/reason/csv_upload'] = 'admin/reason_master/
 $route['admin/model/add'] = 'admin/reason_master/ReasonMasterController/addModel';
 $route['admin/model/qr/pdf'] = 'admin/reason_master/ReasonMasterController/modelQRPDF';
 $route['admin/model/bulk/upload'] = 'admin/reason_master/ReasonMasterController/modelBulkUpload';
+$route['admin/model/bulk/upload-new'] = 'admin/reason_master/ReasonMasterController/modelBulkUploadNew';
 $route['admin/model/insert/csv'] = 'admin/reason_master/ReasonMasterController/uploadModelCSV';
 $route['admin/model/interlock-mapping'] = 'admin/reason_master/ReasonMasterController/interLockMapping';
 //vipin@28Sep2023
@@ -2493,7 +2494,7 @@ $route['admin/dashboard/parameter-chart-filter-new'] = 'admin/form_via_form/Aggr
 $route['admin/formviaform/main/field/sections/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1';
 $route['admin/formviaform/main/field/sections-questions/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsNew/$1/$2';
 /*Vipin #31Oct2023*/
-$route['admin/formviaform/main/field/sections-questions/new/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestions/$1/$2';
+$route['admin/formviaform/main/field/sections-questions/new-old/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsOld/$1/$2';
 $route['admin/formviaform/main/sections-store'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionStore';
 $route['admin/formviaform/main/field/store/sectionwise/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/formViaFormNewMainFieldStore';
 
@@ -3036,6 +3037,7 @@ $route['api/v2/formviaform/secondary-forms-new'] = 'api/v2/FormViaFormSecondaryF
 
 /*@kiran@13092023- schedule-bulk-upload*/
 $route['admin/formviaform/schedules/bulk-upload-store'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleBulkUpload';
+$route['admin/formviaform/schedules/re-order-store'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleReOrderSave';//@mitesh@29102025#ScheduleReorder
 /*end*/
 
 /*@kiran@18092023 - Schedule reminder*/
@@ -3138,6 +3140,7 @@ $route['admin/module/list/controls/(:any)'] = 'admin/module/ModuleController/vie
 
 /*Schedule bulk-all*/
 $route['admin/formviaform/schedules/bulk-upload'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleBulkUploadView';
+$route['admin/formviaform/schedules/re-order'] = 'admin/form_via_form/FormViaFormScheduleController/scheduleReOrderView';//@mitesh@29102025#ScheduleReorder
 /*end*/
 /* for multiple nc form audit #vipin@04dec2023*/
 $route['admin/web/formviaform/nc/auditedforms/(:num)'] = 'admin/form_via_form/webaudit/FormViaFormWebController/formViaFormNCAuditedForm/$1';
@@ -3271,7 +3274,7 @@ $route['admin/cron-job/modules-expiration'] = 'admin/module/ModuleCronjobControl
 $route['api/v3/module/expiry-new'] = 'api/v3/module/ModuleControllerApi/moduleExpiryNew';
 // end
 $route['admin/cron/job/count-bool/to-quarter-table'] = 'admin/settings/cronJob/CronJobController/countboolToQuarterTable';
-$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/excelUploadMainFormNew';
+//$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/excelUploadMainFormNew'; //@kiran@26082025#standardexcelupload - line commented
 // end
 
 #Mitesh@08April2024
@@ -3776,3 +3779,187 @@ $route['api/v3/single_table'] = "api/v3/microservices/MicroservicesApiController
 
 //@udit@13052025 - a dynamic Api to get data from join table  
 $route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/joinTable";
+
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@bhavesh - React implementation
+$route['admin/Dcode'] = 'Welcome/reactDemo';
+//@kiran@22052025#botcallsubmit - BOT call on audit submit
+$route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
+//end
+
+//@bhavesh@04062025 - Machine Add/Edit Info break into multiple pages
+$route['admin/vendor/info'] = 'admin/settings/infra/infraSettings/LocationController/locationVendorInfoAdd';
+$route['admin/xkonnect/info'] = 'admin/settings/infra/infraSettings/LocationController/locationXKonnectInfoAdd';
+//@udit@12062025 - a dynamic Api to update any field using dynamic condition    
+$route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApiController/updateAuditApprovers";
+
+// NIlesh@13062025## module info add/edit screen 
+$route['admin/module/info/(:any)'] = 'admin/module/ModuleController/moduleInfoEdit/$1';
+$route['admin/module/info/data/store'] = 'admin/module/ModuleController/moduleInfoStore';
+$route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/moduleInfoDelete/$1';
+$route['admin/module/info/data/view'] = 'admin/module/ModuleController/moduleInfoView';
+// end
+
+//@mitesh@19062025#MixPanelForImageClick
+$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+
+//@bhavesh26062025 - dynamic ui labels 
+$route['admin/dynamiclabel/ui'] = 'admin/module/ModuleFlagController/dynamicUILabels';
+//@kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)
+$route['admin/module/formviaform/qrlabel-redirection'] = 'admin/module/QRLabelRedirectController/index';
+$route['admin/module/formviaform/qrlabel-redirection/store'] = 'admin/module/QRLabelRedirectController/store';
+$route['admin/module/formviaform/qrlabel-redirection/delete'] = 'admin/module/QRLabelRedirectController/delete';
+$route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcodeValidateController/QrcodeValidate';
+//end@kiran
+//@mitesh@19062025#MixPanelForImageClick
+$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+
+//@udit@24062025 - aicreation 
+$route['api/v4/ai-generate'] = "api/v4/AICreationController/targetCreate";
+
+
+//@udit@01072025#389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users
+
+$route['admin/digital-twin-new/send-mail'] = 'admin/digital_twin_new/DigitalTwinNewUserController/sendDigitalTwinWelcomeEmail';
+
+// @Nilesh@09072025# module CR view 
+$route['admin/module/cr/view/(:num)'] = "admin/module/ModuleController/CRView/$1";
+$route['admin/module/cr/data/store'] = "admin/module/ModuleController/CRStore";
+$route['admin/module/cr/data/delete/(:num)'] = 'admin/module/ModuleController/CRDelete/$1';
+$route['admin/module/cr/points/add/(:num)/(:num)'] = "admin/module/ModuleController/CRPointAdd/$1/$2";
+$route['admin/module/cr/points/data/store'] = "admin/module/ModuleController/CRPointsStore";
+$route['admin/module/cr/points/data/delete/(:num)'] = "admin/module/ModuleController/CRPointDelete/$1";
+// end
+
+// @maulik@25072025 ## insert query script
+$route['api/v3/insertData'] = "api/v3/microservices/MicroservicesApiController/insertScript";
+//@bhavesh@08072025 - New Dashboard for Module Listing
+$route['admin/dashboard/new'] = 'admin/DashboardController/dashboardModuleNewDesign';
+
+// @nilesh@14072025# dashboard count api 
+$route['api/v3/dashboard/data/api'] = 'api/v3/module/ModuleControllerApi/getCompanyActiveData';
+
+// @Nilesh@21072025#tags creation bulk upload 
+$route['admin/resource/tag/add'] = "admin/computervision/ComputerVisionController/tagCSV";
+$route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionController/tagCSVStore";
+
+//@kiran@26082025#standardexcelupload - Standard excel upload new-code
+$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
+//end@kiran
+
+//@kiran@09092025#ncassigntab_itc
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditList';
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list/detail/(:num)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditListDetail/$1';
+
+$route['admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getAssignNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/assign_nc'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignStore/$1';
+
+$route['admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getApproveNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/approve_nc'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncassignApproveStore/$1';
+
+$route['admin/web/formviaform/tasktome/get_answerdetail_model/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getAnswerdetailModel/$1'; //@kiran@29092025
+
+$route['api/v3/formviaform/task-to-me/ncassign/audit-list'] = 'api/v3/formviaform/FormNCassignApiController/ncassignAudits';
+$route['api/v3/formviaform/task-to-me/ncassign/audit-detail'] = 'api/v3/formviaform/FormNCassignApiController/ncassignAuditDetail';
+$route['api/v3/formviaform/task-to-me/ncassign/assign-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignRaiseNC';
+$route['api/v3/formviaform/task-to-me/ncassign/approve-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignApproveNC';
+$route['api/v3/formviaform/task-to-me/ncassign/enable-factoryapr-form'] = 'api/v3/formviaform/FormNCassignApiController/ncassignEnableFactoryaprform';
+$route['api/v3/formviaform/bot-api/factory-admin-action'] = 'api/v3/formviaform/FormNCassignApiController/adminFactoryActionDelete';
+$route['api/v3/formviaform/bot-api/admineditapr-user-action'] = 'api/v3/formviaform/FormNCassignApiController/adminEditRejectMarkDraft'; //@kiran@28092025
+//end@kiran
+
+//@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+$route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admin/form_via_form/FormViaFormMainQuestionController/getHiddenQuestions';
+$route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
+//end@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+//@bhavesh@18092025 - Data & Bot External API
+$route['admin/data_api'] = "admin/DataApiController/dataAPI";
+$route['admin/data_api/store'] = "admin/DataApiController/DataAPIStore";
+
+$route['admin/bot_external_api'] = "admin/DataApiController/botExternalAPI";
+$route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+
+// Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
+//$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
+$route['api/v6/custom/data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/drilldown/(:any)'] = 'api/DynamicDataApiController/drillDown/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/validation/(:any)'] = 'api/DynamicDataApiController/validation/$1';
+//@bhavesh@18092025 - End Data & Bot External API
+// @mitesh@03092025
+$route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
+// end@mitesh@03092025
+
+// @Nilesh@29092025##-data-model tags add 
+$route['admin/data/model/add'] = "admin/data_model/DataModelController/dataModelAdd";
+$route['admin/data/mode/store'] = "admin/data_model/DataModelController/dataModelStore";
+$route['admin/data/model/delete/(:num)'] = "admin/data_model/DataModelController/dataModelDelete/$1";
+$route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelController/dataTagsAdd/$1";
+$route['admin/data/model/tags/order/(:num)'] = "admin/data_model/DataModelController/tagsOrderChange/$1";
+$route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
+$route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
+$route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
+$route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
+$route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
+$route['admin/data/model/data/edit/(:num)/(:any)'] = "admin/data_model/DataModelController/showDataModelData/$1/$2";
+$route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
+$route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
+$route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
+// end
+
+//@kiran@30102025#ncauditstableview 
+$route['admin/web/formviaform/tasktome/nc-audit-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAuditTaskListTableView';
+//end
+#@mitesh@07102025#ActivityScreenTableView
+$route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
+
+#@Nilesh@03112025#insert user api
+$route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
+
+// @Nilesh@29102025#api to store data in data-model table
+$route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDataModelData";
+#@mitesh@15102025#BotRetrigger
+$route['admin/formviaform/report/get-bot/(:num)/(:num)'] = "admin/form_via_form/FormViaFormReportController/getBot/$1/$2";
+$route['admin/formviaform/report/bot-retrigger/(:num)/(:num)/(:num)'] = "admin/form_via_form/FormViaFormReportController/botRetrigger/$1/$2/$3";
+#end@mitesh@15102025
+
+#@Nilesh@11112025#parameter sorting - re-order set
+$route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
+
+#@mitesh@20112025#QueueJobWorkerAPI
+$route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
+#@Nilesh@20112025#- qrlable file upload
+$route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
+$route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
+
+#@mitesh@01122025#DepartmentSorting
+$route['admin/department/sorting'] = 'admin/reason_master/ReasonMasterController/sortDepartment';
+$route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterController/saveDepartmentSorting';
+
+//@kiran@01102024
+$route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+//end
+
+#@mitesh@11122025#DashboardHighlights
+$route['admin/settings/manage_highlights'] = 'admin/settings/HighlightController/index';
+$route['admin/settings/save_highlights'] = 'admin/settings/HighlightController/store';
+$route['admin/settings/highlights/edit/(:num)'] = 'admin/settings/HighlightController/index/$1';
+$route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightController/delete/$1';
+$route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
+#end@mitesh@11122025#DashboardHighlights
+
+//@bhavesh@01122025 - Predco API
+$route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
+
+$route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
+$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+#@mitesh@02012026#ManageFvfCombined
+$route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
+#mitesh@07012026#ManageFvfCombined
+$route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/FormTaskControllerApi/getLineList';
+?>
+

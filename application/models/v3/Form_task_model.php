@@ -127,6 +127,7 @@ Class Form_task_model extends CI_Model {
                 f.linked_main_form,
                 f.is_display_resource,
                 a.resource_id,
+                a.area_id,
                 a.sku_id,
                 f.fvf_form_main_question,
                 a.sku_question,
@@ -146,7 +147,10 @@ Class Form_task_model extends CI_Model {
                 f.is_fvf_main_proxydate,
                 ans.task_responsibility_id,
                 ans.workflow_userids,
-                ans.answer_nc_approvers
+                ans.answer_nc_approvers,
+                ans.closureform_audit_id,
+                ans.fvf_main_field_id as question_id,
+                a.process_cate_auditcolor
             FROM
                 form_via_form_main_audit_answers ans
            
@@ -188,7 +192,9 @@ Class Form_task_model extends CI_Model {
         //$sql .= " AND (a.approve_status = 1 OR approval_type = 0)"; // approval_type 0 means no approval flow
         //End
         
-        $sql .=") ORDER BY answer_id DESC
+        //@kiran@12092025#ncassigntab_itc - The code has been added to resolve the issue related to multiple NC approval status entries against a single answer showing multiple records in the NC list. A GROUP BY clause has been added using ans.fvf_main_ans_id.
+        
+        $sql .=" GROUP BY ans.fvf_main_ans_id ) ORDER BY answer_id DESC
         LIMIT {$arg->offset}, {$arg->pagelimit}";
         
         //@kiran@21082024 - BUG - NC Listing View Showing Duplicate : changed order by audit_date to order by answer_id
@@ -206,6 +212,8 @@ Class Form_task_model extends CI_Model {
         //@kiran@24062024 - Add a check for whether the closure form is available
         // Added nc_form_id & workflow_ncform_id
         //End
+
+        //@kiran@03072025#feature_answer_remark_label - answer_remark added
 
         $status_check = "";
         /*
@@ -242,6 +250,7 @@ Class Form_task_model extends CI_Model {
             f.linked_main_form,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,
@@ -250,7 +259,10 @@ Class Form_task_model extends CI_Model {
             CONCAT(ur.firstname, ' ', ur.lastname) as audited_by,
             '1' AS type_flag,
             f.nc_form_id,
-            ans.workflow_ncform_id
+            ans.workflow_ncform_id,
+            ans.answer_remark,
+            ans.fvf_main_field_id as question_id,
+            a.process_cate_auditcolor
         FROM
             form_via_form_main_audit_answers ans
         JOIN 
@@ -294,6 +306,7 @@ Class Form_task_model extends CI_Model {
             f.fvf_main_form_id as linked_main_form,
             0 as is_display_resource,
             0 as resource_id,
+            0 as area_id,
             0 as sku_id,
             0 as fvf_form_main_question,
             '' as sku_question,
@@ -302,7 +315,10 @@ Class Form_task_model extends CI_Model {
             CONCAT(ur.firstname, ' ', ur.lastname) as audited_by,
             '2' AS type_flag,
             '0' AS nc_form_id,
-            '0' as workflow_ncform_id
+            '0' as workflow_ncform_id,
+            ans.answer_remark,
+            ans.fvf_sub_field_id as question_id,
+            '' as process_cate_auditcolor
         FROM 
             form_via_form_sub_audit_answers ans
         JOIN 
@@ -409,7 +425,39 @@ Class Form_task_model extends CI_Model {
             if (isset($filter_json_ex->resource_name) && $filter_json_ex->resource_name) :
                 $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
             endif;
+            if (isset($filter_json_ex->line) && $filter_json_ex->line) :
+                $this->db->or_where("FIND_IN_SET('".$filter_json_ex->line."',f.fvf_main_lines) !=", 0);
+            endif;
+            
+            if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+
+                $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_from_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+                $this->db->where("DATE(a.created_at) >= '{$fromDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_to_date)) {
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+                $this->db->where("DATE(a.created_at) <= '{$toDate}'");
+            }
             $this->db->group_end();
+
         endif;
     }
 
@@ -558,6 +606,7 @@ Class Form_task_model extends CI_Model {
             ans.task_status,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,
@@ -792,6 +841,7 @@ Class Form_task_model extends CI_Model {
             a.created_at,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,
@@ -800,13 +850,26 @@ Class Form_task_model extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
+            a.process_cate_auditcolor,
             a.proxy_date,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         $this->db->join('users ur','ur.user_id = a.user_id','LEFT');
         $this->db->join('form_via_form_main_forms sf', 'sf.linked_main_form = f.fvf_main_form_id');
-        $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');
+        // $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');//@kiran@20052025 line commented - deleted secondary audits issue in secondary tab
+        /*$this->db->join(
+            'form_via_form_main_audits sa', 
+            "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND (sa.deleted_at = '0000-00-00 00:00:00' AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL))",
+            'LEFT'
+        );*///@kiran@20052025 - deleted secondary audits issue in secondary tab
+        //@kiran@15102025 - Retrigger secondary based on resubmission flag
+        $this->db->join(
+            'form_via_form_main_audits sa', 
+            "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00' AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) ",
+            'LEFT'
+        );
+        //end@kiran@15102025
         $this->db->join('form_via_form_ifblock_status sts', 'sts.audit_id = a.fvf_main_audit_id AND sts.form_id = sf.fvf_main_form_id','LEFT');
         $this->db->join('locations la', 'la.location_id = a.resource_id', 'LEFT'); //@kiran@28032024 - Resource from audit list function
         $this->db->where("a.module_id", $arg->module_id);
@@ -912,6 +975,50 @@ Class Form_task_model extends CI_Model {
         }
         // @gunjan@02092024 - added a.proxy_date and f.is_fvf_main_proxydate to list proxy date in Nc audit listing on based on is_fvf_main_proxydate
         // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking
+
+        //@kiran@05062025#ncauditsclosurestatus- 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
+        $checkClosureSecondaryStatus = "
+            ans.closureform_audit_id IS NOT NULL 
+            AND ans.closureform_audit_id != ''
+            AND EXISTS (
+                SELECT 1
+                FROM form_via_form_ifblock_status st
+                LEFT JOIN form_via_form_main_audits adt ON 
+                    adt.linked_mainaudit_id = st.audit_id 
+                    AND adt.fvf_main_form_id = st.form_id 
+                    AND adt.deleted_at = '0000-00-00 00:00:00'
+                LEFT JOIN form_via_form_main_forms fvf ON 
+                    fvf.fvf_main_form_id = st.form_id
+                WHERE 
+                #st.audit_id IN (GROUP_CONCAT(ans.closureform_audit_id))
+                EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_audit_answers cfa
+                    WHERE cfa.fvf_main_audit_id = ans.fvf_main_audit_id
+                    AND cfa.closureform_audit_id = st.audit_id
+                )
+                AND st.is_auditable = 1
+                AND st.is_terminate = 0
+                AND adt.fvf_main_audit_id IS NULL
+                AND (
+                    FIND_IN_SET('{$arg->user_id}', fvf.assigned_users) != 0 
+                    AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', st.ifblock_users) != 0)
+                )
+                LIMIT 1
+            )
+        ";
+        //end@kiran@05062025
+
+        //@kiran@25092025 - The NC audit is showing green, even though there are pending NCs in the details.
+        $checkAnsPendingNCquery = $this->db->select('1')
+            ->from('form_via_form_main_audit_answers ans2')
+            ->where('ans2.fvf_main_audit_id = a.fvf_main_audit_id')
+            ->where('ans2.deleted_at', '0000-00-00 00:00:00')
+            ->where('ans2.task_status', 1)
+            ->where("(ans2.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('{$arg->user_id}', ans2.workflow_userids))")
+            ->get_compiled_select();
+        //end@kiran
+        
         $this->db->select("
             ans.user_id,
             ans.fvf_main_audit_id as audit_id,
@@ -921,9 +1028,13 @@ Class Form_task_model extends CI_Model {
             ans.is_secondary_audit,
             ans.created_at AS audit_date,
             CASE 
-                WHEN (ans.task_status = 1 OR alink.task_status = 1) THEN 1 
-                ELSE 2
-            END AS task_status, 
+                WHEN EXISTS ({$checkAnsPendingNCquery}) THEN 1
+                WHEN ( {$checkClosureSecondaryStatus} )  THEN  1
+                WHEN 
+                    (ans.task_status = 1 OR alink.task_status = 1) THEN 1 
+                ELSE
+                    2
+            END AS task_status,
             ans.task_status as ans_task_status,
             alink.task_status as alink_task_status,
             f.fvf_main_form_name AS form_name,
@@ -935,6 +1046,7 @@ Class Form_task_model extends CI_Model {
             f.linked_main_form,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,
@@ -942,7 +1054,9 @@ Class Form_task_model extends CI_Model {
             f.is_fvf_main_proxydate,
             CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
             '1' AS type_flag,
-            a.nc_card_color
+            a.nc_card_color,
+            ans.closureform_audit_id,
+            a.process_cate_auditcolor
         ");
         
         $this->db->from('form_via_form_main_audit_answers ans');
@@ -969,12 +1083,23 @@ Class Form_task_model extends CI_Model {
 
         //@kiran@30072024#ncsecondaryclosure
         //$this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids))");//code Commented kiran
-        $this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids) OR FIND_IN_SET('".$arg->user_id."',ans.nc_secondary_users))");
+        //$this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids) OR FIND_IN_SET('".$arg->user_id."',ans.nc_secondary_users))");//@kiran@10072025 - line commented
         //End@kiran@30072024#ncsecondaryclosure
+        //@kiran@10072025 - 389908 - After giving closures on the nc raised on a secondary form, the card is not visible in task to me (nc audit approval) for approval.
+        $this->db->where("(
+            ans.task_responsibility_id = {$arg->user_id} 
+            OR FIND_IN_SET('{$arg->user_id}', ans.workflow_userids) 
+            OR FIND_IN_SET('{$arg->user_id}', ans.nc_secondary_users)
+            OR alink.task_responsibility_id = {$arg->user_id}
+            OR FIND_IN_SET('{$arg->user_id}', alink.workflow_userids)
+            OR FIND_IN_SET('{$arg->user_id}', alink.nc_secondary_users)
+        )");
+        //end@kiran@10072025
 
         //@kiran@30072024#ncsecondaryclosure !=4 condition added for no need to check filter in case of all filter (4)
         if($arg->filter_status && $arg->filter_status != 4) {
-            $this->db->where("(ans.task_status = {$arg->filter_status} OR alink.task_status = {$arg->filter_status})");
+            //$this->db->where("(ans.task_status = {$arg->filter_status} OR alink.task_status = {$arg->filter_status})");//@kiran@30072024#ncsecondaryclosure - code commented
+            $this->db->having("(task_status = {$arg->filter_status} OR alink.task_status = {$arg->filter_status})"); //@kiran@30072024#ncsecondaryclosure - changed where to having for task status filter
         }
 
         //@mitesh@02052024#filter
@@ -994,6 +1119,8 @@ Class Form_task_model extends CI_Model {
         
         $res = $this->db->get();
         
+        //log_message('debug', 'SQL Query: ' . $this->db->last_query());
+
         if (!$res->num_rows() > 0) {
             return false;
         }
@@ -1033,7 +1160,13 @@ Class Form_task_model extends CI_Model {
 
         $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
         $this->db->from("form_via_form_main_forms sf");
-        $this->db->join("form_via_form_main_audits a","a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.deleted_at = '0000-00-00 00:00:00'","LEFT");
+        //$this->db->join("form_via_form_main_audits a","a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.deleted_at = '0000-00-00 00:00:00'","LEFT");//code commmented by @kiran@15102025
+        //@kiran@15102025 - Retrigger secondary based on resubmission flag
+        $this->db->join(
+			"form_via_form_main_audits a",
+			"a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND (a.deleted_at = '0000-00-00 00:00:00' AND (a.enable_audit_resubmission = 0 OR a.enable_audit_resubmission IS NULL))
+			","LEFT");
+        //end@kiran@15102025
         $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
 
         //code commented //@kiran@30072024#ncsecondaryclosure
@@ -1064,6 +1197,28 @@ Class Form_task_model extends CI_Model {
         $data = $res->result();
         return $data;
     }
+
+    //@kiran@15102025 - Retrigger secondary based on resubmission flag //This function only works for secondary form completed filter list
+    public function getSecondaryFormsListCompletedApi($arg){
+
+        $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
+        $this->db->from("form_via_form_main_audits a");
+        $this->db->join("form_via_form_main_forms sf","a.fvf_main_form_id = sf.fvf_main_form_id");
+        $this->db->where('sf.fvf_main_form_status',0);
+        $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
+        $this->db->where("a.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("a.linked_mainaudit_id",$arg->fvf_main_audit_id);
+        $this->db->group_by("a.fvf_main_audit_id");
+        $res = $this->db->get();
+
+        if (!$res->num_rows() > 0) {
+            return false;
+        }
+
+        $data = $res->result();
+        return $data;
+    }
+    //end@kiran@15102025
 
     //@kiran@27122023 - NC count for app only
     public function getCountsApi($arg){
@@ -1128,33 +1283,48 @@ Class Form_task_model extends CI_Model {
         
         $answer_id = $arg['answer_id'];
         $user_id = $arg['user_id'];
+
+        //@kiran@05062025#ncauditsclosurestatus- 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
+        $closureform_audit_id = $arg['closureform_audit_id'];
         
         //Query to retrive audit performed to closure this NC
-        $this->db->select('fvf_main_audit_id')
-             ->from('form_via_form_main_audits')
-             ->where('nc_id', $answer_id)
-             ->where('deleted_at', '0000-00-00 00:00:00')
-             ->order_by('fvf_main_audit_id', 'DESC')
-             ->limit(1);
-        $ncAuditResult = $this->db->get();
-        if($ncAuditResult->num_rows() == 0):
-            return '';
-        endif;
+        $nc_audit_id = $closureform_audit_id;
+        if(!$closureform_audit_id){
+            $this->db->select('fvf_main_audit_id')
+                 ->from('form_via_form_main_audits')
+                 ->where('nc_id', $answer_id)
+                 ->where('deleted_at', '0000-00-00 00:00:00')
+                 ->order_by('fvf_main_audit_id', 'DESC')
+                 ->limit(1);
+            $ncAuditResult = $this->db->get();
+            if($ncAuditResult->num_rows() == 0):
+                return '';
+            endif;
+            $nc_audit_id = $ncAuditResult->row()->fvf_main_audit_id;
+        }
         
-        $nc_audit_id = $ncAuditResult->row()->fvf_main_audit_id;
-
         // Query to retrieve the pending secondary form data
         $this->db->select('st.form_id, st.ifblock_id, st.ifblock_users, fvf_main_form_name, assigned_users')
-                 ->from('form_via_form_ifblock_status st')
-                 ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT')
-                 ->join('form_via_form_main_forms fvf', 'fvf.fvf_main_form_id = st.form_id', 'LEFT')
-                 ->where('st.audit_id', $nc_audit_id)
-                 ->where('st.is_auditable', 1)
-                 ->where('st.is_terminate', 0)
-                 ->where('adt.fvf_main_audit_id IS NULL')
-                 ->order_by('st.id', 'DESC')
-                 ->limit(1);
+             ->from('form_via_form_ifblock_status st')
+             ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT')
+             ->join('form_via_form_main_forms fvf', 'fvf.fvf_main_form_id = st.form_id', 'LEFT')
+             ->where('st.audit_id', $nc_audit_id)
+             ->where('st.is_auditable', 1)
+             ->where('st.is_terminate', 0)
+             ->where('adt.fvf_main_audit_id IS NULL')
+             //@kiran@05062025#ncauditsclosurestatus - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
+             ->group_start()
+                 ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=", 0)
+                 ->group_start()
+                 ->where('st.ifblock_users IS NULL')
+                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=", 0)
+                 ->group_end()
+             ->group_end()
+             //end@kiran
+             ->order_by('st.id', 'DESC')
+             ->limit(1);
         $pendingSecondaryResult = $this->db->get();
+        //log_message('debug', 'SQL Query - 1: ' . $this->db->last_query());
         if ($pendingSecondaryResult->num_rows() == 0) {
             return '';
         }
@@ -1221,5 +1391,42 @@ Class Form_task_model extends CI_Model {
         return $res->row()->total;
     }
     //End@kiran
+
+    //@kiran@07012026#ttmsecondarytabformbutton
+    function getNextSecondaryFormName($arg){
+        $user_id = $arg['user_id'];
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $fvf_main_audit_id = $arg['fvf_main_audit_id'];
+        
+        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name')
+             ->from('form_via_form_ifblock_status st')
+             ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT')
+             ->join('form_via_form_main_forms fvf', 'fvf.fvf_main_form_id = st.form_id', 'LEFT')
+             ->where('st.audit_id', $fvf_main_audit_id)
+             ->where('st.is_auditable', 1)
+             ->where('st.is_terminate', 0)
+             ->where('adt.fvf_main_audit_id IS NULL')
+             //@kiran@05062025#ncauditsclosurestatus - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
+             ->group_start()
+                 ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=" , 0)
+                 ->group_start()
+                 ->where('st.ifblock_users IS NULL')
+                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=" , 0)
+                 ->group_end()
+             ->group_end()
+             //end@kiran
+             ->order_by('st.id', 'ASC')
+             ->limit(1);
+        $pendingSecondaryResult = $this->db->get();
+        //log_message('debug', 'SQL Query - 1: ' . $this->db->last_query());
+        if ($pendingSecondaryResult->num_rows() == 0) {
+            return '';
+        }
+        
+        $nextSecondaryData = $pendingSecondaryResult->row();
+
+        return $nextSecondaryData;
+    }
+    //end@kiran
 }
 ?>
