@@ -82,7 +82,8 @@ class Migrate extends CI_Controller {
                 'executed_at' => ['type' => 'DATETIME', 'null' => TRUE],
             ]);
             $this->dbforge->add_key('id', TRUE);
-            $this->dbforge->add_key('file_name');
+            // Add index with key length (e.g., first 100 characters)
+            $this->dbforge->add_key('file_name(400)'); // Specify length for TEXT index
             $this->dbforge->create_table('migration_files');
         }
     }
