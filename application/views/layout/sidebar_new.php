@@ -447,7 +447,19 @@ if($module_id){
                                 }
                                 ?>
                             <?php endif; ?>
-
+                            <?php if (in_array($user_role, array(2, 7))) : ?>
+                                <!-- @bhavesh11012026 - Query Builder -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/query_builder'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Query Builder</span>
+                                    </a>
+                                </li>
+                                <!-- @bhavesh11012026 End  -->
+                            <?php endif; ?>
                             <?php
                             if($can_access_highlights)
                             {
