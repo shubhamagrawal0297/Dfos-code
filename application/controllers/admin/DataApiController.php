@@ -980,7 +980,7 @@ PHP;
         
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
-        $template = str_replace('{$requested_method}', $requested_method == 'VALIDATION' ? 'POST' : $requested_method, $template);
+        $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : $requested_method, $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
         if ($requested_method != 'VALIDATION') {
         $template = str_replace('{$userCode}', $querySections, $template);

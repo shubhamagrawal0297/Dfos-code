@@ -161,6 +161,7 @@ PHP;
                                     <option value="GET" <?= isset($edit_data) && $edit_data->request_type == 'GET' ? 'selected' : ''; ?>>GET</option>
                                     <option value="POST" <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'selected' : ''; ?>>DrillDown</option>
                                     <option value="VALIDATION" <?= isset($edit_data) && $edit_data->request_type == 'VALIDATION' ? 'selected' : ''; ?>>Validation</option>
+                                    <option value="INSERT" <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'selected' : ''; ?>>POST</option>
                                 </select>
                             </div>
                         </div>
@@ -261,7 +262,7 @@ PHP;
                     ?>
                     <tr>
                         <td><?=$value->name;?></td>
-                        <td><?=$value->method;?></td>
+                        <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
                         <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : 'data') ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : 'data') ?>/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
