@@ -1811,8 +1811,8 @@
         var x = document.getElementById("usercodename");
         var str = !userGroup.trim().length; console.log(str);
         if(str){
-           x.style.display = "block";
-           return true;
+           //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
+           //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
         }
         else {
           x.style.display = "none";
@@ -1824,8 +1824,8 @@
         }
         else if(str === true)
         {
-           x.style.display = "block";
-           return true;
+           //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
+           //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
         }
 
         if($('#selected_user_id_'+modelCnt[1]).length == 0) {
