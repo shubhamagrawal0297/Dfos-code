@@ -6242,6 +6242,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
 
+                $update_qr = array("is_pqcs_processed" => 1);
+                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+                
                 // Commit transaction
                 $this->db->trans_complete();
 
@@ -9069,10 +9072,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP',$mainFormData->workflow_approve_status);                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
                 echo "PQCS 2 process end<br>";
-
-                $update_qr = array("is_pqcs_processed" => 1);
-                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
             }
+            
+            $update_qr = array("is_pqcs_processed" => 1);
+            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+        
         }
         else
         {

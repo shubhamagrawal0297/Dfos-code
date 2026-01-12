@@ -339,58 +339,74 @@ class MicroservicesApiController extends REST_Controller
                     }
                 }
 
-                //@gunjan@11012026 - added else condition to update PQCS processed secondary forms
+                //@gunjan@11012026 - added condition to update PQCS processed secondary forms
                 
-                    $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
+                // RE-FETCH with updated names - this ensures we always get the latest data
+                $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
                     FROM form_via_form_main_forms as f 
                     WHERE f.module_id = '" . $moduleId . "' 
                     AND is_pqcs_processed = 1")->result(); 
 
-                    if ($informationFormResult) {
-                        // Create a lookup array: form_id => form_name
-                        $form_names_lookup = [];
-                        foreach ($informationFormResult as $form) {
-                            $form_names_lookup[$form->fvf_main_form_id] = $form->fvf_main_form_name;
-                        }
-                        
-                        $form_ids = array_column($informationFormResult, "fvf_main_form_id");
-                        
-                        if ($form_ids) {
-                            foreach ($form_ids as $single_form_id) {
-                                // Get parent form name from lookup array
-                                $parent_form_name = $form_names_lookup[$single_form_id];
-                                //echo "Parent Form ID: " . $single_form_id . " | Name: " . $parent_form_name . "<br>";
+                // Only process if we have results
+                if ($informationFormResult && !empty($informationFormResult)) {
+                    // Create a lookup array: form_id => form_name (now with UPDATED names)
+                    $form_names_lookup = [];
+                    foreach ($informationFormResult as $form) {
+                        $form_names_lookup[$form->fvf_main_form_id] = $form->fvf_main_form_name;
+                    }
+                    
+                    $form_ids = array_column($informationFormResult, "fvf_main_form_id");
+                    
+                    if (!empty($form_ids)) {
+                        foreach ($form_ids as $single_form_id) {
+                            // Get parent form name from lookup array (this will be the UPDATED name)
+                            $parent_form_name = $form_names_lookup[$single_form_id];
+                            
+                            $getLinkedForm = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
+                                FROM form_via_form_main_forms as f 
+                                WHERE f.parent_form_id = '" . $single_form_id . "' 
+                                AND deleted_at='0000-00-00 00:00:00'")->result(); 
+                            
+                            if ($getLinkedForm && !empty($getLinkedForm)) {
+                            foreach($getLinkedForm as $getLinkedFormData) {
+                                $linkedFormName = $getLinkedFormData->fvf_main_form_name;
+                                $linkedFormId = $getLinkedFormData->fvf_main_form_id;
                                 
-                                $getLinkedForm = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
-                                            FROM form_via_form_main_forms as f 
-                                            WHERE f.parent_form_id = '" . $single_form_id . "' 
-                                            AND deleted_at='0000-00-00 00:00:00'")->result(); 
+                                // Define the prefixes to check for (case-insensitive)
+                                $prefixes = ['CTP', 'CTQ', 'Tier II Supplier'];
                                 
-                                foreach($getLinkedForm as $getLinkedFormData) {
-                                    $linkedFormName = $getLinkedFormData->fvf_main_form_name;
-                                    $linkedFormId = $getLinkedFormData->fvf_main_form_id;
-                                    // Check if parent_form_name is already concatenated
-                                    $parent_form_suffix = ' - ' . $parent_form_name;
+                                $matchedPrefix = null;
+                                
+                                // Check which prefix exists in the linked form name (case-insensitive)
+                                foreach ($prefixes as $prefix) {
+                                    // Remove spaces for comparison and check if it starts with the prefix
+                                    $cleanLinkedName = preg_replace('/\s+/', ' ', trim($linkedFormName));
+                                    $cleanPrefix = preg_replace('/\s+/', ' ', trim($prefix));
                                     
-                                    if (strpos($linkedFormName, $parent_form_suffix) === false) {
-                                        // Parent name not found, concatenate it
-                                        $updatedLinkedFormName = $linkedFormName . ' - ' . $parent_form_name;
-                                        
-                                        // Update linked form name with created new form name
+                                    // Check if it starts with the prefix (case-insensitive)
+                                    if (stripos($cleanLinkedName, $cleanPrefix) === 0) {
+                                        $matchedPrefix = $prefix; // Store original case
+                                        break;
+                                    }
+                                }
+                                
+                                if ($matchedPrefix) {
+                                    // Create new name: Prefix - Parent Form Name
+                                    $updatedLinkedFormName = $matchedPrefix . ' - ' . $parent_form_name;
+                                    
+                                    // Check if the name is actually different
+                                    if ($linkedFormName !== $updatedLinkedFormName) {
                                         $moduleupdate = array(
                                             "fvf_main_form_name" => $updatedLinkedFormName
                                         ); 
                                         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $linkedFormId, $moduleupdate);
-                                        
-                                        //echo "Updated: $linkedFormName -> $updatedLinkedFormName<br>";
-                                    } 
-                                    // else {
-                                    //     echo "Skipped: $linkedFormName already contains parent name<br>";
-                                    // }
-                                        }
                                     }
+                                }
+                            }
+                            }
                         }
                     }
+                }
                 //@end
                             
                 //echo 'rr==>'.$repeatName;
