@@ -3962,5 +3962,9 @@ $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 #@mitesh@02012026#ManageFvfCombined
 $route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
+#mitesh@07012026#ManageFvfCombined
+$route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/FormTaskControllerApi/getLineList';
+
+$route['admin/query_builder'] = "admin/DataApiController/queryBuilderView";
 ?>
 

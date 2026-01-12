@@ -570,25 +570,6 @@
                     <small class="form-text text-muted">Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
                 </div>
             </div>
-            <div class="col-md-12 mt-3">
-                <div class="form-group">
-                    <div class="m-checkbox-inline">
-                        <label class="m-checkbox m-checkbox--brand">
-                            <input type="checkbox" 
-                                   name="scan_to_api_exclude_same_option" 
-                                   value="1" 
-                                   id="drilldown_exclude_<?= $question_data->question_id ?>"
-                                   <?= $drilldown_exclude_same_option == 1 ? "checked" : ''; ?> />
-                            Exclude Same Option Selection (In Repeat Section)
-                            <span></span>
-                        </label>
-                    </div>
-                    <small class="form-text text-muted">
-                        <i class="fa fa-info-circle me-1"></i>
-                        In case of repeat section, exclude all those values which were selected in another section(s)
-                    </small>
-                </div>
-            </div>
         </div>
     </div>
     

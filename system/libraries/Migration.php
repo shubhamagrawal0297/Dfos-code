@@ -241,6 +241,15 @@ class CI_Migration {
 		$pending = array();
 		foreach ($migrations as $number => $file)
 		{
+
+			$filename = basename($file, '.php');
+			//@kiran@16052025#migrationskipexcuted
+			if($this->_is_migration_executed($filename)){
+				continue;
+			}
+			//end@kiran
+		
+
 			// Ignore versions out of our range.
 			//
 			// Because we've previously sorted the $migrations array depending on the direction,
@@ -473,6 +482,20 @@ class CI_Migration {
 	public function __get($var)
 	{
 		return get_instance()->$var;
+	}
+
+	//@kiran@16052025#migrationskipexcuted
+	protected function _is_migration_executed($filename){
+		// Get CI instance if not already available
+		$CI =& get_instance();
+		// Check if migration_files table exists
+		if (!$CI->db->table_exists('migration_files')) {
+			return FALSE;
+		}
+		$query = $CI->db->where('file_name', $filename)
+				->where('status', 1)
+				->get('migration_files');
+		return ($query->num_rows() > 0);
 	}
 
 }
