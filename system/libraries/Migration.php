@@ -243,9 +243,11 @@ class CI_Migration {
 		{
 
 			$filename = basename($file, '.php');
+			//@kiran@16052025#migrationskipexcuted
 			if($this->_is_migration_executed($filename)){
 				continue;
 			}
+			//end@kiran
 		
 
 			// Ignore versions out of our range.
