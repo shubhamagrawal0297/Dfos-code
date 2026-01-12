@@ -450,15 +450,20 @@
                             $(".answer_attachment_preview_" + questionSelector).remove();
                         }
 
+                        //@mitesh@12012026#MultipleImageUpload-OneAtATime => || condition added
                         if (index == 0 &&
-                            old_names && callFrom != "image_attachment"
+                            old_names && (callFrom != "image_attachment" || callFrom == "MultipleImage") 
                         ) {
                             image_file_name_div_array = image_file_name_div ? image_file_name_div.split(',') : '';
-
-                            list = list.filter(function(value) {
-                                return !image_file_name_div_array.includes(value);
-                            });
-                            // list.splice(list.indexOf(image_file_name_div), 1);
+                            
+                            //@mitesh@12012026#MultipleImageUpload-OneAtATime => if condition added 
+                            if(callFrom !="MultipleImage")
+                            {
+                                list = list.filter(function(value) {
+                                    return !image_file_name_div_array.includes(value);
+                                });
+                                list.splice(list.indexOf(image_file_name_div), 1);
+                            }
                             old_names = list.join(',');
                         }
 
