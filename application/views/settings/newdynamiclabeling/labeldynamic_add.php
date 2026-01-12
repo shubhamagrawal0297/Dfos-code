@@ -36,7 +36,7 @@ $this->load->view("layout/flash_messages"); ?>
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <?php
                             //@kiran@09092025#ncassigntab_itc - Default off labels
-                            $defaultofflabels = ['tab_nc_assign','data_model'];
+                            $defaultofflabels = ['tab_nc_assign','data_model','show_nextsecondary_ttmcard','show_ttm_line_filter','show_ttm_audit_date_filter'];
                             $isdefaultOff = false;
                             if(in_array($value->label_slug,$defaultofflabels) && $value->is_column_display == null){
                                 $isdefaultOff = true;
