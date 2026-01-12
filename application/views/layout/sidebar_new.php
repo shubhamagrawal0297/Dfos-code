@@ -338,7 +338,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot-api/add'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/status.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">BOT API</span>
@@ -422,7 +422,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/more-square.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">Data API</span>
@@ -436,7 +436,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/sound.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">External BOT API</span>
@@ -452,7 +452,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/query_builder'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/keyboard-open.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">Query Builder</span>
