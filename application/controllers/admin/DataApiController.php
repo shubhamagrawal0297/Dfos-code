@@ -1162,21 +1162,23 @@ PHP;
         //         "deleted_at" => NULL
         //     ],'', 'created_at', 'DESC'
         // );
-
+        
         if($editFile && $editFile != ''){ 
             // Load the file content for editing
             $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
             $file_path = $save_path . $editFile;
             if (!file_exists($file_path)) {
-                die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+                //die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true)); //@kiran@13012026#viewbotbuttonflowy - line commented
+                $editFile = null; //@kiran@13012026#viewbotbuttonflowy - line added
+            }else{
+                $fileContent = file_get_contents($file_path);
+                $fetchData = $this->Sitefunction->fetchDataSingleRow(
+                                "externalBotApi",
+                                ["name" => $editFile]
+                            );
+                
+                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
             }
-            $fileContent = file_get_contents($file_path);
-            $fetchData = $this->Sitefunction->fetchDataSingleRow(
-                            "externalBotApi",
-                            ["name" => $editFile]
-                        );
-            
-            $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
         }
 
         $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
