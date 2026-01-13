@@ -1190,9 +1190,7 @@ PHP;
         $template = str_replace('{$arguments_code}', $arguments_code, $template);
         $template = str_replace('{$arguments_check_code}', $arguments_check_code, $template);
 
-        if($requested_method == 'INSERT'){
-            $template = str_replace('{$debugStatus}', $debugStatus, $template);
-        }
+        $template = str_replace('{$debugStatus}', $debugStatus, $template);
 
         // DB connection
         $template = str_replace('{$dbConnction}', $dbConnction, $template);
