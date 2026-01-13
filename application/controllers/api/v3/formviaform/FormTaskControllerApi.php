@@ -971,6 +971,21 @@ class FormTaskControllerApi extends REST_Controller {
                     if($secondaryFormData){
                         $secondaryFormData->linked_mainaudit_id = $audit->fvf_main_audit_id;
                         $secondaryFormData->linked_main_form = $audit->fvf_main_form_id;
+                        //Find first section ID in case of is section show is not enabled
+                        $secondaryFormData->fvf_section_id = NULL;
+                        if($secondaryFormData->is_section_wise_audit == 1 && $secondaryFormData->is_section_show != 1){
+                            $this->db->select("fvf_section_id");
+                            $this->db->where("fvf_main_form_id",$secondaryFormData->form_id);
+                            $this->db->where("is_hide_section",0);
+                            $this->db->where("deleted_at","0000-00-00 00:00:00");
+                            $this->db->order_by("order_sequence","asc");
+                            $this->db->limit(1,0);
+                            $res = $this->db->get("form_via_form_main_sections");
+                            if($res->num_rows() > 0){
+                                $secondaryFormData->fvf_section_id = $res->row()->fvf_section_id;
+                            }
+                        }
+                        //end find first section id
                         $audit->secondaryFormData = $secondaryFormData;
                         $audit->secondaryFormData->labelData = $showNextSecondaryTtmCard;
                     }
