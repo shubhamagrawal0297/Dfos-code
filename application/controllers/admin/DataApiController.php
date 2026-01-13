@@ -1374,7 +1374,7 @@ PHP;
 
         //@kiran@13012026#viewbotbuttonflowy
         if($redirect){
-            $url_redirect = $redirect;
+            $url_redirect .= '?redirect=' . urlencode($redirect);
         }
         //end
 
