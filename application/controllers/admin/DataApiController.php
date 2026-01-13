@@ -1196,6 +1196,7 @@ PHP;
         $code            = $this->input->post("code");
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
+        $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
 
         // Ensure PHP tag exists
         // if (strpos(trim($code), '<?php') !== 0) {
@@ -1370,6 +1371,13 @@ PHP;
         
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
+
+        //@kiran@13012026#viewbotbuttonflowy
+        if($redirect){
+            $url_redirect = $redirect;
+        }
+        //end
+
         redirect($url_redirect);
     }
 
