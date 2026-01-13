@@ -2899,9 +2899,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let imageUploadCountErrorFlag = false;
                 let imageUploadCountError = $("input.multiple_image_input");
                 imageUploadCountError.each(function() {
-                    if ($(this).attr("image-upload-count-error") === 'true') {
-                        console.log("Image upload count error");
-
+                    if ($(this).attr("image-upload-count-error") === 'true' && $(this).attr("data-is_multiimage_mandatory_required") == "1") {
                         let $input = $(this);
 
                         // create error if not exists

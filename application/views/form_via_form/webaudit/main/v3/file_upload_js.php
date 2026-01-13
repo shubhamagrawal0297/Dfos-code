@@ -344,6 +344,12 @@
             else{
                 $(input).attr("image-upload-count-error",false);
             }
+
+            if((currentUploadedCount+totalSelectedImages)>max_upload_limit){
+                let message = 'You can upload maximum of ' + max_upload_limit + ' images';
+                showSwalMessage('warning', message);
+                return false;
+            }
         }
 
         if (callFrom == "MultipleImage" && multi_imageupload_limit == max_upload_limit) {
@@ -355,8 +361,6 @@
             //$(imgPreviewDiv + questionSelector).html("");
         }
 
-        // @Maulik @24-05-2024 add some delay in uploading each images to process it better way
-        // 
         for (let i = 0; i < totalSelectedImages; i++) {
             let randomNumber = Math.floor(Math.random() * 1000) + 1;
             let imgSelector = questionSelector + i + Date.now() + randomNumber; //Unique image selector -- Used for delete image class selector
