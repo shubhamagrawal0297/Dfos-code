@@ -393,6 +393,9 @@ class DataApiController extends CI_Controller
         $formData = "";
         $querySections = '';
         $debugStatus = '';
+        $dbConnction = "
+                \$this->db = \$this->ci->load->database('readonly', TRUE);
+            ";
         
         // Extract user code
         if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
@@ -568,6 +571,16 @@ class DataApiController extends CI_Controller
                 }
                 redirect($url_redirect);
             }
+
+            $dataModel = $this->SitefunctionIot->get_data_by_id("data_model","data_model_table_name",$tableName,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+            if(!$dataModel){
+                $this->session->set_flashdata('error', "Data model not found for the specified table: " . $tableName);
+                if($edit_file && $edit_file != ''){
+                    $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                }
+                redirect($url_redirect);
+            }
+
             // Check whether table exists
             if (!$this->db->table_exists($tableName)) {
                 $this->session->set_flashdata('error', "Specified table does not exist: " . $tableName);
@@ -577,6 +590,9 @@ class DataApiController extends CI_Controller
                 redirect($url_redirect);
             }
 
+            $dbConnction = "
+                \$this->db = \$this->ci->load->database('postApiUser', TRUE);
+            ";
             $debugStatus = "
                 \$this->db->db_debug = FALSE;
             ";
@@ -899,7 +915,10 @@ class {$className}
         // Get CI instance from wrapper
         if (function_exists('get_instance')) {
             $this->ci =& get_instance();
-            $this->db = $this->ci->load->database('default', TRUE);
+            // Load database connection
+            {$dbConnction}
+
+            // Load necessary models, libraries, helpers
             $this->Sitefunction = $this->ci->Sitefunction;
             $this->SitefunctionIot = $this->ci->SitefunctionIot;
             
@@ -1174,6 +1193,9 @@ PHP;
         if($requested_method == 'INSERT'){
             $template = str_replace('{$debugStatus}', $debugStatus, $template);
         }
+
+        // DB connection
+        $template = str_replace('{$dbConnction}', $dbConnction, $template);
 
         // Prepare condition code if needed
         if (!empty($modifiedCode)) {
