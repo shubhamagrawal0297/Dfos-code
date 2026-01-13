@@ -10,6 +10,7 @@
                     <th>Audit Details</th>
                     <th><?=isset($dynamic_labels->submitted_by_list)?$dynamic_labels->submitted_by_list:'Submitted By'?></th>
                     <th>Answer</th>
+                    <th>Next Secondary Form</th>
                 </tr>
             </thead>
             <tbody class="activity_list_data">

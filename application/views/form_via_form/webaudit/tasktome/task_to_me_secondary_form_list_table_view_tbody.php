@@ -10,22 +10,6 @@
                 <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/secondary-form-detail?audit_id=<?= $data->fvf_main_audit_id ?>&form_id=<?= $data->fvf_main_form_id ?>&filter_status=<?= $filter_status ?>">
                     <b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b>
                 </a>
-
-                <!-- //@kiran@07012026#ttmsecondarytabformbutton -->
-                <?php
-                if (isset($data->secondaryFormData) && $data->secondaryFormData) { 
-                    $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list-table-view' . '?' . $_SERVER['QUERY_STRING']);
-                ?>
-                <div class="col-md-12 row mt-4">
-                    <a href="<?=$redirectionUrl?>" class="btn btn-warning">
-                        <b><?=$data->secondaryFormData->labelData->label_name?></b>
-                        <?=$data->secondaryFormData->form_name ?>
-                    </a>
-                </div>
-                <?php 
-                } 
-                ?>
-                <!-- end@kiran@07012026#ttmsecondarytabformbutton -->
             </td>
             <td>
                 <?=$data->fvf_main_audit_id?>
@@ -117,6 +101,23 @@
                         ?>
                     <?php endforeach; ?>
                 <?php endif; ?>
+            </td>
+            <td>
+                <!-- //@kiran@07012026#ttmsecondarytabformbutton -->
+                <?php
+                if (isset($data->secondaryFormData) && $data->secondaryFormData) { 
+                    $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list-table-view' . '?' . $_SERVER['QUERY_STRING']);
+                ?>
+                <div class="col-md-12 row mt-4">
+                    <a href="<?=$redirectionUrl?>" class="btn btn-warning">
+                        <b><?=$data->secondaryFormData->labelData->label_name?></b>
+                        <?=$data->secondaryFormData->form_name ?>
+                    </a>
+                </div>
+                <?php 
+                } 
+                ?>
+                <!-- end@kiran@07012026#ttmsecondarytabformbutton -->
             </td>
         </tr>
     <?php endforeach; ?>
