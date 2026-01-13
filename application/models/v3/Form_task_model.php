@@ -1398,7 +1398,7 @@ Class Form_task_model extends CI_Model {
         $fvf_main_form_id = $arg['fvf_main_form_id'];
         $fvf_main_audit_id = $arg['fvf_main_audit_id'];
         
-        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name')
+        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name,fvf.is_section_show,fvf.is_section_wise_audit')
              ->from('form_via_form_ifblock_status st')
              ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT')
              ->join('form_via_form_main_forms fvf', 'fvf.fvf_main_form_id = st.form_id', 'LEFT')

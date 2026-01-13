@@ -969,6 +969,8 @@ class FormTaskControllerApi extends REST_Controller {
                     $args = array('fvf_main_form_id'=>$audit->fvf_main_form_id,'fvf_main_audit_id'=>$audit->fvf_main_audit_id,'user_id' => $user_id);
                     $secondaryFormData = $this->Form_task_model->getNextSecondaryFormName($args);
                     if($secondaryFormData){
+                        $secondaryFormData->linked_mainaudit_id = $audit->fvf_main_audit_id;
+                        $secondaryFormData->linked_main_form = $audit->fvf_main_form_id;
                         $audit->secondaryFormData = $secondaryFormData;
                         $audit->secondaryFormData->labelData = $showNextSecondaryTtmCard;
                     }
