@@ -96,7 +96,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                     </h3>
                     <!-- //@kiran@13012026#viewbotbuttonflowy -->
                     <?php if($redirect):?>
-                        <a href="<?=site_url().$redirect?>" class="btn btn-dark">Back</a>
+                        <a href="<?=site_url().$redirect?>" class="btn btn-default mt-3">Back</a>
                     <?php endif;?>
                     <!-- //end@kiran -->
                 </div>
