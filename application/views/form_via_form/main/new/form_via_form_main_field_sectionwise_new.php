@@ -1282,16 +1282,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
                                                                                     </div>
                                                                                 </div>
-                                                                                <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
-                                                                                <div class="col-md-12 d-flex">
-                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                        <label title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                            <input type="checkbox" name="drilldown_exclude_same_option_scan_to_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
-                                                                                            <span></span>
-                                                                                        </label>
-                                                                                    </span>
-                                                                                    <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
-                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                         <div class="m-portlet__foot m-portlet__foot--fit">
@@ -2725,16 +2715,6 @@ if (!$isQuestionCreationAvailable):
                                                                     <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[]" value="" required="">
                                                                     <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
                                                                 </div>
-                                                            </div>
-                                                            <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
-                                                            <div class="col-md-12 d-flex">
-                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                    <label title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                        <input type="checkbox" name="drilldown_exclude_same_option_scan_to_api[]" value="1">
-                                                                        <span></span>
-                                                                    </label>
-                                                                </span>
-                                                                <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
                                                             </div>
                                                         </div>
                                                     </div>

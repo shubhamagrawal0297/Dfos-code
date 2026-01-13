@@ -1,0 +1,233 @@
+<?php $this->load->view("layout/header"); ?>
+
+<style>
+    .dt-buttons {
+        right: 0px !important;
+    }
+    #sample_1 th:nth-child(1) {
+        min-width: 50px;
+    }
+    #sample_1 th:nth-child(2) {
+        min-width: 200px;
+    }
+
+    #sample_1 th:nth-child(4) {
+        min-width: 100px;
+    }
+
+    #sample_1 th:nth-child(5) {
+        min-width: 100px;
+    }
+
+    .buttons-excel {
+        margin-left: 10px;
+    }
+
+    th {
+        text-transform: uppercase;
+    }
+
+    .control_icons {
+        cursor: pointer;
+    }
+
+    #sample_1 thead tr th {
+        background-color: #ffffff;
+        color: #575962;
+    }
+
+    #sample_1_wrapper {
+        width: 100%;
+        overflow-x: auto;
+
+    }
+
+
+
+    /* #sample_1.dataTable tbody td {
+        word-wrap: break-word;
+    } */
+    /* @maulik@25102024 ## password masking */
+    .input-group-addon a,
+    a:hover {
+        color: #565252;
+    }
+
+    .input-group .input-group-addon {
+        background-color: #d5d6d9;
+    }
+    table.dataTable.no-footer { border-bottom: none !important;}
+    #editor {
+        width: 100%;
+        height: 500px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+    }
+    /* end */
+    #generatedQuery {
+        min-height: 500px;
+        background: #000;
+        color: #fff;
+        padding: 20px;
+    }
+</style>
+<div class="m-content">
+
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title" style="width: 100%;">
+                    <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span>
+                    <h3 class="m-portlet__head-text">
+                        Query Builder
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <?php $this->load->view("layout/flash_messages"); ?>
+
+        <div class="m-portlet__body">
+            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="" id="data_api_forms" enctype="multipart/form-data" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
+
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Form ID
+                                </label>
+                                <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Identify questions by
+                                </label>
+                                <select class="form-control m-input" name="identify_by" id="identify_by" required>
+                                    <option value="question_id" selected>Question ID</option>
+                                    <option value="universal_tag">Universal Tag</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class=" form-group ">
+                                <label>Column Suffix (optional)</label>
+                                <input type="text" class="form-control m-input" name="suffix" id="suffix" placeholder="e.g., _final or 1" /input>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="button" id="generateQueryBtn" class="btn btn-success" style="width: 150px;">
+                                    Generate Query
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12" id="queryResultSection" style="display:none;">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title" style="width: 100%;">
+                    <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span>
+                    <h3 class="m-portlet__head-text">
+                        Generated Query
+                    </h3>
+                    <button type="button" class="btn btn-default mt-4 copy_Btn" onclick="copyQuery()">
+                        Copy Query
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <div class="m-portlet__body">
+                <div class="row" id="queryDisplaySection">
+                    <div class="col-md-12">
+                        <textarea id="generatedQuery" class="form-control" rows="6" readonly></textarea>
+                    </div>
+                </div>
+                <div class="row" id="errorSection">
+                    <div class="col-md-12">
+                        <div id="errorMessage" class="text-danger mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<?php $this->load->view("layout/footer"); ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss"); ?>
+<script>
+    $('#generateQueryBtn').on('click', function () {
+
+        let form = document.getElementById('data_api_forms');
+
+        // ✅ Trigger HTML5 validation
+        if (!form.checkValidity()) {
+            form.reportValidity(); // shows error messages
+            return;
+        }
+
+        // ✅ Validation passed → AJAX
+        $.ajax({
+            url: "<?= site_url('admin/DataApiController/generateQuery'); ?>",
+            type: "POST",
+            data: $('#data_api_forms').serialize(),
+            dataType: "json",
+            success: function (response) {
+                if (response.status === 'success') {
+                    $('#generatedQuery').val(response.query);
+                    $('#queryResultSection').show();
+                    $('#queryDisplaySection').show();
+                    $('.copy_Btn').text('Copy Query');
+                    $('#errorMessage').hide();
+                    $('.copy_Btn').show();
+                } else {
+                    //alert(response.message);
+                    $('#errorMessage').text(response.message).show();
+                    $('#queryResultSection').show();
+                    $('#queryDisplaySection').hide();
+                    $('.copy_Btn').hide();
+                }
+            },
+            error: function () {
+                //alert('Something went wrong!');
+                $('#errorMessage').text(response.message).show();
+                $('#queryResultSection').show();
+                $('#queryDisplaySection').hide();
+                $('.copy_Btn').hide();
+            }
+        });
+
+    });
+
+    function copyQuery() {
+        let textarea = document.getElementById("generatedQuery");
+        textarea.select();
+        document.execCommand("copy");
+        //alert("Query copied to clipboard!");
+        $('.copy_Btn').text('Copied!');
+    }
+</script>

@@ -3917,6 +3917,9 @@ $route['admin/web/formviaform/tasktome/nc-audit-list-table-view'] = 'admin/form_
 #@mitesh@07102025#ActivityScreenTableView
 $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
 
+#@mitesh@04112025#PQCS_Custom_Script
+$route['admin/pqcs_custom_script/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_pqcs1_checksheet/$1';
+$route['admin/bulk_run_legacy_data'] = 'admin/form_via_form/FormViaFormMainQuestionController/bulk_run_legacy_data';
 #@Nilesh@03112025#insert user api
 $route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
 
@@ -3963,5 +3966,7 @@ $route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/Ma
 $route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/FormTaskControllerApi/getLineList';
 #@mitesh@09012026#secondaryformtabularview
 $route['admin/web/formviaform/tasktome/secondary-form-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/secondaryFormTaskListTableView';
+
+$route['admin/query_builder'] = "admin/DataApiController/queryBuilderView";
 ?>
 

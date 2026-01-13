@@ -1811,8 +1811,8 @@
         var x = document.getElementById("usercodename");
         var str = !userGroup.trim().length; console.log(str);
         if(str){
-           x.style.display = "block";
-           return true;
+           //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
+           //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
         }
         else {
           x.style.display = "none";
@@ -1824,8 +1824,8 @@
         }
         else if(str === true)
         {
-           x.style.display = "block";
-           return true;
+           //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
+           //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
         }
 
         if($('#selected_user_id_'+modelCnt[1]).length == 0) {
@@ -3331,7 +3331,7 @@
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').attr('value',"<?=$botExitsData->bot_note?>");
+                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text("<?=$botExitsData->bot_note?>"); //@kiran@12012025 - bot note not showing in flowy issue resolved
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
