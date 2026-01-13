@@ -2896,6 +2896,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 }
 
+                let imageUploadCountErrorFlag = false;
+                let imageUploadCountError = $("input.multiple_image_input");
+                imageUploadCountError.each(function() {
+                    if($(this).attr("image-upload-count-error") == 'true'){
+                        console.log("Image upload count error");
+                        let $input = $(this);
+
+                        // check if error element already exists
+                        if (!$input.next('.error-text').length) {
+                            // create and insert error span
+                            $('<span class="error-text text-danger" style="float: left;"></span>').insertAfter($input);
+                        }
+
+                        // set error message
+                        $input.next('.error-text').css('float', 'left').text('Please upload all required images');
+                        imageUploadCountErrorFlag = true;
+                        //event.preventDefault();
+                        //return false;
+                    }
+                });
+
                 if (!allSlidersInteracted) {
 
                     let isDraftButtonClicked = $("input[name=is_draft]").val();
@@ -2906,6 +2927,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     // alert('Please Fill all Questions')
                     // Show error message or perform required action
                     console.log("Please interact with all sliders");
+                    return false;
+                } else if(imageUploadCountErrorFlag){
+                    event.preventDefault();
                     return false;
                 } else {
                     if ($("#fvfAuditForm").valid() && is_error == 0) {

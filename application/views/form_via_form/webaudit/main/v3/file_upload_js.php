@@ -329,16 +329,20 @@
 
             if (conditionalCheck) {
                 //@mitesh@13022025 - Added condition to check if all required images are mandatory or not
-                let message = 'Multiple Image Note : ' + requiredImageCount + ' images are required to select together';
-                showSwalMessage('warning', message);
-                if (callFrom != "MultipleImage") {
-                    $(input).val('');
-                    $(auditTempImageSelector + questionSelector).val('');
-                    $(auditTempImageIdSelector + questionSelector).val('');
-                }
-                // Add custom validation attribute
-                $(input).attr('required', 'true').val(''); //@mitesh@17012025 - When required images are not uploaded then clear the selected image files from input box
-                return false;
+                // let message = 'Multiple Image Note : ' + requiredImageCount + ' images are required to select together';
+                // showSwalMessage('warning', message);
+                // if (callFrom != "MultipleImage") {
+                //     $(input).val('');
+                //     $(auditTempImageSelector + questionSelector).val('');
+                //     $(auditTempImageIdSelector + questionSelector).val('');
+                // }
+                // // Add custom validation attribute
+                // $(input).attr('required', 'true').val(''); //@mitesh@17012025 - When required images are not uploaded then clear the selected image files from input box
+                // return false;
+                $(input).attr("image-upload-count-error",true);
+            }
+            else{
+                $(input).attr("image-upload-count-error",false);
             }
         }
 
