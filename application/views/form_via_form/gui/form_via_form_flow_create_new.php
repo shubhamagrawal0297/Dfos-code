@@ -1108,6 +1108,9 @@
                         </div> -->
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
+                            <!-- //@kiran@13012026#viewbotbuttonflowy -->
+                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>">View Bot</a>
+                            <!-- end@kiran -->
                         </div>
                     </div>
                     <!-- End@kiran@01072024#botApiImplementation -->
@@ -3352,7 +3355,7 @@
                     if (dagName) {
                         var domain = new URL(bot_url_new).host;
                         // Build View log button
-                        var viewLogBtn = `<a class="btn btn-blueButton" 
+                        var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" 
                                             href="https://${domain}/dags/${dagName}/grid" 
                                             target="_blank" 
                                             style="margin-top: 15px; margin-left:10px;">
@@ -3361,6 +3364,19 @@
 
                         // Append after Add Bot button
                         $('#node-<?=$nvalue->node2?>').find(".addBot").after(viewLogBtn);
+
+                        //@kiran@13012026#viewbotbuttonflowy -  Get existing view bot button URL and append new parameter called file to existingViewBtnUrl
+                        $('#node-<?=$nvalue->node2?>').find(".view-bot-button").remove();
+                        let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
+                        $('#node-<?=$nvalue->node2?>').find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;"  href="' + viewBotUrl + '">View Bot</a>');
+                        let existingViewBtnUrl = viewBotUrl;
+                        if(existingViewBtnUrl){
+                            let separator = existingViewBtnUrl.includes('?') ? '&' : '?';
+                            existingViewBtnUrl += separator + "file=" + encodeURIComponent(dagName);
+                            $('#node-<?=$nvalue->node2?>').find(".view-bot-button").attr('href', existingViewBtnUrl);
+                        }
+                        //@end@kiran@13012026#viewbotbuttonflowy
+
                     }
 
                     <?php endif; ?>

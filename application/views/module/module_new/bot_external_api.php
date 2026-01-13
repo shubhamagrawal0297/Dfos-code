@@ -94,6 +94,11 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                     <h3 class="m-portlet__head-text">
                         BOT External API
                     </h3>
+                    <!-- //@kiran@13012026#viewbotbuttonflowy -->
+                    <?php if($redirect):?>
+                        <a href="<?=site_url().$redirect?>" class="btn btn-dark">Back</a>
+                    <?php endif;?>
+                    <!-- //end@kiran -->
                 </div>
             </div>
         </div>

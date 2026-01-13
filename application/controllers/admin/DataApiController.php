@@ -1130,6 +1130,8 @@ PHP;
 
     public function botExternalAPI()
     {
+        $redirect = $this->input->get("redirect"); //@kiran@13012026#viewbotbuttonflowy
+        
         $canAccessThis = true;
         if($this->user_role == 7)
         {
@@ -1149,7 +1151,7 @@ PHP;
         }
 
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole,$notclearsession=1); //@bhavesh@25092025#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page
         $editFile = $this->input->get("file");
 
         $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
@@ -1177,7 +1179,7 @@ PHP;
             $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
         }
 
-        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
+        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
     public function botExternalAPIStore()
