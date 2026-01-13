@@ -1188,7 +1188,7 @@ PHP;
     {
         $userRole = $this->user_role;
         
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
         $api_name        = $this->input->post("api_url");
