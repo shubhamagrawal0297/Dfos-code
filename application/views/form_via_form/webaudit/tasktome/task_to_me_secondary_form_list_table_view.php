@@ -1,4 +1,90 @@
+<!-- @mitesh@09012026#secondaryformtabularview -->
 <?php $this->load->view("layout/header"); ?>
+<style>
+    .table-ncaudit-list thead th:nth-child(1),
+    .table-ncaudit-list tbody td:nth-child(1) {
+        width: 300px !important; /* Adjust width as needed */
+        min-width: 300px !important;
+        max-width: 300px !important;
+        word-wrap: break-word;
+        white-space: normal !important;
+    }
+</style>
+<style>
+    /* Remove underline on hover for anchor tags */
+    a:hover {
+        text-decoration: none;
+    }
+	pre {
+        font-family: inherit;
+		font-size: inherit;
+		color:inherit;
+		margin-bottom:0px;
+    }
+	/* @mitesh@10062025#Activity_List_Image_Preview */
+	strong,b{
+		color: #000000bd;
+	}
+</style>
+<style>
+    /* Table container to allow scrolling */
+    .table-container {
+        overflow-y: auto;
+        height: 70vh; /* 100% of the viewport height */
+        position: relative;
+		width: 100%;
+    }
+
+    /* Table with fixed header */
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #fff; /* White background for the header */
+        z-index: 10; /* Ensures the header is on top of the body */
+		font-weight: bold;
+    }
+
+    /* Optional: Add borders and padding for better styling */
+    .table th, .table td {
+        padding: 10px;
+        text-align: left;
+        border: 1px solid #ddd;
+    }
+
+    .table thead {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to make header stand out */
+    }
+
+	.switch-tabs{
+		padding: 0px;
+		margin-bottom: 10px;
+	}
+
+	.table td {
+		max-width: 400px;  /* Adjust as needed */
+		overflow: hidden;
+		text-overflow: ellipsis; /* Adds "..." when the content overflows */
+		white-space: nowrap;  /* Prevents text from wrapping */
+	}
+
+	.pending{
+		border-radius: 3px;
+		border-top: none !important;
+		border-bottom: 3px solid #ffc107;
+		padding: 3px;
+		/* background-color: #ffc107; */
+	}
+	.completed{
+		border-radius: 3px;
+		border-top: none !important;
+		border-bottom: 3px solid #28a745;
+		padding: 3px;
+	}
+
+	.row.secondary_form_list{
+		padding:15px;
+	}
+</style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__head">
@@ -32,7 +118,7 @@
 					<!-- end@mitesh@28042025#filter_btn_ttm -->
 
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
-					<a href="<?=site_url()?>admin/web/formviaform/tasktome/secondary-form-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
+					<a href="<?=site_url()?>admin/web/formviaform/tasktome/secondary-form-list-table-view" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
 				</div>
 			</div>
 		</div>
@@ -42,7 +128,7 @@
 			<div class="row secondary_form_list"  style="width:100%">
 				<?php
 					//@mitesh@27062024-Common view for secondary form list in case of normal page load and after appluing ajax call
-					$this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data',[
+					$this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data_table_view',[
 						'secondary_form_list'=>$secondary_form_list
 					]);
 				?>
@@ -90,7 +176,7 @@
 		var filter_status = $('.search_filter').val();
 		var offset = $('.loadMore').attr('rel');
 		if(offset == 0){
-			document.querySelector('.secondary_form_list').innerHTML = '';
+			$(".activity_list_data").html("");
 		}
 
 		//FilterData
@@ -112,34 +198,40 @@
 		xhr =  $.ajax({
 			type: 'POST',
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/secondaryFormTaskListFilter',
-			data:{offset:offset,filter:formDataObject,newUrl:newUrl},   
+			data:{offset:offset,filter:formDataObject,newUrl:newUrl,tableView:1},   
 			success:function(data){
-
-				// start@mitesh@28042025#filter_btn_ttm
-				makeFilterBtnActive();
-				// end@mitesh@28042025#filter_btn_ttm
-
 				data = JSON.parse(data)
-				document.querySelector('.secondary_form_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
-				
-				$('.loadMore').attr('rel',data.offset);
-				if(!data.is_more_data)
+				if(data.status == 'success')
 				{
-					$('.loadMore').hide()
+					$(".secondary_form_list").show();
+					// start@mitesh@28042025#filter_btn_ttm
+					makeFilterBtnActive();
+					// end@mitesh@28042025#filter_btn_ttm
+					
+					$('.activity_list_data').append(data.view);
+					$('.loadMore').attr('rel',data.offset);
+					if(!data.is_more_data)
+					{
+						$('.loadMore').hide()
+					}
+					else
+					{
+						$('.loadMore').show()
+					}
+
+					if(formDataObject)
+					{
+						$('#clear_filter').show();
+					}
+
+					// @mitesh@28042025#filter_btn_ttm
+					hideClearButton(formDataArray);
 				}
 				else
 				{
-					$('.loadMore').show()
-				}
-
-				if(formDataObject)
-				{
-					$('#clear_filter').show();
+					$(".secondary_form_list").hide();
 				}
 				$('#exampleModal').modal('hide');
-
-				// @mitesh@28042025#filter_btn_ttm
-				hideClearButton(formDataArray);
 			}
 		});
 
