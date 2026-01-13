@@ -2899,21 +2899,32 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let imageUploadCountErrorFlag = false;
                 let imageUploadCountError = $("input.multiple_image_input");
                 imageUploadCountError.each(function() {
-                    if($(this).attr("image-upload-count-error") == 'true'){
+                    if ($(this).attr("image-upload-count-error") === 'true') {
                         console.log("Image upload count error");
+
                         let $input = $(this);
 
-                        // check if error element already exists
+                        // create error if not exists
                         if (!$input.next('.error-text').length) {
-                            // create and insert error span
-                            $('<span class="error-text text-danger" style="float: left;"></span>').insertAfter($input);
+                            $('<span class="error-text text-danger" style="float:left;"></span>')
+                                .insertAfter($input);
                         }
 
-                        // set error message
-                        $input.next('.error-text').css('float', 'left').text('Please upload all required images');
+                        $input.next('.error-text')
+                            .text('Please upload all required images');
+
                         imageUploadCountErrorFlag = true;
-                        //event.preventDefault();
-                        //return false;
+
+                        // 🔥 SCROLL TO INPUT
+                        $('html, body').animate({
+                            scrollTop: $input.offset().top - 100   // adjust for fixed header
+                        }, 600);
+
+                        // optional: highlight the input
+                        $input.addClass('border border-danger');
+
+                        // optional: focus input
+                        $input.focus();
                     }
                 });
 
