@@ -5214,7 +5214,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
                 //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
 
-                $this->create_pqcs1_checksheet($fvf_main_form_id,true);
+                //Below line is commented on 13-01-2026 as we have to get question from "Tier-II Supplier Confirmation" section #@mitesh@13012026#PQCS3NewChecksheetModification
+                //$this->create_pqcs1_checksheet($fvf_main_form_id,true);
 
                 //@uditprajapati@22072025 - upload excel file
                 $file_type =  $this->input->post("file_type");
@@ -5712,6 +5713,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 # Read worksheet 1 - Suggested PQCS 1
                 */
 
+                $pqcs1SNo = 11; #Column K from Sheet 1
                 $partNo = 12; #Column L from Sheet 1
                 $partName = 13; #Column M from Sheet 1
                 $info1 = 15; #O column from Sheet 1
@@ -5764,6 +5766,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                         //for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
                         // {
+                        $pqcs1SNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($pqcs1SNo) . $row)->getFormattedValue() ?? '');
+                        if(!$pqcs1SNoValue)
+                        {
+                            continue;
+                        }
                         $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getFormattedValue() ?? '');
                         $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getFormattedValue() ?? '');
                         $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getFormattedValue() ?? '');
@@ -6246,6 +6253,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+
+                #@mitesh@13012026#PQCS3NewChecksheetModification
+                $this->create_pqcs1_checksheet($fvf_main_form_id,true);
 
                 $update_qr = array("is_pqcs_processed" => 1);
                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
@@ -9039,7 +9049,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                             }
                             
                             //Get Questions for PQCS in reference of linked form
-                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+                            
+                            //Below line is commented on 13-01-2026 as we have to get question from "Tier-II Supplier Confirmation" section #@mitesh@13012026#PQCS3NewChecksheetModification
+                            // $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+                            
+                            #@mitesh@13012026#PQCS3NewChecksheetModification
+                            $tierIISupplierConfirmationSectionId = $this->db->query("SELECT * FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_name = 'Tier-II Supplier Confirmation' ORDER BY f.fvf_section_id DESC LIMIT 1;" )->row()->fvf_section_id;
+                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
 
                             //Create Questions
                             foreach ($mainFormQuestions as $question) {
@@ -9049,6 +9065,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 // Map required values
                                 $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
                                 $question['fvf_section_id'] = $sectionId; // new section id
+                                $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
 
                                 $this->Sitefunction->insertData("form_via_form_main_fields", $question);
                             }
