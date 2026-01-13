@@ -3961,5 +3961,8 @@ $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelControl
 $route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
 #mitesh@07012026#ManageFvfCombined
 $route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/FormTaskControllerApi/getLineList';
+
+//@bhavesh@12012026 - Data model post api
+$route['api/v6/custom/post/(:any)'] = 'api/DynamicDataApiController/drillDown/$1';
 ?>
 
