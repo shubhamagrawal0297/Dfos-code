@@ -264,14 +264,14 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
                 $flag = true;
             }
         }
-        else
-        {   
-            //@mitesh@14012026
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
+        // else
+        // {   
+        //     //@mitesh@14012026
+        //     if($requestFrom != 'dashboard')
+        //     {
+        //         $flag = true;
+        //     }
+        // }
         return $flag;
     }
 }
