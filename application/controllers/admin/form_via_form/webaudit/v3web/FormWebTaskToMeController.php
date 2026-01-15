@@ -315,6 +315,7 @@ class FormWebTaskToMeController extends CI_Controller
         ]);
     }
 
+    //@mitesh@09012026#secondaryformtabularview
     public function secondaryFormTaskListTableView()
     {
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
@@ -365,6 +366,7 @@ class FormWebTaskToMeController extends CI_Controller
         ]);
     }
 
+    //@mitesh@09012026#secondaryformtabularview
     public function secondaryFormTaskListFilter()
     {
         $newURL = $this->input->post('newUrl');
@@ -374,6 +376,7 @@ class FormWebTaskToMeController extends CI_Controller
 
         $offset = $this->input->post('offset');
         $requestHeader = $this->getRequestFilter();
+        $tableView = $this->input->post('tableView');//@mitesh@09012026#secondaryformtabularview
 
         $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
         
@@ -387,7 +390,14 @@ class FormWebTaskToMeController extends CI_Controller
             $filter_status = $filterData['filter_status'];
         }
 
-        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data', [
+        //@mitesh@09012026#secondaryformtabularview
+        $viewPage = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_data";
+        if($tableView)
+        {
+            $viewPage = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view_tbody";
+        }
+
+        $view = $this->load->view($viewPage, [
             'secondary_form_list' => $secondary_form_list->Root,
             'dynamic_labels' => $dynamic_labels,
             'filter_status' => $filter_status
