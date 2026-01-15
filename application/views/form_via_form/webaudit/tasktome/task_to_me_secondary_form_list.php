@@ -159,6 +159,20 @@
 	// 	minimumResultsForSearch: Infinity
 	// });
 </script>
+
+<script>
+document.getElementById('switchToTabularView').addEventListener('click', function (e) {
+    const baseUrl = this.getAttribute('href');
+    const queryString = window.location.search; // gets latest query string
+
+    if (queryString) {
+        e.preventDefault();
+        window.location.href = baseUrl + queryString;
+    }
+});
+</script>
+
+
 <?php
 //@mitesh@10062025#Activity_List_Image_Preview
 $this->load->view("layout/image_preview");
