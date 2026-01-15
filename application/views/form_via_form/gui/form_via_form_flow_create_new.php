@@ -3324,10 +3324,10 @@
                     //End
                 ?>
                     //@kiran@01072024#botApiImplementation
-                    $('form#createFlow').append('<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">');
+                    $('form#createFlow').append(`<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">`);
                     $('form#createFlow').append('<input type="hidden" name="bot_url[<?=$nvalue->node2?>]" id="boturl_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_url?>">');
                     $('form#createFlow').append(`<input type="hidden" name="bot_conf[<?=$nvalue->node2?>]" id="botconf_<?=$nvalue->node2?>" value='<?=$botExitsData->bot_conf?>'>`);
-                    $('form#createFlow').append('<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">');
+                    $('form#createFlow').append(`<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">`);
                     $('form#createFlow').append('<input type="hidden" name="bot_user[<?=$nvalue->node2?>]" id="botuser_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_user?>">');
                     $('form#createFlow').append('<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">');
 
