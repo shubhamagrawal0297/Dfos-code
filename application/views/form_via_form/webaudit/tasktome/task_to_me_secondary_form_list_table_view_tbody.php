@@ -25,10 +25,6 @@
                     <strong><?=$dynamic_labels->proxy_date_list?></strong> <?=$data->proxyDate?><br>
                 <?php endif; ?>
 
-                <?php if(isset($dynamic_labels->submission_duration_list)): ?>
-                    <strong><?=$dynamic_labels->submission_duration_list?></strong> <?=$data->audit_duration?> <br>
-                <?php endif; ?>
-
                 <?php if(isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
                     <br><strong><?=$dynamic_labels->tag_serial_id_list?></strong> <?=$data->tag_serial_id?>
                 <?php endif; ?>

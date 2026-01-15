@@ -49,6 +49,7 @@
         padding: 10px;
         text-align: left;
         border: 1px solid #ddd;
+		vertical-align: bottom;
     }
 
     .table thead {
