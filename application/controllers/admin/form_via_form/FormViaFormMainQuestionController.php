@@ -9127,8 +9127,47 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     }
 
+    function delete_pqcs_processed_forms()
+    {
+        if (empty($this->module_id)) {
+            echo "Module ID is missing";
+            die;
+        }
+
+        $parentFormId = $this->db->query("SELECT GROUP_CONCAT(DISTINCT(parent_form_id)) as parent_form_id FROM form_via_form_main_forms  WHERE parent_form_id IS NOT NULL AND module_id = {$this->module_id}")->row()->parent_form_id;
+        if($parentFormId)
+        {
+            $this->db->query("UPDATE form_via_form_main_forms  SET is_pqcs_processed = 0,parent_form_id = NULL 
+                WHERE fvf_main_form_id IN (".$parentFormId.")");
+
+            $rows1 = $this->db->affected_rows();
+
+            echo "Total $rows1 rows updated for parent > form_via_form_main_forms<br>";
+        }
+        else
+        {
+            echo "Parent form id not found for module ID ".$this->module_id."<br>";
+        }
+        
+        $this->db->query("UPDATE form_via_form_main_forms f
+            SET f.is_pqcs_processed = 0, f.parent_form_id = NULL, f.deleted_at = '".date("Y-m-d H:i:s")."'
+            WHERE f.parent_form_id IS NOT NULL
+            AND f.module_id = {$this->module_id}
+            AND DATE(f.created_at) <= '2026-01-15'");
+
+        $rows2 = $this->db->affected_rows();
+
+        echo "Total $rows2 rows updated for child > form_via_form_main_forms<br>";
+         
+    }
+
     function bulk_run_legacy_data()
     {
+        if (empty($this->module_id)) {
+            echo "Module ID is missing";
+            die;
+        }
+
         $sql = "
             SELECT 
                 main.parent_form_id,main.is_pqcs_processed,main.fvf_main_form_id, main.fvf_main_form_name, m.module_id, m.module_name,main.workflow_approve_status,
@@ -9181,6 +9220,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             // echo "<pre>";
             // print_r($formIds);
             // die;
+            if(count($formIds) == 0)
+            {
+                echo "No form found for module ID ".$this->module_id."<br>";
+                die;
+            }
+
             foreach ($formIds as $fvf_main_form_id) {
             try {
                 $this->create_pqcs1_checksheet($fvf_main_form_id);
