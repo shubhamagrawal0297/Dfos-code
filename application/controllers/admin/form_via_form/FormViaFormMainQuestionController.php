@@ -9054,30 +9054,33 @@ class FormViaFormMainQuestionController extends CI_Controller
                             
                             #@mitesh@13012026#PQCS3NewChecksheetModification
                             $tierIISupplierConfirmationSectionId = $this->db->query("SELECT * FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_name = 'Tier-II Supplier Confirmation' ORDER BY f.fvf_section_id DESC LIMIT 1;" )->row()->fvf_section_id;
-                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
+                            if($tierIISupplierConfirmationSectionId)
+                            {  
+                                $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
 
-                            //Create Questions
-                            foreach ($mainFormQuestions as $question) {
+                                //Create Questions
+                                foreach ($mainFormQuestions as $question) {
 
-                                $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
-  
-                                // Remove primary key field
-                                unset($question['fvf_main_field_id']);
-                                
-                                // Map required values
-                                $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
-                                $question['fvf_section_id'] = $sectionId; // new section id
-                                $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
+                                    $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
+    
+                                    // Remove primary key field
+                                    unset($question['fvf_main_field_id']);
+                                    
+                                    // Map required values
+                                    $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
+                                    $question['fvf_section_id'] = $sectionId; // new section id
+                                    $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
 
-                                $questionID =$this->Sitefunction->insertData("form_via_form_main_fields", $question);
+                                    $questionID =$this->Sitefunction->insertData("form_via_form_main_fields", $question);
 
-                                if($fieldOptions)
-                                {
-                                    foreach ($fieldOptions as $option) {
-                                        // Remove primary key field
-                                        unset($option->fvf_main_field_option_id);
-                                        $option->fvf_main_field_id = $questionID; // new field id
-                                        $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                                    if($fieldOptions)
+                                    {
+                                        foreach ($fieldOptions as $option) {
+                                            // Remove primary key field
+                                            unset($option->fvf_main_field_option_id);
+                                            $option->fvf_main_field_id = $questionID; // new field id
+                                            $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                                        }
                                     }
                                 }
                             }
@@ -9134,7 +9137,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             die;
         }
 
-        $parentFormId = $this->db->query("SELECT GROUP_CONCAT(DISTINCT(parent_form_id)) as parent_form_id FROM form_via_form_main_forms  WHERE parent_form_id IS NOT NULL AND module_id = {$this->module_id}")->row()->parent_form_id;
+        $parentFormId = $this->db->query("SELECT GROUP_CONCAT(DISTINCT(parent_form_id)) as parent_form_id FROM form_via_form_main_forms  WHERE parent_form_id IS NOT NULL AND module_id = {$this->module_id} AND DATE(created_at) >= '2026-01-12'")->row()->parent_form_id;
         if($parentFormId)
         {
             $this->db->query("UPDATE form_via_form_main_forms  SET is_pqcs_processed = 0,parent_form_id = NULL 
@@ -9153,7 +9156,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             SET f.is_pqcs_processed = 0, f.parent_form_id = NULL, f.deleted_at = '".date("Y-m-d H:i:s")."'
             WHERE f.parent_form_id IS NOT NULL
             AND f.module_id = {$this->module_id}
-            AND DATE(f.created_at) <= '2026-01-15'");
+            AND DATE(f.created_at) >= '2026-01-12'");
 
         $rows2 = $this->db->affected_rows();
 
