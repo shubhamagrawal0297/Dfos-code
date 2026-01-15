@@ -5214,7 +5214,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
                 //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
 
-                $this->create_pqcs1_checksheet($fvf_main_form_id,true);
+                //Below line is commented on 13-01-2026 as we have to get question from "Tier-II Supplier Confirmation" section #@mitesh@13012026#PQCS3NewChecksheetModification
+                //$this->create_pqcs1_checksheet($fvf_main_form_id,true);
 
                 //@uditprajapati@22072025 - upload excel file
                 $file_type =  $this->input->post("file_type");
@@ -5712,6 +5713,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 # Read worksheet 1 - Suggested PQCS 1
                 */
 
+                $pqcs1SNo = 11; #Column K from Sheet 1
                 $partNo = 12; #Column L from Sheet 1
                 $partName = 13; #Column M from Sheet 1
                 $info1 = 15; #O column from Sheet 1
@@ -5764,59 +5766,63 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                         //for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
                         // {
-                        $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getFormattedValue() ?? '');
-                        $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getFormattedValue() ?? '');
+                        $pqcs1SNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($pqcs1SNo) . $row)->getFormattedValue() ?? '');
+                        if($pqcs1SNoValue)
+                        {
+                            $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getFormattedValue() ?? '');
+                            $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getFormattedValue() ?? '');
 
-                        $data = new stdClass();
-                        $data->fvf_main_form_id = $fvf_main_form_id;
-                        $data->section_id = $sectionID;
-                        $data->fieldType = $staticFieldType;
+                            $data = new stdClass();
+                            $data->fvf_main_form_id = $fvf_main_form_id;
+                            $data->section_id = $sectionID;
+                            $data->fieldType = $staticFieldType;
 
-                        $data->queSpec1 = "";
-                        $data->queSpec2 = "";
-                        $data->queSpec4 = "";
+                            $data->queSpec1 = "";
+                            $data->queSpec2 = "";
+                            $data->queSpec4 = "";
 
-                        $data->is_na = 0;
-                        $data->is_answer_remark = 0;
-                        $data->image_attachment = 1;
-                        $data->show_external_view_flag = 0;
-
-                        $data->is_improvement = 0;
-                        $data->is_number_value = 0;
-                        $data->is_rnc = 0;
-                        $data->is_info_display_view = 1;
-
-                        if ($partNoValue || $partNameValue) {
-                            $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
-                            $data->qvalue = $questionTitle;
-                            $data->mainFieldInfo1 = $mainFieldInfo1_1;
-                            $data->mainFieldInfo2 = $mainFieldInfo2_1;
-                            $data->mainFieldInfo3 = $mainFieldInfo3_1;
-                            $data->mainFieldInfo4 = $mainFieldInfo4_1;
-                            $data->mainFieldInfo5 = $mainFieldInfo5_1;
-
-                            $data->criticalPointMapping = 0;
                             $data->is_na = 0;
-                            $data->globalTagId = 29;
-                            #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
-                            $data->is_question_json = $this->getQuestionJson($data);
-                            $questionID = $this->insertQuestion($data);
+                            $data->is_answer_remark = 0;
+                            $data->image_attachment = 1;
+                            $data->show_external_view_flag = 0;
 
-                            #Save Dropdown Answers
-                            $queAnswer = new stdClass();
-                            $queAnswer->questionId = $questionID;
-                            $queAnswer->fieldType = $staticFieldType;
-                            $queAnswer->answerOption = $staticDropDownAnswers;
+                            $data->is_improvement = 0;
+                            $data->is_number_value = 0;
+                            $data->is_rnc = 0;
+                            $data->is_info_display_view = 1;
 
-                            $this->insertQuestionAnswer($queAnswer);
-                            //echo "questionID = ".$questionID."<br>";
-                        } else {
-                            break;
+                            if ($partNoValue || $partNameValue) {
+                                $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
+                                $data->qvalue = $questionTitle;
+                                $data->mainFieldInfo1 = $mainFieldInfo1_1;
+                                $data->mainFieldInfo2 = $mainFieldInfo2_1;
+                                $data->mainFieldInfo3 = $mainFieldInfo3_1;
+                                $data->mainFieldInfo4 = $mainFieldInfo4_1;
+                                $data->mainFieldInfo5 = $mainFieldInfo5_1;
+
+                                $data->criticalPointMapping = 0;
+                                $data->is_na = 0;
+                                $data->globalTagId = 29;
+                                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                                $data->is_question_json = $this->getQuestionJson($data);
+                                $questionID = $this->insertQuestion($data);
+
+                                #Save Dropdown Answers
+                                $queAnswer = new stdClass();
+                                $queAnswer->questionId = $questionID;
+                                $queAnswer->fieldType = $staticFieldType;
+                                $queAnswer->answerOption = $staticDropDownAnswers;
+
+                                $this->insertQuestionAnswer($queAnswer);
+                                //echo "questionID = ".$questionID."<br>";
+                            } else {
+                                break;
+                            }
                         }
                         // }
                     }
@@ -6246,6 +6252,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+
+                #@mitesh@13012026#PQCS3NewChecksheetModification
+                $this->create_pqcs1_checksheet($fvf_main_form_id,true);
 
                 $update_qr = array("is_pqcs_processed" => 1);
                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
@@ -9039,18 +9048,38 @@ class FormViaFormMainQuestionController extends CI_Controller
                             }
                             
                             //Get Questions for PQCS in reference of linked form
-                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+                            
+                            //Below line is commented on 13-01-2026 as we have to get question from "Tier-II Supplier Confirmation" section #@mitesh@13012026#PQCS3NewChecksheetModification
+                            // $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+                            
+                            #@mitesh@13012026#PQCS3NewChecksheetModification
+                            $tierIISupplierConfirmationSectionId = $this->db->query("SELECT * FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_name = 'Tier-II Supplier Confirmation' ORDER BY f.fvf_section_id DESC LIMIT 1;" )->row()->fvf_section_id;
+                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
 
                             //Create Questions
                             foreach ($mainFormQuestions as $question) {
+
+                                $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
+  
                                 // Remove primary key field
                                 unset($question['fvf_main_field_id']);
                                 
                                 // Map required values
                                 $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
                                 $question['fvf_section_id'] = $sectionId; // new section id
+                                $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
 
-                                $this->Sitefunction->insertData("form_via_form_main_fields", $question);
+                                $questionID =$this->Sitefunction->insertData("form_via_form_main_fields", $question);
+
+                                if($fieldOptions)
+                                {
+                                    foreach ($fieldOptions as $option) {
+                                        // Remove primary key field
+                                        unset($option->fvf_main_field_option_id);
+                                        $option->fvf_main_field_id = $questionID; // new field id
+                                        $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                                    }
+                                }
                             }
 
                             if(!$internal)

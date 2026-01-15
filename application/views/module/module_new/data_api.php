@@ -161,12 +161,40 @@ PHP;
                                     <option value="GET" <?= isset($edit_data) && $edit_data->request_type == 'GET' ? 'selected' : ''; ?>>GET</option>
                                     <option value="POST" <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'selected' : ''; ?>>DrillDown</option>
                                     <option value="VALIDATION" <?= isset($edit_data) && $edit_data->request_type == 'VALIDATION' ? 'selected' : ''; ?>>Validation</option>
+                                    <option value="INSERT" <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'selected' : ''; ?>>POST</option>
                                 </select>
                             </div>
                         </div>
                     </div>
-                    <!-- style="display: <?= isset($edit_data) && $edit_data->request_type == 'VALIDATION' ? 'none' : 'block'; ?>;" -->
-                    <div class="row" id="argument_section">
+                    <div class="row table_name_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'block' : 'none'; ?>;">
+                        <div class="col-md-8">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Table Name
+                                </label>
+                                <?php
+                                    /*$argument_keys = isset($edit_data) && $edit_data->argument_key ? json_decode($edit_data->argument_key) : [''];
+                                    $argument_values = isset($edit_data) && $edit_data->argument_value ? json_decode($edit_data->argument_value) : [''];
+                                    $maxRows = max(count($argument_keys), count($argument_values));
+                                    for ($i = 0; $i < $maxRows; $i++):*/ 
+                                    if(isset($edit_data) && $edit_data->parameters){
+                                        $argument_keys = json_decode($edit_data->parameters);
+                                    } else {
+                                        $argument_keys = [''];
+                                    }
+                                    $maxRows = count($argument_keys);
+                                    if($maxRows > 0):
+                                        $argumentValue = $argument_keys[0];
+                                    else:
+                                        $argumentValue = '';
+                                    endif;
+                                ?>
+                                <input class="form-control m-input" id="table_name" type="text" value="<?= $argumentValue?>" name="table_name[]" placeholder="Enter Table Name" />
+                            </div>
+                        </div>
+                    </div>
+                    <!-- style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;" -->
+                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;">
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label class="form-label">Argument</label>
@@ -216,7 +244,7 @@ PHP;
                             </div>
                         </div>
                     </div>
-                    <div class="row ">
+                    <div class="row editorSection" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
@@ -261,8 +289,8 @@ PHP;
                     ?>
                     <tr>
                         <td><?=$value->name;?></td>
-                        <td><?=$value->method;?></td>
-                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : 'data') ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : 'data') ?>/<?=$value->name;?> </a></td>
+                        <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
+                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : 'data')) ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : 'data')) ?>/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -376,11 +404,15 @@ PHP;
 
     $('#request_type').on('change', function() {
         var selectedType = $(this).val();
-        // if (selectedType === 'VALIDATION') {
-        //     $('#argument_section').hide();
-        // } else {
-        //     $('#argument_section').show();
-        // }
+        if (selectedType === 'INSERT') {
+            $('#argument_section').hide();
+            $('.editorSection').hide();
+            $('.table_name_section').show();
+        } else {
+            $('#argument_section').show();
+            $('.editorSection').show();
+            $('.table_name_section').hide();
+        }
 
         if (selectedType === 'VALIDATION') {
             editor.setValue('<!-- Sample data  [{"var1": "value1", "var2": "value2"}]  --> \n <!-- Write form data --> \n \n <!-- End form data --> \n\n <!-- Write your query here -->\n \n \n <!-- End your query --> \n \n <!-- Write your condition here --> \n \n \n <!-- End your condition --> \n \n')

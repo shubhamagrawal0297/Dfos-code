@@ -1310,7 +1310,7 @@ class FormTaskControllerApi extends REST_Controller {
     function getLineList_get(){
         try {
             $module_id = $this->input->get("module_id");
-            $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0;";
+            $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
             $result = $this->db->query($lineData);
             $linesData = $result->result_array();
             

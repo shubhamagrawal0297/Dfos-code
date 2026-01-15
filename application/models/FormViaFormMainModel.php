@@ -2698,7 +2698,8 @@ Class FormViaFormMainModel extends CI_Model
 
         // Apply sorting based on 'created_at' if sort order is specified
         if ($sort_order) {
-            $this->db->order_by('created_at', $sort_order);
+            // $this->db->order_by('created_at', $sort_order);
+            $this->db->order_by('fvf_main_form_id', $sort_order);
         }
         
         // Apply search filter if search value is provided
