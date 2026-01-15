@@ -3334,7 +3334,7 @@
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text("<?=$botExitsData->bot_note?>"); //@kiran@12012025 - bot note not showing in flowy issue resolved
+                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text(<?= json_encode($botExitsData->bot_note)?>); //@kiran@12012025 - bot note not showing in flowy issue resolved
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
