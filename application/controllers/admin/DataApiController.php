@@ -1310,7 +1310,10 @@ PHP;
 
     public function botExternalAPI()
     {
-        $redirect = $this->input->get("redirect"); //@kiran@13012026#viewbotbuttonflowy
+        //@kiran@13012026#viewbotbuttonflowy
+        $redirect = $this->input->get("redirect");
+        $this->session->set_userdata("flowy_external_bot_api_redirect_url", $redirect ? $redirect : '');
+        //end@kiran
         
         $canAccessThis = true;
         if($this->user_role == 7)
@@ -1551,12 +1554,13 @@ PHP;
         
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
-
+        
         //@kiran@13012026#viewbotbuttonflowy
+        $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");
         if($redirect){
             $url_redirect .= '?redirect=' . urlencode($redirect);
         }
-        //end
+        //end@kiran
 
         redirect($url_redirect);
     }

@@ -95,7 +95,10 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         BOT External API
                     </h3>
                     <!-- //@kiran@13012026#viewbotbuttonflowy -->
-                    <?php if($redirect):?>
+                    <?php
+                        $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");
+                        if($redirect):
+                    ?>
                         <a href="<?=site_url().$redirect?>" class="btn btn-default mt-3">Back</a>
                     <?php endif;?>
                     <!-- //end@kiran -->
@@ -109,12 +112,6 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
                 <input type="hidden" name="dag_run_id" value="<?= isset($edit_data) ? $edit_data->dag_run_id : ''; ?>" />
-
-                <!-- //@kiran@13012026#viewbotbuttonflowy -->
-                <?php if($redirect):?>
-                    <input type="hidden" name="redirect" value="<?= $redirect; ?>" />
-                <?php endif;?>
-                <!-- //end@kiran -->
 
                 <div class="m-portlet__body">
                     <div class="row ">
