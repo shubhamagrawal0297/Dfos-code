@@ -203,7 +203,7 @@ class DataModelController extends CI_Controller
 
         if(!$this->db->table_exists($tablename)){
             // Start building the SQL statement
-            $sql = "CREATE TABLE `" . $tablename . "`(`id` INT NOT NULL AUTO_INCREMENT,`reference_audit_id` INT NOT NULL DEFAULT 0,`created_at` DATETIME NOT NULL,`updated_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',`deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',PRIMARY KEY (`id`) USING BTREE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+            $sql = "CREATE TABLE `" . $tablename . "`(`id` INT NOT NULL AUTO_INCREMENT,`reference_audit_id` VARCHAR(255) DEFAULT NULL,`created_at` DATETIME NOT NULL,`updated_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',`deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',PRIMARY KEY (`id`) USING BTREE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
 
             // Execute the query
             $result = $this->db->query($sql);
@@ -517,25 +517,83 @@ class DataModelController extends CI_Controller
         $this->load->view('data_model/data_model_list', $this->data);
     }
 
-    public function showDataModelData($data_model_id){
-        $limit = 25; // Show 10 records per page
-        $page = $this->input->get('page') ?? 0;
-        $offset = $page;
+    public function dataModelDetail()
+    {
+        $data_model_id = $this->input->get('data_model_id');
+        $id = $this->input->get('id');
 
-        // echo $offset;exit;
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        // Fetch columns marked as qr_string = 1 @bhavesh@30122025
+        $qrStringData = $this->db->select('data_tag_column')
+            ->from('data_model_tags')
+            ->where('data_model_id', $data_model_id)
+            ->where('qr_string', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC");
+        $columns_result = $this->db->get()->result_array();
 
+        // Build column list with CONCAT_WS
+        $column_list = [];
+        foreach ($columns_result as $col) {
+            $column_name = $col['data_tag_column'];
+            $column_list[] = "IFNULL(`{$column_name}`, '')"; // Handle NULL values
+        }
+        $qr = '';
+        // Build and execute dynamic query
+        if (!empty($column_list)) {
+            // Concatenate columns with '/'
+            $concat_expression = "CONCAT_WS('/', " . implode(', ', $column_list) . ") as concatenated_values";
+            
+            $this->db->select($concat_expression)
+                ->from("data_model_".$data_model_id)
+                ->where('id', $id);
+            $qr_string = $this->db->get()->row();
+            
+            $qr = $qr_string->concatenated_values;
+        }
+
+        $qrCode = $this->generateQRDataModel($qr); // Generate QR code image
+
+        $data_model_detail = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $this->load->view("data_model/data_model_detail", [
+            'data_model_detail' => $data_model_detail,
+            'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
+            'qr_string' => $qr,
+            'qrCode' => $qrCode
+        ]);
+    }
+
+    public function dataModelLineup($data_model_id){
         $tablename = "data_model_" . $data_model_id;
         if(!$this->db->table_exists($tablename)){
             $this->session->set_flashdata('error', 'Raw Table not exists.');
             redirect($_SERVER['HTTP_REFERER'],"refresh");
         }
 
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
+
+       // echo $unique_column;die();
+
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
         // Get total record count
-        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->group_by($unique_column)
                             ->count_all_results($tablename);
 
         // Fetch limited records
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->group_by($unique_column)
                             ->limit($limit, $offset)
                             ->order_by('id','ASC')
                             ->get($tablename)
@@ -550,6 +608,7 @@ class DataModelController extends CI_Controller
         $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
             ->from('data_model_tags')
             ->where('data_model_id',$data_model_id)
+            ->where('disp_status',1)
             ->where('deleted_at','0000-00-00 00:00:00')
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
             ->get()
@@ -557,7 +616,76 @@ class DataModelController extends CI_Controller
 
         // Generate pagination links (optional, using CI pagination library)
         $this->load->library('pagination');
-        $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id);
+        $config['base_url'] = site_url('admin/data/model/lineup/'.$data_model_id);
+        $config['total_rows'] = $total_rows;
+        $config['per_page'] = $limit;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+        $this->pagination->initialize($config);
+
+        $pagination_links = $this->pagination->create_links();
+
+        $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+
+        $this->load->view('data_model/data_model_lineup', [
+            'row_list' => $row_list,
+            'unique_column' => $unique_column,
+            'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
+            'pagination_links' => $pagination_links,
+            'data_model_id' => $data_model_id,
+            'data_model_label_data' => $data_model_label_data
+        ]);
+    }
+
+    public function showDataModelData($data_model_id,$unique_id=NULL){
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
+        $question_answer_id = $this->input->get('question_answer_id');
+        $unique_id = $unique_id ?? $question_answer_id;
+        // echo $offset;exit;
+
+        $tablename = "data_model_" . $data_model_id;
+        if(!$this->db->table_exists($tablename)){
+            $this->session->set_flashdata('error', 'Raw Table not exists.');
+            redirect($_SERVER['HTTP_REFERER'],"refresh");
+        }
+
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
+
+        // Get total record count
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->where($unique_column,$unique_id)
+                            ->count_all_results($tablename);
+
+        // Fetch limited records
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->where($unique_column,$unique_id)
+                            ->limit($limit, $offset)
+                            ->order_by('id','ASC')
+                            ->get($tablename)
+                            ->result();
+
+        //echo $this->db->last_query();exit;
+
+
+        // Fetch columns list as before
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id',$data_model_id)
+            ->where('disp_status',1)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+
+        // Generate pagination links (optional, using CI pagination library)
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id.'/'.$unique_id);
         $config['total_rows'] = $total_rows;
         $config['per_page'] = $limit;
         $config['page_query_string'] = TRUE;
@@ -728,6 +856,21 @@ class DataModelController extends CI_Controller
             echo json_encode($response);
             exit;
         }
+
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? '';    // Column marked as unique @bhavesh@18122025
+        // if no unique column is defined, then reference_audit_id will be used from $tablename table
+
+        // if($unique_column == ''){
+        //     $response = array(
+        //         'status' => 'error',
+        //         'message' => 'Unique column not defined in data model tags!'
+        //     );
+        //     echo json_encode($response);
+        //     exit;
+        // }
+
         if (!isset($_FILES["machine_data_file"]["name"])) {
             $response = array(
                 'status' => 'error',
@@ -770,6 +913,7 @@ class DataModelController extends CI_Controller
 
         // ✅ Now read data rows
         $data_array = [];
+        $uniqueValue = '';  // Variable to hold unique column value @bhavesh@18122025
         for ($row = 2; $row <= $highestRow; $row++) {
             $data_object = new stdClass();
             $upload_status = false;
@@ -782,11 +926,30 @@ class DataModelController extends CI_Controller
                 if ($tag_data !== '') {
                     $upload_status = true;
                 }
-
-                $data_object->$col_id = $tag_data;
+                // Handle unique column value assignment @bhavesh@18122025
+                if($row == 2 && $col_id == $unique_column) { 
+                    $uniqueValue = $tag_data; // Store unique value from first data row
+                }
+                $data_object->$col_id = ($col_id == $unique_column) ? $uniqueValue : $tag_data; // Assign unique value if column matches unique column @bhavesh@18122025
             }
 
             if ($upload_status) {
+                // Handle reference_audit_id generation
+                if($row == 2){
+                    // For first data row, generate reference_audit_id
+                    $referenceID = $this->SitefunctionIot->get_data_by_id($tablename,"reference_audit_id","EX_","reference_audit_id",array("deleted_at"=>"0000-00-00 00:00:00"),"id","DESC","1","row",true);
+                    //echo $this->db->last_query();exit;
+                    if($referenceID && !empty($referenceID->reference_audit_id)){
+                        $ref = explode("_",$referenceID->reference_audit_id);
+                        $data_object->reference_audit_id = 'EX_'.intval($ref[1]+1);
+                    }else{
+                        $data_object->reference_audit_id = 'EX_1';
+                    }
+                }else{
+                    // For subsequent rows, use the last inserted reference_audit_id
+                    $last_ref = end($data_array);
+                    $data_object->reference_audit_id = $last_ref->reference_audit_id ?? '';
+                }
                 $data_object->created_at = CURRENT_DATETIME;
                 $data_object->updated_at = CURRENT_DATETIME;
                 $data_array[] = $data_object;
@@ -875,5 +1038,208 @@ class DataModelController extends CI_Controller
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
             $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=" . $v['sort'] . " WHERE data_tag_id=" . $v['section']);
         }
+    }
+
+    // @bhavesh@17122025 - unique status change for data model tags
+    public function uniqueStatusChange(){
+        $status = $this->input->post("is_unique");
+        $data_tag_id = $this->input->post("data_tag_id");
+        $data_model_id = $this->input->post("data_model_id");
+
+        // update all is_unique to 0 for the data_model_id
+        if($status == 1){
+            $update_all = array("is_unique" => 0,"updated_at"=>CURRENT_DATETIME);
+            $this->SitefunctionIot->updateData("data_model_tags", "data_model_id", $data_model_id, $update_all);
+        }
+
+        $update_array = array("is_unique" => $status,"updated_at"=>CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+        echo json_encode("Status Update Successfully");
+    }
+    // End - unique status change for data model tags
+    #@Nilesh@13112025#column display status updated base on switch
+    public function tagDispStatus(){
+        $status = $this->input->post("status");
+        $data_tag_id = $this->input->post("data_tag_id");
+        if($data_tag_id){
+            $update_array = array("disp_status" => $status,"updated_at"=>CURRENT_DATETIME);
+            $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+            echo json_encode("Column Display Status Update Successfully");
+        }
+    }
+    #end 
+
+    /**
+ * Handles AJAX request to update a single existing row.
+ */
+    public function updateSingleRow() {
+        // Set content type to JSON
+        header('Content-Type: application/json');
+
+        $row_id = $this->input->post('id');
+        $data_model_id = $this->input->post('data_model_id');
+        $columns = $this->input->post('columns'); // This will be an array of [column_name => value]
+
+        if (empty($row_id) || empty($data_model_id) || empty($columns)) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing data.']);
+            return;
+        }
+
+        // Get the table name from the data model ID
+        $table_name = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($table_name)) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid Data Model.']);
+            return;
+        }
+
+        // Data to update
+        $update_data = [];
+        foreach ($columns as $column_name => $value) {
+            // You should sanitize your inputs here
+            $update_data[$column_name] = $value;
+        }
+
+        $update_data['updated_at'] = CURRENT_DATETIME;
+        // Perform the update
+        $this->db->where('id', $row_id);
+        $success = $this->db->update($table_name, $update_data);
+
+        if ($success) {
+            echo json_encode(['status' => 'success']);
+        } else {
+            echo json_encode(['status' => 'error', 'message' => 'Database update failed.']);
+        }
+    }
+
+    /**
+     * Handles AJAX request to save a new row.
+     */
+    public function saveNewRow() {
+        // Set content type to JSON
+        header('Content-Type: application/json');
+
+        $data_model_id = $this->input->post('data_model_id');
+        $columns = $this->input->post('columns'); // This will be an array of [column_name => value]
+
+        if (empty($data_model_id) || empty($columns)) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing data.']);
+            return;
+        }
+
+        // Get the table name
+        $table_name = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($table_name)) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid Data Model.']);
+            return;
+        }
+        // Data to insert
+        $insert_data = [];
+        foreach ($columns as $column_name => $value) {
+            // You should sanitize your inputs here
+            $insert_data[$column_name] = $value;
+        }
+
+        $insert_data['updated_at'] = CURRENT_DATETIME;
+        $insert_data['created_at'] = CURRENT_DATETIME;
+
+        // Perform the insert
+        $success = $this->db->insert($table_name, $insert_data);
+        $new_id = $this->db->insert_id();
+
+        if ($success) {
+            echo json_encode(['status' => 'success', 'new_id' => $new_id]);
+        } else {
+            echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);
+        }
+    }
+
+    // @bhavesh@30122025 - QR string for data model tags
+    public function qrStringChange(){
+        $status = $this->input->post("qr_string");
+        $data_tag_id = $this->input->post("data_tag_id");
+        $data_model_id = $this->input->post("data_model_id");
+
+        $update_array = array("qr_string" => $status,"updated_at"=>CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+        echo json_encode("Status Update Successfully");
+    }
+    // End - QR string for data model tags
+
+    public function generateQRDataModel($text = '') {
+        // Load the necessary libraries and configurations
+        $this->load->library('ci_qr_code');
+        $this->config->load('qr_code');
+        
+        // Configure QR code
+        $config['cacheable']    = $this->config->item('cacheable');
+        $config['cachedir']     = $this->config->item('cachedir');
+        $config['errorlog']     = $this->config->item('errorlog');
+        $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
+        $config['quality']      = $this->config->item('quality');
+        $config['size']         = $this->config->item('size');
+        $config['black']        = $this->config->item('black');
+        $config['white']        = $this->config->item('white');
+        
+        $this->ci_qr_code->initialize($config);
+
+        // Start output buffering
+        ob_start();
+        
+        // Generate QR code directly to output buffer
+        $params = array(
+            'data'  => $text,
+            'level' => 'H',
+            'size'  => 2
+        );
+        
+        // Output QR code as PNG image
+        $this->ci_qr_code->generate($params);
+
+        // Get the image data
+        $imageData = ob_get_clean();
+
+        return $imageData;
+    }
+
+    public function downloadQRDataModel() {
+        // Load the necessary libraries and configurations
+        $this->load->library('ci_qr_code');
+        $this->config->load('qr_code');
+
+        $this->input->get('text') ? $text = $this->input->get('text') : $text = '';
+        
+        // Configure QR code
+        $config['cacheable']    = $this->config->item('cacheable');
+        $config['cachedir']     = $this->config->item('cachedir');
+        $config['errorlog']     = $this->config->item('errorlog');
+        $config['ciqrcodelib']  = $this->config->item('ciqrcodelib');
+        $config['quality']      = $this->config->item('quality');
+        $config['size']         = $this->config->item('size');
+        $config['black']        = $this->config->item('black');
+        $config['white']        = $this->config->item('white');
+        
+        $this->ci_qr_code->initialize($config);
+
+        // Clear any previous output
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        // Set headers for download
+        header('Content-Type: image/png');
+        header('Content-Disposition: attachment; filename="qrcode_' . urlencode($text) . '.png"');
+        header('Cache-Control: no-cache, no-store, must-revalidate');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        
+        // Generate QR code directly to output
+        $params = array(
+            'data'  => $text,
+            'level' => 'H',
+            'size'  => 4
+        );
+        
+        $this->ci_qr_code->generate($params);
+        exit;
     }
 }

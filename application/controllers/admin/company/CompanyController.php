@@ -1057,6 +1057,10 @@ class CompanyController extends CI_Controller {
                 // delete main audit answers data 20/10/2023 
                 $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE fvf_main_form_id IN(SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE company_id = ".$company_id.")"); 
 
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForDeleteCompany($company_id,'company_id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+                
                 // delete iot_uploaded_data_table_test data 20/10/2023 
                 $this->db->query("DELETE FROM iot_uploaded_data_table_test WHERE tag_id IN(SELECT tag_id FROM ank_tags WHERE company_id = ".$company_id.")");
 

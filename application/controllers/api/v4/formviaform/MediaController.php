@@ -139,6 +139,14 @@ class MediaController extends REST_Controller
                     // update the value back in the database
                     $updateData = array($columnName => $updated_value);
                     $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answer_id, $updateData);
+
+                    $auditIdQueue = $this->Sitefunction->getAuditId($answer_id);
+                    if($auditIdQueue)
+                    {
+                        //@mitesh@16122025#ProcessQueueForFvfCombined
+                        $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v4/formviaform/MediaController.php > removeImage_post');
+                        //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    }
                 }
             }
 

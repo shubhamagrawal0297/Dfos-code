@@ -425,9 +425,8 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 <div class="m-form__actions">
                                     <div class="row">
                                         <div class="col-md-12 col-sm-12">
-                                            <button type="Submit"
-                                                class="btn m-btn--pill btn-primary btn-lg m-btn m-btn--custom"
-                                                id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+                                            
+                                            <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary " id="btnPreview" >Preview</button>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
@@ -436,6 +435,10 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             <?php
                                             }
                                             ?>
+                                            <button type="Submit"
+                                                class="btn m-btn--pill btn-success btn-lg m-btn m-btn--custom"
+                                                id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+
                                             <span id="timer"></span>
                                             <?php if ($is_secondary) {
                                                 $back_url = $previous_url;
@@ -452,6 +455,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             }
 
                                             ?>
+
                                             <a href="<?= $back_url; ?>"
                                                 class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
 
@@ -838,7 +842,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
-        let showRemark = true;
+        // let showRemark = true;
+        let showRemark = false; //@mitesh@22122025
         checkNumberRange(thiselement, range_object, cloneId, questionCounter, callFrom, showRemark);
         var fields_array = (validation_fields && validation_fields.trim() !== "") ? JSON.parse(validation_fields) : (validationFields ? JSON.parse(validationFields) : false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
         if (!fields_array) {
@@ -883,12 +888,22 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     var number_min_range = $("#numberidv_" + selector).attr("number_min_range");
                     var number_max_range = $("#numberidv_" + selector).attr("number_max_range");
+                    var is_outrange_nc_enabled = $("#numberidv_" + selector).attr("is_outrange_nc_enabled");
+                    var is_remark_outrange = $("#numberidv_" + selector).attr("is_remark_outrange");
                     if (number_max_range >
                         0.0000
                     ) { //@kiran@6052024 - Bug :- In the formula validation, if we don't define range in the number answer type then it's considered as out of range (NC) Question.
                         if (result < number_min_range || result > number_max_range) {
                             $("#numberidv_" + selector).attr('style', 'border-color:red !important');
-                            markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
+                            if(is_outrange_nc_enabled == 1)
+                            {
+                                markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
+                            }
+                            if(is_remark_outrange == 1)
+                            {
+                                //@mitesh@22122025
+                                hideShowRemark(true, key, cloneId, questionCounter, callFrom); 
+                            }
                         }
                     }
                 }
@@ -1592,6 +1607,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
         }
 
+        //@mitesh@25122025
+        if(!is_remark_outrange)
+        {
+            is_remark_outrange = $(thiselement).attr('is_remark_outrange');
+        }
+
+        //@mitesh@22122025
+        if(is_remark_outrange == 0)
+        {
+            hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
+        }
+
         var parts = current_val ? current_val.split('.') : [];
         if (parts.length > 1 && parts[1].length > 4) {
             $(thiselement).val(parts[0] + '.' + parts[1].substr(0, 4)); // Limit to 4 digits after decimal
@@ -1605,7 +1632,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(thiselement).attr('style', 'border-color:red !important');
 
             if (showRemark) {
-                $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
+                // $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
+                //@mitesh@22122025
+                hideShowRemark(true, question_id, cloneId, questionCounter, callFrom);
             }
 
             // @mitesh@25042025#is_outrange_nc_enabled
@@ -2203,6 +2232,185 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             }
         });
     }
+    
+    //@kiran@02012026#scantoapi
+    function fetchScanToApiData(question_id, cloneId, questionCounter = '0') {
+        const questionSelector = `${question_id}_${cloneId}_${questionCounter}`;
+        const answerInput = $(`#scantoapi_answer_${questionSelector}`);
+        const apiUrl = answerInput.data('api-url');
+        const apiPreview = $(`#scantoapipreview_${questionSelector}`);
+        
+        // Validation
+        if (!answerInput.length || !apiUrl) {
+            console.error('Missing required elements');
+            return false;
+        }
+
+        const answer = answerInput.val().trim();
+        if (!answer) {
+            apiPreview.html('<div class="alert alert-warning">Please enter an answer first.</div>');
+            return false;
+        }
+
+        // Construct URL safely
+        const separator = apiUrl.includes('?') ? '&' : '?';
+        const encodedAnswer = encodeURIComponent(answer);
+        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}&user_id=<?=$user_id;?>&token=<?= $this->Authorization ?>`;
+
+        // Add loading state
+        apiPreview.html('<div class="alert alert-info">Loading API response...</div>');
+        
+        $.ajax({
+            type: 'GET',
+            url: newApiURL,
+            dataType: 'json',
+            timeout: 10000,
+            cache: false,
+            success: function(response) {
+                console.log('API Response:', response);
+                
+                try {
+                    // Format the response as Key in bold : Value in normal font
+                    const formattedResponse = formatApiResponse(response);
+                    apiPreview.html(formattedResponse);
+                    
+                    // Optional: Trigger event for other components
+                    $(document).trigger('apiDataFetched', {
+                        questionId: question_id,
+                        selector: questionSelector,
+                        data: response
+                    });
+                } catch (e) {
+                    console.error('Formatting error:', e);
+                    apiPreview.html('<div class="alert alert-warning">Invalid API response format.</div>');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('API Error:', error, 'Status:', status);
+                
+                let errorMessage = 'Failed to fetch API data. ';
+                if (status === 'timeout') {
+                    errorMessage += 'Request timed out.';
+                } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMessage += xhr.responseJSON.message;
+                } else if (error) {
+                    errorMessage += error;
+                }
+                
+                apiPreview.html(`<div class="alert alert-danger">${errorMessage}</div>`);
+            }
+        });
+    }
+    function formatApiResponse(data) {
+        // Handle null or undefined
+        if (data === null || data === undefined) {
+            return '<div class="api-response">null</div>';
+        }
+        
+        // Handle strings, numbers, booleans
+        if (typeof data !== 'object') {
+            return `<div class="api-response">${data}</div>`;
+        }
+        
+        // Handle arrays
+        if (Array.isArray(data)) {
+            // If array is empty
+            if (data.length === 0) {
+                return '<div class="api-response">Empty array</div>';
+            }
+            
+            let html = '<div class="api-response">';
+            
+            // Check if array contains objects
+            if (typeof data[0] === 'object' && data[0] !== null) {
+                // Array of objects
+                data.forEach((item, index) => {
+                    html += `<div class="api-item mb-3">`;
+                    html += `<h6 class="mb-2 text-primary">Item ${index + 1}:</h6>`;
+                    html += formatObject(item);
+                    html += `</div>`;
+                });
+            } else {
+                // Plain array (strings, numbers, etc.)
+                html += '<div class="api-plain-array">';
+                data.forEach((item, index) => {
+                    html += `<div class="api-array-item">
+                        <strong>${index}:</strong> ${formatValue(item)}
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // Handle plain object
+        return `<div class="api-response">${formatObject(data)}</div>`;
+    }
+    function formatObject(obj) {
+        if (!obj || typeof obj !== 'object') {
+            return formatValue(obj);
+        }
+        
+        if (Array.isArray(obj)) {
+            // This shouldn't happen, but just in case
+            return formatApiResponse(obj);
+        }
+        
+        let html = '<div class="api-object">';
+        
+        // Sort keys alphabetically for better readability
+        const sortedKeys = Object.keys(obj).sort();
+        
+        sortedKeys.forEach(key => {
+            const value = obj[key];
+            html += `<div class="api-key-value mb-2">
+                <strong class="api-key">${escapeHtml(key)}:</strong>
+                <span class="api-value">${formatValue(value)}</span>
+            </div>`;
+        });
+        
+        html += '</div>';
+        return html;
+    }
+    function formatValue(value) {
+        if (value === null || value === undefined) {
+            return '<span class="text-muted">null</span>';
+        }
+        
+        if (typeof value === 'boolean') {
+            return `<span class="text-primary">${value}</span>`;
+        }
+        
+        if (typeof value === 'number') {
+            return `<span class="text-success">${value}</span>`;
+        }
+        
+        if (typeof value === 'string') {
+            // Check if it's a date or just a regular string
+            if (value.match(/^\d{4}-\d{2}-\d{2}/) || value.match(/^\d{2}\/\d{2}\/\d{4}/)) {
+                return `<span class="text-info">${escapeHtml(value)}</span>`;
+            }
+            return escapeHtml(value);
+        }
+        
+        if (typeof value === 'object') {
+            if (Array.isArray(value)) {
+                return formatApiResponse(value);
+            }
+            // Nested object
+            return formatObject(value);
+        }
+        
+        return escapeHtml(String(value));
+    }
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    //end@kiran@02012025#scantoapi
 
     function radioOptionSelected(
         thiselement,
@@ -2688,6 +2896,41 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 }
 
+                let imageUploadCountErrorFlag = false;
+                let imageUploadCountError = $("input.multiple_image_input");
+                imageUploadCountError.each(function() {
+                    let $input = $(this);
+                    if ($input.attr("image-upload-count-error") === 'true' && $input.attr("data-is_multiimage_mandatory_required") == "1") {
+
+                        // create error if not exists
+                        if (!$input.next('.error-text').length) {
+                            $('<span class="error-text text-danger" style="float:left;"></span>')
+                                .insertAfter($input);
+                        }
+
+                        $input.next('.error-text')
+                            .text('Please upload all required images');
+
+                        imageUploadCountErrorFlag = true;
+
+                        // 🔥 SCROLL TO INPUT
+                        $('html, body').animate({
+                            scrollTop: $input.offset().top - 100   // adjust for fixed header
+                        }, 600);
+
+                        // optional: highlight the input
+                        $input.addClass('border border-danger');
+
+                        // optional: focus input
+                        $input.focus();
+                    }
+                    else
+                    {
+                        $input.next('.error-text').remove();
+                        $input.removeClass('border border-danger');
+                    }
+                });
+
                 if (!allSlidersInteracted) {
 
                     let isDraftButtonClicked = $("input[name=is_draft]").val();
@@ -2698,6 +2941,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     // alert('Please Fill all Questions')
                     // Show error message or perform required action
                     console.log("Please interact with all sliders");
+                    return false;
+                } else if(imageUploadCountErrorFlag){
+                    event.preventDefault();
                     return false;
                 } else {
                     if ($("#fvfAuditForm").valid() && is_error == 0) {
@@ -3062,6 +3308,219 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 </script>
 <!-- end@kiran -->
+
+<!-- @Nilesh@02012026--button preview  -->
+<script>
+    $(document).on("click", "#btnPreview", function(){
+        let previewHtml = '';
+    
+        // 1. Loop through each Section Div
+        $('.section-div').each(function() {
+            const sectionName = $(this).find('.section-name span').text().trim();
+            // #d6eded
+            previewHtml += `
+                <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
+                    <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
+                        <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
+                        <strong style="font-size: 1.1rem;">${sectionName}</strong>
+                    </div>
+                    <div class="preview-section-body p-3 bg-light">`;
+
+                // 2. Target the actual question rows inside the section
+                $(this).find('.sectionQuestions .form-group').each(function() {
+                    const labelElement = $(this).find('label').first();
+                    const label = labelElement.text().replace('*', '').trim();
+                    let value = '';
+
+                    // Handle standard inputs (Text, Number, Date)
+                    const input = $(this).find('input[type="text"], input[type="email"], input[type="number"], input[type="date"], textarea');
+                    if (input.length > 0) {
+                        value = input.val();
+
+                    }
+                    // Handle Dropdowns
+                    const select = $(this).find('select');
+                    if (select.length > 0) {
+                        if (!select.is(':visible')){
+                            console.log("Skipping hidden or dynamic select:", select.attr('name'));
+                        }else{
+                            const selectedOption = select.find('option:selected');
+                            const val = selectedOption.val();
+                            const text = selectedOption.text();
+                            if (val !== undefined && val !== null && val.trim() !== '' ) {
+                                value = val;
+                            } else {
+                                value = "";
+                            }
+                        }
+                    }
+
+                    // Handle Radio Buttons
+                    const checkedRadio = $(this).find('input[type="radio"]:checked');
+
+                    if (checkedRadio.length > 0) {
+                        // 1. Get the clean text label
+                        // We look for a label associated with this radio ID or the closest label wrapper
+                        let radioId = checkedRadio.attr('id');
+                        let labelText = "";
+                        
+                        if (radioId) {
+                            // Look for <label for="radio_id">
+                            labelText = $(`label[for="${radioId}"]`).text().trim();
+                        }
+                        
+                        // 2. Fallback: If no 'for' label, check if radio is inside a label or has a sibling span
+                        if (!labelText) {
+                            // This clones the parent, removes any script tags, and then takes the text
+                            let tempContainer = checkedRadio.closest('label, .radio-wrapper, .question-ans-options').clone();
+                            tempContainer.find('script').remove(); // REMOVE THE SCRIPT TAG
+                            labelText = tempContainer.text().trim();
+                        }
+
+                        // 3. Construct clean Preview HTML
+                        // We use a checkmark icon instead of a real input to keep the preview clean
+                        value = `<div class="preview-radio-selected">
+                                    ${labelText}
+                                </div>`;
+                    }
+
+                    // Handle Radio Buttons
+                    // const radio = $(this).find('input[type="radio"]:checked');
+                    // if (radio.length > 0) {
+                    //     let radioHtml = radio.prop('outerHTML');
+                    //     console.log(radioHtml);
+                    //     // Often the label for a radio is a sibling span or label
+                    //     value = radio.closest('label').text().trim() || radio.next().text().trim();
+                    // }
+
+                    // Handle Checkboxes
+                    const checkboxes = $(this).find('input[type="checkbox"]:checked');
+                    if (checkboxes.length > 0) {
+                        let vals = [];
+                        checkboxes.each(function() {
+                            vals.push($(this).closest('label').text().trim() || $(this).next().text().trim());
+                        });
+                        value = vals.join(', ');
+                    }
+
+                    // Target the container for the specific question
+                    const $questionContainer = $(this); 
+                    let attachmentHtml = "";
+
+                    // 1. Find Saved Images (Look for the specific image preview container)
+                    const savedImages = $questionContainer.find('.image-container img, .imagepreviewdiv img');
+                    savedImages.each(function() {
+                        const src = $(this).attr('src');
+                        if (src && !src.includes('default')) { // Avoid showing default placeholders
+                            attachmentHtml += `
+                                <div class="d-inline-block m-1 text-center">
+                                    <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <div style="font-size:10px;color:#007bff;">Saved Image</div>
+                                </div>`;
+                        }
+                    });
+
+                    // 2. Find Saved Documents (Look for the "View Attachment" link)
+                    const savedDocs = $questionContainer.find('a.view_attachment');
+                    savedDocs.each(function() {
+                        const href = $(this).attr('href');
+                        if (href && href !== "#") {
+                            const fileName = href.split('/').pop();
+                            attachmentHtml += `
+                                <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
+                                    <i class="fa fa-file-excel-o text-primary mr-2"></i>
+                                    <small class="text-primary">Saved Doc:</small> <strong>${fileName}</strong>
+                                </div>`;
+                        }
+                    });
+
+                    const allFileInputs = $questionContainer.find('input[type="file"]');
+                    allFileInputs.each(function() {
+                        const inputFiles = this.files;
+                        if (inputFiles && inputFiles.length > 0) {
+                            const fileNames = Array.from(inputFiles).map(f => f.name).join(', ');
+                            
+                            // We only show the "New" text if the preview isn't already handled by a browser preview
+                            attachmentHtml += `
+                                <div class="p-1 mb-1" style="border-left:3px solid #28a745; background:#f4fff6;">
+                                    <i class="fa fa-paperclip text-success mr-2"></i>
+                                    <small class="text-success">New Upload:</small> <strong>${fileNames}</strong>
+                                </div>`;
+                        }
+                    });
+
+                
+
+                    // Find ALL file inputs within this section (Images and Attachments)
+                    // const allFileInputs = $questionContainer.find('input[type="file"]');
+
+                    // allFileInputs.each(function() {
+                    //     const currentInput = $(this);
+                    //     const inputFiles = currentInput[0].files; // Correct way to access the DOM element
+
+                    //     // 1. Check for Image Previews (Generated after upload)
+                    //     // We look for the sibling preview div of the current input
+                    //     const imgPreview = currentInput.closest('div').find('.imagepreviewdiv img');
+                        
+                    //     if (imgPreview.length > 0) {
+                    //         imgPreview.each(function() {
+                    //             attachmentHtml += `
+                    //                 <div class="d-inline-block m-1 text-center">
+                    //                     <img src="${$(this).attr('src')}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;">
+                    //                 </div>`;
+                    //         });
+                    //     } 
+                        
+                    //     // 2. Check for Document Previews (The "Preview Attachment" link)
+                    //     const docLink = currentInput.closest('div').find('a[id^="preview_ans_attachment_"]');
+                    //     if (docLink.length > 0 && docLink.is(':visible')) {
+                    //         const linkHref = docLink.attr('href');
+                    //         const fileName = linkHref.split('/').pop(); // Gets the filename from URL
+                    //         // attachmentHtml += `<div class="p-1"><i class="fa fa-file mr-2"></i>${fileName} (Uploaded)</div>`;
+                    //         const fileNames = Array.from(inputFiles).map(f => f.name).join(', ');
+                    //         attachmentHtml += `<div class="p-1"><i class="fa fa-paperclip mr-2"></i>${fileNames}</div>`;
+                    //     }
+
+                    //     // 3. Fallback: If file is selected but not yet uploaded/previewed
+                    //     else if (inputFiles && inputFiles.length > 0) {
+                    //         const fileNames = Array.from(inputFiles).map(f => f.name).join(', ');
+                    //         attachmentHtml += `<div class="p-1"><i class="fa fa-paperclip mr-2"></i>${fileNames}</div>`;
+                    //     }
+                    // });
+
+                    // Assign the final HTML to your value variable
+                    if (attachmentHtml !== "") {
+                        value = `<div class="preview-attachments-wrapper">${attachmentHtml}</div>`;
+                    }
+
+                   
+
+                    // Only add to preview if a label exists and it's not a hidden field
+                    if (label && label !== "" && !$(this).parents('.d-none').length) {
+                        
+                        let background_color = (value && value.trim() !== "") ? "#d6eded" : "#fcfcfc";
+                        
+                        previewHtml += `
+                            <div class="preview-question-card mb-3 p-3 border rounded bg-white shadow-xs">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="font-weight-bold text-dark">${label}</span>
+                                </div>
+                                <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:${background_color} !important;">
+                                    ${value ? value : '<span class="text-muted"><i>No answer provided</i></span>'}
+                                </div>
+                            </div>`;
+                    
+                    }
+                });
+
+                previewHtml += `</div></div>`;
+        });
+
+        $('#previewContent').html(previewHtml);
+        $('#previewModal').modal('show');
+    });
+</script>
+<!-- @end@Nilesh -->
 
 <?php
 //JS code for setup infra

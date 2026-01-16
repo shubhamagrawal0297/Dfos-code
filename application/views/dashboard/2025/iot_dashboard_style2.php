@@ -1,0 +1,520 @@
+<?php $this->load->view("layout/header");
+$login_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+$user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+$SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
+$PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+$module_active_status = 0;
+?>
+<style type="text/css">
+ 
+  .m-widget24 .m-widget24__item .m-widget24__title{
+    margin-top: 20px;
+  }
+  .m-widget24__title{
+    margin-bottom: 30px;
+  }
+    .table-striped tbody tr:nth-of-type(odd) {
+        /*background-color: #0071C0;*/
+        /*color: #FFF;*/
+    }
+
+    a.m-widget24__title{
+        margin-top: 0px !important;
+        margin-left: 0px !important;
+        margin-bottom: 0px !important;
+
+    }
+    a.m-widget24__title:hover {
+      text-decoration: none;
+    }
+    a.m-widget24__stats{
+        margin-top: 0px !important;
+        margin-left: 0px !important;
+        margin-bottom: 0px !important;
+        margin-right: 0px !important;
+        font-size: 24px;
+    }
+    a.m-widget24__stats:hover {
+        text-decoration: none;
+    }
+    h4.m-widget24__title{
+        text-align: left;
+        width: 100%;
+    }
+    div.box_element{
+        border-bottom: 2px solid #e7ecea; 
+        max-width: 23%;
+        margin-left: 12px;
+        margin-right: 12px;
+        border: 1px solid #ebedf2 !important;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        box-shadow: 0px 1px 15px 1px rgb(69 65 78 / 20%);
+    }
+    select.graphChangeOption{
+        width: 180px;
+        float: right;
+        margin-top: -48px;
+    }
+    div.filter_option{
+        width: 66% !important;
+        margin-right: 0px;
+        margin-left: auto;
+    }
+    div.filter_option > div.form-group{
+        margin-left: auto;
+    }
+    input.date_filter{
+        width: 180px !important;
+        float: right;
+        /*margin-top: -48px;*/
+    }
+    canvas.gauge_canvas{
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .box_portlet{
+        -webkit-box-shadow: 0px 1px 15px 1px rgb(69 65 78 / 35%) !important;
+        -moz-box-shadow: 0px 1px 15px 1px rgba(69, 65, 78, 35%) !important;
+        box-shadow: 0px 1px 15px 1px rgb(69 65 78 / 35%) !important;
+    }
+    .m-widget24 .m-widget24__item .m-widget24__stats{
+        font-size: 26px !important;
+    }
+    a:hover { text-decoration: none; }
+    .fa.fa-check.green{     
+      width: 15px;
+      height: 15px;
+      border-radius: 50px;
+      background-color: darkgreen;
+      display: inline-block;
+      float: right;
+      text-align: center;
+      line-height: 16px;
+      color: #fff; 
+      margin-top: 2px;
+      font-size: 10px;
+    }
+    .red{     
+      width: 15px;
+      height: 15px;
+      border-radius: 50px;
+      background-color: red;
+      display: inline-block;
+      float: right;
+      text-align: center;
+      line-height: 16px;
+      color: #fff; 
+    }
+    .orange{     
+      width: 15px;
+      height: 15px;
+      border-radius: 50px;
+      background-color: #FFA500;
+      display: inline-block;
+      float: right;
+      text-align: center;
+      line-height: 16px;
+      color: #fff; 
+    }
+    .boxClass{     
+      width: 15px;
+      height: 15px;
+      border-radius: 50px;
+      background-color: green;
+      display: inline-block;
+      float: right;
+      text-align: center;
+      line-height: 16px;
+      color: #fff; 
+    }
+    a {
+        color: #000 !important;
+    }
+    body{
+      color: #000 !important;
+    }
+    @media (min-width:320px)  {
+      img#resourceImg{
+        width: 140px !important;
+      }
+    }
+    @media (min-width:480px){
+      img#resourceImg{
+        width: 190px !important;
+      }
+    }
+    div.greenbtn{
+      background-color: green;
+      width: 24px;
+      height: 24px;
+      border-radius: 100%;
+      position: absolute;
+      top: 40px;
+      margin-left: 34px;
+      margin-top: -14px;
+    }
+    span#datetimeView{
+      border: 1px solid #00a963;
+      padding: 7px 8px;
+      background-color: #00a963;
+      color: #fff;
+      border-radius: 4px;
+      box-shadow: 2px 2px 4px 1px #b8b8b8;
+    }
+    div.cntContbox{
+      border: 2px solid #000;
+      /*padding: 6px;*/
+      padding: 0px 6px 1px 6px;
+      /*width: 50px;*/
+      max-width: 75%;
+      margin-left: auto;
+      font-weight: bold;
+      margin-right: 16px;
+    }
+    div.cntlabel{
+      max-width: 75%;
+      margin-left: 0px;
+      margin-right: 6px;
+      font-weight: bold;
+    }
+    /*@media only screen and (min-device-width: 480px){
+      img#resourceImg{
+        width: 200px !important;
+      }
+    }*/
+    .blink {
+        animation: blinker 0.6s linear infinite;
+        color: red;
+        font-size: 30px;
+        font-weight: bold;
+        font-family: sans-serif;
+    }
+    @keyframes blinker {
+        50% {
+            opacity: 0;
+        }
+    }
+    .action_btn{
+      background: none !important;
+    }
+    .action_btn > i{
+      color: #00a963 !important;
+    }
+    div.m-content{
+      padding-top: 16px !important;
+    }
+    div.main-portlet{
+      border-radius: 10px;
+    }
+    .m-portlet .m-portlet__body{
+      color:#000000 !important;
+    }
+</style>
+<div class="m-content ">
+  <?php $this->load->view('layout/audit_header',array("dashboard_list"=>$dashboard_list,"module_url"=>$module_url,"module_id"=>$module_id,"active_dashboard_id"=>$dashboard_list[0]->dashboard_id)); ?>
+  <div class="row">
+    <div class="col-md-12">
+        <div class="m-portlet m-portlet--tab main-portlet">
+          <div class="m-portlet__head row" style="display:inline-flex;">
+            <div class="col-md-8 mt-4">
+                <div class="m-portlet__head-caption">
+                  <div class="m-portlet__head-title">
+                      <span class="m-portlet__head-icon m--hide">
+                          <i class="la la-gear"></i>
+                      </span>
+                      <h3 class="m-portlet__head-text">
+                          DFOS DASHBOARD
+                      </h3>
+                  </div>
+                </div>
+            </div>
+            <div class="col-md-4 mt-2 text-right">
+                <span id="datetimeView" style="background-color:<?=!empty($selectedModule->dashboard_color) ? $selectedModule->dashboard_color : '#00a963';?>; border: 1px solid <?=!empty($selectedModule->dashboard_color) ? $selectedModule->dashboard_color : '#00a963';?>;" ><i class="fa fa-calendar" aria-hidden="true"></i> <?=date('d-m-Y H:i:s',strtotime(CURRENT_DATETIME));?></span>
+                <!-- <label>Auto Refresh</label> -->
+                  <!-- <span class="m-switch m-switch--outline m-switch--success">
+                      <label style="margin-bottom: -13px;">
+                          
+                          <input type="checkbox" id="autoRefresh"  name="" <?=(!empty($auto_mode) && $auto_mode == 'refresh' ? 'checked' : '');?> >
+                          <span></span>
+                      </label>
+                  </span> -->
+                  <a href="javascript:void(0);" id="printBtn" class="btn btn-secondary" style="    margin-top: 10px;margin-bottom: 10px;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
+            </div>
+              
+          </div>
+          <div class="m-portlet__body">
+            <div class="row">
+              <?php 
+              if(!empty($location_list)) : 
+                  foreach ($location_list as $lKey => $lValue) :
+                      $resourceParameter = $this->SitefunctionIot->iotDashboardResourceTopFillParameters(array('resource_id'=>$lValue->location_id,'module_id'=>$this->module_id));
+                      $tag_status_color = $this->IOTModel->get_boolean_tag_status_kpi(array("resource_id"=>$lValue->location_id,"module_id"=>$this->module_id,"top_fill"=>"1"));
+                      $blik_data = $this->IOTModel->calculateStatusBlink($lValue->location_id,$this->module_id);
+                      $formulakpi = $this->SitefunctionIot->get_data_by_id("tbl_formula_based_kpi","resource_id",$lValue->location_id,"*",array("module_id"=>$this->module_id,"top_fill"=>"1","status"=>"1","deleted_at"=>"0000-00-00 00:00:00"),"kpi_order","asc");
+                      $src_img = "";
+                      if($lValue->default_image_status == '1'){
+                        $src_img = site_url().'assets/image_used/machine_default_image.jpg';
+                      }else if($lValue->default_image_status == '2'){
+                        $src_img = site_url().'uploads/resource/resource_photo/'.$lValue->resource_photo;
+                      }
+                      $boolean_list = $this->IOTModel->get_top_fill_boolean_data($lValue->location_id);
+                      $topfillSum = $this->SitefunctionIot->get_data_by_id("tbl_boolean_tag_kpi","resource_id",$lValue->location_id,"*",array('label_topfill'=>'1','kpi_status'=>'1'));
+                      $topfill = $this->SitefunctionIot->get_data_by_id("tbl_top_fill_kpi","resource_id",$lValue->location_id,"disp_status,tag_id,divided_by,disp_label",array(),"","","","row");
+                      $disp_label = "";
+                      if(!empty($topfill) && $topfill->disp_status == '1'){
+                        // $tagIds = "230";
+                        $tagIds = $topfill->tag_id;
+                        $divided_by = $topfill->divided_by;
+                        $disp_label = $topfill->disp_label;
+                        $tableName = "plc_floattable_".$lValue->location_id."_dashboard";
+                        $tag_dta_avg = $this->IOTModel->getAvrageProduction($tableName,$tagIds);
+                        if($divided_by > 0 && $tag_dta_avg != false ){
+                          $prod_avg = round($tag_dta_avg / $divided_by,2);
+                        }else{
+                          $prod_avg = round($tag_dta_avg,2);
+                        }
+                      }
+                      
+                      $resourceStatus = $this->SitefunctionIot->checkResourceStatus($lValue->location_id);
+                      if(!$resourceStatus){
+                        $last_seen = $this->SitefunctionIot->checkLastSeenData($lValue->location_id);
+                      }else{
+                        $last_seen = false;
+                      }
+                    ?>
+                  <div class="col-md-4">
+                    <div class="m-portlet box_portlet pt-2" style="border-radius: 10px;">
+                          <div class="row" style="margin-left: 0; margin-right: 0;">
+                            <div class="col-md-6  machine_image ">
+                              <h5 class="mb-0">
+                                <?php if(!empty($lValue->batch_id) && $lValue->batch_status == 1 && (in_array($user_role, array(5)) || in_array($user_role, array(3)))) : ?>
+                                  <a class="action_btn" target="_blank" href="<?=site_url('admin/web/resource/audit/fields/');?><?=$lValue->batch_id;?>" title="Open Form"><i class="fa fa-file"></i></a>
+                                <?php endif; ?>
+                                <!-- <?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>&view_type=dashboard --> 
+                                 <!-- target="_blank" -->
+                                <a href="javascript:void(0)"  ><strong><?= $lValue->location_name; ?></strong></a>
+                              </h5>
+                              <?php if($resourceStatus) { ?>
+                                <div class="greenbtn" style="background-color: green;" ></div>
+                              <?php }else{ ?>
+                                <div class="greenbtn" style="background-color: red;" ></div>
+                              <?php } ?>
+                              <!-- <?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?> -->
+                               <!-- target="_blank" -->
+                              <a href="javascript:void(0)"  >
+                                <?php if(!empty($src_img)) { ?>
+                                <img src="<?=$src_img;?>" alt="" title="<?=$lValue->location_name?>" id="resourceImg" onerror="this.onerror=null;this.src='<?= site_url();?>assets/image_used/default-machine.jpg';" style="width: -webkit-fill-available;" />
+                                <?php } ?>
+                              </a>
+                            </div>
+                            <div class="col-md-6 mt-2 machine_parameters">
+                                
+                                <ul style="list-style: none; padding-left: 0px; font-size: 13px; margin-bottom:4px !important;">
+                                <?php 
+                                if($resourceParameter):
+                                    foreach($resourceParameter as $pKey=>$pValue) {
+                                        $resourceParameters = $this->ComputerVisionModel->resourceRawTableData(array('resource_id'=>$lValue->location_id, 'limit'=>1, 'start'=>0));
+                                         // echo "<pre>";print_r($resourceParameters);
+                                        $tagID = 'tag'.$pValue->tag_id;
+                                        $counterLimit = $this->SitefunctionIot->get_data_by_id("analog_control_limits","tag_id",$pValue->tag_id,"tags,lower_limit,upper_limit,limit1,limit2",array(),"","","","row");
+                                        if($counterLimit->tags){
+                                          $tagCol = $counterLimit->tags;
+                                          $tagLimitValue = $resourceParameters[0]->$tagCol;
+                                          $lowerLimit = $tagLimitValue - (($tagLimitValue * $counterLimit->lower_limit)/100);
+                                          $upperLimit = $tagLimitValue + (($tagLimitValue * $counterLimit->upper_limit)/100);
+                                          $colorCode = 'red';
+                                          if( ($resourceParameters[0]->$tagID >= $lowerLimit) && ($resourceParameters[0]->$tagID <= $upperLimit) ) {
+                                            $colorCode = 'fa fa-check orange';
+                                          }else if($resourceParameters[0]->$tagID <= $lowerLimit){
+                                            $colorCode = 'fa fa-check green';
+                                          }else{
+                                            $colorCode = 'fa fa-check red';
+                                          }
+                                        } else {
+                                        $colorCode = 'red';
+                                          if($counterLimit->limit1 != NULL && $counterLimit->limit2 != NULL) {
+                                            if( ($resourceParameters[0]->$tagID >= $counterLimit->limit1) && ($resourceParameters[0]->$tagID <= $counterLimit->limit2) ) {
+                                              $colorCode = 'fa fa-check orange';
+                                            }else if($resourceParameters[0]->$tagID <= $counterLimit->limit1){
+                                              $colorCode = 'fa fa-check green';
+                                            }else{
+                                              $colorCode = 'fa fa-check red';
+                                            }
+                                          }
+                                        }
+                                        if(!$counterLimit) {
+                                          $colorCode = '';  
+                                        }
+                                        $countData = $this->db->query("SELECT count(*) as count FROM ank_trigger_push_notification as n 
+                                        left join alarms as a ON n.alarm_id = a.alarm_id 
+                                        left join ank_tags_label as l ON a.parameter_id = l.tag_id 
+                                        where a.resource_id = ".$lValue->location_id." and l.isalarm = '1' and DATE_FORMAT(n.created_at, '%Y-%m-%d') = CURDATE() order by id desc")->row();
+                                        if($pValue->parameter_name == 'boolean'){
+                                          $alias_val = $this->SitefunctionIot->get_data_by_id("tbl_boolean_tag_alias","tag_id",$pValue->tag_id,"actual_value,alias_value");
+                                          $last_val = !empty($resourceParameters[0]->$tagID) ? $resourceParameters[0]->$tagID : 0;
+                                          if(!empty($alias_val))
+                                          {
+                                            foreach ($alias_val as $ak => $avalue) {
+                                              if($avalue->actual_value == $last_val){
+                                                $alias_val_tot = $avalue->alias_value;
+                                                break;
+                                              }else{
+                                                // $alias_val_tot =  'N/A';
+                                                $alias_val_tot =  $last_val;
+                                              }
+                                            }
+                                          }else{
+                                            $alias_val_tot = $last_val;
+                                          }
+                                      ?>
+
+                                        <li style="text-align: left; padding: 3px 0px;display: flex;">
+                                          <div class="cntlabel"><?=(!empty($pValue->tag_dashboard) ? $pValue->tag_dashboard : $pValue->default_label);?> :</div> 
+                                          <div class="cntContbox"><?=(isset($alias_val_tot) ? $alias_val_tot : 0);?></div> 
+                                        </li>
+                                        <?php
+                                      }else{ ?>
+                                        <li style="text-align: left; padding: 3px 0px;display: flex;">
+                                          <div class="cntlabel"><?=(!empty($pValue->tag_dashboard) ? $pValue->tag_dashboard : $pValue->default_label);?> :
+                                          </div>
+                                          <div class="cntContbox"><?=$resourceParameters[0]->$tagID;?> </div>
+                                        </li>
+                                      <?php }
+                                    }
+                                endif;?>
+                                <?php if(isset($disp_label) && $disp_label != '' && !empty($topfill)) : ?>
+                                  <li style="text-align: left; padding: 3px 0px;display: flex;">
+                                    <div class="cntlabel"><?= $disp_label;?> :</div> 
+                                    <div class="cntContbox"><?=isset($prod_avg) && $prod_avg != false ? $prod_avg : 0;?></div>
+                                  </li>
+                                <?php endif; ?>
+                                <?php 
+                                if(!empty($topfillSum)){
+                                  foreach ($topfillSum as $top_key => $top_val) {
+                                    $operator_type = !empty($top_val->tag_formula) ? $top_val->tag_formula : 'sum';
+                                    $array_arg = array('resource_id'=>$lValue->location_id,'kpi_type'=>$top_val->kpi_type,'kpi_tag'=>'tag'.$top_val->tag_id,"operator_type"=>$operator_type);
+                                    $top_sumkpi = $this->IOTModel->getSumOfKpi($array_arg);
+                                    // echo $this->db->last_query();
+                                    ?>
+                                    <li style="text-align: left; padding: 3px 0px;display: flex;"> 
+                                      <div class="cntlabel"><?= $top_val->display_label;?>:</div>  
+                                      <div class="cntContbox"><?=isset($top_sumkpi) && $top_sumkpi != false ? $top_sumkpi : 0;?></div>
+                                    <!-- <div class="boxClass"></div>  -->
+                                  </li>
+                                  <?php }
+                                }
+                                ?>
+                                <?php if(!empty($formulakpi)) {
+                                  foreach ($formulakpi as $fkey => $fval) { 
+                                    $result_total = 0;
+                                    $tablenamen = "plc_floattable_".$fval->resource_id."_countbool"; 
+                                    $actual_tag = $fval->actual_production_tag;
+                                    $ideal__tag = $fval->ideal_production_tag;
+                                    if($fval->kpi_type == 'performance'){
+                                      $result_total = $this->IOTModel->performanceFormula($tablenamen,$actual_tag,$ideal__tag);
+                                    }
+                                    if($fval->kpi_type == 'availablity'){
+                                        $result_total = $this->IOTModel->availablityFormula($tablenamen,$actual_tag,$fval->resource_id);
+                                    }
+                                    if($fval->kpi_type == 'quality'){
+                                        $result_total = $this->IOTModel->qualityFormula($tablenamen,$actual_tag,$fval->resource_id);
+                                    }
+                                    if($fval->kpi_type == 'oee'){
+                                        $result_total = $this->IOTModel->oeeFormula($tablenamen,$fval->resource_id,$fval->group_id);
+                                    }
+                                    if($fval->kpi_type == 'downtime'){
+                                        $result_total = $this->IOTModel->downtimeFormula($tablenamen,$fval->resource_id);
+                                    }
+                                  ?>
+                                  <li style="text-align: left; padding: 3px 0px;display: flex;"> <div class="cntlabel"><?= $fval->kpi_label;?>:</div><div class="cntContbox"><?=$result_total;?></div>  
+                                  </li>
+                                  <?php } } ?>
+                                  <?php if(!empty($boolean_list)) : ?>
+                                    <?php foreach ($boolean_list as $blkey => $bl_val) : ?>
+                                      <li style="text-align: left; padding: 3px 0px;"> <?= $bl_val['kpi_label'];?>: <?=$bl_val['kpi_value'];?>  
+                                      </li>
+                                    <?php endforeach; ?>
+                                  <?php endif; ?>
+                                  <?php if(!empty($tag_status_color)) : ?>
+                                    <li style="text-align: left; padding: 3px 0px;display: flex;"> <?= $tag_status_color['kpi_label'] ?? '';?>: <?=$tag_status_color['kpi_value'] ?? '';?>  <div style="background-color:<?=$tag_status_color['background']?> !important; border-radius: 100%;    width: 16px;height: 16px;margin-left: auto;" ></div>
+                                      </li>
+                                  <?php endif; ?>
+                                </ul>
+                            </div>
+                          <?php if(!empty($blik_data) && $blik_data != false)  : ?>
+                          <div class="col-md-12">
+                             <label class="blink" style="font-size: 12px !important;float: left;color: <?=(!empty($blik_data['bgcolor']) ? $blik_data['bgcolor'] : '');?>;margin-left: 6px;"><?=(!empty($blik_data['kpi_label']) ? $blik_data['kpi_label'] : '');?></label>
+                           </div>
+                          <?php endif; ?>
+                          </div>
+                    </div>
+                  </div>
+                  <?php
+                  endforeach;
+              endif; ?>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+<?php $this->load->view("layout/footer");?>
+<script type="text/javascript">
+$(document).ready(function(){
+  var interval = null;
+  $('#autoRefresh').change(function(e) {
+    e.preventDefault();
+    var resource_id = "<?=$resource_id;?>";
+      if(this.checked) {
+        interval = setInterval(function() {
+          var url = site_url+"admin/audit/dashboard?auto_mode=refresh";
+          window.open(url,"_self");
+        },60000);
+      }else{
+        clearInterval(interval);
+      }
+  });
+  <?php if(!empty($auto_mode) && $auto_mode == 'refresh') : ?>
+      interval = setInterval(function() {
+        var url = site_url+"admin/audit/dashboard?auto_mode=refresh";
+        window.open(url,"_self");
+      },60000);
+  <?php endif; ?>
+    
+});
+    
+  function updateDiv(){
+    var resource_id = "<?=$resource_id;?>";
+    $.ajax({
+      type:'get',
+      url:site_url+"admin/DashboardController/resourceListDashboardFilter",
+      data:{resource_id:resource_id},
+      // dataType: 'JSON',
+      global: false,
+      success:function(res){
+          $("div#content_filter_div").html(res);
+      },
+      error: function(){
+        clearInterval(interval); // stop the interval
+      }
+  });
+}
+
+</script>
+
+<script type="text/javascript">
+  function refreshIframe(id) {
+    var ifr = document.getElementsByName('iframe'+id)[0];
+    ifr.src = ifr.src;
+  }
+</script>
+
+<script type="text/javascript">
+    $("#printBtn").on("click", function(){
+      window.print();
+    });
+    $("#resource_id").on("change", function(){
+        $('form#filterForm').submit();
+    });
+</script>

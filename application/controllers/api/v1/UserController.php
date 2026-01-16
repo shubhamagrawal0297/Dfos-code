@@ -1834,5 +1834,59 @@ class UserController extends REST_Controller
         }
     }
     //end
+
+    // ========== CHECK FOR OPTIONS REQUEST ========== @bhavesh@01122025 - Predco API
+    public function predcoApi_options()
+    {
+        $this->output->set_header("Access-Control-Allow-Origin: https://app.predco.ai");
+        $this->output->set_header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+        //$this->output->set_header("Access-Control-Allow-Credentials: true");
+        //$this->output->set_header("Access-Control-Max-Age: 86400");
+
+        header("Access-Control-Allow-Origin: https://app.predco.ai");
+        header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+        header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+        
+        $this->response([], 200);
+    }
+
+    public function predcoApi_get()
+    {
+        // CORS headers for actual GET request
+        $this->output->set_header("Access-Control-Allow-Origin: https://app.predco.ai");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+
+        $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        // print_r($headers);
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $res = $this->Sitefunction->getIdWiseData("users", "Authorization", $headers['Authorization']);
+        if (!$res) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        if ($res->user_status == 1) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $status = "success";
+        $message = "Success.";
+        $techfiles = (object)array("user_id" => $res->user_id, "url" => site_url());
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
     
 }

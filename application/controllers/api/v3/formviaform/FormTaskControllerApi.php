@@ -962,6 +962,36 @@ class FormTaskControllerApi extends REST_Controller {
                 //End checksheet-name
                 //@end
 
+                //@kiran@07012026#ttmsecondarytabformbutton
+                $this->load->model('v3/Dynamic_label_model');
+                $showNextSecondaryTtmCard = $this->Dynamic_label_model->getDynamicSingleLabel((object)array('label_slug'=>'show_nextsecondary_ttmcard','module_id'=>$module_id,'is_web'=>1));
+                if($showNextSecondaryTtmCard){
+                    $args = array('fvf_main_form_id'=>$audit->fvf_main_form_id,'fvf_main_audit_id'=>$audit->fvf_main_audit_id,'user_id' => $user_id);
+                    $secondaryFormData = $this->Form_task_model->getNextSecondaryFormName($args);
+                    if($secondaryFormData){
+                        $secondaryFormData->linked_mainaudit_id = $audit->fvf_main_audit_id;
+                        $secondaryFormData->linked_main_form = $audit->fvf_main_form_id;
+                        //Find first section ID in case of is section show is not enabled
+                        $secondaryFormData->fvf_section_id = NULL;
+                        if($secondaryFormData->is_section_wise_audit == 1 && $secondaryFormData->is_section_show != 1){
+                            $this->db->select("fvf_section_id");
+                            $this->db->where("fvf_main_form_id",$secondaryFormData->form_id);
+                            $this->db->where("is_hide_section",0);
+                            $this->db->where("deleted_at","0000-00-00 00:00:00");
+                            $this->db->order_by("order_sequence","asc");
+                            $this->db->limit(1,0);
+                            $res = $this->db->get("form_via_form_main_sections");
+                            if($res->num_rows() > 0){
+                                $secondaryFormData->fvf_section_id = $res->row()->fvf_section_id;
+                            }
+                        }
+                        //end find first section id
+                        $audit->secondaryFormData = $secondaryFormData;
+                        $audit->secondaryFormData->labelData = $showNextSecondaryTtmCard;
+                    }
+                }
+                //end@kiran
+
                 $data[] = $audit;
             endforeach;
 
@@ -1269,6 +1299,29 @@ class FormTaskControllerApi extends REST_Controller {
             $this->response($response, 200);
 
         }catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
+
+    function getLineList_get(){
+        try {
+            $module_id = $this->input->get("module_id");
+            $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
+            $result = $this->db->query($lineData);
+            $linesData = $result->result_array();
+            
+            $response = [
+                'status' => 'success',
+                'message' => 'Listed successfully',
+                'Root'=> $linesData
+            ];
+            $this->response($response, 200);
+        }
+        catch (Exception $e) {
             $response = [
                 'status' => 'error',
                 'message' => $e->getMessage()

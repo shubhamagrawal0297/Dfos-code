@@ -1322,7 +1322,7 @@ class FormViaFormWebController extends CI_Controller
         $data['screentype'] = $screentype;
         $data['is_action_tab_selected'] = ($mid || $screentype == 'tasktome') ? "yes" : null; // #tasktomeViewButton #vipin@04Apr2024
         $data['is_approve_tab_selected'] = $is_approvedetail ? "yes" : null;
-        // echo '<pre>';print_r($data); echo '</pre>';exit;
+        // echo '<pre>';print_r($data);exit;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_audit_detail', $data);
     }
 
@@ -2948,12 +2948,12 @@ class FormViaFormWebController extends CI_Controller
         }
     }
     //@end
-
+    
     //@gunjan@24062024-function for sending NC audits for approvals
     public function formviaformApproveAudit()
     {
         $ids = $this->input->post('approveAudit');
-        $fvf_main_ans_id = implode(',', $ids);
+        $fvf_main_ans_id = !empty($ids) ? implode(',', $ids) : '';
         //print_r($fvf_main_ans_id);die;
         $sentForApproval = 1;
         if (!empty($fvf_main_ans_id)) {

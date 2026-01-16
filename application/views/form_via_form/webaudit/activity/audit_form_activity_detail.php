@@ -146,12 +146,11 @@ $audit_detail = $activity_details->audit_detail;
 
         <?php if (isset($labelData->audit_qr_details)) : ?>
             <div class="col-md-2">
-                <a href="javascript:void(0)" onclick="showDetails('<?= $other_data->auditQRcode ?>')">
+                <a href="javascript:void(0)" onclick="showAuditQRcode('<?= $other_data->fvf_main_audit_id ?>')">
                     <img src="<?= $other_data->auditQRcode ?>" alt="" width='100px'>
                 </a>
             </div>
         <?php endif; ?>
-        <!-- </div> -->
     </div>
 <?php endif; ?>
 <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_6" role="tablist">

@@ -52,7 +52,7 @@ $this->load->view("layout/header");
 								<th>Parameter Name</th>
 								<th>Column Name</th>
 								<th>DataType</th>
-								<th>Lenght</th>
+								<th>Length</th>
 								<th>Action</th>
 							</tr>
 						</thead>
@@ -113,6 +113,9 @@ $this->load->view("layout/header");
 						<th>Data Type</th>
 						<th>Data Length</th>
 						<th>Indexing</th>
+						<th>Display Status</th>
+						<th>Unique Column</th>
+						<th>QR String</th>
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -145,6 +148,34 @@ $this->load->view("layout/header");
                                     </label>
                                 </span>
 
+							</td>
+							<td>
+								<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="disp_status" name="disp_status" rel="<?=$value->data_tag_id; ?>" <?=$value->disp_status == 1 ? 'checked' : '';?> >
+                                        <span></span>
+                                    </label>
+                                </span>
+							</td>
+							<td>
+								<div class="form-group">
+									<div class="m-checkbox-list">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" value="1" name="is_unique" class="is_unique" rel="<?=$value->data_tag_id; ?>" <?=$value->is_unique == 1 ? 'checked' : '';?> >
+											<span style="margin-top: -10px;"></span>
+										</label>
+									</div>
+								</div>
+							</td>
+							<td>
+								<div class="form-group">
+									<div class="m-checkbox-list">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" value="1" name="qr_string" class="qr_string" rel="<?=$value->data_tag_id; ?>" <?=$value->qr_string == 1 ? 'checked' : '';?> >
+											<span style="margin-top: -10px;"></span>
+										</label>
+									</div>
+								</div>
 							</td>
                             <td>
                                 <div class="dropdown">
@@ -368,7 +399,7 @@ $this->load->view("layout/header");
 		if (!isValid) e.preventDefault();
 	});
 
-	 $(document).on('change', '.index_status', function(e) {
+	$(document).on('change', '.index_status', function(e) {
         e.preventDefault();
         var $this = $(this);
         var status_state = e.target.checked;
@@ -390,6 +421,65 @@ $this->load->view("layout/header");
         });
     });
 
+	$(document).on('click', '.is_unique', function(){
+		// Uncheck all other checkboxes
+		$('.is_unique').not(this).prop('checked', false);
+
+		var data_tag_id = $(this).attr("rel");
+		var is_unique = $(this).is(':checked') ? 1 : 0;
+		$.ajax({
+			type: 'POST',
+			url: site_url + 'admin/data_model/DataModelController/uniqueStatusChange',
+			data: {
+				is_unique: is_unique,
+				data_tag_id: data_tag_id,
+				data_model_id : '<?=$data_model_id;?>'
+			},
+			success: function (data) {
+				var alert_message = JSON.parse(data);
+				//alert(alert_message);
+			}
+		});
+	});
+	// @Nilesh@13112025#display column status 
+	$(document).on('change', '.disp_status', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 1 : 0;
+        var data_tag_id = $this.attr("rel");
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/data_model/DataModelController/tagDispStatus',
+            data: {
+                status: status,
+                data_tag_id: data_tag_id
+            },
+            success: function (data) {
+				var alert_message = JSON.parse(data);
+				// alert(alert_message);
+				console.log(data);
+			}
+        });
+    });
+	// end
 	
+	$(document).on('click', '.qr_string', function(){
+		var data_tag_id = $(this).attr("rel");
+		var qr_string = $(this).is(':checked') ? 1 : 0;
+		$.ajax({
+			type: 'POST',
+			url: site_url + 'admin/data_model/DataModelController/qrStringChange',
+			data: {
+				qr_string: qr_string,
+				data_tag_id: data_tag_id,
+				data_model_id : '<?=$data_model_id;?>'
+			},
+			success: function (data) {
+				var alert_message = JSON.parse(data);
+				//alert(alert_message);
+			}
+		});
+	});
 </script>
 

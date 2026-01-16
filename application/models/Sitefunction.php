@@ -444,6 +444,8 @@ class SiteFunction extends CI_Model
     protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
     
     protected $table_dfos_credentials = "dfos_credentials";//@kiran@11112025
+    protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
+    protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
 
     public function __construct()
     {
@@ -2331,5 +2333,106 @@ class SiteFunction extends CI_Model
         $data = $this->db->get();
         $data = $data->row();
         return $data->value;
+    }
+
+    public function processJob($jobId)
+    {        
+        // PHP CLI path
+        $phpPath = trim(shell_exec('which php'));
+
+        $currentWorkingDirectory = getcwd();
+        // Path to your CI index.php
+        $indexPath = $currentWorkingDirectory.'/index.php';
+
+        // Worker command with specific jobId
+        $command = "$phpPath $indexPath Worker run $jobId";
+
+        // Execute in background (non-blocking)
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            // Windows
+            // PHP CLI path
+            $phpPath = trim(shell_exec('where php'));
+            $indexPath = realpath(FCPATH . 'index.php');
+            $command = "\"{$phpPath}\" \"{$indexPath}\" Worker run {$jobId}";
+            exec($command);
+        } else {
+            // Linux / Unix
+            exec("$command > /dev/null 2>&1 &");
+        }
+
+        log_message('info',"Job ID {$jobId} triggered successfully!\nCommand = ".$command);
+    }
+
+    //@mitesh@09122025#ProcessQueueForFvfCombined
+    public function addQueueForFvfCombined($auditId,$call_from = '')
+    {
+        if(isWorkspaceUrl())
+        {
+            //@mitesh@19112025#ProcessJob
+            
+            //For TESTING sending 20 emails
+            // $insertJob = [
+            //     'job_type' => 'send_email',
+            //     'payload'  => json_encode([
+            //         'email'=>'mitesh.panchal@dfos.ai',
+            //         'subject'=>'Dynamic Queue Testing '.date("Y-m-d H:i:s"),
+            //         'message'=>'Testing from Mitesh Panchal',
+            //     ]),
+            // ];
+
+            $insertJob = [
+                'job_type' => 'manage_fvf_combined',
+                'created_at' => date('Y-m-d H:i:s'),
+                'payload'  => json_encode([
+                    'call_from'=>$call_from,
+                    'audit_id'=>$auditId,
+                    'api_url'=>site_url() . "api/v3/queue-job-worker/".$auditId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+            //end@mitesh@19112025
+        }
+    }
+
+    public function addQueueForDeleteCompany($id,$field)
+    {
+        if(isWorkspaceUrl())
+        {
+            // $fvfCombinedTable = "fvf_combined_product";
+            $fvfCombinedTable = "fvf_combined";
+            $this->db->where($field, $id)->update($fvfCombinedTable, [
+                'deleted_at' => date("Y-m-d H:i:s"),
+            ]);
+        }
+    }
+
+    public function getAuditId($answerId)
+    {
+        $where = ['fvf_main_ans_id'=>$answerId];
+        $auditId = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_audit_answers',$where,'fvf_main_audit_id');
+
+        if($auditId)
+        {
+            return $auditId->fvf_main_audit_id;
+        }
+        return false;
+    }
+
+    public function getAuditIdFromLinkedAuditId($id)
+    {
+        $where = ['linked_mainaudit_id'=>$id];
+        $auditId = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_audit_answers',$where,'fvf_main_audit_id');
+
+        if($auditId)
+        {
+            return $auditId->fvf_main_audit_id;
+        }
+        return false;
     }
 }

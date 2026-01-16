@@ -53,7 +53,7 @@ if ($mainform_data->is_secondary == 1) {
             </div>
         </div>
 		<div class="m-portlet__body">
-        `  <?php $this->load->view("layout/flash_messages"); ?>
+            <?php $this->load->view("layout/flash_messages"); ?>
             <?php if($mainform_data &&  $mainform_data->fvf_main_form_name) : ?>
                 <h4 style="text-align: center;color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?><div>
                     </h4>
@@ -84,9 +84,71 @@ if ($mainform_data->is_secondary == 1) {
             <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == HERO_URL && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
             
             <?php
+            if($is_informationform == 0 && false)
+            {
+            ?>
+            <div class="row" style="padding-top: 19px;display:block">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab">
+                        <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
+                                <div class="form-group m-form__group col-md-7">
+                                    <label for="Standard Excel Upload">Standard Excel Upload 1</label>
+                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                                </div>
+                                <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
+                                    <button type="Submit" class="btn btn-success">
+                                        Upload
+                                    </button>
+                                    <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
+                                        Sample File
+                                    </a>  
+                                </div>
+                                <!-- @maulik@20092024 - add note -->
+                                <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!--  end -->
+            <?php
+            }
+            ?>
+
+            <?php
             if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 13 for Hero url
             {
             ?>
+
+            <div class="row" style="padding-top: 19px;display:block">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab">
+                        <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
+                                <div class="form-group m-form__group col-md-7">
+                                    <label for="Standard Excel Upload">Standard Excel Upload 1</label>
+                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                                </div>
+                                <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
+                                    <button type="Submit" class="btn btn-success">
+                                        Upload
+                                    </button>
+                                    <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
+                                        Sample File
+                                    </a>  
+                                </div>
+                                <!-- @maulik@20092024 - add note -->
+                                <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
             <!-- ndp pqcs show-->
             <div class="row" style="padding-top: 19px;display:block;">
                     <div class="col-md-12">
@@ -182,6 +244,10 @@ if ($mainform_data->is_secondary == 1) {
             } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 2 for Hero url
             {
             ?>
+                <?php
+                if(true)
+                {
+                ?>
                 <!-- standard excel hide -->
                 <div class="row" style="padding-top: 19px;display:none">
                     <div class="col-md-12">
@@ -209,7 +275,9 @@ if ($mainform_data->is_secondary == 1) {
                         </div>
                     </div>
                 </div>
-
+                <?php
+                }
+                ?>
                 <!-- pqcs 1 show-->
                 <div class="row" style="padding-top: 19px;display:block">
                     <div class="col-md-12">
@@ -372,6 +440,10 @@ if ($mainform_data->is_secondary == 1) {
             <?php
                 } else if ((($_SERVER['HTTP_HOST'] == HERO_URL && !in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && !in_array($modDept, [70, 71])))) {
             ?>
+                <?php
+                if(true)
+                {
+                ?>
                 <!-- standard excel show -->
                 <div class="row" style="padding-top: 19px;display:block">
                     <div class="col-md-12">
@@ -399,6 +471,10 @@ if ($mainform_data->is_secondary == 1) {
                         </div>
                     </div>
                 </div>
+
+                <?php
+                }
+                ?>
 
                 <!-- pqcs 1 hide-->
                 <div class="row" style="padding-top: 19px;display:none">
@@ -490,6 +566,10 @@ if ($mainform_data->is_secondary == 1) {
                 </div>
             <?php } else {  ?>
                 <!-- standard excel show -->
+                <?php
+                if(true)
+                {
+                ?>
                 <div class="row" style="display:block">
                     <div class="col-md-12">
                         
@@ -527,28 +607,14 @@ if ($mainform_data->is_secondary == 1) {
                                         </div>
                                     </div>
                                 </div>
-
-                                <!-- <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
-                                    <div class="form-group m-form__group col-md-7">
-                                        <label for="Standard Excel Upload">Standard Excel Upload</label>
-                                        <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                                    </div>
-                                    <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
-                                        <button type="Submit" class="btn btn-success">
-                                            Upload
-                                        </button>
-                                        <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
-                                            Sample File
-                                        </a>  
-                                    </div>
-                                    <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
-                                </div> -->
                             </form>
                         </div>
                     </div>
                 </div>
+                <?php
+                }
+                ?>
             <?php } ?>
-            <!--  end -->
         </div>
     </div>
 </div>

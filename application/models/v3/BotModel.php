@@ -63,9 +63,13 @@ class BotModel extends CI_Model{
 
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[]; //Ex : { "test" : "hello", "wow" : "What"}
             $paramNote = $botData->bot_note;
+
+            if ($param_conf === null) {
+                $param_conf = (object)[];
+            }
             
             //@kiran@11072024#botApiImplementation - Feature - Variables to be added in bot - (audit_id, form_id)
-            $param_conf->form_id= $form_id;
+            $param_conf->form_id= isset($form_id) ? $form_id : '';
             $param_conf->audit_id = $audit_id;
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
@@ -321,6 +325,37 @@ class BotModel extends CI_Model{
             );
             $data->conf = $param_conf;
             $dataJson = json_encode($data);
+
+            //@mitesh
+            // Build headers for logging
+            $headers = [
+                'Content-Type: application/json',
+            ];
+
+            // Build equivalent cURL command for Postman
+            $curlCommand = "curl -X POST '$botUrl' \\\n";
+            foreach ($headers as $h) {
+                $curlCommand .= "  -H '$h' \\\n";
+            }
+            if ($apiUser && $apiPass) {
+                $curlCommand .= "  -u '$apiUser:$apiPass' \\\n";
+            }
+            $curlCommand .= "  -d '$dataJson'";
+            $curlCommand = trim($curlCommand);
+
+            // Log all parameters
+            $logData = [
+                'url' => $botUrl,
+                'api_user' => $apiUser,
+                'api_pass' => $apiPass,
+                'headers' => $headers,
+                'payload' => $dataJson,
+                'curl_for_postman' => $curlCommand,
+            ];
+
+            log_message('error', "BOT REQUEST: " . print_r($logData, true));
+            //end@mitesh
+
             $ch = curl_init($botUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
@@ -365,6 +400,11 @@ class BotModel extends CI_Model{
 
     //@kiran@20062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit:
     public function auditSubmitCombinedTableBotStatic($arg){
+        if(isWorkspaceUrl())
+        {
+            return true;
+        }
+        
         try{
             $audit_id = $arg['audit_id'];
             if(!$audit_id){

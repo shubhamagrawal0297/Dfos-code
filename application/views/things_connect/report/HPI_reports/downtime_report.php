@@ -408,9 +408,9 @@
 	$(document).ready(function() {
         ajaxTableLoad();
     });
-	
+	  
 	function ajaxTableLoad(is_filter = null) {
-        var fromdate = $('input[name=fromdate').val();
+      	var fromdate = $('input[name=fromdate').val();
 		var todate = $('input[name=todate').val();
 		var resource_id = $("#resource_id").val();
 		var shift = $("#shift").find("option:selected").val();
@@ -425,6 +425,47 @@
             scrollX: true,
             buttons: [
                 'excel',
+				{
+                    text: 'Custom Excel', // <-- NEW BUTTON TEXT
+                    className: 'btn-custom-2', // <-- NEW CUSTOM CLASS
+                    id: 'newCustomButtonExcel', // <-- NEW ID
+                    action: function (e, dt, node, config) {
+                        // --- Custom Excel Download Logic ---
+						var downloadUrl = site_url + 'admin/things_connect/ThingsConnectReportController/downtimeExcel'; 
+
+						var fromdate = $('input[name=fromdate').val();
+						var todate = $('input[name=todate').val();
+						var resource_id = $("#resource_id").val();
+						var shift = $("#shift").find("option:selected").val();
+						var planning_type = $("#planning_type").find("option:selected").val();
+						// 2. Construct the parameters object
+						var params = {
+							fromdate: fromdate,
+							todate: todate,
+							resource_id: resource_id,
+							shift: shift,
+							planning_type: planning_type
+						};
+						
+						// Convert the parameters object to a URL-encoded string (using jQuery.param)
+						var queryString = $.param(params);
+
+						// 3. Trigger the file download by creating a temporary link
+						var link = document.createElement('a');
+						link.href = downloadUrl + '?' + queryString;
+						link.target = '_blank'; // Optional: opens download in a new tab
+
+						// Append and click the link to force download
+						document.body.appendChild(link);
+						link.click();
+						
+						// Clean up
+						document.body.removeChild(link);
+
+						// Optional feedback
+						// alert('Custom Excel download initiated. Check your downloads folder.');
+                    }
+                },
 				{
 					text: 'Bulk Downtime Update', // Text for the custom button
 					className: 'btn-custom', // Add a custom class for styling
@@ -443,9 +484,6 @@
 							model_id: cb.dataset.id4,    // `data-id4` attribute
 							machine_id: cb.getAttribute('rel') // `rel` attribute
 						}));
-
-						// Output the resulting array
-						// console.log(selectedData);
 
 						var filterFrom = $('input[name=fromdate').val();
 						var filterTo = $('input[name=todate').val();
@@ -492,7 +530,7 @@
             ],
 			pageLength: 50,  // Set default to 50 rows per page
     		paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200,500],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             "bSort": false,
             'processing': true,
             'serverSide': true,
@@ -611,6 +649,10 @@
 			}
 		});
   	});
+
+	// @Nilesh@16122025#- custom execl button click event 
+
+	// end
 
 
 </script>

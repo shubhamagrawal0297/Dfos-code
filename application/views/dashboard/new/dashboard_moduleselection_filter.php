@@ -14,8 +14,8 @@
     //end
     ?>
 
-    <div class="browser-window mt-[12px]">
-        <div class="tab-container">
+    <div class="browser-window mt-[5px]">
+        <div class="tab-container" style="align-items: center;">
             <button class="scroll-btn scroll-left" disabled>
                 <img src="<?= site_url()?>assets/image_used/arrow-left.svg" />
             </button>

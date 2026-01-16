@@ -331,12 +331,84 @@ class MicroservicesApiController extends REST_Controller
                                 "fvf_main_form_name" => $formName,
                                 "gn_api_flg" => 1
                             ); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
-                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate);
+                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate); 
+
                         } else {
                             $repeatName++;
                         }
                     }
                 }
+
+                //@gunjan@11012026 - added condition to update PQCS processed secondary forms
+                
+                // RE-FETCH with updated names - this ensures we always get the latest data
+                $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
+                    FROM form_via_form_main_forms as f 
+                    WHERE f.module_id = '" . $moduleId . "' 
+                    AND is_pqcs_processed = 1")->result(); 
+
+                // Only process if we have results
+                if ($informationFormResult && !empty($informationFormResult)) {
+                    // Create a lookup array: form_id => form_name (now with UPDATED names)
+                    $form_names_lookup = [];
+                    foreach ($informationFormResult as $form) {
+                        $form_names_lookup[$form->fvf_main_form_id] = $form->fvf_main_form_name;
+                    }
+                    
+                    $form_ids = array_column($informationFormResult, "fvf_main_form_id");
+                    
+                    if (!empty($form_ids)) {
+                        foreach ($form_ids as $single_form_id) {
+                            // Get parent form name from lookup array (this will be the UPDATED name)
+                            $parent_form_name = $form_names_lookup[$single_form_id];
+                            
+                            $getLinkedForm = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
+                                FROM form_via_form_main_forms as f 
+                                WHERE f.parent_form_id = '" . $single_form_id . "' 
+                                AND deleted_at='0000-00-00 00:00:00'")->result(); 
+                            
+                            if ($getLinkedForm && !empty($getLinkedForm)) {
+                            foreach($getLinkedForm as $getLinkedFormData) {
+                                $linkedFormName = $getLinkedFormData->fvf_main_form_name;
+                                $linkedFormId = $getLinkedFormData->fvf_main_form_id;
+                                
+                                // Define the prefixes to check for (case-insensitive)
+                                $prefixes = ['CTP', 'CTQ', 'Tier II Supplier'];
+                                
+                                $matchedPrefix = null;
+                                
+                                // Check which prefix exists in the linked form name (case-insensitive)
+                                foreach ($prefixes as $prefix) {
+                                    // Remove spaces for comparison and check if it starts with the prefix
+                                    $cleanLinkedName = preg_replace('/\s+/', ' ', trim($linkedFormName));
+                                    $cleanPrefix = preg_replace('/\s+/', ' ', trim($prefix));
+                                    
+                                    // Check if it starts with the prefix (case-insensitive)
+                                    if (stripos($cleanLinkedName, $cleanPrefix) === 0) {
+                                        $matchedPrefix = $prefix; // Store original case
+                                        break;
+                                    }
+                                }
+                                
+                                if ($matchedPrefix) {
+                                    // Create new name: Prefix - Parent Form Name
+                                    $updatedLinkedFormName = $matchedPrefix . ' - ' . $parent_form_name;
+                                    
+                                    // Check if the name is actually different
+                                    if ($linkedFormName !== $updatedLinkedFormName) {
+                                        $moduleupdate = array(
+                                            "fvf_main_form_name" => $updatedLinkedFormName
+                                        ); 
+                                        $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $linkedFormId, $moduleupdate);
+                                    }
+                                }
+                            }
+                            }
+                        }
+                    }
+                }
+                //@end
+                            
                 //echo 'rr==>'.$repeatName;
                 if ($repeatName > 0) {
                     $showMessage = "Some form name are appended sucessfully and some are not updated as duplicate form names are not allowed";
@@ -355,10 +427,12 @@ class MicroservicesApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message), 200);
             die;
         } else {
+            
             $status = "Error";
             $message = "Nothing Found!!";
             $this->response(array('status' => $status, 'message' => $message), 200);
             die;
+        
         }
     }
 
@@ -394,6 +468,14 @@ class MicroservicesApiController extends REST_Controller
                 if ($is_npd_ncclosure == 1 && $nc_id) {
                     $this->db->where('fvf_main_ans_id', $nc_id);
                     $this->db->update('form_via_form_main_audit_answers', array('nc_secondary_users' => $userId));
+
+                    $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+                    if($auditIdQueue)
+                    {
+                        //@mitesh@16122025#ProcessQueueForFvfCombined
+                        $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > secondaryAuditable_post');
+                        //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    }
                 }
                 //end@kiran
 
@@ -670,6 +752,10 @@ class MicroservicesApiController extends REST_Controller
                 $message .= " | Not updated fields: " . implode(', ', $not_updated_fields);
             }
 
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($audit_id,'application/controllers/api/v3/microservices/MicroservicesApiController.php > formAnswerUpdate_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             $this->response([
                 'status' => $status,
                 'message' => $message
@@ -717,6 +803,15 @@ class MicroservicesApiController extends REST_Controller
                         $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answer_id, $update_data);
                         $status = "success";
                         $message = "Updated Sucessfully.";
+                        
+                        $auditIdQueue = $this->Sitefunction->getAuditId($answer_id);
+                        if($auditIdQueue)
+                        {
+                            //@mitesh@16122025#ProcessQueueForFvfCombined
+                            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > updateResponsibilityId_post');
+                            //end@mitesh@16122025#ProcessQueueForFvfCombined
+                        }
+
                     } else {
                         $status = "invalid";
                         $message = SESSION_EXPIRE_MSG;
@@ -1026,6 +1121,14 @@ class MicroservicesApiController extends REST_Controller
                         $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $nc_id, $update_data);
                         $status = "success";
                         $message = "Task Status updated successfully.";
+
+                        $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+                        if($auditIdQueue)
+                        {
+                            //@mitesh@16122025#ProcessQueueForFvfCombined
+                            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > changeTaskStatus_post');
+                            //end@mitesh@16122025#ProcessQueueForFvfCombined
+                        }
                     } else {
                         $status = "invalid";
                         $message = SESSION_EXPIRE_MSG;

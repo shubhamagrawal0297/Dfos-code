@@ -49,12 +49,12 @@
         </div>
         <div class="btn-div">
             <a href="<?=site_url();?>admin/module/formviaform/ttm-dynamic-button?button_url_type=1" class="btn  btn-twins <?=$active_report == 'button' ? 'btn-success': 'btn-default';?>">
-                Button URL (Task to Me)
+                Button URL
             </a>
         </div>
         <div class="btn-div">
             <a href="<?=site_url();?>admin/module/formviaform/ttm-dynamic-button?button_url_type=2" class="btn btn-twins <?=$active_report == 'bot' ? 'btn-success': 'btn-default';?>">
-                BOT (Task to Me)
+                BOT URL
             </a>
         </div>
         <div class="btn-div">

@@ -463,7 +463,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         }
 
                         // #@mitesh@15102025#BotRetrigger
-                        html_action+=`<a title="Bot Retrigger" style="cursor: pointer;" onclick="retrigger(${detail.fvf_main_audit_id},${detail.fvf_main_form_id})">
+                        html_action+=`<a title="Bot Retrigger" target="_blank" style="cursor: pointer;" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}">
                         <img src="<?=site_url('assets/image_used/robot.png')?>" width="22" style="margin-left:6px;margin-bottom:11px">`;
                         // end
                         return html_action;

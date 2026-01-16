@@ -1684,6 +1684,10 @@ class FormViaFormGuiController extends CI_Controller
                 $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $secForm, $deleteUp);
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $secForm, $deleteUp);
 
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForDeleteCompany($secForm,'main_form_id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+
                 //@kiran@16072024 - BUG - In flowy workflow 2 secondary form coming in pop up
                 //Node1 : Leftside Node & Node2 : Rightside Node
                 $secondaryNodeID = $connectorData->node2;
@@ -1808,6 +1812,11 @@ class FormViaFormGuiController extends CI_Controller
                     $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_form_id", $infoForm, $deleteUp);
                     $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $infoForm, $deleteUp);
                     $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $infoForm, $deleteUp);
+
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForDeleteCompany($infoForm,'main_form_id');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    
                     $this->db->query("UPDATE form_via_form_main_field_options mfo
                         JOIN form_via_form_main_fields mf
                         ON mfo.fvf_main_field_id = mf.fvf_main_field_id

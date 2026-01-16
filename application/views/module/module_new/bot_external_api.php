@@ -94,6 +94,14 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                     <h3 class="m-portlet__head-text">
                         BOT External API
                     </h3>
+                    <!-- //@kiran@13012026#viewbotbuttonflowy -->
+                    <?php
+                        $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");
+                        if($redirect):
+                    ?>
+                        <a href="<?=site_url().$redirect?>" class="btn btn-default mt-3">Back</a>
+                    <?php endif;?>
+                    <!-- //end@kiran -->
                 </div>
             </div>
         </div>
@@ -180,9 +188,9 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                     <?php if($value->run_status == 0) { ?>
                                     <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
                                     <?php } ?>
-                                    <?php if($value->user_id == $this->user_id) { ?>
+                                    <?php //if($value->user_id == $this->user_id) { ?>
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <?php } ?>
+                                    <?php //} ?>
                                     <?php if( in_array($value->run_status, [2,3,4]) ) { ?>
                                     <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
                                     <?php } ?>
@@ -238,8 +246,22 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
     <?php endif; ?>
 
     // Before form submit, copy editor content into hidden textarea
-    document.querySelector("form").addEventListener("submit", function() {
-        document.getElementById("code").value = editor.getValue();
+    // document.querySelector("form").addEventListener("submit", function() {
+    //     document.getElementById("code").value = editor.getValue();
+    // });
+
+    $('form').on('submit', function(e) {
+        console.log("jQuery submit event fired!");
+        //alert("Form submitting via jQuery!");
+
+        e.preventDefault();
+
+        var code = editor.getValue();
+        console.log("Editor value retrieved:", code.substring(0, 50) + "...");
+        console.log("Full value:", code);
+
+        document.getElementById("code").value = code;
+        this.submit(); // Proceed with form submission
     });
 </script>
 <script type="text/javascript">

@@ -222,7 +222,8 @@ class FormAuditControllerNewApi extends REST_Controller
 
     public function getAuditedSecondaryForms($arg)
     {
-        $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,a.user_id as auditor_id,1 as total_audit,a.created_at as audit_date');
+        //@mitesh@29122025#ShowPlusIcon - f.is_allow_multiple_audit added to below select list
+        $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,a.user_id as auditor_id,1 as total_audit,a.created_at as audit_date,f.is_allow_multiple_audit');
         //$this->db->select('*');
         $this->db->from('form_via_form_main_forms f');
         $this->db->join('form_via_form_main_audits a', 'a.fvf_main_form_id = f.fvf_main_form_id');

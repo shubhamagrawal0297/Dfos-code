@@ -2,7 +2,7 @@
 $this->load->view("layout/header");
 $display = '';
 if ($mainform_data->is_secondary == '1') {
-    $display = 'display:none;';
+    $display = 'display:none !important;';
 }
 ?>
 <style type="text/css">
@@ -62,7 +62,6 @@ if ($mainform_data->is_secondary == '1') {
     button.info img { width: 24px; }
     .m-popover.popover .popover-body { color: #000000 !important; }
 </style>
-
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile mb-4 bg-white rounded-5">
         <div class="m-portlet__head p-4">
@@ -84,10 +83,10 @@ if ($mainform_data->is_secondary == '1') {
     <?php $this->load->view("layout/flash_messages"); ?>
     <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-5">
         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/masking/assign" enctype="multipart/form-data">
-            <div class="m-portlet__head pl-4 pr-4">
+            <div class="m-portlet__head pl-4 pr-4" style="<?= $display; ?>">
                 <div class="m-portlet__head-caption" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 13px;">
                     <!-- Back button on the left -->
-                    <div class="m-radio-inline mt-1">
+                    <div class="m-radio-inline mt-1 " style="<?= $display; ?>">
                         <label class="m-radio">
                             <input type="radio" name="is_checksheet_display_type" value="1"
                                 onclick="changeChecksheetType(1);"
@@ -173,7 +172,7 @@ if ($mainform_data->is_secondary == '1') {
                 <!-- Add deep link option in form #vipin@21Apr2023 -->
                 <div class="row pl-4 pr-4">
                     <!-- Row 1 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>" >
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_section_shift_audit" <?= $mainform_data->is_section_shift_audit == '1' ? 'checked' : ''; ?>>
@@ -186,7 +185,7 @@ if ($mainform_data->is_secondary == '1') {
                         </button>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>" >
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_lastsubmitdate_show" <?= $mainform_data->is_lastsubmitdate_show == '1' ? 'checked' : ''; ?>>
@@ -199,7 +198,7 @@ if ($mainform_data->is_secondary == '1') {
                         </button>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>" >
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_sequence_wise_audit" <?= $mainform_data->is_sequence_wise_audit == '1' ? 'checked' : ''; ?>>
@@ -272,7 +271,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <!-- end@kiran -->
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>" >
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_hira_checksheet" <?= $mainform_data->is_hira_checksheet == '1' ? 'checked' : ''; ?>>
@@ -298,7 +297,7 @@ if ($mainform_data->is_secondary == '1') {
                         </button>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_esg_form" <?= $mainform_data->is_esg_form == '1' ? 'checked' : ''; ?>>
@@ -312,7 +311,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
 
                     <!-- Row 3 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_hide_submit_btn" <?= $mainform_data->is_hide_submit_btn == '1' ? 'checked' : ''; ?>>
@@ -325,7 +324,7 @@ if ($mainform_data->is_secondary == '1') {
                         </button>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_defaultans_accept" <?= $mainform_data->is_defaultans_accept == '1' ? 'checked' : ''; ?>>
@@ -448,9 +447,9 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
-                    <div class="pb-3 form-group m-form__group col-md-3">
+                    <!-- <div class="pb-3 form-group m-form__group col-md-3">
                         <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">Allow Repeat Section To Add <small>(Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.)</small></span> &emsp;
-                    </div>
+                    </div> -->
                     <?php endif;?>
                     <!-- end -->
 
@@ -593,7 +592,24 @@ if ($mainform_data->is_secondary == '1') {
                     <?php endif;?>
                     <!-- end -->
 
+                    <!-- //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API -->
+                    <?php if($mainform_data->is_secondary == 0):?>
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="show_auditqr_dynamicdata" <?= $mainform_data->show_auditqr_dynamicdata == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Show Audit-QR Dynamic-data</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag determines whether to show dynamic info like week number, month, and year on the audit QR code download.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <?php endif;?>
+                    <!-- end@kiran -->
+
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" onclick="is_enable_deep_link1(this);" name="is_enable_deep_link" <?= $mainform_data->is_enable_deep_link == '1' ? 'checked' : ''; ?>>

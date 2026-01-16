@@ -148,6 +148,75 @@ $this->load->view("dashboard/dashboardmodule.css");
 <?php $this->load->view("layout/footer"); ?>
 
 <script type="text/javascript">
+    // On form submit
+    $(document).ready(function(){
+        $('.module-add-form').on('submit', function(e) {
+            // Find the image with a non-empty src attribute
+            var imageSrc = $('#imgPreview').attr('src');
+            // Check if an image is selected
+            if (!imageSrc) {
+                // Prevent form submission
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Module image is required.',
+                    icon: 'error',
+                });
+                e.preventDefault(); // Stop the form from submitting
+            }
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    // On form submit
+    $(document).on("submit", "#datanew", function (e) {
+        e.preventDefault();
+
+        let form = $(this);
+        let formData = form.serialize();
+
+        $.ajax({
+            url: form.attr("action"),
+            type: "POST",
+            data: formData,
+            dataType: "json",
+
+            beforeSend: function () {
+                $("#datanew .btn-success").prop("disabled", true).text("Processing...");
+            },
+
+            success: function (res) {
+                if (res.status === true) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Success!",
+                        text: res.message,
+                        timer: 1800
+                    }).then(()=>{
+                        location.reload();  // reload page OR close modal
+                    });
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: res.message,
+                        timer: 2500
+                    });
+                }
+            },
+
+            error: function () {
+                Swal.fire("Error", "Unable to submit form", "error");
+            },
+
+            complete: function () {
+                $("#datanew .btn-success").prop("disabled", false).text("Submit");
+            }
+        });
+    });
+</script>
+
+<script type="text/javascript">
     $(document).on("keyup", ".search_txt", function() {
         var search_data = $("#search_txt").val();
         $.ajax({

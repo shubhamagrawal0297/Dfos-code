@@ -425,7 +425,39 @@ Class Form_task_model extends CI_Model {
             if (isset($filter_json_ex->resource_name) && $filter_json_ex->resource_name) :
                 $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
             endif;
+            if (isset($filter_json_ex->line) && $filter_json_ex->line) :
+                $this->db->or_where("FIND_IN_SET('".$filter_json_ex->line."',f.fvf_main_lines) !=", 0);
+            endif;
+            
+            if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+
+                $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_from_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+                $this->db->where("DATE(a.created_at) >= '{$fromDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_to_date)) {
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+                $this->db->where("DATE(a.created_at) <= '{$toDate}'");
+            }
             $this->db->group_end();
+
         endif;
     }
 
@@ -1359,5 +1391,42 @@ Class Form_task_model extends CI_Model {
         return $res->row()->total;
     }
     //End@kiran
+
+    //@kiran@07012026#ttmsecondarytabformbutton
+    function getNextSecondaryFormName($arg){
+        $user_id = $arg['user_id'];
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $fvf_main_audit_id = $arg['fvf_main_audit_id'];
+        
+        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name,fvf.is_section_show,fvf.is_section_wise_audit')
+             ->from('form_via_form_ifblock_status st')
+             ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT')
+             ->join('form_via_form_main_forms fvf', 'fvf.fvf_main_form_id = st.form_id', 'LEFT')
+             ->where('st.audit_id', $fvf_main_audit_id)
+             ->where('st.is_auditable', 1)
+             ->where('st.is_terminate', 0)
+             ->where('adt.fvf_main_audit_id IS NULL')
+             //@kiran@05062025#ncauditsclosurestatus - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
+             ->group_start()
+                 ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=" , 0)
+                 ->group_start()
+                 ->where('st.ifblock_users IS NULL')
+                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=" , 0)
+                 ->group_end()
+             ->group_end()
+             //end@kiran
+             ->order_by('st.id', 'ASC')
+             ->limit(1);
+        $pendingSecondaryResult = $this->db->get();
+        //log_message('debug', 'SQL Query - 1: ' . $this->db->last_query());
+        if ($pendingSecondaryResult->num_rows() == 0) {
+            return '';
+        }
+        
+        $nextSecondaryData = $pendingSecondaryResult->row();
+
+        return $nextSecondaryData;
+    }
+    //end@kiran
 }
 ?>

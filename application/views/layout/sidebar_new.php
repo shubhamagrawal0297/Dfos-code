@@ -182,7 +182,7 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-menu__link">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/home.svg" alt="Home" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            dFOS
+                            Df-OS
                         </span>
                     </a>
                 </li>
@@ -338,7 +338,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot-api/add'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/status.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">BOT API</span>
@@ -385,6 +385,7 @@ if($module_id){
                                
                                $can_access_data_api = true;
                                $can_access_external_bot_api = true;
+                               $can_access_highlights = false;
 
                                if($user_role == 7)
                                {
@@ -406,6 +407,10 @@ if($module_id){
                                         
                                     }
                                 }
+                                else if($user_role == 2)
+                                {
+                                    $can_access_highlights = true;
+                                }
                                 
                                 ?>
 
@@ -417,7 +422,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/more-square.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">Data API</span>
@@ -431,7 +436,7 @@ if($module_id){
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <img class="" src="<?= site_url()?>assets/image_used/sound.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">External BOT API</span>
@@ -442,6 +447,35 @@ if($module_id){
                                 }
                                 ?>
                             <?php endif; ?>
+                            <?php if (in_array($user_role, array(2, 7))) : ?>
+                                <!-- @bhavesh11012026 - Query Builder -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/query_builder'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/keyboard-open.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Query Builder</span>
+                                    </a>
+                                </li>
+                                <!-- @bhavesh11012026 End  -->
+                            <?php endif; ?>
+                            <?php
+                            if($can_access_highlights)
+                            {
+                            ?>
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/settings/manage_highlights'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">Manage Highlights</span>
+                                </a>
+                            </li>
+                            <?php
+                            }
+                            ?>
                         </ul>
                     </div>
                     <?php /*else : ?>
@@ -576,6 +610,24 @@ if($module_id){
                     </div>
                     <?php endif; */?>
                 </li>
+                <!-- @bhavesh01122025 - Chat bot -->
+                <?php if (in_array($user_role, array(2))) : ?>
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="javascript:void(0)" class="m-menu__link" id="redirectPredcoUrl">
+                        <img src="<?= site_url(); ?>assets/image_used/story.svg" alt="Chat Bot" class="m-menu__link-icon m-menu__link-icon-img">
+                        <!-- <i class="m-menu__link-bullet">
+                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                            <span></span>
+                        </i> -->
+                        <span class="m-menu__link-text">Chat Bot</span>
+                    </a>
+                </li>
+                <form id="clientRedirectPredcoForm" method="POST" target="_blank" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                    <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
+                    <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
+                </form>
+                <?php endif; ?>
+                <!-- @bhavesh - end -->
                 <!-- #userperson@maulik@16082024 -->
                 <?php if (in_array($user_role, array(2))) : ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">

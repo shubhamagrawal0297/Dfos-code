@@ -86,6 +86,15 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 }
 
+//@mitesh@22122025 - Default value will be selected in date and time related fields
+if ($value->fvf_main_field_type == "DateTime") {
+    $queAnswer = date("Y-m-d H:i:s");
+} else if ($value->fvf_main_field_type == "Date") {
+    $queAnswer = date("Y-m-d");
+} else if ($value->fvf_main_field_type == "Time") {
+    $queAnswer = date("H:i:s");
+}
+
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
 if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
     if (
@@ -188,23 +197,26 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             // print_r($questionJSON);
                             // echo "</pre>";
 
-                            if (!$questionJSON) {
-                                $data->info1->flag = 1;
-                                $data->info2->flag = 1;
-                                $data->info3->flag = 1;
-                                $data->info4->flag = 1;
-                                $data->info5->flag = 1;
-                                $data->info1->color = 'red';
-                                $data->info2->color = 'red';
-                                $data->info3->color = 'red';
-                                $data->info4->color = 'red';
-                                $data->info5->color = 'red';
-                            } else if ($value->is_critical_point_mapping) {
-                                $data->info1->color = 'red';
-                                $data->info2->color = 'red';
-                                $data->info3->color = 'red';
-                                $data->info4->color = 'red';
-                                $data->info5->color = 'red';
+                            if($data)
+                            {
+                                if (!$questionJSON) {
+                                    $data->info1->flag = 1;
+                                    $data->info2->flag = 1;
+                                    $data->info3->flag = 1;
+                                    $data->info4->flag = 1;
+                                    $data->info5->flag = 1;
+                                    $data->info1->color = 'red';
+                                    $data->info2->color = 'red';
+                                    $data->info3->color = 'red';
+                                    $data->info4->color = 'red';
+                                    $data->info5->color = 'red';
+                                } else if ($value->is_critical_point_mapping) {
+                                    $data->info1->color = 'red';
+                                    $data->info2->color = 'red';
+                                    $data->info3->color = 'red';
+                                    $data->info4->color = 'red';
+                                    $data->info5->color = 'red';
+                                }
                             }
                             ?>
                             <?php if ($value->fvf_main_field_info && $data->info1->flag) : ?>
@@ -1022,6 +1034,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             number_min_range="<?= $value->number_min_range ?>"
                             is_number_range="<?= $value->is_number_range ?>"
                             is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
+                            is_remark_outrange="<?= $value->is_remark_outrange ?>"
                             required>
                     <?php }
                     //end
@@ -1174,7 +1187,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             id="audit_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                         <input
                             type="file"
-                            accept=".xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif,.bmp,.txt"
+                            accept=".xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif,.bmp,.txt,.mp4"
                             <?= $value->attachment_upload_limit > 1 ? "multiple" : "" ?>
                             data-is_mandatory="<?= $value->is_attachment_mandatory_required; // @mitesh@20022024#MultipleAttachment 
                                                 ?>"
@@ -1243,7 +1256,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 accept="image/*"
                                 name="answer_multi_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                                 id="answer_file_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                class="required_input form-control multiple_image_input answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 data-max_upload_limit="<?= $value->multi_imageupload_limit; ?>"
                                 data-multi_imageupload_limit="<?= ($answerMultipleImageValue && !empty($answerMultipleImageValue)) ? ($value->multi_imageupload_limit - count($answerMultipleImageValue)) : $value->multi_imageupload_limit; ?>"
                                 data-is_multiimage_mandatory_required="<?= isset($value->is_multiimage_mandatory_required) ? $value->is_multiimage_mandatory_required : 1 ?>"
@@ -1270,8 +1283,80 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <!-- End -->
                     </div>
                 <?php
-                }
-                ?>
+                } else if($value->fvf_main_field_type == "scan_to_api"){ ?>
+                    <!-- //@kiran@02012026#scantoapi -->
+                    <style>
+                        .api-response {
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                            line-height: 1.6;
+                            font-size: 14px;
+                        }
+                        .api-key-value {
+                            padding: 4px 0;
+                            border-bottom: 1px solid #eee;
+                        }
+                        .api-key {
+                            color: #d32f2f;
+                            margin-right: 8px;
+                            min-width: 150px;
+                            display: inline-block;
+                        }
+                        .api-value {
+                            color: #333;
+                        }
+                        .api-item {
+                            background-color: #f8f9fa;
+                            padding: 12px;
+                            border-radius: 4px;
+                            border-left: 3px solid #007bff;
+                        }
+                        .api-object {
+                            background-color: #fff;
+                            padding: 8px;
+                            border-radius: 4px;
+                        }
+                        .api-plain-array {
+                            background-color: #f0f8ff;
+                            padding: 8px;
+                            border-radius: 4px;
+                        }
+                        .api-array-item {
+                            padding: 4px 8px;
+                            border-bottom: 1px dotted #ddd;
+                        }
+                        .api-array-item:last-child {
+                            border-bottom: none;
+                        }                    
+                    </style>
+                    <div class="api-input-group">
+                        <div class="input-group">
+                            <input
+                                type="text"
+                                name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
+                                id="scantoapi_answer_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                value="<?= htmlspecialchars($queAnswer); ?>"
+                                class="required_input form-control api-answer-input"
+                                placeholder="Scanned Answer" 
+                                data-api-url="<?= htmlspecialchars($value->api_url); ?>"
+                                required>
+                            
+                            <div class="input-group-append" style="margin-left: 20px;">
+                                <button
+                                    type="button"
+                                    class="btn btn-primary fetch-api-btn"
+                                    onclick="fetchScanToApiData(<?= $value->fvf_main_field_id; ?>,'<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>')">
+                                    Fetch Data
+                                </button>
+                            </div>
+                        </div>
+                        <div id="scantoapipreview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" 
+                            class="api-preview mt-3 p-3 border rounded bg-light" 
+                            style="min-height: 100px;">
+                            <p class="text-muted mb-0">No data fetched yet. Enter answer and click "Fetch Data".</p>
+                        </div>
+                    </div>
+                    <!-- end@kiran -->
+                <?php } ?>
                 <!-- //Question type if ends -->
 
                 <!-- Answer Extra Option Div -->

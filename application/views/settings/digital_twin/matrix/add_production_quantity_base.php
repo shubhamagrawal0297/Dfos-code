@@ -26,11 +26,11 @@ $this->load->view("layout/header");
 	#sample_1 th:nth-child(1) { min-width: 40px; }
 	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3),  #sample_1 th:nth-child(9), #sample_1 th:nth-child(16) { min-width: 140px; }
 	#sample_1 th:nth-child(5),  #sample_1 th:nth-child(7), #sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(15) { min-width: 75px; }
-	#sample_1 > thead, #sample_2 > thead, #sample_6 > thead{ background-color: #fff; }
+	#sample_1 > thead, #sample_2 > thead, #sample_6 > thead, #sample_7 > thead{ background-color: #fff; }
 	#sample_2_wrapper { margin-top: 0;}
 	div.dt-buttons{ right: 0 !important;}
     button.dt-button { margin-right: 0 !important;}
-    table#sample_1.dataTable.no-footer, table#sample_6.dataTable.no-footer { border-bottom: none !important;}
+    table#sample_1.dataTable.no-footer, table#sample_6.dataTable.no-footer ,table#sample_7.dataTable.no-footer { border-bottom: none !important;}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -230,7 +230,7 @@ $this->load->view("layout/header");
 								<td><?=date('d-m-Y H:i:s',strtotime($row->created_at));?></td>
 								<td>
 									<button type="button" 
-									class="btn btn-status viewDetailBtn" 
+									class="btn btn-status viewDetailBtn" rel= "<?=$row->id?>" 
 									rel_am="<?=($row->active_multipler > 0 ? $row->active_multipler : (!empty($moulddata) ? $moulddata->active_cavities : 0));?>"
 									rel_tpp="<?=$row->total_plan_production;?>"
 									rel_pps="<?=$tt_prod;?>"
@@ -543,6 +543,7 @@ $this->load->view("layout/header");
 						</tbody>
 					</table>
 				</div>
+				<div class="extend_data_div"></div>
             </div>
         </div>
     </div>
@@ -826,13 +827,7 @@ $this->load->view("layout/header");
 	$(document).on("change", ".model-id", function(){
 		var active_multipler = $(this).find("option:selected").attr('rel');
 		var multipler_current = $(this).find("option:selected").attr('data-id');
-		// if(active_multipler > multipler_current){
-		// 	alert("Active multiplier cannot be greater than the multiplier.");
-		// 	$("#active_multipler_1").val(multipler_current);
-		// }else{
-		// 	$("#active_multipler_1").val(active_multipler);
-		// }
-		// alert(multipler_current);
+		
 		if(active_multipler){
 			$("#active_multipler_1").val(active_multipler);
 		}
@@ -858,6 +853,10 @@ $this->load->view("layout/header");
 
 	// @Nilesh@06082025## view detail button click model not showing bugs resolved in amber
 	$("#sample_1").on("click", ".viewDetailBtn", function(){
+
+		var plan_id = $(this).attr('rel');
+		// alert(plan_id);
+
 		var active_multipler = $(this).attr('rel_am');
 		var total_plan_production = $(this).attr('rel_tpp');
 		var planned_production_sec = $(this).attr('rel_pps');
@@ -876,30 +875,23 @@ $this->load->view("layout/header");
 		$(".total_available_min").text(total_available_min);
 		$(".plan_npa").text(plan_npa);
     	$('#viewDetailModel').modal('toggle');
+
+		if(plan_id){
+			$.ajax({
+				type: 'get',
+				url: site_url+'admin/settings/digital_twin/DigitaltwinController/get_plan_extended_data',
+				data:{plan_id:plan_id},   
+				success:function(res){
+					$(".extend_data_div").html(res);
+					// var response = JSON.parse(res);
+					// console.log(response);
+				}
+			});
+		}
+
+		
 	});
 	// end
-
-	//@bhavesh@10062025 - view detail button click
-	// $(".viewDetailBtn").on("click", function(){
-    // 	var active_multipler = $(this).attr('rel_am');
-	// 	var total_plan_production = $(this).attr('rel_tpp');
-	// 	var planned_production_sec = $(this).attr('rel_pps');
-	// 	var production_weight = $(this).attr('rel_ppw');
-	// 	var production_weight_min = $(this).attr('rel_pwm');
-	// 	var production_energy = $(this).attr('rel_pe');
-	// 	var total_available_min = $(this).attr('rel_tam');
-	// 	var plan_npa = $(this).attr('rel_pn');
-
-    // 	$(".active_multipler").text(active_multipler);
-	// 	$(".total_plan_production").text(total_plan_production);
-	// 	$(".planned_production_sec").text(planned_production_sec);
-	// 	$(".production_weight").text(production_weight);
-	// 	$(".production_weight_min").text(production_weight_min);
-	// 	$(".production_energy").text(production_energy);
-	// 	$(".total_available_min").text(total_available_min);
-	// 	$(".plan_npa").text(plan_npa);
-    // 	$('#viewDetailModel').modal('toggle');
-    // });
 
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>

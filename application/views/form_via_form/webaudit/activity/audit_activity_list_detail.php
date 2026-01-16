@@ -44,6 +44,17 @@
                     </h3>
                 </div>
             </div>
+
+            <!-- <div class="btn btn-success expandAll">Expand</div>
+            <div class="btn btn-success collapsedAll">Collapsed</div> -->
+            <!-- <div style="float:right; margin-top:15px;">
+                <div class="btn btn-default expandAll expCollbtn" style="background-color:#F8FAFC">
+                    <text>Expand All</text>
+                    <i class="la la-plus" style="color:#575962; margin-left:5px"></i>
+                </div>
+                
+            </div> -->
+            
         </div>
         <div class="m-portlet__body">
             <div class="row">
@@ -54,7 +65,8 @@
                             'main_form'=>$main_form,
                             'secondary_forms'=>$secondary_forms,
                             'dynamic_labels'=>$dynamic_labels,
-                            'page_screen'=>'audit_detail'
+                            'page_screen'=>'audit_detail',
+                            'showExpandIcon' => true //@bhavesh@31122025 - To hide expand icon
                         ]); ?>
                         <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                         
@@ -225,4 +237,23 @@ function getMultipleSubFormData(form_id, audit_id) {
         });
     }
 }
+
+$(document).on('click', '.expandAll', function() {
+    $('.show .m-accordion__item-head.collapsed').each(function() {
+        $(this).removeClass('collapsed');
+        $(this).next('.m-accordion__item-body').addClass('show');
+    });
+    $(this).find('text').text('Collapse All');
+    $(this).removeClass('expandAll').addClass('collapsedAll');
+});
+
+$(document).on('click', '.collapsedAll', function() {
+    $('.show .m-accordion__item-head').each(function() {
+        if (!$(this).hasClass('collapsed')) {
+            $(this).click();
+        }
+    });
+    $(this).find('text').text('Expand All');
+    $(this).removeClass('collapsedAll').addClass('expandAll');
+});
 </script>

@@ -249,6 +249,7 @@ class FormStandardExcelController extends CI_Controller {
             'number_min_range' => ['default' => 0.0000],
             'number_max_range' => ['default' => 0.0000],
             'is_remark_outrange' => ['default' => 0],
+            'is_outrange_nc_enabled' => ['default' => 0],
             'scoring_min_range' => ['default' => 0],
             'scoring_max_range' => ['default' => 0],
             'scoring_step_range' => ['default' => 0],
@@ -517,7 +518,7 @@ class FormStandardExcelController extends CI_Controller {
             "local_directory_path" => $rowData['local_directory_path'],
             "number_value_label" => $rowData['number_value_label'],
             "is_info_display_view" => $rowData['is_info_display_view'],
-            "is_outrange_nc_enabled" => 0,
+            "is_outrange_nc_enabled" => $rowData['is_outrange_nc_enabled'] ?? 0,
             "created_at" => CURRENT_DATETIME
         );
         
@@ -538,7 +539,12 @@ class FormStandardExcelController extends CI_Controller {
             function ($value) { return $value !== ''; });
         
         $question_options_images_ex = array_filter($rowData['option_image'] ? explode('##', $rowData['option_image']) : []);
-        $question_option_value_ex = array_filter($rowData['options_value'] ? explode('##', $rowData['options_value']) : []);
+        $question_option_value_ex = array_filter(
+            $rowData['options_value'] ? explode('##', $rowData['options_value']) : [],
+            function($value) {
+                return $value !== '' && $value !== null;
+            }
+        ); //@kiran@03122025 - option values allow 0
         
         // Process color flags
         $is_color_flag_ex = [];
@@ -576,7 +582,7 @@ class FormStandardExcelController extends CI_Controller {
                 "fvf_main_field_option_name" => trim($value_op),
                 "fvf_main_field_type" => $rowData['answer_type'],
                 "fvf_main_field_id" => $questionID,
-                "fvf_main_field_option_value" => $question_option_value_ex[$keyop] ?? NULL,
+                "fvf_main_field_option_value" => $question_option_value_ex[$keyop] !== '' ? $question_option_value_ex[$keyop] : NULL,
                 "fvf_main_field_option_image" => $option_image,
                 "is_color_flag" => $is_color_flag_ex[$keyop] ?? '',
                 "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',

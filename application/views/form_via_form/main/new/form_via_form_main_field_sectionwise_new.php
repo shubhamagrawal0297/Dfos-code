@@ -1242,6 +1242,63 @@ if (!$isQuestionCreationAvailable):
                                                         </div>
                                                     <?php endif; ?>
 
+                                                    <!-- //@kiran@02012026#scantoapi - FR - New answer type to be introduced similar to API answer type in which QR details can be fetched and be displayed -->
+                                                    <?php if ($qvalue->answer_type == 'scan_to_api') : ?>
+                                                        <div id="scanToApiOption_<?= $qvalue->question_id ?>" class="scan_to_api">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">Scan To Api Option</h5>
+                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="m-portlet__body">
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="form-group">
+                                                                                        <label class="form-label fw-bold mb-2">Scan View Type</label>
+                                                                                        <div class="m-radio-inline mt-2">
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="4" <?= $qvalue->api_view_type == 4 ? 'checked' : ''; ?> /> Textbox
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="2" <?= $qvalue->api_view_type == 2 ? 'checked' : ''; ?> /> Qrcode
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="3" <?= $qvalue->api_view_type == 3 ? 'checked' : ''; ?> /> Barcode
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="form-group">
+                                                                                        <label class="form-label">Scan To Api URL<span id="alert">*</span></label>
+                                                                                        <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
+                                                                                        <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                            <div class="m-form__actions">
+                                                                                <div class="row">
+                                                                                    <div class="col-12">
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                    <!-- end@kiran -->
+
                                                     <?php if ($qvalue->answer_type == 'Linked') : ?>
                                                         <div id="linkedOption_<?= $qvalue->question_id ?>" class="Linked linkedOptionClass">
                                                             <div class="row col-md-12">
@@ -2117,16 +2174,15 @@ if (!$isQuestionCreationAvailable):
                                             <div class="col-md-4">
                                                 <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                                                     <div class="col-md-8 btn-group pr-0">
-                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>,1)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                            <option value="Textbox" data-rel='assets/image_used/texr_blue.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                             <option value="DateTime" data-rel='assets/image_used/datetime_blue.png' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
                                                             <option value="Date" data-rel='assets/image_used/date_blue.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
-
                                                             <option value="Time" data-rel='assets/image_used/datetime_blue.png' <?= ($qvalue->answer_type == 'Time') ? 'selected' : ''; ?>> Time</option>
                                                             <option value="no_answer_type" data-rel='assets/image_used/NoAnswer_Blue.png' <?= ($qvalue->answer_type == 'no_answer_type') ? 'selected' : ''; ?>>No Answer Type</option>
                                                             <option value="Checkbox" data-rel='assets/image_used/check-box_blue.svg' <?= ($qvalue->answer_type == 'Checkbox') ? 'selected' : ''; ?>>Checkbox</option>
                                                             <option value="Dropdown" data-rel='assets/image_used/drodown_blue.svg' <?= ($qvalue->answer_type == 'Dropdown') ? 'selected' : ''; ?>>Dropdown</option>
                                                             <option value="Number" data-rel='assets/image_used/number_blue.svg' <?= ($qvalue->answer_type == 'Number') ? 'selected' : ''; ?>>Number</option>
-                                                            <option value="Textbox" data-rel='assets/image_used/texr_blue.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                             <option value="Scoring" data-rel='assets/image_used/slider_blue.svg' <?= ($qvalue->answer_type == 'Scoring') ? 'selected' : ''; ?>>Scoring</option>
                                                             <option value="Radio" data-rel='assets/image_used/radiobutton_blue.svg' <?= ($qvalue->answer_type == 'Radio') ? 'selected' : ''; ?>>Radio</option>
                                                             <option value="Resource" data-rel='assets/image_used/resources_blue.svg' <?= ($qvalue->answer_type == 'Resource') ? 'selected' : ''; ?>>Resource</option>
@@ -2148,6 +2204,7 @@ if (!$isQuestionCreationAvailable):
                                                             <option value="ExternalApi" data-rel='assets/image_used/api_blue.png' <?= ($qvalue->answer_type == 'ExternalApi') ? 'selected' : ''; ?>>External API</option>
                                                             <option value="Shift" data-rel='assets/image_used/shift_blue.png' <?= ($qvalue->answer_type == 'Shift') ? 'selected' : ''; ?>>Shift</option>
                                                             <option value="DrillDown" data-rel='assets/image_used/drill_down.png' <?= ($qvalue->answer_type == 'DrillDown') ? 'selected' : ''; ?>>DrillDown</option>
+                                                            <option value="scan_to_api" data-rel='assets/image_used/scan-barcode.svg' <?= ($qvalue->answer_type == 'scan_to_api') ? 'selected' : ''; ?>>Scan To Api</option>
                                                         </select>
                                                         <a class="btn btn-secondary" id='popData<?= $qvalue->question_id ?>' onclick="showDataPopUp(<?= $qvalue->question_id ?>)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                                                     </div>
@@ -2619,6 +2676,61 @@ if (!$isQuestionCreationAvailable):
                                             </div>
                                         </div>
                                     </div>
+
+                                    <!-- //@kiran@02012026#scantoapi -->
+                                    <div id="scanToApiOption">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Scan To Api Option</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="m-portlet__body">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label class="form-label fw-bold mb-2">Scan View Type</label>
+                                                                    <div class="m-radio-inline mt-2">
+                                                                        <label class="m-radio">
+                                                                            <input type="radio" name="api_view_type[]" value="4" /> Textbox
+                                                                            <span></span>
+                                                                        </label>
+                                                                        <label class="m-radio">
+                                                                            <input type="radio" name="api_view_type[]" value="2" /> Qrcode
+                                                                            <span></span>
+                                                                        </label>
+                                                                        <label class="m-radio">
+                                                                            <input type="radio" name="api_view_type[]" value="3" /> Barcode
+                                                                            <span></span>
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label class="form-label">Scan To Api URL<span id="alert">*</span></label>
+                                                                    <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[]" value="" required="">
+                                                                    <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="m-portlet__foot m-portlet__foot--fit">
+                                                        <div class="m-form__actions">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- end@kiran -->
 
                                     <div id="linkedOption" class="linkedOptionClass">
                                         <div class="row col-md-12">
@@ -3462,14 +3574,14 @@ if (!$isQuestionCreationAvailable):
                         <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                             <div class="col-md-8 btn-group pr-0">
                                 <select class="form-control m-input " onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
-                                    <option data-rel='assets/image_used/datetime_blue.png' selected value="DateTime">DateTime</option>
+                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox" selected>Textbox</option>
+                                    <option data-rel='assets/image_used/datetime_blue.png' value="DateTime">DateTime</option>
                                     <option data-rel='assets/image_used/date_blue.svg' value="Date">Date</option>
                                     <option data-rel='assets/image_used/datetime_blue.png' value="Time">Time</option>
                                     <option data-rel='assets/image_used/NoAnswer_Blue.png' value="no_answer_type">No Answer Type</option>
                                     <option data-rel='assets/image_used/check-box_blue.svg' value="Checkbox">Checkbox</option>
                                     <option data-rel='assets/image_used/drodown_blue.svg' value="Dropdown">Dropdown</option>
                                     <option data-rel='assets/image_used/number_blue.svg' value="Number">Number</option>
-                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox">Textbox</option>
                                     <option data-rel='assets/image_used/slider_blue.svg' value="Scoring">Scoring</option>
                                     <option data-rel='assets/image_used/radiobutton_blue.svg' value="Radio">Radio</option>
                                     <option data-rel='assets/image_used/resources_blue.svg' value="Resource">Resource</option>
@@ -3491,6 +3603,7 @@ if (!$isQuestionCreationAvailable):
                                     <option data-rel='assets/image_used/api_blue.png' value="ExternalApi">External API</option>
                                     <option data-rel='assets/image_used/shift_blue.png' value="Shift">Shift</option>
                                     <option data-rel='assets/image_used/drill_down.png' value="DrillDown">Drilldown</option>
+                                    <option data-rel="assets/image_used/scan-barcode.svg" value="scan_to_api">Scan To Api</option>
                                 </select>
                                 <a class="btn btn-secondary popData" onclick="showDataPopUp(1)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                             </div>
@@ -4047,14 +4160,14 @@ if (!$isQuestionCreationAvailable):
                         <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                             <div class="col-md-8 btn-group pr-0">
                                 <select class="form-control m-input " onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
-                                    <option data-rel='assets/image_used/datetime_blue.png' selected value="DateTime">DateTime</option>
+                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox" selected>Textbox</option>
+                                    <option data-rel='assets/image_used/datetime_blue.png' value="DateTime">DateTime</option>
                                     <option data-rel='assets/image_used/date_blue.svg' value="Date">Date</option>
                                     <option data-rel='assets/image_used/datetime_blue.png' value="Time">Time</option>
                                     <option data-rel='assets/image_used/NoAnswer_Blue.png' value="no_answer_type">No Answer Type</option>
                                     <option data-rel='assets/image_used/check-box_blue.svg' value="Checkbox">Checkbox</option>
                                     <option data-rel='assets/image_used/drodown_blue.svg' value="Dropdown">Dropdown</option>
                                     <option data-rel='assets/image_used/number_blue.svg' value="Number">Number</option>
-                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox">Textbox</option>
                                     <option data-rel='assets/image_used/slider_blue.svg' value="Scoring">Scoring</option>
                                     <option data-rel='assets/image_used/radiobutton_blue.svg' value="Radio">Radio</option>
                                     <option data-rel='assets/image_used/resources_blue.svg' value="Resource">Resource</option>
@@ -4076,6 +4189,7 @@ if (!$isQuestionCreationAvailable):
                                     <option data-rel='assets/image_used/api_blue.png' value="ExternalApi">External API</option>
                                     <option data-rel='assets/image_used/shift_blue.png' value="Shift">Shift</option>
                                     <option data-rel='assets/image_used/drill_down.png' value="DrillDown">DrillDown</option>
+                                    <option data-rel="assets/image_used/scan-barcode.svg" value="scan_to_api">Scan To Api</option>
                                 </select>
                                 <a class="btn btn-secondary popData" onclick="showDataPopUp(1)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                             </div>
@@ -4343,7 +4457,7 @@ if (!$isQuestionCreationAvailable):
     }
 
     //vipin
-    function showDataPopUp(question_id) {
+    function showDataPopUp(question_id,isanswertypedrp=null) {
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
 
@@ -4633,7 +4747,14 @@ if (!$isQuestionCreationAvailable):
                 // html.find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
                 $('#textbox_model_view').html('');
                 $('.textbox_model_view').html($('#QuestionOptions #TextboxOption').clone());
-                $('#textboxSettingModel').modal('toggle');
+                
+                //$('#textboxSettingModel').modal('toggle');
+                //@kiran@09122025 - Hide textbox setting modal on the basis while select answer type
+                if (isanswertypedrp == null) {
+                    $('#textboxSettingModel').modal('toggle');
+                }
+                //end@kiran
+                
                 $('.textbox_model_view').find('[name="type_settings_value[]"]').attr('name', 'type_settings_value[' + id_split[1] + ']');
                 $('.textbox_model_view').attr('data-rel', id_split[1]);
                 $('.textbox_model_view').find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
@@ -4722,6 +4843,14 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
             }
 
+            //@kiran@02012026#scantoapi
+            if (inputType == 'scan_to_api') {
+                var html = $('#QuestionOptions #scanToApiOption').clone();
+                html.find('[name="api_url[]"]').attr('name', 'api_url[' + id_split[1] + ']');
+                html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
+            }
+            //end@kiran
+
             if (inputType == 'QrBarCode') {
                 // var html = '';    
                 html = $('#QuestionOptions #qrCodeOption').clone();
@@ -4770,7 +4899,15 @@ if (!$isQuestionCreationAvailable):
 
             if (html != '') {
                 $('#' + eleID + ' .hiddenTypes1 .modalBodyContent').html(html);
-                $('#' + eleID + ' .modal').show();
+                
+                //$('#' + eleID + ' .modal').show(); //@kiran@22122025 - Line commented : Hide Setting popup for number answer type on selection
+                //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+                if(isanswertypedrp && inputType == 'Number'){
+                    $('#' + eleID + ' .modal').hide();
+                }else{
+                    $('#' + eleID + ' .modal').show();
+                }
+                //end@kiran@22122025
                 if (inputType == 'Resource') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_resources').select2({
                         placeholder: 'Select Resource'
@@ -5017,11 +5154,15 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
-            onchange: 'showDataPopUp(' + newEle + ')',
+            onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
-        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');
-        answerTypes.find('[value="DateTime"]').prop('checked', true);
+        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');//@kiran@22122025 - Line commmented : Hide Setting popup for number answer type on selection
+        //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+        answerTypes.find('#popData').attr('id','popData'+newEle);
+        answerTypes.find('#popData'+newEle).attr('onclick', 'showDataPopUp(' + newEle + ')');
+        //end@kiran
+        answerTypes.find('[value="Textbox"]').prop('checked', true);
 
 
         lastDiv.after(answerTypes);
@@ -5919,6 +6060,14 @@ if (!$isQuestionCreationAvailable):
         } else {
             $("#" + eleID + " #apiOption").css("display", "none");
         }
+
+        //@kiran@02012026#scantoapi
+        if (answer_type == 'scan_to_api') {
+            $("#" + eleID + " #scanToApiOption").css("display", "flex");
+        } else {
+            $("#" + eleID + " #scanToApiOption").css("display", "none");
+        }
+        //end@kiran
 
         if (answer_type == 'Linked') {
             $("#" + eleID + " #linkedOption").css("display", "flex");

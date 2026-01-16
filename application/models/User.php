@@ -1363,6 +1363,12 @@ class User extends CI_Model
                 if ($moduleData) {
                     $sessionData = $this->session->userdata("is_user_logged_in");
 
+                    //@kiran@01122025#showExpireOnModuleclick - Migration to add 'show_expiry_alert_on_click' column to 'modules' table
+                    if($moduleData->show_expiry_alert_on_click == 1){
+                        redirect('admin/dashboard/new?clear=1');
+                    }
+                    //end@kiran
+
                     #Set last selected module data into session
                     $sessionData['module_id'] = $moduleData->module_id;
                     $sessionData['module_insert_id'] = $moduleData->module_id;

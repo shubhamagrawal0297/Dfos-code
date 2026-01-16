@@ -385,8 +385,6 @@ $this->load->view("layout/header");
 				</div> -->
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <div class="m-portlet__body">
-                    
-
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
@@ -671,11 +669,6 @@ $this->load->view("layout/header");
                     </div>
                 </form>
             </div>
-            <!-- <div class="modal-footer">
-                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
-                    Submit
-                </button>
-            </div> -->
         </div>
     </div>
 </div>
@@ -722,11 +715,6 @@ $this->load->view("layout/header");
                     </div>
                 </form>
             </div>
-            <!-- <div class="modal-footer">
-                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
-                    Submit
-                </button>
-            </div> -->
         </div>
     </div>
 </div>
@@ -868,6 +856,13 @@ $this->load->view("layout/header");
                             body: function(data, row, column, node) {
                                 var table = $.fn.dataTable.Api('#sample_1');
                                 var rowData = table.row($(node).closest('tr')).data();
+
+                                //@kiran@03122025 - Datatable export issue for checksheet name column showing view-more in excel
+                                let exportData = $(node).find('[data-export]').attr('data-export');
+                                if (exportData) {
+                                    return exportData;
+                                }
+                                //end@kiran
                                 
                                 // Get the actual DOM node instead of HTML string
                                 var cellContent = $(node).text().trim();    
@@ -1176,9 +1171,9 @@ $this->load->view("layout/header");
 
                         let datanew = encodeURIComponent(data);
 
-                        // HTML structure for truncated name with "View more" functionality
+                        // HTML structure for truncated name with "View more" functionality //@kiran@03122025 - Datatable export issue for checksheet name column showing view-more in excel - added data-export attribute
                         let viewMoreHtml = `
-                            <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;">${truncatedData}</span>
+                            <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;" data-export="${data}">${truncatedData}</span>
                             <span class="formNameFull${fvf_main_form_id}" style="display: none; white-space: normal;">${data}</span>
                             <a href="javascript:void(0);" onclick="toggleViewMore(${fvf_main_form_id})" 
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 10px; color: blue;white-space: nowrap;">View more</a>
@@ -1605,7 +1600,7 @@ $this->load->view("layout/header");
                 success: function(response) {
                     // $('#formName' + fvf_main_form_id).html(newfname);
                     // $('.editIconval' + fvf_main_form_id).data('name', newfname);
-                    location.reload();
+                    // location.reload();
 
                 },
             });

@@ -475,11 +475,12 @@
             display: block;
         }
         .tab-container {
+            margin-top:12px;
             display: flex;
             background: #F8FAFC;
-            padding: 9px 9px 1px;
-            border-radius: 8px 8px 0 0;
-            border: 1px solid #F1F3F9;
+            padding: 1px !important;
+            border-radius: 0 !important;
+            border: 0px !important;
         }
 
         .tab-bar {
@@ -591,7 +592,7 @@
             width: 68px;
         }
 
-        .homeTitle { position: absolute; margin-top: 64px; font-size: 20px; color: #fff; font-weight: bold; margin-left: 16px; }
+        .homeTitle { position: absolute; margin-top: 26px; font-size: 20px; color: #fff; font-weight: bold; margin-left: 23px; }
         .btn-active:hover {
             background-color: #32936F29 !important;
             color: #519C66 !important;

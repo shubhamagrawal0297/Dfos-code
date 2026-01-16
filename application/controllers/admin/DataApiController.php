@@ -7,6 +7,7 @@ class DataApiController extends CI_Controller
     {
         parent::__construct();
         $this->load->model('Sitefunction');
+        $this->load->model('SitefunctionIot');
         $this->load->model('ImageUpload');
         $this->load->helper('directory');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
@@ -321,6 +322,9 @@ class DataApiController extends CI_Controller
         $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
+
+        // Redirect to appropriate page
+        $url_redirect = 'admin/data_api';
         
         $api_name         = $this->input->post("api_url");
         $api_description  = $this->input->post("api_description");
@@ -329,7 +333,7 @@ class DataApiController extends CI_Controller
         $requested_method = $this->input->post("request_type") ?? 'GET';
         
          // Validate request method        
-        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'VALIDATION', 'DELETE'])) {
+        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'VALIDATION', 'INSERT', 'DELETE'])) {
             die("Invalid request type specified.");
         }
 
@@ -388,6 +392,10 @@ class DataApiController extends CI_Controller
         $modifiedCode = "";     // Initialize modified code variable for condition handling
         $formData = "";
         $querySections = '';
+        $debugStatus = '';
+        $dbConnction = "
+                \$this->db = \$this->ci->load->database('readonly', TRUE);
+            ";
         
         // Extract user code
         if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
@@ -516,10 +524,10 @@ class DataApiController extends CI_Controller
         }
 
         // Clean up the code by removing comments
-        $code = $this->removeCommentLines(($requested_method != 'VALIDATION') ? $code : '');
+        $code = $this->removeCommentLines(!in_array($requested_method, array('VALIDATION', 'INSERT')) ? $code : '');
 
         // If not validation api, wrap the query execution and response handling
-        if ($requested_method != 'VALIDATION') {
+        if (in_array($requested_method, array('POST','GET'))) {
             $querySections = "
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
@@ -551,6 +559,149 @@ class DataApiController extends CI_Controller
             ";
         }
 
+        if($requested_method == 'INSERT'){
+            // For INSERT method, the code is directly the query
+            $tableFetch = $this->input->post("table_name");
+            $tableName = $tableFetch[0] ?? '';
+            // Validate table name
+            if(empty($tableName) || !preg_match('/^[a-zA-Z0-9_]+$/', $tableName)) {
+                $this->session->set_flashdata('error', "Invalid table name specified for INSERT method.");
+                if($edit_file && $edit_file != ''){
+                    $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                }
+                redirect($url_redirect);
+            }
+
+            $dataModel = $this->SitefunctionIot->get_data_by_id("data_model","data_model_table_name",$tableName,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+            if(!$dataModel){
+                $this->session->set_flashdata('error', "Data model not found for the specified table: " . $tableName);
+                if($edit_file && $edit_file != ''){
+                    $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                }
+                redirect($url_redirect);
+            }
+
+            // Check whether table exists
+            if (!$this->db->table_exists($tableName)) {
+                $this->session->set_flashdata('error', "Specified table does not exist: " . $tableName);
+                if($edit_file && $edit_file != ''){
+                    $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                }
+                redirect($url_redirect);
+            }
+
+            $dbConnction = "
+                \$this->db = \$this->ci->load->database('postApiUser', TRUE);
+            ";
+            $debugStatus = "
+                \$this->db->db_debug = FALSE;
+            ";
+
+            $querySections = " 
+                \$tableName = \"{$tableName}\";
+
+                // Check whether table exists
+                if (!\$this->db->table_exists(\$tableName)) {
+                    http_response_code(500);
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Specified table does not exist: ' . \$tableName,
+                        'data' => ['records' => []]
+                    ]);
+                    die;
+                }
+
+                // Get columns of the table
+                \$allowed_columns = \$this->db->list_fields(\$tableName);
+
+                // Prepare data array from form data
+                \$data_array = json_decode(\$jsonFormData, true);
+
+                \$referenceID = \$this->SitefunctionIot->get_data_by_id(\$tableName,'reference_audit_id','EX_','reference_audit_id',array('deleted_at'=>'0000-00-00 00:00:00'),'id','DESC','1','row',true);
+                
+                if(\$referenceID && !empty(\$referenceID->reference_audit_id)){
+                    \$ref = explode('_',\$referenceID->reference_audit_id);
+                    \$reference_audit_id = 'EX_'.intval(\$ref[1]+1);
+                }else{
+                    \$reference_audit_id = 'EX_1';
+                }
+                
+                // Filter data to include only allowed columns
+                \$filtered_data = [];
+                foreach (\$data_array as \$record) {
+                    // include created_at, updated_at, deleted_at fields in \$record
+                    \$record['created_at'] = date(\"Y-m-d H:i:s\");
+                    \$record['updated_at'] = date(\"Y-m-d H:i:s\");
+                    \$record['deleted_at'] = \"0000-00-00 00:00:00\";
+                    \$record['reference_audit_id'] = \$reference_audit_id;
+                    \$filtered_record = array_intersect_key(\$record, array_flip(\$allowed_columns));
+                    
+                    // Then add missing columns with NULL
+                    //\$missing_columns = array_diff(\$allowed_columns, array_keys(\$filtered_record));
+                    // foreach (\$missing_columns as \$column) {
+                    //     \$filtered_record[\$column] = ''; // or NULL based on your requirement
+                    // }
+
+                    if (!empty(\$filtered_record)) {
+                        \$filtered_data[] = \$filtered_record;
+                    }
+                }
+                // Now you can use \$filtered_data for your insert operation
+                //echo '<pre>';print_r(\$filtered_data);die;
+                if (empty(\$filtered_data)) {
+                    http_response_code(404);
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'No valid data to insert...',
+                        'data' => ['records' => []]
+                    ]);
+                    die;
+                }
+                
+                try {
+                    \$queryResult = \$this->db->insert_batch(\$tableName, \$filtered_data);
+                    \$dbError = \$this->db->error();
+                    if (!empty(\$dbError['code'])) {
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Some column are missing or invalid',
+                            'error' => \$dbError,
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+                    
+                    if (\$queryResult === false) {
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Insert failed: ' . print_r(\$dbError, true),
+                            'error' => \$dbError,
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+                    \$result = ['status' => 'success', 'message' => 'Successfully inserted!', 'data' => ['records' => \$queryResult ]];
+                    
+                } catch (Exception \$e) {
+                    http_response_code(500);
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Insert failed: ' . \$e->getMessage(),
+                        'error' => \$e->getMessage(),
+                        'data' => ['records' => []]
+                    ]);
+                    die;
+                }
+            ";
+        }
+
         // Insert into database
         $insert_data = array(
             "name"          => $className,
@@ -559,7 +710,7 @@ class DataApiController extends CI_Controller
             "company_id"  => $this->company_id ?? 0, // replace with your session value
             //"user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
-            "parameters"    => json_encode($this->input->post("argument_key") ?? []),
+            "parameters"    => ($requested_method == 'INSERT') ? json_encode($this->input->post("table_name")) : (json_encode($this->input->post("argument_key") ?? [])),
         );
 
         if($edit_file && $edit_file != ''){
@@ -575,6 +726,182 @@ class DataApiController extends CI_Controller
             $this->db->insert('dataAPi', $insert_data);
         }
 
+        $methodFunction = '';
+        if($requested_method != 'INSERT'){
+            $methodFunction = <<<'CODE'
+            // Extract answer by field ID from JSON data
+            function getAnswerByFieldId($jsonData, $fieldId) {
+                $formData = json_decode($jsonData, true);
+                $answers = [];
+                // loop through sections and questions to find the answer
+                foreach ($formData as $section) {
+                    $sectionId = 0; // Initialize section ID
+                    // loop through question_array which is an array of arrays
+                    foreach ($section['question_array'] as $questionGroup) {
+                        // loop through each question in the group
+                        foreach ($questionGroup as $question) {
+                            // Check if the question has the desired field ID
+                            if ($question['fvf_main_field_id'] == $fieldId) {
+                                //return $question['answer']; // Return the answer if found
+                                // Repeat question processing
+                                $answers[] = [
+                                    'answer' => $question['answer'],
+                                    'repeat_id' => $question['question_repeat_id'],
+                                    'section_id' => $sectionId++,   // Include section ID if needed
+                                    'full_question' => $question
+                                ];
+                            }
+                        }
+                    }
+                }
+                //return null; // Return null if not found
+                return $answers;
+            }
+
+            // Extract answer optional question ID from JSON data
+            function getOptionQuestionAnswerByFieldId($jsonData, $optQuestionId) {
+                $formData = json_decode($jsonData, true);
+                $answers = []; 
+
+                // loop through sections and questions to find the answer
+                foreach ($formData as $section) {
+                    $sectionId = 0; // Initialize section ID
+                    // loop through question_array which is an array of arrays
+                    foreach ($section['question_array'] as $questionGroup) {
+                        // loop through each question in the group
+                        foreach ($questionGroup as $question) {
+                            // Check if this question has option_question_answer data
+                            if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                                // Loop through option_question_answer to find the matching opt_question_id
+                                foreach ($question['option_question_answer'] as $optAnswer) {
+                                    if ($optAnswer['opt_question_id'] == $optQuestionId) {
+                                        //return $optAnswer['fvf_main_op_quest_answer'];
+                                        // Repeat question processing
+                                        $answers[] = [
+                                            'answer' => $optAnswer['fvf_main_op_quest_answer'],
+                                            'repeat_id' => $question['question_repeat_id'],
+                                            'section_id' => $sectionId++,   // Include section ID if needed
+                                            'main_answer' => $question['answer'], // Include main dropdown value
+                                            'full_question' => $question
+                                        ];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                //return null; // Return null if not found
+                return $answers;
+            }
+
+            // Generic function to get value by key from JSON data
+            function getValueFromJson($data, $key, $firstOnly = true) {
+                // Decode JSON string if necessary
+                if (is_string($data)) {
+                    $data = json_decode($data, true);
+                }
+
+                if (!is_array($data)) {
+                    return null; // not valid JSON
+                }
+
+                $results = [];
+
+                // Recursive search helper
+                $findKeyRecursive = function($array) use (&$findKeyRecursive, $key, &$results, $firstOnly) {
+                    foreach ($array as $k => $v) { // Loop through each key-value pair
+                        if ($k === $key) {  // Check for key match
+                            $results[] = $v;    // Store the value
+                            if ($firstOnly) 
+                                return true; // stop after first match
+                        }
+
+                        if (is_array($v)) { // Recurse into arrays
+                            $found = $findKeyRecursive($v);    // Recursive call
+                            if ($firstOnly && $found) return true;
+                        }
+                    }
+                    return false;
+                };
+                // Start recursive search
+                $findKeyRecursive($data);
+
+                if ($firstOnly) {
+                    return !empty($results) ? reset($results) : null;
+                }
+                
+                return $results;
+            }
+
+            // Sum values by field ID from JSON data
+            function getSumByFieldId($jsonData, $fieldId) {
+                $totalSum = 0;
+
+                if (is_string($jsonData)) {
+                    $jsonData = json_decode($jsonData, true);
+                }
+
+                if (!is_array($jsonData)) {
+                    return 0; // not valid JSON
+                }
+                
+                // Iterate through each section
+                foreach ($jsonData as $section) {
+                    // Iterate through each question in the question_array
+                    foreach ($section['question_array'] as $questionGroup) {
+                        foreach ($questionGroup as $question) {
+                            // Check if this question matches the target field ID
+                            if ($question['fvf_main_field_id'] == $fieldId) {
+                                
+                                // Check if this question has option_question_answer
+                                if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
+                                    // Sum from fvf_main_op_quest_answer
+                                    foreach ($question['option_question_answer'] as $optionAnswer) {
+                                        if (isset($optionAnswer['fvf_main_op_quest_answer']) && is_numeric($optionAnswer['fvf_main_op_quest_answer'])) {
+                                            $totalSum += (float)$optionAnswer['fvf_main_op_quest_answer'];
+                                        }
+                                    }
+                                } else {
+                                    // Sum from answer field (if it's numeric)
+                                    if (isset($question['answer']) && is_numeric($question['answer'])) {
+                                        $totalSum += (float)$question['answer'];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                return $totalSum;
+            }
+
+            // Extract answer by question ID from JSON data
+            function getAnswerByQuestionId($jsonData, $questionId) {
+                if (is_string($jsonData)) {
+                    $jsonData = json_decode($jsonData, true);
+                }
+                
+                if (!is_array($jsonData)) {
+                    return null;
+                }
+                
+                foreach ($jsonData as $group) {
+                    if (is_array($group)) {
+                        foreach ($group as $item) {
+                            if (isset($item['question_id']) && $item['question_id'] == $questionId) {
+                                return $item['answer'] ?? null;
+                            }
+                        }
+                    }
+                }
+                
+                return null;
+            }
+
+CODE;
+
+        }
+
         // Boilerplate template for API
         $template = <<<'PHP'
 <?php
@@ -588,184 +915,22 @@ class {$className}
         // Get CI instance from wrapper
         if (function_exists('get_instance')) {
             $this->ci =& get_instance();
-            $this->db = $this->ci->load->database('readonly', TRUE);
+            // Load database connection
+            {$dbConnction}
+
+            // Load necessary models, libraries, helpers
             $this->Sitefunction = $this->ci->Sitefunction;
+            $this->SitefunctionIot = $this->ci->SitefunctionIot;
             
             // Get token and user_id from headers
             $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
             $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
+
+            {$debugStatus}
         } 
     }
-
-    // Extract answer by field ID from JSON data
-    function getAnswerByFieldId($jsonData, $fieldId) {
-        $formData = json_decode($jsonData, true);
-        $answers = [];
-        // loop through sections and questions to find the answer
-        foreach ($formData as $section) {
-            $sectionId = 0; // Initialize section ID
-            // loop through question_array which is an array of arrays
-            foreach ($section['question_array'] as $questionGroup) {
-                // loop through each question in the group
-                foreach ($questionGroup as $question) {
-                    // Check if the question has the desired field ID
-                    if ($question['fvf_main_field_id'] == $fieldId) {
-                        //return $question['answer']; // Return the answer if found
-                        // Repeat question processing
-                        $answers[] = [
-                            'answer' => $question['answer'],
-                            'repeat_id' => $question['question_repeat_id'],
-                            'section_id' => $sectionId++,   // Include section ID if needed
-                            'full_question' => $question
-                        ];
-                    }
-                }
-            }
-        }
-        //return null; // Return null if not found
-        return $answers;
-    }
-
-    // Extract answer optional question ID from JSON data
-    function getOptionQuestionAnswerByFieldId($jsonData, $optQuestionId) {
-        $formData = json_decode($jsonData, true);
-        $answers = []; 
-
-        // loop through sections and questions to find the answer
-        foreach ($formData as $section) {
-            $sectionId = 0; // Initialize section ID
-            // loop through question_array which is an array of arrays
-            foreach ($section['question_array'] as $questionGroup) {
-                // loop through each question in the group
-                foreach ($questionGroup as $question) {
-                    // Check if this question has option_question_answer data
-                    if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
-                        // Loop through option_question_answer to find the matching opt_question_id
-                        foreach ($question['option_question_answer'] as $optAnswer) {
-                            if ($optAnswer['opt_question_id'] == $optQuestionId) {
-                                //return $optAnswer['fvf_main_op_quest_answer'];
-                                // Repeat question processing
-                                $answers[] = [
-                                    'answer' => $optAnswer['fvf_main_op_quest_answer'],
-                                    'repeat_id' => $question['question_repeat_id'],
-                                    'section_id' => $sectionId++,   // Include section ID if needed
-                                    'main_answer' => $question['answer'], // Include main dropdown value
-                                    'full_question' => $question
-                                ];
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        //return null; // Return null if not found
-        return $answers;
-    }
-
-    // Generic function to get value by key from JSON data
-    function getValueFromJson($data, $key, $firstOnly = true) {
-        // Decode JSON string if necessary
-        if (is_string($data)) {
-            $data = json_decode($data, true);
-        }
-
-        if (!is_array($data)) {
-            return null; // not valid JSON
-        }
-
-        $results = [];
-
-        // Recursive search helper
-        $findKeyRecursive = function($array) use (&$findKeyRecursive, $key, &$results, $firstOnly) {
-            foreach ($array as $k => $v) { // Loop through each key-value pair
-                if ($k === $key) {  // Check for key match
-                    $results[] = $v;    // Store the value
-                    if ($firstOnly) 
-                        return true; // stop after first match
-                }
-
-                if (is_array($v)) { // Recurse into arrays
-                    $found = $findKeyRecursive($v);    // Recursive call
-                    if ($firstOnly && $found) return true;
-                }
-            }
-            return false;
-        };
-        // Start recursive search
-        $findKeyRecursive($data);
-
-        if ($firstOnly) {
-            return !empty($results) ? reset($results) : null;
-        }
-        
-        return $results;
-    }
-
-    function getSumByFieldId($jsonData, $fieldId) {
-        $totalSum = 0;
-
-        if (is_string($jsonData)) {
-            $jsonData = json_decode($jsonData, true);
-        }
-
-        if (!is_array($jsonData)) {
-            return 0; // not valid JSON
-        }
-        
-        // Iterate through each section
-        foreach ($jsonData as $section) {
-            // Iterate through each question in the question_array
-            foreach ($section['question_array'] as $questionGroup) {
-                foreach ($questionGroup as $question) {
-                    // Check if this question matches the target field ID
-                    if ($question['fvf_main_field_id'] == $fieldId) {
-                        
-                        // Check if this question has option_question_answer
-                        if (isset($question['option_question_answer']) && !empty($question['option_question_answer'])) {
-                            // Sum from fvf_main_op_quest_answer
-                            foreach ($question['option_question_answer'] as $optionAnswer) {
-                                if (isset($optionAnswer['fvf_main_op_quest_answer']) && is_numeric($optionAnswer['fvf_main_op_quest_answer'])) {
-                                    $totalSum += (float)$optionAnswer['fvf_main_op_quest_answer'];
-                                }
-                            }
-                        } else {
-                            // Sum from answer field (if it's numeric)
-                            if (isset($question['answer']) && is_numeric($question['answer'])) {
-                                $totalSum += (float)$question['answer'];
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        return $totalSum;
-    }
-
     
-    // Add this function to your class
-    function getAnswerByQuestionId($jsonData, $questionId) {
-        if (is_string($jsonData)) {
-            $jsonData = json_decode($jsonData, true);
-        }
-        
-        if (!is_array($jsonData)) {
-            return null;
-        }
-        
-        foreach ($jsonData as $group) {
-            if (is_array($group)) {
-                foreach ($group as $item) {
-                    if (isset($item['question_id']) && $item['question_id'] == $questionId) {
-                        return $item['answer'] ?? null;
-                    }
-                }
-            }
-        }
-        
-        return null;
-    }
-    
+    {$methodFunction}
     
     public function index($token = "", $user_id="")
     {
@@ -793,6 +958,9 @@ class {$className}
 
             if($method == 'POST') {
                 $selecteValues = $this->ci->input->post('selected_values');
+                $sectionKey = $this->ci->input->post('current_section_key');
+                $exclude_same_option = false;
+
                 if (!empty($selecteValues)) {
                     // Decode JSON to array
                     $selecteValues = json_decode($selecteValues, true);
@@ -809,6 +977,35 @@ class {$className}
                         $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
                         $$safe_key = $value;
                     }
+
+                    $current_section_data = $selecteValues[$sectionKey];  // Get current section data.
+                    $currentQuestions = $current_section_data[0]['question_id']; // Get current questions.
+                    
+                    
+                    // Check if drilldoem exclude same option for current question is enabled from using query.
+                    $drilldownExcludeQry = 'SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE drilldown_relational_qn_id = '.$currentQuestions.' and drilldown_exclude_same_option = 1 LIMIT 1';
+                    $drilldownExcludeResult = $this->db->query($drilldownExcludeQry);
+                    if($drilldownExcludeResult && $drilldownExcludeResult->num_rows() > 0){
+                        $exclude_same_option = true;
+                        $drilldownExcludeData = $drilldownExcludeResult->row_array();
+                        $drilldown_question = $drilldownExcludeData['fvf_main_field_id'];
+                        
+                        //Extract all answer values for question_id matching drilldown_question
+                        $answersToRemove = [];
+
+                        //log_message('debug', 'Drilldown Exclude Same Option Enabled for Question ID: ' . $drilldown_question);
+                        // Collect answers to remove
+                        foreach ($selecteValues as $group) {
+                            foreach ($group as $item) {
+                                if (isset($item['question_id']) && $item['question_id'] == $drilldown_question) {
+                                    $answersToRemove[] = $item['answer'];
+                                }
+                            }
+                        }
+
+                        // Remove duplicates in case there are multiple same answers
+                        $answersToRemove = array_unique($answersToRemove);
+                    }
                 } else {
                     $selecteValues = [];
                 }
@@ -819,7 +1016,7 @@ class {$className}
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
-                $full_data = $this->ci->input->post('form_data');  // for full form data if needed
+                //$full_data = $this->ci->input->post('form_data');  // for full form data if needed
                 //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
                  // Decode JSON to array and create variables dynamically
                 if ($form_data) {
@@ -853,7 +1050,7 @@ class {$className}
             {$arguments_check_code}
 
             // Write form data
-            if($method != 'GET') {
+            if(!in_array($method, array('GET', 'INSERT'))) {
                 $userJson = json_decode('{$formData}');
                 
                 if (is_array($userJson)) {
@@ -886,10 +1083,13 @@ class {$className}
                                 
                                 // Try to get main question answer
                                 $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
-                                if ($$key === null) {
-                                    // Fallback to generic value extraction
-                                    $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                if(empty($$key)) {
+                                    $$key = null;   // Set to null if no answers found
                                 }
+                                // if ($$key === null) {
+                                //     // Fallback to generic value extraction
+                                //     $$key = $this->getValueFromJson($full_data ?? $form_data, $fieldId);  // Fallback to getValueFromJson if not found
+                                // }
                             }
                         }
                     }
@@ -905,10 +1105,25 @@ class {$className}
             {$condition}
             // End your condition
 
-            $result = $data;
+            if($method == 'GET') {
+                $result = $data;
+            }
+
             if($method == 'POST') {
+                if($exclude_same_option && !empty($answersToRemove)){
+                    // Filter out records with answers to remove
+                    $filteredData = [];
+                    foreach ($data as $record) {
+                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
+                            $filteredData[] = $record;
+                        }
+                    }
+                    $data = $filteredData;
+                }
+
                 $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
             }
+
             if($method == 'VALIDATION') {
                 $result = ['status' => 'success', 'message' => 'Successfully!', 'data' => ['records' => [] ]];
             }
@@ -934,10 +1149,11 @@ PHP;
         
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
-        $template = str_replace('{$requested_method}', $requested_method == 'VALIDATION' ? 'POST' : $requested_method, $template);
+        $template = str_replace('{$methodFunction}', $methodFunction, $template);
+        $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : $requested_method, $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
         if ($requested_method != 'VALIDATION') {
-        $template = str_replace('{$userCode}', $querySections, $template);
+            $template = str_replace('{$userCode}', $querySections, $template);
         } else {
             $template = str_replace('{$userCode}', '', $template);
         }
@@ -945,28 +1161,39 @@ PHP;
         // Prepare argument handling code if needed
         $arguments   = $this->input->post("argument_key");
         $arguments_code = '';
-        if (!empty($arguments) && is_array($arguments)) {
-            foreach ($arguments as $arg) {
-                if (!empty($arg)) {
-                    $arguments_code .= '$' . $arg . ' = $this->ci->input->post("' . $arg . '") ?? $this->ci->input->get("' . $arg . '");' . "\n";
+        $arguments_check_code = '';
+
+        if($requested_method != 'INSERT'){
+            if (!empty($arguments) && is_array($arguments)) {
+                foreach ($arguments as $arg) {
+                    if (!empty($arg)) {
+                        $arguments_code .= '$' . $arg . ' = $this->ci->input->post("' . $arg . '") ?? $this->ci->input->get("' . $arg . '");' . "\n";
+                    }
+                }
+                $arguments_code .= "\n";
+            }
+            
+            // Prepare argument handling code if needed --- IGNORE ---
+            if (!empty($arguments_code)) {
+                foreach ($arguments as $arg) {
+                    if (!empty($arg)) {
+                        $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                    }
                 }
             }
-            $arguments_code .= "\n";
+        }
+
+        if($requested_method == 'INSERT'){
+            $arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
+            $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
         }
         $template = str_replace('{$arguments_code}', $arguments_code, $template);
+        $template = str_replace('{$arguments_check_code}', $arguments_check_code, $template);
 
-        // Prepare argument handling code if needed --- IGNORE ---
-        if (!empty($arguments_code)) {
-            $arguments_check_code = '';
-            foreach ($arguments as $arg) {
-                if (!empty($arg)) {
-                    $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
-                }
-            }
-            $template = str_replace('{$arguments_check_code}', $arguments_check_code, $template);
-        } else {
-            $template = str_replace('{$arguments_check_code}', '', $template);
-        }
+        $template = str_replace('{$debugStatus}', $debugStatus, $template);
+
+        // DB connection
+        $template = str_replace('{$dbConnction}', $dbConnction, $template);
 
         // Prepare condition code if needed
         if (!empty($modifiedCode)) {
@@ -1046,8 +1273,7 @@ PHP;
         if(!file_put_contents($save_path . $api_name, $template)) {
             die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
         }
-        // Redirect to appropriate page
-        $url_redirect = 'admin/data_api';
+        
         redirect($url_redirect);
     }
 
@@ -1084,6 +1310,11 @@ PHP;
 
     public function botExternalAPI()
     {
+        //@kiran@13012026#viewbotbuttonflowy
+        $redirect = $this->input->get("redirect");
+        $this->session->set_userdata("flowy_external_bot_api_redirect_url", $redirect ? $redirect : '');
+        //end@kiran
+        
         $canAccessThis = true;
         if($this->user_role == 7)
         {
@@ -1103,7 +1334,7 @@ PHP;
         }
 
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole,$notclearsession=1); //@bhavesh@25092025#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page
         $editFile = $this->input->get("file");
 
         $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
@@ -1114,31 +1345,33 @@ PHP;
         //         "deleted_at" => NULL
         //     ],'', 'created_at', 'DESC'
         // );
-
+        
         if($editFile && $editFile != ''){ 
             // Load the file content for editing
             $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
             $file_path = $save_path . $editFile;
             if (!file_exists($file_path)) {
-                die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+                //die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true)); //@kiran@13012026#viewbotbuttonflowy - line commented
+                $editFile = null; //@kiran@13012026#viewbotbuttonflowy - line added
+            }else{
+                $fileContent = file_get_contents($file_path);
+                $fetchData = $this->Sitefunction->fetchDataSingleRow(
+                                "externalBotApi",
+                                ["name" => $editFile]
+                            );
+                
+                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
             }
-            $fileContent = file_get_contents($file_path);
-            $fetchData = $this->Sitefunction->fetchDataSingleRow(
-                            "externalBotApi",
-                            ["name" => $editFile]
-                        );
-            
-            $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
         }
 
-        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
+        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
     public function botExternalAPIStore()
     {
         $userRole = $this->user_role;
         
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
         $api_name        = $this->input->post("api_url");
@@ -1146,6 +1379,7 @@ PHP;
         $code            = $this->input->post("code");
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
+        $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
 
         // Ensure PHP tag exists
         // if (strpos(trim($code), '<?php') !== 0) {
@@ -1204,11 +1438,15 @@ PHP;
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
+
+        // Check if directory is writable
+        if (!is_writable($save_path)) {
+            die("Directory is not writable: " . $save_path);
+        }
         
         if(!file_put_contents($save_path . $api_name, $code)) {
             die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
         }
-
 
         //DAG file create
         // Suppose you already handled upload
@@ -1316,6 +1554,14 @@ PHP;
         
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
+        
+        //@kiran@13012026#viewbotbuttonflowy
+        $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");
+        if($redirect){
+            $url_redirect .= '?redirect=' . urlencode($redirect);
+        }
+        //end@kiran
+
         redirect($url_redirect);
     }
 
@@ -1620,6 +1866,91 @@ PHP;
             echo "Error: " . $e->getMessage(); die;
         }
     }
-     
     // @bhavesh@18092025 - End Data API
+
+    // @mitesh@11012026 - Query builder - Start
+    public function queryBuilderView()
+    {
+        $this->load->view("module/module_new/query_builder");
+    }
+
+    public function generateQuery()
+    {
+        if ($this->input->is_ajax_request()) {
+
+            $form_id     = $this->input->post('form_id');
+            $identify_by = $this->input->post('identify_by');
+            $suffix      = $this->input->post('suffix');
+
+            $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
+
+            if($identify_by == 'universal_tag'){
+                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
+            } else {
+                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
+            }
+            
+            if(empty($questionList)){
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'No questions found for the selected form.'
+                ]);
+                return;
+            }
+
+            $cond = '';
+            foreach($questionList as $question){
+                $columnName = $question->question_name . ($suffix ?? '');
+                // Here you can build your query parts based on the question IDs
+                // For example, you might want to select these columns
+
+                $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                $cond .= "\n";
+                if($identify_by == 'universal_tag'){
+                    $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                } else {
+                    $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                }
+                
+                // each condition on new line for clarity
+                
+            }
+
+            $mainFormName = $questionList[0]->main_form_name;
+
+            // remove trailing comma and space
+            $cond = rtrim($cond, ', ');
+
+            // Sanitize main form name to be used as table alias
+            $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
+            
+            // Example dynamic query generation
+            $query = "
+                        WITH `".$mainFormName."` AS (
+                            SELECT
+                            audit_id AS audit_id,
+                            date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at,
+                            date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date,
+                            ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id,
+                            ANY_VALUE(section_repeat_id) AS section_repeat_id,
+                            ANY_VALUE(user_id) AS user_id,
+                            ".$cond."
+                            FROM `fvf_combined`
+                            WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
+                            GROUP BY audit_id
+                        )
+                        SELECT * FROM `".$mainFormName."` ORDER BY audit_id;
+            ";
+
+            echo json_encode([
+                'status' => 'success',
+                'query'  => trim($query)
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ]);
+        }
+    }
 }

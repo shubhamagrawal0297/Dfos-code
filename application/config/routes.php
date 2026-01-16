@@ -3905,7 +3905,7 @@ $route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelContro
 $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
 $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
-$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+$route['admin/data/model/data/edit/(:num)/(:any)'] = "admin/data_model/DataModelController/showDataModelData/$1/$2";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
@@ -3917,18 +3917,24 @@ $route['admin/web/formviaform/tasktome/nc-audit-list-table-view'] = 'admin/form_
 #@mitesh@07102025#ActivityScreenTableView
 $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
 
+#@mitesh@04112025#PQCS_Custom_Script
+$route['admin/pqcs_custom_script/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_pqcs1_checksheet/$1';
+$route['admin/bulk_run_legacy_data'] = 'admin/form_via_form/FormViaFormMainQuestionController/bulk_run_legacy_data';
 #@Nilesh@03112025#insert user api
 $route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
 
 // @Nilesh@29102025#api to store data in data-model table
 $route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDataModelData";
 #@mitesh@15102025#BotRetrigger
-$route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaFormReportController/botRetrigger";
+$route['admin/formviaform/report/get-bot/(:num)/(:num)'] = "admin/form_via_form/FormViaFormReportController/getBot/$1/$2";
+$route['admin/formviaform/report/bot-retrigger/(:num)/(:num)/(:num)'] = "admin/form_via_form/FormViaFormReportController/botRetrigger/$1/$2/$3";
 #end@mitesh@15102025
 
 #@Nilesh@11112025#parameter sorting - re-order set
 $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
 
+#@mitesh@20112025#QueueJobWorkerAPI
+$route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
 #@Nilesh@20112025#- qrlable file upload
 $route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
 $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
@@ -3938,5 +3944,36 @@ $route['admin/formviaform/main/field/customized-ui/(:num)/(:num)'] = 'admin/form
 $route['admin/formviaform/main/field/customized-ui/save'] = 'admin/form_via_form/change_preview/ChangePreviewController/saveData';
 $route['admin/formviaform/main/field/customized-ui/clear/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/clearAllUiOptions/$1';
 #end@mitesh@28112025#QuestionScreenCustomizedUI
+#@mitesh@01122025#DepartmentSorting
+$route['admin/department/sorting'] = 'admin/reason_master/ReasonMasterController/sortDepartment';
+$route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterController/saveDepartmentSorting';
+
+//@kiran@01102024
+$route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+//end
+
+#@mitesh@11122025#DashboardHighlights
+$route['admin/settings/manage_highlights'] = 'admin/settings/HighlightController/index';
+$route['admin/settings/save_highlights'] = 'admin/settings/HighlightController/store';
+$route['admin/settings/highlights/edit/(:num)'] = 'admin/settings/HighlightController/index/$1';
+$route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightController/delete/$1';
+$route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
+#end@mitesh@11122025#DashboardHighlights
+
+//@bhavesh@01122025 - Predco API
+$route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
+
+$route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
+$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+#@mitesh@02012026#ManageFvfCombined
+$route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
+#mitesh@07012026#ManageFvfCombined
+$route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/FormTaskControllerApi/getLineList';
+#@mitesh@09012026#secondaryformtabularview
+$route['admin/web/formviaform/tasktome/secondary-form-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/secondaryFormTaskListTableView';
+
+$route['admin/query_builder'] = "admin/DataApiController/queryBuilderView";
+//@bhavesh@12012026 - Data model post api
+$route['api/v6/custom/post/(:any)'] = 'api/DynamicDataApiController/drillDown/$1';
 ?>
 

@@ -18,7 +18,7 @@
     }
 </style>
 
-<div id="validationMessageContainer" class="col-md-12"></div>
+<div id="validationMessageContainer" class="col-md-12 mt-1"></div>
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate>
 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" id="user_id_id" name="user_id" value="<?= $user_data->user_id ?? ''; ?>">
@@ -27,9 +27,9 @@
     <input type="hidden" name="user_type" value="<?= $user_data->user_type ?? ''; ?>">
     <input type="hidden" name="user_role" value="<?= $user_data->user_role ?? ''; ?>">
     <!-- end -->
-    <div class="m-portlet__body">
+    <div class="m-portlet__body pt-2 pb-2">
         <div class="row userCreate">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">
                         First Name <span id="alert">*</span>
@@ -39,7 +39,7 @@
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="First Name">
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
                     <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last  Name " onkeypress="return (event.charCode > 64 && 
@@ -47,27 +47,18 @@
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
             </div>
-        </div>
-        <div class="row">
-            <div class="col-md-6">
+
+            <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
                     <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
-            <!-- <div class="col-md-6">
-                <div class="form-group">
-                    <label class="form-label">Password <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="text" id="password" value="" name="password" placeholder="Password *" title="Password">
-                    //@maulik@01102024 - remove user role condition to show checkbox to normal admin and it admin also
-                    <input class="form-check-input form-control" type="checkbox" name="is_new_password" <?=($user_data->is_new_password == '1' ? 'checked':''); ?> value="1" id="flexCheckDefault">
-                    <span class="_checkbox_span"> Change Password on Login</span> 
-                </div>
-            </div> -->
+
             <!-- @maulik@25102024 ## password masking -->
             <!-- @kiran@19032025 - Improvement - Password hide for all the users  -->
             <?php if(!$user_data || $user_role == 2){?>
-            <div class="col-md-6">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Password <span id="alert">*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
@@ -88,27 +79,23 @@
             </div>
             <?php } ?>
             <!-- end -->
-
-        </div>
-        <div class="row row_margin10">
-            <div class="col-md-6">
+            
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Mobile No</label>
                     <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No">
-                    <span><strong>Note : </strong>Please do not enter prefix country code.</span>
+                    <small><span><strong>&nbsp;(Note : </strong>Please do not enter prefix country code.)</span></small>
                     <div id="mobileNumberError1" class="error"></div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Land Line No</label> 
                     <input id="LandLineNo1" class="form-control m-input" type="number" value="<?= $user_data->landline1 ?? ''; ?>" name="land_line_no1" placeholder="Land Line No" title="Land Line No">
                 </div>
             </div>
-        </div>
-        <!-- @maulik@13122024 ##add designation,role type and date of joining -->
-        <div class="row row_margin10">
-            <div class="col-md-6">
+
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label for="user_designation">Designation</label>
                     <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
@@ -125,7 +112,7 @@
                     </select>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Role Type</label> 
                     <select class="modulelist" id="role_type" name="role_type" style="width: 100%;">
@@ -140,11 +127,7 @@
                 </div>
             </div>
 
-        </div>
-        <!-- end -->
-        <!-- @pravesh-03062024-department name field to be added in main field -->
-        <div class="row row_margin10">
-            <div class="col-md-6">
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Department</label>
                     <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
@@ -162,9 +145,9 @@
 
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-8 mt-1">
                 <div class="form-group">
-                    <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span> (<small>No need to add prefix in employee ID field</small>)</label>
+                    <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span><small>(No prefix needed in employee ID field.)</small></label>
                     <div style="display:flex;width: 100%;">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
@@ -182,16 +165,13 @@
                     <!-- @kiran@21042025 -->
                     <?php if($user_data->employee_id):?>
                     <div class="mt-1">
-                        <span>Your Employee ID - <?=$user_data->employee_id;?></span>
+                        <small><span>Your Employee ID - <?=$user_data->employee_id;?></span></small>
                     </div>
                     <?php endif;?>
                     <!-- end -->
                 </div>
             </div>
-        </div>
-        <!-- @maulik@13122024 ##add designation,role type and date of joining -->
-        <div class="row row_margin10">
-            <div class="col-md-6"> 
+            <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Date Of Joining (MM/DD/YY)</label>
                     <!-- <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : date('m/d/Y') ?>" class="date_of_joining form-control"> -->
@@ -199,21 +179,27 @@
                 </div>
             </div>
             <?php if($employee_salary_status == 1 && in_array($user_role, array(2,7))) : ?>
-                <div class="col-md-6">
+                <div class="col-md-4 mt-1">
                     <label>Employee Salary (Monthly)</label>
                     <input type="text" class="form-control" name="employee_salary" id="employee_salary" value="<?= ($user_data->employee_salary ?? ''); ?>" placeholder="Employee Salary" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" >
                 </div>
             <?php endif; ?>
-            <div class="col-md-<?=($employee_salary_status == 1 ? 12 : 6);?>">
+            <div class="col-md-12 mt-1">
                 <div class="form-group">
                     <label>User modules</label>
-                    <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" multiple>
+                    <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules_create" multiple>
                         <option value="">Select Module</option>
+                        <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                         <?php foreach ($module_list as $module) : ?>
-                            <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                             <option value="<?= $module->module_id; ?>" <?=(is_array($selected_modules) && in_array($module->module_id, $selected_modules)) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllModules_create" name="checkAllModules_create">Select All
+							<span></span>
+						</label>
+					</div>
                 </div> 
             </div>
             <?php
@@ -221,21 +207,21 @@
             {
                 $special_access = json_decode($user_data->special_access, true);
             ?>
-            <div class="col-md-6">
+            <div class="col-md-12 mt-1">
                 <div class="form-group">
                     <label class="form-label">Special Acess <span id="alert"></span></label>
                     <br>
-                    <input class="" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
-                    <input class="" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
-                    <input class="" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model
                 </div> 
             </div>
             <?php
             }
             ?>
+
         </div>
-        <!-- end -->
-        
+
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
         <div class="m-form__actions">
@@ -352,3 +338,24 @@
     });
 </script>
 <!-- end -->
+<script>
+    //@kiran@10122025 - Improvement - Select All functionality for user modules multi select
+    var initiallySelectedModules = <?=isset($selected_modules) && !empty($selected_modules) ? json_encode($selected_modules) : '[]'; ?>;
+    $("#checkAllModules_create").click(function() {
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            // Select all modules when "Select All" is checked
+            $("#user_modules_create > option").prop("selected", "selected");
+        } else {
+            if (initiallySelectedModules.length === 0) {
+                // If initiallySelectedModules is empty, unselect everything
+                $("#user_modules_create > option").prop("selected", false);
+            } else {
+                // Restore only initially selected modules
+                $("#user_modules_create").val(initiallySelectedModules);
+            }
+        }
+        $("#user_modules_create").trigger("change");
+    });
+    //end@kiran@10122025
+</script>

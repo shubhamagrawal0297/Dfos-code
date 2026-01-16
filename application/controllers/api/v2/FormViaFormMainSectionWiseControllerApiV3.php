@@ -1690,7 +1690,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
             }
             //end@kiran
-
+            
+            //@mitesh@09122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainSectionWiseControllerApiV3.php > mainformInsertRepeatSection_post');
+            //end@mitesh@09122025#ProcessQueueForFvfCombined
+            
             $status = "success";
             $message = "Audited successfully.";
             $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);

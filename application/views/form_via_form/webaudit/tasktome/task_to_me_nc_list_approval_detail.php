@@ -172,7 +172,24 @@ padding-right: 142.8625px !important;
 				</div> -->
 			<!-- </div> -->
 			<?php //$this->load->view("layout/flash_messages"); //@kiran@27062024 ?>
-			<div id="tabular-view" >
+			<div id="tabular-view">
+				<?php
+				if($_SERVER['HTTP_HOST'] == HERO_URL)
+				{
+					$selectedModuleId = $this->module_id;
+					$moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ($selectedModuleId)")->row();
+					if($moduleDepartment)
+					{
+						$modDept = $moduleDepartment->module_department;
+						if(in_array($modDept, [2]))
+						{
+							?>
+							<a style="float: right;margin-bottom: 25px;" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+							<?php
+						}
+					}
+				}
+				?>
 			<!-- <div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:block;' ?>"> -->
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post">
