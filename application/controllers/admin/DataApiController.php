@@ -1312,7 +1312,7 @@ PHP;
     {
         //@kiran@13012026#viewbotbuttonflowy
         $redirect = $this->input->get("redirect");
-        $this->session->set_userdata("flowy_external_bot_api_redirect_url", $redirect ? $redirect : '');
+        $this->session->set_userdata("flowy_external_bot_api_redirect_url", '');// Add $redirect in session if you want to show back button
         //end@kiran
         
         $canAccessThis = true;
@@ -1367,9 +1367,12 @@ PHP;
         //@kiran@16012026#viewbotbuttonflowy - Show only single api in list if redirection from flowy
         if($redirect && $editData->id){
             $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND id = '.$editData->id.' ORDER BY created_at DESC LIMIT 1')->result();
+        }else if($redirect && !$editData->id){
+            $data['list'] = [];
         }else{
             $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
         }
+        $redirect = false; //No need to show back button if redirection from flowy
         //end@kiran
 
         $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
