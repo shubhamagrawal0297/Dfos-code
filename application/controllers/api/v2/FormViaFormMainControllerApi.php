@@ -1130,10 +1130,12 @@ class FormViaFormMainControllerApi extends REST_Controller {
                     $formdata->is_section_wise_audit = "1";
                     $formdata->is_section_show = "1";
                 }else{
-                    $status = "error";
-                    $message = "This audit has already been submitted.";
-                    $techfiles = (object) array();
-                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    if(!$formdata->is_allow_multiple_audit){
+                        $status = "error";
+                        $message = "This audit has already been submitted.";
+                        $techfiles = (object) array();
+                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    }
                 }
             }
         }
