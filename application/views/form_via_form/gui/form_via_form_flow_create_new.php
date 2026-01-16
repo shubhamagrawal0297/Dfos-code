@@ -3371,6 +3371,11 @@
                         $('#node-<?=$nvalue->node2?>').find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;"  href="' + viewBotUrl + '">View Bot</a>');
                         let existingViewBtnUrl = viewBotUrl;
                         if(existingViewBtnUrl){
+                            //@kiran@16012026#viewbotbuttonflowy
+                            if(!dagName.includes('.txt')){
+                                dagName = dagName + '.txt';
+                            }
+                            //end@kiran
                             let separator = existingViewBtnUrl.includes('?') ? '&' : '?';
                             existingViewBtnUrl += separator + "file=" + encodeURIComponent(dagName);
                             $('#node-<?=$nvalue->node2?>').find(".view-bot-button").attr('href', existingViewBtnUrl);
