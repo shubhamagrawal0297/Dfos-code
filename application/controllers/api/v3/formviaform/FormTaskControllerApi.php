@@ -1085,8 +1085,9 @@ class FormTaskControllerApi extends REST_Controller {
                 //End
 
                 $secondForm->secondary_audit_status = "1";
-                if($secondForm->auditor_id):
-                    $secondForm->secondary_audit_status = "2";
+                //@kiran@16012026#sectionwiseusersecondaryform - !is_draft_save condition added
+                if($secondForm->auditor_id && !$secondForm->is_draft_save):
+
                     $audited_by = $this->Sitefunction->fetchData("users",array("user_id"=>$secondForm->auditor_id),"CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getAuditQRcode($secondForm->fvf_main_audit_id);
                     $secondForm->lastAuditData = (object)array(
@@ -1144,7 +1145,7 @@ class FormTaskControllerApi extends REST_Controller {
                     continue;
                 endif;
 
-                unset($secondForm->fvf_main_audit_id);
+                //unset($secondForm->fvf_main_audit_id); //@kiran@16012026#sectionwiseusersecondaryform - line commented
                 unset($secondForm->auditor_id);
                 unset($secondForm->audit_date);
                 unset($secondForm->total_audit);

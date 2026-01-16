@@ -324,6 +324,11 @@ if (!empty($secondary_forms)) {
                         $redirectionUrl .= "&fvf_section_id=" . $secondary_form->fvf_section_id;
                     }
                 }
+                //@kiran@16012026#sectionwiseusersecondaryform
+                if($secondary_form->fvf_main_audit_id){
+                    $redirectionUrl .= "&fvf_main_audit_id=".$secondary_form->fvf_main_audit_id;
+                }
+                //end@kiran@16012026#sectionwiseusersecondaryform
                 if ($redirectionUrl) {
                     $redirectionUrl .= "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
                 }
