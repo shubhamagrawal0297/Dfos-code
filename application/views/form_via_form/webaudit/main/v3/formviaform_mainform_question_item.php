@@ -1251,7 +1251,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 accept="image/*"
                                 name="answer_multi_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                                 id="answer_file_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                class="required_input form-control multiple_image_input answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 data-max_upload_limit="<?= $value->multi_imageupload_limit; ?>"
                                 data-multi_imageupload_limit="<?= ($answerMultipleImageValue && !empty($answerMultipleImageValue)) ? ($value->multi_imageupload_limit - count($answerMultipleImageValue)) : $value->multi_imageupload_limit; ?>"
                                 data-is_multiimage_mandatory_required="<?= isset($value->is_multiimage_mandatory_required) ? $value->is_multiimage_mandatory_required : 1 ?>"
