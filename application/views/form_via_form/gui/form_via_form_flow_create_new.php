@@ -1108,6 +1108,9 @@
                         </div> -->
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
+                            <!-- //@kiran@13012026#viewbotbuttonflowy -->
+                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>">View Bot</a>
+                            <!-- end@kiran -->
                         </div>
                     </div>
                     <!-- End@kiran@01072024#botApiImplementation -->
@@ -3321,17 +3324,17 @@
                     //End
                 ?>
                     //@kiran@01072024#botApiImplementation
-                    $('form#createFlow').append('<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">');
+                    $('form#createFlow').append(`<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">`);
                     $('form#createFlow').append('<input type="hidden" name="bot_url[<?=$nvalue->node2?>]" id="boturl_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_url?>">');
                     $('form#createFlow').append(`<input type="hidden" name="bot_conf[<?=$nvalue->node2?>]" id="botconf_<?=$nvalue->node2?>" value='<?=$botExitsData->bot_conf?>'>`);
-                    $('form#createFlow').append('<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">');
+                    $('form#createFlow').append(`<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">`);
                     $('form#createFlow').append('<input type="hidden" name="bot_user[<?=$nvalue->node2?>]" id="botuser_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_user?>">');
                     $('form#createFlow').append('<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">');
 
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text("<?=$botExitsData->bot_note?>"); //@kiran@12012025 - bot note not showing in flowy issue resolved
+                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text(<?= json_encode($botExitsData->bot_note)?>); //@kiran@12012025 - bot note not showing in flowy issue resolved
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
@@ -3352,7 +3355,7 @@
                     if (dagName) {
                         var domain = new URL(bot_url_new).host;
                         // Build View log button
-                        var viewLogBtn = `<a class="btn btn-blueButton" 
+                        var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" 
                                             href="https://${domain}/dags/${dagName}/grid" 
                                             target="_blank" 
                                             style="margin-top: 15px; margin-left:10px;">
@@ -3361,6 +3364,19 @@
 
                         // Append after Add Bot button
                         $('#node-<?=$nvalue->node2?>').find(".addBot").after(viewLogBtn);
+
+                        //@kiran@13012026#viewbotbuttonflowy -  Get existing view bot button URL and append new parameter called file to existingViewBtnUrl
+                        $('#node-<?=$nvalue->node2?>').find(".view-bot-button").remove();
+                        let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
+                        $('#node-<?=$nvalue->node2?>').find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;"  href="' + viewBotUrl + '">View Bot</a>');
+                        let existingViewBtnUrl = viewBotUrl;
+                        if(existingViewBtnUrl){
+                            let separator = existingViewBtnUrl.includes('?') ? '&' : '?';
+                            existingViewBtnUrl += separator + "file=" + encodeURIComponent(dagName);
+                            $('#node-<?=$nvalue->node2?>').find(".view-bot-button").attr('href', existingViewBtnUrl);
+                        }
+                        //@end@kiran@13012026#viewbotbuttonflowy
+
                     }
 
                     <?php endif; ?>

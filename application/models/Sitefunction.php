@@ -445,6 +445,7 @@ class SiteFunction extends CI_Model
     
     protected $table_dfos_credentials = "dfos_credentials";//@kiran@11112025
     protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
+    protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
 
     public function __construct()
     {

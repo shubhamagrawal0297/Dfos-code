@@ -1310,6 +1310,11 @@ PHP;
 
     public function botExternalAPI()
     {
+        //@kiran@13012026#viewbotbuttonflowy
+        $redirect = $this->input->get("redirect");
+        $this->session->set_userdata("flowy_external_bot_api_redirect_url", $redirect ? $redirect : '');
+        //end@kiran
+        
         $canAccessThis = true;
         if($this->user_role == 7)
         {
@@ -1329,7 +1334,7 @@ PHP;
         }
 
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole,$notclearsession=1); //@bhavesh@25092025#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page
         $editFile = $this->input->get("file");
 
         $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
@@ -1340,31 +1345,33 @@ PHP;
         //         "deleted_at" => NULL
         //     ],'', 'created_at', 'DESC'
         // );
-
+        
         if($editFile && $editFile != ''){ 
             // Load the file content for editing
             $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
             $file_path = $save_path . $editFile;
             if (!file_exists($file_path)) {
-                die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+                //die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true)); //@kiran@13012026#viewbotbuttonflowy - line commented
+                $editFile = null; //@kiran@13012026#viewbotbuttonflowy - line added
+            }else{
+                $fileContent = file_get_contents($file_path);
+                $fetchData = $this->Sitefunction->fetchDataSingleRow(
+                                "externalBotApi",
+                                ["name" => $editFile]
+                            );
+                
+                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
             }
-            $fileContent = file_get_contents($file_path);
-            $fetchData = $this->Sitefunction->fetchDataSingleRow(
-                            "externalBotApi",
-                            ["name" => $editFile]
-                        );
-            
-            $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
         }
 
-        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
+        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
     public function botExternalAPIStore()
     {
         $userRole = $this->user_role;
         
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
         $api_name        = $this->input->post("api_url");
@@ -1372,6 +1379,7 @@ PHP;
         $code            = $this->input->post("code");
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
+        $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
 
         // Ensure PHP tag exists
         // if (strpos(trim($code), '<?php') !== 0) {
@@ -1546,6 +1554,14 @@ PHP;
         
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
+        
+        //@kiran@13012026#viewbotbuttonflowy
+        $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");
+        if($redirect){
+            $url_redirect .= '?redirect=' . urlencode($redirect);
+        }
+        //end@kiran
+
         redirect($url_redirect);
     }
 

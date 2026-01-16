@@ -109,12 +109,12 @@ class UrlAccessModel extends CI_Model
         $this->checkRoleBasedAccess($allowed_roles);
     }
 
-    //@mitesh@14112024#brokenaccesscontrol
-    public function canAcessSettings($allowed_roles = array(2, 7))
+    //@mitesh@14112024#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page IF $isnotclearsession = 1
+    public function canAcessSettings($allowed_roles = array(2, 7) , $isnotclearsession = null)
     {
         //2=Company Admin
         //7=IT Admin
-        if ($this->module_id) {
+        if ($this->module_id && !$isnotclearsession) {
             $this->User->setSessionModuleId($this->user_id, null); // @maulik@11-12-2024 ## clear module_id from session
             // $this->redirectToDashboard();
         }
