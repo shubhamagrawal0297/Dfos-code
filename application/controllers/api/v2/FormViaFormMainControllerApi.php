@@ -1124,6 +1124,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->db->limit(1,0);
             $audit = $this->db->get("form_via_form_main_audits");
             if($audit->num_rows() > 0){
+                $audit = $audit->row();
                 if($audit->is_draft_save == 1){ //In-draft
                     $formdata->fvf_main_audit_id = $audit->fvf_main_audit_id;
                 }else{
