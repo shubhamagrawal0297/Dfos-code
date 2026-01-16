@@ -114,12 +114,17 @@ if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
         $queAnswer = $value->scoring_min_range;
     }
 }
-if($value->is_repeat_question == 1)
+
+if($value->is_repeat_question == 1 || (isset($is_repeat_question) && $is_repeat_question == 1))
 {
     $columnstyle = "col-md-12";//@mitesh@24112025#RepeatQuestionStyle=FullWidth
 }
+else if($value->customized_question_view == 1 && $value->customized_question_ui_value && $value->is_repeat_question!=1) //@mitesh@24112025#QuestionScreenCustomizedUI
+{
+    $columnstyle = $value->customized_question_ui_value; //@mitesh@24112025#QuestionScreenCustomizedUI
+}
 ?>
-<div class="<?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
+<div class="p-0 <?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
 <input type="hidden" name="fvf_main_field_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="fvf_main_field_id_class" value="<?= $value->fvf_main_field_id; ?>">
 <input type="hidden" name="fvf_main_field_name[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $value->fvf_main_field_name; ?>">

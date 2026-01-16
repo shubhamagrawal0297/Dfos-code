@@ -389,6 +389,7 @@ if (!$isQuestionCreationAvailable):
                 
                 <a class="btn btn-secondary float-right ml-3 addQuestion" data-attr="edit"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg"> Add Questions</a>
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Change Preview</a>
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/customized-ui/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Customized View</a>
 
                 <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 65%; margin-left: 80px;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
             </div>
@@ -2259,6 +2260,49 @@ if (!$isQuestionCreationAvailable):
                                                                                             </div>
                                                                                             <!-- end -->
 
+                                                                                            <?php
+                                                                                            if(false)
+                                                                                            {
+                                                                                            ?>
+                                                                                            <!-- customized_question_view edit mode @mitesh@24112025#QuestionScreenCustomizedUI -->
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" class="customized_question_view" name="customized_question_view[<?= $qvalue->question_id ?>]" id="customized_question_view_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->customized_question_view != 0) ? "checked" : ''; ?> />
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                Customized Question View
+                                                                                                <div class="customized_question_options mt-3" id="customized_question_options_<?= $qvalue->question_id ?>" style="<?php if ($qvalue->customized_question_view == 0) { echo 'display:none;'; } ?>">
+                                                                                                    <div class="m-radio-inline">
+                                                                                                        <label class="m-radio mt-3">
+                                                                                                            <input type="radio" name="customized_question_ui_value<?= $qvalue->question_id ?>" value="col-md-12" <?= ($qvalue->customized_question_ui_value == "col-md-12") ? "checked" : 'checked'; ?> style="scale:1.3" /> 1 Question in Row
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                        <label class="m-radio">
+                                                                                                            <input type="radio" name="customized_question_ui_value<?= $qvalue->question_id ?>" value="col-md-6" <?= ($qvalue->customized_question_ui_value == "col-md-6") ? "checked" : ''; ?> style="scale:1.3" />  2 Question in Row
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                        <label class="m-radio">
+                                                                                                            <input type="radio" name="customized_question_ui_value<?= $qvalue->question_id ?>" value="col-md-4" <?= ($qvalue->customized_question_ui_value == "col-md-4") ? "checked" : ''; ?> style="scale:1.3" />  3 Question in Row
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                        <label class="m-radio">
+                                                                                                            <input type="radio" name="customized_question_ui_value<?= $qvalue->question_id ?>" value="col-md-3" <?= ($qvalue->customized_question_ui_value == "col-md-3") ? "checked" : ''; ?> style="scale:1.3" />  4 Question in Row
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                        <label class="m-radio">
+                                                                                                            <input type="radio" name="customized_question_ui_value<?= $qvalue->question_id ?>" value="col-md-2" <?= ($qvalue->customized_question_ui_value == "col-md-2") ? "checked" : ''; ?> style="scale:1.3" />  6 Question in Row
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- end@mitesh@24112025#QuestionScreenCustomizedUI -->
+                                                                                            <?php
+                                                                                            }
+                                                                                            ?>
+
                                                                                             <!-- </div> -->
                                                                                             <!-- Show this while external view is enable -->
                                                                                             <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
@@ -2270,7 +2314,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </span>
-                                                                                                        &nbsp; Remark&nbsp;&nbsp;&nbsp;
+                                                                                                        &nbsp; Remark A&nbsp;&nbsp;&nbsp;
                                                                                                     </div>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -6191,10 +6235,52 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                         <!-- end@kiran -->
 
+                                                                        <?php
+                                                                        if(false)
+                                                                        {
+                                                                        ?>
+                                                                        <!-- customized_question_view create mode @mitesh@24112025#QuestionScreenCustomizedUI -->
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" class="customized_question_view" name="customized_question_view" id="customized_question_view" value="1" />
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            Customized Question View
+                                                                            <div class="customized_question_options mt-3" id="customized_question_options" style="display: none;">
+                                                                                <div class="m-radio-inline">
+                                                                                    <label class="m-radio mt-3">
+                                                                                        <input type="radio" name="customized_question_ui_value" value="col-md-12" style="scale:1.3" /> 1 Question in Row
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                    <label class="m-radio">
+                                                                                        <input type="radio" name="customized_question_ui_value" value="col-md-6" style="scale:1.3" />  2 Question in Row
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                    <label class="m-radio">
+                                                                                        <input type="radio" name="customized_question_ui_value" value="col-md-4" style="scale:1.3" />  3 Question in Row
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                    <label class="m-radio">
+                                                                                        <input type="radio" name="customized_question_ui_value" value="col-md-3" style="scale:1.3" />  4 Question in Row
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                    <label class="m-radio">
+                                                                                        <input type="radio" name="customized_question_ui_value" value="col-md-2" style="scale:1.3" />  6 Question in Row
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- end@mitesh@24112025#QuestionScreenCustomizedUI -->
+                                                                        <?php
+                                                                        }
+                                                                        ?>
                                                                         <!-- </div> -->
                                                                         <!-- Show this while external view is enable -->
                                                                         <!-- <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;"> -->
-                                                                        <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
+                                                                        <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? 'display: none' : 'display: none;' ?> ">
                                                                             <!-- <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;"> -->
 
                                                                                 <div class="col-md-3 border">
@@ -7577,6 +7663,26 @@ if (!$isQuestionCreationAvailable):
         }
     }); //End
 
+    <?php
+    if(false)
+    {
+    ?>
+    // @mitesh@24112025#QuestionScreenCustomizedUI
+    $(document).on('click', '.customized_question_view', function () {
+
+        let box = $(this).closest('.col-md-3').find('.customized_question_options');
+
+        if ($(this).prop('checked')) {
+            box.show();
+            box.find('input[type=radio]').first().prop("checked", true);
+        } else {
+            box.hide();
+        }
+    });
+    //End@mitesh@24112025#QuestionScreenCustomizedUI
+    <?php
+    }
+    ?>
 
     function getChcksheet(module_id, question_id) {
         
@@ -8459,6 +8565,10 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="enable_attachment"]').attr('name', 'enable_attachment[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="enable_attachment_val"]').attr('name', 'enable_attachment_val' + newEle);
         // answerTypes.find('.questionInformationPopup').find('input[name="is_number_val"]').attr('name', 'is_number_val' + newEle ).first().prop('checked', true);
+
+        // @mitesh@24112025#QuestionScreenCustomizedUI
+        answerTypes.find('.questionInformationPopup').find('input[name="customized_question_view"]').attr('name', 'customized_question_view[' + newEle + ']');
+        answerTypes.find('.questionInformationPopup').find('input[name="customized_question_ui_value"]').attr('name', 'customized_question_ui_value' + newEle);
 
         answerTypes.find('.questionInformationPopup').find('input[name="is_question_nc"]').attr('name', 'is_question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="is_na"]').attr('name', 'is_na[' + newEle + ']');

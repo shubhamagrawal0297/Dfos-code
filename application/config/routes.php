@@ -3939,6 +3939,11 @@ $route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/
 $route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
 $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
 
+#@mitesh@28112025#QuestionScreenCustomizedUI
+$route['admin/formviaform/main/field/customized-ui/(:num)/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/customizedQuestionUi/$1/$2';
+$route['admin/formviaform/main/field/customized-ui/save'] = 'admin/form_via_form/change_preview/ChangePreviewController/saveData';
+$route['admin/formviaform/main/field/customized-ui/clear/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/clearAllUiOptions/$1';
+#end@mitesh@28112025#QuestionScreenCustomizedUI
 #@mitesh@01122025#DepartmentSorting
 $route['admin/department/sorting'] = 'admin/reason_master/ReasonMasterController/sortDepartment';
 $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterController/saveDepartmentSorting';
