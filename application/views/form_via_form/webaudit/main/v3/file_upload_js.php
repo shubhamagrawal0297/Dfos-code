@@ -85,18 +85,27 @@
             this_preview.append(image_html);
 
             var inputElement = document.querySelector(answerFile + questionSelector);
+            let requiredImageCount = multi_imageupload_limit;
+            let is_multiimage_mandatory_required = $(inputElement).attr('data-is_multiimage_mandatory_required') || 1; //@mitesh@13022025 - If atrribute exist then take its value else default true
+
+            let conditionalCheck = requiredImageCount < (currentImages+1);
+            if (is_multiimage_mandatory_required == 1) {
+                conditionalCheck = requiredImageCount != (currentImages+1);
+                //alert("multi_imageupload_limit = "+multi_imageupload_limit+", currentImages = "+(currentImages+1));
+            }
+            
+            if (conditionalCheck)
+            {
+                $(inputElement).attr("image-upload-count-error",true);
+            }
+            else
+            {
+                $(inputElement).attr("image-upload-count-error",false);
+            }
+
             if (inputElement && inputElement.hasAttribute('required')) {
                 if(callFrom == "MultipleImage") //@mitesh@19052025#MultipleImageUpload-File+Camera
                 {
-                    let requiredImageCount = multi_imageupload_limit;
-                    let is_multiimage_mandatory_required = $(inputElement).attr('data-is_multiimage_mandatory_required') || 1; //@mitesh@13022025 - If atrribute exist then take its value else default true
-
-                    let conditionalCheck = requiredImageCount < (currentImages+1);
-                    if (is_multiimage_mandatory_required == 1) {
-                        conditionalCheck = requiredImageCount != (currentImages+1);
-                        //alert("multi_imageupload_limit = "+multi_imageupload_limit+", currentImages = "+(currentImages+1));
-                    }
-
                     if (conditionalCheck)
                     {
                         inputElement.setAttribute('required', 'true');
@@ -170,6 +179,12 @@
                     //@mitesh@13052025 - if data-is-attachment-required=1 but there is already uploaded image found for image_attachment then dont make it required
                     else if($(answerFile + questionSelector).attr("data-is-attachment-required") == 1 && $(auditTempImageSelector + questionSelector).val()) {
                         markAsRequired = false
+                    }
+
+                    let isMultipImageMandatoryRequired = $(answerFile + questionSelector).attr("data-is_multiimage_mandatory_required");
+                    if(isMultipImageMandatoryRequired == 1)
+                    {
+                        $(answerFile + questionSelector).attr("image-upload-count-error",true);
                     }
 
                     if (markAsRequired) {
@@ -775,6 +790,15 @@
                     let previewSelector = $(thiselement).data('class');
                     if ($("." + previewSelector + "_div").length) {
                         $("." + previewSelector + "_div").remove();
+                    }
+
+                    if(callFrom == "realtime")
+                    {
+                        let isMultipImageMandatoryRequired = $(answerFileSelector + questionSelector).attr("data-is_multiimage_mandatory_required");
+                        if(isMultipImageMandatoryRequired == 1)
+                        {
+                            $(answerFileSelector + questionSelector).attr("image-upload-count-error",true);
+                        }
                     }
 
                     let imageHiddenValueSelector = $(auditTempImageSelector + questionSelector);

@@ -2899,8 +2899,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 let imageUploadCountErrorFlag = false;
                 let imageUploadCountError = $("input.multiple_image_input");
                 imageUploadCountError.each(function() {
-                    if ($(this).attr("image-upload-count-error") === 'true' && $(this).attr("data-is_multiimage_mandatory_required") == "1") {
-                        let $input = $(this);
+                    let $input = $(this);
+                    if ($input.attr("image-upload-count-error") === 'true' && $input.attr("data-is_multiimage_mandatory_required") == "1") {
 
                         // create error if not exists
                         if (!$input.next('.error-text').length) {
@@ -2923,6 +2923,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                         // optional: focus input
                         $input.focus();
+                    }
+                    else
+                    {
+                        $input.next('.error-text').remove();
+                        $input.removeClass('border border-danger');
                     }
                 });
 
