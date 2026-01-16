@@ -1127,6 +1127,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $audit = $audit->row();
                 if($audit->is_draft_save == 1){ //In-draft
                     $formdata->fvf_main_audit_id = $audit->fvf_main_audit_id;
+                    $formdata->is_section_wise_audit = "1";
+                    $formdata->is_section_show = "1";
                 }else{
                     $status = "error";
                     $message = "This audit has already been submitted.";
