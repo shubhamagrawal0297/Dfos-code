@@ -1109,7 +1109,7 @@
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
                             <!-- //@kiran@13012026#viewbotbuttonflowy -->
-                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>">View Bot</a>
+                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>" target="_blank">View Bot</a>
                             <!-- end@kiran -->
                         </div>
                     </div>
@@ -3368,7 +3368,7 @@
                         //@kiran@13012026#viewbotbuttonflowy -  Get existing view bot button URL and append new parameter called file to existingViewBtnUrl
                         $('#node-<?=$nvalue->node2?>').find(".view-bot-button").remove();
                         let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
-                        $('#node-<?=$nvalue->node2?>').find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;"  href="' + viewBotUrl + '">View Bot</a>');
+                        $('#node-<?=$nvalue->node2?>').find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;"  href="' + viewBotUrl + '" target="_blank">View Bot</a>');
                         let existingViewBtnUrl = viewBotUrl;
                         if(existingViewBtnUrl){
                             //@kiran@16012026#viewbotbuttonflowy
