@@ -10,8 +10,12 @@
 				</div>
 
 				<div class="float-right mt-3">
-					<!-- <a type="button" class="btn btn-primary mr-5" href="<?=site_url()?>admin/web/formviaform/main/task/list/new">Switch To Old Screen</a> -->
-					
+					<!-- @mitesh@09012026#secondaryformtabularview  -->
+					<a id="switchToTabularView" title="Switch to Tabular View" href="<?=site_url();?>admin/web/formviaform/tasktome/secondary-form-list-table-view" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
+						<img width="44" src="<?=site_url();?>assets/icons/table_view.png" alt="Table View">
+					</a>
+					<!-- end@mitesh@09012026#secondaryformtabularview -->
+					 
 					<!-- start@mitesh@28042025#filter_btn_ttm -->
 					<?php
 					$filterBtnClass = "filter-btn-selected";
@@ -155,6 +159,20 @@
 	// 	minimumResultsForSearch: Infinity
 	// });
 </script>
+
+<script>
+document.getElementById('switchToTabularView').addEventListener('click', function (e) {
+    const baseUrl = this.getAttribute('href');
+    const queryString = window.location.search; // gets latest query string
+
+    if (queryString) {
+        e.preventDefault();
+        window.location.href = baseUrl + queryString;
+    }
+});
+</script>
+
+
 <?php
 //@mitesh@10062025#Activity_List_Image_Preview
 $this->load->view("layout/image_preview");

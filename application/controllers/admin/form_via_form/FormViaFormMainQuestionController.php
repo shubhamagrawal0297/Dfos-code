@@ -1168,6 +1168,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     // add nc monitor user upto 3 level #vipin@04Apr2023
+
     public function ncmonitoruserStore()
     {
         //get post data
@@ -1245,7 +1246,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         redirect($_SERVER['HTTP_REFERER']);
     }
-
 
     public function isEnableSignatureFlag()
     {
@@ -1328,7 +1328,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSections($fvf_main_form_id)
     {
-
         //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
         $isAdmin = $this->User->checkModuleAdmin();
         if (!$isAdmin):
@@ -1371,6 +1370,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         
     }
     // @maulik@11072024 - view section setting
+
     public function viewSectionSettings()
     {
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
@@ -1405,7 +1405,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         return $query->result();
     }
     // end
-
 
     public function mainSectionStore()
     {
@@ -1520,219 +1519,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
-    }
-
-    public function exportQuestionExcelOld($form_id)
-    {
-        $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
-        if (!$formdata) {
-            return;
-        }
-        // $this->load->library("SpreadsheetLib");
-        $object = new Spreadsheet();
-        $object->setActiveSheetIndex(0);
-
-        $sections = $this->FormViaFormMainModel->mainformSections($form_id);
-
-        // $table_columns = array("section_id", "section_name", "question_id", "question_name", "question_image", "answer_type", "question_options", "option_image", "question_info1", "question_info2", "question_info3", "question_info4", "question_info5", "is_hide_question", "critical_point_mapping", "display_info_question", "image_attachment", "image_attachment_mandatory", "show_external_view", "is_remark", "is_number_value", "is_NC", "is_target_date", "is_enable_color_flag", "is_color_flag", "Is_na", "is_option_shuffle", "is_submit_onselect", "is_countermeasure_required", "is_answer_remark_required", "is_nc_hold", "is_improvement", "is_rnc", "is_task_completion_image_required", "is_dynamic_completion_date", "is_nc_label_first", "is_nc_label_second", "is_nc_label_third", "is_nc_label_fourth", "is_energy_difference_report", "radio_viewtype");
-        $table_columns = array(
-            "section_id",
-            "section_name",
-            "question_id",
-            "question_name",
-            "question_image",
-            "answer_type",
-            "question_options",
-            "option_image",
-            "question_info1",
-            "question_info2",
-            "question_info3",
-            "question_info4",
-            "question_info5",
-            "is_hide_question",
-            "critical_point_mapping",
-            "display_info_question",
-            "image_attachment",
-            "image_attachment_mandatory",
-            "show_external_view",
-            "is_remark",
-            "is_number_value",
-            "is_NC",
-            "is_target_date",
-            "is_enable_color_flag",
-            "is_color_flag",
-            "Is_na",
-            "is_option_shuffle",
-            "is_submit_onselect",
-            "is_countermeasure_required",
-            "is_answer_remark_required",
-            "is_nc_hold",
-            "is_improvement",
-            "is_rnc",
-            "is_task_completion_image_required",
-            "is_dynamic_completion_date",
-            "is_nc_label_first",
-            "is_nc_label_second",
-            "is_nc_label_third",
-            "is_nc_label_fourth",
-            "is_energy_difference_report",
-            "radio_viewtype",
-            "number_min_range",
-            "number_max_range",
-            "is_remark_outrange",
-            "scoring_min_range",
-            "scoring_max_range",
-            "scoring_step_range",
-            "is_displayIn_QR",
-            "enable_attachment",
-            "multi_imageupload_limit",
-            "past_days",
-            "future_days",
-            "type_settings",
-            "question_user",
-            "question_sku",
-            "question_material",
-            "question_resources",
-            "special_barcode_module_id",
-            "special_barcode_checksheet_id",
-            "special_barcode_question_id",
-            "special_barcode_parameters",
-            "is_qrcode_answer",
-            "is_qrcode_showalert",
-            "qrcode_type",
-            "is_notok_flag",
-            "is_option_remark_required",
-            "displayIngreaterEqual",
-            "displayInlesserEqual",
-            "is_camera_only",
-            "is_autofill_answer",
-            "fvf_max_question_number",
-            "is_energy_difference_report",
-            "is_local_directory",
-            "local_directory_path",
-            "number_value_label",
-            "esg_answer_formula"
-        );
-        $column = 1; // Start with column index 1 (Excel columns start from 1, not 0)
-        foreach ($table_columns as $field) {
-            // Convert column index to Excel column letter
-            $column_letter = Coordinate::stringFromColumnIndex($column);
-
-            // Set the cell value
-            $object->getActiveSheet()->setCellValue($column_letter . '1', $field);
-
-            $column++; // Move to the next column
-        }
-        $excel_row = 2;
-        $highestColumn = $object->getActiveSheet()->getHighestDataColumn();
-
-        foreach ($sections as $key_a => $value_a) {
-            $sectionQues = $this->FormViaFormMainModel->fvfQuestionListSectionWise($form_id, $value_a->fvf_section_id);
-
-            foreach ($sectionQues as $value) {
-
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(1) . $excel_row, $value_a->fvf_section_id);
-
-
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(2) . $excel_row, $value_a->fvf_section_name);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(3) . $excel_row, $value->fvf_main_field_id);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(4) . $excel_row, $value->fvf_main_field_name);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(5) . $excel_row, $value->fvf_main_field_image);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(6) . $excel_row, $value->fvf_main_field_type);
-                //get Options
-                $question_options = $this->getFieldOptionsExcelExport($value->fvf_main_field_id, $value->fvf_main_field_type);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(7) . $excel_row, $question_options->options);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(8) . $excel_row, $question_options->option_images);
-                //end
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(9) . $excel_row, $value->fvf_main_field_info);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(10) . $excel_row, $value->fvf_main_field_info2);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(11) . $excel_row, $value->fvf_main_field_info3);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(12) . $excel_row, $value->fvf_main_field_info4);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(13) . $excel_row, $value->fvf_main_field_info5);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(14) . $excel_row, $value->is_hide_question);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(15) . $excel_row, $value->is_critical_point_mapping);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(16) . $excel_row, $value->is_info_display_view);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(17) . $excel_row, $value->image_attachment);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(18) . $excel_row, $value->image_attachment_mandatory);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(19) . $excel_row, $value->show_external_view_flag);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(20) . $excel_row, $value->is_answer_remark);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(21) . $excel_row, $value->is_number_value);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(22) . $excel_row, $value->is_nc_flag);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(23) . $excel_row, $value->is_targetdate_required);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(24) . $excel_row, $question_options->enable_color_code_flag);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(25) . $excel_row, $question_options->is_color_flag);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(26) . $excel_row, $value->is_na);
-
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(27) . $excel_row, $value->is_option_shuffle);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(28) . $excel_row, $value->is_submit_onselect);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(29) . $excel_row, $value->is_countermeasure_required);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(30) . $excel_row, $value->is_answer_remark_required);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(31) . $excel_row, $value->is_nc_hold);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(32) . $excel_row, $value->is_improvement);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(33) . $excel_row, $value->is_rnc);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(34) . $excel_row, $value->is_task_completion_image_required);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(35) . $excel_row, $value->is_dynamic_completion_date);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(36) . $excel_row, $value->is_nc_label_first);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(37) . $excel_row, $value->is_nc_label_second);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(38) . $excel_row, $value->is_nc_label_third);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(39) . $excel_row, $value->is_nc_label_fourth);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(40) . $excel_row, $value->is_energy_difference_report);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(41) . $excel_row, $value->radio_viewtype);
-
-                // @maulik@16092024 - ##uploadquestionexcel
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(43), $value->number_min_range);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(43), $value->number_max_range);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(44), $value->is_remark_outrange);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(45), $value->scoring_min_range);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(46), $value->scoring_max_range);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(47), $value->scoring_step_range);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(48), $value->is_displayIn_QR);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(49), $value->enable_attachment);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(50), $value->multi_imageupload_limit);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(51), $value->past_days);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(52), $value->future_days);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(53), $value->type_settings);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(54), $value->question_user);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(55), $value->question_sku);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(56), $value->question_material);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(56), $value->question_resources);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(57), $value->special_barcode_module_id);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(58), $value->special_barcode_checksheet_id);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(59), $value->special_barcode_question_id);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(60), $value->special_barcode_parameters);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(61), $value->is_qrcode_answer);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(62), $value->is_qrcode_showalert);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(63), $value->qrcode_type);
-
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(64), $question_options->is_notok_flag);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(65), $question_options->is_option_remark_required);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(66), $value->displayIngreaterEqual);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(67), $value->displayInlesserEqual);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(68), $value->is_camera_only);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(69), $value->is_autofill_answer);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(70), $value->fvf_max_question_number);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(71), $value->is_energy_difference_report);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(72), $value->is_local_directory);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(73), $value->local_directory_path);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(74), $value->number_value_label);
-                $object->getActiveSheet()->setCellValue(Coordinate::stringFromColumnIndex(75), $value->esg_answer_formula);
-
-                // end@maulik
-                $excel_row++;
-            }
-        }
-        //download code
-        $name = $formdata->fvf_main_form_name . " Questions";
-
-        ob_end_clean();
-        header("Content-type: application/vnd.ms-excel");
-        header('Content-Disposition: attachment;filename="' . $name . '.xlsx"');
-        header("Pragma: no-cache");
-        header("Expires: 0");
-        ob_end_clean();
-        $object_writer = IOFactory::createWriter($object, 'Excel2007');
-
-        $object_writer->save('php://output');
     }
 
     //@udit-18112024 new excel code
@@ -1998,6 +1784,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['monthly_planned'] = $this->FormViaFormMainModel->getMonthlyPlannedQuestionWise($question_id, $current_year);
         $this->load->view("form_via_form/main/new/form_via_form_main_field_planned_value", $data);
     }
+
     public function plannedValueStore()
     {
         $planned_value = $this->input->post("planned_value");
@@ -2198,6 +1985,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
     }
     // Nilesh 18/04/2023
+
     public function checksheetSubmissionAdd()
     {
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -2295,7 +2083,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $dompdf->stream($pdf_name);
     }
 
-
     /*  Remove video from database and files
      *   Created By: Vipin 
      *   Created At: 02June2023
@@ -2317,7 +2104,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $question_id, $update_im);
         return 1;
     }
-
 
     /*  Remove pdf from database and files
      *   Created By: Vipin 
@@ -3310,6 +3096,512 @@ class FormViaFormMainQuestionController extends CI_Controller
         $url = $_SERVER['HTTP_REFERER'];
         redirect($url);
     } //End
+
+    // @Nilesh@05042024-section quesion excel insert
+    // @Maulik@08042024-section quesion excel insert add condition of "!== false"
+    public function excelUploadMainFormNew_old()
+    {
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        if (!isset($_FILES["question_excel_file"]["name"])) {
+            $this->session->set_flashdata('error', 'Please select an excel file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        // Check file size and extension
+        // @Maulik@17092024-uploadquestionexcel
+        $ext = pathinfo($_FILES['question_excel_file']['name'], PATHINFO_EXTENSION);
+        if ($_FILES['question_excel_file']['size'] <= 0 || $ext != 'xlsx') {
+            $this->session->set_flashdata('error', 'Please upload a valid file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        // Check for upload errors
+        if ($_FILES['question_excel_file']['error'] !== UPLOAD_ERR_OK) {
+            $this->session->set_flashdata('error', 'File upload error. Please try again.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $path = $_FILES["question_excel_file"]["tmp_name"];
+
+        // $this->load->library("SpreadsheetLib");
+        $object = IOFactory::load($path);
+
+        foreach ($object->getWorksheetIterator() as $worksheet) {
+            $highestRow = $worksheet->getHighestRow();
+            // $highestColumn = $worksheet->getHighestColumn();
+
+            $columns_array = array();
+            for ($crow = 0; $crow <= 100; $crow++) {
+                if ($worksheet->getCellByColumnAndRow($crow, 1)->getValue()):
+                    $columns_array[] = $worksheet->getCellByColumnAndRow($crow, 1)->getValue();
+                endif;
+            }
+
+            for ($row = 2; $row <= $highestRow; $row++) {
+                $section_index = array_search('section_name', $columns_array) ?? '';
+                $section_name = $section_index !== false ? $worksheet->getCellByColumnAndRow($section_index, $row)->getValue() : '';
+
+                $question_name_index = array_search('question_name', $columns_array) ?? '';
+                $question_name = $question_name_index !== false ? $worksheet->getCellByColumnAndRow($question_name_index, $row)->getValue() : '';
+
+                $question_image_index = array_search('question_image', $columns_array) ?? '';
+                $question_image = $question_image_index !== false ? $worksheet->getCellByColumnAndRow($question_image_index, $row)->getValue() : null;
+
+                $answer_type_valid = array("Textbox", "Number", "no_answer_type", "DateTime", "Date", "Location", "QrBarCode", "Attachment", "ocr_scan", "rfid", "Dropdown", "Radio", "Checkbox", "Scoring", "Email", "Time", "Resource", "Material", "sku", "User", "QrCode", "Linked", "MultipleImage", "Shift", "Attachment", "Bluetooth", "SpecialBarcode", "DrillDown");
+                $fvf_main_field_type_index = array_search('answer_type', $columns_array) ?? '';
+                $fvf_main_field_type = $fvf_main_field_type_index !== false ? trim($worksheet->getCellByColumnAndRow($fvf_main_field_type_index, $row)->getValue()) : '';
+
+                if (!in_array($fvf_main_field_type, $answer_type_valid)) {
+                    // continue;
+                    $this->session->set_flashdata('error', 'Invalid answer type detected.. Please select valid answer type.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+                $question_options_index = array_search('question_options', $columns_array) ?? '';
+                $question_options = $question_options_index !== false ? $worksheet->getCellByColumnAndRow($question_options_index, $row)->getValue() : '';
+
+                $question_options_images_index = array_search('option_image', $columns_array) ?? '';
+                $question_options_images = $question_options_images_index !== false ? $worksheet->getCellByColumnAndRow($question_options_images_index, $row)->getValue() : '';
+
+                $question_info_index = array_search('question_info1', $columns_array) ?? '';
+                $question_info = $question_info_index !== false ? $worksheet->getCellByColumnAndRow($question_info_index, $row)->getValue() : null;
+
+                $question_info_2_index = array_search('question_info2', $columns_array) ?? '';
+                $question_info_2 = $question_info_2_index !== false ? $worksheet->getCellByColumnAndRow($question_info_2_index, $row)->getValue() : null;
+
+                $question_info_3_index = array_search('question_info3', $columns_array) ?? '';
+                $question_info_3 = $question_info_3_index !== false ? $worksheet->getCellByColumnAndRow($question_info_3_index, $row)->getValue() : null;
+
+                $question_info_4_index = array_search('question_info4', $columns_array) ?? '';
+                $question_info_4 = $question_info_4_index !== false ? $worksheet->getCellByColumnAndRow($question_info_4_index, $row)->getValue() : null;
+
+                $question_info_5_index = array_search('question_info5', $columns_array) ?? '';
+                $question_info_5 = $question_info_5_index !== false ? $worksheet->getCellByColumnAndRow($question_info_5_index, $row)->getValue() : null;
+
+                $is_hide_question_index = array_search('is_hide_question', $columns_array) ?? '';
+                $is_hide_question = $is_hide_question_index !== false ? $worksheet->getCellByColumnAndRow($is_hide_question_index, $row)->getValue() : 0;
+
+                $is_critical_point_mapping_index = array_search('critical_point_mapping', $columns_array) ?? '';
+                $is_critical_point_mapping = $is_critical_point_mapping_index !== false ? $worksheet->getCellByColumnAndRow($is_critical_point_mapping_index, $row)->getValue() : null;
+
+                $is_info_display_view_index = array_search('display_info_question', $columns_array) ?? '';
+                $is_info_display_view = $is_info_display_view_index !== false ? $worksheet->getCellByColumnAndRow($is_info_display_view_index, $row)->getValue() : null;
+
+                $image_attachment_index = array_search('image_attachment', $columns_array) ?? '';
+                $image_attachment = $image_attachment_index !== false ? $worksheet->getCellByColumnAndRow($image_attachment_index, $row)->getValue() : null;
+
+                $image_attachment_mandatory_index = array_search('image_attachment_mandatory', $columns_array) ?? '';
+                $image_attachment_mandatory = $image_attachment_mandatory_index !== false ? $worksheet->getCellByColumnAndRow($image_attachment_mandatory_index, $row)->getValue() : null;
+
+                $show_external_view_flag_index = array_search('show_external_view', $columns_array) ?? '';
+                $show_external_view_flag = $show_external_view_flag_index !== false ? $worksheet->getCellByColumnAndRow($show_external_view_flag_index, $row)->getValue() : 0;
+
+                $is_answer_remark_index = array_search('is_remark', $columns_array) ?? '';
+                $is_answer_remark = $is_answer_remark_index !== false ? $worksheet->getCellByColumnAndRow($is_answer_remark_index, $row)->getValue() : 0;
+
+                $is_number_value_index = array_search('is_number_value', $columns_array) ?? '';
+                $is_number_value = $is_number_value_index !== false ? $worksheet->getCellByColumnAndRow($is_number_value_index, $row)->getValue() : null;
+
+                $is_nc_flag_index = array_search('is_NC', $columns_array) ?? '';
+                $is_nc_flag = $is_nc_flag_index !== false ? $worksheet->getCellByColumnAndRow($is_nc_flag_index, $row)->getValue() : 0;
+
+                $is_target_date_index = array_search('is_target_date', $columns_array) ?? '';
+                $is_target_date = $is_target_date_index !== false ? $worksheet->getCellByColumnAndRow($is_target_date_index, $row)->getValue() : 0;
+
+                $is_enable_color_flag_index = array_search('is_enable_color_flag', $columns_array) ?? '';
+                $is_enable_color_flag = $is_enable_color_flag_index !== false ? $worksheet->getCellByColumnAndRow($is_enable_color_flag_index, $row)->getValue() : 0;
+
+                $is_color_flag_index = array_search('is_color_flag', $columns_array) ?? '';
+                $is_color_flag = $is_color_flag_index !== false ? $worksheet->getCellByColumnAndRow($is_color_flag_index, $row)->getValue() : 0;
+
+                $is_na_index = array_search('Is_na', $columns_array) ?? '';
+                $is_na = $is_na_index !== false ? $worksheet->getCellByColumnAndRow($is_na_index, $row)->getValue() : 0;
+
+                //TO DO : checksheet controls implementation 
+                $is_option_shuffle_index = array_search('is_option_shuffle', $columns_array) ?? '';
+                $is_option_shuffle = $is_option_shuffle_index !== false ? $worksheet->getCellByColumnAndRow($is_option_shuffle_index, $row)->getValue() : 0;
+
+                $is_submit_onselect_index = array_search('is_submit_onselect', $columns_array) ?? '';
+                $is_submit_onselect = $is_submit_onselect_index !== false ? $worksheet->getCellByColumnAndRow($is_submit_onselect_index, $row)->getValue() : 0;
+
+                $is_countermeasure_required_index = array_search('is_countermeasure_required', $columns_array) ?? '';
+                $is_countermeasure_required = $is_countermeasure_required_index !== false ? $worksheet->getCellByColumnAndRow($is_countermeasure_required_index, $row)->getValue() : 0;
+
+                $is_answer_remark_required_index = array_search('is_answer_remark_required', $columns_array) ?? '';
+                $is_answer_remark_required = $is_answer_remark_required_index !== false ? $worksheet->getCellByColumnAndRow($is_answer_remark_required_index, $row)->getValue() : 0;
+
+                $is_nc_hold_index = array_search('is_nc_hold', $columns_array) ?? '';
+                $is_nc_hold = $is_nc_hold_index !== false ? $worksheet->getCellByColumnAndRow($is_nc_hold_index, $row)->getValue() : 0;
+
+                $is_improvement_index = array_search('is_improvement', $columns_array) ?? '';
+                $is_improvement = $is_improvement_index !== false ? $worksheet->getCellByColumnAndRow($is_improvement_index, $row)->getValue() : 0;
+
+                $is_rnc_index = array_search('is_rnc', $columns_array) ?? '';
+                $is_rnc = $is_rnc_index !== false ? $worksheet->getCellByColumnAndRow($is_rnc_index, $row)->getValue() : 0;
+
+                $is_task_completion_image_required_index = array_search('is_task_completion_image_required', $columns_array) ?? '';
+                $is_task_completion_image_required = $is_task_completion_image_required_index !== false ? $worksheet->getCellByColumnAndRow($is_task_completion_image_required_index, $row)->getValue() : 0;
+
+                $is_dynamic_completion_date_index = array_search('is_dynamic_completion_date', $columns_array) ?? '';
+                $is_dynamic_completion_date = $is_dynamic_completion_date_index !== false ? $worksheet->getCellByColumnAndRow($is_dynamic_completion_date_index, $row)->getValue() : 0;
+
+                $is_nc_label_first_index = array_search('is_nc_label_first', $columns_array) ?? '';
+                $is_nc_label_first = $is_nc_label_first_index !== false ? $worksheet->getCellByColumnAndRow($is_nc_label_first_index, $row)->getValue() : 0;
+
+                $is_nc_label_second_index = array_search('is_nc_label_second', $columns_array) ?? '';
+                $is_nc_label_second = $is_nc_label_second_index !== false ? $worksheet->getCellByColumnAndRow($is_nc_label_second_index, $row)->getValue() : 0;
+
+                $is_nc_label_third_index = array_search('is_nc_label_third', $columns_array) ?? '';
+                $is_nc_label_third = $is_nc_label_third_index !== false ? $worksheet->getCellByColumnAndRow($is_nc_label_third_index, $row)->getValue() : 0;
+
+                $is_nc_label_fourth_index = array_search('is_nc_label_fourth', $columns_array) ?? '';
+                $is_nc_label_fourth = $is_nc_label_fourth_index !== false ? $worksheet->getCellByColumnAndRow($is_nc_label_fourth_index, $row)->getValue() : 0;
+
+                $is_energy_difference_report_index = array_search('is_energy_difference_report', $columns_array) ?? '';
+                $is_energy_difference_report = $is_energy_difference_report_index !== false ? $worksheet->getCellByColumnAndRow($is_energy_difference_report_index, $row)->getValue() : 0;
+
+                $radio_viewtype_index = array_search('radio_viewtype', $columns_array) ?? '';
+                $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCellByColumnAndRow($radio_viewtype_index, $row)->getValue() : 0;
+
+                // @maulik@16092024 - ##uploadquestionexcel
+                $number_min_range_index = array_search('number_min_range', $columns_array) ?? '';
+                $number_min_range = $number_min_range_index !== false ? $worksheet->getCellByColumnAndRow($number_min_range_index, $row)->getValue() : 0.0000;
+
+                $number_max_range_index = array_search('number_max_range', $columns_array) ?? '';
+                $number_max_range = $number_max_range_index !== false ? $worksheet->getCellByColumnAndRow($number_max_range_index, $row)->getValue() : 0.0000;
+
+
+                $is_remark_outrange_index = array_search('is_remark_outrange', $columns_array) ?? '';
+                $is_remark_outrange = $is_remark_outrange_index !== false ? $worksheet->getCellByColumnAndRow($is_remark_outrange_index, $row)->getValue() : 0;
+
+                $scoring_min_range_index = array_search('scoring_min_range', $columns_array) ?? '';
+                $scoring_min_range = $scoring_min_range_index !== false ? $worksheet->getCellByColumnAndRow($scoring_min_range_index, $row)->getValue() : 0;
+
+                $scoring_max_range_index = array_search('scoring_max_range', $columns_array) ?? '';
+                $scoring_max_range = $scoring_max_range_index !== false ? $worksheet->getCellByColumnAndRow($scoring_max_range_index, $row)->getValue() : 0;
+
+                $scoring_step_range_index = array_search('scoring_step_range', $columns_array) ?? '';
+                $scoring_step_range = $scoring_step_range_index !== false ? $worksheet->getCellByColumnAndRow($scoring_step_range_index, $row)->getValue() : 0;
+
+                $is_displayIn_QR_index = array_search('is_displayIn_QR', $columns_array) ?? '';
+                $is_displayIn_QR = $is_displayIn_QR_index !== false ? $worksheet->getCellByColumnAndRow($is_displayIn_QR_index, $row)->getValue() : 0;
+
+                $enable_attachment_index = array_search('enable_attachment', $columns_array) ?? '';
+                $enable_attachment = $enable_attachment_index !== false ? $worksheet->getCellByColumnAndRow($enable_attachment_index, $row)->getValue() : 0;
+
+                $multi_imageupload_limit_index = array_search('multi_imageupload_limit', $columns_array) ?? '';
+                $multi_imageupload_limit = $multi_imageupload_limit_index !== false ? $worksheet->getCellByColumnAndRow($multi_imageupload_limit_index, $row)->getValue() : 0;
+
+                $past_days_index = array_search('past_days', $columns_array) ?? '';
+                $past_days = $past_days_index !== false ? $worksheet->getCellByColumnAndRow($past_days_index, $row)->getValue() : 0;
+
+                $future_days_index = array_search('future_days', $columns_array) ?? '';
+                $future_days = $future_days_index !== false ? $worksheet->getCellByColumnAndRow($future_days_index, $row)->getValue() : 0;
+
+                $type_settings_index = array_search('type_settings', $columns_array) ?? '';
+                $type_settings = $type_settings_index !== false ? $worksheet->getCellByColumnAndRow($type_settings_index, $row)->getValue() : 0;
+
+                $question_user_index = array_search('question_user', $columns_array) ?? '';
+                $question_user = $question_user_index !== false ? $worksheet->getCellByColumnAndRow($question_user_index, $row)->getValue() : "";
+
+                $question_sku_index = array_search('question_sku', $columns_array) ?? '';
+                $question_sku = $question_sku_index !== false ? $worksheet->getCellByColumnAndRow($question_sku_index, $row)->getValue() : "";
+
+                $question_material_index = array_search('question_material', $columns_array) ?? '';
+                $question_material = $question_material_index !== false ? $worksheet->getCellByColumnAndRow($question_material_index, $row)->getValue() : "";
+
+                $question_resources_index = array_search('question_resources', $columns_array) ?? '';
+                $question_resources = $question_resources_index !== false ? $worksheet->getCellByColumnAndRow($question_resources_index, $row)->getValue() : "";
+
+                $special_barcode_module_id_index = array_search('special_barcode_module_id', $columns_array) ?? '';
+                $special_barcode_module_id = $special_barcode_module_id_index !== false ? $worksheet->getCellByColumnAndRow($special_barcode_module_id_index, $row)->getValue() : 0;
+
+                $special_barcode_checksheet_id_index = array_search('special_barcode_checksheet_id', $columns_array) ?? '';
+                $special_barcode_checksheet_id = $special_barcode_checksheet_id_index !== false ? $worksheet->getCellByColumnAndRow($special_barcode_checksheet_id_index, $row)->getValue() : 0;
+
+                $special_barcode_question_id_index = array_search('special_barcode_question_id', $columns_array) ?? '';
+                $special_barcode_question_id = $special_barcode_question_id_index !== false ? $worksheet->getCellByColumnAndRow($special_barcode_question_id_index, $row)->getValue() : 0;
+
+                $special_barcode_parameters_index = array_search('special_barcode_parameters', $columns_array) ?? '';
+                $special_barcode_parameters = $special_barcode_parameters_index !== false ? $worksheet->getCellByColumnAndRow($special_barcode_parameters_index, $row)->getValue() : "";
+
+                $is_qrcode_answer_index = array_search('is_qrcode_answer', $columns_array) ?? '';
+                $is_qrcode_answer = $is_qrcode_answer_index !== false ? $worksheet->getCellByColumnAndRow($is_qrcode_answer_index, $row)->getValue() : 0;
+
+                $is_qrcode_showalert_index = array_search('is_qrcode_showalert', $columns_array) ?? '';
+                $is_qrcode_showalert = $is_qrcode_showalert_index !== false ? $worksheet->getCellByColumnAndRow($is_qrcode_showalert_index, $row)->getValue() : 0;
+
+                $qrcode_type_index = array_search('qrcode_type', $columns_array) ?? '';
+                $qrcode_type = $qrcode_type_index !== false ? $worksheet->getCellByColumnAndRow($qrcode_type_index, $row)->getValue() : "";
+
+                $is_notok_flag_index = array_search('is_notok_flag', $columns_array) ?? '';
+                $is_notok_flag = $is_notok_flag_index !== false ? $worksheet->getCellByColumnAndRow($is_notok_flag_index, $row)->getValue() : 0;
+
+                $is_option_remark_required_index = array_search('is_option_remark_required', $columns_array) ?? '';
+                $is_option_remark_required = $is_option_remark_required_index !== false ? $worksheet->getCellByColumnAndRow($is_option_remark_required_index, $row)->getValue() : 0;
+
+                $displayIngreaterEqual_index = array_search('displayIngreaterEqual', $columns_array) ?? '';
+                $displayIngreaterEqual = $displayIngreaterEqual_index !== false ? $worksheet->getCellByColumnAndRow($displayIngreaterEqual_index, $row)->getValue() : 0;
+
+                $displayInlesserEqual_index = array_search('displayInlesserEqual', $columns_array) ?? '';
+                $displayInlesserEqual = $displayInlesserEqual_index !== false ? $worksheet->getCellByColumnAndRow($displayInlesserEqual_index, $row)->getValue() : 0;
+
+                $is_camera_only_index = array_search('is_camera_only', $columns_array) ?? '';
+                $is_camera_only = $is_camera_only_index !== false ? $worksheet->getCellByColumnAndRow($is_camera_only_index, $row)->getValue() : 0;
+
+                $is_autofill_answer_index = array_search('is_autofill_answer', $columns_array) ?? '';
+                $is_autofill_answer = $is_autofill_answer_index !== false ? $worksheet->getCellByColumnAndRow($is_autofill_answer_index, $row)->getValue() : 0;
+
+                $fvf_max_question_number_index = array_search('fvf_max_question_number', $columns_array) ?? '';
+                $fvf_max_question_number = $fvf_max_question_number_index !== false ? $worksheet->getCellByColumnAndRow($fvf_max_question_number_index, $row)->getValue() : 0;
+
+                $is_local_directory_index = array_search('is_local_directory', $columns_array) ?? '';
+                $is_local_directory = $is_local_directory_index !== false ? $worksheet->getCellByColumnAndRow($is_local_directory_index, $row)->getValue() : 0;
+
+                $local_directory_path_index = array_search('local_directory_path', $columns_array) ?? '';
+                $local_directory_path = $local_directory_path_index !== false ? $worksheet->getCellByColumnAndRow($local_directory_path_index, $row)->getValue() : "";
+
+                $number_value_label_index = array_search('number_value_label', $columns_array) ?? '';
+                $number_value_label = $number_value_label_index !== false ? $worksheet->getCellByColumnAndRow($number_value_label_index, $row)->getValue() : "";
+
+                $esg_answer_formula_index = array_search('esg_answer_formula', $columns_array) ?? '';
+                $esg_answer_formula = $esg_answer_formula_index !== false ? $worksheet->getCellByColumnAndRow($esg_answer_formula_index, $row)->getValue() : "";
+
+
+
+                // @maulik@16092024 - ##uploadquestionexcel- Answer types to be replaced by 'Textbox'
+                $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
+                if (in_array($fvf_main_field_type, $replace_answer_types)) {
+                    // Replace the answer type with 'Textbox'
+                    $fvf_main_field_type = "Textbox";
+                    $type_settings = 1;
+                }
+
+                // end@maulik
+                //"fvf_main_field_option_value"=>$ans_option_value_val ? $ans_option_value_val : null,
+                $section_name = trim($section_name);
+                $question_name = trim($question_name);
+                if (!$section_name || !$question_name) {
+                    continue;
+                }
+
+                // echo $section_name;exit;
+
+                $array_arg = array("fvf_main_form_id" => $fvf_main_form_id, "fvf_section_name" => $section_name, "deleted_at" => "0000-00-00 00:00:00");
+                $checkalready = $this->Sitefunction->fetchData("form_via_form_main_sections", $array_arg)[0] ?? "";
+                $sectionID = $checkalready ? $checkalready->fvf_section_id : 0;
+
+                if (!$checkalready) {
+                    $insert_section = array(
+                        "fvf_section_name" => $section_name ?? null,
+                        "fvf_main_form_id" => $fvf_main_form_id,
+                        "created_at" => CURRENT_DATETIME
+                    );
+
+                    $sectionID = $this->Sitefunction->insertData("form_via_form_main_sections", $insert_section);
+                }
+
+                $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $sectionID, array('order_sequence' => $sectionID));
+                if ($question_image && $question_image != 'N/A') {
+                    $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
+                    $question_image_ex = explode('.', $question_image);
+                    if ($question_image_ex) {
+                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                    }
+                    $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
+                    if (!copy($imagePath, $newPath)) {
+                        $question_image = "";
+                    }
+                }
+
+
+
+                //@kiran@06052024 - Bug: Prevent question creation if there are no options available for the Radio, Dropdown, or Checkbox answer types.
+                if (in_array($fvf_main_field_type, ["Dropdown", "Radio", "Checkbox"])):
+                    $qnOptions = array_filter(($question_options ? explode('##', $question_options) : []), function ($value) {
+                        return $value !== '';
+                    });
+                    if (empty($qnOptions)):
+                        continue; //SKIP question to be inserted
+                    endif;
+                endif;
+
+                //To Do : update schecksheet control fields in database  
+                $insert_question = array(
+                    "fvf_main_form_id" => $fvf_main_form_id,
+                    "fvf_section_id" => $sectionID,
+                    "fvf_main_field_name" => $question_name ?? null,
+                    "fvf_main_field_image" => $question_image ?? null,
+                    "fvf_main_field_info" => $question_info ?? null,
+                    "fvf_main_field_info2" => $question_info_2 ?? null,
+                    "fvf_main_field_info3" => $question_info_3 ?? null,
+                    "fvf_main_field_info4" => $question_info_4 ?? null,
+                    "fvf_main_field_info5" => $question_info_5 ?? null,
+                    "fvf_main_field_type" => $fvf_main_field_type ?? 'Textbox',
+                    "is_hide_question" => $is_hide_question ?? 0,
+                    "is_critical_point_mapping" => $is_critical_point_mapping ? 1 : NULL,
+                    "is_info_display_view" => $is_info_display_view ? 1 : NULL,
+                    "image_attachment" => $image_attachment ? 1 : NULL,
+                    "image_attachment_mandatory" => $image_attachment_mandatory ? 1 : NULL,
+                    "show_external_view_flag" => $show_external_view_flag ? 1 : 0,
+                    "is_answer_remark" => $is_answer_remark ? 1 : 0,
+                    "is_number_value" => $is_number_value ?? 0,
+                    "is_nc_flag" => $is_nc_flag ? 1 : 0,
+                    "is_targetdate_required" => $is_target_date ? 1 : 0,
+                    "is_na" => $is_na ? 1 : 0,
+                    "is_option_shuffle" => $is_option_shuffle ? 1 : 0,
+                    "is_submit_onselect" => $is_submit_onselect ? 1 : 0,
+                    "is_countermeasure_required" => $is_countermeasure_required ? 1 : 0,
+                    "is_answer_remark_required" => $is_answer_remark_required ? 1 : 0,
+                    "is_nc_hold" => $is_nc_hold ? 1 : 0,
+                    "is_improvement" => $is_improvement ? 1 : 0,
+                    "is_rnc" => $is_rnc ? 1 : 0,
+                    "is_task_completion_image_required" => $is_task_completion_image_required ? 1 : 0,
+                    "is_dynamic_completion_date" => $is_dynamic_completion_date ? 1 : 0,
+                    "is_nc_label_first" => $is_nc_label_first ? 1 : 0,
+                    "is_nc_label_second" => $is_nc_label_second ? 1 : 0,
+                    "is_nc_label_third" => $is_nc_label_third ? 1 : 0,
+                    "is_nc_label_fourth" => $is_nc_label_fourth ? 1 : 0,
+                    "is_energy_difference_report" => $is_energy_difference_report ?? 0,
+                    "radio_viewtype" => $radio_viewtype ? 1 : 0, //vipin@02May2023
+                    // @maulik@16092024 - ##uploadquestionexcel
+                    "number_min_range" => $number_min_range,
+                    "number_max_range" => $number_max_range,
+                    "is_remark_outrange" => $is_remark_outrange,
+                    "scoring_min_range" => $scoring_min_range,
+                    "scoring_max_range" => $scoring_max_range,
+                    "scoring_step_range" => $scoring_step_range,
+                    "is_displayIn_QR" => $is_displayIn_QR,
+                    "enable_attachment" => $enable_attachment,
+                    "multi_imageupload_limit" => $multi_imageupload_limit,
+                    "past_days" => $past_days,
+                    "future_days" => $future_days,
+                    "type_settings" => $type_settings,
+                    "question_user" => $question_user,
+                    "question_sku" => $question_sku,
+                    "question_material" => $question_material,
+                    "question_resources" => $question_resources,
+                    "special_barcode_module_id" => $special_barcode_module_id,
+                    "special_barcode_checksheet_id" => $special_barcode_checksheet_id,
+                    "special_barcode_question_id" => $special_barcode_question_id,
+                    "special_barcode_parameters" => $special_barcode_parameters,
+                    "is_qrcode_answer" => $is_qrcode_answer,
+                    "is_qrcode_showalert" => $is_qrcode_showalert,
+                    "qrcode_type" => $qrcode_type,
+                    "displayIngreaterEqual" => $displayIngreaterEqual,
+                    "displayInlesserEqual" => $displayInlesserEqual,
+                    "is_camera_only" => $is_camera_only,
+                    "is_autofill_answer" => $is_autofill_answer,
+                    "fvf_max_question_number" => $fvf_max_question_number,
+                    "is_local_directory" => $is_local_directory,
+                    "local_directory_path" => $local_directory_path,
+                    "number_value_label" => $number_value_label,
+                    "esg_answer_formula" => $esg_answer_formula,
+
+                    //end@maulik
+                    // "is_hide_question" => 0, //@kiran@23032024
+                    "created_at" => CURRENT_DATETIME
+                );
+
+
+                //@kiran@28072023
+                $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
+                if ($fvf_main_field_type == 'Number' && $question_options_number) {
+                    $insert_question['number_min_range'] = $question_options_number[0];
+                    $insert_question['number_max_range'] = $question_options_number[1];
+                    //#vipin@01Feb2024
+                    $insert_question['is_number_range'] = 1;
+                }
+
+                //@kiran@15032024-Scoring range
+                if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
+                    $insert_question['scoring_min_range'] = $question_options_number[0];
+                    $insert_question['scoring_max_range'] = $question_options_number[1];
+                    $insert_question['scoring_step_range'] = $question_options_number[1];
+                }
+
+                $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
+                // @Maulik 02-05-2024 Removed duplicate question insert check while bulk uploading
+                // $questionAlready = $this->Sitefunction->fetchData("form_via_form_main_fields", $array_arg)[0] ?? "";
+                // if ($questionAlready) {
+                //     $questionID = $questionAlready->fvf_main_field_id;
+                //     $questionID = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $questionID, $insert_question);
+                // } else {
+                $questionID = $this->Sitefunction->insertForMainFieldsData("form_via_form_main_fields", $insert_question);
+                // }
+
+                $orderSequence = array(
+                    "order_sequence" => $questionID
+                );
+                $datasequence = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $questionID, $orderSequence);
+
+                if (!in_array($fvf_main_field_type, array('Dropdown', 'Radio', 'Checkbox'))) {
+                    continue;
+                }
+
+                //@kiran@24-5-2023 Code commented because of 0 not accepting
+                //$question_options_ex = array_filter(explode('##',$question_options));
+
+                //@kiran@24-5-23 Bug: The form question options do not accept the value 0 when uploading via the form question Excel file.
+                $question_options_ex = array_filter(($question_options ? explode('##', $question_options) : []), function ($value) {
+                    return $value !== '';
+                });
+
+                $question_options_images_ex = array_filter($question_options_images ? explode('##', $question_options_images) : []);
+
+                //color 
+                $is_color_flag_ex = array_filter(explode('##', $is_color_flag));
+
+                $is_enable_color_flag_ex = array_filter(explode('##', $is_enable_color_flag));
+
+                // @maulik@17092024 - ##uploadquestionexcel
+                $is_notok_flag_ex = array_filter(explode('##', $is_notok_flag));
+                $is_option_remark_required_ex = array_filter(explode('##', $is_option_remark_required));
+                //end@maulik
+
+                if (!$question_options_ex) {
+                    continue;
+                }
+
+                foreach ($question_options_ex as $keyop => $value_op) {
+
+                    if ($question_options_images_ex[$keyop] && $question_options_images_ex[$keyop] != 'N/A' && $fvf_main_field_type == "Radio") {
+                        $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
+                        $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
+                        if ($question_op_image_ex) {
+                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                        }
+                        $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
+                        if (!copy($imagePath, $newPath)) {
+                            $question_options_images_ex[$keyop] = "";
+                        }
+                    }
+
+                    $insert_option = array(
+                        "fvf_main_field_option_name" => trim($value_op),
+                        "fvf_main_field_type" => $fvf_main_field_type,
+                        "fvf_main_field_id" => $questionID,
+                        "is_notok_flag" => NULL,
+                        "fvf_main_field_option_value" => NULL,
+                        "fvf_main_field_option_image" => $question_options_images_ex[$keyop] && $question_options_images_ex[$keyop] != 'N/A' && $fvf_main_field_type == 'Radio' ? $question_options_images_ex[$keyop] : NULL,
+                        "is_color_flag" => $is_color_flag_ex[$keyop] ? $is_color_flag_ex[$keyop] : '',
+                        "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
+                        // @maulik@17092024 - ##uploadquestionexcel
+                        "is_notok_flag" => $is_notok_flag_ex[$keyop] ? $is_notok_flag_ex[$keyop] : '',
+                        "is_option_remark_required" => $is_option_remark_required_ex[$keyop] ? $is_option_remark_required_ex[$keyop] : '',
+                        // end@maulik
+                        "created_at" => CURRENT_DATETIME
+                    );
+
+                    $check_question_option = $this->Sitefunction->fetchData("form_via_form_main_field_options", array('fvf_main_field_id' => $questionID, 'fvf_main_field_type' => $fvf_main_field_type, 'fvf_main_field_option_name' => $fvf_main_field_option_name, 'deleted_at' => '0000-00-00 00:00:00'))[0] ?? "";
+                    if ($check_question_option) {
+                        continue;
+                    }
+                    $inserted_option = $this->Sitefunction->insertData("form_via_form_main_field_options", $insert_option);
+                }
+            }
+        }
+
+        $this->session->set_flashdata('success', 'Excel Imported Successfully');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 
     // @udit@20112024-new excel code added"
 
@@ -4922,6 +5214,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
                 //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
 
+                //Below line is commented on 13-01-2026 as we have to get question from "Tier-II Supplier Confirmation" section #@mitesh@13012026#PQCS3NewChecksheetModification
+                //$this->create_pqcs1_checksheet($fvf_main_form_id,true);
+
                 //@uditprajapati@22072025 - upload excel file
                 $file_type =  $this->input->post("file_type");
 
@@ -5418,6 +5713,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 # Read worksheet 1 - Suggested PQCS 1
                 */
 
+                $pqcs1SNo = 11; #Column K from Sheet 1
                 $partNo = 12; #Column L from Sheet 1
                 $partName = 13; #Column M from Sheet 1
                 $info1 = 15; #O column from Sheet 1
@@ -5470,59 +5766,63 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                         //for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
                         // {
-                        $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getFormattedValue() ?? '');
-                        $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getFormattedValue() ?? '');
-                        $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getFormattedValue() ?? '');
+                        $pqcs1SNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($pqcs1SNo) . $row)->getFormattedValue() ?? '');
+                        if($pqcs1SNoValue)
+                        {
+                            $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getFormattedValue() ?? '');
+                            $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getFormattedValue() ?? '');
+                            $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getFormattedValue() ?? '');
 
-                        $data = new stdClass();
-                        $data->fvf_main_form_id = $fvf_main_form_id;
-                        $data->section_id = $sectionID;
-                        $data->fieldType = $staticFieldType;
+                            $data = new stdClass();
+                            $data->fvf_main_form_id = $fvf_main_form_id;
+                            $data->section_id = $sectionID;
+                            $data->fieldType = $staticFieldType;
 
-                        $data->queSpec1 = "";
-                        $data->queSpec2 = "";
-                        $data->queSpec4 = "";
+                            $data->queSpec1 = "";
+                            $data->queSpec2 = "";
+                            $data->queSpec4 = "";
 
-                        $data->is_na = 0;
-                        $data->is_answer_remark = 0;
-                        $data->image_attachment = 1;
-                        $data->show_external_view_flag = 0;
-
-                        $data->is_improvement = 0;
-                        $data->is_number_value = 0;
-                        $data->is_rnc = 0;
-                        $data->is_info_display_view = 1;
-
-                        if ($partNoValue || $partNameValue) {
-                            $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
-                            $data->qvalue = $questionTitle;
-                            $data->mainFieldInfo1 = $mainFieldInfo1_1;
-                            $data->mainFieldInfo2 = $mainFieldInfo2_1;
-                            $data->mainFieldInfo3 = $mainFieldInfo3_1;
-                            $data->mainFieldInfo4 = $mainFieldInfo4_1;
-                            $data->mainFieldInfo5 = $mainFieldInfo5_1;
-
-                            $data->criticalPointMapping = 0;
                             $data->is_na = 0;
-                            $data->globalTagId = 29;
-                            #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
-                            $data->is_question_json = $this->getQuestionJson($data);
-                            $questionID = $this->insertQuestion($data);
+                            $data->is_answer_remark = 0;
+                            $data->image_attachment = 1;
+                            $data->show_external_view_flag = 0;
 
-                            #Save Dropdown Answers
-                            $queAnswer = new stdClass();
-                            $queAnswer->questionId = $questionID;
-                            $queAnswer->fieldType = $staticFieldType;
-                            $queAnswer->answerOption = $staticDropDownAnswers;
+                            $data->is_improvement = 0;
+                            $data->is_number_value = 0;
+                            $data->is_rnc = 0;
+                            $data->is_info_display_view = 1;
 
-                            $this->insertQuestionAnswer($queAnswer);
-                            //echo "questionID = ".$questionID."<br>";
-                        } else {
-                            break;
+                            if ($partNoValue || $partNameValue) {
+                                $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
+                                $data->qvalue = $questionTitle;
+                                $data->mainFieldInfo1 = $mainFieldInfo1_1;
+                                $data->mainFieldInfo2 = $mainFieldInfo2_1;
+                                $data->mainFieldInfo3 = $mainFieldInfo3_1;
+                                $data->mainFieldInfo4 = $mainFieldInfo4_1;
+                                $data->mainFieldInfo5 = $mainFieldInfo5_1;
+
+                                $data->criticalPointMapping = 0;
+                                $data->is_na = 0;
+                                $data->globalTagId = 29;
+                                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                                $data->is_question_json = $this->getQuestionJson($data);
+                                $questionID = $this->insertQuestion($data);
+
+                                #Save Dropdown Answers
+                                $queAnswer = new stdClass();
+                                $queAnswer->questionId = $questionID;
+                                $queAnswer->fieldType = $staticFieldType;
+                                $queAnswer->answerOption = $staticDropDownAnswers;
+
+                                $this->insertQuestionAnswer($queAnswer);
+                                //echo "questionID = ".$questionID."<br>";
+                            } else {
+                                break;
+                            }
                         }
                         // }
                     }
@@ -5941,6 +6241,24 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //echo "Done";die;
                 $this->session->set_flashdata('success', 'Excel Imported Successfully');
 
+                //start@mitesh@18082025#PQCS_Create_Checksheet - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+                //Get all the question which fvf_main_question_specification_fifth (Question Specification 5th) contains "CTQ/CTP"
+
+                //CTQ
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
+                
+                //CTP
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
+                //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+
+                #@mitesh@13012026#PQCS3NewChecksheetModification
+                $this->create_pqcs1_checksheet($fvf_main_form_id,true);
+
+                $update_qr = array("is_pqcs_processed" => 1);
+                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+                
                 // Commit transaction
                 $this->db->trans_complete();
 
@@ -6931,7 +7249,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     //@end
 
-    public function getSectionId($processName, $fvf_main_form_id)
+    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "")
     {
         $processName = trim($processName);
 
@@ -6951,6 +7269,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "created_at" => CURRENT_DATETIME
             );
+
+            if($isRepeatSection){
+                $insertSection['is_repeat_section'] = 1;
+                $insertSection['is_repeat_label'] = $repeatSectionLabel;
+            }
 
             $sectionID = $this->Sitefunction->insertData(
                 "form_via_form_main_sections",
@@ -8141,6 +8464,33 @@ class FormViaFormMainQuestionController extends CI_Controller
                 ";
                 $this->db->query($query);
 
+                #Delete Dynamically Created Forms
+                $query = "SELECT fvf_main_form_id FROM form_via_form_main_forms where parent_form_id = $formId AND deleted_at = '0000-00-00 00:00:00';";
+                $dynamicForms = $this->db->query($query)->result_array();
+                // echo "<pre>";
+                // print_r($dynamicForms);
+                // die;
+                if ($dynamicForms) {
+                    $deleteUp = ["deleted_at" => CURRENT_DATETIME];
+
+                    foreach ($dynamicForms as $form) {
+                        // Update main form
+                        $this->db
+                            ->where('fvf_main_form_id', $form['fvf_main_form_id'])
+                            ->update('form_via_form_main_forms', $deleteUp);
+                        
+                        // Update linked forms
+                        $this->db
+                            ->where('linked_main_form', $form['fvf_main_form_id'])
+                            ->update('form_via_form_main_forms', $deleteUp);
+                            
+                        //Update form_via_form_node_connector
+                        $this->db
+                            ->where('fvf_main_form_id', $form['fvf_main_form_id'])
+                            ->update('form_via_form_node_connector', $deleteUp);
+                    }
+                }
+
                 if ($this->db->trans_status() === FALSE) {
                     $this->db->trans_rollback(); #Rollback
                 } else {
@@ -8253,6 +8603,237 @@ class FormViaFormMainQuestionController extends CI_Controller
         echo json_encode(['success' => $status, 'message' => $message]);
     }
 
+    //@mitesh@18082025#PQCS_Create_Checksheet
+    function getWorkFlowData()
+    {
+        $jsonString = '{
+                        "drawflow": {
+                            "Home": {
+                                "data": {
+                                    "1": {
+                                        "id": 1,
+                                        "name": "main_form",
+                                        "data": {
+                                            "name": "Main Form"
+                                        },
+                                        "class": "main_form",
+                                        "html": "<div class=\"main_form\" id=\"check_sheet\"><div class=\"title-box\"><img src=\"https://devn.dfos.co/app/assets/flowy-master/demo/assets/checksheet.png\" width=\"35px\" class=\"checksheetShow\" data-rel=1><div class=\"checksheet_model modal\" id=\"model_checksheet_1\" data-rel=1 >\n            <div class=\"modal-content\">\n              <span class=\"close\">×</span>\n              <!-- <hr/> -->\n              <div class=\"model-body\" style=\"padding: 0px !important;\">\n                <div class=\"form-group m-form__group\">\n                    <label>Form Name</label>\n                    <input type=\"text\" style=\"display:none\"><!-- @maulik@18092024 ##disableautofill-->\n                    <input type=\"password\" style=\"display:none\"><!-- @maulik@18092024 ##disableautofill-->\n                    <input type=\"text\" name=\"main_form_name[]\" id=\"main_form_name_1\" value=\"\" class=\"form-control\" data-value=\"\"> \n                </div>\n                <span>\n                    <p id=\"codenwdatanw\" style=\"color:red;display:none;\">Please enter form name</p>\n                </span>\n                <div class=\"form-group m-form__group\">\n                    <label class=\"form-label\">Form Type</label>\n                    <select class=\"form-control select2-hidden-accessible\" id=\"fvf_main_type\" name=\"fvf_main_type\" style=\"width: 100%;\" required=\"\" data-select2-id=\"fvf_main_type\" tabindex=\"-1\" aria-hidden=\"true\">\n                      <option value=\"0\" data-select2-id=\"5\">Regular</option>\n                      <option value=\"1\">Store</option>\n                    </select><span class=\"select2 select2-container select2-container--default\" dir=\"ltr\" data-select2-id=\"4\" style=\"width: 100%;\"><span class=\"selection\"><span class=\"select2-selection select2-selection--single\" role=\"combobox\" aria-haspopup=\"true\" aria-expanded=\"false\" tabindex=\"0\" aria-labelledby=\"select2-fvf_main_type-container\"><span class=\"select2-selection__rendered\" id=\"select2-fvf_main_type-container\" role=\"textbox\" aria-readonly=\"true\" title=\"Regular\">Regular</span><span class=\"select2-selection__arrow\" role=\"presentation\"><b role=\"presentation\"></b></span></span></span><span class=\"dropdown-wrapper\" aria-hidden=\"true\"></span></span>\n                </div>\n                <div class=\"form-group m-form__group\">\n                    <label>Control Number</label>\n                    <input type=\"text\" style=\"display:none\"><!-- @maulik@18092024 ##disableautofill-->\n                    <input type=\"password\" style=\"display:none\"><!-- @maulik@18092024 ##disableautofill-->\n                    <input type=\"text\" name=\"control_number\" value=\"\" id=\"control_number\" class=\"form-control\" required=\"\">\n                </div>\n                \n                <div class=\"form-group m-form__group\">\n                    <input type=\"checkbox\" style=\"width: 20px;height: 18px;margin-right: 8px;\" class=\"\" name=\"is_sequence_wise_audit[]\" id=\"is_sequence_wise_audit_1\" value=\"1\" data-value=\"\">Enable Sequence Wise Audit\n                    <input type=\"checkbox\" style=\"width: 20px;height: 18px;margin-right: 8px;margin-left: 10px;\" class=\"\" name=\"is_signature\" id=\"is_signature\" value=\"1\">Enable Signature\n                    <br><input type=\"checkbox\" style=\"width: 20px;height: 18px;margin-right: 8px;\" class=\"\" name=\"is_section_wise_audit\" id=\"is_section_wise_audit\" value=\"1\">Enable Section Wise Audit\n                    <!-- <br><input type=\"checkbox\" style=\"width: 20px;height: 18px;margin-right: 8px;\" class=\"\" name=\"is_ncclose_mandatory\" id=\"is_ncclose_mandatory\" value=\"1\"  >Enable Mandatory NC Close -->\n\n                    <input type=\"checkbox\" name=\"is_hira_checksheet\" id=\"is_hira_checksheet\" value=\"1\" style=\"width: 20px;height: 18px;margin-right: 8px;margin-left: 25px;\">Is Hira Checksheet\n\n                </div>\n                <!-- NC TYPES ADDING FOR NEW STRUCTURE -->                <div class=\"form-group m-form__group ncTypesDiv\">\n                  <input type=\"radio\" style=\"width: 18px;height: 15px;margin-right: 5px;\" class=\"\" name=\"nc_types\" value=\"1\" checked=\"\"><span>Along with NC</span>\n                  <input type=\"radio\" style=\"width: 18px;height: 15px;margin-right: 5px;margin-left: 10px;\" class=\"\" name=\"nc_types\" value=\"2\"><span>Before NC</span>\n                  <input type=\"radio\" style=\"width: 18px;height: 15px;margin-right: 5px; margin-left: 15px;\" class=\"\" name=\"nc_types\" value=\"3\"><span>After NC</span>\n                </div>\n                <!-- END NC TYPES ADDING FOR NEW STRUCTURE -->\n\n                <input type=\"button\" name=\"btn\" value=\"Add\" class=\"btn btn-primary addChecksheet\" style=\"margin-top: 15px;\">\n              </div>\n           </div>\n        </div><span class=\"checksheetShowText ml-2\" data-rel=1>DICE<color class=\"grayColor\"></color></span> </div></div>",
+                                        "typenode": false,
+                                        "inputs": {},
+                                        "outputs": {
+                                            "output_1": {
+                                                "connections": [
+                                                    {
+                                                        "node": "2",
+                                                        "output": "input_1"
+                                                    },
+                                                    {
+                                                        "node": "3",
+                                                        "output": "input_1"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "pos_x": 176,
+                                        "pos_y": 114
+                                    },
+                                    "2": {
+                                        "id": 2,
+                                        "name": "users",
+                                        "data": {
+                                            "name": "Users"
+                                        },
+                                        "class": "users",
+                                        "html": "<div>                                <div class=\"title-box\"><img class=\"usersShow\" src=\"https://devn.dfos.co/app/assets/flowy-master/demo/assets/users.png\" width=\"35px\">                                    <div class=\"user_model modal\" id=\"model_user_2\" data-rel=\"2\" >\n            <div class=\"modal-content\" style=\"width: 862px !important;margin-left: 28%;margin-top: 7%;\">\n                <span class=\"close\">×</span>\n                <div class=\"modal-body\" style=\"padding: 0px !important;\">\n                    <div class=\"form-group m-form__group\">\n                      <label>User Group</label>\n                        <input type=\"text\" style=\"display:none\"> <!-- @maulik@18092024 ##disableautofill -->\n                        <input type=\"password\" style=\"display:none\"> <!-- @maulik@18092024 ##disableautofill -->\n                      <input type=\"text\" name=\"user_group[]\" id=\"user_group\" value=\"\" class=\"form-control\">\n                    </div>\n                     <span>\n                           <p id=\"usercodename\" style=\"color:red;display:none;\">Please enter user group name</p>\n                    </span>\n                    <!-- @pravesh@13062024 - Select all functionality  -->\n                    <div class=\"form-group m-form__group\">\n                        <label class=\"form-label\">Users</label>\n                        <div class=\"fm_select_all_user\"><input type=\"checkbox\" class=\"checked_user\">&nbsp; <span style=\"position: absolute;margin-top:-4px;margin-left: 16px;\">Select All User</span></div>\n                        \n                        <select class=\"form-control all_checked_user select2-hidden-accessible\" id=\"selected_user_id\" name=\"selected_user_id[]\" multiple=\"\" multiselect-select-all=\"true\" data-value=\"\" style=\"width: 100%;\" data-select2-id=\"selected_user_id\" tabindex=\"-1\" aria-hidden=\"true\">\n                            \n                                                        <option value=\"7784\">Gunjan Vaishnav</option>\n                                                        <option value=\"8027\">Shivam Rastog</option>\n                                                       \n                        </select><span class=\"select2 select2-container select2-container--default\" dir=\"ltr\" data-select2-id=\"2\" style=\"width: 100%;\"><span class=\"selection\"><span class=\"select2-selection select2-selection--multiple\" role=\"combobox\" aria-haspopup=\"true\" aria-expanded=\"false\" tabindex=\"-1\"><ul class=\"select2-selection__rendered\"><li class=\"select2-search select2-search--inline\"><input class=\"select2-search__field\" type=\"search\" tabindex=\"0\" autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"none\" spellcheck=\"false\" role=\"textbox\" aria-autocomplete=\"list\" placeholder=\"Select User\" style=\"width: 100px;\"></li></ul></span></span><span class=\"dropdown-wrapper\" aria-hidden=\"true\"></span></span>\n                    </div> \n                    <input type=\"button\" name=\"btn\" value=\"Add Users\" class=\"btn btn-primary addUsers\" style=\"margin-top: 15px;\">\n                </div>\n            </div>\n        </div>                                <span class=\"ml-2\" data-rel=2>Users <color class=\"grayColor\"></color></span>                                </div>                            </div>                            ",
+                                        "typenode": false,
+                                        "inputs": {
+                                            "input_1": {
+                                                "connections": [
+                                                    {
+                                                        "node": "1",
+                                                        "input": "output_1"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "outputs": {},
+                                        "pos_x": 600,
+                                        "pos_y": 172
+                                    },
+                                    "3": {
+                                        "id": 3,
+                                        "name": "schedule",
+                                        "data": {
+                                            "channel": "channel_3",
+                                            "name": "Schedule"
+                                        },
+                                        "class": "schedule",
+                                        "html": "                    <div>                        <div class=\"title-box scheduleDirect\"> <img class=\"scheduleShow\" src=\"https://devn.dfos.co/app/assets/flowy-master/demo/assets/event.png\" width=\"35px\">                            <div class=\"schedule_model modal\" id=\"model_schedule_1\" data-rel=\"1\" >\n            <div class=\"modal-content\">\n                <span class=\"close\">×</span>\n                <div class=\"modal-body\" style=\"padding: 0px !important;\">\n                    <div class=\"form-group m-form__group\">\n                      <label>Schedule Name</label>\n                      <input type=\"text\" name=\"schedule[]\" id=\"schedule\" value=\"\" class=\"form-control\">\n                    </div>\n                    <span><p id=\"codeschedue\" style=\"color:red;display:none;\">Please enter alphanumeric values only</p></span>\n                    <input type=\"button\" name=\"btn\" value=\"Add Schedule\" class=\"btn btn-primary addSchedule\" style=\"margin-top: 15px;\">\n                </div>\n            </div>\n        </div>                            <span class=\"scheduleShowText ml-2\" data-rel=1>Schedule <color class=\"grayColor\"></color></span>                        </div>                    </div>                ",
+                                        "typenode": false,
+                                        "inputs": {
+                                            "input_1": {
+                                                "connections": [
+                                                    {
+                                                        "node": "1",
+                                                        "input": "output_1"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "outputs": {
+                                            "output_1": {
+                                                "connections": []
+                                            }
+                                        },
+                                        "pos_x": 597,
+                                        "pos_y": 42
+                                    }
+                                }
+                            }
+                        }
+                    }';
+
+        $oldPrefix = "https://devn.dfos.co/app/";
+        $newPrefix = base_url();
+        // Replace only the prefix
+        $updatedJson = str_replace($oldPrefix, $newPrefix, $jsonString);
+
+        return $updatedJson;
+    }
+
+    //@mitesh@19082025#PQCS_Create_Checksheet
+    function createCheckSheetCTPCTQ($mainFormId, $questions,$type,$workflow_approve_status = 3) #3 = Draft
+    {
+        if(count($questions) > 0)
+        {
+            //Get Form Name
+            $formName = $this->db->query("SELECT fvf_main_form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = $mainFormId")->row();
+            if($formName)
+            {
+                $checkSheetName = $type ." - ". $formName->fvf_main_form_name;
+                $originalName = $checkSheetName;
+                $assignedUsers = $formName->assigned_users;
+                $counter = 1;
+
+                // Check if the form name already exists
+                while (!$this->createUniqueFormName($checkSheetName)) {
+                    // Append '-Copy' and a counter to the form name
+                    $checkSheetName = $originalName . " - Copy" . ($counter > 1 ? '-' . $counter : '');
+                    $counter++;
+                }
+
+                //Create new checksheet
+                $insertWorkFlow = [
+                    "company_id" => $this->company_id,
+                    "module_id" => $this->module_id,
+                    "parent_node_no" => "1",
+                    "fvf_main_form_name" => $checkSheetName,
+                    "fvf_main_form_status" => "0",
+                    "assigned_users" => $assignedUsers,
+                    "user_node" => "1_2",
+                    "is_sequence_wise_audit" => 0,
+                    "is_signature" => 0,
+                    "control_number" => "",
+                    "fvf_main_type" => 0,
+                    "flowdata" => $this->getWorkFlowData(),
+                    "workflow_thumb" => '',
+                    "is_section_wise_audit" => 0,
+                    "is_ncclose_mandatory" => 0,
+                    "nc_types" =>1,
+                    "is_hira_checksheet" => 0,
+                    "linked_main_form" => NULL,
+                    "is_secondary" => 0,
+                    "created_at" => CURRENT_DATETIME,
+                    "parent_form_id" => $mainFormId,
+                    "workflow_approve_status" => $workflow_approve_status, #3 = Draft
+                ];
+
+                $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
+                if($fvfMainFormId)
+                {
+                    /** Insert into form_via_form_node_connector */
+                    $nodeArray = [
+                        [
+                            'fvf_main_form_id'=>$fvfMainFormId,
+                            'left_node_type'=>'main_form',
+                            'left_node_id'=>$fvfMainFormId,
+                            'node1'=>'1',
+                            'node2'=>'2',
+                            'nodeName'=>'users',
+                            'created_at'=>CURRENT_DATETIME,
+                        ],
+                        [
+                            'fvf_main_form_id'=>$fvfMainFormId,
+                            'left_node_type'=>'main_form',
+                            'left_node_id'=>$fvfMainFormId,
+                            'node1'=>'1',
+                            'node2'=>'3',
+                            'nodeName'=>'schedule',
+                            'created_at'=>CURRENT_DATETIME,
+                        ]
+                    ];
+
+                    $this->db->insert_batch('form_via_form_node_connector', $nodeArray);
+
+
+                    /*Generate QR*/
+                    $qrdata = array("fvf_main_form_id" => $fvfMainFormId, "module_id" => $this->module_id);
+                    $qrdata['type'] = "main_form";
+                    $fvf_main_qrcode = $this->FormViaFormMainModel->generateQRCodeMainForm($qrdata);
+                    $update_qr = array("fvf_main_qrcode" => $fvf_main_qrcode);
+                    $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvfMainFormId, $update_qr);
+                    
+                    //Create Questions
+                    foreach ($questions as $question) {
+
+                        //Create Section
+                        $sectionId = $this->getSectionId($question['fvf_section_name'], $fvfMainFormId);
+
+                        $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
+
+                        // Remove primary key field
+                        unset($question['fvf_main_field_id']);
+                        unset($question['fvf_section_name']);
+                        
+                        // Map required values
+                        $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
+                        $question['fvf_section_id'] = $sectionId; // new section id
+
+                        $questionID = $this->Sitefunction->insertData("form_via_form_main_fields", $question);
+
+                        if($fieldOptions)
+                        {
+                            foreach ($fieldOptions as $option) {
+                                // Remove primary key field
+                                unset($option->fvf_main_field_option_id);
+                                $option->fvf_main_field_id = $questionID; // new field id
+                                $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    //@mitesh@19082025#PQCS_Create_Checksheet
+    function createUniqueFormName($formName)
+    {
+        $this->db->select('fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('fvf_main_form_name', $formName);
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('module_id', $this->module_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('(linked_main_form IS NULL or linked_main_form = 0)');
+        $this->db->limit(1);
+        $alreadyNameExists = $this->db->get();
+        if($alreadyNameExists->num_rows() > 0){
+            return false;
+        }
+        return true;
+    }
+
     //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
     function getHiddenQuestions()
     {
@@ -8313,5 +8894,299 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('success', 'Form Hidden Question updated successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    #@mitesh@04112025#PQCS_Custom_Script
+    public function create_pqcs1_checksheet($fvf_main_form_id,$internal = false)
+    {
+        if(!$internal)
+        {
+            if(!$this->module_id)
+            {
+                echo "Please select module first";
+                die;
+            }
+            
+            $sql = "
+                ALTER TABLE `form_via_form_main_forms`
+                ADD `parent_form_id` INT NULL DEFAULT NULL
+                COMMENT 'For PQCS, Main form ID will be stored here when Checksheet created from PQCS 1 and 2';
+            ";
+
+            if (!$this->db->field_exists('parent_form_id', 'form_via_form_main_forms')) {
+                $this->db->query($sql);
+                echo 'parent_form_id column added successfully!';
+            }
+
+            $sql = "
+                ALTER TABLE `form_via_form_main_forms`
+                ADD `is_pqcs_processed` INT NULL DEFAULT NULL
+                COMMENT 'For PQCS Custom Script Identification';
+            ";
+
+            if (!$this->db->field_exists('is_pqcs_processed', 'form_via_form_main_forms')) {
+                $this->db->query($sql);
+                echo 'is_pqcs_processed column added successfully!';
+            }
+        }
+    
+        $isProcessed = $this->db->query("SELECT * FROM form_via_form_main_forms f WHERE f.is_pqcs_processed = 1 AND f.fvf_main_form_id = $fvf_main_form_id")->row();
+        
+        if(!$isProcessed || $internal) #UnCommentThis
+        {
+            $mainFormData = $this->db->query("SELECT * FROM form_via_form_main_forms f WHERE f.fvf_main_form_id = $fvf_main_form_id")->row();
+            
+            if(!$internal)
+            {
+                echo "PQCS 1 process started<br>";
+            }
+            // Get linked form id against main form id
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->row();
+            if($linkedFormResult)
+            {
+                $linkedFormID = $linkedFormResult->fvf_main_form_id;
+
+                $linkedFormResult = $this->db->query("SELECT f.*, s.fvf_section_name,s.is_repeat_section
+                                                            FROM form_via_form_main_fields f
+                                                            JOIN form_via_form_main_forms m ON f.fvf_main_form_id = m.fvf_main_form_id
+                                                            JOIN form_via_form_main_sections s ON f.fvf_section_id = s.fvf_section_id
+                                                            WHERE m.linked_main_form = '" . $fvf_main_form_id . "' AND f.deleted_at='0000-00-00 00:00:00' AND s.fvf_section_name = 'RAW MATERIAL / PARTS PURCHASED FROM OUTSIDE VENDOR / OFFLOADED PROCESS SUPPLIER'")->result();
+                
+                $newWorkFlowCreated = false; // Flag to check if new workflow is created @mitesh@18082025#PQCS_Create_Checksheet
+                foreach ($linkedFormResult as $optKey => $values) {
+                    if(!$newWorkFlowCreated)
+                    {
+                        $linkedFormName = $this->db->query("SELECT fvf_main_form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $fvf_main_form_id . "';")->row();
+                        $assignedUsers = "";
+                        $checkSheetName = "Tier II Supplier";
+                        if($linkedFormName)
+                        {
+                            $checkSheetName .= " - " . $linkedFormName->fvf_main_form_name;
+                            $assignedUsers = $linkedFormName->assigned_users;
+                        }
+                        $originalName = $checkSheetName;
+                        $counter = 1;
+
+                        // Check if the form name already exists
+                        while (!$this->createUniqueFormName($checkSheetName)) {
+                            // Append '-Copy' and a counter to the form name
+                            $checkSheetName = $originalName . " - Copy" . ($counter > 1 ? '-' . $counter : '');
+                            $counter++;
+                        }
+                        
+                        $insertWorkFlow = [
+                            "company_id" => $this->company_id,
+                            "module_id" => $this->module_id,
+                            "parent_node_no" => "1",
+                            "fvf_main_form_name" => $checkSheetName,
+                            "fvf_main_form_status" => "0",
+                            "assigned_users" => $assignedUsers,
+                            "user_node" => "1_2",
+                            "is_sequence_wise_audit" => 0,
+                            "is_signature" => 0,
+                            "control_number" => "",
+                            "fvf_main_type" => 0,
+                            "flowdata" => $this->getWorkFlowData(),
+                            "workflow_thumb" => '',
+                            "is_section_wise_audit" => 0,
+                            "is_ncclose_mandatory" => 0,
+                            "nc_types" =>1,
+                            "is_hira_checksheet" => 0,
+                            "linked_main_form" => NULL,
+                            "is_secondary" => 0,
+                            "created_at" => CURRENT_DATETIME,
+                            "parent_form_id" => $fvf_main_form_id,
+                            "workflow_approve_status" => !$internal?($mainFormData->workflow_approve_status):3, #3 = Draft
+                        ];
+
+                        $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
+                        if(!$internal)
+                        {
+                            echo "Workflow Created with id = ".$fvfMainFormId."<br>";
+                        }
+
+                        if($fvfMainFormId)
+                        {
+                            /** Insert into form_via_form_node_connector */
+                            $nodeArray = [
+                                [
+                                    'fvf_main_form_id'=>$fvfMainFormId,
+                                    'left_node_type'=>'main_form',
+                                    'left_node_id'=>$fvfMainFormId,
+                                    'node1'=>'1',
+                                    'node2'=>'2',
+                                    'nodeName'=>'users',
+                                    'created_at'=>CURRENT_DATETIME,
+                                ],
+                                [
+                                    'fvf_main_form_id'=>$fvfMainFormId,
+                                    'left_node_type'=>'main_form',
+                                    'left_node_id'=>$fvfMainFormId,
+                                    'node1'=>'1',
+                                    'node2'=>'3',
+                                    'nodeName'=>'schedule',
+                                    'created_at'=>CURRENT_DATETIME,
+                                ]
+                            ];
+
+                            $this->db->insert_batch('form_via_form_node_connector', $nodeArray);
+                            
+                            /*Generate QR*/
+                            $qrdata = array("fvf_main_form_id" => $fvfMainFormId, "module_id" => $this->module_id);
+                            $qrdata['type'] = "main_form";
+                            $fvf_main_qrcode = $this->FormViaFormMainModel->generateQRCodeMainForm($qrdata);
+                            $update_qr = array("fvf_main_qrcode" => $fvf_main_qrcode);
+                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvfMainFormId, $update_qr);
+
+                            $newWorkFlowCreated = true;
+                            
+                            //Create Section
+                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
+                            if(!$internal)
+                            {
+                                echo "Section created with id = ".$sectionId."<br>";
+                            }
+                            
+                            //Get Questions for PQCS in reference of linked form
+                            
+                            //Below line is commented on 13-01-2026 as we have to get question from "Tier-II Supplier Confirmation" section #@mitesh@13012026#PQCS3NewChecksheetModification
+                            // $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+                            
+                            #@mitesh@13012026#PQCS3NewChecksheetModification
+                            $tierIISupplierConfirmationSectionId = $this->db->query("SELECT * FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_name = 'Tier-II Supplier Confirmation' ORDER BY f.fvf_section_id DESC LIMIT 1;" )->row()->fvf_section_id;
+                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
+
+                            //Create Questions
+                            foreach ($mainFormQuestions as $question) {
+
+                                $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
+  
+                                // Remove primary key field
+                                unset($question['fvf_main_field_id']);
+                                
+                                // Map required values
+                                $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
+                                $question['fvf_section_id'] = $sectionId; // new section id
+                                $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
+
+                                $questionID =$this->Sitefunction->insertData("form_via_form_main_fields", $question);
+
+                                if($fieldOptions)
+                                {
+                                    foreach ($fieldOptions as $option) {
+                                        // Remove primary key field
+                                        unset($option->fvf_main_field_option_id);
+                                        $option->fvf_main_field_id = $questionID; // new field id
+                                        $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                                    }
+                                }
+                            }
+
+                            if(!$internal)
+                            {
+                                echo "Checksheet creation done with name = ".$checkSheetName;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if(!$internal)
+            {
+                echo "PQCS 1 process end<br>";
+
+                echo "PQCS 2 process started<br>";
+                //CTQ
+
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ',$mainFormData->workflow_approve_status);
+                
+                //CTP
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP',$mainFormData->workflow_approve_status);                
+                //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
+                echo "PQCS 2 process end<br>";
+            }
+            
+            $update_qr = array("is_pqcs_processed" => 1);
+            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+        
+        }
+        else
+        {
+            echo "Form Id = $fvf_main_form_id is already processed<br>";
+        }
+    }
+
+    function getCtpCtqQuery($fvf_main_form_id,$type)
+    {
+        return "SELECT f.*,s.fvf_section_name FROM form_via_form_main_fields f 
+                                        JOIN form_via_form_main_sections s ON f.fvf_section_id = s.fvf_section_id
+                                        WHERE f.fvf_main_form_id = $fvf_main_form_id AND 
+                                        (f.fvf_main_question_specification_fifth = '$type')";
+
+    }
+
+    function bulk_run_legacy_data()
+    {
+        $sql = "
+            SELECT 
+                main.parent_form_id,main.is_pqcs_processed,main.fvf_main_form_id, main.fvf_main_form_name, m.module_id, m.module_name,main.workflow_approve_status,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450822 THEN u.user_id END)    AS user1_id,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450822 THEN u.email END)      AS user1_email,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450823 THEN u.user_id END)    AS user2_id,
+                MAX(CASE WHEN ans_users.fvf_main_field_id = 5450823 THEN u.email END)      AS user2_email
+            
+            FROM modules AS m
+            JOIN form_via_form_main_forms AS main ON main.module_id = m.module_id
+            JOIN (
+                    SELECT 
+                        MIN(ans.fvf_main_audit_id) AS fvf_main_audit_id,
+                        ans.fvf_main_field_option_id AS module_id
+                    FROM form_via_form_main_audit_answers AS ans
+                    WHERE ans.fvf_main_field_id = 5450821
+                    AND ans.deleted_at = 0
+                    GROUP BY ans.fvf_main_field_option_id
+            ) AS audit_map ON audit_map.module_id = m.module_id
+            JOIN form_via_form_main_audit_answers AS ans_users 
+                ON ans_users.fvf_main_audit_id = audit_map.fvf_main_audit_id 
+            AND ans_users.deleted_at = 0 
+            AND ans_users.fvf_main_field_id IN (5450822, 5450823)
+            JOIN users AS u 
+                ON u.user_id = ans_users.fvf_main_field_option_id 
+            AND u.deleted_at = 0
+            WHERE 
+                m.deleted_at = 0  
+                AND m.module_department = 2 
+                AND main.deleted_at = 0 
+                AND main.workflow_approve_status NOT IN (7,8,0,2)
+                AND main.clone_reference_id = 0 
+                AND main.parent_form_id is NULL
+                AND (main.is_pqcs_processed IS NULL OR main.is_pqcs_processed = 0) 
+                AND main.module_id = ".$this->module_id."
+            GROUP BY 
+                main.fvf_main_form_id,
+                main.fvf_main_form_name, 
+                m.module_id, 
+                m.module_name;
+            ";
+
+            $query = $this->db->query($sql);
+
+            /**
+             * Extract only fvf_main_form_id into array
+             * CI 3 compatible
+             */
+            $formIds = array_column($query->result_array(), 'fvf_main_form_id');
+            // echo "<pre>";
+            // print_r($formIds);
+            // die;
+            foreach ($formIds as $fvf_main_form_id) {
+            try {
+                $this->create_pqcs1_checksheet($fvf_main_form_id);
+            } catch (Exception $e) {
+                log_message('error', 'PQCS error for form ID '.$fvf_main_form_id.' : '.$e->getMessage());
+            }
+        }
     }
 }
