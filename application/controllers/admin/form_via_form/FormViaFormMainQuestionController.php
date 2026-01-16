@@ -9041,7 +9041,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $newWorkFlowCreated = true;
                             
                             //Create Section
-                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
+                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,false, ""); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
                             if(!$internal)
                             {
                                 echo "Section created with id = ".$sectionId."<br>";
