@@ -592,7 +592,7 @@
             width: 68px;
         }
 
-        .homeTitle { position: absolute; margin-top: 26px; font-size: 20px; color: #fff; font-weight: bold; margin-left: 23px; }
+        .homeTitle { position: absolute; margin-top: 1.5%; font-size: 20px; color: #fff; font-weight: bold; margin-left: 23px; }
         .btn-active:hover {
             background-color: #32936F29 !important;
             color: #519C66 !important;
@@ -787,6 +787,27 @@
         .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter {
             float: left !important;
             text-align: center;
+        }
+        .bannerImg {
+            object-fit: cover;
+            height: calc(6vh);
+        }
+        .homeTitle {
+            line-height: calc(6vh);
+            margin-top: 0%;
+            margin-left: 15px;
+            font-size: calc(2.4vh);
+        }
+        .moduleSelectDiv {
+            max-width: 90%;
+            width: 90%;
+            position: absolute;
+            visibility: visible;
+            margin-top: 88px;
+            margin-left: 3px;
+        }
+        .hrLine {
+            margin-top: 70px;
         }
     }
 </style>

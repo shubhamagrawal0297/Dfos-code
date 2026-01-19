@@ -324,9 +324,9 @@ $this->load->view("layout/header");
             flex-wrap: wrap !important;
         }
 
-        .dataTables_wrapper .dataTables_filter input{
+        /* .dataTables_wrapper .dataTables_filter input{
             width: calc(25vw) !important;
-        }
+        } */
 
         button.dt-button.buttons-excel{
             padding: 7px 7px !important;
@@ -759,9 +759,9 @@ $this->load->view("layout/header");
             flex-wrap: wrap !important;
         }
 
-        .dataTables_wrapper .dataTables_filter input{
+        /* .dataTables_wrapper .dataTables_filter input{
             width: calc(25vw) !important;
-        }
+        } */
 
         button.dt-button.buttons-excel{
             padding: 7px 7px !important;
