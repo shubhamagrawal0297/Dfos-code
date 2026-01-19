@@ -1213,7 +1213,7 @@ Class Form_task_model extends CI_Model {
     //@kiran@15102025 - Retrigger secondary based on resubmission flag //This function only works for secondary form completed filter list
     public function getSecondaryFormsListCompletedApi($arg){
 
-        $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
+        $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users,a.is_draft_save");
         $this->db->from("form_via_form_main_audits a");
         $this->db->join("form_via_form_main_forms sf","a.fvf_main_form_id = sf.fvf_main_form_id");
         $this->db->where('sf.fvf_main_form_status',0);

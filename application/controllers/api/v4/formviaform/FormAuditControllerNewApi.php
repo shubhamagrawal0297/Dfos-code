@@ -231,7 +231,7 @@ class FormAuditControllerNewApi extends REST_Controller
         $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.linked_mainaudit_id', $arg->fvf_main_audit_id);
-        $this->db->where('a.is_draft_save', 0); // @kiran@19012026 - #sectionwiseusersecondaryform - show only submitted secondary forms activity detail
+        $this->db->where('a.is_draft_save', 0); //@kiran@19012026#sectionwiseusersecondaryform
         //$this->db->group_by('f.fvf_main_form_id');
         $this->db->order_by('a.created_at', 'asc');
         $res = $this->db->get();

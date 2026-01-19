@@ -1087,7 +1087,7 @@ class FormTaskControllerApi extends REST_Controller {
                 $secondForm->secondary_audit_status = "1";
                 //@kiran@16012026#sectionwiseusersecondaryform - !is_draft_save condition added
                 if($secondForm->auditor_id && !$secondForm->is_draft_save):
-
+                    $secondForm->secondary_audit_status = "2";
                     $audited_by = $this->Sitefunction->fetchData("users",array("user_id"=>$secondForm->auditor_id),"CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getAuditQRcode($secondForm->fvf_main_audit_id);
                     $secondForm->lastAuditData = (object)array(
