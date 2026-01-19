@@ -2896,6 +2896,41 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 }
 
+                let imageUploadCountErrorFlag = false;
+                let imageUploadCountError = $("input.multiple_image_input");
+                imageUploadCountError.each(function() {
+                    let $input = $(this);
+                    if ($input.attr("image-upload-count-error") === 'true' && $input.attr("data-is_multiimage_mandatory_required") == "1") {
+
+                        // create error if not exists
+                        if (!$input.next('.error-text').length) {
+                            $('<span class="error-text text-danger" style="float:left;"></span>')
+                                .insertAfter($input);
+                        }
+
+                        $input.next('.error-text')
+                            .text('Please upload all required images');
+
+                        imageUploadCountErrorFlag = true;
+
+                        // 🔥 SCROLL TO INPUT
+                        $('html, body').animate({
+                            scrollTop: $input.offset().top - 100   // adjust for fixed header
+                        }, 600);
+
+                        // optional: highlight the input
+                        $input.addClass('border border-danger');
+
+                        // optional: focus input
+                        $input.focus();
+                    }
+                    else
+                    {
+                        $input.next('.error-text').remove();
+                        $input.removeClass('border border-danger');
+                    }
+                });
+
                 if (!allSlidersInteracted) {
 
                     let isDraftButtonClicked = $("input[name=is_draft]").val();
@@ -2906,6 +2941,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     // alert('Please Fill all Questions')
                     // Show error message or perform required action
                     console.log("Please interact with all sliders");
+                    return false;
+                } else if(imageUploadCountErrorFlag){
+                    event.preventDefault();
                     return false;
                 } else {
                     if ($("#fvfAuditForm").valid() && is_error == 0) {

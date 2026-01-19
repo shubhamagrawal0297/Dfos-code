@@ -42,28 +42,51 @@
                 <?=$data->audited_by?>
             </td>
             <td>
-                <?php if($data->answer_json): ?>
-                    <?php foreach($data->answer_json as $ans): 
-                        ?>
-                        <?php if($ans->fvf_main_field_type != "MultipleImage"): ?>
-                            <b><?=$ans->question_prefix ? $ans->question_prefix : $dynamic_labels->app_answer?></b>
+                <!-- @mitesh@31032025 DisplayPrefixInBold-->
+                <?php if($data->answer_json ){
+                    ?>
+                        <?php 
+                        foreach($data->answer_json as $ans)
+                        {
+                            ?>
                             <?php
-                            if($ans->fvf_main_field_type == "Attachment")
-                            {
-                                $answerString = explode(",",$ans->answer);
-                                foreach($answerString as $ansStr)
-                                {
-                                    echo "<br>".$ansStr;
-                                }
+                            if($ans->fvf_main_field_type=="MultipleImage")
+                            {   //@mitesh@10062025#Activity_List_Image_Preview
+                                $images = explode(",",$ans->answer);
+                                ?>
+                                <p><b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b></p>
+                                <div style="display: flex; overflow-x: auto; max-width: 100%;" class="mb-2">
+                                    
+                                    <div style="display: flex; gap: 10px; padding-right: 10px;">
+                                        <?php
+                                        foreach($images as $img)
+                                        {
+                                            if($img)
+                                            {
+                                            ?>
+                                            <img 
+                                                src="<?=$img?>" 
+                                                alt="Image" 
+                                                width="20" 
+                                                height="20"
+                                                title="Click here to preview"
+                                                class="cursor_pointer"
+                                                style="border-radius:4px;cursor:pointer"
+                                                onclick="event.stopPropagation();showDetails('<?= $img; ?>',true,'Activity Screen')"
+                                            />
+                                            <?php
+                                            }
+                                        }
+                                        ?>
+                                    </div>
+                                </div>
+                                <?php
                             }
-                            else
-                            { 
-                                echo nl2br($ans->answer);
-                            }
-                            ?><br>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                        }
+                    ?>
+                    <?php
+                    ?>
+                <?php } ?>
             </td>
             <td class="text-center">
                 <a title="View Details" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
