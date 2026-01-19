@@ -1116,6 +1116,23 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //@kiran@16012026#qrscansecondaryform - Validate if secondary form already submitted then show error message
         if($type == 'secondary_form' && $linked_mainaudit_id){
+
+            //Validate linked_mainaudit_id
+            $this->db->select("fvf_main_audit_id");
+            $this->db->from("form_via_form_main_audits");
+            $this->db->where("fvf_main_audit_id",$linked_mainaudit_id);
+            $this->db->where("(linked_mainaudit_id IS NULL OR linked_mainaudit_id = 0)",NULL,FALSE);
+            $this->db->where("deleted_at","0000-00-00 00:00:00");
+            $this->db->limit(1,0);
+            $audit = $this->db->get();
+            if(!$audit->num_rows() > 0){
+                //Return error invalid QR-code
+                $status = "error";
+                $message = "Invalid QR-code.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
             $this->db->select('fvf_main_audit_id,is_draft_save');
             $this->db->where("linked_mainaudit_id",$linked_mainaudit_id);
             $this->db->where("fvf_main_form_id",$formdata->fvf_main_form_id);
