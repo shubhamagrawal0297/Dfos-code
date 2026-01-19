@@ -105,7 +105,7 @@
                     if($data->secondaryFormData->is_section_wise_audit == 1 && $data->secondaryFormData->is_section_show == 1){
                         $redirectionUrl = site_url() . "admin/web/formviaform/main/section/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&redirect=tasktome_secondary&is_detailbtn_form=1&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list' . '?' . $_SERVER['QUERY_STRING']);
                     }else{
-                        $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list' . '?' . $_SERVER['QUERY_STRING']);
+                        $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&is_detailbtn_form=1&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list' . '?' . $_SERVER['QUERY_STRING']);
                         if($data->secondaryFormData->fvf_section_id){
                             $redirectionUrl .= "&fvf_section_id=" . $data->secondaryFormData->fvf_section_id;
                         }
