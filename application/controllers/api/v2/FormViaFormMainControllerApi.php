@@ -1819,61 +1819,61 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $fvf_main_ans_ids = isset($fvf_main_ans_id) ? explode(',', $fvf_main_ans_id) : [];
         foreach ($fvf_main_ans_ids as $fvf_main_ans_id) {
 
-        $nc_approve_insert = array(
-            "fvf_main_ans_id"=>$fvf_main_ans_id,
-            "nc_approve_status"=>$nc_approve_status,
-            "nc_approver_remark"=>$nc_approver_remark,
-            "nc_approver_id"=>$user_id,
-            "nc_audit_type"=>"main",
-            "nc_approval_stage"=>1,
-            "created_at"=>CURRENT_DATETIME
-        );
-        $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
+            $nc_approve_insert = array(
+                "fvf_main_ans_id"=>$fvf_main_ans_id,
+                "nc_approve_status"=>$nc_approve_status,
+                "nc_approver_remark"=>$nc_approver_remark,
+                "nc_approver_id"=>$user_id,
+                "nc_audit_type"=>"main",
+                "nc_approval_stage"=>1,
+                "created_at"=>CURRENT_DATETIME
+            );
+            $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
 
-        //@gunjan@16072024# Update Sent for approval status in answers table while checking sentForApproval flag
-        // if($sentForApproval==1)
-        // {
-        //     $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
-        //     $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
-        // }
+            //@gunjan@16072024# Update Sent for approval status in answers table while checking sentForApproval flag
+            // if($sentForApproval==1)
+            // {
+            //     $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
+            //     $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
+            // }
 
-        //@kiran@07082024 - Send for approval mark as completed for NC approval submit - above code if($sentForApproval==1) is commented by kiran
-        $updateAuditStatus = array("is_remark_checked" => 2);//2:Completed
-        $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
-        //End@kiran
+            //@kiran@07082024 - Send for approval mark as completed for NC approval submit - above code if($sentForApproval==1) is commented by kiran
+            $updateAuditStatus = array("is_remark_checked" => 2);//2:Completed
+            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
+            //End@kiran
 
-        $approve_status_name  = $nc_approve_status == 1 ? "NC Approved" : ($nc_approve_status == 3 ? "NC Return" : "NC Rejected");
+            $approve_status_name  = $nc_approve_status == 1 ? "NC Approved" : ($nc_approve_status == 3 ? "NC Return" : "NC Rejected");
 
-        if($nc_approve_status == 3 || $nc_approve_status == 2){ //@gunjan@10082024 - enabled task pending flow for Nc reject
-            $update_nc = array("task_status"=>1,"is_remark_checked" => 3); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_nc);
-            $this->db->query("delete FROM form_via_form_nc_approvers where fvf_main_ans_id = $fvf_main_ans_id"); //@gunjan@12082024 - Audit status is deleted when user reject and add new form to activate sent for approval option.
-        }
-        
+            if($nc_approve_status == 3 || $nc_approve_status == 2){ //@gunjan@10082024 - enabled task pending flow for Nc reject
+                $update_nc = array("task_status"=>1,"is_remark_checked" => 3); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_nc);
+                $this->db->query("delete FROM form_via_form_nc_approvers where fvf_main_ans_id = $fvf_main_ans_id"); //@gunjan@12082024 - Audit status is deleted when user reject and add new form to activate sent for approval option.
+            }
+            
 
-        //@kiran@11072024#botforbuttonNew - Button BOT on NC approval
-        $this->load->model("v3/BotModel");
-        $ansData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$fvf_main_ans_id],"fvf_main_form_id,fvf_main_audit_id")[0] ?? false;
-        if($ansData && in_array($nc_approve_status,[1,2])):
-            $findModuleID = $this->Sitefunction->fetchData("form_via_form_main_forms",["fvf_main_form_id"=>$ansData->fvf_main_form_id],"module_id")[0] ?? false;
-            if($findModuleID):
-                $btnlocationID = $nc_approve_status == 1 ? 8 : 9; // 8 as Approved Bot , 9 : Rejected bot
-                $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$findModuleID->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
-                if($findBot):
-                    $argb = array("form_id"=>$ansData->fvf_main_form_id,"audit_id"=>$ansData->fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
-                    $this->BotModel->dynamicButtonBotApi($argb);
+            //@kiran@11072024#botforbuttonNew - Button BOT on NC approval
+            $this->load->model("v3/BotModel");
+            $ansData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$fvf_main_ans_id],"fvf_main_form_id,fvf_main_audit_id")[0] ?? false;
+            if($ansData && in_array($nc_approve_status,[1,2])):
+                $findModuleID = $this->Sitefunction->fetchData("form_via_form_main_forms",["fvf_main_form_id"=>$ansData->fvf_main_form_id],"module_id")[0] ?? false;
+                if($findModuleID):
+                    $btnlocationID = $nc_approve_status == 1 ? 8 : 9; // 8 as Approved Bot , 9 : Rejected bot
+                    $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$findModuleID->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
+                    if($findBot):
+                        $argb = array("form_id"=>$ansData->fvf_main_form_id,"audit_id"=>$ansData->fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
+                        $this->BotModel->dynamicButtonBotApi($argb);
+                    endif;
                 endif;
             endif;
-        endif;
-        //End
-    }
+            //End
 
-        $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
-        if($auditIdQueue)
-        {
-            //@mitesh@16122025#ProcessQueueForFvfCombined
-            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > fvmNCApprove_post');
-            //end@mitesh@16122025#ProcessQueueForFvfCombined
+            $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > fvmNCApprove_post');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         }
 
         $status = "success";
