@@ -782,6 +782,28 @@
     .controls_btn .btn { padding: 16px 0px 0px; }
     .controls_btn a { color: black !important; }
     .controls_btn h5, .controls_btn a h5 { font-size: 13px; margin-top: 5px; margin-bottom: 0px; }
+
+    /* @mitesh@19012026#MyFormsNewDesign */
+    .myform_heading{
+        font-family: Poppins;
+        font-weight: 600;
+        font-style: SemiBold;
+        font-size: 18px;
+        line-height: 100%;
+        letter-spacing: 0%;
+    }
+
+    .myform_list{
+        width: 1269;
+        height: 64;
+        angle: 0 deg;
+        opacity: 1;
+        top: 95px;
+        left: 20px;
+        border-radius: 5px;
+        border-width: 1px;
+        border-color: #E1E2E9;
+    }
 </style>
 
 <script>
