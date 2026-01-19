@@ -1786,7 +1786,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $this->module_id), "selected_page_id")[0] ?? "";
         if ($is_secondary_audit) :
             if ($api_responsedata->is_final_audited) :
-                $previous_url = "admin/web/formviaform/main/auditedform/detail/new/" . ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id); //@mitesh@30072024 - added ternary condition here to check if linked main audit found from response else append main audit id 
+                //$previous_url = "admin/web/formviaform/main/auditedform/detail/new/" . ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id); //@mitesh@30072024 - added ternary condition here to check if linked main audit found from response else append main audit id 
+                $previous_url = "admin/web/formviaform/tasktome/secondary-form-list"; //@mitesh@19012026#Confirmed with kiran and harshit for this to resovle solex issue
             endif;
             //vipin@11Apr2024
             if (!empty($redirect_url)) {
