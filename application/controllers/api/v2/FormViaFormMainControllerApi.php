@@ -1118,7 +1118,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($type == 'secondary_form' && $linked_mainaudit_id){
 
             //Validate linked_mainaudit_id
-            $this->db->select("fvf_main_audit_id");
+            $this->db->select("fvf_main_audit_id,fvf_main_form_id");
             $this->db->from("form_via_form_main_audits");
             $this->db->where("fvf_main_audit_id",$linked_mainaudit_id);
             $this->db->where("(linked_mainaudit_id IS NULL OR linked_mainaudit_id = 0)",NULL,FALSE);
@@ -1129,6 +1129,15 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 //Return error invalid QR-code
                 $status = "error";
                 $message = "Invalid QR-code.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //Validate Form - linked_main_form with linked_mainaudit_id - Form not matched
+            $mainFormAudit = $audit->row();
+            if($mainFormAudit->fvf_main_form_id && $mainFormAudit->fvf_main_form_id != $formdata->linked_main_form){
+                $status = "error";
+                $message = "Invalid QR-code for this form.";
                 $techfiles = (object) array();
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
