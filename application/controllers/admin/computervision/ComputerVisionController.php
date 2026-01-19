@@ -422,6 +422,19 @@ class ComputerVisionController extends CI_Controller
     public function tagDelete($id)
     {
         if ($id != '') {
+
+            #@Nilesh@19012026#ActivityLog-start
+            $logData = [
+                "action" => "delete",
+                "table_name" => "ank_tags",
+                "table_id" => $id,
+                "log_type" => 'tag_delete',
+                "additional_data" => "deleted tag_id = $id",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("ank_tags", "tag_id", $id, $deleteUp);
             $this->session->set_flashdata('success', 'Deleted Successfully.');
