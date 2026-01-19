@@ -94,14 +94,6 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                     <h3 class="m-portlet__head-text">
                         BOT External API
                     </h3>
-                    <!-- //@kiran@13012026#viewbotbuttonflowy -->
-                    <?php
-                        $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");
-                        if($redirect):
-                    ?>
-                        <a href="<?=site_url().$redirect?>" class="btn btn-default mt-3">Back</a>
-                    <?php endif;?>
-                    <!-- //end@kiran -->
                 </div>
             </div>
         </div>

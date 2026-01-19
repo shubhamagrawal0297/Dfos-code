@@ -3920,6 +3920,7 @@ $route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_f
 #@mitesh@04112025#PQCS_Custom_Script
 $route['admin/pqcs_custom_script/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_pqcs1_checksheet/$1';
 $route['admin/bulk_run_legacy_data'] = 'admin/form_via_form/FormViaFormMainQuestionController/bulk_run_legacy_data';
+$route['admin/delete_pqcs_processed_forms'] = 'admin/form_via_form/FormViaFormMainQuestionController/delete_pqcs_processed_forms';
 #@Nilesh@03112025#insert user api
 $route['api/v3/user/insert'] = 'api/v3/microservices/UserCreateControllerApi/insertUser';
 
@@ -3939,6 +3940,11 @@ $route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/
 $route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
 $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
 
+#@mitesh@28112025#QuestionScreenCustomizedUI
+$route['admin/formviaform/main/field/customized-ui/(:num)/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/customizedQuestionUi/$1/$2';
+$route['admin/formviaform/main/field/customized-ui/save'] = 'admin/form_via_form/change_preview/ChangePreviewController/saveData';
+$route['admin/formviaform/main/field/customized-ui/clear/(:num)'] = 'admin/form_via_form/change_preview/ChangePreviewController/clearAllUiOptions/$1';
+#end@mitesh@28112025#QuestionScreenCustomizedUI
 #@mitesh@01122025#DepartmentSorting
 $route['admin/department/sorting'] = 'admin/reason_master/ReasonMasterController/sortDepartment';
 $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterController/saveDepartmentSorting';

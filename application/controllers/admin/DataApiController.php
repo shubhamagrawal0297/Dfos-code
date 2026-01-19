@@ -1312,7 +1312,7 @@ PHP;
     {
         //@kiran@13012026#viewbotbuttonflowy
         $redirect = $this->input->get("redirect");
-        $this->session->set_userdata("flowy_external_bot_api_redirect_url", $redirect ? $redirect : '');
+        $this->session->set_userdata("flowy_external_bot_api_redirect_url", '');// Add $redirect in session if you want to show back button
         //end@kiran
         
         $canAccessThis = true;
@@ -1337,7 +1337,7 @@ PHP;
         $this->UrlAccessModel->canAcessSettings($userRole,$notclearsession=1); //@bhavesh@25092025#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page
         $editFile = $this->input->get("file");
 
-        $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
+        //$data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result(); // line commented @kiran@16012026#viewbotbuttonflowy
         
         // $data['list'] = $this->Sitefunction->fetchData(
         //     "externalBotApi",
@@ -1360,9 +1360,20 @@ PHP;
                                 ["name" => $editFile]
                             );
                 
-                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
+                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '',"id" => $fetchData->id ?? '');
             }
         }
+        
+        //@kiran@16012026#viewbotbuttonflowy - Show only single api in list if redirection from flowy
+        if($redirect && $editData->id){
+            $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND id = '.$editData->id.' ORDER BY created_at DESC LIMIT 1')->result();
+        }else if($redirect && !$editData->id){
+            $data['list'] = [];
+        }else{
+            $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
+        }
+        $redirect = false; //No need to show back button if redirection from flowy
+        //end@kiran
 
         $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }

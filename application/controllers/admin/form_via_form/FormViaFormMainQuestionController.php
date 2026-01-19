@@ -2343,7 +2343,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function formViaFormNewMainFieldStore()
     {
-        //echo '<pre>';print_r($_REQUEST);die();
+        // echo '<pre>';print_r($_REQUEST);die();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $section_id = $this->input->post("section_id");
@@ -2563,6 +2563,10 @@ class FormViaFormMainQuestionController extends CI_Controller
         $repeat_question_label = $this->input->post("repeat_question_label");
         //end
 
+        //@mitesh@24112025#QuestionScreenCustomizedUI
+        //$customized_question_view = $this->input->post("customized_question_view");
+        //end@mitesh@24112025#QuestionScreenCustomizedUI
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -2593,6 +2597,17 @@ class FormViaFormMainQuestionController extends CI_Controller
             if ($ans_type != 'Radio') {
                 $is_submit_onselect[$qkey] = 0;
             }
+
+            /*
+            if($customized_question_view[$qkey] == 1)
+            {
+                $customized_question_ui_value[$qkey] = $this->input->post('customized_question_ui_value' . $qkey);
+            }
+            else
+            {
+                $customized_question_ui_value[$qkey] = "";
+            }
+            */
 
             //@mitesh@19032025#DrillDownExcludeRepeatSelection
             $drilldown_exclude_same_option = $this->input->post("drilldown_exclude_same_option_".strtolower($ans_type)); //@mitesh@23072025#DrillDownExcludeRepeatSelection
@@ -2735,6 +2750,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "answer_remark_label" => $answer_remark_label[$qkey] ? $answer_remark_label[$qkey] : null, //@kiran@03072025#feature_answer_remark_label
                 "is_repeat_question" => $is_repeat_question[$qkey] ? 1 : 0, //@kiran@01092025#isrepeatquestion
                 "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
+                //"customized_question_view" => $customized_question_view[$qkey] ? $customized_question_view[$qkey] : 0, //@mitesh@24112025#QuestionScreenCustomizedUI
+                //"customized_question_ui_value" => $customized_question_ui_value[$qkey] ? $customized_question_ui_value[$qkey] : null, //@mitesh@24112025#QuestionScreenCustomizedUI
             );
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
@@ -6251,6 +6268,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //CTP
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP');                
+                
+                //P
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'P'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'P');                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
 
                 #@mitesh@13012026#PQCS3NewChecksheetModification
@@ -9041,7 +9062,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $newWorkFlowCreated = true;
                             
                             //Create Section
-                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
+                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,false, ""); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
                             if(!$internal)
                             {
                                 echo "Section created with id = ".$sectionId."<br>";
@@ -9054,30 +9075,33 @@ class FormViaFormMainQuestionController extends CI_Controller
                             
                             #@mitesh@13012026#PQCS3NewChecksheetModification
                             $tierIISupplierConfirmationSectionId = $this->db->query("SELECT * FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_name = 'Tier-II Supplier Confirmation' ORDER BY f.fvf_section_id DESC LIMIT 1;" )->row()->fvf_section_id;
-                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
+                            if($tierIISupplierConfirmationSectionId)
+                            {  
+                                $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $fvf_main_form_id AND f.fvf_section_id = ".$tierIISupplierConfirmationSectionId)->result_array();
 
-                            //Create Questions
-                            foreach ($mainFormQuestions as $question) {
+                                //Create Questions
+                                foreach ($mainFormQuestions as $question) {
 
-                                $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
-  
-                                // Remove primary key field
-                                unset($question['fvf_main_field_id']);
-                                
-                                // Map required values
-                                $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
-                                $question['fvf_section_id'] = $sectionId; // new section id
-                                $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
+                                    $fieldOptions = $this->db->query("SELECT * from form_via_form_main_field_options where fvf_main_field_id = '" . $question['fvf_main_field_id'] . "';")->result();
+    
+                                    // Remove primary key field
+                                    unset($question['fvf_main_field_id']);
+                                    
+                                    // Map required values
+                                    $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
+                                    $question['fvf_section_id'] = $sectionId; // new section id
+                                    $question['deleted_at'] = '0000-00-00 00:00:00'; #@mitesh@13012026#PQCS3NewChecksheetModification
 
-                                $questionID =$this->Sitefunction->insertData("form_via_form_main_fields", $question);
+                                    $questionID =$this->Sitefunction->insertData("form_via_form_main_fields", $question);
 
-                                if($fieldOptions)
-                                {
-                                    foreach ($fieldOptions as $option) {
-                                        // Remove primary key field
-                                        unset($option->fvf_main_field_option_id);
-                                        $option->fvf_main_field_id = $questionID; // new field id
-                                        $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                                    if($fieldOptions)
+                                    {
+                                        foreach ($fieldOptions as $option) {
+                                            // Remove primary key field
+                                            unset($option->fvf_main_field_option_id);
+                                            $option->fvf_main_field_id = $questionID; // new field id
+                                            $this->Sitefunction->insertData("form_via_form_main_field_options", $option);
+                                        }
                                     }
                                 }
                             }
@@ -9104,6 +9128,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //CTP
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTP'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTP',$mainFormData->workflow_approve_status);                
+                
+                //P
+                $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'P'))->result_array();
+                $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'P',$mainFormData->workflow_approve_status);                
                 //end@mitesh@18082025 - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
                 echo "PQCS 2 process end<br>";
             }
@@ -9127,8 +9155,47 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     }
 
+    function delete_pqcs_processed_forms()
+    {
+        if (empty($this->module_id)) {
+            echo "Module ID is missing";
+            die;
+        }
+
+        $parentFormId = $this->db->query("SELECT GROUP_CONCAT(DISTINCT(parent_form_id)) as parent_form_id FROM form_via_form_main_forms  WHERE parent_form_id IS NOT NULL AND module_id = {$this->module_id} AND DATE(created_at) >= '2026-01-12'")->row()->parent_form_id;
+        if($parentFormId)
+        {
+            $this->db->query("UPDATE form_via_form_main_forms  SET is_pqcs_processed = 0,parent_form_id = NULL 
+                WHERE fvf_main_form_id IN (".$parentFormId.")");
+
+            $rows1 = $this->db->affected_rows();
+
+            echo "Total $rows1 rows updated for parent > form_via_form_main_forms<br>";
+        }
+        else
+        {
+            echo "Parent form id not found for module ID ".$this->module_id."<br>";
+        }
+        
+        $this->db->query("UPDATE form_via_form_main_forms f
+            SET f.is_pqcs_processed = 0, f.parent_form_id = NULL, f.deleted_at = '".date("Y-m-d H:i:s")."'
+            WHERE f.parent_form_id IS NOT NULL
+            AND f.module_id = {$this->module_id}
+            AND DATE(f.created_at) >= '2026-01-12'");
+
+        $rows2 = $this->db->affected_rows();
+
+        echo "Total $rows2 rows updated for child > form_via_form_main_forms<br>";
+         
+    }
+
     function bulk_run_legacy_data()
     {
+        if (empty($this->module_id)) {
+            echo "Module ID is missing";
+            die;
+        }
+
         $sql = "
             SELECT 
                 main.parent_form_id,main.is_pqcs_processed,main.fvf_main_form_id, main.fvf_main_form_name, m.module_id, m.module_name,main.workflow_approve_status,
@@ -9181,6 +9248,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             // echo "<pre>";
             // print_r($formIds);
             // die;
+            if(count($formIds) == 0)
+            {
+                echo "All forms are processed for module ID ".$this->module_id."<br>";
+                die;
+            }
+
             foreach ($formIds as $fvf_main_form_id) {
             try {
                 $this->create_pqcs1_checksheet($fvf_main_form_id);
