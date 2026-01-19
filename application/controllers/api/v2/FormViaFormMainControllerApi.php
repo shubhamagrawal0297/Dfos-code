@@ -1142,6 +1142,40 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
 
+            //@kiran@19012026#qrscansecondaryform - Validate does form is available to audit and assigned to user
+            $assigned_users = $formdata->assigned_users;
+            if($assigned_users){
+                $assigned_users_ex = explode(',', $assigned_users);
+                if($assigned_users_ex && !in_array($user_id, $assigned_users_ex)){
+                    $status = "error";
+                    $message = "This form has not been assigned to you.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+            }
+
+            //Validate if secondary form available to audit
+            $this->db->select('id');
+            $this->db->from('form_via_form_ifblock_status');
+            $this->db->where('form_id',$formdata->fvf_main_form_id);
+            $this->db->where('audit_id',$linked_mainaudit_id);
+            $this->db->where('is_auditable',1);
+            $this->db->where('is_terminate',0);
+            $this->db->group_start();
+            $this->db->where('ifblock_users IS NOT NULL');
+            $this->db->like('ifblock_users', $user_id, 'both');
+            $this->db->or_where('ifblock_users IS NULL');
+            $this->db->group_end();
+            $this->db->limit(1,0);
+            $ifblock = $this->db->get();
+            if(!$ifblock->num_rows() > 0){
+                $status = "error";
+                $message = "This form is not available to audit.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //Get Already submitted audit
             $this->db->select('fvf_main_audit_id,is_draft_save');
             $this->db->where("linked_mainaudit_id",$linked_mainaudit_id);
             $this->db->where("fvf_main_form_id",$formdata->fvf_main_form_id);
