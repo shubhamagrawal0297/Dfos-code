@@ -116,6 +116,7 @@ $this->load->view("layout/header");
 						<th>Display Status</th>
 						<th>Unique Column</th>
 						<th>QR String</th>
+						<th>Editable</th>
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -172,6 +173,16 @@ $this->load->view("layout/header");
 									<div class="m-checkbox-list">
 										<label class="m-checkbox m-checkbox--brand">
 											<input type="checkbox" value="1" name="qr_string" class="qr_string" rel="<?=$value->data_tag_id; ?>" <?=$value->qr_string == 1 ? 'checked' : '';?> >
+											<span style="margin-top: -10px;"></span>
+										</label>
+									</div>
+								</div>
+							</td>
+							<td>
+								<div class="form-group">
+									<div class="m-checkbox-list">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" value="1" name="editable" class="editable" rel="<?=$value->data_tag_id; ?>" <?=$value->editable == 1 ? 'checked' : '';?> >
 											<span style="margin-top: -10px;"></span>
 										</label>
 									</div>
@@ -472,6 +483,24 @@ $this->load->view("layout/header");
 			url: site_url + 'admin/data_model/DataModelController/qrStringChange',
 			data: {
 				qr_string: qr_string,
+				data_tag_id: data_tag_id,
+				data_model_id : '<?=$data_model_id;?>'
+			},
+			success: function (data) {
+				var alert_message = JSON.parse(data);
+				//alert(alert_message);
+			}
+		});
+	});
+
+	$(document).on('click', '.editable', function(){
+		var data_tag_id = $(this).attr("rel");
+		var editable = $(this).is(':checked') ? 1 : 0;
+		$.ajax({
+			type: 'POST',
+			url: site_url + 'admin/data_model/DataModelController/fieldEditableChange',
+			data: {
+				editable: editable,
 				data_tag_id: data_tag_id,
 				data_model_id : '<?=$data_model_id;?>'
 			},
