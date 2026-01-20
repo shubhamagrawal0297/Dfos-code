@@ -609,6 +609,23 @@ if ($mainform_data->is_secondary == '1') {
                     <?php endif;?>
                     <!-- end@kiran -->
 
+                    <!-- //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers -->
+                    <?php if($mainform_data->is_secondary == 0):?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="enable_conditional_sections" <?= $mainform_data->enable_conditional_sections == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Conditional Sections</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag determines whether to enable conditional sections for a form (1: as enabled, 0: as disabled).">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <?php endif;?>
+                    <!-- end@kiran -->
+
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
