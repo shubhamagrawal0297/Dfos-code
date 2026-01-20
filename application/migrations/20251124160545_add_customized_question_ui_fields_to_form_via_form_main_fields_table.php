@@ -15,7 +15,7 @@ class Migration_Add_customized_question_ui_fields_to_form_via_form_main_fields_t
             );
             $this->dbforge->add_column('form_via_form_main_fields', $fields);
         }
-        if (!$this->db->field_exists('run_status', 'form_via_form_main_fields')) {
+        if (!$this->db->field_exists('customized_question_ui_value', 'form_via_form_main_fields')) {
             $fields = array(
                 'customized_question_ui_value' => array(
                     'type' => 'VARCHAR',       // Column type

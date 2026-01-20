@@ -1044,7 +1044,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
         //@kiran@27052025 - new code added with deleted_at check and status check //@kiran@14102025#checksheetofflineapi
-        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form')
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit')
             ->from('form_via_form_main_forms fv')
             ->where('fvf_main_form_id', $fvf_main_form_id)
             ->where('deleted_at','0000-00-00 00:00:00')
@@ -1116,6 +1116,66 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //@kiran@16012026#qrscansecondaryform - Validate if secondary form already submitted then show error message
         if($type == 'secondary_form' && $linked_mainaudit_id){
+
+            //Validate linked_mainaudit_id
+            $this->db->select("fvf_main_audit_id,fvf_main_form_id");
+            $this->db->from("form_via_form_main_audits");
+            $this->db->where("fvf_main_audit_id",$linked_mainaudit_id);
+            $this->db->where("(linked_mainaudit_id IS NULL OR linked_mainaudit_id = 0)",NULL,FALSE);
+            $this->db->where("deleted_at","0000-00-00 00:00:00");
+            $this->db->limit(1,0);
+            $audit = $this->db->get();
+            if(!$audit->num_rows() > 0){
+                //Return error invalid QR-code
+                $status = "error";
+                $message = "Invalid QR-code.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //Validate Form - linked_main_form with linked_mainaudit_id - Form not matched
+            $mainFormAudit = $audit->row();
+            if($mainFormAudit->fvf_main_form_id && $mainFormAudit->fvf_main_form_id != $formdata->linked_main_form){
+                $status = "error";
+                $message = "Invalid QR-code for this form.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //@kiran@19012026#qrscansecondaryform - Validate does form is available to audit and assigned to user
+            $assigned_users = $formdata->assigned_users;
+            if($assigned_users){
+                $assigned_users_ex = explode(',', $assigned_users);
+                if($assigned_users_ex && !in_array($user_id, $assigned_users_ex)){
+                    $status = "error";
+                    $message = "This form has not been assigned to you.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+            }
+
+            //Validate if secondary form available to audit
+            $this->db->select('id');
+            $this->db->from('form_via_form_ifblock_status');
+            $this->db->where('form_id',$formdata->fvf_main_form_id);
+            $this->db->where('audit_id',$linked_mainaudit_id);
+            $this->db->where('is_auditable',1);
+            $this->db->where('is_terminate',0);
+            $this->db->group_start();
+            $this->db->where('ifblock_users IS NOT NULL');
+            $this->db->like('ifblock_users', $user_id, 'both');
+            $this->db->or_where('ifblock_users IS NULL');
+            $this->db->group_end();
+            $this->db->limit(1,0);
+            $ifblock = $this->db->get();
+            if(!$ifblock->num_rows() > 0){
+                $status = "error";
+                $message = "This form is not available to audit.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //Get Already submitted audit
             $this->db->select('fvf_main_audit_id,is_draft_save');
             $this->db->where("linked_mainaudit_id",$linked_mainaudit_id);
             $this->db->where("fvf_main_form_id",$formdata->fvf_main_form_id);
@@ -1130,10 +1190,12 @@ class FormViaFormMainControllerApi extends REST_Controller {
                     $formdata->is_section_wise_audit = "1";
                     $formdata->is_section_show = "1";
                 }else{
-                    $status = "error";
-                    $message = "This audit has already been submitted.";
-                    $techfiles = (object) array();
-                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    if(!$formdata->is_allow_multiple_audit){
+                        $status = "error";
+                        $message = "This audit has already been submitted.";
+                        $techfiles = (object) array();
+                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    }
                 }
             }
         }

@@ -426,7 +426,7 @@ Class Form_task_model extends CI_Model {
                 $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
             endif;
             if (isset($filter_json_ex->line) && $filter_json_ex->line) :
-                $this->db->or_where("FIND_IN_SET('".$filter_json_ex->line."',f.fvf_main_lines) !=", 0);
+                $this->db->or_where('a.line_id', $filter_json_ex->line);
             endif;
             
             if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
