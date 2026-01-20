@@ -748,7 +748,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <style>
-     /* @Nilesh@16012026#-responsive new design  */
+    /* @Nilesh@16012026#-responsive new design  */
     /* This will cover mobile (like iPhone 14 Pro Max) up to Tablet */
     @media screen and (min-width: 320px) and (max-width: 750px) {
         #sort_order {
