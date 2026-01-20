@@ -972,6 +972,14 @@ class FormTaskControllerApi extends REST_Controller {
                         $secondaryFormData->linked_mainaudit_id = $audit->fvf_main_audit_id;
                         $secondaryFormData->linked_main_form = $audit->fvf_main_form_id;
                         $secondaryFormData->fvf_section_id = NULL;
+
+                        //@kiran@20012026#sectionwiseusersecondaryform - Show section wise audit if draft save
+                        if($secondaryFormData->fvf_main_audit_id && $secondaryFormData->is_draft_save == 1){
+                            $secondaryFormData->is_section_wise_audit = "1";
+                            $secondaryFormData->is_section_show = "1";
+                        }
+                        //@end
+
                         if($secondaryFormData->is_section_wise_audit == 1 && $secondaryFormData->is_section_show != 1){
                             //@kiran@19012026#sectionwiseusersecondaryform - Find section ID based on user assigned section and check only if is section show is not enabled
                             $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$secondaryFormData->form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? ""));
@@ -1107,7 +1115,12 @@ class FormTaskControllerApi extends REST_Controller {
                     continue;
                 endif;
 
-                
+                //@kiran@20012026#sectionwiseusersecondaryform - Show section wise audit if draft save
+                if($secondForm->fvf_main_audit_id && $secondForm->is_draft_save == 1){
+                    $secondForm->is_section_wise_audit = "1";
+                    $secondForm->is_section_show = "1";
+                }
+                //@end
                 
                 //@kiran@18032024#ifblockapproval - Hide form if main-form audit not approved
                 if($secondForm->is_approval_required == 1):
