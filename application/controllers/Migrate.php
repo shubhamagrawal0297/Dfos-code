@@ -35,7 +35,7 @@ class Migrate extends CI_Controller {
             // Update execution status for successful migrations
             $this->_update_executed_migrations();
             $this->db->trans_commit();
-            echo "Migration successful!";
+            echo "\nMigration successful!\n";
         }
     }
 
@@ -45,7 +45,7 @@ class Migrate extends CI_Controller {
         if ($this->migration->version($version) === FALSE) {
             show_error($this->migration->error_string());
         } else {
-            echo "Migrated to version: $version";
+            echo "  \nMigrated to version: $version\n";
         }
     }
     
