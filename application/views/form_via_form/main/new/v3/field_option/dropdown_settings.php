@@ -75,7 +75,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
 
     <!-- Dropdown Options Table -->
     <div class="table-responsive">
-        <table class="table table-bordered resourceTbl mb-0" id="radioOptionTable_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" style="width: 100% !important;">
+        <table class="table table-bordered mb-0" id="radioOptionTable_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" style="width: 100% !important;">
             <thead>
                 <tr>
                     <th>Dropdown Name</th>
@@ -86,6 +86,11 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                     <th>Enable Color Code</th>
                     <th>Select Color</th>
                     <th>Action</th>
+                    <!-- @kiran@20012026#conditionalsectionopen -->
+                    <?php if ($allow_next_section_selection): ?>
+                        <th>Conditional Section</th>
+                    <?php endif; ?>
+                    <!-- end@kiran@20012026#conditionalsectionopen -->
                 </tr>
             </thead>
             <tbody>
@@ -170,6 +175,20 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                     <i class="la la-trash"></i>
                                 </button>
                             </td>
+                            <!-- @kiran@20012026#conditionalsectionopen -->
+                            <?php if ($allow_next_section_selection): ?>
+                                <td>
+                                    <div class="form-group mb-0">
+                                        <select name="next_section_id[<?= $ovalue->ans_option_id ?>]" class="form-control m-select2" data-placeholder="Select Section">
+                                            <option value="">Select Section</option>
+                                            <?php foreach ($sections as $section): ?>
+                                                <option value="<?= $section->fvf_section_id ?>" <?= isset($ovalue->next_section_id) && $ovalue->next_section_id == $section->fvf_section_id ? 'selected' : ''; ?>><?= $section->fvf_section_name ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
+                            <!-- end@kiran@20012026#conditionalsectionopen -->
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

@@ -122,6 +122,15 @@ class FormQuestionCreateController extends CI_Controller {
         if (in_array($answer_type, ['Radio', 'Dropdown', 'Checkbox'])) {
             $answer_options = $this->get_answer_options($field_id);
         }
+
+        //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "fvf_main_form_id,enable_conditional_sections");
+        $allow_next_section_selection = $formData->enable_conditional_sections == 1 && $question_data->is_conditional_section_qn == 1 ? 1 : 0;
+        $sections = [];
+        if($allow_next_section_selection){
+            $sections = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "fvf_section_id,fvf_section_name");
+        }
+        //end@kiran@20012026#conditionalsectionopen
         
         // Prepare data for template
         $data = [
@@ -130,7 +139,10 @@ class FormQuestionCreateController extends CI_Controller {
             'answer_type' => $answer_type,
             'question_data' => $question_data,
             'answer_options' => $answer_options,
-            'modal_title' => $answer_type
+            'modal_title' => $answer_type,
+            'formData' => $formData,
+            'sections' => $sections,
+            'allow_next_section_selection' => $allow_next_section_selection,
         ];
         
         // Load the specific settings template
@@ -573,6 +585,9 @@ class FormQuestionCreateController extends CI_Controller {
         $is_color_flags = $this->input->post('is_color_flag');
         $removed_option_ids = $this->input->post('removed_option_ids');
         
+        //@kiran@20012026#conditionalsectionopen
+        $next_section_ids = $this->input->post('next_section_id');
+        
         // Update main question field if it has viewtype (Radio specific)
         if ($answer_type === 'Radio' && isset($radio_viewtype)) {
             $update_data = [
@@ -624,6 +639,7 @@ class FormQuestionCreateController extends CI_Controller {
                     'is_option_remark_required' => isset($is_option_remark_required[$option_id]) ? 1 : 0,
                     'enable_color_code_flag' => isset($enable_color_code_flags[$option_id]) ? 1 : 0,
                     'is_color_flag' => isset($is_color_flags[$option_id]) ? $is_color_flags[$option_id] : '#000000',
+                    'next_section_id' => isset($next_section_ids[$option_id]) ? $next_section_ids[$option_id] : null,
                     'updated_at' => date('Y-m-d H:i:s')
                 ];
                 
@@ -1110,6 +1126,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_multiimage_mandatory_required' => isset($postData['is_multiimage_mandatory_required']) ? 1 : 0,
                 'is_number_range' => isset($postData['is_number_range']) ? 1 : 0,
                 'type_settings' => $postData['type_settings'] ?? 0,
+                'is_conditional_section_qn' => isset($postData['is_conditional_section_qn']) ? 1 : 0, //@kiran@20012026#conditionalsectionopen
                 'updated_at' => date('Y-m-d H:i:s')
             );
 
