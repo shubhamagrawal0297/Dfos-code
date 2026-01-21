@@ -772,7 +772,9 @@
 
     .section-list-container .section-name, .section-list-container .questions-name { background-color: #F8FAFC; border: 1px solid #E1E2E9; padding: 12px 20px; border-radius: 5px; margin-bottom: 15px; cursor: pointer;}
     .section-list-container .section-name li strong, .section-list-container .questions-name li strong { margin-left: 12px; color: #45464E; }
+    .section-list-container .section-name li strong, .section-list-container .questions-name .question strong { margin-left: 12px; color: #45464E; }
     .section-list-container .section-name li, .section-list-container .questions-name li { list-style: none;}
+    .section-list-container .section-name li, .section-list-container .questions-name .question { list-style: none;}
     img.dragIcon {
         float: right;
         margin-top: 7px;
@@ -783,27 +785,6 @@
     .controls_btn a { color: black !important; }
     .controls_btn h5, .controls_btn a h5 { font-size: 13px; margin-top: 5px; margin-bottom: 0px; }
 
-    /* @mitesh@19012026#MyFormsNewDesign */
-    .myform_heading{
-        font-family: Poppins;
-        font-weight: 600;
-        font-style: SemiBold;
-        font-size: 18px;
-        line-height: 100%;
-        letter-spacing: 0%;
-    }
-
-    .myform_list{
-        width: 1269;
-        height: 64;
-        angle: 0 deg;
-        opacity: 1;
-        top: 95px;
-        left: 20px;
-        border-radius: 5px;
-        border-width: 1px;
-        border-color: #E1E2E9;
-    }
     @media screen and (max-width: 640px) {
         .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter {
             float: left !important;
