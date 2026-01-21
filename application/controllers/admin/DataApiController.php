@@ -611,7 +611,7 @@ class DataApiController extends CI_Controller
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
             \$queryResult = \$this->db->query(\$query);
-            //echo '<pre>';print_r(\$this->db->last_query());die;
+            
             // Check for database errors
             if (!\$queryResult) {
                 http_response_code(500);
@@ -983,60 +983,10 @@ CODE;
 
         }
 
-        // Boilerplate template for API
-        $template = <<<'PHP'
-<?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
-class {$className}
-{
-    public $ci;
-    protected $db;
-    public function __construct()
-    {
-        // Get CI instance from wrapper
-        if (function_exists('get_instance')) {
-            $this->ci =& get_instance();
-            // Load database connection
-            {$dbConnction}
-
-            // Load necessary models, libraries, helpers
-            $this->Sitefunction = $this->ci->Sitefunction;
-            $this->SitefunctionIot = $this->ci->SitefunctionIot;
-            
-            // Get token and user_id from headers
-            $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
-            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
-
-            {$debugStatus}
-        } 
-    }
-    
-    {$methodFunction}
-    
-    public function index($token = "", $user_id="")
-    {
-        $method = '{$apiType}';
-        
-        // Default GET method check
-        if ($_SERVER['REQUEST_METHOD'] !== '{$requested_method}') {
-            http_response_code(405);
-            header('Content-Type: application/json');
-            echo json_encode(['status' => 'error', 'message' => "Method not allowed.", 'data' => ['records' => []] ]);
-            die;
-        }
-
-        try {
-            // Validate token
-            if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
-                $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
-                if (!$decodedToken) {
-                    http_response_code(401);
-                    header('Content-Type: application/json');
-                    echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
-                    die;
-                }
-            }
-
+        $postSection = '';
+        $excludeSameOption = '';
+        if($requested_method == 'POST') {
+            $postSection = <<<'CODE'
             if($method == 'POST') {
                 $selecteValues = $this->ci->input->post('selected_values');
                 $sectionKey = $this->ci->input->post('current_section_key');
@@ -1092,8 +1042,30 @@ class {$className}
                 }
                 //log_message('debug', 'form_data JSON: ' . print_r($selecteValues, true));
             }
+CODE;
 
-            // Prepare arguments
+            $excludeSameOption = <<<'CODE'
+            if($method == 'POST') {
+                if($exclude_same_option && !empty($answersToRemove)){
+                    // Filter out records with answers to remove
+                    $filteredData = [];
+                    foreach ($data as $record) {
+                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
+                            $filteredData[] = $record;
+                        }
+                    }
+                    $data = $filteredData;
+                }
+
+                $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
+            }
+CODE;
+
+        }
+
+        $validationSection = '';
+        if($requested_method == 'VALIDATION') {
+            $validationSection = <<<'CODE'
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
@@ -1123,13 +1095,12 @@ class {$className}
                 }
                 //echo '<pre>';print_r($form_data);die;
             }
+CODE;
+        }
 
-
-            // Prepare argument handling code if needed
-            {$arguments_code}
-            
-            {$arguments_check_code}
-
+        $formDataSection = '';
+        if(in_array($requested_method, array('VALIDATION', 'POST'))){
+            $formDataSection = <<<'CODE'
             // Write form data
             if(!in_array($method, array('GET', 'INSERT', 'QR'))) {
                 $userJson = json_decode('{$formData}');
@@ -1178,6 +1149,73 @@ class {$className}
                 //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
             }
             // End form data
+CODE;
+        }
+
+        // Boilerplate template for API
+        $template = <<<'PHP'
+<?php
+if (!defined('BASEPATH')) exit('No direct script access allowed');
+class {$className}
+{
+    public $ci;
+    protected $db;
+    public function __construct()
+    {
+        // Get CI instance from wrapper
+        if (function_exists('get_instance')) {
+            $this->ci =& get_instance();
+            // Load database connection
+            {$dbConnction}
+
+            // Load necessary models, libraries, helpers
+            $this->Sitefunction = $this->ci->Sitefunction;
+            $this->SitefunctionIot = $this->ci->SitefunctionIot;
+            
+            // Get token and user_id from headers
+            $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
+            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
+
+            {$debugStatus}
+        } 
+    }
+    
+    {$methodFunction}
+    
+    public function index($token = "", $user_id="")
+    {
+        $method = '{$apiType}';
+        
+        // Default GET method check
+        if ($_SERVER['REQUEST_METHOD'] !== '{$requested_method}') {
+            http_response_code(405);
+            header('Content-Type: application/json');
+            echo json_encode(['status' => 'error', 'message' => "Method not allowed.", 'data' => ['records' => []] ]);
+            die;
+        }
+
+        try {
+            // Validate token
+            if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
+                $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+                if (!$decodedToken) {
+                    http_response_code(401);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
+                    die;
+                }
+            }
+
+            {$postSection}
+
+            {$validationSection}
+
+            // Prepare argument handling code if needed
+            {$arguments_code}
+            
+            {$arguments_check_code}
+
+            {$formDataSection}
 
             // Example query logic (replace with your own)
             {$userCode}
@@ -1190,20 +1228,7 @@ class {$className}
                 $result = $data;
             }
 
-            if($method == 'POST') {
-                if($exclude_same_option && !empty($answersToRemove)){
-                    // Filter out records with answers to remove
-                    $filteredData = [];
-                    foreach ($data as $record) {
-                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
-                            $filteredData[] = $record;
-                        }
-                    }
-                    $data = $filteredData;
-                }
-
-                $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
-            }
+            {$excludeSameOption}
 
             if($method == 'VALIDATION') {
                 $result = ['status' => 'success', 'message' => 'Successfully!', 'data' => ['records' => [] ]];
@@ -1231,6 +1256,10 @@ PHP;
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
         $template = str_replace('{$methodFunction}', $methodFunction, $template);
+        $template = str_replace('{$formDataSection}', $formDataSection, $template);
+        $template = str_replace('{$postSection}', $postSection, $template);
+        $template = str_replace('{$validationSection}', $validationSection, $template);
+        $template = str_replace('{$excludeSameOption}', $excludeSameOption, $template);
         $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : ($requested_method == 'QR' ? 'GET' : $requested_method), $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
         if ($requested_method != 'VALIDATION') {

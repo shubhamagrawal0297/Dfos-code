@@ -445,10 +445,19 @@ PHP;
 
     // Remove argument row
     $(document).on('click', '.remove_argument_btn', function() {
-        if ($('.argument_row').length > 1) { // Ensure at least one row remains
-            $(this).closest('.argument_row').remove();
+        if($('#request_type').val() === 'POST' || $('#request_type').val() === 'VALIDATION') {
+            if ($('.argument_row').length > 1) { // Ensure at least one row remains
+                $(this).closest('.argument_row').remove();
+            }  else {
+                alert('At least one argument row is required.');
+            }
         } else {
-            alert('At least one argument row is required.');
+            if($('#request_type').val() === '' || typeof $('#request_type').val() === 'undefined') {
+                alert('Please select Request Type first.');
+                return false;
+
+            }
+            $(this).closest('.argument_row').remove();
         }
     });
 
