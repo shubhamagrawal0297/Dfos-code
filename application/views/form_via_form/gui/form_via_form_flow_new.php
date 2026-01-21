@@ -324,9 +324,9 @@ $this->load->view("layout/header");
             flex-wrap: wrap !important;
         }
 
-        .dataTables_wrapper .dataTables_filter input{
+        /* .dataTables_wrapper .dataTables_filter input{
             width: calc(25vw) !important;
-        }
+        } */
 
         button.dt-button.buttons-excel{
             padding: 7px 7px !important;
@@ -392,7 +392,7 @@ $this->load->view("layout/header");
     <div class="row">
 		<div class="col-md-12">
             <!-- bg-white -->
-			<div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
+			<div class="m-portlet m-portlet--mobile  rounded-12">
 				<!-- <div class="m-portlet__head bg-white">
 					<div class="m-portlet__head-caption">
 						<div class="m-portlet__head-title" style="width:100%;">
@@ -759,9 +759,9 @@ $this->load->view("layout/header");
             flex-wrap: wrap !important;
         }
 
-        .dataTables_wrapper .dataTables_filter input{
+        /* .dataTables_wrapper .dataTables_filter input{
             width: calc(25vw) !important;
-        }
+        } */
 
         button.dt-button.buttons-excel{
             padding: 7px 7px !important;
@@ -769,10 +769,17 @@ $this->load->view("layout/header");
         }
         div.dt-buttons{
             float: right !important;
-            margin-top: 0.5em;
+            margin-bottom: 10px;
+            /* margin-top: 0.5em; */
         }
         .modal-content-560width {
             width: 390px !important;
+        }
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        #sample_1_filter{
+            margin-top: 2px;
         }
     }
     /* end */
