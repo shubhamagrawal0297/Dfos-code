@@ -24,7 +24,7 @@
     .dataTables_wrapper .dataTables_scroll { background-color: #fff; border-radius: 10px;}
     .dataTables_wrapper { margin-top: 20px;}
     .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}
-    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91; height: 38px;}
+    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; min-width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91; height: 38px;}
     div.dt-buttons { position: relative; float: right !important; right: 301px;}
     table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9 !important;background-color: #fff !important;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
@@ -36,7 +36,7 @@
     .dataTables_length { margin-top: 20px;}
     .dataTables_length label { color: #A6A8B1;}
     .dataTables_length select { width: 58px; height: 23px !important; background-color: #5E636614 !important; margin-right: 10px; border-radius: 5px !important; display: inline-block; font-size: 12px; padding: 0 4px !important;}
-    .dataTables_info { margin-top: 12px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
+    .dataTables_info { margin-top: 18px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
     .dataTables_wrapper .dataTables_paginate { margin-top: 10px;}
     table.dataTable thead th, table.dataTable tfoot th { font-weight: 400 !important; color: #2C2D33; text-transform: capitalize; font-size: 14px;}
     #sample_1_filter label, #sample_2_filter label { margin-bottom: 0px !important;}
@@ -592,7 +592,7 @@
             width: 68px;
         }
 
-        .homeTitle { position: absolute; margin-top: 26px; font-size: 20px; color: #fff; font-weight: bold; margin-left: 23px; }
+        .homeTitle { position: absolute; margin-top: 1.5%; font-size: 20px; color: #fff; font-weight: bold; margin-left: 23px; }
         .btn-active:hover {
             background-color: #32936F29 !important;
             color: #519C66 !important;
@@ -803,6 +803,33 @@
         border-radius: 5px;
         border-width: 1px;
         border-color: #E1E2E9;
+    }
+    @media screen and (max-width: 640px) {
+        .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter {
+            float: left !important;
+            text-align: center;
+        }
+        .bannerImg {
+            object-fit: cover;
+            height: calc(6vh);
+        }
+        .homeTitle {
+            line-height: calc(6vh);
+            margin-top: 0%;
+            margin-left: 15px;
+            font-size: calc(2.4vh);
+        }
+        .moduleSelectDiv {
+            max-width: 90%;
+            width: 90%;
+            position: absolute;
+            visibility: visible;
+            margin-top: 88px;
+            margin-left: 3px;
+        }
+        .hrLine {
+            margin-top: 70px;
+        }
     }
 </style>
 

@@ -155,7 +155,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12 text-right">
-                                <button type="Submit" class="btn btn-success">Submit</button>
+                                <button type="Submit" class="btn btn-success" id="submitBtn" >Submit</button>
                                 <button type="button" onclick="resetForm();" class="btn btn-secondary">Cancel</button>
                             </div>
                         </div>
@@ -471,4 +471,16 @@ function resetForm() {
         }
     }
 </script>
+<!-- end -->
+
+<!-- @Nilesh@20012026#-validation to multiple time submit button in form submit -->
+    <script>
+        document.getElementById('ticketForm').onsubmit = function() {
+            // Disable the button to prevent multiple clicks
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = 'Processing...'; // Optional: Change text to show progress
+            return true; // Allow the form to actually submit
+        };
+    </script>
 <!-- end -->

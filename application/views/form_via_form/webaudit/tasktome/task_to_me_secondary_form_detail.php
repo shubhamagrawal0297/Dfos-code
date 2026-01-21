@@ -95,6 +95,13 @@
 						{
 							$url_pending.="&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
 						}
+
+						//@kiran@16012026#sectionwiseusersecondaryform
+						if($value->fvf_main_audit_id){
+							$url_pending .= "&fvf_main_audit_id=".$value->fvf_main_audit_id;
+						}
+						//end@kiran@16012026#sectionwiseusersecondaryform
+						
 						?>
 				
 						<a class="btn btn-primary <?=($value->is_allow_multiple_audit)?'col-md-12':'col-md-12'?> subFormBtn" style="background: yellow !important;margin-bottom:10px;color:black;text-decoration: none;" href="<?= $url_pending; ?>"><?= $value->fvf_main_form_name; ?></a>

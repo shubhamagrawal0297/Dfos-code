@@ -674,7 +674,7 @@ class DataModelController extends CI_Controller
         // Fetch columns list as before
         $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
 
-        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable')
             ->from('data_model_tags')
             ->where('data_model_id',$data_model_id)
             ->where('disp_status',1)
@@ -1241,5 +1241,16 @@ class DataModelController extends CI_Controller
         
         $this->ci_qr_code->generate($params);
         exit;
+    }
+
+    //
+    public function fieldEditableChange(){
+        $status = $this->input->post("editable");
+        $data_tag_id = $this->input->post("data_tag_id");
+        $data_model_id = $this->input->post("data_model_id");
+
+        $update_array = array("editable" => $status,"updated_at"=>CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
+        echo json_encode("Status Update Successfully");
     }
 }

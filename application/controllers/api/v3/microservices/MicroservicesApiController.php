@@ -373,7 +373,7 @@ class MicroservicesApiController extends REST_Controller
                                 $linkedFormId = $getLinkedFormData->fvf_main_form_id;
                                 
                                 // Define the prefixes to check for (case-insensitive)
-                                $prefixes = ['CTP', 'CTQ', 'Tier II Supplier'];
+                                $prefixes = ['CTP', 'CTQ', 'Tier II Supplier', 'P'];
                                 
                                 $matchedPrefix = null;
                                 

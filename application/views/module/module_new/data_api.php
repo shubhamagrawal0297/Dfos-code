@@ -162,6 +162,7 @@ PHP;
                                     <option value="POST" <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'selected' : ''; ?>>DrillDown</option>
                                     <option value="VALIDATION" <?= isset($edit_data) && $edit_data->request_type == 'VALIDATION' ? 'selected' : ''; ?>>Validation</option>
                                     <option value="INSERT" <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'selected' : ''; ?>>POST</option>
+                                    <option value="QR" <?= isset($edit_data) && $edit_data->request_type == 'QR' ? 'selected' : ''; ?>>QR</option>
                                 </select>
                             </div>
                         </div>
@@ -194,7 +195,7 @@ PHP;
                         </div>
                     </div>
                     <!-- style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;" -->
-                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;">
+                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT', 'QR')) ? 'none' : 'block'; ?>;">
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label class="form-label">Argument</label>
@@ -244,7 +245,7 @@ PHP;
                             </div>
                         </div>
                     </div>
-                    <div class="row editorSection" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;">
+                    <div class="row editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT', 'QR')) ? 'none' : 'block'; ?>;">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
@@ -290,7 +291,7 @@ PHP;
                     <tr>
                         <td><?=$value->name;?></td>
                         <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
-                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : 'data')) ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : 'data')) ?>/<?=$value->name;?> </a></td>
+                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -404,7 +405,7 @@ PHP;
 
     $('#request_type').on('change', function() {
         var selectedType = $(this).val();
-        if (selectedType === 'INSERT') {
+        if (selectedType === 'INSERT' || selectedType === 'QR') {
             $('#argument_section').hide();
             $('.editorSection').hide();
             $('.table_name_section').show();

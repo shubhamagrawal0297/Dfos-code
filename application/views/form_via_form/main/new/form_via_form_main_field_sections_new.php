@@ -333,7 +333,7 @@ if ($mainform_data->is_informationform == 1) {
     <!--  end -->
 
     <div class="row mb-0 p-4 bg-white ml-0 mr-0 mt-20">
-        <div class="col-md-12 btn-twin-header pl-0 pr-0">
+        <div class="col-md-12 btn-twin-header pl-0 pr-0" style="overflow-y: auto;">
             <?php if ($isChangePreviewAvailable) : ?>
             <div class="btn-div">
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/new/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
@@ -462,189 +462,191 @@ if ($mainform_data->is_informationform == 1) {
             */?>
 
             <div class="m-portlet__body">
-            <?php foreach ($sections as $section) : ?>
-                <div class="m-accordion m-accordion--default" style="width: 100%; display: inline-block">
-                    <div class="m-accordion__item" style="display: inline-block; width: 80%; float: left;">
-                        <div class="m-accordion__item-head">
-                            <span class="m-accordion__item-title">
-                                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>">
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" /> <?= $section->fvf_section_name; ?>
-                                </a>
-                            </span>
-                            <span class="comp_txt">
-                                <div class="dropdown mt-2">
-                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                        <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
-                                    </a>
-                                    <div class="dropdown-menu dropdown-menu-right">
-                                        <?php if ($isSectionSettingsAvailable) : ?>
-                                        <a title="Section Setting" class="dropdown-item showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Section Setting"> Section Setting </a>
-                                        <?php endif; ?>
-                                        <?php if ($isSectionCloneAvailable) : ?>
-                                        <a title="Clone" class="dropdown-item cloneButton" href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Clone"> Clone </a>
-                                        <?php endif; ?>
-                                        <?php if ($isSectionDeleteAvailable) : ?>
-                                        <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
-                                        <?php endif; ?>
-                                        <!-- //@kiran@23122025#fvfQuestionCreateTableDesignV3 -->
-                                        <a class="dropdown-item" href="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/create_question/<?=$section->fvf_main_form_id;?>/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Delete" class="deleteIcon ml-0">Create Question New</a>
-                                        <!-- End -->
-                                    </div>
+                <div class="row col-md-12" style="overflow-y: auto;">
+                    <?php foreach ($sections as $section) : ?>
+                        <div class="m-accordion m-accordion--default" style="width: 100%; display: inline-block">
+                            <div class="m-accordion__item" style="display: inline-block; width: 80%; float: left;">
+                                <div class="m-accordion__item-head">
+                                    <span class="m-accordion__item-title">
+                                        <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>">
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" /> <?= $section->fvf_section_name; ?>
+                                        </a>
+                                    </span>
+                                    <span class="comp_txt">
+                                        <div class="dropdown mt-2">
+                                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                                <?php if ($isSectionSettingsAvailable) : ?>
+                                                <a title="Section Setting" class="dropdown-item showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Section Setting"> Section Setting </a>
+                                                <?php endif; ?>
+                                                <?php if ($isSectionCloneAvailable) : ?>
+                                                <a title="Clone" class="dropdown-item cloneButton" href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Clone"> Clone </a>
+                                                <?php endif; ?>
+                                                <?php if ($isSectionDeleteAvailable) : ?>
+                                                <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                <?php endif; ?>
+                                                <!-- //@kiran@23122025#fvfQuestionCreateTableDesignV3 -->
+                                                <a class="dropdown-item" href="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/create_question/<?=$section->fvf_main_form_id;?>/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Delete" class="deleteIcon ml-0">Create Question New</a>
+                                                <!-- End -->
+                                            </div>
+                                        </div>
+                                    </span>
                                 </div>
-                            </span>
-                        </div>
-                    </div>
-                    <?php 
-                    // start@mitesh@23042025#SaveSectionImageNew
-                    $showSectionImageUploadOption = true;
-                    if ($showSectionImageUploadOption) : 
-                        $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false; 
+                            </div>
+                            <?php 
+                            // start@mitesh@23042025#SaveSectionImageNew
+                            $showSectionImageUploadOption = true;
+                            if ($showSectionImageUploadOption) : 
+                                $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false; 
 
-                        if($existingImage) { ?>
-                            <!-- <div style="position: relative; display: inline-block;margin-left:5px">
-                                <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
-                                    style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
-                                    &times;
-                                </a>
-                                <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
-                            </div> -->
-                            <button title="View Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3 previewBtn"><img src="<?=site_url();?>assets/image_used/gallery.svg" style="margin-right: 8px;"> View Image </button>
-                            <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/trash.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
-                        <?php } else { ?>
-                            <button title="Upload Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/Addicongray.svg" width="16px" style="margin-right: 8px;">Upload image</button>
-                        <?php } ?>
-                        <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
-                        <?php 
-                    endif;    
-                    ?> 
-                    
-                </div>
-                <?php /*
-                <div class="col-12 row">
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn btn-block btn-secondary mb-2 section_btns" style="word-break: break-word; white-space: normal;"><?= $section->fvf_section_name; ?></a>
-
-                    <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
-                    <!-- // @maulik @30082024 ##userpersona -->
-                    <?php if ($isSectionSettingsAvailable) : ?>
-                        <a class="ml-2  showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e"></i> </a>
-                    <?php endif; ?>
-
-                    <?php if ($isSectionDeleteAvailable) : ?>
-                        <a href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>" onclick="return confirm('Are you sure want to delete?')" class="ml-2 "><i class="fa fa-trash-o editIcon mt-2"></i></a>&nbsp;&nbsp;
-                    <?php endif; ?>
-                    <!-- #SectionClone - @maulik@15072024 -->
-                    <!-- <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2 " id="cloneButton"><i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i></a> -->
-
-                    <?php if ($isSectionCloneAvailable) : ?>
-                        <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2  cloneButton">
-                            <i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i>
-                        </a>
-                    <?php endif; ?>
-
-                    <?php
-                    // start@mitesh@23042025#SaveSectionImageNew
-                    $showSectionImageUploadOption = true;
-                    if ($showSectionImageUploadOption) :
-                    $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;                                        
-                    ?>
-                            <?php
-                            if($existingImage)
-                            {
-                                ?>
-                                <div style="position: relative; display: inline-block;margin-left:5px">
-                                    <!-- Delete Icon -->
-                                    <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
-                                        style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
-                                        &times;
-                                    </a>
-
-                                    <!-- Image -->
-                                    <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
-                                </div>
-                                <?php
-                            }
-                            else
-                            {
-                                ?>
-                                    <button type="button" class="uploadImageButton ml-2" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="background: none; border: none;">
-                                    <i class="fa fa-image ml-2" style="scale: 1.3;margin-bottom:11px;cursor:pointer"></i>
-                                <?php
-                            }                                            
+                                if($existingImage) { ?>
+                                    <!-- <div style="position: relative; display: inline-block;margin-left:5px">
+                                        <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
+                                            style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
+                                            &times;
+                                        </a>
+                                        <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
+                                    </div> -->
+                                    <button title="View Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3 previewBtn"><img src="<?=site_url();?>assets/image_used/gallery.svg" style="margin-right: 8px;"> View Image </button>
+                                    <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/trash.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
+                                <?php } else { ?>
+                                    <button title="Upload Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/Addicongray.svg" width="16px" style="margin-right: 8px;">Upload image</button>
+                                <?php } ?>
+                                <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
+                                <?php 
+                            endif;    
                             ?> 
-                        </button>
-                        <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
-                    <?php endif; //end@mitesh@23042025#SaveSectionImageNew?>
+                            
+                        </div>
+                        <?php /*
+                        <div class="col-12 row">
+                            <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn btn-block btn-secondary mb-2 section_btns" style="word-break: break-word; white-space: normal;"><?= $section->fvf_section_name; ?></a>
 
-                    <!-- end@maulik -->
-                    <!-- <a href="javascript:void(0);" data-toggle="modal" data-target="#config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" class="ml-2" style="font-size: 19px;color: black;cursor: pointer;" title="Create Open Url" ><i class="fa fa-cog mt-2" style="font-size: 1.6rem;" aria-hidden="true"></i></a> -->
-                </div>
-                */?>
+                            <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
+                            <!-- // @maulik @30082024 ##userpersona -->
+                            <?php if ($isSectionSettingsAvailable) : ?>
+                                <a class="ml-2  showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e"></i> </a>
+                            <?php endif; ?>
 
-                <!-- Modal -->
-                <div class="modal fade" id="config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="exampleModalLabel">Create Open Url</h5>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
+                            <?php if ($isSectionDeleteAvailable) : ?>
+                                <a href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>" onclick="return confirm('Are you sure want to delete?')" class="ml-2 "><i class="fa fa-trash-o editIcon mt-2"></i></a>&nbsp;&nbsp;
+                            <?php endif; ?>
+                            <!-- #SectionClone - @maulik@15072024 -->
+                            <!-- <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2 " id="cloneButton"><i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i></a> -->
+
+                            <?php if ($isSectionCloneAvailable) : ?>
+                                <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2  cloneButton">
+                                    <i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i>
+                                </a>
+                            <?php endif; ?>
+
+                            <?php
+                            // start@mitesh@23042025#SaveSectionImageNew
+                            $showSectionImageUploadOption = true;
+                            if ($showSectionImageUploadOption) :
+                            $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;                                        
+                            ?>
+                                    <?php
+                                    if($existingImage)
+                                    {
+                                        ?>
+                                        <div style="position: relative; display: inline-block;margin-left:5px">
+                                            <!-- Delete Icon -->
+                                            <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
+                                                style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
+                                                &times;
+                                            </a>
+
+                                            <!-- Image -->
+                                            <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
+                                        </div>
+                                        <?php
+                                    }
+                                    else
+                                    {
+                                        ?>
+                                            <button type="button" class="uploadImageButton ml-2" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="background: none; border: none;">
+                                            <i class="fa fa-image ml-2" style="scale: 1.3;margin-bottom:11px;cursor:pointer"></i>
+                                        <?php
+                                    }                                            
+                                    ?> 
                                 </button>
-                            </div>
+                                <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
+                            <?php endif; //end@mitesh@23042025#SaveSectionImageNew?>
 
-                            <div class="modal-body">
-                                <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
-                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                                    <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $mainform_data->fvf_main_form_id; ?>">
-                                    <input type="hidden" name="fvf_section_id_<?= $section->fvf_section_id; ?>" id="fvf_section_id_<?= $section->fvf_section_id; ?>" value="<?= $section->fvf_section_id; ?>">
+                            <!-- end@maulik -->
+                            <!-- <a href="javascript:void(0);" data-toggle="modal" data-target="#config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" class="ml-2" style="font-size: 19px;color: black;cursor: pointer;" title="Create Open Url" ><i class="fa fa-cog mt-2" style="font-size: 1.6rem;" aria-hidden="true"></i></a> -->
+                        </div>
+                        */?>
 
-                                    <input type="hidden" name="userid" value="<?php echo $this->session->userdata("is_user_logged_in")['USER_ID']; ?>" id="userid">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group m-form__group ">
-                                                <label class="form-label " style="margin-right:15px;">Open Url : </label>
-                                                <div class="custom-control custom-checkbox pl-0">
-                                                    <input type="checkbox" name="is_open_url" class="custom-control-input " onclick='handleClick(this,<?= $section->fvf_section_id; ?>);' id="open_url" <?= ($section->open_url_status == '1' ? 'checked' : ''); ?> style="opacity: 1;z-index: 100;margin-top: 10px;">
-                                                </div>
-
-                                            </div>
-                                            <span id="qrcode_<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>"> <?php
-                                                                                                                                            if ($section->open_url_status == '1') { ?> (For scanning click on the generated QR code)
-                                                <?php } ?></span>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <?php $src = site_url() . '/uploads/qr_codes/openurlform/' . $section->fvf_main_form_id . '/' . $section->openurl_qr_code; ?>
-                                            <div class="form-group m-form__group ">
-                                                <div class="custom-control custom-checkbox pl-0">
-
-                                                    <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
-                                                                                                                        if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
-                                                        <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
-                                                                                                                                if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
+                        <!-- Modal -->
+                        <div class="modal fade" id="config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="exampleModalLabel">Create Open Url</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
                                     </div>
-                                    <div class="row">
-                                        <div class="col-12 modal-footer">
-                                            <input type="hidden" id="datasrcnew_<?= $section->fvf_section_id; ?>" value="<?php echo $section->nc_form_open_url; ?>">
-                                            <p id="datacopy_<?= $section->fvf_section_id; ?>" onclick="copyText('<?= $section->fvf_section_id; ?>')" style="cursor:pointer;color:#5867dd;">
-                                                <?php
-                                                if ($section->open_url_status == '1') { ?>
-                                                    Click here to copy open url
-                                                <?php } ?>
-                                            </p>
-                                            <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
-                                            Click to render open url
-                                            </a> -->
-                                        </div>
+
+                                    <div class="modal-body">
+                                        <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                            <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $mainform_data->fvf_main_form_id; ?>">
+                                            <input type="hidden" name="fvf_section_id_<?= $section->fvf_section_id; ?>" id="fvf_section_id_<?= $section->fvf_section_id; ?>" value="<?= $section->fvf_section_id; ?>">
+
+                                            <input type="hidden" name="userid" value="<?php echo $this->session->userdata("is_user_logged_in")['USER_ID']; ?>" id="userid">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group m-form__group ">
+                                                        <label class="form-label " style="margin-right:15px;">Open Url : </label>
+                                                        <div class="custom-control custom-checkbox pl-0">
+                                                            <input type="checkbox" name="is_open_url" class="custom-control-input " onclick='handleClick(this,<?= $section->fvf_section_id; ?>);' id="open_url" <?= ($section->open_url_status == '1' ? 'checked' : ''); ?> style="opacity: 1;z-index: 100;margin-top: 10px;">
+                                                        </div>
+
+                                                    </div>
+                                                    <span id="qrcode_<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>"> <?php
+                                                                                                                                                    if ($section->open_url_status == '1') { ?> (For scanning click on the generated QR code)
+                                                        <?php } ?></span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <?php $src = site_url() . '/uploads/qr_codes/openurlform/' . $section->fvf_main_form_id . '/' . $section->openurl_qr_code; ?>
+                                                    <div class="form-group m-form__group ">
+                                                        <div class="custom-control custom-checkbox pl-0">
+
+                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
+                                                                                                                                if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
+                                                                <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
+                                                                                                                                        if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12 modal-footer">
+                                                    <input type="hidden" id="datasrcnew_<?= $section->fvf_section_id; ?>" value="<?php echo $section->nc_form_open_url; ?>">
+                                                    <p id="datacopy_<?= $section->fvf_section_id; ?>" onclick="copyText('<?= $section->fvf_section_id; ?>')" style="cursor:pointer;color:#5867dd;">
+                                                        <?php
+                                                        if ($section->open_url_status == '1') { ?>
+                                                            Click here to copy open url
+                                                        <?php } ?>
+                                                    </p>
+                                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                                    Click to render open url
+                                                    </a> -->
+                                                </div>
+                                            </div>
+                                        </form>
                                     </div>
-                                </form>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    <?php endforeach; ?>
                 </div>
-            <?php endforeach; ?>
             </div>
 
         </div>

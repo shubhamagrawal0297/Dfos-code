@@ -333,7 +333,7 @@ class DataApiController extends CI_Controller
         $requested_method = $this->input->post("request_type") ?? 'GET';
         
          // Validate request method        
-        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'VALIDATION', 'INSERT', 'DELETE'])) {
+        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'VALIDATION', 'INSERT', 'DELETE', 'QR'])) {
             die("Invalid request type specified.");
         }
 
@@ -524,7 +524,7 @@ class DataApiController extends CI_Controller
         }
 
         // Clean up the code by removing comments
-        $code = $this->removeCommentLines(!in_array($requested_method, array('VALIDATION', 'INSERT')) ? $code : '');
+        $code = $this->removeCommentLines(!in_array($requested_method, array('VALIDATION', 'INSERT', 'QR')) ? $code : '');
 
         // If not validation api, wrap the query execution and response handling
         if (in_array($requested_method, array('POST','GET'))) {
@@ -559,7 +559,7 @@ class DataApiController extends CI_Controller
             ";
         }
 
-        if($requested_method == 'INSERT'){
+        if(in_array($requested_method, array('INSERT', 'QR'))) {
             // For INSERT method, the code is directly the query
             $tableFetch = $this->input->post("table_name");
             $tableName = $tableFetch[0] ?? '';
@@ -597,6 +597,109 @@ class DataApiController extends CI_Controller
                 \$this->db->db_debug = FALSE;
             ";
 
+            if($requested_method == 'QR') {
+                $querySections = " 
+                    \$tableName = \"{$tableName}\";
+                    // Check whether table exists
+                    if (!\$this->db->table_exists(\$tableName)) {
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Specified table does not exist: ' . \$tableName,
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+
+                    try {
+                        // Extract numeric part from table name
+                        preg_match('/\d+/', \$tableName, \$matches);  
+                        \$data_model_id = \$matches[0]; // 9
+                        \$qrStringData = \$this->db->select('data_tag_column')
+                                            ->from('data_model_tags')
+                                            ->where('data_model_id', \$data_model_id)
+                                            ->where('qr_string', 1)
+                                            ->where('deleted_at', '0000-00-00 00:00:00')
+                                            ->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END', 'ASC');
+                        \$columns_result = \$this->db->get()->result_array();
+                        \$dbError = \$this->db->error();
+                        if (!empty(\$dbError['code'])) {
+                            http_response_code(500);
+                            header('Content-Type: application/json');
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'invalid',
+                                'error' => \$dbError,
+                                'data' => ['records' => []]
+                            ]);
+                            die;
+                        }
+                        
+                        if(empty(\$columns_result)){
+                            http_response_code(404);
+                            header('Content-Type: application/json');
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'No string columns found for QR code generation..',
+                                'data' => ['records' => []]
+                            ]);
+                            die;
+                        }
+                            
+                        \$part = explode('/',\$jsonFormData);   // Get parts from form data
+                        \$whereGroup = '';
+                        foreach (\$columns_result as \$key => \$col) {
+                            \$data_tag_column = \$col['data_tag_column'];
+                            
+                            if(\$key == 0){
+                                \$whereGroup .= \"{\$data_tag_column} = '\".\$this->db->escape_str(\$part[\$key]).\"'\";
+                            } else {
+                                \$whereGroup .= \" AND {\$data_tag_column} = '\".\$this->db->escape_str(\$part[\$key]).\"'\";
+                            }
+                        }
+
+                        \$query = \"SELECT * FROM \$tableName WHERE \$whereGroup AND deleted_at = '0000-00-00 00:00:00' \";
+                        \$queryResult = \$this->db->query(\$query);
+                        // Check for database errors
+                        if (!\$queryResult) {
+                            http_response_code(500);
+                            header('Content-Type: application/json');
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'Database Error',
+                                'error' => \$this->db->error(),
+                                'data' => ['records' => []]
+                            ]);
+                            die;
+                        }
+                        \$data = \$queryResult->result_array();
+                        if(empty(\$data)){
+                            http_response_code(404);
+                            header('Content-Type: application/json');
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'No Data Found for QR code generation..',
+                                'data' => ['records' => []]
+                            ]);
+                            die;
+                        }
+
+                        //\$result = ['status' => 'success', 'message' => 'Successfully inserted!', 'data' => ['records' => \$data ]];
+                    } catch (Exception \$e) {
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'QR data generation failed: ' . \$e->getMessage(),
+                            'error' => \$e->getMessage(),
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+                ";    
+            }
+            else {
             $querySections = " 
                 \$tableName = \"{$tableName}\";
 
@@ -700,6 +803,7 @@ class DataApiController extends CI_Controller
                     die;
                 }
             ";
+            }
         }
 
         // Insert into database
@@ -710,7 +814,7 @@ class DataApiController extends CI_Controller
             "company_id"  => $this->company_id ?? 0, // replace with your session value
             //"user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
-            "parameters"    => ($requested_method == 'INSERT') ? json_encode($this->input->post("table_name")) : (json_encode($this->input->post("argument_key") ?? [])),
+            "parameters"    => (in_array($requested_method, array('INSERT', 'QR'))) ? json_encode($this->input->post("table_name")) : (json_encode($this->input->post("argument_key") ?? [])),
         );
 
         if($edit_file && $edit_file != ''){
@@ -727,7 +831,7 @@ class DataApiController extends CI_Controller
         }
 
         $methodFunction = '';
-        if($requested_method != 'INSERT'){
+        if(!in_array($requested_method, array('INSERT', 'QR'))){
             $methodFunction = <<<'CODE'
             // Extract answer by field ID from JSON data
             function getAnswerByFieldId($jsonData, $fieldId) {
@@ -1050,7 +1154,7 @@ class {$className}
             {$arguments_check_code}
 
             // Write form data
-            if(!in_array($method, array('GET', 'INSERT'))) {
+            if(!in_array($method, array('GET', 'INSERT', 'QR'))) {
                 $userJson = json_decode('{$formData}');
                 
                 if (is_array($userJson)) {
@@ -1105,7 +1209,7 @@ class {$className}
             {$condition}
             // End your condition
 
-            if($method == 'GET') {
+            if(in_array($method, array('GET', 'QR'))) {
                 $result = $data;
             }
 
@@ -1150,7 +1254,7 @@ PHP;
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
         $template = str_replace('{$methodFunction}', $methodFunction, $template);
-        $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : $requested_method, $template);
+        $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : ($requested_method == 'QR' ? 'GET' : $requested_method), $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
         if ($requested_method != 'VALIDATION') {
             $template = str_replace('{$userCode}', $querySections, $template);
@@ -1163,7 +1267,7 @@ PHP;
         $arguments_code = '';
         $arguments_check_code = '';
 
-        if($requested_method != 'INSERT'){
+        if(!in_array($requested_method, array('INSERT', 'QR'))){
             if (!empty($arguments) && is_array($arguments)) {
                 foreach ($arguments as $arg) {
                     if (!empty($arg)) {
@@ -1186,6 +1290,10 @@ PHP;
         if($requested_method == 'INSERT'){
             $arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+        }
+        if($requested_method == 'QR'){
+            $arguments_code .= '$jsonFormData = $this->ci->input->get("answer");' . "\n";
+            $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "answer field cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
         }
         $template = str_replace('{$arguments_code}', $arguments_code, $template);
         $template = str_replace('{$arguments_check_code}', $arguments_check_code, $template);

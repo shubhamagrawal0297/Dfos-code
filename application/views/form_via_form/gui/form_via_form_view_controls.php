@@ -574,7 +574,7 @@ $this->load->view("layout/header");
         <div class="m-portlet__body">
 
             <div class="container-fluid gui_controls">
-                <div class="row col-md-12 mt-4 mb-4 ">
+                <div class="row col-md-12 mt-4 mb-4 ml-0">
                     <!-- @kiran@23042025 <div class="col-2 controls_btn">
                 <a href="<?= site_url(); ?>admin/formviaform/qrcode/list/<?= $fvf_main_form_id; ?>?form_type=main" class="btn" title="Resource Material Mapping"><img src="<?= site_url(); ?>assets/image_used/material_mapping.svg" alt="no img" />
                     <h5>Material Mapping</h5>
@@ -582,7 +582,7 @@ $this->load->view("layout/header");
             </div> -->
                     <!-- <?php if ($fvf_main_qrcode): ?> -->
                         <?php if (file_exists('uploads/form_via_form/qrcodes/' . $fvf_main_qrcode)): ?>
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>" class="btn"
                                     target="_blank" title="QR code">
                                     <img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>"
@@ -604,7 +604,7 @@ $this->load->view("layout/header");
                     if ($is_secondary == 0) {
                         //@mitesh@06012026#SecondaryFormCheckSheetStyle
                         ?>
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <a href="javascript:void(0);" data-toggle="modal"
                                 data-target="#unique_number_model<?= $fvf_main_form_id; ?>" class="btn"
                                 title="Unique Identification Number"><img
@@ -616,7 +616,7 @@ $this->load->view("layout/header");
                         <?php
                     }
                     ?>
-                    <div class="col-2 controls_btn">
+                    <div class="col-md-2 controls_btn">
                         <a class="btn checksheet_setting" rel="<?= $fvf_main_form_id; ?>" title="Setting">
                             <img src="<?= site_url(); ?>assets/image_used/category.svg" style="height:40px;width: 40px;"
                                 alt="no img" />
@@ -627,7 +627,7 @@ $this->load->view("layout/header");
                     if ($is_secondary == 0) {
                         //@mitesh@06012026#SecondaryFormCheckSheetStyle
                         ?>
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <a href="javascript:void(0);" data-toggle="modal"
                                 data-target="#config_model<?= $fvf_main_form_id; ?>" class="btn"
                                 title="Create Open Url"><img src="<?= site_url(); ?>assets/image_used/link.svg"
@@ -636,7 +636,7 @@ $this->load->view("layout/header");
                             </a>
                         </div>
 
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=area"
                                 class="btn">
                                 <img src="<?= site_url(); ?>assets/image_used/finger-scan.svg"
@@ -644,7 +644,7 @@ $this->load->view("layout/header");
                                 <h5>Area Qrcodes</h5>
                             </a>
                         </div>
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=resource"
                                 class="btn">
                                 <img src="<?= site_url(); ?>assets/image_used/scanning.svg" style="height:40px;width: 40px;"
@@ -652,7 +652,7 @@ $this->load->view("layout/header");
                                 <h5>Resource Qrcodes</h5>
                             </a>
                         </div>
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <a href="javascript:void(0);" data-toggle="modal"
                                 data-target="#workflowApproval<?= $fvf_main_form_id; ?>" title="Workflow Status"
                                 class="btn">
@@ -662,7 +662,7 @@ $this->load->view("layout/header");
                             </a>
                         </div>
                         <?php if (false) { ?>
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <input data-switch="true" class="cronjob_status make-switch" rel="<?= $fvf_main_form_id; ?>"
                                     type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($cronjob_status) && $cronjob_status == 1) { ?> checked="checked" <?php } ?>
                                     data-on-color="brand">
@@ -729,7 +729,7 @@ $this->load->view("layout/header");
                             </div>
                         <?php } ?>
 
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>">
                                 <img src="<?= site_url(); ?>assets/image_used/scan-barcode.svg"
                                     style="height:40px;width: 40px;" alt="no img" />
@@ -748,7 +748,7 @@ $this->load->view("layout/header");
                     <h5>MQTT Setting</h5>
                 </a>
             </div> -->
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
 
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
@@ -763,7 +763,7 @@ $this->load->view("layout/header");
                         </div>
 
 
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
                                     <input type="checkbox" class="is_schedule_audit_form resource_status"
@@ -777,7 +777,7 @@ $this->load->view("layout/header");
 
                         </div>
                         <!-- @maulik@27012025 ## is_allow_share_report -->
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
 
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
@@ -793,7 +793,7 @@ $this->load->view("layout/header");
                         <!-- end@maulik -->
 
                         <!-- @shraddha@03062024 -->
-                        <div class="col-2 controls_btn">
+                        <div class="col-md-2 controls_btn">
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
                                     <input type="checkbox" class="fvf_main_form_status resource_status"
@@ -809,7 +809,7 @@ $this->load->view("layout/header");
 
 
                         <?php if ($user_role == 2 or $user_role == 5): ?>
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <a class="btn checksheet_setting"
                                     href="<?= site_url(); ?>admin/formviaform/digitalaudit/add/<?= $fvf_main_form_id; ?>"
                                     title="Setting">
@@ -827,7 +827,7 @@ $this->load->view("layout/header");
 
                         <?php if (!$reference_form_id): //@kiran@19062024
                                     ?>
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <form action="<?= site_url('admin/formviaform/main/delete'); ?>" method="POST"
                                     onsubmit="return confirm('Are you sure you want to delete?')" style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
