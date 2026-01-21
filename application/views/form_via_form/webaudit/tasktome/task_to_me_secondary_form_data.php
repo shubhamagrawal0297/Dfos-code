@@ -109,6 +109,11 @@ if ($secondary_form_list) {
                                             $redirectionUrl .= "&fvf_section_id=" . $data->secondaryFormData->fvf_section_id;
                                         }
                                     }
+                                    //@kiran@16012026#sectionwiseusersecondaryform
+                                    if($data->secondaryFormData->fvf_main_audit_id){
+                                        $redirectionUrl .= "&fvf_main_audit_id=" . $data->secondaryFormData->fvf_main_audit_id;
+                                    }
+                                    //end@kiran@16012026#sectionwiseusersecondaryform
                             ?>
                                 <div class="col-md-12 row mt-2">
                                     <a href="<?=$redirectionUrl?>" class="btn btn-warning">
