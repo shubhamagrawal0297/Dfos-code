@@ -413,7 +413,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         }
 
                         //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
-                        if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queMultipleAnswer && $key_op == 0) {
+                        // @bhavesh@20012026 - (&& !$queMultipleAnswer && $key_op == 0) removed this condition to support multiple checkbox default answer selection
+                        if (($isDefaultAnsAccept || $isAutoFillAnswer) ) {
                             $queMultipleAnswer = [$value_op->fvf_main_field_option_name];
                         }
                     ?>
