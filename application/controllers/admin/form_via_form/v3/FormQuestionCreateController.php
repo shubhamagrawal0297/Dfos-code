@@ -128,7 +128,7 @@ class FormQuestionCreateController extends CI_Controller {
         $allow_next_section_selection = $formData->enable_conditional_sections == 1 && $question_data->is_conditional_section_qn == 1 ? 1 : 0;
         $sections = [];
         if($allow_next_section_selection){
-            $sections = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_main_form_id" => $question_data->fvf_main_form_id,"deleted_at" => 0), "fvf_section_id,fvf_section_name");
+            $sections = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_main_form_id" => $question_data->fvf_main_form_id,"is_conditional_section" => 1,"deleted_at" => 0), "fvf_section_id,fvf_section_name");
         }
         //end@kiran@20012026#conditionalsectionopen
         

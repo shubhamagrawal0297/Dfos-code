@@ -1375,11 +1375,12 @@ class FormViaFormMainQuestionController extends CI_Controller
     {
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $fvf_section_id = $this->input->get("section_id");
-        $mainform1 = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status")[0] ?? "";
+        $mainform1 = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,enable_conditional_sections")[0] ?? "";
         // $data['sections'] = $this->FormViaFormMainModel->mainformSections1($fvf_main_form_id);
         $data['section'] = $this->Sitefunction->fetchData('form_via_form_main_sections', array("fvf_section_id" => $fvf_section_id, "deleted_at" => "0000-00-00 00:00:00"))[0] ?? '';
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform1->assigned_users);
         $data['fvf_main_form_id'] = $fvf_main_form_id;
+        $data['enable_conditional_sections'] = $mainform1->enable_conditional_sections;
         // @maulik@25092024 - ##sectionTags
         $data['section_tags'] = $this->fetchSectionTags(array("company_id" => $this->company_id, "module_id" => $this->module_id, "global_tag_type" => "section"));
         //end
@@ -2304,6 +2305,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @Nilesh@07012026#section value
         $fvf_section_value = $this->input->post("fvf_section_value");
 
+        // @kiran@21012026#conditionalsectionopen
+        $is_conditional_section = $this->input->post("is_conditional_section");
+
         // Check if the section already exists (Avoid duplicates)
         $isAlready = $this->Sitefunction->fetchData(
             "form_via_form_main_sections",
@@ -2329,6 +2333,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "required_section_id" => $required_section_id ? $required_section_id : null,
             "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
             "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
+            "is_conditional_section" => $is_conditional_section ? 1 : 0,
             "updated_at" => CURRENT_DATETIME
         );
 
