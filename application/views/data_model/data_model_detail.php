@@ -169,13 +169,94 @@
             return;
         }
 
-        const zpl = `
+        /*const zpl = `
             ^XA
             ^FO100,100
             ^BQN,2,18,H
             ^FDLA,${qrString}^FS
             ^XZ
-            `;
+            `;*/
+
+        // ZPL command to generate QR code with proper sizing and border
+        /*const zpl = `
+                    ^XA
+                    ^PW1181      // label width in dots
+                    ^LL591       // label height in dots
+                    ^LH0,0
+                    ^LS0
+
+                    // Perfect border around QR with equal margins
+                    ^FO315,25
+                    ^GB535,535,5^FS   // 535 = QR + 2*margin, thickness = 5
+                    
+                    // QR code
+                    ^FO328,33
+                    ^BQN,N,24,H
+                    ^FDLA,${qrString}^FS
+
+                    ^XZ
+                    `;*/
+        // ZPL command for detailed material identification label
+        const zpl = `
+                    ^XA
+                    ^PW1181
+                    ^LL591
+                    ^LH0,0
+                    ^LS0
+
+                    ^CI28
+
+                    // Outer border
+                    ^FO10,10
+                    ^GB1160,570,3^FS
+
+                    // Header
+                    ^FO40,40
+                    ^A0N,45,45
+                    ^FDMATERIAL IDENTIFICATION LABEL^FS
+
+                    // Header underline
+                    ^FO40,95
+                    ^GB1100,3,3^FS
+
+                    // QR Code (REDUCED SIZE)
+                    ^FO50,120
+                    ^BQN,N,5,H
+                    ^FDLA,1452532|100094|BR22016610|23|KG^FS        //replace with dynamic data
+
+                    // Vertical divider
+                    ^FO200,130
+                    ^GB5,120,5^FS
+
+                    // Right-side text
+                    ^FO230,130
+                    ^A0N,35,35
+                    ^FDOrder No: 146552^FS
+
+                    ^FO230,170
+                    ^A0N,35,35
+                    ^FDMaterial: 100094^FS
+
+                    ^FO230,210
+                    ^A0N,35,35
+                    ^FDBatch: BR2010610 23^FS
+
+                    // Bottom divider
+                    ^FO40,280
+                    ^GB1100,3,3^FS
+
+                    // Description
+                    ^FO40,300
+                    ^A0N,30,30
+                    ^FDDescription: LIGHT LIQUID PARAFFIN IP/IS 7299^FS
+
+                    // Quantity
+                    ^FO300,330
+                    ^A0N,35,35
+                    ^FDQuantity Used: 23 KG^FS
+
+                    ^XZ
+        `;
 
         console.log("Sending ZPL:", zpl);
 
