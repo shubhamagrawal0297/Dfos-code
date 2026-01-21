@@ -753,6 +753,10 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
             position: relative;
             width: 155px;
        }
+       .uploadImageButton{
+            margin-top: 0px !important;
+            margin-bottom: 16px;
+       }
     }
 </style>
 <!-- New Design Script -->
