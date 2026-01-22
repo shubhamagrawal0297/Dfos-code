@@ -2366,8 +2366,8 @@ class SiteFunction extends CI_Model
     //@mitesh@09122025#ProcessQueueForFvfCombined
     public function addQueueForFvfCombined($auditId,$call_from = '')
     {
-        if(isWorkspaceUrl())
-        {
+        // if(isWorkspaceUrl())
+        // {
             //@mitesh@19112025#ProcessJob
             
             //For TESTING sending 20 emails
@@ -2397,19 +2397,19 @@ class SiteFunction extends CI_Model
             //Process the Job
             $this->Sitefunction->processJob($jobId);
             //end@mitesh@19112025
-        }
+        //}
     }
 
     public function addQueueForDeleteCompany($id,$field)
     {
-        if(isWorkspaceUrl())
-        {
+        // if(isWorkspaceUrl())
+        // {
             // $fvfCombinedTable = "fvf_combined_product";
             $fvfCombinedTable = "fvf_combined";
             $this->db->where($field, $id)->update($fvfCombinedTable, [
                 'deleted_at' => date("Y-m-d H:i:s"),
             ]);
-        }
+        //}
     }
 
     public function getAuditId($answerId)

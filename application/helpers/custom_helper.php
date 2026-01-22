@@ -243,6 +243,7 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
         {
             $flag = true;
         }
+        /*
         else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'itc'))
         {
             if($requestFrom != 'dashboard')
@@ -265,6 +266,14 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
             }
         }
         else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        */
+        else //For all other server
         {
             if($requestFrom != 'dashboard')
             {
