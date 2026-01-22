@@ -1328,6 +1328,11 @@ class CompanyController extends CI_Controller {
                 $this->SitefunctionIot->deleteData("tbl_mould_planning","company_id",$company_id); // model delete
                 $this->SitefunctionIot->deleteData("form_via_form_main_forms","company_id",$company_id); // Main form delete
                 $this->SitefunctionIot->deleteData("form_via_form_schedules","company_id",$company_id);//main form schedule delete
+
+                //@mitesh@22012026#ScheduleJobWorker
+                $this->Sitefunction->addQueueForDeleteSchedule($company_id,'company_id');
+                //end@mitesh@22012026#ScheduleJobWorkerined
+
                 $this->SitefunctionIot->deleteData("form_via_form_sub_forms","company_id",$company_id); //sub form delete
                 $this->db->query("SET FOREIGN_KEY_CHECKS = 0;");
                 $this->SitefunctionIot->deleteData("modules","company_id",$company_id); //Module delete

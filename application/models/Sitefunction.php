@@ -2436,7 +2436,7 @@ class SiteFunction extends CI_Model
         return false;
     }
 
-    #@mitesh@22012026#ScheduleJobWorker
+    //@mitesh@22012026#ScheduleJobWorker
     public function addQueueForFvfScheduleCombined($fvfScheduleId,$call_from = '')
     {
         $insertJob = [
@@ -2455,5 +2455,12 @@ class SiteFunction extends CI_Model
         
         //Process the Job
         $this->Sitefunction->processJob($jobId);
+    }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForDeleteSchedule($id,$field)
+    {
+        $fvfScheduleCombinedTable = "fvf_schedule_combined";
+        $this->db->where($field, $id)->delete($fvfScheduleCombinedTable);
     }
 }

@@ -8,6 +8,7 @@ class Migration_Create_fvf_schedule_combined_table extends CI_Migration {
         if (!$this->db->table_exists('fvf_schedule_combined')) {
             $this->db->query("CREATE TABLE `fvf_schedule_combined` (
                 -- /* ---------- From form_via_form_schedules ---------- */
+                `id` INT NOT NULL AUTO_INCREMENT,
                 `fvf_schedule_id` INT NOT NULL,
                 `module_id` INT NOT NULL,
                 `company_id` INT NOT NULL,
@@ -66,7 +67,7 @@ class Migration_Create_fvf_schedule_combined_table extends CI_Migration {
                 `interval_updated_at` DATETIME NOT NULL,
 
                 /* ---------- Keys ---------- */
-                PRIMARY KEY (`fvf_schedule_id`, `interval_id`),
+                PRIMARY KEY (`id`),
                 INDEX `idx_flat_schedule_id` (`fvf_schedule_id`),
                 INDEX `idx_flat_audit_id` (`audit_id`)
             )

@@ -136,6 +136,9 @@ class MicroservicesApiController extends REST_Controller
                 return;
             }
             
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfScheduleCombined($inserted_id, 'application/controllers/api/v3/microservices/MicroservicesApiController.php > createSchedule_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
             
             if ($fvf_schedule_users && $fvf_main_form_id) {
                 $array_noti = array("user_id" => $fvf_schedule_by, "schedule_user" => $fvf_schedule_users, "module_id" => $module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
