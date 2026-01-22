@@ -1424,7 +1424,7 @@ Class FormViaFormMainModel extends CI_Model
         }   
     }
     
-    public function checkAuditedSections($array_arg){
+    public function checkAuditedSections_22012026($array_arg){
         //@kiran@24072024 - is_hide_question = 0 added to resolve Bug :- If all the questions of the particular section is hide, in that case audit submission not working it remains draft everytime.
         $res = $this->db->query("SELECT count(DISTINCT fvf_section_id) as total_audited_section FROM $this->table_form_via_form_main_audit_answers WHERE fvf_main_audit_id = '".$array_arg['fvf_main_audit_id']."' UNION ALL SELECT count(DISTINCT fvf_section_id) as total_section FROM form_via_form_main_sections WHERE fvf_main_form_id = '".$array_arg['fvf_main_form_id']."' AND is_hide_section = 0 AND deleted_at = '0000-00-00 00:00:00' AND fvf_section_id IN (SELECT fvf_section_id FROM form_via_form_main_fields WHERE fvf_main_form_id = '".$array_arg['fvf_main_form_id']."' AND deleted_at = '0000-00-00 00:00:00' AND  (is_hide_question = 0 || is_hide_question IS NULL) ) ");
         if ($res->num_rows() > 0){
@@ -1438,6 +1438,61 @@ Class FormViaFormMainModel extends CI_Model
             return 1;
         }
     }
+
+    //@kiran@22012026#conditionalsectionopen - Check total sections and audited sections
+    public function checkAuditedSections($array_arg) 
+    {
+        // Validate input
+        $audit_id = $array_arg['fvf_main_audit_id'] ?? null;
+        $form_id = $array_arg['fvf_main_form_id'] ?? null;
+        
+        if (!$audit_id || !$form_id) {
+            return 1;
+        }
+        
+        $skipped_condition = '';
+        if ($array_arg['enable_conditional_sections'] == 1) {
+            $skipped_condition = " AND s.fvf_section_id NOT IN (
+                SELECT section_id FROM form_via_form_audit_skipped_sections 
+                WHERE audit_id = '{$audit_id}' AND deleted_at IS NULL
+            )";
+        }
+        
+        $query = "
+            SELECT count(DISTINCT fvf_section_id) as total_audited_section 
+            FROM {$this->table_form_via_form_main_audit_answers} 
+            WHERE fvf_main_audit_id = '{$audit_id}' 
+            
+            UNION ALL 
+            
+            SELECT count(DISTINCT fvf_section_id) as total_section 
+            FROM form_via_form_main_sections s
+            WHERE s.fvf_main_form_id = '{$form_id}' 
+            AND s.is_hide_section = 0 
+            AND s.deleted_at = '0000-00-00 00:00:00' 
+            AND s.fvf_section_id IN (
+                SELECT fvf_section_id 
+                FROM form_via_form_main_fields 
+                WHERE fvf_main_form_id = '{$form_id}' 
+                AND deleted_at = '0000-00-00 00:00:00' 
+                AND (is_hide_question = 0 || is_hide_question IS NULL)
+            )
+            {$skipped_condition}
+        ";
+        
+        $result = $this->db->query($query);
+
+        if ($result->num_rows() == 2) {
+            $data = $result->result();
+            $audited = (int)$data[0]->total_audited_section;
+            $total = (int)$data[1]->total_audited_section;
+            
+            return ($audited == $total) ? 0 : 1;
+        }
+        
+        return 1;
+    }
+    //end@kiran@22012026
 
     //@mitesh@22072024
     public function checkIfAuditHasAnyDraftAnswer_12052025_kiran($array_arg){
@@ -2462,6 +2517,11 @@ Class FormViaFormMainModel extends CI_Model
         if(isset($arg['fvf_main_audit_id']) && $arg['fvf_main_audit_id']):
             $this->db->where("fvf_section_id NOT IN (SELECT fvf_section_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at = '0000-00-00 00:00:00')");
         endif;
+        //@kiran@22012026#conditionalsectionopen - remove skipped sections from list
+        if(isset($arg['enable_conditional_sections']) && $arg['enable_conditional_sections'] == 1):
+            $this->db->where("fvf_section_id NOT IN (SELECT section_id FROM form_via_form_audit_skipped_sections WHERE audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at IS NULL)");
+        endif;
+        //end@kiran
         $this->db->order_by("order_sequence","asc");
         $this->db->limit(1,0);
         $res = $this->db->get("form_via_form_main_sections");
@@ -3041,5 +3101,102 @@ Class FormViaFormMainModel extends CI_Model
         return $response_array;
     }
 
+    //@kiran@22012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+    public function storeSkippedSections($arg){
+        
+        $form_id = $arg['fvf_main_form_id'];
+        $user_id = $arg['user_id'];
+        $audit_id = $arg['fvf_main_audit_id'];
+        $section_id = $arg['fvf_section_id'];
+
+        if(!$form_id || !$user_id || !$audit_id){
+            return false;
+        }
+
+        // Check for conditional question
+        $conditionalQuestion = $this->db->select('fvf_main_field_id')
+            ->from('form_via_form_main_fields')
+            ->where('is_conditional_section_qn',1)
+            ->where('fvf_main_form_id',$form_id)
+            ->where('fvf_section_id', $section_id)
+            ->where('deleted_at',0)
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$conditionalQuestion){
+            return false;
+        }
+
+        //Find selected next_section_id based on answer 
+        $selectedAnswerData = $this->db->select('fvf_main_field_option_id,answer')
+            ->from('form_via_form_main_audit_answers')
+            ->where('fvf_main_audit_id',$audit_id)
+            ->where('fvf_main_field_id',$conditionalQuestion->fvf_main_field_id)
+            ->where('deleted_at',0)
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$selectedAnswerData){
+            return false;
+        }
+        
+        //Find next_section_id 
+        $conditionalOptions = $this->db->select('fvf_main_field_option_id,next_section_id')
+            ->from('form_via_form_main_field_options')
+            ->where('(next_section_id !=0 AND next_section_id IS NOT NULL)')
+            ->where('fvf_main_field_id',$conditionalQuestion->fvf_main_field_id)
+            ->where('deleted_at',0)
+            ->get()
+            ->result();
+        if(!$conditionalOptions){
+            return false;
+        }
+
+        //Stored skipped sections
+        $next_active_section_id = null;
+        $skippedSec = [];
+        foreach($conditionalOptions as $option){
+            
+            if($option->fvf_main_field_option_id == $selectedAnswerData->fvf_main_field_option_id){
+                $next_active_section_id = $option->next_section_id;
+                continue; // This is required section no need to insert here
+            }
+            $skipData = [
+                "form_id" => $form_id,
+                "audit_id" => $audit_id,
+                "section_id" => $option->next_section_id ? $option->next_section_id : NULL,
+                "skipped_at" => CURRENT_DATETIME,
+                "created_at" => CURRENT_DATETIME
+            ];
+            
+            //Check already inserted
+            $isExists = $this->db->select('id')
+                ->from('form_via_form_audit_skipped_sections')
+                ->where('audit_id', $skipData['audit_id'])
+                ->where('section_id' , $skipData['section_id'])
+                ->where('deleted_at',null)
+                ->limit(1)
+                ->get()
+                ->row();
+            if($isExists){
+                continue; //No need to store duplicate records
+            }
+            
+            $skippedSec[] = $skipData;
+        }
+        
+        if(!$next_active_section_id){
+            return false;
+        }
+
+        // Batch insert
+        if(!empty($skippedSec)){
+            $insertSuccess = $this->db->insert_batch('form_via_form_audit_skipped_sections', $skippedSec, true);
+        }
+
+        //return next_section_id
+        return (object)["next_section_id" => $next_active_section_id];
+    }
+    //end@kiran@22012026#conditionalsectionopen
 }
 ?> 

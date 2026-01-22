@@ -760,7 +760,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             /*@kiran@01122023 - Check secondary-form already audited*/
             //@kiran@16082024#processcategoryaudit - added linked_main_form
-            $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form,module_id")[0] ?? "";
+            $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form,module_id,enable_conditional_sections")[0] ?? "";
 
             //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
             $moduleData = $this->FormViaFormMainModel->checkModuleStatusApi($formdata->module_id);
@@ -1515,12 +1515,27 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$mainAuditID,$updateCateAudit);
             endif;
             //end@kiran
+
+            //@kiran@22012026#conditionalsectionopen - if enable_conditional_sections is 1 then check audited sections based on conditions like conditinal question option selection
+            if($formdata->enable_conditional_sections == 1 && !$isDraftSave){
+                if($fvf_section_id){
+                    $is_final_audited = 0;
+                    $arg_cn_sec = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "","fvf_section_id"=>$fvf_section_id);
+                    $skipNextSecData = $this->FormViaFormMainModel->storeSkippedSections($arg_cn_sec);
+                    if($skipNextSecData){
+                        $next_section_id = $skipNextSecData->next_section_id;
+                    }
+                }else{
+                    $is_final_audited = 1;
+                }
+            }
+            //end@kiran@22012026#conditionalsectionopen
             
             $is_final_audited = 0; //Check is audited or not
             $isDraftSave = 0;
             //Check section count
             if($fvf_section_id){
-                $array_arg_sec = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id);
+                $array_arg_sec = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id, "enable_conditional_sections"=> $formdata->enable_conditional_sections); //@kiran@22012026#conditionalsectionopen
                 $count_check = $this->FormViaFormMainModel->checkAuditedSections($array_arg_sec);
                 if(!$count_check){ //all sections are audited
 
@@ -1550,12 +1565,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft); //@mitesh@25072024
 
                 /* If sectionlist show flag in not enabled and this form is marked as section wise audit then pass next section id*/
-                $next_section_id = "";
-                if($formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
-                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? ""));
+                $next_section_id = $next_section_id ? $next_section_id : null;
+                if(!$next_section_id && $formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
+                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "", "enable_conditional_sections"=> $formdata->enable_conditional_sections)); //@kiran@22012026#conditionalsectionopen
                     $next_section_id = $sectionData->fvf_section_id ?? "";
                 }
-
             }else{
                 $is_final_audited = 1;
             }
