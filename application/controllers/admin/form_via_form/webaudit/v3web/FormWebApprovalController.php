@@ -101,6 +101,13 @@ class FormWebApprovalController extends CI_Controller{
         //@kiran@26052024 - Feature - All the steps of the activity above Audit Approval Screen 
         $linked_mainaudit_id = $data['approval_data']->linked_mainaudit_id ? $data['approval_data']->linked_mainaudit_id : $fvf_main_audit_id;
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/".$linked_mainaudit_id."?user_id=" . $this->user_id ."&module_id=".$this->module_id."&screen_name=question_list";
+
+        //@kiran@21012026 - Improvement: Audit Approval Detail Screen - If the approval is for a secondary form, only display the main form and the current secondary form's submission data.
+        if($data['approval_data']->linked_mainaudit_id){
+            $url .= "&secondary_form_id=".$data['approval_data']->fvf_main_form_id;
+        }
+        //end@kiran
+
         $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
         $data['main_form'] = $mainFormData;
         if(!isset($data['dynamic_labels'])){

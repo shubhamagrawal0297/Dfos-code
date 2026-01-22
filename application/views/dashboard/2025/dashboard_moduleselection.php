@@ -98,7 +98,7 @@ $this->load->view("layout/header");
             ?>
             <div class="py-[7px] lg:py-[15px] ">
                 <p class="homeTitle ">Digital Factory Operating System</p>
-                <img src="<?= site_url() ?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full" />
+                <img src="<?= site_url() ?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full bannerImg" />
             </div>
             <?php
             #@mitesh@11122025#DashboardHighlights
@@ -144,7 +144,7 @@ $this->load->view("layout/header");
                         <span class="font-semibold text-[#45464E] text-[12px] md:text-[14px] xl:text-[16px] mx-[5px] lg:mx-[10px] lg:mx-[15px]">Insights</span>
 
                         <!-- RIGHT: Add Module button + Module Select dropdown -->
-                        <div class="col-4 pl-0 float-right mb-[0px] pr-[0px] d-flex gap-3">
+                        <div class="col-4 pl-0 float-right mb-[0px] pr-[0px] d-flex gap-3 moduleSelectDiv">
                             <?php
                             $showAddModuleButton = false;
                             $selectModuleClass = "col-md-12";
@@ -312,7 +312,7 @@ $this->load->view("layout/header");
                     </div>
                 </div>
 
-                <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px]">
+                <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px] hrLine">
                     <hr class="border-[1px] border-solid border-[#E2E6EB]" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px]">

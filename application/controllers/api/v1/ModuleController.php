@@ -183,7 +183,8 @@ class ModuleController extends REST_Controller {
         }
 
         // @maulik@24072024 - add condition to not show BOT dynamic button in Apps
-        $moduleDashboard_list = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id,"button_url_type"=>'0'));
+        //$moduleDashboard_list = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id,"button_url_type"=>'0')); //@kiran@22012026 - line commented
+        $moduleDashboard_list = $this->Sitefunction->fetchData("modules_url", array("module_id" => $module_id, "is_button_location" => null , "button_url_type" => '0', "url_status!=" => 1)); //@kiran@22012026 - line added BUG - QA - Android - Even if dashboard visibility is OFF, on applications they are visible in the scrolling.
         if(count($moduleDashboard_list) == 0){
             $status = "error";
             $message = "No record found";

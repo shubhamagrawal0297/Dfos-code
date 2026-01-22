@@ -108,12 +108,18 @@ $this->load->view("layout/header");
                                     <?php foreach ($tags_list as $key => $value) : ?>
                                         <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
                                             <?php $columnname = $value->data_tag_column; ?>
-                                            <td>
-                                                <span class="cell-display"><?=$row->$columnname;?></span>
-                                                <input type="text" class="form-control cell-edit" 
-                                                       data-column="<?=$columnname?>" 
-                                                       value="<?=$row->$columnname;?>">
-                                            </td>
+                                            <!-- Check if the column is editable -->
+                                            <?php if($value->editable == 1) :?>
+                                                <td>
+                                                    <span class="cell-display"><?= htmlspecialchars($row->$columnname); ?></span>
+                                                    <input type="text" class="form-control cell-edit" style="display:none;" data-column="<?=$columnname?>" value="<?= htmlspecialchars($row->$columnname); ?>">
+                                                </td>
+                                            <?php else: ?>
+                                                <td>
+                                                    <?= htmlspecialchars($row->$columnname); ?>
+                                                </td>
+                                            <?php endif;?>
+                                            
                                         <?php endif;?>
                                     <?php endforeach; ?>
                                 </tr>

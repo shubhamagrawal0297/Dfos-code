@@ -58,6 +58,12 @@ Task : Popup view for section setting
                             <option value="<?= $resvalue->user_id; ?>" <?= $selected; ?>><?= $resvalue->name; ?></option>
                         <?php } ?>
 					</select>
+                    <!-- //@kiran@19012026#sectionwiseusersecondaryform -->
+                    <span class="hint">
+                        <strong>Note:</strong>
+                        <small class="text-muted">(Please enable the section-wise audit flag for this form to activate section-wise user functionality.)</small>
+                    </span>
+                    <!-- end -->
 				</div>
 			</div>
             <!-- @kiran@10042025#sectionAnswerReferenceRequired -->

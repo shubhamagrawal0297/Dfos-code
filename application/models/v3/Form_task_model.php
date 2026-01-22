@@ -864,11 +864,12 @@ Class Form_task_model extends CI_Model {
             'LEFT'
         );*///@kiran@20052025 - deleted secondary audits issue in secondary tab
         //@kiran@15102025 - Retrigger secondary based on resubmission flag
-        $this->db->join(
+        /*$this->db->join(
             'form_via_form_main_audits sa', 
             "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00' AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) ",
             'LEFT'
-        );
+        );*/ //@kiran@20012026#sectionwiseusersecondaryform - line commented
+        $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = 0 AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) AND sa.created_at = (SELECT MAX(created_at) FROM form_via_form_main_audits WHERE linked_mainaudit_id = a.fvf_main_audit_id AND fvf_main_form_id = sf.fvf_main_form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)', 'LEFT'); //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id
         //end@kiran@15102025
         $this->db->join('form_via_form_ifblock_status sts', 'sts.audit_id = a.fvf_main_audit_id AND sts.form_id = sf.fvf_main_form_id','LEFT');
         $this->db->join('locations la', 'la.location_id = a.resource_id', 'LEFT'); //@kiran@28032024 - Resource from audit list function
@@ -902,7 +903,11 @@ Class Form_task_model extends CI_Model {
         
         if(!$arg->filter_status || $arg->filter_status == 1):
             
-            $this->db->where("sa.fvf_main_audit_id",null);
+            //@kiran@16012026#sectionwiseusersecondaryform - show in pending list if the audit is in draft save
+            //$this->db->where("sa.fvf_main_audit_id",null); // line commented
+            $this->db->where("(sa.fvf_main_audit_id IS NULL OR sa.is_draft_save = 1)"); //line added
+            //end@kiran
+
             $this->db->where("sts.is_terminate",0);
             $this->db->where("sts.is_auditable",1);
 
@@ -935,6 +940,7 @@ Class Form_task_model extends CI_Model {
 
         if($arg->filter_status == 2):
             $this->db->where("sa.fvf_main_audit_id !=",null);
+            $this->db->where("sa.is_draft_save",0); //@kiran@16012026#sectionwiseusersecondaryform - line added to show completed audits in completed filter
             $this->db->where("sts.is_auditable",1); //@kiran@14042025-Wrong NC card visible to all secondary form users in task to me completed filter
 
             //@kiran@10032025 - Improvement - In the 'Task to Me' section of the secondary audit list, only assigned audits should be shown to the user in the completed filter.
@@ -1158,14 +1164,15 @@ Class Form_task_model extends CI_Model {
 
     public function getSecondaryFormsListApi($arg){
 
-        $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
+        $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users,a.is_draft_save");
         $this->db->from("form_via_form_main_forms sf");
         //$this->db->join("form_via_form_main_audits a","a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.deleted_at = '0000-00-00 00:00:00'","LEFT");//code commmented by @kiran@15102025
         //@kiran@15102025 - Retrigger secondary based on resubmission flag
-        $this->db->join(
+        /*$this->db->join(
 			"form_via_form_main_audits a",
 			"a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND (a.deleted_at = '0000-00-00 00:00:00' AND (a.enable_audit_resubmission = 0 OR a.enable_audit_resubmission IS NULL))
-			","LEFT");
+			","LEFT");*/ //@kiran@20012026#sectionwiseusersecondaryform - line commented
+        $this->db->join("form_via_form_main_audits a", "a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.fvf_main_form_id = sf.fvf_main_form_id AND a.deleted_at = 0 AND (a.enable_audit_resubmission = 0 OR a.enable_audit_resubmission IS NULL) AND a.fvf_main_audit_id = (SELECT MAX(fvf_main_audit_id) FROM form_via_form_main_audits WHERE linked_mainaudit_id = {$arg->fvf_main_audit_id} AND fvf_main_form_id = sf.fvf_main_form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)", 'LEFT'); //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id
         //end@kiran@15102025
         $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
 
@@ -1176,7 +1183,11 @@ Class Form_task_model extends CI_Model {
         $this->db->where('sf.fvf_main_form_status',0);
 
         if(!$arg->filter_status || $arg->filter_status == 1):
-            $this->db->where("a.fvf_main_audit_id",null);
+            //@kiran@16012026#sectionwiseusersecondaryform
+            //$this->db->where("a.fvf_main_audit_id",null); //line commented
+            $this->db->where("(a.fvf_main_audit_id IS NULL OR a.is_draft_save = 1)"); //line-added
+            //end@kiran@16012026#sectionwiseusersecondaryform
+
             //@kiran@30072024#ncsecondaryclosure
             //$this->db->like('sf.assigned_users', $arg->user_id, 'both');//@kiran@22042025-line commented
             //@kiran@22042025 - Bug :- Unauthorized approval is being triggered to the end user. Checked the platform configuration, seems to be okay but the approval flow is not working as expected. Refer details: Ticket Number- 98953
@@ -1185,6 +1196,9 @@ Class Form_task_model extends CI_Model {
         endif;
         if($arg->filter_status == 2):
             $this->db->where("a.fvf_main_audit_id !=",null);
+            //@kiran@16012026#sectionwiseusersecondaryform
+            $this->db->where("a.is_draft_save !=",1);
+            //end@kiran@16012026#sectionwiseusersecondaryform
         endif;
         
         $this->db->group_by('sf.fvf_main_form_id');
@@ -1398,14 +1412,15 @@ Class Form_task_model extends CI_Model {
         $fvf_main_form_id = $arg['fvf_main_form_id'];
         $fvf_main_audit_id = $arg['fvf_main_audit_id'];
         
-        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name,fvf.is_section_show,fvf.is_section_wise_audit')
+        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name,fvf.is_section_show,fvf.is_section_wise_audit, adt.is_draft_save, adt.fvf_main_audit_id')
              ->from('form_via_form_ifblock_status st')
-             ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT')
+             //->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT') //@kiran@20012026#sectionwiseusersecondaryform - line commented 
+             ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id AND adt.deleted_at = 0 AND (adt.enable_audit_resubmission = 0 OR adt.enable_audit_resubmission IS NULL) AND adt.fvf_main_audit_id = (SELECT MAX(fvf_main_audit_id) FROM form_via_form_main_audits WHERE linked_mainaudit_id = st.audit_id AND fvf_main_form_id = st.form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)', 'LEFT') //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id
              ->join('form_via_form_main_forms fvf', 'fvf.fvf_main_form_id = st.form_id', 'LEFT')
              ->where('st.audit_id', $fvf_main_audit_id)
              ->where('st.is_auditable', 1)
              ->where('st.is_terminate', 0)
-             ->where('adt.fvf_main_audit_id IS NULL')
+             ->where('(adt.fvf_main_audit_id IS NULL OR adt.is_draft_save = 1)') //@kiran@16012026#sectionwiseusersecondaryform - show in pending list if the audit is in draft save
              //@kiran@05062025#ncauditsclosurestatus - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
              ->group_start()
                  ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=" , 0)
