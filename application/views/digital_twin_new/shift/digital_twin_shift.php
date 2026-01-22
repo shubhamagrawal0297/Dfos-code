@@ -38,10 +38,7 @@ $this->load->view("layout/header");
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <!-- <button type="button" class="btn btn-primary" id="btnAddShift" style="float:right;margin-bottom: 4px;">Add Shift</button> -->
-            <!-- <a class="btn btn-blueButton mr-2" style="float: right;" href="<?=site_url('admin/shift/holidys/add')?>">Yearly Holidays Calender</a> -->
-            <button type="button" class="btn btn-white hidden" id="btnAddShift" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>
-            <a class="btn btn-white hidden" style="position: absolute; right: 172px; z-index:1; width: 270px !important; padding: 9.5px 30px !important;" href="<?=site_url('admin/shift/holidys/add')?>"><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>
+            
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
@@ -105,6 +102,48 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/newDesignJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.min.js"></script>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
 $(document).ready(function(){
     ajaxTableLoad();
@@ -136,6 +175,16 @@ function ajaxTableLoad(is_filter=null){
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
+        initComplete: function() {
+            
+            $("div.dt-buttons").append(
+                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddShift" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>'
+            );
+
+             $("div.dt-buttons").append(
+                '<a class="btn btn-white mb-2 mr-2" href="<?=site_url('admin/shift/holidys/add')?>" style="width: 230px;" ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>'
+            );
+        },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
         "bSort":false,
         'processing': true,
@@ -207,7 +256,7 @@ $(document).on("click", ".editShiftHour", function(){
     });
 });
 
-$("#btnAddShift").on("click",function(e){
+$(document).on("click", "#btnAddShift", function (e) {
     e.preventDefault();
     addEditShift();
 });

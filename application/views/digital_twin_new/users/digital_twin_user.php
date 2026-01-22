@@ -153,12 +153,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <?php if ($isAddButtonAvailable) : ?>
-                <!-- <button type="button" class="btn btn-white hidden" id="btnAddUser" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button> -->
-            <?php endif; ?>
-            <?php if ($isBulkUploadAvailable) : ?>
-                <!-- <a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a> -->
-            <?php endif; ?>
             <!-- @bhavesh@24032025 - module selection filter part -->
             <div class="col-md-3 pl-0 hidden md-filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
@@ -363,6 +357,12 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         div.dt-buttons{
             float: left !important;
             text-align: left !important;
+        }
+        .dropdown-menu.dropdown-menu-right{
+            left: 100px !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
         }
     }
 </style>
