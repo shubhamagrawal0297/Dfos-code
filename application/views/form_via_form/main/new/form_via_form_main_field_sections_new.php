@@ -190,15 +190,15 @@ if ($mainform_data->is_informationform == 1) {
         else
         {
             $url_back = site_url().'admin/formviaform/gui/flow';
-        }
-         ?>
-        <div class="col-3 col-md-4">
+        } ?>
+      
+        <div class="col-12 col-md-4 order-1 order-md-2">
+            <h5 style="text-align: center;color: #45464E;margin-bottom: 6px; word-break: break-all;margin-top: 10px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
+        </div>
+        <div class="col-3 col-md-4 order-2 order-md-1">
             <a href="<?= $url_back; ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
         </div>
-        <div class="col-9 col-md-4">
-            <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all;margin-top: 10px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
-        </div>
-        <div class="col-md-4 col-sm-12">
+        <div class="col-9 col-md-4 order-3 order-md-3">
             <?php if ($isViewControlsAvailable) : ?>
                 <a
                     href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list"

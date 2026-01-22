@@ -73,7 +73,7 @@ $this->load->view("dashboard/dashboardmodule.css");
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
+    <div class="modal-body module-temp-img-model" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
         <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
             <?php
 
@@ -146,7 +146,13 @@ $this->load->view("dashboard/dashboardmodule.css");
     </div>
 </div>
 <?php $this->load->view("layout/footer"); ?>
-
+<style>
+    @media (max-width: 767px) {
+        .module-temp-img-model{
+            width: 350px !important;
+        }
+    }
+</style>
 <script type="text/javascript">
     // On form submit
     $(document).ready(function(){
