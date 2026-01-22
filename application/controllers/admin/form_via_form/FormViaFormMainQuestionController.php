@@ -9276,13 +9276,25 @@ class FormViaFormMainQuestionController extends CI_Controller
         $cellAddress = 'B3';
         $cellValue = trim($worksheet->getCell($cellAddress)->getValue());
 
+        $materials = array_map('trim', explode(',', $cellValue));
+        
+        if (empty($materials)) {
+            return false;
+        }
+
+        $totalMaterial = count($materials);
+
+        $whereInString = '"' . implode('","', $materials) . '"';
+
         $parts = explode('-', $this->module_name);
         $number = trim($parts[0]);
 
-        $query = "SELECT * FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material = '$cellValue' AND p.status = 1 AND p.deleted_at IS NULL";
+        $query = "SELECT * FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material IN ($whereInString) AND p.status = 1 AND p.deleted_at IS NULL";
+        //log_message("info","Query = ".$query);
+        
         $result = $this->db->query($query);
 
-        if($result->num_rows() > 0)
+        if($result->num_rows() == $totalMaterial)
         {
             return true;
         }
