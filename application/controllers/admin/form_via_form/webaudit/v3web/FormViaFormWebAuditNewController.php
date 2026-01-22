@@ -237,11 +237,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         } else {
             // @mitesh@19012026#MyFormsNewDesign
-            if($this->selected_theme == 2){
+            /*if($this->selected_theme == 2){*/
                 $this->load->view('form_via_form/webaudit/main/formviaform_mainform_new', $data);
-            }else{
+            /*}else{
                 $this->load->view('form_via_form/webaudit/main/formviaform_mainform', $data);
-            }
+            }*/
         }
     }
 

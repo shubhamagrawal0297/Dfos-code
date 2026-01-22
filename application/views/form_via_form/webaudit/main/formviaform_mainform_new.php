@@ -134,6 +134,11 @@ foreach ($form_list as $key => $value_f) {
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 <script type="text/javascript" src="//gyrocode.github.io/jquery-datatables-pageLoadMore/1.0.0/js/dataTables.pageLoadMore.min.js"></script>
 <script type="text/javascript">
+
+	$(document).ajaxStart(function () {
+		$("#loading_ajax").hide(); //Hide the loader manually 
+	});
+
 	var form_unique_number = '';
 	<?php if(!empty($form_unique_number)){ ?>
 		form_unique_number = <?=$form_unique_number?>;
@@ -179,7 +184,6 @@ foreach ($form_list as $key => $value_f) {
 			url: site_url+'admin/form_via_form/webaudit/FormViaFormWebController/formViaFormMainListFilter',
 			data:{offset:offset, filter_search:filter_search,theme:'new'},   
 			success:function(data){
-				const color_array = ["#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667","#53A5D3","#C369B1"];
 				data = JSON.parse(data);
 				if(data && data.status)
 				{
