@@ -9289,12 +9289,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         $parts = explode('-', $this->module_name);
         $number = trim($parts[0]);
 
-        $query = "SELECT * FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material IN ($whereInString) AND p.status = 1 AND p.deleted_at IS NULL";
+        $query = "SELECT COUNT(DISTINCT p.material) AS is_valid FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material IN ($whereInString) AND p.status = 1 AND p.deleted_at IS NULL";
         //log_message("info","Query = ".$query);
         
         $result = $this->db->query($query);
 
-        if($result->num_rows() == $totalMaterial)
+        if($result->row()->is_valid == $totalMaterial)
         {
             return true;
         }
