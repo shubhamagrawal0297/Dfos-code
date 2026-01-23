@@ -2027,12 +2027,10 @@ PHP;
                 $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if
 
                 // Example dynamic query generation
-                $query = "WITH `".$mainFormName."` AS (
-                SELECT 
-                ".$cond." 
+                $query = "SELECT ".$cond." 
                 FROM `fvf_schedule_combined` 
                 WHERE fvf_main_form_id = ".$form_id." 
-                AND schedule_deleted_at='0000-00-00 00:00:00') SELECT * FROM `".$mainFormName."`;";
+                AND schedule_deleted_at='0000-00-00 00:00:00'";
 
                 echo json_encode([
                     'status' => 'success',
@@ -2094,8 +2092,7 @@ PHP;
                                 WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
                                 GROUP BY audit_id
                             )
-                            SELECT * FROM `".$mainFormName."`;
-                ";
+                            SELECT * FROM `".$mainFormName."`";
 
                 // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
 
