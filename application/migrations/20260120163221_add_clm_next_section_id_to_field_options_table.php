@@ -5,22 +5,6 @@ class Migration_Add_clm_next_section_id_to_field_options_table extends CI_Migrat
 
     public function up() {
 
-        if (!$this->db->field_exists('is_conditional_section', 'form_via_form_main_sections')) {
-            $fields = array(
-                'is_conditional_section' => array(
-                    'type' => 'TINYINT',
-                    'null' => TRUE,
-                    'default' => 0,
-                    'comment' => 'This flag determines whether this section is conditional or normal (1: as conditional means show in options next section id selection list, 0: as normal).',
-                ),
-            );
-            $this->dbforge->add_column('form_via_form_main_sections', $fields);
-            echo "Column 'is_conditional_section' added to 'form_via_form_main_sections' table successfully.\n";
-        }
-        else {
-            echo "Column 'is_conditional_section' already exists in 'form_via_form_main_sections' table.\n";
-        }
-
         if (!$this->db->field_exists('is_conditional_section_qn', 'form_via_form_main_fields')) {
             $fields = array(
                 'is_conditional_section_qn' => array(

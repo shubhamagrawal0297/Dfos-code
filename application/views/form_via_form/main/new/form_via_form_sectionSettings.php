@@ -132,21 +132,6 @@ Task : Popup view for section setting
                     </div>
                 </div>  
             </div>
-            <!-- @kiran@21012026#conditionalsectionopen -->
-            <?php if($enable_conditional_sections){ ?>
-            <div class="col-md-6">
-				<div class="form-group">
-                    <div class="m-checkbox-inline mt-2">
-                        <label class="m-checkbox m-checkbox--brand">
-                            <input type="checkbox" value="1" name="is_conditional_section" <?= ($section->is_conditional_section) ? "checked" : ''; ?>>
-                            Is Conditional Section <small>(Show in options next section id selection list)</small>
-                            <span></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-            <?php } ?>
-            <!-- end@kiran@21012026#conditionalsectionopen -->
             <div class="col-md-6 repeat_label_div"  style="<?= ($section->is_repeat_section) ? "display:block;" : 'display:none;'; ?>">
 				<div class="form-group">
 					<label for="example-email-input" class="form-label">

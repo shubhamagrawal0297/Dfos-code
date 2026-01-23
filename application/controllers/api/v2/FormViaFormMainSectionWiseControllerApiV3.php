@@ -1517,16 +1517,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //end@kiran
 
             //@kiran@22012026#conditionalsectionopen - if enable_conditional_sections is 1 then check audited sections based on conditions like conditinal question option selection
-            if($formdata->enable_conditional_sections == 1 && !$isDraftSave){
-                if($fvf_section_id){
-                    $is_final_audited = 0;
-                    $arg_cn_sec = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "","fvf_section_id"=>$fvf_section_id);
-                    $skipNextSecData = $this->FormViaFormMainModel->storeSkippedSections($arg_cn_sec);
-                    if($skipNextSecData){
-                        $next_section_id = $skipNextSecData->next_section_id;
-                    }
-                }else{
-                    $is_final_audited = 1;
+            if($formdata->enable_conditional_sections == 1 && $fvf_section_id && !$isDraftSave){
+                $is_final_audited = 0;
+                $arg_cn_sec = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "","fvf_section_id"=>$fvf_section_id);
+                $nextSectionData = $this->FormViaFormMainModel->findNextConditionalSection($arg_cn_sec);
+                if($nextSectionData){
+                    $next_section_id = $nextSectionData->next_section_id;
                 }
             }
             //end@kiran@22012026#conditionalsectionopen

@@ -2305,9 +2305,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @Nilesh@07012026#section value
         $fvf_section_value = $this->input->post("fvf_section_value");
 
-        // @kiran@21012026#conditionalsectionopen
-        $is_conditional_section = $this->input->post("is_conditional_section");
-
         // Check if the section already exists (Avoid duplicates)
         $isAlready = $this->Sitefunction->fetchData(
             "form_via_form_main_sections",
@@ -2333,7 +2330,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             "required_section_id" => $required_section_id ? $required_section_id : null,
             "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
             "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
-            "is_conditional_section" => $is_conditional_section ? 1 : 0,
             "updated_at" => CURRENT_DATETIME
         );
 

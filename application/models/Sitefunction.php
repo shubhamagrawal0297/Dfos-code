@@ -447,7 +447,7 @@ class SiteFunction extends CI_Model
     protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
     protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
 
-    protected $table_form_via_form_audit_skipped_sections = "form_via_form_audit_skipped_sections"; //@kiran@22012026##conditionalsectionopen
+    protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
 
     public function __construct()
     {

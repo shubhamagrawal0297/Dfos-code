@@ -1238,7 +1238,7 @@ class FormQuestionNewControllerApi extends REST_Controller
         
         //@kiran@23012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
         if ($arg['enable_conditional_sections'] == 1 && $arg['fvf_main_audit_id'] > 0) {
-            $this->db->where('fmms.fvf_section_id NOT IN (SELECT section_id FROM form_via_form_audit_skipped_sections WHERE audit_id = '.$arg['fvf_main_audit_id'].' AND deleted_at IS NULL)');
+            $this->db->where('fmms.fvf_section_id IN (SELECT section_id FROM form_via_form_audit_required_sections WHERE audit_id = '.$arg['fvf_main_audit_id'].' AND deleted_at IS NULL)');
         }
         //end@kiran@23012026
 

@@ -1449,14 +1449,50 @@ Class FormViaFormMainModel extends CI_Model
         if (!$audit_id || !$form_id) {
             return 1;
         }
-        
-        $skipped_condition = '';
-        if ($array_arg['enable_conditional_sections'] == 1) {
-            $skipped_condition = " AND s.fvf_section_id NOT IN (
-                SELECT section_id FROM form_via_form_audit_skipped_sections 
-                WHERE audit_id = '{$audit_id}' AND deleted_at IS NULL
-            )";
+
+        //@kiran@22012026#conditionalsectionopen - Check if all required sections are submitted
+        if($array_arg['enable_conditional_sections'] == 1){
+            
+            // Get required section IDs
+            $required_result = $this->db->query("
+                SELECT GROUP_CONCAT(section_id) as required_sectionids 
+                FROM form_via_form_audit_required_sections 
+                WHERE audit_id = '{$audit_id}'
+                AND deleted_at IS NULL
+            ")->row();
+            $required_sections = $required_result->required_sectionids ?? '';
+            if(empty($required_sections)){
+                return 0; //There is no required section
+            }
+            
+            // Get audited section IDs (only from required sections)
+            $audited_result = $this->db->query("
+                SELECT GROUP_CONCAT(DISTINCT fvf_section_id) as audited_sectionids
+                FROM form_via_form_main_audit_answers 
+                WHERE fvf_main_audit_id = '{$audit_id}' 
+                AND deleted_at = '0000-00-00 00:00:00' 
+                AND is_draft_answer = 0
+                AND fvf_section_id IN ({$required_sections})
+            ")->row();
+            $audited_sections = $audited_result->audited_sectionids ?? '';
+            if(!$audited_sections){
+                return 1; //Not audited
+            }
+            
+            // Convert to arrays
+            $required_array = explode(',', $required_sections);
+            $audited_array = !empty($audited_sections) ? explode(',', $audited_sections) : [];
+            
+            // Check if all required sections are in audited sections
+            $missing_sections = array_diff($required_array, $audited_array);
+            
+            if(empty($missing_sections)){
+                return 0;
+            } else {
+                return 1;
+            }
         }
+        //end@kiran@22012026#conditionalsectionopen
         
         $query = "
             SELECT count(DISTINCT fvf_section_id) as total_audited_section 
@@ -1477,7 +1513,6 @@ Class FormViaFormMainModel extends CI_Model
                 AND deleted_at = '0000-00-00 00:00:00' 
                 AND (is_hide_question = 0 || is_hide_question IS NULL)
             )
-            {$skipped_condition}
         ";
         
         $result = $this->db->query($query);
@@ -2517,9 +2552,9 @@ Class FormViaFormMainModel extends CI_Model
         if(isset($arg['fvf_main_audit_id']) && $arg['fvf_main_audit_id']):
             $this->db->where("fvf_section_id NOT IN (SELECT fvf_section_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at = '0000-00-00 00:00:00')");
         endif;
-        //@kiran@22012026#conditionalsectionopen - remove skipped sections from list
+        //@kiran@22012026#conditionalsectionopen - List only required sections
         if(isset($arg['enable_conditional_sections']) && $arg['enable_conditional_sections'] == 1):
-            $this->db->where("fvf_section_id NOT IN (SELECT section_id FROM form_via_form_audit_skipped_sections WHERE audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at IS NULL)");
+            $this->db->where("fvf_section_id IN (SELECT section_id FROM form_via_form_audit_required_sections WHERE audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at IS NULL)");
         endif;
         //end@kiran
         $this->db->order_by("order_sequence","asc");
@@ -3102,7 +3137,7 @@ Class FormViaFormMainModel extends CI_Model
     }
 
     //@kiran@22012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
-    public function storeSkippedSections($arg){
+    public function findNextConditionalSection($arg){
         
         $form_id = $arg['fvf_main_form_id'];
         $user_id = $arg['user_id'];
@@ -3114,11 +3149,88 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         // Check for conditional question
+        $conditionalQuestion = $this->getConditionalQuestion([
+            "form_id" => $form_id,
+            "section_id" => $section_id
+        ]);
+        if(!$conditionalQuestion){
+            // There are no conditional questions in this section then find next section which does not have any conditional questions
+            $nextSectionData = $this->getLinearNextSection([
+                "form_id" => $form_id,
+                "section_id" => $section_id,
+                "audit_id" => $audit_id
+            ]);
+            if(!$nextSectionData){
+                return false;
+            }
+            $requiredSection = [
+                "form_id" => $form_id,
+                "audit_id" => $audit_id,
+                "section_id" => $nextSectionData->fvf_section_id
+            ];
+            $this->insertRequiredSection($requiredSection);
+            
+            return (object)["next_section_id" => $nextSectionData->fvf_section_id];
+        }
+        
+        //Find selected next_section_id based on answer 
+        $selectedAnswerData = $this->getAuditedAnswer([
+            "audit_id" => $audit_id,
+            "field_id" => $conditionalQuestion->fvf_main_field_id
+        ]);
+        if(!$selectedAnswerData){
+            return false;
+        }
+        
+        //Find next_section_id
+        $conditionalOptions = $this->getConditionalOptions([
+            "fvf_main_field_option_id" => $selectedAnswerData->fvf_main_field_option_id
+        ]);
+        if(!$conditionalOptions){
+            $nextSectionData = $this->getLinearNextSection([
+                "form_id" => $form_id,
+                "section_id" => $section_id,
+                "audit_id" => $audit_id
+            ]);
+            if(!$nextSectionData){
+                return false;
+            }
+            $requiredSection = [
+                "form_id" => $form_id,
+                "audit_id" => $audit_id,
+                "section_id" => $nextSectionData->fvf_section_id
+            ];
+            $this->insertRequiredSection($requiredSection);
+            return $nextSectionData->fvf_section_id;
+        }
+        
+        //Store selected next_section_id
+        $next_active_section_id = $conditionalOptions->next_section_id;
+        $requiredSection = [
+            "form_id" => $form_id,
+            "audit_id" => $audit_id,
+            "section_id" => $next_active_section_id
+        ];
+        $this->insertRequiredSection($requiredSection);
+
+        //return next_section_id
+        return (object)["next_section_id" => $next_active_section_id];
+    }
+    function insertRequiredSection($arg){
+        $data = [
+            "form_id" => $arg['form_id'],
+            "audit_id" => $arg['audit_id'],
+            "section_id" => $arg['section_id'],
+            "created_at" => CURRENT_DATETIME
+        ];
+        $this->Sitefunction->insertData('form_via_form_audit_required_sections',$data);
+    }
+    function getConditionalQuestion($arg){
         $conditionalQuestion = $this->db->select('fvf_main_field_id')
             ->from('form_via_form_main_fields')
             ->where('is_conditional_section_qn',1)
-            ->where('fvf_main_form_id',$form_id)
-            ->where('fvf_section_id', $section_id)
+            ->where('fvf_main_form_id',$arg['form_id'])
+            ->where('fvf_section_id', $arg['section_id'])
             ->where('deleted_at',0)
             ->limit(1)
             ->get()
@@ -3126,76 +3238,74 @@ Class FormViaFormMainModel extends CI_Model
         if(!$conditionalQuestion){
             return false;
         }
-
-        //Find selected next_section_id based on answer 
-        $selectedAnswerData = $this->db->select('fvf_main_field_option_id,answer')
+        return $conditionalQuestion;
+    }
+    function getAuditedAnswer($arg){
+        $auditedAnswer = $this->db->select('fvf_main_field_option_id,answer')
             ->from('form_via_form_main_audit_answers')
-            ->where('fvf_main_audit_id',$audit_id)
-            ->where('fvf_main_field_id',$conditionalQuestion->fvf_main_field_id)
+            ->where('fvf_main_audit_id',$arg['audit_id'])
+            ->where('fvf_main_field_id',$arg['field_id'])
             ->where('deleted_at',0)
             ->limit(1)
             ->get()
             ->row();
-        if(!$selectedAnswerData){
+        if(!$auditedAnswer){
             return false;
         }
-        
-        //Find next_section_id 
+        return $auditedAnswer;
+    }
+    function getConditionalOptions($arg){
         $conditionalOptions = $this->db->select('fvf_main_field_option_id,next_section_id')
             ->from('form_via_form_main_field_options')
-            ->where('(next_section_id !=0 AND next_section_id IS NOT NULL)')
-            ->where('fvf_main_field_id',$conditionalQuestion->fvf_main_field_id)
+            ->where('next_section_id !=0')
+            ->where('fvf_main_field_option_id', $arg['fvf_main_field_option_id'])
             ->where('deleted_at',0)
             ->get()
-            ->result();
+            ->row();
         if(!$conditionalOptions){
             return false;
         }
-
-        //Stored skipped sections
-        $next_active_section_id = null;
-        $skippedSec = [];
-        foreach($conditionalOptions as $option){
+        return $conditionalOptions;
+    }
+    function getLinearNextSection($arg){
+        $nextSection = $this->db->select('s.fvf_section_id')
+            ->from('form_via_form_main_sections s')
+            ->join('form_via_form_main_fields q','s.fvf_section_id = q.fvf_section_id')
+            ->where('s.fvf_main_form_id',$arg['form_id'])
+            ->where('q.is_conditional_section_qn',0)
             
-            if($option->fvf_main_field_option_id == $selectedAnswerData->fvf_main_field_option_id){
-                $next_active_section_id = $option->next_section_id;
-                continue; // This is required section no need to insert here
-            }
-            $skipData = [
-                "form_id" => $form_id,
-                "audit_id" => $audit_id,
-                "section_id" => $option->next_section_id ? $option->next_section_id : NULL,
-                "skipped_at" => CURRENT_DATETIME,
-                "created_at" => CURRENT_DATETIME
-            ];
+            //Exclude sections which are already audited
+            ->where('s.fvf_section_id NOT IN (SELECT fvf_section_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = '.$arg['audit_id'].' AND deleted_at = 0 AND is_draft_answer = 0)')
             
-            //Check already inserted
-            $isExists = $this->db->select('id')
-                ->from('form_via_form_audit_skipped_sections')
-                ->where('audit_id', $skipData['audit_id'])
-                ->where('section_id' , $skipData['section_id'])
-                ->where('deleted_at',null)
-                ->limit(1)
-                ->get()
-                ->row();
-            if($isExists){
-                continue; //No need to store duplicate records
-            }
+            // Only include sections whose conditional option target sections are required
+            ->where("NOT EXISTS (
+                SELECT 1 
+                FROM form_via_form_main_field_options fo
+                INNER JOIN form_via_form_main_fields f ON fo.fvf_main_field_id = f.fvf_main_field_id
+                WHERE f.fvf_section_id = s.fvf_section_id
+                AND f.is_conditional_section_qn = 1
+                AND fo.next_section_id IS NOT NULL
+                AND fo.next_section_id != 0
+                AND fo.deleted_at = 0
+                AND f.deleted_at = 0
+                AND fo.next_section_id NOT IN (
+                    SELECT section_id 
+                    FROM form_via_form_audit_required_sections 
+                    WHERE audit_id = {$arg['audit_id']}
+                    AND deleted_at IS NULL
+                )
+            )", null, false)
             
-            $skippedSec[] = $skipData;
-        }
-
-        // Batch insert
-        if(!empty($skippedSec)){
-            $insertSuccess = $this->db->insert_batch('form_via_form_audit_skipped_sections', $skippedSec, true);
-        }
-        
-        if(!$next_active_section_id){
+            ->where('s.deleted_at',0)
+            ->where('q.deleted_at',0)
+            ->order_by('s.order_sequence','ASC')
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$nextSection){
             return false;
         }
-
-        //return next_section_id
-        return (object)["next_section_id" => $next_active_section_id];
+        return $nextSection;
     }
     //end@kiran@22012026#conditionalsectionopen
 }
