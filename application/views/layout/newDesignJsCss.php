@@ -812,6 +812,56 @@
             margin-top: 70px;
         }
     }
+
+    .form-name {
+        display: inline-block;
+        max-width: 70%;      /* adjust as needed */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+    .full-name {
+        display: inline-block;
+        width: 95%;      /* adjust as needed */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+    /* @media (max-width: 767px) {
+        .last-submit-date {
+            margin-left: 0px !important;
+        }
+    } */
+    
+    @media (max-width: 767px) {
+        .question {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .form-name,
+        .full-name {
+            width: 80%;
+            max-width: 100%;
+        }
+
+        .last-submit-date {
+            display: block;
+            margin-left: 0px !important;
+            margin-top: 6px;
+            font-size: 12px;
+        }
+
+        .question span[style*="float:right"] {
+            float: none !important;
+            width: 100%;
+            padding-top: 0.3rem !important;
+        }
+}
+
+
 </style>
 
 <script>
