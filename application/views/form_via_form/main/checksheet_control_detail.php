@@ -618,7 +618,7 @@ if ($mainform_data->is_secondary == '1') {
                                 <span></span> 
                             </label>
                         </span>
-                        <span class="switch-label">Enable Conditional Sections</span>
+                        <span class="switch-label">Enable Conditional Sections<small>(Skipping sections)</small></span>
                         <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag determines whether to enable conditional sections for a form (1: as enabled, 0: as disabled).">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>

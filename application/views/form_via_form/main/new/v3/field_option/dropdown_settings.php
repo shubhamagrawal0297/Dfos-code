@@ -82,7 +82,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                     <label class="m-checkbox m-checkbox--brand">
                         <input type="checkbox" value="1" name="is_conditional_section_qn"  
                                <?= (isset($question_data->is_conditional_section_qn) && $question_data->is_conditional_section_qn == 1) ? "checked" : ''; ?> />
-                        Is Conditional Section Question
+                        Is Conditional Section Question <small>(Skipping sections)</small>
                         <span style="top:0px;"></span>
                     </label>
                 </div>
@@ -106,7 +106,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                     <th>Action</th>
                     <!-- @kiran@20012026#conditionalsectionopen -->
                     <?php if ($allow_next_section_selection): ?>
-                        <th>Conditional Section</th>
+                        <th>Conditional Section <small>(Only selected section will be required)</small></th>
                     <?php endif; ?>
                     <!-- end@kiran@20012026#conditionalsectionopen -->
                 </tr>
