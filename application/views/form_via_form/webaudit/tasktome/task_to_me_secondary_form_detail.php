@@ -102,7 +102,7 @@
 						}
 						$pending_backgroundcolor = "yellow";
 						if($value->is_draft_save == 1){
-							$pending_backgroundcolor = "#5670F1";
+							$pending_backgroundcolor = "#64C9FA";
 						}
 						//end@kiran@16012026#sectionwiseusersecondaryform
 
