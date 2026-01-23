@@ -153,14 +153,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <?php if ($isAddButtonAvailable) : ?>
-                <button type="button" class="btn btn-white hidden" id="btnAddUser" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>
-            <?php endif; ?>
-            <?php if ($isBulkUploadAvailable) : ?>
-                <a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
-            <?php endif; ?>
             <!-- @bhavesh@24032025 - module selection filter part -->
-            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-md-3 pl-0 hidden md-filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
@@ -170,7 +164,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div>
+                <div class="col-md-4">
                     <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 9px 30px;">Apply</button>
                 </div>
             </div>
@@ -313,6 +307,67 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
+<!-- @Nilesh@21012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+
+        /* Stack the Excel button and Search bar */
+        .dt-buttons {
+            width: 100%;
+            justify-content: center;
+            display: block;
+            float: left !important;
+        }
+        
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        .md-filter{
+            position: relative !important;
+            margin-left:0px !important;
+            margin-top:8px !important;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        .dropdown-menu.dropdown-menu-right{
+            left: 100px !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
+
 <script type="text/javascript">
     //@bhavesh@24032025 - no need of this
     $(document).ready(function() {
@@ -377,6 +432,19 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
+        initComplete: function() {
+            <?php if ($isAddButtonAvailable) : ?>
+                $("div.dt-buttons").append(
+                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>'
+            );
+            <?php endif; ?>
+
+            <?php if ($isBulkUploadAvailable) : ?>
+                $("div.dt-buttons").append(
+                    '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                );
+            <?php endif; ?>
+        },
         "drawCallback": function(settings) {
             // $(".user_status_change").bootstrapSwitch();
             /* $(".user_notification_email").bootstrapSwitch();
@@ -954,10 +1022,16 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         });
     });
 
-    $("#btnAddUser").on("click", function(e) {
+    $(document).on("click", "#btnAddUser", function(e) {
         e.preventDefault();
         addEditUser();
     });
+
+    // $("#btnAddUser").on("click", function(e) {
+    //     alert("create user click....");
+    //     e.preventDefault();
+    //     addEditUser();
+    // });
     $(document).on("click", ".editUserBtn", function(e) {
         e.preventDefault();
         var user_id = $(this).attr("rel");
