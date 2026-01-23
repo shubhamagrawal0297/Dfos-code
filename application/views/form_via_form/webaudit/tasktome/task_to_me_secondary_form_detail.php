@@ -100,11 +100,15 @@
 						if($value->fvf_main_audit_id){
 							$url_pending .= "&fvf_main_audit_id=".$value->fvf_main_audit_id;
 						}
+						$pending_backgroundcolor = "yellow";
+						if($value->is_draft_save == 1){
+							$pending_backgroundcolor = "#64C9FA";
+						}
 						//end@kiran@16012026#sectionwiseusersecondaryform
-						
+
 						?>
 				
-						<a class="btn btn-primary <?=($value->is_allow_multiple_audit)?'col-md-12':'col-md-12'?> subFormBtn" style="background: yellow !important;margin-bottom:10px;color:black;text-decoration: none;" href="<?= $url_pending; ?>"><?= $value->fvf_main_form_name; ?></a>
+						<a class="btn btn-primary <?=($value->is_allow_multiple_audit)?'col-md-12':'col-md-12'?> subFormBtn" style="background: <?= $pending_backgroundcolor ?> !important;margin-bottom:10px;color:black;text-decoration: none;" href="<?= $url_pending; ?>"><?= $value->fvf_main_form_name; ?></a>
 				
 						<?php if ($value->is_allow_multiple_audit && false)
 						{

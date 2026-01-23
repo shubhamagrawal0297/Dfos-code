@@ -334,6 +334,13 @@ if (!empty($secondary_forms)) {
                 }
                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
             }
+
+            //@kiran@16012026#sectionwiseusersecondaryform
+            $pending_backgroundcolor = "yellow";
+            if($secondary_form->is_draft_save == 1){
+                $pending_backgroundcolor = "#5670F1";
+            }
+            //end@kiran@16012026#sectionwiseusersecondaryform
             if ($secondary_form->fvf_main_form_name) {
             ?>
                 <!-- <div class="btn btn-primary col-md-12 subFormBtn" style="background: yellow !important;margin-bottom:10px;">
@@ -343,7 +350,7 @@ if (!empty($secondary_forms)) {
                     <div onclick="window.location.href='<?= $redirectionUrl ?>'" class="m-accordion__item-head collapsed" style="background:#fff;"
                         role="tab">
                         <span class="m-accordion__item-title detail-yellow"
-                            style="border-left: 8px solid yellow;">
+                            style="border-left: 8px solid <?= $pending_backgroundcolor; ?>;">
                             <h4><?= $secondary_form->fvf_main_form_name; ?></h4>
                         </span>
                     </div>
