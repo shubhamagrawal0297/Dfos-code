@@ -3277,24 +3277,32 @@ Class FormViaFormMainModel extends CI_Model
             //Exclude sections which are already audited
             ->where('s.fvf_section_id NOT IN (SELECT fvf_section_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = '.$arg['audit_id'].' AND deleted_at = 0 AND is_draft_answer = 0)')
             
-            // Only include sections whose conditional option target sections are required
-            ->where("NOT EXISTS (
-                SELECT 1 
-                FROM form_via_form_main_field_options fo
-                INNER JOIN form_via_form_main_fields f ON fo.fvf_main_field_id = f.fvf_main_field_id
-                WHERE f.fvf_section_id = s.fvf_section_id
-                AND f.is_conditional_section_qn = 1
-                AND fo.next_section_id IS NOT NULL
-                AND fo.next_section_id != 0
-                AND fo.deleted_at = 0
-                AND f.deleted_at = 0
-                AND fo.next_section_id NOT IN (
-                    SELECT section_id 
-                    FROM form_via_form_audit_required_sections 
-                    WHERE audit_id = {$arg['audit_id']}
-                    AND deleted_at IS NULL
-                )
-            )", null, false)
+            //-- If s.fvf_section_id is in field_options.next_section_id, then check if the FIELD's section is in required_sections
+            ->where("(
+                CASE 
+                    WHEN EXISTS (
+                        SELECT 1 
+                        FROM form_via_form_main_field_options fo
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0 
+                        AND fo.next_section_id != 0
+                        AND fo.next_section_id IS NOT NULL
+                    )
+                    THEN EXISTS (
+                        SELECT 1 
+                        FROM form_via_form_main_field_options fo
+                        INNER JOIN form_via_form_main_fields f ON fo.fvf_main_field_id = f.fvf_main_field_id
+                        INNER JOIN form_via_form_audit_required_sections rs ON f.fvf_section_id = rs.section_id
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0 
+                        AND fo.next_section_id != 0
+                        AND fo.next_section_id IS NOT NULL
+                        AND rs.audit_id = '{$arg['audit_id']}'
+                        AND rs.deleted_at IS NULL
+                    )
+                    ELSE 1 
+                END
+            ) = 1", null, false)
             
             ->where('s.deleted_at',0)
             ->where('q.deleted_at',0)
