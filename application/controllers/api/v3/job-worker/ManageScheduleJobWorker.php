@@ -3,7 +3,7 @@
 if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
 require APPPATH . '/libraries/REST_Controller.php';
-
+//mitesh@22012026#ScheduleJobWorker
 class ManageScheduleJobWorker extends REST_Controller {
 
     public function __construct(){  
@@ -258,5 +258,22 @@ class ManageScheduleJobWorker extends REST_Controller {
                 ]);
             }
         }
+    }
+
+    public function manual_get()
+    {
+        $query = "SELECT * from form_via_form_schedules where is_queue_processed = 0 AND deleted_at = '0000-00-00 00:00:00'";
+        $result = $this->db->query($query)->result_array();
+        foreach($result as $record)
+        {
+            $fvfScheduleId = $record['fvf_schedule_id'];
+            echo "Processing $fvfScheduleId<br>";
+            $this->process_schedules([$fvfScheduleId]);
+            $this->db->where('fvf_schedule_id', $fvfScheduleId)->update('form_via_form_schedules', [
+                'is_queue_processed' => 1
+            ]);
+        }
+
+        echo "<br>Done";
     }
 }

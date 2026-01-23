@@ -3980,5 +3980,6 @@ $route['api/v6/custom/post/(:any)'] = 'api/DynamicDataApiController/drillDown/$1
 $route['api/v6/custom/qr-data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1';
 #@mitesh@22012026#ScheduleJobWorker
 $route['api/v3/schedule-job-worker/(:num)'] = "api/v3/job-worker/ManageScheduleJobWorker/run/$1";
+$route['api/v3/manual-run-schedule-job-worker'] = "api/v3/job-worker/ManageScheduleJobWorker/manual/$1";
 ?>
 
