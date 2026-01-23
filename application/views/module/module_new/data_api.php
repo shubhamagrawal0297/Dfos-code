@@ -195,7 +195,7 @@ PHP;
                         </div>
                     </div>
                     <!-- style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;" -->
-                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT', 'QR')) ? 'none' : 'block'; ?>;">
+                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label class="form-label">Argument</label>
@@ -245,7 +245,7 @@ PHP;
                             </div>
                         </div>
                     </div>
-                    <div class="row editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT', 'QR')) ? 'none' : 'block'; ?>;">
+                    <div class="row editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
@@ -405,7 +405,7 @@ PHP;
 
     $('#request_type').on('change', function() {
         var selectedType = $(this).val();
-        if (selectedType === 'INSERT' || selectedType === 'QR') {
+        if (selectedType === 'INSERT') {
             $('#argument_section').hide();
             $('.editorSection').hide();
             $('.table_name_section').show();
@@ -445,10 +445,19 @@ PHP;
 
     // Remove argument row
     $(document).on('click', '.remove_argument_btn', function() {
-        if ($('.argument_row').length > 1) { // Ensure at least one row remains
-            $(this).closest('.argument_row').remove();
+        if($('#request_type').val() === 'POST' || $('#request_type').val() === 'VALIDATION') {
+            if ($('.argument_row').length > 1) { // Ensure at least one row remains
+                $(this).closest('.argument_row').remove();
+            }  else {
+                alert('At least one argument row is required.');
+            }
         } else {
-            alert('At least one argument row is required.');
+            if($('#request_type').val() === '' || typeof $('#request_type').val() === 'undefined') {
+                alert('Please select Request Type first.');
+                return false;
+
+            }
+            $(this).closest('.argument_row').remove();
         }
     });
 

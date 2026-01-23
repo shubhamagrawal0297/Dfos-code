@@ -26,6 +26,10 @@ class FormAuditControllerNewApi extends REST_Controller
             $fvf_main_form_id = $this->input->get("fvf_main_form_id");
             $screen_name = $this->input->get("screen_name"); //@mitesh@24062024-Possible value = question_list (To remove pending forms from list)
 
+            //@kiran@21012026 - Improvement: Audit Approval Detail Screen - If the approval is for a secondary form, only display the main form and the current secondary form's submission data.
+            $secondary_form_id = $this->input->get("secondary_form_id");
+            //end@kiran
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error) :
@@ -103,7 +107,7 @@ class FormAuditControllerNewApi extends REST_Controller
                 "lastAuditData" => $mainAuditDetail
             );
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role);
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role,"secondary_form_id"=>$secondary_form_id);
             //$secondforms = $this->Form_audit_model->getAuditedSecondaryForms($arg);
             $secondforms = $this->getAuditedSecondaryForms($arg);
             $secondary_list = []; 
@@ -231,6 +235,13 @@ class FormAuditControllerNewApi extends REST_Controller
         $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.linked_mainaudit_id', $arg->fvf_main_audit_id);
+        
+        //@kiran@21012026 - Improvement: Audit Approval Detail Screen - If the approval is for a secondary form, only display the main form and the current secondary form's submission data.
+        if($arg->secondary_form_id){
+            $this->db->where('f.fvf_main_form_id', $arg->secondary_form_id);
+        }
+        //end@kiran
+
         $this->db->where('a.is_draft_save', 0); //@kiran@19012026#sectionwiseusersecondaryform
         //$this->db->group_by('f.fvf_main_form_id');
         $this->db->order_by('a.created_at', 'asc');
