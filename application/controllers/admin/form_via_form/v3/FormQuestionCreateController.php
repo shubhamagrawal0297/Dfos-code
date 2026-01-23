@@ -587,11 +587,19 @@ class FormQuestionCreateController extends CI_Controller {
         
         //@kiran@20012026#conditionalsectionopen
         $next_section_ids = $this->input->post('next_section_id');
+        $is_conditional_section_qn = $this->input->post('is_conditional_section_qn');
         
         // Update main question field if it has viewtype (Radio specific)
         if ($answer_type === 'Radio' && isset($radio_viewtype)) {
             $update_data = [
                 'radio_viewtype' => $radio_viewtype ? 1 : 0,
+                'updated_at' => CURRENT_DATETIME
+            ];
+            $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);
+        }
+        if($answer_type === 'Dropdown'){
+            $update_data = [
+                'is_conditional_section_qn' => $is_conditional_section_qn ? 1 : 0,
                 'updated_at' => CURRENT_DATETIME
             ];
             $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);
@@ -1126,7 +1134,6 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_multiimage_mandatory_required' => isset($postData['is_multiimage_mandatory_required']) ? 1 : 0,
                 'is_number_range' => isset($postData['is_number_range']) ? 1 : 0,
                 'type_settings' => $postData['type_settings'] ?? 0,
-                'is_conditional_section_qn' => isset($postData['is_conditional_section_qn']) ? 1 : 0, //@kiran@20012026#conditionalsectionopen
                 'updated_at' => date('Y-m-d H:i:s')
             );
 

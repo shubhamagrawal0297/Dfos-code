@@ -73,6 +73,24 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
 ?>
 <div class="p-4">
 
+    <!-- //@kiran@20012026#conditionalsectionopen -->
+    <?php if($formData->enable_conditional_sections == 1): ?>
+    <div class="row mb-2">
+        <div class="col-md-12">
+            <div class="form-group">
+                <div class="m-checkbox-inline">
+                    <label class="m-checkbox m-checkbox--brand">
+                        <input type="checkbox" value="1" name="is_conditional_section_qn"  
+                               <?= (isset($question_data->is_conditional_section_qn) && $question_data->is_conditional_section_qn == 1) ? "checked" : ''; ?> />
+                        Is Conditional Section Question
+                        <span style="top:0px;"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+    <!-- end -->
     <!-- Dropdown Options Table -->
     <div class="table-responsive">
         <table class="table table-bordered mb-0" id="radioOptionTable_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" style="width: 100% !important;">

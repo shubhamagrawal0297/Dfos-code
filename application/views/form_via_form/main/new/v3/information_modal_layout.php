@@ -304,18 +304,6 @@
                                                     </div>
                                                     <!-- end -->
 
-                                                    <!-- //@kiran@20012026#conditionalsectionopen -->
-                                                    <div class="col-md-3 border" id="is_conditional_section_qn<?= $qvalue->question_id ?>">
-                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                            <label class="round-switch">
-                                                                <input type="checkbox" name="is_conditional_section_qn" value="1" <?= (isset($qvalue->is_conditional_section_qn) && $qvalue->is_conditional_section_qn == 1) ? "checked" : ''; ?>>
-                                                                <span></span>
-                                                            </label>
-                                                        </span>
-                                                        &nbsp; Is Conditional Section Question
-                                                    </div>
-                                                    <!-- end -->
-
                                                     <!-- Show this while external view is enable -->
                                                     <div class="row externalViewOptions pl-3 pr-3" style="<?= (isset($qvalue->show_external_view_flag) && $qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
                                                         <div class="col-md-3 border">
