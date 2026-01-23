@@ -3184,14 +3184,14 @@ Class FormViaFormMainModel extends CI_Model
             
             $skippedSec[] = $skipData;
         }
-        
-        if(!$next_active_section_id){
-            return false;
-        }
 
         // Batch insert
         if(!empty($skippedSec)){
             $insertSuccess = $this->db->insert_batch('form_via_form_audit_skipped_sections', $skippedSec, true);
+        }
+        
+        if(!$next_active_section_id){
+            return false;
         }
 
         //return next_section_id
