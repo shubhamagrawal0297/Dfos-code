@@ -90,6 +90,7 @@ class DataApiController extends CI_Controller
                         );
             $editData = (object) array(
                 "api_name"     => $editFile,
+                "bot_url"      => $fetchData->bot_url ?? '',
                 "request_type" => $fetchData->method ?? '',
                 "parameters"   => $fetchData->parameters ?? '[]',
                 "description"  => $fetchData->description ?? '',
@@ -327,6 +328,7 @@ class DataApiController extends CI_Controller
         $url_redirect = 'admin/data_api';
         
         $api_name         = $this->input->post("api_url");
+        $botUrl           = $this->input->post("bot_url");
         $api_description  = $this->input->post("api_description");
         $code             = $this->input->post("code");
         $edit_file        = $this->input->post("edit_file");
@@ -396,6 +398,7 @@ class DataApiController extends CI_Controller
         $dbConnction = "
                 \$this->db = \$this->ci->load->database('readonly', TRUE);
             ";
+        $botTrigger = "";   //Trigger bot for INSERT method, when url is presented
         
         // Extract user code
         if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
@@ -780,7 +783,45 @@ class DataApiController extends CI_Controller
                     die;
                 }
             ";
-            
+
+            // Trigger bot if bot URL is provided
+            if(!empty($botUrl)) {
+                $botTrigger = "
+                    \$apiUser = 'bot_engine';
+                    \$apiPass = ')zY^D9z=5;j`vHyh';
+
+                    \$ch = curl_init('{$botUrl}');
+                    curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt(\$ch, CURLOPT_ENCODING, '');
+                    curl_setopt(\$ch, CURLOPT_MAXREDIRS, 10);
+                    curl_setopt(\$ch, CURLOPT_TIMEOUT, 0);
+                    curl_setopt(\$ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                    curl_setopt(\$ch, CURLOPT_USERPWD, \"\$apiUser:\$apiPass\");
+                    curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+                    curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
+
+                    \$response = curl_exec(\$ch);
+                    \$httpCode = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);
+
+                    if (curl_errno(\$ch)) {
+                        \$error_msg = curl_error(\$ch);
+                        log_message('error', 'Failed to trigger bot while running Data model POST API: \$error_msg');
+                        curl_close(\$ch);
+
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Failed to trigger bot: ' . \$error_msg,
+                            'error' => \$error_msg,
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+
+                    curl_close(\$ch);
+                ";
+            }
         }
 
         // Insert into database
@@ -792,6 +833,7 @@ class DataApiController extends CI_Controller
             //"user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
             "parameters"    => (in_array($requested_method, array('INSERT'))) ? json_encode($this->input->post("table_name")) : (json_encode($this->input->post("argument_key") ?? [])),
+            "bot_url"       => $botUrl
         );
 
         if($edit_file && $edit_file != ''){
@@ -1233,6 +1275,9 @@ class {$className}
             if($method == 'VALIDATION') {
                 $result = ['status' => 'success', 'message' => 'Successfully!', 'data' => ['records' => [] ]];
             }
+
+            {$botTrigger}
+
             http_response_code(200);
             header('Content-Type: application/json');
             echo json_encode($result);
@@ -1310,6 +1355,9 @@ PHP;
 
         // DB connection
         $template = str_replace('{$dbConnction}', $dbConnction, $template);
+
+        // bot trigger
+        $template = str_replace('{$botTrigger}', $botTrigger, $template);
 
         // Prepare condition code if needed
         if (!empty($modifiedCode)) {
