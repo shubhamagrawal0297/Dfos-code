@@ -233,6 +233,14 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
                 //Update auditID in schedule intervals table
                 if($fvf_schedule_interval_id):
                     $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$fvf_schedule_interval_id,['audit_id'=>$fvf_main_audit_id]);
+
+                    $scheduleIdData = $this->Sitefunction->getScheduleIdFromIntervalId($fvf_schedule_interval_id);
+                    if($scheduleIdData)
+                    {
+                        //@mitesh@16122025#ProcessQueueForFvfCombined
+                        $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/api/v4/formviaform/FormAuditSubmissionControllerApi.php > auditSubmit_post');
+                        //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    }
                 endif;
 
             }else{

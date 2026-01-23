@@ -2463,4 +2463,28 @@ class SiteFunction extends CI_Model
         $fvfScheduleCombinedTable = "fvf_schedule_combined";
         $this->db->where($field, $id)->delete($fvfScheduleCombinedTable);
     }
+
+    public function getScheduleIdFromAuditId($auditId)
+    {
+        $where = ['audit_id'=>$auditId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
+
+    public function getScheduleIdFromIntervalId($intervalId)
+    {
+        $where = ['id'=>$intervalId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
 }

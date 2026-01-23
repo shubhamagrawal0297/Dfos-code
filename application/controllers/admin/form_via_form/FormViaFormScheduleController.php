@@ -600,11 +600,11 @@ class FormViaFormScheduleController extends CI_Controller
         );
         $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id, $update_data);
 
+        $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = " . $fvf_schedule_id . " AND ( ( startdate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') OR ( enddate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') )");
+
         //@mitesh@22012026#ScheduleJobWorker
         $this->Sitefunction->addQueueForFvfScheduleCombined($fvf_schedule_id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleSkipStore');
         //end@mitesh@22012026#ScheduleJobWorker
-
-        $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = " . $fvf_schedule_id . " AND ( ( startdate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') OR ( enddate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') )");
 
         redirect($_SERVER['HTTP_REFERER']);
     }

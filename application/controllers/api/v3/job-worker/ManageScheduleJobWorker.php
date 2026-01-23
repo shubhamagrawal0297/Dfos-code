@@ -190,29 +190,6 @@ class ManageScheduleJobWorker extends REST_Controller {
         }
     }
 
-    // Utility: convert time (HH:MM:SS or H:M or seconds) to seconds
-    protected function time_to_seconds($val)
-    {
-        if (is_numeric($val)) return (int)$val;
-        if (empty($val)) return 0;
-
-        // If it's already in H:i:s
-        $parts = explode(':', $val);
-        if (count($parts) === 3) {
-            return ((int)$parts[0])*3600 + ((int)$parts[1])*60 + ((int)$parts[2]);
-        } elseif (count($parts) === 2) {
-            return ((int)$parts[0])*3600 + ((int)$parts[1])*60;
-        }
-
-        // Try to parse via strtotime (will return seconds since epoch) - use only time part
-        $t = strtotime($val);
-        if ($t !== false) {
-            return (int)date('H', $t)*3600 + (int)date('i', $t)*60 + (int)date('s', $t);
-        }
-
-        return 0;
-    }
-
     function getCronJobData_get()
     {
         $this->db->select("j.*");
