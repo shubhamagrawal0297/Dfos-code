@@ -2056,71 +2056,100 @@ PHP;
             $form_id     = $this->input->post('form_id');
             $identify_by = $this->input->post('identify_by');
             $suffix      = $this->input->post('suffix');
+            $form_type  = $this->input->post('form_type'); // 'audit' or 'schedule'
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
 
-            if($identify_by == 'universal_tag'){
-                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
-            } else {
-                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
-            }
-            
-            if(empty($questionList)){
+            if($form_type == 'schedule'){
+                $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$form_id)->row()->fvf_main_form_name ?? "";
+                $cond = '';
+                $fields = $this->db->list_fields('fvf_schedule_combined');
+                foreach ($fields as $field) {
+                    $cond .= "\n";
+                    // echo $field . "<br>";
+                    $columnName = $field . ($suffix ?? '');
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $cond .= $field. ' AS ' . $columnName . ',';
+                }
+                $cond = rtrim($cond, ', ');
+                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if
+
+                // Example dynamic query generation
+                $query = "SELECT ".$cond." 
+                FROM `fvf_schedule_combined` 
+                WHERE fvf_main_form_id = ".$form_id." 
+                AND schedule_deleted_at='0000-00-00 00:00:00'";
+
                 echo json_encode([
-                    'status' => 'error',
-                    'message' => 'No questions found for the selected form.'
+                    'status' => 'success',
+                    'query'  => trim($query)
                 ]);
-                return;
-            }
-
-            $cond = '';
-            foreach($questionList as $question){
-                $columnName = $question->question_name . ($suffix ?? '');
-                // Here you can build your query parts based on the question IDs
-                // For example, you might want to select these columns
-
-                $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
-                $cond .= "\n";
+            }else{
                 if($identify_by == 'universal_tag'){
-                    $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
                 } else {
-                    $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
                 }
                 
-                // each condition on new line for clarity
+                if(empty($questionList)){
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'No questions found for the selected form.'
+                    ]);
+                    return;
+                }
+
+                $cond = '';
+                foreach($questionList as $question){
+                    $columnName = $question->question_name . ($suffix ?? '');
+                    // Here you can build your query parts based on the question IDs
+                    // For example, you might want to select these columns
+
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $cond .= "\n";
+                    if($identify_by == 'universal_tag'){
+                        $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                    } else {
+                        $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                    }
+                    
+                    // each condition on new line for clarity
+                    
+                }
+
+                $mainFormName = $questionList[0]->main_form_name;
+
+                // remove trailing comma and space
+                $cond = rtrim($cond, ', ');
+
+                // Sanitize main form name to be used as table alias
+                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
                 
+                // Example dynamic query generation
+                $query = "
+                            WITH `".$mainFormName."` AS (
+                                SELECT
+                                audit_id AS audit_id".($suffix ?? '').",
+                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".($suffix ?? '').",
+                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".($suffix ?? '').",
+                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
+                                ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
+                                ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
+                                ".$cond."
+                                FROM `fvf_combined`
+                                WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
+                                GROUP BY audit_id
+                            )
+                            SELECT * FROM `".$mainFormName."`";
+
+                // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
+
+                echo json_encode([
+                    'status' => 'success',
+                    'query'  => trim($query)
+                ]);
             }
 
-            $mainFormName = $questionList[0]->main_form_name;
-
-            // remove trailing comma and space
-            $cond = rtrim($cond, ', ');
-
-            // Sanitize main form name to be used as table alias
-            $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
-            
-            // Example dynamic query generation
-            $query = "
-                        WITH `".$mainFormName."` AS (
-                            SELECT
-                            audit_id AS audit_id,
-                            date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at,
-                            date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date,
-                            ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id,
-                            ANY_VALUE(section_repeat_id) AS section_repeat_id,
-                            ANY_VALUE(user_id) AS user_id,
-                            ".$cond."
-                            FROM `fvf_combined`
-                            WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
-                            GROUP BY audit_id
-                        )
-                        SELECT * FROM `".$mainFormName."` ORDER BY audit_id;
-            ";
-
-            echo json_encode([
-                'status' => 'success',
-                'query'  => trim($query)
-            ]);
         } else {
             echo json_encode([
                 'status' => 'error',
