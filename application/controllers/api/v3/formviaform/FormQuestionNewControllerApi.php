@@ -558,6 +558,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $field_options = $apitype_data;
                     endif;
 
+                    //@kiran@23012026 - scan_to_api
+                    if($fvf_main_field_type == 'scan_to_api' && $question->api_url):
+                        $separator = strpos($question->api_url, '?') !== false ? '&' : '?';
+                        $question->api_url .= $separator . 'linked_mainaudit_id=' . $linked_mainaudit_id;
+                    endif;
+                    //@endkiran@23012026
+
                     //Check Form Validation on submit based on defined fields //vipin#21Nov2023
                     if ($formData->is_validation_form == 1 && !empty($question->esg_answer_formula) && $question->is_hide_question != 1):
                         $question->is_validation = 1;
