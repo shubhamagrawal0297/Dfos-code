@@ -162,6 +162,14 @@
 
     function printQR(qrString) {
         console.log("Printing QR Code:", qrString);
+        const materical_description = '<?=$data_model_detail->Material_Description?>'; //"LIGHT LIQUID PARAFFIN IP/IS 7299"; // Example description
+        const po_number = '<?=$data_model_detail->Process_Order_No?>'; //"100094"; // Example PO number
+        const material_code = '<?=$data_model_detail->Material_Code?>'; //"BR2010610 23"; // Example material code
+        const batch_number = '<?=$data_model_detail->Batch_No?>'; //"BR2010610 23"; // Example batch number
+        const tare_weight = '<?=$data_model_detail->tare_Used?>'; //"LIGHT LIQUID PARAFFIN IP/IS 7299
+        const gross_weight = '<?=$data_model_detail->gross_weight?>'; //"23 KG"; // Example net weight
+        const net_weight = '<?=$data_model_detail->tare_Used + $data_model_detail->gross_weight?>';  //"23 KG"; // Example gross weight
+
 
         if (!selectedPrinter) {
             //alert("Printer not ready. Initializing...");
@@ -196,6 +204,8 @@
 
                     ^XZ
                     `;*/
+        
+        
         // ZPL command for detailed material identification label
         const zpl = `
                     ^XA
@@ -222,38 +232,49 @@
                     // QR Code (REDUCED SIZE)
                     ^FO50,120
                     ^BQN,N,5,H
-                    ^FDLA,1452532|100094|BR22016610|23|KG^FS        //replace with dynamic data
+                    ^FDLA,${qrString}^FS        //replace with dynamic data
 
                     // Vertical divider
                     ^FO200,130
-                    ^GB5,120,5^FS
+                    ^GB5,130,5^FS
 
                     // Right-side text
                     ^FO230,130
                     ^A0N,35,35
-                    ^FDOrder No: 146552^FS
+                    ^FDMaterial Description: ${materical_description}^FS
 
                     ^FO230,170
                     ^A0N,35,35
-                    ^FDMaterial: 100094^FS
+                    ^FDP.O. No.: ${po_number}^FS
 
                     ^FO230,210
                     ^A0N,35,35
-                    ^FDBatch: BR2010610 23^FS
+                    ^FDMaterial Code: ${material_code}^FS
+
+                    ^FO230,250
+                    ^A0N,35,35
+                    ^FDBatch No.: ${batch_number}^FS
 
                     // Bottom divider
-                    ^FO40,280
+                    ^FO40,290
                     ^GB1100,3,3^FS
 
                     // Description
-                    ^FO40,300
+                    ^FO40,310
                     ^A0N,30,30
-                    ^FDDescription: LIGHT LIQUID PARAFFIN IP/IS 7299^FS
+                    ^FDTare Wt: ${tare_weight} KG^FS
 
                     // Quantity
-                    ^FO300,330
+                    ^FO200,310
                     ^A0N,35,35
-                    ^FDQuantity Used: 23 KG^FS
+                    ^FDGross Wt: ${gross_weight} KG^FS
+
+                    // Quantity
+                    ^FO300,310
+                    ^A0N,35,35
+                    ^FDNet Wt: ${net_weight} KG^FS
+
+                    
 
                     ^XZ
         `;
