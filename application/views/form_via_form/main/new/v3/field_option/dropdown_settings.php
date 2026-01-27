@@ -81,7 +81,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                 <div class="m-checkbox-inline">
                     <label class="m-checkbox m-checkbox--brand">
                         <input type="checkbox" value="1" name="is_conditional_section_qn"  
-                               <?= (isset($question_data->is_conditional_section_qn) && $question_data->is_conditional_section_qn == 1) ? "checked" : ''; ?> />
+                               <?= (isset($question_data->is_conditional_section_qn) && $question_data->is_conditional_section_qn == 1) ? "checked" : ''; ?> class="isConditionalSectionQn" />
                         Is Conditional Section Question <small>(Skipping sections)</small>
                         <span style="top:0px;"></span>
                     </label>
@@ -196,7 +196,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                             <!-- @kiran@20012026#conditionalsectionopen -->
                             <?php if ($allow_next_section_selection): ?>
                                 <td>
-                                    <div class="form-group mb-0">
+                                    <div class="form-group mb-0 next_section_dropdown" style="display: <?= $question_data->is_conditional_section_qn == 1 ? 'block' : 'none'; ?>;">
                                         <select name="next_section_id[<?= $ovalue->ans_option_id ?>]" class="form-control m-select2" data-placeholder="Select Section">
                                             <option value="">Select Section</option>
                                             <?php foreach ($sections as $section): ?>

@@ -252,4 +252,18 @@
             }
         });
     });
+
+    //@kiran@27012026#conditionalsectionopen - show/hide next section dropdown
+    $(".isConditionalSectionQn").on('change',function(e) {
+        if($(this).is(':checked')){
+            //show next section dropdown
+            $(".next_section_dropdown").show(); 
+        }else{
+            //hide next section dropdown
+            $(".next_section_dropdown").hide(); 
+            $(".next_section_dropdown").val('');
+        }
+    });
+    //end@kiran
+
 </script>
