@@ -230,6 +230,14 @@ PHP;
                     </div>
                     
                     <div class="row ">
+                        <div class="col-md-8 bot_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'block' : 'none'; ?>;">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    BOT URL
+                                </label>
+                                <input class="form-control m-input" id="bot_url" type="text" value="<?= isset($edit_data) ? $edit_data->bot_url : ''; ?>" name="bot_url" placeholder="Enter Bot Url">
+                            </div>
+                        </div>
                         <div class="col-md-8">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
@@ -409,10 +417,12 @@ PHP;
             $('#argument_section').hide();
             $('.editorSection').hide();
             $('.table_name_section').show();
+            $('.bot_section').show();
         } else {
             $('#argument_section').show();
             $('.editorSection').show();
             $('.table_name_section').hide();
+            $('.bot_section').hide();
         }
 
         if (selectedType === 'VALIDATION') {

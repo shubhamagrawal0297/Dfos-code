@@ -105,6 +105,19 @@
                             </div>
                         </div>
                         <div class="col-md-6">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Query Type
+                                </label>
+                                <select class="form-control m-input" name="form_type" id="form_type" required>
+                                    <option value="audit" selected>Audit</option>
+                                    <option value="schedule">Schedule</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6" id="identify-question-div">
                             <div class="form-group">
                                 <label class="form-label">
                                     Identify questions by
@@ -115,9 +128,6 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
-                    
-                    <div class="row">
                         <div class="col-md-6">
                             <div class=" form-group ">
                                 <label>Column Suffix (optional)</label>
@@ -230,4 +240,15 @@
         //alert("Query copied to clipboard!");
         $('.copy_Btn').text('Copied!');
     }
+
+    //@Nilesh@23012026#-when query type selected as schedule then hide Identify questions option
+    $(document).on("change", "#form_type", function(){
+        let query_type = $(this).find("option:selected").val();
+        if(query_type == 'schedule'){
+            $("#identify-question-div").hide();
+        }else{
+            $("#identify-question-div").show();
+        }
+    });
+    //end
 </script>

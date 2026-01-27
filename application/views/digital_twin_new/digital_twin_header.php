@@ -63,6 +63,14 @@
         margin-bottom: 10px;
       }
     }
+
+    /* @Nilesh@21012026#-responsive new ui  */
+    @media screen and (min-width: 320px) and (max-width: 750px) {
+        .btn-twin-header{
+            overflow-x: auto;
+        }
+    }
+    /* @Nilesh@end */
 </style>
 <div class="row mb-0 p-4 bg-white ml-0 mr-0">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">

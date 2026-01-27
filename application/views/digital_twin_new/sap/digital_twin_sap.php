@@ -16,8 +16,6 @@ $this->load->view("layout/header");
     <!-- End Sub header @Nilesh -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <!-- <button type="button" class="btn btn-primary" id="btnAddSap" style="float:right;margin-bottom: 4px;">Add SAP</button>  -->
-            <button type="button" class="btn btn-white hidden" id="btnAddSap" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create SAP</button>
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
@@ -64,6 +62,48 @@ $this->load->view("layout/header");
         right: 148px;
     }
 </style>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
 
 $('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
@@ -95,6 +135,12 @@ function ajaxTableLoad(is_filter=null){
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
+        initComplete: function() {
+            
+            $("div.dt-buttons").append(
+                '<button type="button" class="btn btn-white mb-1 mr-2" id="btnAddSap"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create SAP</button>'
+            );
+        },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
         "bSort":false,
         'processing': true,

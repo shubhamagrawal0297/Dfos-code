@@ -122,51 +122,37 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <?php if (!in_array($user_role, array(8))): ?>
-              
-                <button type="button" class="btn btn-white hidden" id="btnAddMachine" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add
-                    <?= $dylabels->resource_label; ?></button>
-                <a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white hidden" style="position: absolute; right: 175px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
-                <?php if ($company_id == 78) { ?>
-                    <div style="text-align: left;margin-bottom: 10px;">
-                        <a href="<?= site_url(); ?>admin/formviaform/report/machinehistory/list" class="btn btn-primary"
-                            style="color: white;float: right;"><?= $dylabels->resource_label; ?> History Card</a>
-                    </div>
-                <?php } ?>
-            <?php endif; ?>
-            <!-- <div class="table-responsive"> -->
-                <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(12.5vw); maragin-top: -22px; z-index: 1;max-width: 30%;">
-                    <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
-                        <!-- <label>Module</label> -->
-                        <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
-                            <!-- <option value="">Select Module</option> -->
-                            <?php foreach ($module_list as $module) : ?>
-                                <option value="<?= $module->module_id; ?>"><?= $module->module_name; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div>
-                        <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 9px 30px;">Apply</button>
-                    </div>
+            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); maragin-top: -22px; z-index: 1;">
+                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
+                    <!-- <label>Module</label> -->
+                    <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
+                        <!-- <option value="">Select Module</option> -->
+                        <?php foreach ($module_list as $module) : ?>
+                            <option value="<?= $module->module_id; ?>"><?= $module->module_name; ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
-                <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
-                    <thead>
-                        <tr>
-                            <th><label><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span class="ml-1">ID</span></th>
-                            <th id="actionCol">Action</th>
-                            <th>QR </th>
-                            <th>Name</th>
-                            <th id="mxwidcol" data-sortable="true">Modules</th>
-                            <!-- <th>Resource IP </th> -->
-                            <th>Status</th>
-                            <th>Show QR</th>
-                            <th>Batch</th>
-                            <th>IOT</th>
-                            <th id="mxwidcol">IOT Compatibility</th>
-                        </tr>
-                    </thead>
-                </table>
-            <!-- </div> -->
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 9px 30px;">Apply</button>
+                </div>
+            </div>
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+                <thead>
+                    <tr>
+                        <th><label><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span class="ml-1">ID</span></th>
+                        <th id="actionCol">Action</th>
+                        <th>QR </th>
+                        <th>Name</th>
+                        <th id="mxwidcol" data-sortable="true">Modules</th>
+                        <!-- <th>Resource IP </th> -->
+                        <th>Status</th>
+                        <th>Show QR</th>
+                        <th>Batch</th>
+                        <th>IOT</th>
+                        <th id="mxwidcol">IOT Compatibility</th>
+                    </tr>
+                </thead>
+            </table>
         </div>
     </div>
 </div>
@@ -340,6 +326,65 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <!-- <script src="https://devn.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script> -->
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+
+        /* Stack the Excel button and Search bar */
+        .dt-buttons {
+            width: 100%;
+            justify-content: center;
+            display: block;
+            float: left !important;
+        }
+        
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        .md-filter{
+            position: relative !important;
+            margin-left:0px !important;
+            margin-top:8px !important;
+        }
+        .dataTables_wrapper .dataTables_filter input{
+            width: 100% !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
     var user_role = '<?= $user_role; ?>';
     $("#moduleSelect").select2({
@@ -410,9 +455,24 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         initComplete: function() {
         //  Append the QR button once the table initializes
             $("div.dt-buttons").append(
-                '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn">' +
+                '<a href="javascript:void(0)" class="btn btn-white mb-2 mr-2" rel="0" data-id="50" id="qrcode-btn">' +
                 '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
             );
+
+            <?php if (!in_array($user_role, array(8))): ?>
+
+                $("div.dt-buttons").append(`<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddMachine"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add
+                    <?= $dylabels->resource_label; ?></button>`);
+
+                $("div.dt-buttons").append(
+                    '<a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white mb-2 mr-2" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                );
+                <?php if ($company_id == 78) { ?>
+                    $("div.dt-buttons").append(
+                        '<a href="<?= site_url(); ?>admin/formviaform/report/machinehistory/list" class="btn btn-white mb-2 mr-2"><?= $dylabels->resource_label; ?> History Card</a>'
+                    );
+                <?php } ?>
+            <?php endif; ?>
         },
         "drawCallback": function( settings ) {
             page_limit = settings.oAjaxData.length;
@@ -1040,7 +1100,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
 
-    $("#btnAddMachine").on("click", function (e) {
+    // $("#btnAddMachine").on("click", function (e) {
+    $(document).on("click", "#btnAddMachine", function (e) {
         e.preventDefault();
         addEditMachine();
     });

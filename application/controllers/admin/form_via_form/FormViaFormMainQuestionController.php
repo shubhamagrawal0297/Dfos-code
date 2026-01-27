@@ -4368,6 +4368,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             //$worksheet = $object->getActiveSheet();
             $worksheet = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
             //@mitesh@20012026#PQCS_Material_Vendor_validation
             $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id);
 
@@ -5475,6 +5482,19 @@ class FormViaFormMainQuestionController extends CI_Controller
             $worksheet = $object->getSheetByName($sheet_name2);
             $worksheet1 = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            else if(!$worksheet1)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
             //@mitesh@20012026#PQCS_Material_Vendor_validation
             $this->validatePQCSMaterialVendor($worksheet1,$fvf_main_form_id);
 
@@ -6372,6 +6392,19 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $worksheet = $object->getSheetByName($sheet_name2);
             $worksheet1 = $object->getSheetByName($sheet_name);
+
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            else if(!$worksheet1)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
 
             //@gunjan@25072024 - Validation for  PQCS 2 starts here
             if (!$object->sheetNameExists($sheet_name) && !$object->sheetNameExists($sheet_name2)) {
@@ -7518,6 +7551,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             $sheet_name = 'PQCS_1';
             $worksheet = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
 
             if (!$object->sheetNameExists($sheet_name)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
