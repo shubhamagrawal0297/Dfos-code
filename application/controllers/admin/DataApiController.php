@@ -1341,7 +1341,8 @@ PHP;
         }
 
         if($requested_method == 'INSERT'){
-            $arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
+            //$arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
+            $arguments_code .= '$jsonFormData = $this->ci->input->raw_input_stream;' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
         }
         if($requested_method == 'QR'){
