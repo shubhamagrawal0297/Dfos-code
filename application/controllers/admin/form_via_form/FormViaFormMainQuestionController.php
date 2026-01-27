@@ -5477,13 +5477,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             if(!$worksheet)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file.');
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
             else if(!$worksheet1)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file.');
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
