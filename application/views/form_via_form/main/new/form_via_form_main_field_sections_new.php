@@ -473,7 +473,14 @@ if ($mainform_data->is_informationform == 1) {
                                         </a>
                                     </span>
                                     <span class="comp_txt">
-                                        <div class="dropdown mt-2">
+                                        <div class="dropdown mt-2" style="display: flex; gap: 10px;">
+                                        
+                                            <!-- @kiran@27012026#conditionalsectionopen - add section questions button -->
+                                            <a href="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/create_question/<?=$section->fvf_main_form_id;?>/<?= $section->fvf_section_id; ?>" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill">
+                                                <img src="<?= site_url(); ?>assets/image_used/Addicongray.svg" class="mt-2">
+                                            </a>
+                                            <!-- end@kiran -->
+
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                                 <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                             </a>

@@ -590,9 +590,10 @@ class FormQuestionCreateController extends CI_Controller {
         $is_conditional_section_qn = $this->input->post('is_conditional_section_qn');
         
         // Update main question field if it has viewtype (Radio specific)
-        if ($answer_type === 'Radio' && isset($radio_viewtype)) {
+        if ($answer_type === 'Radio') {
             $update_data = [
                 'radio_viewtype' => $radio_viewtype ? 1 : 0,
+                'is_conditional_section_qn' => $is_conditional_section_qn ? 1 : 0,
                 'updated_at' => CURRENT_DATETIME
             ];
             $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);

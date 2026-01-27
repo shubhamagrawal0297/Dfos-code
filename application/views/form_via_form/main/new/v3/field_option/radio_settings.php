@@ -74,7 +74,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
 <div class="p-4">
     <!-- Radio View Type -->
     <div class="row mb-4">
-        <div class="col-md-12">
+        <div class="col-md-3">
             <div class="form-group">
                 <div class="m-checkbox-inline">
                     <label class="m-checkbox m-checkbox--brand">
@@ -86,6 +86,22 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                 </div>
             </div>
         </div>
+        <!-- //@kiran@20012026#conditionalsectionopen -->
+        <?php if($formData->enable_conditional_sections == 1): ?>
+        <div class="col-md-6">
+            <div class="form-group">
+                <div class="m-checkbox-inline">
+                    <label class="m-checkbox m-checkbox--brand">
+                        <input type="checkbox" value="1" name="is_conditional_section_qn"  
+                            <?= (isset($question_data->is_conditional_section_qn) && $question_data->is_conditional_section_qn == 1) ? "checked" : ''; ?> />
+                        Is Conditional Section Question <small>(Skipping sections)</small>
+                        <span style="top:0px;"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+        <!-- end -->
     </div>
 
     <!-- Radio Options Table -->
@@ -101,6 +117,11 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                     <th>Enable Color Code</th>
                     <th>Select Color</th>
                     <th>Action</th>
+                    <!-- @kiran@20012026#conditionalsectionopen -->
+                    <?php if ($allow_next_section_selection): ?>
+                        <th>Conditional Section <small>(Only selected section will be required)</small></th>
+                    <?php endif; ?>
+                    <!-- end@kiran@20012026#conditionalsectionopen -->
                 </tr>
             </thead>
             <tbody>
@@ -185,6 +206,20 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                     <i class="la la-trash"></i>
                                 </button>
                             </td>
+                            <!-- @kiran@20012026#conditionalsectionopen -->
+                            <?php if ($allow_next_section_selection): ?>
+                                <td>
+                                    <div class="form-group mb-0">
+                                        <select name="next_section_id[<?= $ovalue->ans_option_id ?>]" class="form-control m-select2" data-placeholder="Select Section">
+                                            <option value="">Select Section</option>
+                                            <?php foreach ($sections as $section): ?>
+                                                <option value="<?= $section->fvf_section_id ?>" <?= isset($ovalue->next_section_id) && $ovalue->next_section_id == $section->fvf_section_id ? 'selected' : ''; ?>><?= $section->fvf_section_name ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
+                            <!-- end@kiran@20012026#conditionalsectionopen -->
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
