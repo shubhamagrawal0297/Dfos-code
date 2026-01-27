@@ -405,7 +405,7 @@ class DataApiController extends CI_Controller
             $formData = trim(stripslashes($matches[1]));
         }
 
-        if ($requested_method == 'VALIDATION') {
+        if (in_array($requested_method, array('QR', 'VALIDATION') )) {
             // Extract Query
             if (preg_match_all('/<!--\s*Write your query here\s*-->(.*?)<!--\s*End your query\s*-->/s', $code, $matches)) {
                 //$query = trim($matches[1]);
@@ -428,7 +428,9 @@ class DataApiController extends CI_Controller
                     }
 
                     // Build query execution sections
-                    $snippet = $this->replaceQueryParameters($snippet, $formData);
+                    if (in_array($requested_method, array('VALIDATION') )) {
+                        $snippet = $this->replaceQueryParameters($snippet, $formData);
+                    }
 
                     //$code = $snippet; // Use the last snippet found
                     $querySections .= "
@@ -513,13 +515,17 @@ class DataApiController extends CI_Controller
                     $conditionBlock = trim($conditionBlock);
                     
                     // Process the condition for repeated questions
-                    $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData, $querySections);
+                    if (in_array($requested_method, array('VALIDATION') )) {
+                        $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData, $querySections);
+                    } else {
+                        $processedCondition = $conditionBlock;
+                    }
                     $modifiedCode .= $processedCondition . "\n";
                 }
                 
             }
         }
-
+        //echo '<pre>';print_r($querySections);die;
         if ($requested_method == 'POST') {
             // Remove the entire form data section including comments
             $pattern = '/<!--\s*Write form data\s*-->.*?<!--\s*End form data\s*-->/s';
