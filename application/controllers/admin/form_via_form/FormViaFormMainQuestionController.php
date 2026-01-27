@@ -5475,6 +5475,19 @@ class FormViaFormMainQuestionController extends CI_Controller
             $worksheet = $object->getSheetByName($sheet_name2);
             $worksheet1 = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            else if(!$worksheet1)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
             //@mitesh@20012026#PQCS_Material_Vendor_validation
             $this->validatePQCSMaterialVendor($worksheet1,$fvf_main_form_id);
 
