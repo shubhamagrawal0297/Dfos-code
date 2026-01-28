@@ -207,7 +207,7 @@
         
         
         // ZPL command for detailed material identification label
-        const zpl = `
+        /*const zpl = `
                     ^XA
                     ^PW1181
                     ^LL591
@@ -275,6 +275,74 @@
                     ^FDNet Wt: ${net_weight} KG^FS
 
                     
+
+                    ^XZ
+        `;*/
+
+        const zpl = `
+                    ^XA
+                    ^PW700
+                    ^LL350
+                    ^LH0,0
+                    ^LS0
+                    ^CI28
+                    ^MD15   // Darker print
+
+                    // Outer border - adjusted to fit within print width
+                    ^FO5,20
+                    ^GB690,320,4^FS
+
+                    // Header
+                    ^FO20,40
+                    ^A0N,40,40
+                    ^FDMATERIAL IDENTIFICATION LABEL^FS
+
+                    // Header underline
+                    ^FO5,85
+                    ^GB670,4,4^FS
+
+                    // QR Code (reduced size)
+                    ^FO30,110
+                    ^BQN,2,5
+                    ^FDLA,${qrString}^FS
+
+                    // Vertical divider
+                    ^FO180,100
+                    ^GB4,180,4^FS
+
+                    // Right-side text
+                    ^FO200,110
+                    ^A0N,28,28
+                    ^FDMaterial Description: ${materical_description}^FS
+
+                    ^FO200,145
+                    ^A0N,25,25
+                    ^FDP.O. No.: ${po_number}^FS
+
+                    ^FO200,175
+                    ^A0N,25,25
+                    ^FDMaterial Code: ${material_code}^FS
+
+                    ^FO200,210
+                    ^A0N,25,25
+                    ^FDBatch No.: ${batch_number}^FS
+
+                    // Bottom divider
+                    ^FO10,280
+                    ^GB685,4,4^FS
+
+                    // Weight information - positioned higher and with proper spacing
+                    ^FO20,295
+                    ^A0N,22,22
+                    ^FDTare Wt: ${tare_weight} KG^FS
+
+                    ^FO250,295
+                    ^A0N,22,22
+                    ^FDGross Wt: ${gross_weight} KG^FS
+
+                    ^FO480,295
+                    ^A0N,22,22
+                    ^FDNet Wt: ${net_weight} KG^FS
 
                     ^XZ
         `;
