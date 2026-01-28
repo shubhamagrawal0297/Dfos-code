@@ -102,6 +102,48 @@ $this->load->view("layout/header");
         margin-right : 0 !important;
     }
 </style>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
 $(document).ready(function(){

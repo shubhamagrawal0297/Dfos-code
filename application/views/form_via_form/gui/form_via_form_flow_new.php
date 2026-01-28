@@ -392,7 +392,7 @@ $this->load->view("layout/header");
     <div class="row">
 		<div class="col-md-12">
             <!-- bg-white -->
-			<div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
+			<div class="m-portlet m-portlet--mobile  rounded-12">
 				<!-- <div class="m-portlet__head bg-white">
 					<div class="m-portlet__head-caption">
 						<div class="m-portlet__head-title" style="width:100%;">
@@ -748,7 +748,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <style>
-     /* @Nilesh@16012026#-responsive new design  */
+    /* @Nilesh@16012026#-responsive new design  */
     /* This will cover mobile (like iPhone 14 Pro Max) up to Tablet */
     @media screen and (min-width: 320px) and (max-width: 750px) {
         #sort_order {
@@ -769,10 +769,17 @@ $this->load->view("layout/header");
         }
         div.dt-buttons{
             float: right !important;
-            margin-top: 0.5em;
+            margin-bottom: 10px;
+            /* margin-top: 0.5em; */
         }
         .modal-content-560width {
             width: 390px !important;
+        }
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        #sample_1_filter{
+            margin-top: 2px;
         }
     }
     /* end */

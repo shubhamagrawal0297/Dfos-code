@@ -16,6 +16,7 @@ if (file_exists(FCPATH . 'vendor/autoload.php')) {
 class FormViaFormMainQuestionController extends CI_Controller
 {
 
+    protected $module_name;
     public function __construct()
     {
         parent::__construct();
@@ -32,7 +33,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
-
+        $this->module_name = $this->session->userdata("is_user_logged_in")['module_name'];
         $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
@@ -4368,6 +4369,16 @@ class FormViaFormMainQuestionController extends CI_Controller
             //$worksheet = $object->getActiveSheet();
             $worksheet = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            //@mitesh@20012026#PQCS_Material_Vendor_validation
+            $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id);
+
             if (!$object->sheetNameExists($sheet_name)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
                 $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file.'); //echo "last555";
@@ -5472,6 +5483,22 @@ class FormViaFormMainQuestionController extends CI_Controller
             $worksheet = $object->getSheetByName($sheet_name2);
             $worksheet1 = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            else if(!$worksheet1)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            //@mitesh@20012026#PQCS_Material_Vendor_validation
+            $this->validatePQCSMaterialVendor($worksheet1,$fvf_main_form_id);
+
             //@gunjan@25072024 - Validation for  PQCS 2 starts here
             if (!$object->sheetNameExists($sheet_name) && !$object->sheetNameExists($sheet_name2)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
@@ -6366,6 +6393,19 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $worksheet = $object->getSheetByName($sheet_name2);
             $worksheet1 = $object->getSheetByName($sheet_name);
+
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            else if(!$worksheet1)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
 
             //@gunjan@25072024 - Validation for  PQCS 2 starts here
             if (!$object->sheetNameExists($sheet_name) && !$object->sheetNameExists($sheet_name2)) {
@@ -7512,6 +7552,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             $sheet_name = 'PQCS_1';
             $worksheet = $object->getSheetByName($sheet_name);
 
+            if(!$worksheet)
+            {
+                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
 
             if (!$object->sheetNameExists($sheet_name)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
@@ -9262,5 +9308,42 @@ class FormViaFormMainQuestionController extends CI_Controller
                 log_message('error', 'PQCS error for form ID '.$fvf_main_form_id.' : '.$e->getMessage());
             }
         }
+    }
+
+    //@mitesh@20012026#PQCS_Material_Vendor_validation
+    public function validatePQCSMaterialVendor($worksheet,$fvf_main_form_id)
+    {
+        $cellAddress = 'B3';
+        $cellValue = trim($worksheet->getCell($cellAddress)->getValue());
+
+        $materials = array_map('trim', explode(',', $cellValue));
+        
+        if (empty($materials)) {
+            return false;
+        }
+
+        $totalMaterial = count($materials);
+
+        $whereInString = '"' . implode('","', $materials) . '"';
+
+        $parts = explode('-', $this->module_name);
+        $number = trim($parts[0]);
+
+        $query = "SELECT COUNT(DISTINCT p.material) AS is_valid FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material IN ($whereInString) AND p.status = 1 AND p.deleted_at IS NULL";
+        //log_message("info","Query = ".$query);
+        
+        $result = $this->db->query($query);
+
+        if($result->row()->is_valid == $totalMaterial)
+        {
+            return true;
+        }
+        else
+        {
+            $this->session->set_flashdata('error', 'Vendor code '.$number.' does not have material ' . $cellValue . ' in the database.');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+        
     }
 }

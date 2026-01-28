@@ -17,11 +17,6 @@ $this->load->view("layout/header");
     <!-- End Sub header @bhavesh -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <!-- <button type="button" class="btn btn-default" id="btnAddMaterialtag" style="float:right;margin-bottom: 4px; background-color: #299781;"> <span style="color: #FFF;">Add Material Tag </span></button>
-            <a href="<?=site_url()?>admin/material/subsku" class="float-right btn btn-primary mr-3">Add Sub SKU</a> &nbsp;&nbsp;
-            <a href="<?=site_url()?>admin/material/type" class="float-right btn btn-blueButton mr-3">Add SKU</a>  -->
-            <!-- <a href="<?=site_url();?>admin/material/csv/add" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a> -->
-            <a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white hidden" style="position: absolute; right: 22px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
@@ -113,6 +108,69 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+
+        /* Stack the Excel button and Search bar */
+        .dt-buttons {
+            width: 100%;
+            justify-content: center;
+            display: block;
+            float: left !important;
+        }
+        
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        .md-filter{
+            position: relative !important;
+            margin-left:0px !important;
+            margin-top:8px !important;
+        }
+        .dataTables_wrapper .dataTables_filter input{
+            width: 100% !important;
+        }
+        .dropdown-menu.dropdown-menu-right{
+            left: 100px !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
+
 <script type="text/javascript">
 $(document).ready(function(){
     //ajaxTableLoad();
@@ -144,6 +202,12 @@ $(document).ready(function(){
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
+        initComplete: function() {
+        //  Append the QR button once the table initializes
+            $("div.dt-buttons").append(
+                '<a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+            );
+        },
         "drawCallback": function( settings ) {
             //$(".material_compatibility").bootstrapSwitch();
         },
