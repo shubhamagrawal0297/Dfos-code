@@ -9827,6 +9827,7 @@ if (!$isQuestionCreationAvailable):
 
     }
 
+    //@mitesh@28012026#question_excel
     function removeExcel(fileName, question_id) {
         let isdelete_c = confirm('Are you sure to remove this excel?');
         if (!isdelete_c) {
