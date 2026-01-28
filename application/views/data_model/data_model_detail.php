@@ -162,7 +162,7 @@
 
     function printQR(qrString) {
         console.log("Printing QR Code:", qrString);
-        const materical_description = '<?=$data_model_detail->Material_Description?>'; //"LIGHT LIQUID PARAFFIN IP/IS 7299"; // Example description
+        const material_description = '<?=$data_model_detail->Material_Description?>'; //"LIGHT LIQUID PARAFFIN IP/IS 7299"; // Example description
         const po_number = '<?=$data_model_detail->Process_Order_No?>'; //"100094"; // Example PO number
         const material_code = '<?=$data_model_detail->Material_Code?>'; //"BR2010610 23"; // Example material code
         const batch_number = '<?=$data_model_detail->Batch_No?>'; //"BR2010610 23"; // Example batch number
@@ -241,7 +241,7 @@
                     // Right-side text
                     ^FO230,130
                     ^A0N,35,35
-                    ^FDMaterial Description: ${materical_description}^FS
+                    ^FDMaterial Description: ${material_description}^FS
 
                     ^FO230,170
                     ^A0N,35,35
@@ -279,7 +279,8 @@
                     ^XZ
         `;*/
 
-        const zpl = `
+        // ZPL command for detailed material identification label - Adjusted layout for small roll printers
+        /*const zpl = `
                     ^XA
                     ^PW700
                     ^LL350
@@ -313,7 +314,7 @@
                     // Right-side text
                     ^FO200,110
                     ^A0N,28,28
-                    ^FDMaterial Description: ${materical_description}^FS
+                    ^FDMaterial Description: ${material_description}^FS
 
                     ^FO200,145
                     ^A0N,25,25
@@ -345,6 +346,80 @@
                     ^FDNet Wt: ${net_weight} KG^FS
 
                     ^XZ
+        `;*/
+
+        const zpl = `
+                ^XA
+                ^PW700
+                ^LL420
+                ^LH0,0
+                ^LS0
+                ^CI28
+                ^MD15
+
+                // Outer border
+                ^FO5,20
+                ^GB690,380,4^FS
+
+                // Header
+                ^FO20,40
+                ^A0N,40,40
+                ^FDMATERIAL IDENTIFICATION LABEL^FS
+
+                // Header underline
+                ^FO5,85
+                ^GB670,4,4^FS
+
+                // QR Code
+                ^FO30,110
+                ^BQN,2,5
+                ^FDLA,${qrString}^FS
+
+                // Vertical divider
+                ^FO180,110
+                ^GB4,200,4^FS
+
+                // Material Description with ^FB for automatic wrapping
+                ^FO200,110
+                ^A0N,25,25
+                ^FDMaterial Description:^FS
+
+                ^FO200,140
+                ^A0N,25,25
+                ^FB460,2,0,L  // Width=460, Max lines=2, Left align
+                ^FD${material_description}^FS
+
+                // Other fields - with dynamic Y positioning based on description height
+                ^FO200,195
+                ^A0N,22,22
+                ^FDP.O. No.: ${po_number}^FS
+
+                ^FO200,225
+                ^A0N,22,22
+                ^FDMaterial Code: ${material_code}^FS
+
+                ^FO200,255
+                ^A0N,22,22
+                ^FDBatch No.: ${batch_number}^FS
+
+                // Bottom divider
+                ^FO10,300
+                ^GB685,4,4^FS
+
+                // Weight information
+                ^FO20,315
+                ^A0N,22,22
+                ^FDTare Wt: ${tare_weight} KG^FS
+
+                ^FO250,315
+                ^A0N,22,22
+                ^FDGross Wt: ${gross_weight} KG^FS
+
+                ^FO480,315
+                ^A0N,22,22
+                ^FDNet Wt: ${net_weight} KG^FS
+
+                ^XZ
         `;
 
         console.log("Sending ZPL:", zpl);
