@@ -3399,7 +3399,7 @@
                     //End Node Label and click event arrangment
                     <?php 
                         if($nvalue->typeName != ''){?>
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').text('<?=$botExitsData->bot_name?>');//@kiran@01072024#botApiImplementation
+                          $('#node-<?=$nvalue->node2?>').find('.botShowText').text(`<?=$botExitsData->bot_name?>`);//@kiran@01072024#botApiImplementation
                           $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="greenColor"></color>');
                         <?php 
                     }?>
