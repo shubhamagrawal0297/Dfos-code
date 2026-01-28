@@ -1503,13 +1503,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             'section_audit_status' => "Pending",
             'section_audit_status_new' => 1
         ];
-        // Check if user is assigned to this section
-        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
-        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)) {
-            $status['section_audit_status_new'] = 3;
-            $status['section_audit_status'] = "Disabled";
-            return $status;
-        }
+        
         // Only check completion status if we have an audit ID
         if ($fvf_main_audit_id) {
             // Check if section is completed
@@ -1542,6 +1536,15 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $status['section_audit_status'] = "Draft";
             }
         }
+
+        // Check if user is assigned to this section //@kiran@28012026 - IF section is completed then anyone can see detail this feature implemented
+        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
+        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex) && $status['section_audit_status_new'] != 2) {
+            $status['section_audit_status_new'] = 3;
+            $status['section_audit_status'] = "Disabled";
+            return $status;
+        }
+
         return $status;
     }
 }
