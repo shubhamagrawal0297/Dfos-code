@@ -31,11 +31,14 @@
             <div class="col-md-12">
                 <div class="form-group">
                     <label class="form-label">Site Filter</label>
-                    <select class="form-control select2" id="site_id_map" style="width: 100%;" multiple <?= !$user_data->site_id ? 'disabled' : ''; ?>>
+                    <select class="form-control select2" id="site_id_map" style="width: 100%;" <?= !$user_data->site_id ? 'disabled' : ''; ?>>
                         <?php
                         if ($user_data->site_id) :
                             $assigned_sites_ex = explode(',', $assigned_data->sites_assigned) ?? array();
                             foreach ($sites as $key => $value) :
+                                if($value->site_id != $user_data->site_id){
+                                    continue; //@kiran@28012026 - Only show the site where user is assigned
+                                }
                         ?>
                                 <option value="<?= $value->site_id; ?>" <?= in_array($value->site_id, $assigned_sites_ex) ? 'selected' : ''; ?>><?= $value->site_name; ?></option>
                         <?php
@@ -127,7 +130,7 @@
             </table>
             <div class="addNewRowDiv">
                 <!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow">Add New Value</strong> -->
-                 <button type="button" class="btn btn-add addNewRow" id="btnAddUser"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+                 <button type="button" class="btn btn-add addNewRow"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
             </div>
         </div>
     </div>
