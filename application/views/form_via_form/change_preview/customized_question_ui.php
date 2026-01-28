@@ -80,7 +80,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Question</th>
-                                <th>UI Options</th>
+                                <th class="text-center">UI Options</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -93,7 +93,12 @@
                                 ?>
                                 <tr>
                                     <td><?= $key+1 ?></td>
-                                    <td>
+                                    <td style="width: 100%;
+                                        max-width: 100%;
+                                        word-break: break-word;
+                                        white-space: normal;
+                                        overflow-wrap: break-word;"
+                                        title="<?= $question->fvf_main_field_name ?> (<?= $question->fvf_main_field_type ?>)">
                                         <?= $question->fvf_main_field_name ?> (<?= $question->fvf_main_field_type ?>)
                                     </td>
 
