@@ -1982,6 +1982,7 @@ class SiteFunction extends CI_Model
         $arr_val['image'] = array("png", "jpg", "jpeg","svg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
+        $arr_val['excel'] = array("xlsx", "xls"); //@mitesh@27012026#question_excel
         $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
         $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);

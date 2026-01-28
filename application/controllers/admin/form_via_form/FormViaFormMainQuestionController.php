@@ -2128,6 +2128,27 @@ class FormViaFormMainQuestionController extends CI_Controller
         return 1;
     }
 
+    /*
+    *   Remove uploaded excel
+    *   @mitesh@28012026#question_excel
+    */
+    public function removeQuestionInfoExcel()
+    {
+        $question_id = $this->input->post('question_id');
+        $fileName = $this->input->post('fileName');
+        if (!$question_id || !$fileName) {
+            return false;
+        }
+        $upload_file_option = 'uploads/form_via_form/question_excel/' . $fileName;
+        if (file_exists($upload_file_option)) {
+            unlink($upload_file_option);
+        }
+
+        $update_im = array("fvf_main_field_excel" => NULL);
+        $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $question_id, $update_im);
+        return 1;
+    }
+
     /*  Remove image from database and files
      *   Created By: Vipin 
      *   Created At: 02June2023
@@ -2854,6 +2875,27 @@ class FormViaFormMainQuestionController extends CI_Controller
                         if ($_FILES['fvf_main_field_pdf']['name']) {
                             $upload_path = 'uploads/form_via_form/question_pdf/' . date('Y/m/d') . '/';
                             $insert_question['fvf_main_field_pdf'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_pdf');
+                        }
+                    }
+                }
+            }
+
+            //@mitesh@27012026#question_excel
+            if (!empty($_FILES['question_excel']['name'][$qkey])) {
+                //vipin@22062023
+                $valid_pdf = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_excel']['name'][$qkey], 'excel');
+                if ($valid_pdf) {
+                    if ($_FILES['question_excel']['size'][$qkey] <= 10485760) {
+                        $_FILES['fvf_main_field_excel'] = array(
+                            'name' => $_FILES['question_excel']['name'][$qkey],
+                            'type' => $_FILES['question_excel']['type'][$qkey],
+                            'tmp_name' => $_FILES['question_excel']['tmp_name'][$qkey],
+                            'error' => $_FILES['question_excel']['error'][$qkey],
+                            'size' => $_FILES['question_excel']['size'][$qkey]
+                        );
+                        if ($_FILES['fvf_main_field_excel']['name']) {
+                            $upload_path = 'uploads/form_via_form/question_excel/' . date('Y/m/d') . '/';
+                            $insert_question['fvf_main_field_excel'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_excel');
                         }
                     }
                 }
