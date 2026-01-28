@@ -2613,7 +2613,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     }
                                                                                                     ?>
 
-                                                                                                    <span style="float: none;<?= $is_display_p ?>"><a href="<?=$question_excel?>" target="_blank"> (View Excel)</a></span>
+                                                                                                    <span style="float: none;<?= $is_display_p ?>" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank"> (View Excel)</a></span>
                                                                                                     <span style="float: right;<?= $is_display_p ?>" id="removeExcelIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeExcel('<?= $qvalue->fvf_main_field_excel ?>','<?= $qvalue->question_id ?>')">Remove Excel</a></span>
                                                                                                     <input class="form-control m-input" accept=".xlsx,.xls" type="file" value="" name="question_excel[<?= $qvalue->question_id ?>]" id="questionInfoExcel<?= $qvalue->question_id ?>">
 
@@ -9845,12 +9845,13 @@ if (!$isQuestionCreationAvailable):
                 success: function(data) {
                     $('input[name="existing_question_excel[' + question_id + ']"]').val('');
                     $("#removeExcelIcon" + question_id).css("display", "none");
+                    $("#viewExcelIcon" + question_id).css("display", "none");
                 }
             });
         }
-        $('input[name="existing_question_excel[' + question_id + ']"]').val('');
-        $("#removeExcelIcon" + question_id).css("display", "none");
-
+        // $('input[name="existing_question_excel[' + question_id + ']"]').val('');
+        // $("#removeExcelIcon" + question_id).css("display", "none");
+        // $("#viewExcelIcon" + question_id).css("display", "none");
     }
 
     function removePDF19062024(fileName, question_id) {
