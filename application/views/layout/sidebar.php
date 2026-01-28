@@ -97,6 +97,14 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				'module_id' => $module_id
 			)
 		);
+
+		$my_form_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+			array(
+				'labelKey' => 'my_forms',
+				'module_id' => $module_id,
+				'company_id' => $company_id,
+			)
+		);
 	}
 	// end
 
@@ -1590,7 +1598,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<span class="m-menu__item-here"></span>
 							<i class="m-menu__link-icon flaticon-list-1"></i>
 							<span class="m-menu__link-text">
-								My Forms
+								<?=$my_form_label_data->label_name;?>
 							</span>
 						</a>
 					</li>
