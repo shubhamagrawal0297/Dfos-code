@@ -58,7 +58,7 @@ $login_logo = $logo_data['login_logo'];
 						Hello!!
 					</p>
 					<p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
-						Sign In To Admin
+						Sign In
 					</p>
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
