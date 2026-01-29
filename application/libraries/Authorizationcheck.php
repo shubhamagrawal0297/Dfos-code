@@ -35,6 +35,7 @@ class Authorizationcheck {
             return false;
         endif;
 
+        $api_version = getHeaderDataByName("api_version"); //@kiran@29012026#headernamechangephpfpm
         $tokenData->api_version = $api_version;//@kiran@090124-api-version-4
         
         return $tokenData;

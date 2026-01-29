@@ -38,7 +38,8 @@ class CompanySelectionControllerApi extends REST_Controller
             endif;
 
             $headers = $this->input->request_headers();
-            $platform_type = $headers['platform_type'];
+            //$platform_type = $headers['platform_type'];
+            $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
 
             $this->db->from('companies c')
                 ->select('u.user_id,CONCAT(u.firstname," ",u.lastname) as username,c.company_id,c.company_name,u.user_role,c.company_logo,u.email,u.Authorization')

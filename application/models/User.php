@@ -1526,8 +1526,9 @@ class User extends CI_Model
         }
 
         // Get platform type from request headers
-        $headers = $this->input->request_headers();
-        $platform_type = $headers['platform_type'] ?? null;
+        //$headers = $this->input->request_headers();
+        //$platform_type = $headers['platform_type'] ?? null;
+        $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
 
         // Build query to count valid company associations
         $this->db->from("users u")
@@ -1631,8 +1632,9 @@ class User extends CI_Model
     //@kiran@08052025 - Social login user data api #socialloginenable
     public function getSocialUserDataApi($email) {
         // Get platform type from request headers
-        $headers = $this->input->request_headers();
-        $platform_type = $headers['platform_type'] ?? null;
+        //$headers = $this->input->request_headers();
+        //$platform_type = $headers['platform_type'] ?? null;
+        $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
     
         // Build the base query
         $this->db->select('u.*')
