@@ -421,7 +421,8 @@ class BotModel extends CI_Model{
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = $airflowQaURL.'/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            // $botUrl = $airflowQaURL.'/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            $botUrl = $airflowQaURL.'/api/v1/dags/fvf_bot_2/dagRuns'; //@mitesh@29012026
             $param_conf = (object)$arg;
             
             $data = (object) array(
