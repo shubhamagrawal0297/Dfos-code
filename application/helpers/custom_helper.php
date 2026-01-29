@@ -304,6 +304,5 @@ if(!function_exists('getHeaderDataByName')) {
 
         return isset($headers[$name]) ? $headers[$name] : null;
     }
-    //end@kiran@29012026#headernamechange
-
 }
+//end@kiran@29012026#headernamechange
