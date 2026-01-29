@@ -290,10 +290,10 @@ if(!function_exists('getHeaderDataByName')) {
         $headers = function_exists('getallheaders') ? getallheaders() : [];
 
         $map = [
-            'platform_type' => ['X-Platform-Type','platform_type'],
-            'login_method'  => ['X-Login-Method','login_method'],
-            'api_version'   => ['X-Api-Version','api_version'],
-            'user_id'       => ['X-User-Id','user_id'],
+            'platform_type' => ['X-Platform-Type','x-platform-type','platform_type'],
+            'login_method'  => ['X-Login-Method','x-login-method','login_method'],
+            'api_version'   => ['X-Api-Version','x-api-version','api_version'],
+            'user_id'       => ['X-User-Id','x-user-id','user_id'],
         ];
 
         if (isset($map[$name])) {
