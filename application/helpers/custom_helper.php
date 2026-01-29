@@ -283,3 +283,27 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
         return $flag;
     }
 }
+//@kiran@29012026#headernamechange - Improvement - Headers parameter name to be changed for PHP FPM - Admin & API
+if(!function_exists('getHeaderDataByName')) {
+    function getHeaderDataByName($name) {
+
+        $headers = function_exists('getallheaders') ? getallheaders() : [];
+
+        $map = [
+            'platform_type' => ['X-Platform-Type','platform_type'],
+            'login_method'  => ['X-Login-Method','login_method'],
+            'api_version'   => ['X-Api-Version','api_version'],
+            'user_id'       => ['X-User-Id','user_id'],
+        ];
+
+        if (isset($map[$name])) {
+            foreach ($map[$name] as $h) {
+                if (isset($headers[$h])) return $headers[$h];
+            }
+        }
+
+        return isset($headers[$name]) ? $headers[$name] : null;
+    }
+    //end@kiran@29012026#headernamechange
+
+}
