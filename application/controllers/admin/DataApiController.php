@@ -1239,7 +1239,12 @@ class {$className}
         try {
             // Validate token
             if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
-                $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+
+                if(!$this->user_id && !$user_id){
+                    $user_id = getHeaderDataByName("user_id"); //@kiran@29012026#headernamechangephpfpm
+                }
+                
+                $decodedToken = $this->Sitefunction->validateHeaderToken($token ?? $this->token, $user_id ?? $this->user_id);
                 if (!$decodedToken) {
                     http_response_code(401);
                     header('Content-Type: application/json');
