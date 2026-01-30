@@ -39,6 +39,7 @@ class Worker extends CI_Controller
 
             $this->db->where('id', $job->id)->update('jobs', [
                 'status'     => 'processing',
+                'attempts'   => $job->attempts + 1,
                 'updated_at' => date('Y-m-d H:i:s')
             ]);
 
