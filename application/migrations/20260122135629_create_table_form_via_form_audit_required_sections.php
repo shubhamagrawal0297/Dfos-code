@@ -30,11 +30,6 @@ class Migration_Create_table_form_via_form_audit_required_sections extends CI_Mi
                     'constraint' => 11,
                     'null' => TRUE
                 ],
-                'skipped_at' => [
-                    'type' => 'DATETIME',
-                    'null' => TRUE,
-                    'comment' => 'When section was skipped'
-                ],
                 'created_at' => [
                     'type' => 'DATETIME',
                     'default' => NULL

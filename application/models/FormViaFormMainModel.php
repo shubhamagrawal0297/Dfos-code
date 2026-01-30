@@ -3148,6 +3148,13 @@ Class FormViaFormMainModel extends CI_Model
             return false;
         }
 
+        //Insert Current Section in Required Section
+        $this->insertRequiredSection([
+            "form_id" => $form_id,
+            "audit_id" => $audit_id,
+            "section_id" => $section_id
+        ]);
+
         // Check for conditional question
         $conditionalQuestion = $this->getConditionalQuestion([
             "form_id" => $form_id,
@@ -3223,6 +3230,19 @@ Class FormViaFormMainModel extends CI_Model
             "section_id" => $arg['section_id'],
             "created_at" => CURRENT_DATETIME
         ];
+        //Check is already exists then skip
+        $checkSection = $this->db->select('id')
+            ->from('form_via_form_audit_required_sections')
+            ->where('form_id',$arg['form_id'])
+            ->where('audit_id',$arg['audit_id'])
+            ->where('section_id',$arg['section_id'])
+            ->where('deleted_at',null)
+            ->limit(1)
+            ->get()
+            ->row();
+        if($checkSection){
+            return false;
+        }
         $this->Sitefunction->insertData('form_via_form_audit_required_sections',$data);
     }
     function getConditionalQuestion($arg){
