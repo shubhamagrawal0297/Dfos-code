@@ -42,7 +42,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             // $pagelimit = 10;
             $pagelimit = $pagelimit  ? $pagelimit  : 10; //Maulik@13062024 changing pagelimit parameter in case of table view
@@ -310,7 +311,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 15;
             $arg = (object) array(
@@ -614,7 +616,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
             
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -874,7 +877,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(

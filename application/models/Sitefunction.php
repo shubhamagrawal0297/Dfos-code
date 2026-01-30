@@ -1101,7 +1101,7 @@ class SiteFunction extends CI_Model
         ];
 
         if ($header && isset($header['filter_json'])) {
-            $curlHeader[] = 'filter_json: ' . $header['filter_json'];
+            $curlHeader[] = 'X-Filter-Json: ' . $header['filter_json'];
         }
 
         switch ($method) {

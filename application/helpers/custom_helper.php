@@ -294,6 +294,7 @@ if(!function_exists('getHeaderDataByName')) {
             'login_method'  => ['X-Login-Method','x-login-method','login_method'],
             'api_version'   => ['X-Api-Version','x-api-version','api_version'],
             'user_id'       => ['X-User-Id','x-user-id','user_id'],
+            'filter_json'   => ['X-Filter-Json','x-filter-json','filter_json'],
         ];
 
         if (isset($map[$name])) {
