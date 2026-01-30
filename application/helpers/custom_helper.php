@@ -235,7 +235,7 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
     }
 }
 
-if (!function_exists('isStagingUrl')) { //@mitesh@18032025 - For Login and other page logo URL
+if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
     function isPhpFpmRequest()
     {
         $server = ['staging.dfos.co'];
