@@ -92,21 +92,21 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
     <?php endif; ?>
     <!-- end -->
     <!-- Dropdown Options Table -->
-    <div class="table-responsive">
-        <table class="table table-bordered mb-0" id="radioOptionTable_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" style="width: 100% !important;">
+    <div class="table-responsive" style="overflow-x: auto;">
+        <table class="table table-bordered mb-0" id="radioOptionTable_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>"  style="width: 100% !important; min-width: 1000px;">
             <thead>
                 <tr>
-                    <th>Dropdown Name</th>
-                    <th>Dropdown Value</th>
-                    <th>Image</th>
-                    <th>Is NotOk</th>
-                    <th>Is Remark Req</th>
-                    <th>Enable Color Code</th>
-                    <th>Select Color</th>
-                    <th>Action</th>
+                    <th style="min-width: 300px;word-break: break-word;">Dropdown Name</th>
+                    <th style="min-width: 100px;word-break: break-word;">Dropdown Value</th>
+                    <th style="min-width: 200px;word-break: break-word;">Image</th>
+                    <th style="min-width: 100px;word-break: break-word;">Is NotOk</th>
+                    <th style="min-width: 100px;word-break: break-word;">Is Remark Req</th>
+                    <th style="min-width: 100px;word-break: break-word;">Enable Color Code</th>
+                    <th style="min-width: 100px;word-break: break-word;">Select Color</th>
+                    <th style="min-width: 100px;word-break: break-word;">Action</th>
                     <!-- @kiran@20012026#conditionalsectionopen -->
                     <?php if ($allow_next_section_selection): ?>
-                        <th>Conditional Section <small>(Only selected section will be required)</small></th>
+                        <th style="min-width: 300px;word-break: break-word;">Conditional Section <small>(Only selected section will be required)</small></th>
                     <?php endif; ?>
                     <!-- end@kiran@20012026#conditionalsectionopen -->
                 </tr>

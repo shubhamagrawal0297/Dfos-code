@@ -15,6 +15,9 @@
         margin-top:10px !important;
         margin-bottom:10px !important;
     }
+    .select2-dropdown {
+        z-index:99999 !important;
+    }
 </style>
 <div class="modal fade settingsModalDiv" id="settingsModal_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" tabindex="-1" role="dialog" aria-labelledby="settingsModalLabel_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 90% !important; margin: 0 auto !important; margin-top: 0 !important; margin-bottom: 0 !important;">
