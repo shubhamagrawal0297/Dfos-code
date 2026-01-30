@@ -2401,7 +2401,10 @@ class SiteFunction extends CI_Model
             $jobId = $this->db->insert_id();
             
             //Process the Job
-            //$this->Sitefunction->processJob($jobId);
+            if(!isPhpFpmRequest()) //It will process the job in cli if it is not a php fpm request
+            {
+                $this->Sitefunction->processJob($jobId);
+            }
             //end@mitesh@19112025
         }
     }
