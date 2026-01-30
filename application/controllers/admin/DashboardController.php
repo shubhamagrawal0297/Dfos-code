@@ -1011,6 +1011,50 @@ class DashboardController extends CI_Controller
                 $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
             }
 
+            // @Nilesh@30012026#defualt label disable inserted for process module only
+            if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'form_via_form') {
+
+                // Define the slugs you want to fetch
+                $slugs = [
+                    "tab_nc", 
+                    "tab_subform", 
+                    "tab_nc_approval", 
+                    "tab_audit_approval", 
+                    "tab_nc_audit_approval", 
+                    "tab_nc_assign",
+                    "show_nextsecondary_ttmcard"
+                ];
+
+                $insert_label_default_array = [];
+
+                foreach ($slugs as $slug) {
+                    $label_data = $this->SitefunctionIot->get_data_by_id("new_dynamic_label", "label_slug", $slug, "id,label_name")[0] ?? null;
+
+                    $label_name = $slug != 'show_nextsecondary_ttmcard' ? $label_data->label_name : 'Next Form';
+
+                    if (!empty($label_data)) {
+                        $insert_label_default_array[] = [
+                            'dynamic_label_id'  => $label_data->id,
+                            'module_id'         => $data_insert_id,
+                            'company_id'        => $this->company_id,
+                            'web_name'          => $label_name,
+                            'app_name'          => $label_name,
+                            'is_column_display' => 0,
+                            'created_at'        => CURRENT_DATETIME,
+                            'updated_at'        => CURRENT_DATETIME
+                        ];
+                    }
+                }
+
+                // Perform a single batch insert if data exists
+                if (!empty($insert_label_default_array)) {
+                    // Use insertBatch if your framework supports it, otherwise loop the array here
+                    $this->db->insert_batch('new_dynamic_label_modulwise', $insert_label_default_array);
+                }
+
+            }
+            // end
+
             $this->db->trans_commit();
 
             echo json_encode([
