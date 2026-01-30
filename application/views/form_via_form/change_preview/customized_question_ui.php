@@ -44,6 +44,14 @@
     #questionsTable_wrapper .dataTables_length select {
         height: 32px !important;
     }
+
+    .fixed-width-ui {
+        width: 100%  !important;
+        max-width: 100% !important;
+        word-break: break-word !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+    }
 </style>
 
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
@@ -80,7 +88,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Question</th>
-                                <th>UI Options</th>
+                                <th class="text-center">UI Options</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -93,7 +101,7 @@
                                 ?>
                                 <tr>
                                     <td><?= $key+1 ?></td>
-                                    <td>
+                                    <td class="fixed-width-ui">
                                         <?= $question->fvf_main_field_name ?> (<?= $question->fvf_main_field_type ?>)
                                     </td>
 

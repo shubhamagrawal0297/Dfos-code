@@ -383,6 +383,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $pdf_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/question_pdf/" . $question->fvf_main_field_pdf;
                         $question->fvf_main_field_pdf = file_exists($pdf_url) ?  site_url() . $pdf_url : "";
                     }
+                    
+                    //@mitesh@28012026#question_excel
+                    if ($question->fvf_main_field_excel) {
+                        $excel_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/question_excel/" . $question->fvf_main_field_excel;
+                        $question->fvf_main_field_excel = file_exists($excel_url) ?  site_url() . $excel_url : "";
+                    }
 
                     //Clone Audit
                     $question->answer_object = null; //@kiran@08082024#saveasdraftapikiran - Changed default value from object to false

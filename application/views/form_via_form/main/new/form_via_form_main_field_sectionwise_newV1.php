@@ -2595,6 +2595,33 @@ if (!$isQuestionCreationAvailable):
                                                                                                     <embed <?= $cond_p; ?> type="application/pdf" height="400px" width="100%" id="pdfpreview<?= $qvalue->question_id ?>">
                                                                                                 </div>
                                                                                             </div>
+
+                                                                                            <!-- @mitesh@27012026#question_excel -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Question Excel
+                                                                                                    </label>
+                                                                                                    <?php $is_display_p = '';
+                                                                                                    if (empty($qvalue->fvf_main_field_excel)) {
+                                                                                                        $is_display_p = 'display:none;';
+                                                                                                    } 
+
+                                                                                                    $question_excel = "";
+                                                                                                    if (isset($qvalue) && $qvalue->fvf_main_field_excel != "") {
+                                                                                                        $question_excel = site_url() . 'uploads/form_via_form/question_excel/' . $qvalue->fvf_main_field_excel;
+                                                                                                    }
+                                                                                                    ?>
+
+                                                                                                    <span style="float: none;<?= $is_display_p ?>" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank"> (View Excel)</a></span>
+                                                                                                    <span style="float: right;<?= $is_display_p ?>" id="removeExcelIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeExcel('<?= $qvalue->fvf_main_field_excel ?>','<?= $qvalue->question_id ?>')">Remove Excel</a></span>
+                                                                                                    <input class="form-control m-input" accept=".xlsx,.xls" type="file" value="" name="question_excel[<?= $qvalue->question_id ?>]" id="questionInfoExcel<?= $qvalue->question_id ?>">
+
+                                                                                                    <input type="hidden" name="existing_question_excel[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_excel; ?>">
+                                                                                                    
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- end@mitesh@27012026#question_excel -->
                                                                                             
                                                                                         </div>
                                                                                     </div>
@@ -9798,6 +9825,34 @@ if (!$isQuestionCreationAvailable):
         $('input[name="existing_question_pdf[' + question_id + ']"]').val('');
         $("#removePDFIcon" + question_id).css("display", "none");
 
+    }
+
+    //@mitesh@28012026#question_excel
+    function removeExcel(fileName, question_id) {
+        let isdelete_c = confirm('Are you sure to remove this excel?');
+        if (!isdelete_c) {
+            return false;
+        }
+        $('#questionInfoExcel' + question_id).val('');
+        if (fileName != null && fileName != '') {
+
+            $.ajax({
+                type: 'post',
+                url: site_url + "admin/form_via_form/FormViaFormMainQuestionController/removeQuestionInfoExcel",
+                data: {
+                    question_id: question_id,
+                    fileName: fileName
+                },
+                success: function(data) {
+                    $('input[name="existing_question_excel[' + question_id + ']"]').val('');
+                    $("#removeExcelIcon" + question_id).css("display", "none");
+                    $("#viewExcelIcon" + question_id).css("display", "none");
+                }
+            });
+        }
+        // $('input[name="existing_question_excel[' + question_id + ']"]').val('');
+        // $("#removeExcelIcon" + question_id).css("display", "none");
+        // $("#viewExcelIcon" + question_id).css("display", "none");
     }
 
     function removePDF19062024(fileName, question_id) {
