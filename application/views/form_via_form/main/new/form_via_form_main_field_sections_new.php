@@ -512,9 +512,6 @@ if ($mainform_data->is_informationform == 1) {
                                                 <?php if ($isSectionDeleteAvailable) : ?>
                                                 <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                                 <?php endif; ?>
-                                                <!-- //@kiran@23122025#fvfQuestionCreateTableDesignV3 -->
-                                                <a class="dropdown-item" href="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/create_question/<?=$section->fvf_main_form_id;?>/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Delete" class="deleteIcon ml-0">Create Question New</a>
-                                                <!-- End -->
                                             </div>
                                         </div>
                                     </span>
