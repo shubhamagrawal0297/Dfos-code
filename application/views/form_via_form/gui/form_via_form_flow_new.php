@@ -315,6 +315,28 @@ $this->load->view("layout/header");
 		transform: scale(1.5); /* Increase size */
 		margin: 5px; /* Add some spacing */
 	}
+
+    /* @Nilesh@16012026#-responsive new design  */
+    /* This will cover mobile (like iPhone 14 Pro Max) up to Tablet */
+    @media screen and (min-width: 320px) and (max-width: 750px) {
+        .button-div {
+            display: flex !important;
+            flex-wrap: wrap !important;
+        }
+
+        /* .dataTables_wrapper .dataTables_filter input{
+            width: calc(25vw) !important;
+        } */
+
+        button.dt-button.buttons-excel{
+            padding: 7px 7px !important;
+            width: 100px !important;
+        }
+        div.dt-buttons{
+            float: right !important;
+        }
+    }
+    /* end */
 </style>
 
 <div class="m-content">
@@ -347,20 +369,20 @@ $this->load->view("layout/header");
             </div>
         </div>
         <?php if (!empty($workflow_buttons)) : ?>
-            <div class="col-md-6 col-sm-12 col-12  flex-wrap">
+            <div class="col-md-6 col-sm-12 col-12  flex-wrap button-div">
                 <?php foreach ($workflow_buttons as $workflow_button) : ?>
                     <!-- #M0307@maulik@03072024 - API button -->
                     <?php
                     //@kiran@05072024#botforbutton - BOT button 
                     if ($workflow_button->button_url_type == 2) :
                     ?>
-                        <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-2 mb-2 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
+                        <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic mr-2 mb-2 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
                         <!--ml-3 mr-3-->
                         <!-- mr-3 -->
                     <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                        <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-2 mb-2 api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                        <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic mr-2 mb-2 api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                     <?php else : ?>
-                        <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-2 mb-2" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                        <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right mr-2 mb-2" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                     <?php endif; ?>
                 <?php endforeach; ?>
             </div>
@@ -370,7 +392,7 @@ $this->load->view("layout/header");
     <div class="row">
 		<div class="col-md-12">
             <!-- bg-white -->
-			<div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
+			<div class="m-portlet m-portlet--mobile  rounded-12">
 				<!-- <div class="m-portlet__head bg-white">
 					<div class="m-portlet__head-caption">
 						<div class="m-portlet__head-title" style="width:100%;">
@@ -724,6 +746,44 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+
+<style>
+    /* @Nilesh@16012026#-responsive new design  */
+    /* This will cover mobile (like iPhone 14 Pro Max) up to Tablet */
+    @media screen and (min-width: 320px) and (max-width: 750px) {
+        #sort_order {
+            width: 85px !important;
+        }
+        .button-div {
+            display: flex !important;
+            flex-wrap: wrap !important;
+        }
+
+        /* .dataTables_wrapper .dataTables_filter input{
+            width: calc(25vw) !important;
+        } */
+
+        button.dt-button.buttons-excel{
+            padding: 7px 7px !important;
+            width: 100px !important;
+        }
+        div.dt-buttons{
+            float: right !important;
+            margin-bottom: 10px;
+            /* margin-top: 0.5em; */
+        }
+        .modal-content-560width {
+            width: 390px !important;
+        }
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        #sample_1_filter{
+            margin-top: 2px;
+        }
+    }
+    /* end */
+</style>
 
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />

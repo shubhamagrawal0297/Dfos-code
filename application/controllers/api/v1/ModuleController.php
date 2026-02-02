@@ -114,7 +114,9 @@ class ModuleController extends REST_Controller {
         endif;
 
         $this->load->model('FormViaFormDashboardModel');
-        $platform_type = $headers['platform_type']; // @maulik@17022025 - ##platform_type
+        //$platform_type = $headers['platform_type']; // @maulik@17022025 - ##platform_type
+        
+        $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
 
         $array_arg = array(
             "company_id"=>$decodedToken->company_id,
@@ -183,7 +185,8 @@ class ModuleController extends REST_Controller {
         }
 
         // @maulik@24072024 - add condition to not show BOT dynamic button in Apps
-        $moduleDashboard_list = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id,"button_url_type"=>'0'));
+        //$moduleDashboard_list = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id,"button_url_type"=>'0')); //@kiran@22012026 - line commented
+        $moduleDashboard_list = $this->Sitefunction->fetchData("modules_url", array("module_id" => $module_id, "is_button_location" => null , "button_url_type" => '0', "url_status!=" => 1)); //@kiran@22012026 - line added BUG - QA - Android - Even if dashboard visibility is OFF, on applications they are visible in the scrolling.
         if(count($moduleDashboard_list) == 0){
             $status = "error";
             $message = "No record found";

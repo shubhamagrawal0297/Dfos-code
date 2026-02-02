@@ -116,6 +116,66 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+
+        /* Stack the Excel button and Search bar */
+        .dt-buttons {
+            width: 100%;
+            justify-content: center;
+            display: block;
+            float: left !important;
+        }
+        
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        .md-filter{
+            position: relative !important;
+            margin-left:0px !important;
+            margin-top:8px !important;
+        }
+        .dataTables_wrapper .dataTables_filter input{
+            width: 100% !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+      
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
     $('#sample_1').dataTable({
         "bSort":false,

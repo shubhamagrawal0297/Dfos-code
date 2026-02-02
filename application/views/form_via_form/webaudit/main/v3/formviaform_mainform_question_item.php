@@ -413,7 +413,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         }
 
                         //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
-                        if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queMultipleAnswer && $key_op == 0) {
+                        // @bhavesh@20012026 - (&& !$queMultipleAnswer && $key_op == 0) removed this condition to support multiple checkbox default answer selection
+                        if (($isDefaultAnsAccept || $isAutoFillAnswer) ) {
                             $queMultipleAnswer = [$value_op->fvf_main_field_option_name];
                         }
                     ?>
@@ -1888,6 +1889,18 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             ?>
                 <div class="ques-img mt-3 ml-3">
                     <embed title="Question PDF" src="<?= $value->fvf_main_field_pdf; ?>" type="application/pdf" style="width: 80%;height:700px;">
+                </div>
+            <?php } ?>
+            
+            <?php
+            //@mitesh@28012026#question_excel
+            if ($value->fvf_main_field_excel) { 
+            ?>
+                <div class="ques-img mt-3 ml-3">
+                    <a href="<?= $value->fvf_main_field_excel ?>" class="btn btn-primary" target="_blank"> 
+                        Download Excel
+                    </a>
+                </iframe>
                 </div>
             <?php } ?>
         </div>

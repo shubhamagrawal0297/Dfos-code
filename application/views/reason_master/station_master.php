@@ -31,7 +31,7 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/master_add'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-				<div class="m-portlet__body">
+				<div class="m-portlet__body table-responsive">
 					<table id="samplenew_1" class="table table-bordered resourceTbl" style="width:100%;">
 						<thead>
 							<tr>
@@ -86,12 +86,12 @@ $this->load->view("layout/header");
 				<div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
-                            <div class="col-12">
-								<button type="button" class="btn btn-add addNewRow" id="addNewRow" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
-                                <button type="Submit" class="btn btn-success">
-                                    Submit
-                                </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/station/master/add');?>'" class="btn btn-secondary">Cancel</button>
+							<div class="col-md-6">
+								<button type="button" class="btn btn-add addNewRow mb-2" id="addNewRow" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+							</div>
+                            <div class="col-md-6">
+								<button type="Submit" class="btn btn-success mb-2">Submit</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/station/master/add');?>'" class="btn btn-secondary mb-2">Cancel</button>
                             </div>
                         </div>
                     </div>
@@ -157,6 +157,56 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+	.buttons-excel{
+		margin-left:0 !important;
+	}
+}
+</style>
+<!-- @end -->
 <script type="text/javascript">
 	$(".multiple_select").select2({
 		placeholder: "Select Resources"

@@ -125,7 +125,7 @@
 <div class="table-view">
     <div class="m-portlet m-portlet--mobile">
         <form id="controlsForm" action="<?= site_url() ?>admin/user-persona/save-controls" method="POST">
-            <div class="m-portlet__body">
+            <div class="m-portlet__body" style="overflow-x: auto;">
                 <table id="sample_1" class="dataTable table-bordered display nowrap resourceTbl" style="width:100%">
                     <input type="hidden" name="group_id" value="<?= $group_id ?>">
                     <thead>
@@ -213,7 +213,53 @@
         </form>
     </div>
 </div>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
 
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+}
+</style>
+<!-- @end -->
 <script>
     //$(".model-id").select2({placeholder:'Select Model'});
     

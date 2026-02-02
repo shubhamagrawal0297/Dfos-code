@@ -16,6 +16,124 @@ class Worker extends CI_Controller
         // ini_set('display_errors', 1);
     }
 
+    public function listen()
+    {
+        while (true) {
+
+            $this->db->trans_begin();
+
+            $job = $this->db->query("
+                SELECT *
+                FROM jobs
+                WHERE status = 'pending'
+                ORDER BY id ASC
+                LIMIT 1
+                FOR UPDATE SKIP LOCKED
+            ")->row();
+
+            if (!$job) {
+                $this->db->trans_commit();
+                sleep(2);
+                continue;
+            }
+
+            $this->db->where('id', $job->id)->update('jobs', [
+                'status'     => 'processing',
+                'attempts'   => $job->attempts + 1,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+
+            $this->db->trans_commit();
+
+            try {
+                $success = $this->process($job);
+
+                $update = [
+                    'status'     => $success ? 'done' : 'failed',
+                    'updated_at' => date('Y-m-d H:i:s')
+                ];
+
+                if (!$success) {
+                    $update['attempts'] = $job->attempts + 1;
+                }
+
+                $this->db->where('id', $job->id)->update('jobs', $update);
+
+            } catch (\Throwable $e) {
+
+                $this->db->where('id', $job->id)->update('jobs', [
+                    'status'     => 'failed',
+                    'attempts'   => $job->attempts + 1,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+                log_message('error', $e->getMessage());
+            }
+
+            // Prevent memory leaks in long workers
+            if (memory_get_usage(true) > 512 * 1024 * 1024) {
+                exit; // Supervisor will restart
+            }
+
+            usleep(300000); // 300ms
+        }
+    }
+
+    private function process($job)
+    {
+        $payload = json_decode($job->payload, true);
+
+        switch ($job->job_type) {
+
+            case 'send_email':
+                return $this->processEmailJob($payload);
+
+            case 'manage_fvf_combined':
+                return $this->processApiJob($payload);
+
+            default:
+                return false;
+        }
+    }
+
+    private function processEmailJob(array $payload): bool
+    {
+        $argmail = (object) $payload;
+
+        // Original logic preserved: try up to 20 times
+        for ($i = 0; $i < 20; $i++) {
+            if ($this->EmailModel->sendMailNew($argmail)) {
+                //return true;
+            }
+        }
+
+        return true;
+    }
+
+    private function processApiJob(array $payload): bool
+    {
+        $curl = curl_init();
+
+        curl_setopt_array($curl, [
+            CURLOPT_URL            => $payload['api_url'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPAUTH       => CURLAUTH_BASIC,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_TIMEOUT        => 60,
+        ]);
+
+        $result = curl_exec($curl);
+
+        if ($result === false) {
+            log_message('error', 'Supervisor Worker Payload = ' . $job->payload);
+            log_message('error', 'cURL Error: ' . curl_error($curl));
+        }
+
+        curl_close($curl);
+
+        return (bool) $result;
+    }
+
     public function run($jobId = null)
     {
         while (true) {

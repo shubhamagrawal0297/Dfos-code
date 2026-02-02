@@ -116,6 +116,7 @@ $this->load->view("layout/header");
 						<th>Display Status</th>
 						<th>Unique Column</th>
 						<th>QR String</th>
+						<th>Editable</th>
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -177,6 +178,16 @@ $this->load->view("layout/header");
 									</div>
 								</div>
 							</td>
+							<td>
+								<div class="form-group">
+									<div class="m-checkbox-list">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" value="1" name="editable" class="editable" rel="<?=$value->data_tag_id; ?>" <?=$value->editable == 1 ? 'checked' : '';?> >
+											<span style="margin-top: -10px;"></span>
+										</label>
+									</div>
+								</div>
+							</td>
                             <td>
                                 <div class="dropdown">
                                     <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -206,6 +217,53 @@ $this->load->view("layout/header");
 	    white-space: nowrap;
 	}
 </style>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+
+        .dropdown-menu.dropdown-menu-right{
+            left: 100px !important;
+        }
+		#sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+      
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
 	$(document).ready(function () {
         $('.hidden').css('visibility', 'visible');
@@ -472,6 +530,24 @@ $this->load->view("layout/header");
 			url: site_url + 'admin/data_model/DataModelController/qrStringChange',
 			data: {
 				qr_string: qr_string,
+				data_tag_id: data_tag_id,
+				data_model_id : '<?=$data_model_id;?>'
+			},
+			success: function (data) {
+				var alert_message = JSON.parse(data);
+				//alert(alert_message);
+			}
+		});
+	});
+
+	$(document).on('click', '.editable', function(){
+		var data_tag_id = $(this).attr("rel");
+		var editable = $(this).is(':checked') ? 1 : 0;
+		$.ajax({
+			type: 'POST',
+			url: site_url + 'admin/data_model/DataModelController/fieldEditableChange',
+			data: {
+				editable: editable,
 				data_tag_id: data_tag_id,
 				data_model_id : '<?=$data_model_id;?>'
 			},

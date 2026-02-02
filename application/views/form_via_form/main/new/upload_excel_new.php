@@ -378,13 +378,13 @@ if ($mainform_data->is_secondary == 1) {
 
                     <div class="m-portlet__body">
                         <div class="row">
-                            <div class="col-9">
+                            <div class="col-md-9">
                                 <div class="form-group">
                                     <input class="form-control m-input" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="margin-bottom:10px;">
                                 </div>
                             </div>
                         
-                            <div class="col-3">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
                                 </div>
@@ -401,9 +401,7 @@ if ($mainform_data->is_secondary == 1) {
                         <div class="m-form__actions">
                             <div class="row">
                                 <div class="col-12">
-                                    <button type="Submit" class="btn btn-success">
-                                        Submit
-                                    </button>
+                                    <button type="Submit" class="btn btn-success">Submit</button>
                                 </div>
                             </div>
                         </div>

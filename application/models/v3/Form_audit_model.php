@@ -725,7 +725,9 @@ class Form_audit_model extends CI_Model
 
         //@kiran@10102024 - Change infra_object response for IOS only from object to array-object
         $headers = $this->input->request_headers();
-        if (isset($headers['platform_type']) && $headers['platform_type'] == 3 && $headers['api_version'] >= 8) {
+        $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
+        $api_version = getHeaderDataByName("api_version");//@kiran@29012026#headernamechangephpfpm
+        if (isset($platform_type) && $platform_type == 3 && $api_version >= 8) {
             $infraobjectNew = [];
             foreach ($infra_object as $keyob => $infraob) {
                 $infraobjectNew[] = (object)array("{$keyob}" => $infraob);
@@ -1902,7 +1904,7 @@ class Form_audit_model extends CI_Model
         $secondary_status = 1; //Completed
         $is_secondaryform = $this->db->query("SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = {$form_id} AND is_secondary = 1 AND deleted_at = '0000-00-00 00:00:00' LIMIT 1")->row();
         if ($is_secondaryform) :
-            $secondarydata = $this->db->query("SELECT s.form_id FROM form_via_form_ifblock_status s WHERE s.audit_id = {$audit_id} AND s.is_auditable = 1 AND s.is_terminate = 0 AND s.form_id NOT IN (SELECT fvf_main_form_id FROM form_via_form_main_audits WHERE linked_mainaudit_id = {$audit_id})")->row();
+            $secondarydata = $this->db->query("SELECT s.form_id FROM form_via_form_ifblock_status s WHERE s.audit_id = {$audit_id} AND s.is_auditable = 1 AND s.is_terminate = 0 AND s.form_id NOT IN (SELECT fvf_main_form_id FROM form_via_form_main_audits WHERE linked_mainaudit_id = {$audit_id} AND deleted_at = '0000-00-00 00:00:00' AND is_draft_save = 0)")->row(); //@kiran@20012026#sectionwiseusersecondaryform - Draft save condition added
             $secondary_status = !$secondarydata ? 1 : 0;
             if ($secondary_status === 0) :
                 //return 1;//commented by @kiran@18032024#ifblockapproval

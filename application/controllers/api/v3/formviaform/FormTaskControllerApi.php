@@ -42,7 +42,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             // $pagelimit = 10;
             $pagelimit = $pagelimit  ? $pagelimit  : 10; //Maulik@13062024 changing pagelimit parameter in case of table view
@@ -310,7 +311,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 15;
             $arg = (object) array(
@@ -614,7 +616,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
             
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -874,7 +877,8 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -971,21 +975,23 @@ class FormTaskControllerApi extends REST_Controller {
                     if($secondaryFormData){
                         $secondaryFormData->linked_mainaudit_id = $audit->fvf_main_audit_id;
                         $secondaryFormData->linked_main_form = $audit->fvf_main_form_id;
-                        //Find first section ID in case of is section show is not enabled
                         $secondaryFormData->fvf_section_id = NULL;
-                        if($secondaryFormData->is_section_wise_audit == 1 && $secondaryFormData->is_section_show != 1){
-                            $this->db->select("fvf_section_id");
-                            $this->db->where("fvf_main_form_id",$secondaryFormData->form_id);
-                            $this->db->where("is_hide_section",0);
-                            $this->db->where("deleted_at","0000-00-00 00:00:00");
-                            $this->db->order_by("order_sequence","asc");
-                            $this->db->limit(1,0);
-                            $res = $this->db->get("form_via_form_main_sections");
-                            if($res->num_rows() > 0){
-                                $secondaryFormData->fvf_section_id = $res->row()->fvf_section_id;
-                            }
+
+                        //@kiran@20012026#sectionwiseusersecondaryform - Show section wise audit if draft save
+                        if($secondaryFormData->fvf_main_audit_id && $secondaryFormData->is_draft_save == 1){
+                            $secondaryFormData->is_section_wise_audit = "1";
+                            $secondaryFormData->is_section_show = "1";
                         }
-                        //end find first section id
+                        //@end
+
+                        if($secondaryFormData->is_section_wise_audit == 1 && $secondaryFormData->is_section_show != 1){
+                            //@kiran@19012026#sectionwiseusersecondaryform - Find section ID based on user assigned section and check only if is section show is not enabled
+                            $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$secondaryFormData->form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? ""));
+                            if($sectionData){
+                                $secondaryFormData->fvf_section_id = $sectionData->fvf_section_id;
+                            }
+                            //@end@kiran
+                        }
                         $audit->secondaryFormData = $secondaryFormData;
                         $audit->secondaryFormData->labelData = $showNextSecondaryTtmCard;
                     }
@@ -1085,7 +1091,8 @@ class FormTaskControllerApi extends REST_Controller {
                 //End
 
                 $secondForm->secondary_audit_status = "1";
-                if($secondForm->auditor_id):
+                //@kiran@16012026#sectionwiseusersecondaryform - !is_draft_save condition added
+                if($secondForm->auditor_id && !$secondForm->is_draft_save):
                     $secondForm->secondary_audit_status = "2";
                     $audited_by = $this->Sitefunction->fetchData("users",array("user_id"=>$secondForm->auditor_id),"CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getAuditQRcode($secondForm->fvf_main_audit_id);
@@ -1112,7 +1119,12 @@ class FormTaskControllerApi extends REST_Controller {
                     continue;
                 endif;
 
-                
+                //@kiran@20012026#sectionwiseusersecondaryform - Show section wise audit if draft save
+                if($secondForm->fvf_main_audit_id && $secondForm->is_draft_save == 1){
+                    $secondForm->is_section_wise_audit = "1";
+                    $secondForm->is_section_show = "1";
+                }
+                //@end
                 
                 //@kiran@18032024#ifblockapproval - Hide form if main-form audit not approved
                 if($secondForm->is_approval_required == 1):
@@ -1144,7 +1156,7 @@ class FormTaskControllerApi extends REST_Controller {
                     continue;
                 endif;
 
-                unset($secondForm->fvf_main_audit_id);
+                //unset($secondForm->fvf_main_audit_id); //@kiran@16012026#sectionwiseusersecondaryform - line commented
                 unset($secondForm->auditor_id);
                 unset($secondForm->audit_date);
                 unset($secondForm->total_audit);

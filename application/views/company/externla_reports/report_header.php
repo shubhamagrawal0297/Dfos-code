@@ -30,6 +30,9 @@
     .btn-div a { font-size: 14px; font-weight: 400; } 
     .btn-div a.btn-default { color: #6C7D91;}
     .btn-div img.m-menu__link-icon { margin-right: 5px; }
+    .btn-twin-header{
+        overflow-x: auto;
+    }
     @media only screen and (max-width: 600px) {
       .btn-twin-header {
         display: block;

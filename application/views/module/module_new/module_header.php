@@ -60,6 +60,14 @@
             margin-bottom: 10px;
         }
     }
+
+    /* @Nilesh@27012026#-responsive new ui  */
+    @media screen and (min-width: 320px) and (max-width: 750px) {
+        .btn-twin-header{
+            overflow-x: auto;
+        }
+    }
+    /* @Nilesh@end */
 </style>
 <?php
 

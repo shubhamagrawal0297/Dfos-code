@@ -718,7 +718,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $headers = $this->input->request_headers();
 
             //@gunjan@11092024 - Add platform_type parameter in main audit table where 1:Web , 2:Android , 3:Iphone
-            $platform_type = $headers['platform_type'];
+            //$platform_type = $headers['platform_type'];
+            $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
 
             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
@@ -791,8 +792,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             endif;
             /*end*/
             $form_answer_array = json_decode($form_answer_json);
+            $api_version = getHeaderDataByName("api_version"); //@kiran@29012026#headernamechangephpfpm
             // add for Api Validation. To validate through hidden and external api type answer#vipin@13Feb2024
-            if($formdata->is_api_validation && $headers['api_version'] >= 5){
+            if($formdata->is_api_validation && $api_version >= 5){
                 //$external_api_question = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,'fvf_main_field_type'=>'ExternalApi','is_hide_question'=>'1'),"fvf_main_field_id")[0] ?? "";
                 //@kiran@10042024#torayapivalidation
                 $current_sectionID = $form_answer_array[0]->fvf_section_id;
@@ -836,7 +838,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
 
             // add for soft interlock. To check id model and resource are mapped #vipin@23Jan2024
-            if($formdata->is_soft_interlock && $headers['api_version'] >= 5){
+            $api_version = getHeaderDataByName("api_version"); //@kiran@29012026#headernamechangephpfpm
+            if($formdata->is_soft_interlock && $api_version >= 5){
                 $resource_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,"qrcode_type" => 'resource'),"fvf_main_field_id,fvf_section_id")[0] ?? "";
                 if(empty($resource_field_data)){
                     $status = "error";
