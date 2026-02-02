@@ -222,11 +222,19 @@
     }
 
     .repeatCountBtn {
-        background: #9b2929;
         padding: 5px 10px;
-        border-radius: 50%;
-        color: white;
         margin-left: 10px;
+        background: #9b2929;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
     }
 
     .icon-flag-new {
