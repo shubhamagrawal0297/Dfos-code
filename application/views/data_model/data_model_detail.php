@@ -167,8 +167,9 @@
         const material_code = '<?=$data_model_detail->Material_Code?>'; //"BR2010610 23"; // Example material code
         const batch_number = '<?=$data_model_detail->Batch_No?>'; //"BR2010610 23"; // Example batch number
         const tare_weight = '<?=$data_model_detail->tare_Used?>'; //"LIGHT LIQUID PARAFFIN IP/IS 7299
-        const gross_weight = '<?=$data_model_detail->gross_weight?>'; //"23 KG"; // Example net weight
-        const net_weight = '<?=$data_model_detail->tare_Used + $data_model_detail->gross_weight?>';  //"23 KG"; // Example gross weight
+        const net_weight = '<?=$data_model_detail->Quantity_Required?>';
+        const gross_weight = '<?=$data_model_detail->tare_Used + $data_model_detail->Quantity_Required?>'; //"23 KG"; // Example net weight
+        
 
 
         if (!selectedPrinter) {
@@ -349,78 +350,78 @@
         `;*/
 
         const zpl = `
-                ^XA
-                ^PW700
-                ^LL420
-                ^LH0,0
-                ^LS0
-                ^CI28
-                ^MD15
+                    ^XA
+                    ^PW700
+                    ^LL350
+                    ^LH0,0
+                    ^LS0
+                    ^CI28
+                    ^MD15   // Darker print
 
-                // Outer border
-                ^FO5,20
-                ^GB690,380,4^FS
+                    // Outer border - adjusted to fit within print width
+                    ^FO5,20
+                    ^GB690,320,4^FS
 
-                // Header
-                ^FO20,40
-                ^A0N,40,40
-                ^FDMATERIAL IDENTIFICATION LABEL^FS
+                    // Header
+                    ^FO20,40
+                    ^A0N,40,40
+                    ^FDMATERIAL IDENTIFICATION LABEL^FS
 
-                // Header underline
-                ^FO5,85
-                ^GB670,4,4^FS
+                    // Header underline
+                    ^FO5,85
+                    ^GB670,4,4^FS
 
-                // QR Code
-                ^FO30,110
-                ^BQN,2,5
-                ^FDLA,${qrString}^FS
+                    // QR Code (reduced size)
+                    ^FO30,110
+                    ^BQN,2,6
+                    ^FDLA,${qrString}^FS
 
-                // Vertical divider
-                ^FO180,110
-                ^GB4,200,4^FS
+                    // Vertical divider
+                    ^FO180,100
+                    ^GB4,180,4^FS
 
-                // Material Description with ^FB for automatic wrapping
-                ^FO200,110
-                ^A0N,25,25
-                ^FDMaterial Description:^FS
+                    // Right-side text
+                    ^FO200,105
+                    ^A0N,28,28
+                    ^FDMaterial Description:^FS
 
-                ^FO200,140
-                ^A0N,25,25
-                ^FB460,2,0,L  // Width=460, Max lines=2, Left align
-                ^FD${material_description}^FS
+                    // Right-side text
+                    ^FO200,140
+                    ^A0N,26,26
+                    ^FD${material_description}^FS
 
-                // Other fields - with dynamic Y positioning based on description height
-                ^FO200,195
-                ^A0N,22,22
-                ^FDP.O. No.: ${po_number}^FS
+                    ^FO200,165
+                    ^A0N,25,25
+                    ^FDP.O. No.: ${po_number}^FS
 
-                ^FO200,225
-                ^A0N,22,22
-                ^FDMaterial Code: ${material_code}^FS
+                    ^FO200,195
+                    ^A0N,25,25
+                    ^FDMaterial Code: ${material_code}^FS
 
-                ^FO200,255
-                ^A0N,22,22
-                ^FDBatch No.: ${batch_number}^FS
+                    ^FO200,230
+                    ^A0N,25,25
+                    ^FDBatch No.: ${batch_number}^FS
 
-                // Bottom divider
-                ^FO10,300
-                ^GB685,4,4^FS
+                    // Bottom divider
+                    ^FO10,280
+                    ^GB685,4,4^FS
 
-                // Weight information
-                ^FO20,315
-                ^A0N,22,22
-                ^FDTare Wt: ${tare_weight} KG^FS
+                    // Weight information - positioned higher and with proper spacing
+                    ^FO20,295
+                    ^A0N,22,22
+                    ^FDTare Wt: ${tare_weight} KG^FS
 
-                ^FO250,315
-                ^A0N,22,22
-                ^FDGross Wt: ${gross_weight} KG^FS
+                    ^FO250,295
+                    ^A0N,22,22
+                    ^FDGross Wt: ${gross_weight} KG^FS
 
-                ^FO480,315
-                ^A0N,22,22
-                ^FDNet Wt: ${net_weight} KG^FS
+                    ^FO480,295
+                    ^A0N,22,22
+                    ^FDNet Wt: ${net_weight} KG^FS
 
-                ^XZ
+                    ^XZ
         `;
+        
 
         console.log("Sending ZPL:", zpl);
 
