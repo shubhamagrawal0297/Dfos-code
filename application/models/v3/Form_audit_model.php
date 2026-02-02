@@ -592,13 +592,16 @@ class Form_audit_model extends CI_Model
                             //End
                             $reference_audit_status = 0; //Pending
                             if ($value->reference_audit_id) {
-                                //Check is audit completed
-                                $refAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", ['fvf_main_audit_id' => $value->reference_audit_id], 'is_draft_save');
-                                $reference_audit_status = $refAuditData && $refAuditData->is_draft_save == 0 ? 2 : 1;
-                                //In case of audit is saved in draft then consider audit as section-wise audit
-                                if ($reference_audit_status == 1) {
-                                    $checksheetData->is_section_wise_audit = '1';
-                                    $checksheetData->is_section_show = '1';
+                                //Check is audit completed //@kiran@02022026#referenceauditstatus - deleted_at condition added
+                                $refAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", ['fvf_main_audit_id' => $value->reference_audit_id,"deleted_at"=>"0000-00-00 00:00:00"], 'is_draft_save');
+                                if($refAuditData)
+                                {
+                                    $reference_audit_status = $refAuditData && $refAuditData->is_draft_save == 0 ? 2 : 1;
+                                    //In case of audit is saved in draft then consider audit as section-wise audit
+                                    if ($reference_audit_status == 1) {
+                                        $checksheetData->is_section_wise_audit = '1';
+                                        $checksheetData->is_section_show = '1';
+                                    }
                                 }
                             }
                             $reference_auditdata = (object)[
