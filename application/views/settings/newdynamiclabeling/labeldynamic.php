@@ -45,6 +45,7 @@ $this->load->view("layout/header");
                         <div class="col-md-4 mt-20 ml-1">
                             <label class="form-label">Module</label>
                             <select class="form-control m-select2" id="module_list" name="module_id" style="width: 100%;">
+                                <option value="">Select Module</option>
                                 <?php
                                     foreach ($module_list as $key => $value) {
                                 ?>

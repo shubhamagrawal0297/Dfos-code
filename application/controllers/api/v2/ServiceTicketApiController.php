@@ -35,7 +35,8 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
-        $platform_type = $headers['platform_type'];
+        //$platform_type = $headers['platform_type'];
+        $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
          //09062025@uditprajapati code added for  Authorization and authorization
              $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {

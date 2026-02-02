@@ -235,6 +235,18 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
     }
 }
 
+if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
+    function isPhpFpmRequest()
+    {
+        $server = ['staging.dfos.co'];
+        if(in_array($_SERVER['HTTP_HOST'], $server))
+        {
+            return true;
+        }
+        return false;
+    }
+}
+
 if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and other page logo URL
     function isWorkspaceUrl($requestFrom = '')
     {
@@ -278,6 +290,20 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
                 $flag = true;
             }
         }
+        else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'staging.dfos.co')
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
         // else //For all other server
         // {
         //     if($requestFrom != 'dashboard')
@@ -288,3 +314,27 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
         return $flag;
     }
 }
+//@kiran@29012026#headernamechangephpfpm - Improvement - Headers parameter name to be changed for PHP FPM - Admin & API
+if(!function_exists('getHeaderDataByName')) {
+    function getHeaderDataByName($name) {
+
+        $headers = function_exists('getallheaders') ? getallheaders() : [];
+
+        $map = [
+            'platform_type' => ['X-Platform-Type','x-platform-type','platform_type'],
+            'login_method'  => ['X-Login-Method','x-login-method','login_method'],
+            'api_version'   => ['X-Api-Version','x-api-version','api_version'],
+            'user_id'       => ['X-User-Id','x-user-id','user_id'],
+            'filter_json'   => ['X-Filter-Json','x-filter-json','filter_json'],
+        ];
+
+        if (isset($map[$name])) {
+            foreach ($map[$name] as $h) {
+                if (isset($headers[$h])) return $headers[$h];
+            }
+        }
+
+        return isset($headers[$name]) ? $headers[$name] : null;
+    }
+}
+//end@kiran@29012026#headernamechange

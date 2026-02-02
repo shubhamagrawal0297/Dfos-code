@@ -57,7 +57,8 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(

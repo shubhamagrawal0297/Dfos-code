@@ -114,7 +114,9 @@ class ModuleController extends REST_Controller {
         endif;
 
         $this->load->model('FormViaFormDashboardModel');
-        $platform_type = $headers['platform_type']; // @maulik@17022025 - ##platform_type
+        //$platform_type = $headers['platform_type']; // @maulik@17022025 - ##platform_type
+        
+        $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
 
         $array_arg = array(
             "company_id"=>$decodedToken->company_id,

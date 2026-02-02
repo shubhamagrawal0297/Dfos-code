@@ -725,7 +725,9 @@ class Form_audit_model extends CI_Model
 
         //@kiran@10102024 - Change infra_object response for IOS only from object to array-object
         $headers = $this->input->request_headers();
-        if (isset($headers['platform_type']) && $headers['platform_type'] == 3 && $headers['api_version'] >= 8) {
+        $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
+        $api_version = getHeaderDataByName("api_version");//@kiran@29012026#headernamechangephpfpm
+        if (isset($platform_type) && $platform_type == 3 && $api_version >= 8) {
             $infraobjectNew = [];
             foreach ($infra_object as $keyob => $infraob) {
                 $infraobjectNew[] = (object)array("{$keyob}" => $infraob);

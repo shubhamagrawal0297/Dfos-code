@@ -734,9 +734,14 @@ class SiteFunction extends CI_Model
     public function validateHeaderToken($token, $user_id, $screenName = null)
     {
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
-        $headers = $this->input->request_headers();
-        $login_method = isset($headers['login_method']) && $headers['login_method'] ? $headers['login_method'] : 0;
+        //$headers = $this->input->request_headers();
+        //$login_method = isset($headers['login_method']) && $headers['login_method'] ? $headers['login_method'] : 0;
         //end@kiran
+
+        //@kiran@29012026#headernamechangephpfpm
+        $login_method = getHeaderDataByName("login_method"); 
+        $login_method = $login_method ? $login_method : 0; 
+        //@end@kiran@29012026#headernamechangephpfpm
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
         $this->db->where("user_status", 0);
@@ -1088,16 +1093,17 @@ class SiteFunction extends CI_Model
 
         $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
 
+        //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
             'Authorization: ' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1',  // 1 indicates web platform
-            'api_version: 7',    // Required for external API validation
-            'login_method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+            'X-Platform-Type: 1',  // 1 indicates web platform
+            'X-Api-Version: 7',    // Required for external API validation
+            'X-Login-Method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
         ];
 
         if ($header && isset($header['filter_json'])) {
-            $curlHeader[] = 'filter_json: ' . $header['filter_json'];
+            $curlHeader[] = 'X-Filter-Json: ' . $header['filter_json'];
         }
 
         switch ($method) {
@@ -1187,13 +1193,13 @@ class SiteFunction extends CI_Model
 
         $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
 
-        #socialloginenable
+        #socialloginenable //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
             'Authorization: ' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1',  // 1 indicates web platform
-            'api_version: 7',    // Required for external API validation
-            'login_method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+            'X-Platform-Type: 1',  // 1 indicates web platform
+            'X-Api-Version: 7',    // Required for external API validation
+            'X-Login-Method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
         ];
 
         curl_setopt($curl, CURLOPT_HTTPHEADER, $curlHeader);
@@ -1984,7 +1990,6 @@ class SiteFunction extends CI_Model
         $arr_val['image'] = array("png", "jpg", "jpeg","svg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
-        $arr_val['excel'] = array("xlsx", "xls"); //@mitesh@27012026#question_excel
         $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
         $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
@@ -2398,7 +2403,10 @@ class SiteFunction extends CI_Model
             $jobId = $this->db->insert_id();
             
             //Process the Job
-            $this->Sitefunction->processJob($jobId);
+            if(!isPhpFpmRequest()) //It will process the job in cli if it is not a php fpm request
+            {
+                $this->Sitefunction->processJob($jobId);
+            }
             //end@mitesh@19112025
         }
     }
