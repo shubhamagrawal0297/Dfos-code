@@ -63,21 +63,6 @@
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-                <!-- <div class="m-portlet__head">
-                    <div class="m-portlet__head-caption">
-                        <div class="m-portlet__head-title">
-                            <div>
-                                <a href="<?= site_url(); ?>admin/module/url?module_id=<?= $module_id ?>" class="tab-button" id="dashboard-report">Dashboard Report</a>
-                                <a href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>" class="tab-button " id="ttm-dynamic-button">Task To Me Dynamic Button</a>
-                                <a href="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection?module_id=<?= $module_id ?>" class="tab-button active" id="ttm-dynamic-button">QR Label Redirection</a>
-                            </div>
-                        </div>
-                    </div>
-                    <span>
-                        <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>"
-                            class="btn btn-dark back-btn">Back</a>
-                    </span>
-                </div> -->
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
@@ -106,7 +91,7 @@
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection/store" enctype="multipart/form-data">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <div class="m-portlet__body">
+                        <div class="m-portlet__body" style="overflow-x:auto;" >
                             <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                             <!-- <div class="row col-md-12 noteSection">
                                 <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id}, {form_id}</P>
@@ -222,6 +207,16 @@
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+        .noteSection{
+            position: relative;
+        }
+    }
+</style>
+<!-- @end -->
+ 
 <script>
     $(".form-select").select2();
 </script>

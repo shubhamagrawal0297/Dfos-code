@@ -49,8 +49,8 @@ $this->load->view("layout/header");
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-				<div class="m-portlet__body ">
-					<table id="sample_2" class="table table-bordered resourceTbl table-responsive" style="width: 100%;">
+				<div class="m-portlet__body table-responsive">
+					<table id="sample_2" class="table table-bordered resourceTbl " style="width: 100%;">
 						<thead>
 							<tr>
 								<th id="rchader">Resource</th>
@@ -127,12 +127,12 @@ $this->load->view("layout/header");
 				<div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
-                            <div class="col-12">
-								<button type="button" class="btn btn-add addNewRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
-                                <button type="Submit" class="btn btn-success">
-                                    Submit
-                                </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/model/add');?>'" class="btn btn-secondary">Cancel</button>
+							<div class="col-md-6">
+								<button type="button" class="btn btn-add addNewRow mb-2" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+							</div>
+                            <div class="col-md-6">
+                                <button type="Submit" class="btn btn-success mb-2">Submit</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/model/add');?>'" class="btn btn-secondary mb-2">Cancel</button>
                             </div>
                         </div>
                     </div>
@@ -142,13 +142,13 @@ $this->load->view("layout/header");
 	</div>
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-			<div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+			<!-- <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
 				<div>
                     <button type="button" class="btn btn-white btn-custom" id="btnDelete" style="padding: 9px 30px;">
 						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
 					</button>
                 </div>
-			</div>
+			</div> -->
 			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr>
@@ -179,6 +179,58 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+	button.dt-button.buttons-excel{
+		margin-left:0 !important;
+		margin-right:0 !important;
+	}
+	
+}
+</style>
+<!-- @end -->
 <script type="text/javascript">
 	$(document).ready(function(){
     	ajaxTableLoad();
@@ -238,9 +290,16 @@ function ajaxTableLoad(is_filter=null){
 		initComplete: function() {
         //  Append the QR button once the table initializes
 			$("div.dt-buttons").append(
-				'<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn">' +
+				'<a href="javascript:void(0)" class="btn btn-white ml-2" rel="0" data-id="50" id="qrcode-btn">' +
 				'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
 			);
+
+			$("div.dt-buttons").append(
+				`<button type="button" class="btn btn-white btn-custom ml-2" id="btnDelete">
+					<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
+				</button>`
+			);
+
 		},
 
 		"drawCallback": function( settings ) {
@@ -376,7 +435,7 @@ function ajaxTableLoad(is_filter=null){
     });
 }
 
-	$("#btnDelete").on("click", function(){
+	$(document).on("click", "#btnDelete", function(){
 		// Define what happens when the button is clicked
 		// Select all checked checkboxes
 		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));

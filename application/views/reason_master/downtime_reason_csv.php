@@ -61,5 +61,14 @@
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
+<!-- @Nilesh@28012026# responsive web desing -->
+<style>
+    @media (max-width: 767px) {
+		.downloadBtn{
+			margin-top: 0 !important;
+		}
+	}
+</style>
+<!-- #end -->
 
 
