@@ -68,7 +68,7 @@ class FormCloneNewController extends CI_Controller {
         }
         //End check limit
 
-        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status,openurl_qr_code,nc_form_open_url')
+        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status,openurl_qr_code,nc_form_open_url,f.enable_conditional_sections')
             ->from('form_via_form_main_forms f')
             ->where('f.fvf_main_form_id', $fvf_main_form_id)
             ->where('f.deleted_at', '0000-00-00 00:00:00')
@@ -452,8 +452,37 @@ class FormCloneNewController extends CI_Controller {
                     ->get()
                     ->result();
                 $this->cloneQuestions($questions, $new_form_id, $new_section_id);
+
+                //@kiran@02022026#conditionalsectionopen - Update next section id options
+                $this->updateNextSectionIdOptions($formData,$new_form_id,$section->fvf_section_id,$new_section_id);
             }
         }
+    }
+
+    //@kiran@02022026#conditionalsectionopen - Update next section id options in clonning functionality
+    private function updateNextSectionIdOptions($formData,$new_form_id,$old_section_id,$new_section_id) {
+        if($formData->enable_conditional_sections == 1){
+            $this->db->select("GROUP_CONCAT(o.fvf_main_field_option_id) as field_option_ids");
+            $this->db->from("form_via_form_main_field_options AS o");
+            $this->db->join('form_via_form_main_fields AS f','f.fvf_main_field_id = o.fvf_main_field_id','inner');
+            $this->db->where('f.fvf_main_form_id', $new_form_id);
+            $this->db->where('f.is_conditional_section_qn',1);
+            $this->db->where("o.next_section_id",$old_section_id);
+            $this->db->where('o.deleted_at', '0000-00-00 00:00:00');
+            $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
+            $query = $this->db->get();
+            $data = $query->row();
+            if($data && $data->field_option_ids){
+                $field_option_ids = explode(',', $data->field_option_ids);
+                if(!$field_option_ids){
+                    return false;
+                }
+                $this->db->where_in('fvf_main_field_option_id', $field_option_ids);
+                $this->db->update('form_via_form_main_field_options', ['next_section_id' => $new_section_id]);
+            }
+            return true;
+        }
+        return false;
     }
 
     //Clone Section-questions
