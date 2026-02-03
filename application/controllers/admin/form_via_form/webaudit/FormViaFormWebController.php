@@ -169,6 +169,12 @@ class FormViaFormWebController extends CI_Controller
     // list of form with load more option #vipin@03Apr2024
     public function formViaFormMainListFilter()
     {
+        //@kiran@03022026 - Bug: An error message appears when "Is Section Show" is enabled for a section. During the audit, if the user clicks on any section and then taps the back button, the error message is displayed.
+        if (!$this->input->is_ajax_request()) {
+            redirect('admin/web/formviaform/main/formlist');
+        }
+        //end@kiran@03022026
+        
         $theme = $this->input->post('theme');
         $offset = $this->input->post('offset');
         $form_unique_number  = $this->input->post('form_unique_number'); //@udit@10122024 this variable was not initalize  

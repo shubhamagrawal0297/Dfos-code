@@ -1952,7 +1952,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         answer: selectedValue,
                         option_id: selectedOptionId,
                         user_id: "<?= $user_id ?>",
-                        token: "<?= $this->Authorization ?>",
+                        token: "<?= $token ?>",
                         url: "<?= site_url() ?>", //@maulik@24042025 - ## apend site_url()
                         fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         infra_data: JSON.stringify(infraQuestions) // Ensuring infraQuestions is always passed as a JSON string
@@ -2334,7 +2334,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         // Construct URL safely
         const separator = apiUrl.includes('?') ? '&' : '?';
         const encodedAnswer = encodeURIComponent(answer);
-        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}&user_id=<?=$user_id;?>&token=<?= $this->Authorization ?>`;
+        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}&user_id=<?=$user_id;?>&token=<?= $token ?>`;
 
         // Add loading state
         apiPreview.html('<div class="alert alert-info">Loading API response...</div>');
