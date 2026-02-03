@@ -1520,12 +1520,21 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //end@kiran
 
             //@kiran@22012026#conditionalsectionopen - if enable_conditional_sections is 1 then check audited sections based on conditions like conditinal question option selection
-            if($formdata->enable_conditional_sections == 1 && $fvf_section_id && !$isDraftSave){
-                $is_final_audited = 0;
-                $arg_cn_sec = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "","fvf_section_id"=>$fvf_section_id);
-                $nextSectionData = $this->FormViaFormMainModel->findNextConditionalSection($arg_cn_sec);
-                if($nextSectionData){
-                    $next_section_id = $nextSectionData->next_section_id;
+            if($formdata->enable_conditional_sections == 1 && $fvf_section_id){
+                //Insert Current Section in Required Section
+                $this->insertRequiredSection([
+                    "form_id" => $fvf_main_form_id,
+                    "audit_id" => $fvf_main_audit_id,
+                    "section_id" => $fvf_section_id
+                ]);
+                //Find next section id if not draft save
+                if(!$isDraftSave){
+                    $is_final_audited = 0;
+                    $arg_cn_sec = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "","fvf_section_id"=>$fvf_section_id);
+                    $nextSectionData = $this->FormViaFormMainModel->findNextConditionalSection($arg_cn_sec);
+                    if($nextSectionData){
+                        $next_section_id = $nextSectionData->next_section_id;
+                    }
                 }
             }
             //end@kiran@22012026#conditionalsectionopen

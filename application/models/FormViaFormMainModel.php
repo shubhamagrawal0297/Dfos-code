@@ -3148,13 +3148,6 @@ Class FormViaFormMainModel extends CI_Model
             return false;
         }
 
-        //Insert Current Section in Required Section
-        $this->insertRequiredSection([
-            "form_id" => $form_id,
-            "audit_id" => $audit_id,
-            "section_id" => $section_id
-        ]);
-
         // Check for conditional question
         $conditionalQuestion = $this->getConditionalQuestion([
             "form_id" => $form_id,
