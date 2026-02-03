@@ -149,7 +149,8 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     $('#m_datepicker_1').on('changeDate', function(e) {
         date = e.format('yyyy-mm-dd');
         offset = 0;
-        getSchedules(date, 2);
+        searchValue = $('#schedule_search').val();
+        getSchedules(date, 2, searchValue);
     });
 
     function getSchedules(date, flag = false, filter = '') {
