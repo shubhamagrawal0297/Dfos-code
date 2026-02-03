@@ -132,7 +132,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
         }
-    });
+    }).datepicker('setDate', new Date());
 
     let current_date = `<?= $current_date; ?>`;
     let date = current_date;
