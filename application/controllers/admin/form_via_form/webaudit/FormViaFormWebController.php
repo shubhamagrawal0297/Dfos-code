@@ -1978,6 +1978,7 @@ class FormViaFormWebController extends CI_Controller
     public function formViaFormScheduleFilter()
     {
         $date = $this->input->get("date");
+        $searchValue = $this->input->get("searchValue");
         $offset = $this->input->get("offset");
         $date = $date ? date("Y-m-d", strtotime($date)) : date("Y-m-d");
 
@@ -1986,7 +1987,7 @@ class FormViaFormWebController extends CI_Controller
             $date = date("Y-m-d");
         }*/
 
-        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&offset=" . $offset;
+        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&search_value=" . $searchValue . "&offset=" . $offset;
         $schedulelist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         print_r(json_encode($schedulelist));
     }

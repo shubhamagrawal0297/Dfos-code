@@ -66,6 +66,9 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         <div class="m-portlet__head-title" style="float:left;">
                             <h3 class="m-portlet__head-text">Schedules</h3>
                         </div>
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="schedule_search" placeholder="Search schedule" style="width: 165px; float: right; margin-top: 18px;">
+                        </div>
                     </div>
                 </div>
                 <div class="row m-portlet__body">
@@ -137,6 +140,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     let offset = 0;
     const contentContainer = document.getElementById("scheduleList");
     const loadMoreButton = document.getElementById("load-more-btn");
+    //const textSearchInput = document.getElementById("schedule_search");
     getSchedules(current_date, 1);
 
     loadMoreButton.addEventListener("click", function() {
@@ -148,12 +152,13 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
         getSchedules(date, 2);
     });
 
-    function getSchedules(date, flag = false) {
+    function getSchedules(date, flag = false, filter = '') {
         $.ajax({
             type: 'GET',
             url: site_url + "admin/web/formviaform/schedule/filter",
             data: {
                 date: date,
+                searchValue: filter,
                 offset: offset
             },
             success: function(data) {
@@ -352,4 +357,29 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
         $(".referenceID").html(schedule_id);
         $("#add_remark_model").modal('toggle');
     }
+
+    // Debounce search input
+    let timer;
+    // Search input handler
+    $('#schedule_search').on('keyup', function() {
+        clearTimeout(timer);    // Clear the previous timer
+
+        timer = setTimeout(() => {
+            let query = $(this).val().trim();
+            if (!query) {
+                // If the search input is empty, reset the schedule list
+                date = current_date;
+                offset = 0;
+                getSchedules(date, 2, '');
+                return;
+            }
+
+            // If there is a search query, fetch the filtered schedules
+            date = current_date;
+            offset = 0;
+            getSchedules(date, 2, query);
+
+
+        }, 300); // wait 300ms
+    });
 </script>
