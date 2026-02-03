@@ -1650,10 +1650,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function apiDropdownChange(thiselement, question_id, cloneId = "0", questionCounter = '0') {
         var currentSectionId = $(thiselement).attr("data-section-id");
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
-
+        var isMultiple = $(thiselement).attr('is-multiple'); //@mitesh@03022026#ApiMultipleSelect
+        
         getDrillDownSelect("4", question_id, 'api', null, cloneId, questionCounter, currentSectionId);
         $(".apitype_labeldata_" + questionSelector).html("");
 
+        /*
         var apioption_json = $('option:selected', thiselement).attr('api_parameters_object');
         if (apioption_json) {
             var apidata = JSON.parse(apioption_json);
@@ -1666,9 +1668,86 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $(".apitype_labeldata_" + questionSelector).html(htmlappend);
             }
         }
+        */
+
+        //start@mitesh@03022026#ApiMultipleSelect
+        var keyValueMap = {}; // { key: [values] }
+        $('option:selected', thiselement).each(function () {
+            var apioption_json = $(this).attr('api_parameters_object');
+            if (!apioption_json) return;
+
+            try {
+                var apidata = JSON.parse(apioption_json);
+
+                if (Array.isArray(apidata)) {
+                    apidata.forEach(function (item) {
+                        if (!keyValueMap[item.key]) {
+                            keyValueMap[item.key] = [];
+                        }
+
+                        // Avoid duplicate values
+                        if (!keyValueMap[item.key].includes(item.value)) {
+                            keyValueMap[item.key].push(item.value);
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Invalid JSON in api_parameters_object', e);
+            }
+        });
+
+        // Build HTML
+        var htmlappend = "<div style='border: 1px solid #d3d3d3ab;padding: 9px 6px 0px 17px;'>";
+        $.each(keyValueMap, function (key, values) {
+            htmlappend +=
+                "<p><strong>" +
+                key +
+                "</strong> : " +
+                values.join(', ') +
+                "</p>";
+        });
+
+        htmlappend += "</div>";
+
+        // Render
+        if (Object.keys(keyValueMap).length) {
+            $(".apitype_labeldata_" + questionSelector).html(htmlappend);
+        } else {
+            $(".apitype_labeldata_" + questionSelector).empty();
+        }
+        //end@mitesh@03022026#ApiMultipleSelect
+
         //@kiran@19062024 - Store option ID for api answer
+        
+        /*
+        ** @mitesh@03022026#ApiMultipleSelect-Commented below 2 lines
         selected_option_id = $(thiselement).find('option:selected').attr('data-optionid');
         $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
+        */
+
+        //start@mitesh@03022026#ApiMultipleSelect
+        var apiQuestionSelector = '#fvf_main_field_option_id_' + questionSelector;
+        var $target = $(apiQuestionSelector);
+
+        // Get existing values
+        var existingVal = $target.val();
+        var existingArr = existingVal
+            ? existingVal.split(',').map(v => v.trim())
+            : [];
+
+        // Collect selected option IDs
+        $(thiselement).find('option:selected').each(function () {
+            var optionId = $(this).data('optionid');
+
+            if (optionId !== undefined && !existingArr.includes(String(optionId))) {
+                existingArr.push(optionId);
+            }
+        });
+
+        // Set updated value
+        $target.val(existingArr.join(','));
+        //end@mitesh@03022026#ApiMultipleSelect
+        
         //End
     }
 
@@ -3340,20 +3419,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     // Handle Dropdowns
                     const select = $(this).find('select');
+
+                    //@mitesh@03022026#ApiMultipleSelect - Code changed for multiple selection dropdown
                     if (select.length > 0) {
-                        if (!select.is(':visible')){
+                        if (!select.is(':visible')) {
                             console.log("Skipping hidden or dynamic select:", select.attr('name'));
-                        }else{
-                            const selectedOption = select.find('option:selected');
-                            const val = selectedOption.val();
-                            const text = selectedOption.text();
-                            if (val !== undefined && val !== null && val.trim() !== '' ) {
-                                value = val;
-                            } else {
-                                value = "";
-                            }
+                        } else {
+                            const selectedOptions = select.find('option:selected');
+                            let values = [];
+
+                            selectedOptions.each(function () {
+                                const val = $(this).val();
+                                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                                    values.push(val);
+                                }
+                            });
+
+                            // Final value
+                            value = values.length ? values.join(', ') : "";
                         }
                     }
+
 
                     // Handle Radio Buttons
                     const checkedRadio = $(this).find('input[type="radio"]:checked');
