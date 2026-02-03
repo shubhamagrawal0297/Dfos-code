@@ -365,18 +365,28 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     $('#schedule_search').on('keyup', function() {
         clearTimeout(timer);    // Clear the previous timer
 
+        const datepicker = $('#m_datepicker_1').datepicker('getDate');
+        const timezoneOffset = datepicker.getTimezoneOffset() * 60000; // Convert minutes to milliseconds
+        const localDate = new Date(datepicker.getTime() - timezoneOffset);
+        
+        // Format manually
+        const year = localDate.getUTCFullYear();
+        const month = String(localDate.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(localDate.getUTCDate()).padStart(2, '0');
+        const selectedDate = `${year}-${month}-${day}`;
+        
         timer = setTimeout(() => {
             let query = $(this).val().trim();
             if (!query) {
                 // If the search input is empty, reset the schedule list
-                date = current_date;
+                date = selectedDate;
                 offset = 0;
                 getSchedules(date, 2, '');
                 return;
             }
 
             // If there is a search query, fetch the filtered schedules
-            date = current_date;
+            date = selectedDate;
             offset = 0;
             getSchedules(date, 2, query);
 
