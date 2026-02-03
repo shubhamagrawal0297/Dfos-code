@@ -8,37 +8,6 @@ $this->load->view("layout/header");
 		background-color: #ebedf2 !important;
 	}
 
-	/* #samplenew_1>thead {
-		border: 0;
-		background: rgb(17, 28, 49) !important;
-		color: white;
-		vertical-align: middle;
-	} */
-
-	/* #samplenew_1 thead th {
-		max-width: 750px !important;
-		min-width: 250px !important;
-		white-space: normal;
-	}
-
-	#samplenew_1 tbody td {
-		max-width: 750px !important;
-		min-width: 250px !important;
-		white-space: normal;
-	}
-
-	#samplenew_1 thead th#col-sm {
-		max-width: 750px !important;
-		min-width: 50px !important;
-		white-space: normal;
-	}
-
-	#samplenew_1 tbody td#col-sm {
-		max-width: 750px !important;
-		min-width: 50px !important;
-		white-space: normal;
-	} */
-
 	.rowCheckbox {
 		transform: scale(1.5); /* Increase size */
 		margin: 5px; /* Add some spacing */
@@ -51,29 +20,6 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
-	<!-- <div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								<a class="btn btn-success" href="<?= site_url('admin/reason/master') ?>">Rejection Reason</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/reason/master/downtime/reason/add') ?>">Downtime Reason</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/station/master/add') ?>"><?= $stationMasterDynamicLabel ?></a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/model/add') ?>">Add Model Planning</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/model/interlock-mapping') ?>">Interlock Mapping</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/department/master/add') ?>">Department Master</a>
-							</h3>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div> -->
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -90,7 +36,7 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-				<div class="m-portlet__body ">
+				<div class="m-portlet__body table-responsive">
 					<table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
 						<thead>
 							<tr>
@@ -179,13 +125,13 @@ $this->load->view("layout/header");
 				<div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
-                            <div class="col-12">
-								<button type="button" class="btn btn-add addNewKpiRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
-                                <button type="Submit" class="btn btn-success">
-                                    Submit
-                                </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/reason/master/');?>'" class="btn btn-secondary">Cancel</button>
+                            <div class="col-md-6">
+								<button type="button" class="btn btn-add addNewKpiRow mb-2" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
                             </div>
+							<div class="col-md-6">
+								<button type="Submit" class="btn btn-success mb-2">Submit</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/reason/master/');?>'" class="btn btn-secondary mb-2">Cancel</button>
+							</div>
                         </div>
                     </div>
                 </div>
@@ -254,6 +200,54 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+}
+</style>
+<!-- @end -->
+
 <script type="text/javascript">
 	$(".resource-id").select2({
 		placeholder: "Select Resources"

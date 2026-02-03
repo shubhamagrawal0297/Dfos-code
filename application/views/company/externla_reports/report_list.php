@@ -102,24 +102,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     <div class="m-portlet m-portlet--mobile report_data" id="table_data">
         <div class="m-portlet__body">
             <div class="table-responsive">
-                <!-- @maulik@18122024 ## add module selection dropdown add above the table -->
-                <!-- <div class="form-group col-md-4" style="position: relative; left: -1rem;">
-                    <label for="url" class="form-label">
-                        Select Module (Map only for DIY Reports)
-                    </label>
-                    <select class="form-control module_list" style="width: 97%" name="module_name">
-                        <option value="">No Module</option>
-                        <?php
-                        foreach ($modules_data as $key => $value) {
-                        ?>
-                            <option <?= $module_id == $value->module_id ? "selected" : ""; ?> value="<?= $value->module_id; ?>"><?= $value->module_name; ?></option>
-                        <?php
-                        }
-                        ?>
-                    </select>
-                </div> -->
-
-                <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: 20px; z-index: 1;">
+                <div class="col-md-4 pl-0 hidden filter-div" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: 20px; z-index: 1;">
                     <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                         <!-- <label for="url" class="form-label"> Select Module (Map only for DIY Reports) </label> -->
                         <select class="form-control module_list" style="width: 100%" name="module_name">
@@ -129,9 +112,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                             <?php } ?>
                         </select>
                     </div> 
-                    <!-- <div>
-                        <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 9px 30px;">Apply</button>
-                    </div> -->
                 </div>
                 <!-- end -->
                 <!--begin: Datatable -->
@@ -200,6 +180,61 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+        margin-top:4px !important;
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+	button.dt-button.buttons-excel{
+		margin-left:0 !important;
+	}
+
+    .filter-div{
+        display: contents !important;
+    }
+}
+</style>
+<!-- @end -->
 <script type="text/javascript">
     $('#sample_1').dataTable({
         order: [],

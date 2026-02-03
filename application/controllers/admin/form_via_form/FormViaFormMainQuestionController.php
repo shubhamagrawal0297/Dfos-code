@@ -2883,7 +2883,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             //@mitesh@27012026#question_excel
             if (!empty($_FILES['question_excel']['name'][$qkey])) {
-                //vipin@22062023
                 $valid_pdf = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_excel']['name'][$qkey], 'excel');
                 if ($valid_pdf) {
                     if ($_FILES['question_excel']['size'][$qkey] <= 10485760) {
