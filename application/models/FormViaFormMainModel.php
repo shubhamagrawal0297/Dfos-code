@@ -3323,6 +3323,9 @@ Class FormViaFormMainModel extends CI_Model
                     ELSE 1 
                 END
             ) = 1", null, false)
+
+            //@kiran@03022026#conditionalsectionopen - Validate current_section id should not present in next_section_id of any options of this form
+            ->where('s.fvf_section_id NOT IN (SELECT next_section_id FROM form_via_form_main_field_options WHERE next_section_id = s.fvf_section_id AND deleted_at = 0 AND next_section_id != 0 AND next_section_id IS NOT NULL)')
             
             ->where('s.deleted_at',0)
             ->where('q.deleted_at',0)
