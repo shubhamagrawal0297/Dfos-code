@@ -809,11 +809,17 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         $value->drilldown_exclude_same_option == 1
                     ) {
                         $apiAnswers = $value_sec->saved_api_answer_data;
-
+                      
+                        //@mitesh@03022026#ApiMultipleSelect
                         $excludeOption = isset($apiAnswers->{$value->fvf_main_field_id})
                             ? $apiAnswers->{$value->fvf_main_field_id}
                             : [];
-
+                            
+                        //@mitesh@03022026#ApiMultipleSelect
+                        $excludeOption = array_values(array_filter(array_map(
+                            'trim',
+                            explode(',', implode(',', $excludeOption))
+                        )));
 
                         // Remove matching answers
                         $excludeOption = array_values(

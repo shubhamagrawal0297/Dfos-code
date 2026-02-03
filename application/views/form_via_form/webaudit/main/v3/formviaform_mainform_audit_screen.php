@@ -727,8 +727,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             var option_id = selectedOption.attr("data-optionid"); // Get option ID
                             var excludeSameOption = $(this).attr("data-exclude-same-option"); // if exclude same option == 1 then and then remove the selected option in repeat section
 
+                            //@mitesh@03022026#ApiMultipleSelect
                             if (question_id && option_id && selectedValue && (selectedQuestionId == question_id) && excludeSameOption == 1) {
-                                apiQuestionSelector.find(`option[value='${selectedValue}']`).remove();
+                                var valuesArr = Array.isArray(selectedValue)
+                                    ? selectedValue
+                                    : [selectedValue];
+
+                                valuesArr.forEach(function (val) {
+                                    apiQuestionSelector.find(`option[value='${val}']`).remove();
+                                });
                             }
                         });
                     });
@@ -3282,7 +3289,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if ($(".api_answer_type_" + question_id).length && questionType == 'Api') {
             $(".api_answer_type_" + question_id).each(function() {
                 if ($(this).attr('data-exclude-same-option') == 1) {
-                    apiQuestionSelectedAnswers.push($(this).val());
+                    //apiQuestionSelectedAnswers.push($(this).val());
+                    var apiSelectedVal = $(this).val();
+                    if (Array.isArray(apiSelectedVal)) {
+                        apiSelectedVal.forEach(v => {
+                            if (!apiQuestionSelectedAnswers.includes(v)) {
+                                apiQuestionSelectedAnswers.push(v);
+                            }
+                        });
+                    } else if (apiSelectedVal && !apiQuestionSelectedAnswers.includes(apiSelectedVal)) {
+                        apiQuestionSelectedAnswers.push(apiSelectedVal);
+                    }
+
                 }
             });
         }
