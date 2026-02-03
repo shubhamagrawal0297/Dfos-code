@@ -1522,7 +1522,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@22012026#conditionalsectionopen - if enable_conditional_sections is 1 then check audited sections based on conditions like conditinal question option selection
             if($formdata->enable_conditional_sections == 1 && $fvf_section_id){
                 //Insert Current Section in Required Section
-                $this->insertRequiredSection([
+                $this->FormViaFormMainModel->insertRequiredSection([
                     "form_id" => $fvf_main_form_id,
                     "audit_id" => $fvf_main_audit_id,
                     "section_id" => $fvf_section_id
