@@ -234,7 +234,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                 foreach ($moduletype_list as $key => $value) {
                                                     if ($value->module_name != 'audit') {
                                                 ?>
-                                                        <option value="<?= $value->module_name; ?>" <?= $edit_data && $value->module_name == $edit_data->module_type ? "selected" : ""; ?>><?= $value->module_name; ?></option>
+                                                        <option value="<?= $value->module_name; ?>" <?= $edit_data && $value->module_name == $edit_data->module_type ? "selected" : ""; ?>><?= $value->display_module_name; ?></option>
                                                 <?php
                                                     }
                                                 }
@@ -565,6 +565,9 @@ module-img-model-div
     $(".selected_tabweb_id_id").select2({
         placeholder: "Select Tab",
     });
+    $("#module_id_id").select2({
+        placeholder: "Select Module",
+    }); //@kiran@03022026
     $(document).on('click', '.moduleImage', function() {
         var imagePath = '<?= site_url() ?>assets/image_used/module_icons/';
         $('.moduleImage').removeClass('active');
