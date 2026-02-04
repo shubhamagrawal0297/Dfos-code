@@ -156,13 +156,14 @@ class FormStandardExcelController extends CI_Controller {
     private function processWorksheetRows($worksheet, $columns_array, $fvf_main_form_id)
     {
         $highestRow = $worksheet->getHighestRow();
-        $valid_answer_types = array("Textbox", "Number", "no_answer_type", "DateTime", "Date", "Location", "QrBarCode", "Attachment", "ocr_scan", "rfid", "Dropdown", "Radio", "Checkbox", "Scoring", "Email", "Time", "Resource", "Material", "sku", "User", "QrCode", "Linked", "MultipleImage", "Shift", "Attachment", "Bluetooth", "SpecialBarcode", "DrillDown");
+        $valid_answer_types = array("Textbox", "Number", "no_answer_type", "DateTime", "Date", "Location", "QrBarCode", "Attachment", "ocr_scan", "rfid", "Dropdown", "Radio", "Checkbox", "Scoring", "Email", "Time", "Resource", "Material", "sku", "User", "QrCode", "Linked", "MultipleImage", "Shift", "Attachment", "Bluetooth", "SpecialBarcode", "DrillDown", "Api", "scan_to_api");
         
         $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
         
         for ($row = 2; $row <= $highestRow; $row++) {
             try {
                 // Extract row data
+
                 $rowData = $this->extractRowData($worksheet, $columns_array, $row);
 
                 // Skip empty rows
@@ -283,6 +284,12 @@ class FormStandardExcelController extends CI_Controller {
             'number_value_label' => ['default' => ""],
             'question_info_display' => ['default' => 0],
             'options_value' => ['default' => ''],
+            'api_url' => ['default' => ''],
+            'api_view_type' => ['default' => ''],
+            'api_param_name' => ['default' => ''],
+            'api_parameters' => ['default' => ''],
+            'drilldown_exclude_same_option' => ['default' => 0],
+            'drilldown_api' => ['default' => ''],
         ];
         
         // Extract values for each column
@@ -526,7 +533,18 @@ class FormStandardExcelController extends CI_Controller {
         if ($data['fvf_main_field_type'] == 'Number' && $data['number_max_range']) {
             $data['is_number_range'] = 1;
         }
-        
+
+        //@kiran@04022026 - Api , Drilldown , scan_to_api
+        if ($data['fvf_main_field_type'] == 'Api' || $data['fvf_main_field_type'] == 'DrillDown' || $data['fvf_main_field_type'] == 'scan_to_api') {
+            $data['api_url'] = $rowData['api_url'] ? $rowData['api_url'] : '';
+            $data['api_view_type'] = $rowData['api_view_type'] ? $rowData['api_view_type'] : '';
+            $data['api_param_name'] = $rowData['api_param_name'] ? $rowData['api_param_name'] : '';
+            $data['api_parameters'] = $rowData['api_parameters'] ? $rowData['api_parameters'] : '';
+            $data['drilldown_exclude_same_option'] = $rowData['drilldown_exclude_same_option'] ? $rowData['drilldown_exclude_same_option'] : 0;
+            $data['drilldown_api'] = $rowData['drilldown_api'] ? $rowData['drilldown_api'] : '';
+        }
+        //end@kiran@04022026
+                
         return $data;
     }
 

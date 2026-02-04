@@ -1618,6 +1618,15 @@ class FormViaFormMainQuestionController extends CI_Controller
             "esg_answer_formula",
             "options_value", // @maulik@30012025 ## Add column display_type and options_value
             "is_outrange_nc_enabled",
+
+            //@kiran@04022026
+            "api_url",
+            "api_view_type",
+            "api_param_name",
+            "api_parameters",
+            "drilldown_exclude_same_option",
+            "drilldown_api"
+            //end@kiran@04022026
         );
 
 
@@ -1725,6 +1734,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $value->is_outrange_nc_enabled);
                 // end@maulik
+
+                //@kiran@04022026
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(82) . $excel_row, $value->api_url);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(83) . $excel_row, $value->api_view_type);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(84) . $excel_row, $value->api_param_name);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(85) . $excel_row, $value->api_parameters);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->drilldown_exclude_same_option);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->drilldown_api);
+                //@kiran@04022026
+
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
                 // Truncated for brevity but identical to your original logic
