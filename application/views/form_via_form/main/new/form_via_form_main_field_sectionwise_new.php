@@ -1238,6 +1238,15 @@ if (!$isQuestionCreationAvailable):
                                                                     </label>
                                                                     &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
                                                                 </div>
+                                                                <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                                                <div class="col-md-12 mt-3">
+                                                                    <label title="Allow multiple selection in Dropdown">
+                                                                        <input type="checkbox" name="allow_multiple_select[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->allow_multiple_select == 1) ? "checked" : ''; ?>>
+                                                                        <span></span>
+                                                                    </label>
+                                                                    &nbsp; Allow Multiple Selection (By allowing this flag, Drilldown will not work)&nbsp;&nbsp;&nbsp;
+                                                                </div>
+                                                                <!-- //end@mitesh@03022026#ApiMultipleSelect -->
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
@@ -2699,6 +2708,15 @@ if (!$isQuestionCreationAvailable):
                                                 </label>
                                                 &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
                                             </div>
+                                            <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                            <div class="col-md-12 mt-3">
+                                                <label title="Allow multiple selection in Dropdown">
+                                                    <input type="checkbox" name="allow_multiple_select[]" value="1">
+                                                    <span></span>
+                                                </label>
+                                                &nbsp; Allow Multiple Selection (By allowing this flag, Drilldown will not work)&nbsp;&nbsp;&nbsp;
+                                            </div>
+                                            <!-- //end@mitesh@03022026#ApiMultipleSelect -->
                                         </div>
                                     </div>
 
