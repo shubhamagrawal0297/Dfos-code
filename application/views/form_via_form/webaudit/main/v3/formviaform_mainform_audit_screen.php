@@ -1693,9 +1693,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
 
                         // Avoid duplicate values
-                        if (!keyValueMap[item.key].includes(item.value)) {
+                        // if (!keyValueMap[item.key].includes(item.value)) {
                             keyValueMap[item.key].push(item.value);
-                        }
+                        // }
                     });
                 }
             } catch (e) {

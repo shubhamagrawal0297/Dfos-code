@@ -5651,6 +5651,17 @@ if (!$isQuestionCreationAvailable):
                                                             </span>
                                                             <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
                                                         </div>
+                                                        <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                                        <div class="col-md-6 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="Allow multiple selection in Dropdown">
+                                                                    <input type="checkbox" name="allow_multiple_select[]" value="1">
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Allow Multiple Selection (By allowing this flag, Drilldown will not work)</span>
+                                                        </div>
+                                                        <!-- //end@mitesh@03022026#ApiMultipleSelect -->
                                                     </div>
                                                 </div>
                                                 <div class="m-portlet__foot m-portlet__foot--fit">
