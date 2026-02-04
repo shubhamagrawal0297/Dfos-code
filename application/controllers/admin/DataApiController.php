@@ -437,7 +437,7 @@ class DataApiController extends CI_Controller
                         if(!empty($queryFind)) {
                             // Else if conditon to return data for this query
                             $qrQueryResult = "
-                            else if(\$method == 'QR'){
+                            if(\$method == 'QR'){
                                 \$data = \$data{$i};
                             }
                                             ";
@@ -475,7 +475,6 @@ class DataApiController extends CI_Controller
                                     //log_message('debug', 'Validation_api Query Result: FieldName' . $i . ' ' .  \$fname  . ' ' . \$\$fname);
                                 }
                             }
-                            {$qrQueryResult} 
                             else {
                                 http_response_code(404);
                                 header('Content-Type: application/json');
@@ -499,6 +498,8 @@ class DataApiController extends CI_Controller
                                 //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
                             }
                         }
+
+                        {$qrQueryResult} 
                     ";
                     $i++;
                 }
