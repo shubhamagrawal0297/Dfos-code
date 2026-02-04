@@ -1716,9 +1716,17 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@mitesh@09122025#ProcessQueueForFvfCombined
             $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainSectionWiseControllerApiV3.php > mainformInsertRepeatSection_post');
             //end@mitesh@09122025#ProcessQueueForFvfCombined
+
+            //@kiran@02042026#conditionalsectionopen - Message dynamic
+            $message = "Audited successfully";
+            if($isDraft){
+                $message = "Audit Saved In Draft Successfully";
+            }else if($fvf_section_id && !$is_final_audited){
+                $message = "Section Saved Successfully";
+            }
+            //end
             
             $status = "success";
-            $message = "Audited successfully.";
             $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
 
