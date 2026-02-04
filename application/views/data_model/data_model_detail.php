@@ -26,9 +26,25 @@
     </div>
 </div>
 <div class="modal-footer d-block">
+    <?php
+    $convertedTare = (float) $data_model_detail->tare_Used;
+    $formattedTare = number_format($convertedTare, 2, '.', '');
+    $convertedNet = (float) $data_model_detail->Quantity_Required;
+    $formattedNet = number_format($convertedNet, 2, '.', '');
+    ?>
     <?php if(isset($qr_string) && !empty($qr_string)):?>
     <img src="data:image/png;base64,<?=base64_encode($qrCode);?>" width="50px" > 
-    <button type="button" class="btn btn-blueButton" onclick="printQR('<?=$qr_string?>')" >Print QR</button>    
+    <button type="button" class="btn btn-blueButton" 
+        data-qr="<?= htmlspecialchars($qr_string) ?>"
+        data-material-desc="<?= htmlspecialchars($data_model_detail->Material_Description) ?>"
+        data-po="<?= htmlspecialchars($data_model_detail->Process_Order_No) ?>"
+        data-material-code="<?= htmlspecialchars($data_model_detail->Material_Code) ?>"
+        data-batch="<?= htmlspecialchars($data_model_detail->Batch_No) ?>"
+        data-tare="<?= htmlspecialchars($formattedTare) ?>"
+        data-net="<?= htmlspecialchars($formattedNet) ?>"
+        data-gross="<?= htmlspecialchars($formattedTare + $formattedNet) ?>" 
+        data-unit="<?= htmlspecialchars($data_model_detail->Unit) ?>"
+        onclick="printQR(this)" >Print QR</button>    
     <?php endif; ?>
 </div>
 
@@ -37,56 +53,6 @@
     function downloadQR() {
         window.location.href = '<?= site_url("admin/data_model/DataModelController/downloadQRDataModel?text=" . urlencode($qr_string)) ?>';
     }
-
-    /*
-    // First, let's check if the script is loading at all
-    console.log("Script src:", '<?=site_url();?>assets/js/BrowserPrint-3.1.250.min.js');
-
-    // Create a script element to load it dynamically
-    function loadBrowserPrintDynamically() {
-        return new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = '<?=site_url();?>assets/js/BrowserPrint-3.1.250.min.js';
-            script.onload = () => {
-                console.log("Script loaded dynamically, BrowserPrint:", BrowserPrint);
-                resolve();
-            };
-            script.onerror = (error) => {
-                console.error("Failed to load script:", error);
-                reject(error);
-            };
-            document.head.appendChild(script);
-        });
-    }
-
-    // Test loading
-    loadBrowserPrintDynamically().catch(console.error);
-
-    // Debug the BrowserPrint object
-    function debugBrowserPrint() {
-        console.log("=== BrowserPrint Debug ===");
-        console.log("BrowserPrint object:", BrowserPrint);
-        console.log("Type:", typeof BrowserPrint);
-        
-        // List all properties
-        for (let prop in BrowserPrint) {
-            console.log(prop + ":", typeof BrowserPrint[prop]);
-        }
-        
-        // Check specific common methods
-        const commonMethods = [
-            'getDefaultDevice', 'getLocalDevices', 'getDefaultPrinter',
-            'print', 'send', 'connect', 'disconnect'
-        ];
-        
-        commonMethods.forEach(method => {
-            console.log(method + " exists:", typeof BrowserPrint[method] === 'function');
-        });
-    }
-
-    // Run debug when page loads
-    document.addEventListener('DOMContentLoaded', debugBrowserPrint);
-    */
 
     // Store the printer device globally
     let selectedPrinter = null;
@@ -160,34 +126,147 @@
         });
     }*/
 
-    function printQR(qrString) {
-        console.log("Printing QR Code:", qrString);
+    function printQR(el) {
+        const $btn = $(el);
 
+        const data = {
+            qrString: $btn.data('qr'),
+            materialDesc: $btn.data('material-desc'),
+            po: $btn.data('po'),
+            materialCode: $btn.data('material-code'),
+            batch: $btn.data('batch'),
+            tare: $btn.data('tare'),
+            net: $btn.data('net'),
+            gross: $btn.data('gross'),
+            unit: $btn.data('unit')
+        };
+
+        console.log(data);
+        const qrString = data.qrString;
+        // Extract other data for label
+        const material_description = data.materialDesc; //"LIGHT LIQUID PARAFFIN IP/IS 7299"; // Example description
+        const po_number = data.po; //"100094"; // Example PO number
+        const material_code = data.materialCode; //"BR2010610 23"; // Example material code
+        const batch_number = data.batch; //"BR2010610 23"; // Example batch number
+        const tare_weight = data.tare; //"LIGHT LIQUID PARAFFIN IP/IS 7299
+        const net_weight = data.net;
+        const unit = data.unit; //"KG"
+        
+        // sum of tare and net weight
+        tare_weight_value = parseFloat(tare_weight) || 0;
+        net_weight_value = parseFloat(net_weight) || 0;
+        const gross_weight = (tare_weight_value + net_weight_value).toFixed(2);
+    
         if (!selectedPrinter) {
             //alert("Printer not ready. Initializing...");
             initializePrinter();
             return;
         }
 
-        const zpl = `
+        /*const zpl = `
             ^XA
             ^FO100,100
             ^BQN,2,18,H
             ^FDLA,${qrString}^FS
             ^XZ
+            `;*/
+
+
+        
+        // Function to handle printing with current data
+        const printWithCurrentData = () => {
+            // Final ZPL command for detailed material identification label - Adjusted layout for small roll printers with improved spacing
+            const zpl = `
+                        ^XA
+                        ^PW700
+                        ^LL350
+                        ^LH0,0
+                        ^LS0
+                        ^CI28
+                        ^MD15   // Darker print
+
+                        // Outer border - adjusted to fit within print width
+                        ^FO5,20
+                        ^GB690,320,4^FS
+
+                        // Header
+                        ^FO20,40
+                        ^A0N,40,40
+                        ^FDMATERIAL IDENTIFICATION LABEL^FS
+
+                        // Header underline
+                        ^FO5,85
+                        ^GB670,4,4^FS
+
+                        // QR Code (reduced size)
+                        ^FO30,110
+                        ^BQN,2,6
+                        ^FDLA,${qrString}^FS
+
+                        // Vertical divider
+                        ^FO180,100
+                        ^GB4,180,4^FS
+
+                        // Right-side text
+                        ^FO200,105
+                        ^A0N,28,28
+                        ^FDMaterial Description: ^FS
+
+                        // Right-side text
+                        ^FO200,140
+                        ^A0N,26,26
+                        ^FD${material_description}^FS
+
+                        ^FO200,170
+                        ^A0N,25,25
+                        ^FDP.O. No.: ${po_number}^FS
+
+                        ^FO200,200
+                        ^A0N,25,25
+                        ^FDMaterial Code: ${material_code}^FS
+
+                        ^FO200,235
+                        ^A0N,25,25
+                        ^FDRM Batch No.: ${batch_number}^FS
+
+                        // Bottom divider
+                        ^FO10,280
+                        ^GB685,4,4^FS
+
+                        // Weight information - positioned higher and with proper spacing
+                        ^FO20,295
+                        ^A0N,28,28
+                        ^FDTare Wt: ${tare_weight} ${unit}^FS
+
+                        ^FO240,295
+                        ^A0N,28,28
+                        ^FDGross Wt: ${gross_weight} ${unit}^FS
+
+                        ^FO485,295
+                        ^A0N,28,28
+                        ^FDNet Wt: ${net_weight} ${unit}^FS
+
+                        ^XZ
             `;
+            
 
-        console.log("Sending ZPL:", zpl);
+            console.log("Sending ZPL:", zpl);
 
-        selectedPrinter.send(
-            zpl,
-            function () {
-                console.log("Print job sent successfully");
-            },
-            function (error) {
-                console.error("Print failed:", error);
-                alert("Print failed: " + error);
-            }
-        );
+            selectedPrinter.send(
+                zpl,
+                function () {
+                    console.log("Print job sent successfully");
+                },
+                function (error) {
+                    console.error("Print failed:", error);
+                    alert("Print failed: " + error);
+                }
+            );
+        };
+
+        // Call the function to print
+        printWithCurrentData();
+
+        
     }
 </script>
