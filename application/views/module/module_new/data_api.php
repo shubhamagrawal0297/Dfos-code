@@ -482,6 +482,13 @@ PHP;
                 showPrintMargin: false,
             });
             editor.session.setUseWrapMode(true);
+        } else if (selectedType === 'QR') {
+            editor.setValue('<!-- Write your query here -->\n \n \n <!-- End your query --> \n \n <!-- Write your condition here --> \n \n \n <!-- End your condition --> \n \n')
+            editor.setOptions({
+                fontSize: "14px",
+                showPrintMargin: false,
+            });
+            editor.session.setUseWrapMode(true);
         } else {
             editor.setValue('<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n');
             editor.setOptions({
