@@ -5807,10 +5807,39 @@ class FormViaFormMainQuestionController extends CI_Controller
                 #### End - Save QAV Checklist
                 */
 
-                //$path = $_FILES["question_excel_file"]["tmp_name"];
+                //@mitesh@04022026#CopyPqcs1SectionQuestion
+            
+                //Step 1 : Get Information Form Id
+                $pqcs1MainFormId = $this->db->query("SELECT f.fvf_main_form_id FROM form_via_form_main_forms f WHERE f.linked_main_form = $fvf_main_form_id")->row();
+                $pqcs1MainFormId = $pqcs1MainFormId->fvf_main_form_id;
 
-                //$this->load->library("SpreadsheetLib");
-                //$object = IOFactory::load($path);
+                if($pqcs1MainFormId)
+                {
+                    // Step 2 : Get Sections
+                    $pqcs1Sections = $this->db->query("SELECT f.fvf_section_id,f.fvf_section_name FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $pqcs1MainFormId")->result();
+
+                    //Step 3
+                    foreach($pqcs1Sections as $pqcsSection)
+                    {
+                        $sectionID = $this->getSectionId($pqcsSection->fvf_section_name, $fvf_main_form_id);
+                        if($sectionID)
+                        {
+                            $pqcs1SectionQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_section_id = {$pqcsSection->fvf_section_id}")->result();
+                            foreach ($pqcs1SectionQuestions as $pqcs1SectionQuestion) {
+                                $data = clone $pqcs1SectionQuestion; // clone to avoid reference issues
+                                // 🔴 IMPORTANT: remove primary key
+                                unset($data->fvf_main_field_id);
+                                // Set new values
+                                $data->fvf_main_form_id = $fvf_main_form_id;
+                                $data->fvf_section_id  = $sectionID;
+                                
+                                // ✅ Direct insert
+                                $this->db->insert('form_via_form_main_fields', $data);
+                            }
+                        }
+                    }
+                }
+                //end@mitesh@04022026#CopyPqcs1SectionQuestion
 
                 /*
                 #### Tier-II Supplier Confirmation - Start -10062024
