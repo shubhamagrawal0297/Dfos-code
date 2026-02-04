@@ -7,6 +7,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing; //@mitesh@04022026#PFD_validation_pqcs1
 
 if (file_exists(FCPATH . 'vendor/autoload.php')) {
     require FCPATH . 'vendor/autoload.php';
@@ -4415,6 +4416,24 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
+
+            //@mitesh@04022026#PFD_validation_pqcs1
+            $imageFound = false;
+            foreach ($worksheet->getDrawingCollection() as $drawing) {
+                $drawingCell = $drawing->getCoordinates(); // e.g. B10
+                
+                if ($this->cellInFixedRange($drawingCell, 'A7', 'F26')) {
+                    $imageFound = true;
+                    break;
+                }
+            }
+
+            if (!$imageFound) {
+                 $this->session->set_flashdata('error', 'PFD is missing in the Excel file.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            //end@mitesh@04022026#PFD_validation_pqcs1
 
             //@mitesh@20012026#PQCS_Material_Vendor_validation
             $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id);
@@ -9383,7 +9402,26 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('error', 'Vendor code '.$number.' does not have material ' . $cellValue . ' in the database.');
             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
             exit;
-        }
-        
+        }   
     }
+
+    //@mitesh@04022026#PFD_validation_pqcs1
+    function cellInFixedRange($cell, $start = 'A7', $end = 'F26')
+    {
+        [$startCol, $startRow] = Coordinate::coordinateFromString($start);
+        [$endCol, $endRow]     = Coordinate::coordinateFromString($end);
+        [$cellCol, $cellRow]   = Coordinate::coordinateFromString($cell);
+
+        $cellColIndex  = Coordinate::columnIndexFromString($cellCol);
+        $startColIndex = Coordinate::columnIndexFromString($startCol);
+        $endColIndex   = Coordinate::columnIndexFromString($endCol);
+
+        return (
+            $cellColIndex >= $startColIndex &&
+            $cellColIndex <= $endColIndex &&
+            $cellRow >= $startRow &&
+            $cellRow <= $endRow
+        );
+    }
+
 }
