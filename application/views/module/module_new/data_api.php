@@ -286,10 +286,10 @@ PHP;
             <table class="table-bordered display hidden" id="sample_1" style="width: 100%;">
                 <thead>
                     <tr>
+                        <th>Action</th>
                         <th>Name</th>
                         <th>Method</th>
                         <th>URL</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -297,9 +297,6 @@ PHP;
                         foreach ($list as $key => $value):
                     ?>
                     <tr>
-                        <td><?=$value->name;?></td>
-                        <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
-                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -318,6 +315,9 @@ PHP;
                                 </div>
                             </div>
                         </td>
+                        <td><?=$value->name;?></td>
+                        <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
+                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?> </a></td>
                     </tr>
                     <?php
                         endforeach;
