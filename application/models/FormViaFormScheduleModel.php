@@ -249,7 +249,7 @@ Class FormViaFormScheduleModel extends CI_Model
             $this->db->where("fs.module_id",$module_id);    
         }
         if($search_value){
-            $this->db->having("( fm.fvf_main_form_name LIKE '%".$search_value."%' OR dt.department_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%')");
+            $this->db->having("( fm.fvf_main_form_name LIKE '%".$search_value."%' OR dt.department_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' OR fs.fvf_schedule_id LIKE '".$search_value."%')");
         }
         $this->db->where("fs.company_id",$company_id);
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
@@ -707,7 +707,7 @@ Class FormViaFormScheduleModel extends CI_Model
         //end@kiran@01072025
 
         if($search_value): 
-            $this->db->having(" ( form_name LIKE '%".$search_value."%' OR area_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' )");
+            $this->db->having(" ( form_name LIKE '%".$search_value."%' OR area_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' OR sd.fvf_schedule_id LIKE '".$search_value."%' )");
         endif;
         if($filter_status == 1): 
             //$this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");//@kiran@19082025 - line commented
