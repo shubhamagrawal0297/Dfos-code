@@ -218,7 +218,7 @@
 
                         ^FO200,235
                         ^A0N,25,25
-                        ^FDBatch No.: ${batch_number}^FS
+                        ^FDRM Batch No.: ${batch_number}^FS
 
                         // Bottom divider
                         ^FO10,280
