@@ -135,7 +135,7 @@
                         $redirectionUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
                         ?>
-                        <a href="<?=$redirectionUrl?>" title="Clone Audit" class="btn btn-sm btn-primary clone-icon-btn">
+                        <a href="<?=$redirectionUrl?>" title="Clone Audit" class="btn btn-sm btn-primary clone-icon-btn" onclick="event.stopPropagation();">
                             <i class="fa fa-copy"></i>
                         </a>
                         <?php } elseif($activity_type == 2){ //Draft Audit List - Show Delete Draft icon ?>
@@ -159,7 +159,7 @@
                         {
                             $url = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";
                         ?>
-                            <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary clone-icon-btn">
+                            <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary clone-icon-btn" onclick="event.stopPropagation();">
                                 <i class="fa fa-edit"></i>
                             </a>
                         <?php
