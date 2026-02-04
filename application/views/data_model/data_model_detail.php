@@ -26,6 +26,12 @@
     </div>
 </div>
 <div class="modal-footer d-block">
+    <?php
+    $convertedTare = (float) $data_model_detail->tare_Used;
+    $formattedTare = number_format($convertedTare, 2, '.', '');
+    $convertedNet = (float) $data_model_detail->Quantity_Required;
+    $formattedNet = number_format($convertedNet, 2, '.', '');
+    ?>
     <?php if(isset($qr_string) && !empty($qr_string)):?>
     <img src="data:image/png;base64,<?=base64_encode($qrCode);?>" width="50px" > 
     <button type="button" class="btn btn-blueButton" 
@@ -34,9 +40,10 @@
         data-po="<?= htmlspecialchars($data_model_detail->Process_Order_No) ?>"
         data-material-code="<?= htmlspecialchars($data_model_detail->Material_Code) ?>"
         data-batch="<?= htmlspecialchars($data_model_detail->Batch_No) ?>"
-        data-tare="<?= htmlspecialchars($data_model_detail->tare_Used) ?>"
-        data-net="<?= htmlspecialchars($data_model_detail->Quantity_Required) ?>"
-        data-gross="<?= htmlspecialchars($data_model_detail->tare_Used + $data_model_detail->Quantity_Required) ?>" 
+        data-tare="<?= htmlspecialchars($formattedTare) ?>"
+        data-net="<?= htmlspecialchars($formattedNet) ?>"
+        data-gross="<?= htmlspecialchars($formattedTare + $formattedNet) ?>" 
+        data-unit="<?= htmlspecialchars($data_model_detail->Unit) ?>"
         onclick="printQR(this)" >Print QR</button>    
     <?php endif; ?>
 </div>
@@ -130,7 +137,8 @@
             batch: $btn.data('batch'),
             tare: $btn.data('tare'),
             net: $btn.data('net'),
-            gross: $btn.data('gross')
+            gross: $btn.data('gross'),
+            unit: $btn.data('unit')
         };
 
         console.log(data);
@@ -142,6 +150,7 @@
         const batch_number = data.batch; //"BR2010610 23"; // Example batch number
         const tare_weight = data.tare; //"LIGHT LIQUID PARAFFIN IP/IS 7299
         const net_weight = data.net;
+        const unit = data.unit; //"KG"
         
         // sum of tare and net weight
         tare_weight_value = parseFloat(tare_weight) || 0;
@@ -226,16 +235,16 @@
 
                         // Weight information - positioned higher and with proper spacing
                         ^FO20,295
-                        ^A0N,22,22
-                        ^FDTare Wt: ${tare_weight} KG^FS
+                        ^A0N,28,28
+                        ^FDTare Wt: ${tare_weight} ${unit}^FS
 
-                        ^FO250,295
-                        ^A0N,22,22
-                        ^FDGross Wt: ${gross_weight} KG^FS
+                        ^FO240,295
+                        ^A0N,28,28
+                        ^FDGross Wt: ${gross_weight} ${unit}^FS
 
-                        ^FO480,295
-                        ^A0N,22,22
-                        ^FDNet Wt: ${net_weight} KG^FS
+                        ^FO485,295
+                        ^A0N,28,28
+                        ^FDNet Wt: ${net_weight} ${unit}^FS
 
                         ^XZ
             `;
