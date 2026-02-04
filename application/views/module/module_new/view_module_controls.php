@@ -139,7 +139,7 @@ $this->load->view("layout/header");
                             <!-- checkbox -->
                             <?php if ($user_role != 5) : ?>
                                 <!-- module status -->
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <span class="m-switch m-switch--outline m-switch--warning">
                                         <label>
                                             <input
@@ -165,7 +165,7 @@ $this->load->view("layout/header");
 
 
                                 <!-- module dashboard status -->
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <span class="m-switch m-switch--outline m-switch--warning">
                                         <label>
                                             <input
@@ -221,7 +221,7 @@ $this->load->view("layout/header");
                                 </div>
                             <?php endif; ?>
                             <!-- module email notification -->
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <span class="m-switch m-switch--outline m-switch--warning">
                                     <label >
                                         <input
@@ -249,7 +249,7 @@ $this->load->view("layout/header");
                             </div>
                             <!-- module department -->
                             <?php if (isset($module_department_name)) : ?>
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
 
                                     <h5 class="mt-4">Department Name -<?= $module_department_name ?></h5>
                                 </div>
@@ -257,12 +257,12 @@ $this->load->view("layout/header");
                             <!-- is iot tab -->
                             <?php if ($user_role != 5) : ?>
                                 <?php if ($module_data->is_iot_tab == 1 && $user_role != 5) : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <h3><?= $module_data->is_iot_tab == 1 ? "Yes" : "" ?></h3>
                                         <h5>IOT Tab</h5>
                                     </div>
                                 <?php endif; ?>
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
                                     <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
                                         <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
@@ -274,13 +274,13 @@ $this->load->view("layout/header");
                                     </form>
                                 </div>
                                 <!-- External Dashboard -->
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <a class="btn" href="<?= $base_url ?>admin/module/url?module_id=<?= $module_id ?>" title="Link External Dashboards"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
                                         <h5 class="pt-3">External Dashboard</h5>
                                     </a>
                                 </div>
                                 <!-- Module Users -->
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <a class="btn moduleusersshow" rel="<?= $module_id ?>" title="Module Users"><img src="<?= $base_url ?>assets/image_used/module_control/frame.png"  style="height: 40px; width: 40px;"alt="no img" />
                                         <h5 class="pt-2">Module Users</h5>
                                     </a>
@@ -294,22 +294,22 @@ $this->load->view("layout/header");
                                 </div> -->
                                 <!-- 'form_via_form' -->
                                 <?php if ($module_data->module_type === 'form_via_form') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn form_via_form_dashboard_setting" rel="<?= $module_id ?>" title="Module Settings"><img src="<?= $base_url ?>assets/image_used/module_control/element-2.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Module Settings</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn formviaformdashboardstylebtn" rel="<?= $module_id ?>" title="Dashboard Style"><img src="<?= $base_url ?>assets/image_used/module_control/graph.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Dashboard Style</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn form_reports" rel="<?= $module_id ?>" title="Form Reports"><img src="<?= $base_url ?>assets/image_used/module_control/note.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Form Report</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_control/video-time.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Module Shift</h5>
                                         </a>
@@ -324,7 +324,7 @@ $this->load->view("layout/header");
                                         "class" => "controls_btn"
                                     ];
                                     ?>
-                                    <div class="col-2 <?= $controlNotificationEngines['class']; ?>">
+                                    <div class="col-md-2 <?= $controlNotificationEngines['class']; ?>">
                                         <a class="btn" title="<?= $controlNotificationEngines['name']; ?>" href="<?= $controlNotificationEngines['url']; ?>" target="<?= $controlNotificationEngines['target']; ?>">
                                             <img src="<?= $controlNotificationEngines['icon']; ?>" alt="<?= $controlNotificationEngines['name']; ?>" style="height: 40px; width: 40px;" />
                                             <h5 class="pt-2"><?= $controlNotificationEngines['name']; ?></h5>
@@ -334,25 +334,25 @@ $this->load->view("layout/header");
 
                                 <!-- 'things_connect_performance' OR 'audit' -->
                                 <?php if ($module_data->module_type === 'things_connect_performance' || $module_data->module_type === 'audit') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dashboard_configuration.svg" alt="no img" />
                                             <h5 class="pt-2">Dashboard Configuration</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn things_report" rel="<?= $module_id ?>" title="Things connect IOT Reports"><img src="<?= $base_url ?>assets/image_used/module_control/note.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">IOT Reports</h5>
                                         </a>
                                     </div>
 
                                     <?php if ($module_data->module_type !== 'things_connect_performance') : ?>
-                                        <div class="col-2 controls_btn">
+                                        <div class="col-md-2 controls_btn">
                                             <a class="btn" href="<?= $base_url ?>admin/module/things_connect/mail/report/send/setting/<?= $module_id ?>" title="Auto Mailer Setting"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
                                                 <h5 class="pt-2">Auto Mailer Setting</h5>
                                             </a>
                                         </div>
                                     <?php endif; ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn iotdashboardstylebtn" rel="<?= $module_id ?>" title="Dashboard Style"><img src="<?= $base_url ?>assets/image_used/dashboard_style.svg" alt="no img" />
                                             <h5 class="pt-2">Dashboard Style</h5>
                                         </a>
@@ -361,18 +361,18 @@ $this->load->view("layout/header");
 
                                 <!-- audit -->
                                 <?php if ($module_data->module_type === 'audit') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn consumption_btn" rel="<?= $module_id ?>" title="Consumption Report Setting"><img src="<?= $base_url ?>assets/image_used/custom_report_setting.svg" alt="no img" />
                                             <h5 class="pt-2">Consumption Report</h5>
                                         </a>
                                     </div>
 
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/custom/report/add/<?= $module_id ?>" title="Custom Report"><img src="<?= $base_url ?>assets/image_used/custom_report.svg" alt="no img" />
                                             <h5 class="pt-2">Custom Report</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/performance/report/setting/<?= $module_id ?>" title="Performance Report Setting"><img src="<?= $base_url ?>assets/image_used/perf_report_setting.svg" alt="no img" />
                                             <h5 class="pt-2">Performance Report</h5>
                                         </a>
@@ -381,12 +381,12 @@ $this->load->view("layout/header");
 
                                 <!-- material_management -->
                                 <?php if ($module_data->module_type === 'material_management') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn material_report" rel="<?= $module_id ?>" title="Material Reports"><img src="<?= $base_url ?>assets/image_used/form_report.svg" alt="no img" />
                                             <h5 class="pt-2">Material Reports</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>" title="Dashboard Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Dashboard Configuration</h5>
                                         </a>
@@ -395,7 +395,7 @@ $this->load->view("layout/header");
 
                                 <!-- not form_via_form -->
                                 <?php if ($module_data->module_type !== 'form_via_form') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn modulelocationbtn" rel="<?= $module_id ?>" title="Resource Settings"><img src="<?= $base_url ?>assets/image_used/module_control/setting.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Resource Setting</h5>
                                         </a>
@@ -404,7 +404,7 @@ $this->load->view("layout/header");
 
                                 <!-- not audit -->
                                 <?php if ($module_data->module_type !== 'audit') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/settings/reportcolumndynamic/<?= $module_id ?>" title="Column Rename"><img src="<?= $base_url ?>assets/image_used/module_control/element-2.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Column Rename</h5>
                                         </a>
@@ -413,7 +413,7 @@ $this->load->view("layout/header");
 
                                 <?php if ($module_data->module_type !== 'things_connect_performance') : ?>
                                     <!-- Dynamic label -->
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" title="Dynamic Labels" href="<?= $base_url ?>admin/settings/dynamiclabel/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dynamic_label.svg" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Dynamic Label</h5>
                                         </a>
@@ -428,7 +428,7 @@ $this->load->view("layout/header");
                                         </div> -->
                                     <!-- Barcode condition -->
 
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/barcode-conditions/add/<?= $module_id ?>" title="Barcode Conditions"><img src="<?= $base_url ?>assets/image_used/module_control/scan-barcode.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Barcode Conditions</h5>
                                         </a>
@@ -438,14 +438,14 @@ $this->load->view("layout/header");
                                     </div>
                                 <?php endif; ?>
                                 <!-- Module Subscription added by @maulik@11-03-2024 -->
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-subscription/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= $base_url ?>assets/image_used/card-add.svg" style="height: 40px; width: 40px;" alt="no img" />
                                         <h5 class="pt-2">Module Subscription</h5>
                                     </a>
                                 </div>
                                 <?php if ($module_data->module_type !== 'things_connect_performance' && false) : ?>
                                     <!-- Module Flag added by @maulik@13-03-2024 for dynamic labeling-->
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-flag/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= site_url() . MAIN_UPLOAD_PATH; ?>assets/image_used/module_flag.svg" alt="no img" />
                                             <h5 class="pt-2">Module Flag</h5>
                                         </a>
@@ -453,17 +453,17 @@ $this->load->view("layout/header");
                                     <!-- End -->
                                 <?php endif; ?>
                                 <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/settings/group/add/<?= $module_id ?>" title="Add Module Group"><img src="<?= $base_url ?>assets/image_used/module_group.svg" alt="no img" />
                                             <h5 class="pt-2">Add Module Group</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/auto/mailer/report/send/<?= $module_id ?>" title="Auto Mailer Report"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report_send.svg" alt="no img" />
                                             <h5 class="pt-2">Auto Mailer Report</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn show_modal" href="<?= $base_url ?>admin/module/weld/insight/graph/list/<?= $module_id ?>" title="Weld Insight"><img src="<?= $base_url ?>assets/image_used/weld_insights.svg" alt="no img" />
                                             <h5 class="pt-2">Weld Insight</h5>
                                         </a>
@@ -471,29 +471,29 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
 
                                 <?php if ($module_data->module_type === 'things_connect_performance') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_shift.svg" alt="no img" />
                                             <h5 class="pt-2">Module Shift</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a href="<?= site_url('admin/module/offline/machine/alert/') ?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Offline Machine Alert"><img src="<?= $base_url ?>assets/image_used/module_control/monitor.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Offline Machine Alert</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a href="<?= site_url('admin/module/plan/expiry/alert/') ?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Plan Expiry Alert"><img src="<?= $base_url ?>assets/image_used/module_control/notification-status.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Plan Expiry Alert</h5>
                                         </a>
                                     </div>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a href="javascript:void(0)" class="btn linkExternalFrom" rel="<?= $module_id ?>" title="Link IOT External Forms"><img src="<?= $base_url ?>assets/image_used/module_control/link.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Link IOT External Forms</h5>
                                         </a>
                                     </div>
                                 <?php endif; ?>
                                 <?php if ($module_data->module_type === 'things_connect_performance'): ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a href="<?= site_url('admin/module/data/download/') ?><?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/module_control/document-download.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Download Configuration</h5>
                                         </a>
@@ -501,7 +501,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
 
                                 <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'form_via_form') : ?>
-                                    <div class="col-2 controls_btn">
+                                    <div class="col-md-2 controls_btn">
                                         <a href="<?= $base_url ?>admin/module/edit/dashboard/label/<?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/module_control/chart-2.png" style="height: 40px; width: 40px;" alt="no img" />
                                             <h5 class="pt-2">Dashboard Config</h5>
                                         </a>
@@ -509,7 +509,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 
                                 <!-- @bhavesh@15122025 Module Machine mapping -->
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <a class="btn moduleuMachineMap" rel="<?= $module_id ?>" title="Module Machine"><img src="<?= $base_url ?>assets/image_used/cpu.svg"  style="height: 40px; width: 40px;"alt="no img" />
                                         <h5 class="pt-2">Module Machine</h5>
                                     </a>
@@ -517,7 +517,7 @@ $this->load->view("layout/header");
                                 <!-- @bhavesh@15122025 Module Machine mapping -->
                             <?php
                             endif; ?>
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <a href="<?= site_url('admin/module/cr/view/') ?><?= $module_id ?>" class="btn" title="Module CR"><img src="<?= $base_url ?>assets/image_used/plane-tickets.png" style="height: 40px; width: 40px;" alt="no img" />
                                     <h5 class="pt-2">Module CR</h5>
                                 </a>
@@ -525,7 +525,7 @@ $this->load->view("layout/header");
 
                             <?php if($user_role == 2) : //@kiran@27112025 - Show this two flag only for company admin ?>
                             <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
                                         <input
@@ -556,7 +556,7 @@ $this->load->view("layout/header");
                             </div>
                             <!-- end@kiran -->
                             <!-- @kiran@27112025#showExpireOnModuleclick - Show dynamic label for show expiry alert on module click -->
-                            <div class="col-2 controls_btn">
+                            <div class="col-md-2 controls_btn">
                                 <span class="m-switch m-switch--outline m-switch--warning">
                                     <label >
                                         <input
@@ -578,7 +578,7 @@ $this->load->view("layout/header");
                             <?php endif; ?>
                             
                             <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
-                                <div class="col-2 controls_btn">
+                                <div class="col-md-2 controls_btn">
                                     <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" style="height: 40px; width: 40px;" alt="no img" />
                                         <h5 class="pt-2">Settings</h5>
                                     </a>

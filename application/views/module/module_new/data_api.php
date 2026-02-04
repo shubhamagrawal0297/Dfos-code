@@ -195,7 +195,7 @@ PHP;
                         </div>
                     </div>
                     <!-- style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;" -->
-                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT', 'QR')) ? 'none' : 'block'; ?>;">
+                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label class="form-label">Argument</label>
@@ -230,6 +230,14 @@ PHP;
                     </div>
                     
                     <div class="row ">
+                        <div class="col-md-8 bot_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'block' : 'none'; ?>;">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    BOT URL
+                                </label>
+                                <input class="form-control m-input" id="bot_url" type="text" value="<?= isset($edit_data) ? $edit_data->bot_url : ''; ?>" name="bot_url" placeholder="Enter Bot Url">
+                            </div>
+                        </div>
                         <div class="col-md-8">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
@@ -245,7 +253,7 @@ PHP;
                             </div>
                         </div>
                     </div>
-                    <div class="row editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT', 'QR')) ? 'none' : 'block'; ?>;">
+                    <div class="row editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
@@ -325,6 +333,56 @@ PHP;
 <?php $this->load->view("layout/footer"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+	button.dt-button.buttons-excel{
+		margin-left:0 !important;
+	}
+}
+</style>
+<!-- @end -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
 <script>
     var editor = ace.edit("editor");
@@ -405,14 +463,16 @@ PHP;
 
     $('#request_type').on('change', function() {
         var selectedType = $(this).val();
-        if (selectedType === 'INSERT' || selectedType === 'QR') {
+        if (selectedType === 'INSERT') {
             $('#argument_section').hide();
             $('.editorSection').hide();
             $('.table_name_section').show();
+            $('.bot_section').show();
         } else {
             $('#argument_section').show();
             $('.editorSection').show();
             $('.table_name_section').hide();
+            $('.bot_section').hide();
         }
 
         if (selectedType === 'VALIDATION') {
@@ -445,10 +505,19 @@ PHP;
 
     // Remove argument row
     $(document).on('click', '.remove_argument_btn', function() {
-        if ($('.argument_row').length > 1) { // Ensure at least one row remains
-            $(this).closest('.argument_row').remove();
+        if($('#request_type').val() === 'POST' || $('#request_type').val() === 'VALIDATION') {
+            if ($('.argument_row').length > 1) { // Ensure at least one row remains
+                $(this).closest('.argument_row').remove();
+            }  else {
+                alert('At least one argument row is required.');
+            }
         } else {
-            alert('At least one argument row is required.');
+            if($('#request_type').val() === '' || typeof $('#request_type').val() === 'undefined') {
+                alert('Please select Request Type first.');
+                return false;
+
+            }
+            $(this).closest('.argument_row').remove();
         }
     });
 

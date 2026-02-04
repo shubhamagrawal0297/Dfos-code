@@ -83,14 +83,14 @@
 
     .question-div {
         width: 100%;
-        box-shadow: 1px 1px 4px 0px;
+        box-shadow: 0px 0px 4px -1px;
         padding: 12px 20px;
         border-radius: 6px;
         margin-bottom: 15px;
     }
 
     .section-div {
-        box-shadow: 1px 0px 2px 1px black;
+        box-shadow: 0px 0px 3px 2px #00000026;
         padding-bottom: 10px;
         margin-bottom: 10px;
     }
@@ -208,18 +208,33 @@
     }
 
     .repeatCount {
-        background: red;
-        padding: 5px 9px;
-        border-radius: 50%;
+        background: #9b2929;
         color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
     }
 
     .repeatCountBtn {
-        background: red;
         padding: 5px 10px;
-        border-radius: 50%;
-        color: white;
         margin-left: 10px;
+        background: #9b2929;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
     }
 
     .icon-flag-new {

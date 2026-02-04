@@ -2,6 +2,12 @@
 
 class FormViaFormWebAuditNewController extends CI_Controller
 {
+    // @mitesh@19012026#MyFormsNewDesign
+    protected $user_id;
+    protected $module_id;
+    protected $Authorization;
+    protected $company_id;
+    protected $selected_theme;
     public function __construct()
     {
         parent::__construct();
@@ -44,6 +50,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $closure_module_id = $this->input->get("closure_module_id"); //Alarm-closure
             $this->module_id = $closure_module_id ? $closure_module_id : $this->module_id;
             $this->company_id = $this->session->userdata('company_data')['company_id'];
+            $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1; //@mitesh@19012026#MyFormsNewDesign
         endif;
     }
 
@@ -229,7 +236,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $this->load->view('form_via_form/webaudit/main/formviaform_mainform_fields', $data);
             }
         } else {
-            $this->load->view('form_via_form/webaudit/main/formviaform_mainform', $data);
+            // @mitesh@19012026#MyFormsNewDesign
+            /*if($this->selected_theme == 2){*/
+                $this->load->view('form_via_form/webaudit/main/formviaform_mainform_new', $data);
+            /*}else{
+                $this->load->view('form_via_form/webaudit/main/formviaform_mainform', $data);
+            }*/
         }
     }
 
@@ -729,6 +741,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $token = generate_csrf_token("custom_csrf_token_fvf_web_audit_controller");
         $data['csrf'] = $token;
         $data['alarm_id'] = $alarm_id;
+        $data['token'] = $this->Authorization; 
         
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_audit_screen', $data);
     }

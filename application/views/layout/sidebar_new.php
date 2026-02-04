@@ -60,10 +60,20 @@ if($module_id){
             'module_id' => $module_id
         )
     );
+
+    $my_form_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+        array(
+            'labelKey' => 'my_forms',
+            'module_id' => $module_id,
+            'company_id' => $company_id,
+        )
+    );
 }
 // end
 
 ?>
+
+
 
 <style type="text/css">
     .notification-badge {
@@ -973,7 +983,7 @@ if($module_id){
                         <span class="m-menu__item-here"></span>
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/myforms.svg" alt="My Forms" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            My Forms
+                            <?=$my_form_label_data->label_name;?>
                         </span>
                     </a>
                 </li>

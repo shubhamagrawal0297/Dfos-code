@@ -952,7 +952,8 @@ class UserController extends REST_Controller
 
                 //@kiran@15042025 - User must not log out from the app if they log in to the web
                 $headers = $this->input->request_headers();
-                $platform_type = $headers['platform_type'];//1 as web
+                //$platform_type = $headers['platform_type'];//1 as web
+                $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
@@ -1389,7 +1390,8 @@ class UserController extends REST_Controller
 
         //@kiran@15042025 - User must not log out from the app if they log in to the web
         $headers = $this->input->request_headers();
-        $platform_type = $headers['platform_type'];//1 as web
+        //$platform_type = $headers['platform_type'];//1 as web
+        $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
         $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
         if ($is_updatetoken):
             $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
@@ -1543,7 +1545,8 @@ class UserController extends REST_Controller
 
                 //@kiran@15042025 - User must not log out from the app if they log in to the web
                 $headers = $this->input->request_headers();
-                $platform_type = $headers['platform_type']; // 1 as web
+                //$platform_type = $headers['platform_type']; // 1 as web
+                $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);

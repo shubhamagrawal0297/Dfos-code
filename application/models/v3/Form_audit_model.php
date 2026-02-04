@@ -593,12 +593,18 @@ class Form_audit_model extends CI_Model
                             $reference_audit_status = 0; //Pending
                             if ($value->reference_audit_id) {
                                 //Check is audit completed
-                                $refAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", ['fvf_main_audit_id' => $value->reference_audit_id], 'is_draft_save');
-                                $reference_audit_status = $refAuditData && $refAuditData->is_draft_save == 0 ? 2 : 1;
-                                //In case of audit is saved in draft then consider audit as section-wise audit
-                                if ($reference_audit_status == 1) {
-                                    $checksheetData->is_section_wise_audit = '1';
-                                    $checksheetData->is_section_show = '1';
+                                $refAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", ['fvf_main_audit_id' => $value->reference_audit_id, "deleted_at" => "0000-00-00 00:00:00"], 'is_draft_save');
+                                if($refAuditData){
+                                    $reference_audit_status = $refAuditData && $refAuditData->is_draft_save == 0 ? 2 : 1;
+                                    //In case of audit is saved in draft then consider audit as section-wise audit
+                                    if ($reference_audit_status == 1) {
+                                        $checksheetData->is_section_wise_audit = '1';
+                                        $checksheetData->is_section_show = '1';
+                                    }
+                                }else{
+                                    //@kiran@03022026 - If reference audit is not found then set reference audit status to pending and remove reference audit id
+                                    $reference_audit_status = 0;
+                                    $value->reference_audit_id = '';
                                 }
                             }
                             $reference_auditdata = (object)[
@@ -725,7 +731,9 @@ class Form_audit_model extends CI_Model
 
         //@kiran@10102024 - Change infra_object response for IOS only from object to array-object
         $headers = $this->input->request_headers();
-        if (isset($headers['platform_type']) && $headers['platform_type'] == 3 && $headers['api_version'] >= 8) {
+        $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
+        $api_version = getHeaderDataByName("api_version");//@kiran@29012026#headernamechangephpfpm
+        if (isset($platform_type) && $platform_type == 3 && $api_version >= 8) {
             $infraobjectNew = [];
             foreach ($infra_object as $keyob => $infraob) {
                 $infraobjectNew[] = (object)array("{$keyob}" => $infraob);

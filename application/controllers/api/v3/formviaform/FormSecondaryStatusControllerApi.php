@@ -32,8 +32,9 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             endif;
 
             //@kiran@14072025 - Stop ifblock api call for android to resolve hulnesa issue , for android added this api call in audit submit api
-            $headers = $this->input->request_headers();
-            $platform_type = isset($headers['platform_type']) ? $headers['platform_type'] : 0;
+            //$headers = $this->input->request_headers();
+            //$platform_type = isset($headers['platform_type']) ? $headers['platform_type'] : 0;
+            $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
             if(in_array($platform_type,[2,3])){ //1 : web , 2 : android , 3 : iOS , 4 : Bot
                 $response = [
                     'status' => 'success',

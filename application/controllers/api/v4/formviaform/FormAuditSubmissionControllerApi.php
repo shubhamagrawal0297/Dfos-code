@@ -752,11 +752,13 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
         return $approvalType;
     }
     private function getPlatformType() {
-        $headers = $this->input->request_headers();
-        $platformType = 0; // 1 : Web , 2 : Android , 3 : Iphone
-        if (isset($headers['platform_type']) && $headers['platform_type']) {
-            $platformType = $headers['platform_type'];
-        }
+        //$headers = $this->input->request_headers();
+        //$platformType = 0; // 1 : Web , 2 : Android , 3 : Iphone
+        //$if (isset($headers['platform_type']) && $headers['platform_type']) {
+        //$platformType = $headers['platform_type'];
+        //$}
+        //$return $platformType;
+        $platformType = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
         return $platformType;
     }
     private function findScheduleForToday($input, &$fvf_schedule_id, &$fvf_schedule_interval_id) {

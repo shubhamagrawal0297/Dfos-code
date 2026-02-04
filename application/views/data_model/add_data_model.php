@@ -23,7 +23,7 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
-			<button type="button" class="btn btn-white hidden" id="btnAddDataModel" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px; width: 170px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Data Model</button>
+			
 			<table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
 				<thead>
 					<tr>
@@ -117,6 +117,52 @@ $this->load->view("layout/header");
 	    white-space: nowrap;
 	}
 </style>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+
+        .dropdown-menu.dropdown-menu-right{
+            left: 100px !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
     $(document).ready(function () {
         $('.hidden').css('visibility', 'visible');
@@ -146,9 +192,9 @@ $this->load->view("layout/header");
         },
 		// your DataTable options
 		initComplete: function() {
-			// Initialize dropdowns after table is loaded
-			//initDropdowns();
-			//DropdownManager.init();
+			$("div.dt-buttons").append(
+                '<button type="button" class="btn btn-white mb-1 mr-2" id="btnAddDataModel" style="width:160px;" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Data Model</button>'
+            );
 		},
         "drawCallback": function( settings ) {
 	        $(".checksheet_status_change").bootstrapSwitch();

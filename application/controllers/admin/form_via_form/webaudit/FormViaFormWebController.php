@@ -169,13 +169,115 @@ class FormViaFormWebController extends CI_Controller
     // list of form with load more option #vipin@03Apr2024
     public function formViaFormMainListFilter()
     {
+        //@kiran@03022026 - Bug: An error message appears when "Is Section Show" is enabled for a section. During the audit, if the user clicks on any section and then taps the back button, the error message is displayed.
+        if (!$this->input->is_ajax_request()) {
+            redirect('admin/web/formviaform/main/formlist');
+        }
+        //end@kiran@03022026
+        
+        $theme = $this->input->post('theme');
         $offset = $this->input->post('offset');
         $form_unique_number  = $this->input->post('form_unique_number'); //@udit@10122024 this variable was not initalize  
     
         $filter_search = urlencode($this->input->post('filter_search'));
         $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&offset=" . $offset . "&filter_search=" . $filter_search;
         $form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
-        echo json_encode($form_list);
+
+        if($theme == 'new')
+        {
+            $form_list_data = $form_list;
+            $form_list = $form_list->Root;
+            if($form_list)
+            {
+                foreach ($form_list as $key => $value_f) {
+                    if($value_f->fvf_main_form_style == 4)
+                    {
+                        $url = site_url().'admin/web/formviaform/main/auditformfields/'.$value_f->fvf_main_form_id;
+                        if($form_unique_number){
+                            $url .= "?form_unique_number=".$form_unique_number;
+                        }
+                    }
+                    else
+                    {
+                        $url = site_url().'admin/web/formviaform/main/formfields/'.$value_f->fvf_main_form_id;
+                        if($form_unique_number){
+                            $url .= "?form_unique_number=".$form_unique_number;
+                        }
+
+                        /* @kiran@10-5-23 Dynamic option for shift wise section audit (Is section show) */
+                        if ($value_f->is_section_wise_audit) {
+                            if ($value_f->is_section_wise_audit == 1 && $value_f->is_section_show == 1) {
+                                $url = site_url() . 'admin/web/formviaform/main/section/' . $value_f->fvf_main_form_id . '?fvf_main_audit_id=' . $value_f->fvf_main_audit_id.'&form_unique_number='.$form_unique_number;
+
+                                //@kiran@14082025- line added
+                                if($value_f->fvf_main_audit_id){
+                                    $url = site_url() . 'admin/web/formviaform/main/draft/section/list/' . $value_f->fvf_main_form_id . '/' . $value_f->fvf_main_audit_id . '?form_unique_number=' . $form_unique_number;
+                                }
+                                //end@kiran
+
+                            } else if ($value_f->is_section_wise_audit == 1 && $value_f->is_section_show == 0) {
+                                $url = site_url() . 'admin/web/formviaform/main/formfields/' . $value_f->fvf_main_form_id . '?fvf_section_id=' . $value_f->fvf_section_id . '&fvf_main_audit_id=' . $value_f->fvf_main_audit_id.'&form_unique_number='.$form_unique_number;
+                            } else if ($value_f->is_section_wise_audit == 0 && $value_f->is_section_show == 1) {
+                                $url = site_url() . 'admin/web/formviaform/main/section/' . $value_f->fvf_main_form_id.'?form_unique_number='.$form_unique_number;
+                            } else if ($value_f->is_section_wise_audit == 0 && $value_f->is_section_show == 0) {
+                                $url = site_url() . 'admin/web/formviaform/main/formfields/' . $value_f->fvf_main_form_id . '?fvf_section_id=' . $value_f->fvf_section_id.'&form_unique_number='.$form_unique_number;
+                            }
+                        }
+
+                        if ($url) {
+                            // Check if $url already contains a query string
+                            if (strpos($url, '?') !== false) {
+                                $url .= "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                            } else {
+                                $url .= "?backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                            }
+                        }
+                    }
+
+                    /* end*/
+
+                    /*@kiran@9-5-23 Deep-linking web*/
+                    $is_tblank = "";
+                    if($value_f->is_enable_deep_link == 1 && $value_f->web_package):
+                        $url = $value_f->web_package;
+                        $is_tblank = "target='_blank'";
+                    endif;
+                    /*end*/
+
+                    $req_data[] = array(
+                        'url' => $url, 
+                        'is_tblank' => $is_tblank, 
+                        'fvf_main_form_name' => $value_f->fvf_main_form_name, 
+                        'last_audited_date' => $value_f->last_audited_date, 
+                        'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
+                        'last_audited_date' => $value_f->last_audited_date,
+                    );
+                }
+                $data['req_data'] = $req_data;
+                $view = $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', $data, true);
+                $response = [
+                    'status'=>true,
+                    'message'=>'Form list',
+                    'data'=>$view,
+                    'is_more_data'=>$form_list_data->is_more_data,
+                    'offset'=>$form_list_data->offset
+                ];
+            }
+            else
+            {
+                $response = [
+                    'status'=>false,
+                    'message'=>'Form list not found',
+                    'data'=>[]
+                ];
+            }
+            echo json_encode($response);
+            die;
+        }
+        else
+        {
+            echo json_encode($form_list);
+        }
     }
     // new design changes
     public function getFormStepField() #Not in use as confirmed with kiran @mitesh@02072024
@@ -1882,6 +1984,7 @@ class FormViaFormWebController extends CI_Controller
     public function formViaFormScheduleFilter()
     {
         $date = $this->input->get("date");
+        $searchValue = $this->input->get("searchValue");
         $offset = $this->input->get("offset");
         $date = $date ? date("Y-m-d", strtotime($date)) : date("Y-m-d");
 
@@ -1890,7 +1993,7 @@ class FormViaFormWebController extends CI_Controller
             $date = date("Y-m-d");
         }*/
 
-        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&offset=" . $offset;
+        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&search_value=" . urlencode($searchValue) . "&offset=" . $offset;
         $schedulelist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         print_r(json_encode($schedulelist));
     }

@@ -480,6 +480,7 @@ class FormCloneNewController extends CI_Controller {
                     'fvf_main_field_image'=>'',
                     'fvf_main_field_video'=>'',
                     'fvf_main_field_pdf'=>'',
+                    'fvf_main_field_excel'=>'', //@mitesh@28012026#question_excel
                     'order_sequence' => 0, //@kiran@18032025-Order sequence issue resolved
                 ]);
                 unset($data['parent_question_id']); // Column not exists

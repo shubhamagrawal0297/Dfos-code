@@ -148,6 +148,10 @@ if ($mainform_data->is_informationform == 1) {
     
     .m-accordion__item-title a{ display: block; color: #45464E}
     .m-accordion__item-title a:hover{ color: #45464E; text-decoration: none; }
+
+    .sec_block{
+        min-width: 100%;
+    }
 </style>
 
 
@@ -167,12 +171,18 @@ if ($mainform_data->is_informationform == 1) {
         }
 
         /* end@maulik@25062024 */
+
+        /* @Nilesh@19012026#responsive design */
+        div.m-body{
+            /* display: inherit; */
+        }
+        /* end */
     </style>
 <?php endif; ?>
 <!-- end@maulik@30082024 -->
 
 <div class="m-content">
-    <div class="mb-5" style="width: 100%;">
+    <div class="row">
         <?php 
          if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
             $url_back = $_GET['backUrl']; 
@@ -180,40 +190,46 @@ if ($mainform_data->is_informationform == 1) {
         else
         {
             $url_back = site_url().'admin/formviaform/gui/flow';
-        }
-         ?>
-        <a href="<?= $url_back; ?>" class="btn btn-white float-left" style="width: 75px;"> Back </a>
-        <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 70%; margin-left: 20px; margin-right: 20px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
-        <?php if ($isViewControlsAvailable) : ?>
-            <a
-                href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list"
-                class="btn btn-white float-right" style="width: 160px; margin-top: -20px;">
-                <img class="add_btns"
-                    src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
-                View Controls
-            </a>
-        <?php endif; ?>
-        <?php if ($isEditIconAvailable) : ?>
-            <?php if ($is_show == 0 || $is_information_show == 0) : ?>
-            <a
-                href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
-                class="btn btn-white float-right mr-3" style="width: 94px; margin-top: -20px;">
-                <img class="add_btns"
-                    src="<?= base_url('assets/image_used/data-2.svg') ?>"
-                    alt="icon">
-                Flowy
-            </a>
-            <?php else : ?>
-            <a
-                href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
-                class="btn btn-white float-right mr-3" style="width: 94px; margin-top: -20px;">
-                <img class="add_btns"
-                    src="<?= base_url('assets/image_used/data-2.svg') ?>"
-                    alt="icon">
-                Flowy
-            </a>
+        } ?>
+      
+        <div class="col-12 col-md-4 order-1 order-md-2">
+            <h5 style="text-align: center;color: #45464E;margin-bottom: 6px; word-break: break-all;margin-top: 10px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
+        </div>
+        <div class="col-3 col-md-4 order-2 order-md-1">
+            <a href="<?= $url_back; ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
+        </div>
+        <div class="col-9 col-md-4 order-3 order-md-3">
+            <?php if ($isViewControlsAvailable) : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list"
+                    class="btn btn-white float-right mb-2" style="width: 160px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
+                    View Controls
+                </a>
             <?php endif; ?>
-        <?php endif; ?>
+            <?php if ($isEditIconAvailable) : ?>
+                <?php if ($is_show == 0 || $is_information_show == 0) : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
+                    class="btn btn-white float-right mr-3 mb-2" style="width: 94px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                        alt="icon">
+                    Flowy
+                </a>
+                <?php else : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
+                    class="btn btn-white float-right mr-3 mb-2" style="width: 94px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                        alt="icon">
+                    Flowy
+                </a>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
 
         
     </div>
@@ -730,7 +746,21 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
-
+<style>
+    @media screen and (min-width: 320px) and (max-width: 750px) {
+       .btn-twin-header{
+            overflow-y: auto;
+       }
+       .uploadImageButton{
+            position: relative;
+            width: 155px;
+       }
+       .uploadImageButton{
+            margin-top: 0px !important;
+            margin-bottom: 16px;
+       }
+    }
+</style>
 <!-- New Design Script -->
 <script type="text/javascript">
     $(document).on('click', '.addSection', function() {

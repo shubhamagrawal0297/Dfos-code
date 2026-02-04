@@ -234,7 +234,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                 foreach ($moduletype_list as $key => $value) {
                                                     if ($value->module_name != 'audit') {
                                                 ?>
-                                                        <option value="<?= $value->module_name; ?>" <?= $edit_data && $value->module_name == $edit_data->module_type ? "selected" : ""; ?>><?= $value->module_name; ?></option>
+                                                        <option value="<?= $value->module_name; ?>" <?= $edit_data && $value->module_name == $edit_data->module_type ? "selected" : ""; ?>><?= $value->display_module_name; ?></option>
                                                 <?php
                                                     }
                                                 }
@@ -317,7 +317,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
-                                    <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
+                                    <div class="modal-body module-img-model-div" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
                                         <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
                                             <?php
                                             //@kiran@08122025 - Import new icons in static icons directory
@@ -538,6 +538,15 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+
+module-img-model-div
+<style>
+    @media (max-width: 767px) {
+        div.module-img-model-div{
+            width: 360px !important;
+        }
+    }
+</style>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).on('click', '.dropbtn', function() {
@@ -556,6 +565,9 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     $(".selected_tabweb_id_id").select2({
         placeholder: "Select Tab",
     });
+    $("#module_id_id").select2({
+        placeholder: "Select Module",
+    }); //@kiran@03022026
     $(document).on('click', '.moduleImage', function() {
         var imagePath = '<?= site_url() ?>assets/image_used/module_icons/';
         $('.moduleImage').removeClass('active');

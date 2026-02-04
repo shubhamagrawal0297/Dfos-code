@@ -383,6 +383,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $pdf_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/question_pdf/" . $question->fvf_main_field_pdf;
                         $question->fvf_main_field_pdf = file_exists($pdf_url) ?  site_url() . $pdf_url : "";
                     }
+                    
+                    //@mitesh@28012026#question_excel
+                    if ($question->fvf_main_field_excel) {
+                        $excel_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/question_excel/" . $question->fvf_main_field_excel;
+                        $question->fvf_main_field_excel = file_exists($excel_url) ?  site_url() . $excel_url : "";
+                    }
 
                     //Clone Audit
                     $question->answer_object = null; //@kiran@08082024#saveasdraftapikiran - Changed default value from object to false
@@ -557,6 +563,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $apitype_data = $this->FormViaFormMainModel->getAnswerApiTypeQuestionDataApi($apiArg);
                         $field_options = $apitype_data;
                     endif;
+
+                    //@kiran@23012026 - scan_to_api
+                    if($fvf_main_field_type == 'scan_to_api' && $question->api_url):
+                        $separator = strpos($question->api_url, '?') !== false ? '&' : '?';
+                        $question->api_url .= $separator . 'linked_mainaudit_id=' . $linked_mainaudit_id;
+                    endif;
+                    //@endkiran@23012026
 
                     //Check Form Validation on submit based on defined fields //vipin#21Nov2023
                     if ($formData->is_validation_form == 1 && !empty($question->esg_answer_formula) && $question->is_hide_question != 1):
@@ -1489,13 +1502,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             'section_audit_status' => "Pending",
             'section_audit_status_new' => 1
         ];
-        // Check if user is assigned to this section
-        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
-        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)) {
-            $status['section_audit_status_new'] = 3;
-            $status['section_audit_status'] = "Disabled";
-            return $status;
-        }
+        
         // Only check completion status if we have an audit ID
         if ($fvf_main_audit_id) {
             // Check if section is completed
@@ -1528,6 +1535,15 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $status['section_audit_status'] = "Draft";
             }
         }
+
+        // Check if user is assigned to this section //@kiran@28012026 - IF section is completed then anyone can see detail this feature implemented
+        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
+        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex) && $status['section_audit_status_new'] != 2) {
+            $status['section_audit_status_new'] = 3;
+            $status['section_audit_status'] = "Disabled";
+            return $status;
+        }
+
         return $status;
     }
 }

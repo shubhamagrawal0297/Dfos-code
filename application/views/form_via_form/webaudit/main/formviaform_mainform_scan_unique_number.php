@@ -38,7 +38,7 @@ $this->load->view("layout/header");
                             <div class="m-form__actions">
                                 <div class="row">
                                     <div class="col-10">
-                                        <button type="Submit" class="btn btn-success">Submit</button>
+                                        <button type="Submit" class="btn btn-primary">Submit</button>
                                         <button type="button" class="btn btn-secondary" onclick="history.go(-1)"> Cancel</button>
                                     </div>
                                 </div>

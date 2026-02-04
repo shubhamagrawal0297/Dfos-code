@@ -90,6 +90,7 @@ class DataApiController extends CI_Controller
                         );
             $editData = (object) array(
                 "api_name"     => $editFile,
+                "bot_url"      => $fetchData->bot_url ?? '',
                 "request_type" => $fetchData->method ?? '',
                 "parameters"   => $fetchData->parameters ?? '[]',
                 "description"  => $fetchData->description ?? '',
@@ -327,6 +328,7 @@ class DataApiController extends CI_Controller
         $url_redirect = 'admin/data_api';
         
         $api_name         = $this->input->post("api_url");
+        $botUrl           = $this->input->post("bot_url");
         $api_description  = $this->input->post("api_description");
         $code             = $this->input->post("code");
         $edit_file        = $this->input->post("edit_file");
@@ -396,6 +398,7 @@ class DataApiController extends CI_Controller
         $dbConnction = "
                 \$this->db = \$this->ci->load->database('readonly', TRUE);
             ";
+        $botTrigger = "";   //Trigger bot for INSERT method, when url is presented
         
         // Extract user code
         if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
@@ -524,14 +527,94 @@ class DataApiController extends CI_Controller
         }
 
         // Clean up the code by removing comments
-        $code = $this->removeCommentLines(!in_array($requested_method, array('VALIDATION', 'INSERT', 'QR')) ? $code : '');
+        $code = $this->removeCommentLines(!in_array($requested_method, array('VALIDATION', 'INSERT')) ? $code : '');
 
         // If not validation api, wrap the query execution and response handling
-        if (in_array($requested_method, array('POST','GET'))) {
+        if (in_array($requested_method, array('POST','GET','QR'))) {
+            $qrStringAppend = "";   // Initialize QR string append code
+            if($requested_method == 'QR') {
+                // Extract table names from the code for QR method
+                $tables = array_unique(preg_match_all('/data_model_\d+/i', $code, $matches) ? $matches[0] : []);
+                if (empty($tables)) {
+                    $this->session->set_flashdata('error', "No valid data model table found in the query for QR method.");
+                    if($edit_file && $edit_file != ''){
+                        $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                    }
+                    redirect($url_redirect);
+                }
+                // Validate each table
+                foreach ($tables as $table) {
+                    // Check whether table exists
+                    if (!$this->db->table_exists($table)) {
+                        $this->session->set_flashdata('error', "Specified table does not exist: " . $table);
+                        if($edit_file && $edit_file != ''){
+                            $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                        }
+                        redirect($url_redirect);
+                    }
+                }
+                // Extract id from table name
+                $tableFetch = $tables[0]; // Use the first table found
+                // Extract numeric part from table name
+                preg_match('/\d+/', $tableFetch, $matches);
+                $data_model_id = $matches[0]; // 9
+                $dataModel = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+                if(!$dataModel){
+                    $this->session->set_flashdata('error', "Data model not found for the specified table: " . $tableFetch);
+                    if($edit_file && $edit_file != ''){
+                        $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                    }
+                    redirect($url_redirect);
+                }
+                
+                $qrStringAppend = "
+                // Check whether table exists
+                if (!\$this->db->table_exists(\"{$tableFetch}\")) {
+                    http_response_code(500);
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Specified table does not exist: ' . \"{$tableName}\",
+                        'data' => ['records' => []]
+                    ]);
+                    die;
+                }
+
+                // Find the QR string columns for the data model from data_model_tags table
+                \$queryColumns = \$this->db->select('data_tag_column')
+                                    ->from('data_model_tags')
+                                    ->where('data_model_id', \"{$data_model_id}\")
+                                    ->where('qr_string', 1)
+                                    ->where('deleted_at', '0000-00-00 00:00:00')
+                                    ->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END', 'ASC');
+                \$columns_result = \$queryColumns->get()->result_array();
+                if(empty(\$columns_result)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'No string columns found for QR code generation..',
+                        'data' => ['records' => []]
+                    ]);
+                    die;
+                }
+
+                \$part = explode('/',\$jsonFormData);   // Get parts from form data
+
+                // Now for each string columns create a column name variable
+                foreach (\$columns_result as \$key => \$col) {
+                    \${\$col['data_tag_column']} = \$part[\$key] ?? ''; // Initialize variable for each column
+                }
+
+                ";
+            }
+
             $querySections = "
+            {$qrStringAppend}
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
             \$queryResult = \$this->db->query(\$query);
+            
             // Check for database errors
             if (!\$queryResult) {
                 http_response_code(500);
@@ -559,7 +642,7 @@ class DataApiController extends CI_Controller
             ";
         }
 
-        if(in_array($requested_method, array('INSERT', 'QR'))) {
+        if(in_array($requested_method, array('INSERT'))) {
             // For INSERT method, the code is directly the query
             $tableFetch = $this->input->post("table_name");
             $tableName = $tableFetch[0] ?? '';
@@ -597,109 +680,6 @@ class DataApiController extends CI_Controller
                 \$this->db->db_debug = FALSE;
             ";
 
-            if($requested_method == 'QR') {
-                $querySections = " 
-                    \$tableName = \"{$tableName}\";
-                    // Check whether table exists
-                    if (!\$this->db->table_exists(\$tableName)) {
-                        http_response_code(500);
-                        header('Content-Type: application/json');
-                        echo json_encode([
-                            'status' => 'error',
-                            'message' => 'Specified table does not exist: ' . \$tableName,
-                            'data' => ['records' => []]
-                        ]);
-                        die;
-                    }
-
-                    try {
-                        // Extract numeric part from table name
-                        preg_match('/\d+/', \$tableName, \$matches);  
-                        \$data_model_id = \$matches[0]; // 9
-                        \$qrStringData = \$this->db->select('data_tag_column')
-                                            ->from('data_model_tags')
-                                            ->where('data_model_id', \$data_model_id)
-                                            ->where('qr_string', 1)
-                                            ->where('deleted_at', '0000-00-00 00:00:00')
-                                            ->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END', 'ASC');
-                        \$columns_result = \$this->db->get()->result_array();
-                        \$dbError = \$this->db->error();
-                        if (!empty(\$dbError['code'])) {
-                            http_response_code(500);
-                            header('Content-Type: application/json');
-                            echo json_encode([
-                                'status' => 'error',
-                                'message' => 'invalid',
-                                'error' => \$dbError,
-                                'data' => ['records' => []]
-                            ]);
-                            die;
-                        }
-                        
-                        if(empty(\$columns_result)){
-                            http_response_code(404);
-                            header('Content-Type: application/json');
-                            echo json_encode([
-                                'status' => 'error',
-                                'message' => 'No string columns found for QR code generation..',
-                                'data' => ['records' => []]
-                            ]);
-                            die;
-                        }
-                            
-                        \$part = explode('/',\$jsonFormData);   // Get parts from form data
-                        \$whereGroup = '';
-                        foreach (\$columns_result as \$key => \$col) {
-                            \$data_tag_column = \$col['data_tag_column'];
-                            
-                            if(\$key == 0){
-                                \$whereGroup .= \"{\$data_tag_column} = '\".\$this->db->escape_str(\$part[\$key]).\"'\";
-                            } else {
-                                \$whereGroup .= \" AND {\$data_tag_column} = '\".\$this->db->escape_str(\$part[\$key]).\"'\";
-                            }
-                        }
-
-                        \$query = \"SELECT * FROM \$tableName WHERE \$whereGroup AND deleted_at = '0000-00-00 00:00:00' \";
-                        \$queryResult = \$this->db->query(\$query);
-                        // Check for database errors
-                        if (!\$queryResult) {
-                            http_response_code(500);
-                            header('Content-Type: application/json');
-                            echo json_encode([
-                                'status' => 'error',
-                                'message' => 'Database Error',
-                                'error' => \$this->db->error(),
-                                'data' => ['records' => []]
-                            ]);
-                            die;
-                        }
-                        \$data = \$queryResult->result_array();
-                        if(empty(\$data)){
-                            http_response_code(404);
-                            header('Content-Type: application/json');
-                            echo json_encode([
-                                'status' => 'error',
-                                'message' => 'No Data Found for QR code generation..',
-                                'data' => ['records' => []]
-                            ]);
-                            die;
-                        }
-
-                        //\$result = ['status' => 'success', 'message' => 'Successfully inserted!', 'data' => ['records' => \$data ]];
-                    } catch (Exception \$e) {
-                        http_response_code(500);
-                        header('Content-Type: application/json');
-                        echo json_encode([
-                            'status' => 'error',
-                            'message' => 'QR data generation failed: ' . \$e->getMessage(),
-                            'error' => \$e->getMessage(),
-                            'data' => ['records' => []]
-                        ]);
-                        die;
-                    }
-                ";    
-            }
-            else {
             $querySections = " 
                 \$tableName = \"{$tableName}\";
 
@@ -803,6 +783,44 @@ class DataApiController extends CI_Controller
                     die;
                 }
             ";
+
+            // Trigger bot if bot URL is provided
+            if(!empty($botUrl)) {
+                $botTrigger = "
+                    \$apiUser = 'bot_engine';
+                    \$apiPass = ')zY^D9z=5;j`vHyh';
+
+                    \$ch = curl_init('{$botUrl}');
+                    curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt(\$ch, CURLOPT_ENCODING, '');
+                    curl_setopt(\$ch, CURLOPT_MAXREDIRS, 10);
+                    curl_setopt(\$ch, CURLOPT_TIMEOUT, 0);
+                    curl_setopt(\$ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                    curl_setopt(\$ch, CURLOPT_USERPWD, \"\$apiUser:\$apiPass\");
+                    curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+                    curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
+
+                    \$response = curl_exec(\$ch);
+                    \$httpCode = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);
+
+                    if (curl_errno(\$ch)) {
+                        \$error_msg = curl_error(\$ch);
+                        log_message('error', 'Failed to trigger bot while running Data model POST API: \$error_msg');
+                        curl_close(\$ch);
+
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Failed to trigger bot: ' . \$error_msg,
+                            'error' => \$error_msg,
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+
+                    curl_close(\$ch);
+                ";
             }
         }
 
@@ -814,7 +832,8 @@ class DataApiController extends CI_Controller
             "company_id"  => $this->company_id ?? 0, // replace with your session value
             //"user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
-            "parameters"    => (in_array($requested_method, array('INSERT', 'QR'))) ? json_encode($this->input->post("table_name")) : (json_encode($this->input->post("argument_key") ?? [])),
+            "parameters"    => (in_array($requested_method, array('INSERT'))) ? json_encode($this->input->post("table_name")) : (json_encode($this->input->post("argument_key") ?? [])),
+            "bot_url"       => $botUrl
         );
 
         if($edit_file && $edit_file != ''){
@@ -1006,60 +1025,10 @@ CODE;
 
         }
 
-        // Boilerplate template for API
-        $template = <<<'PHP'
-<?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
-class {$className}
-{
-    public $ci;
-    protected $db;
-    public function __construct()
-    {
-        // Get CI instance from wrapper
-        if (function_exists('get_instance')) {
-            $this->ci =& get_instance();
-            // Load database connection
-            {$dbConnction}
-
-            // Load necessary models, libraries, helpers
-            $this->Sitefunction = $this->ci->Sitefunction;
-            $this->SitefunctionIot = $this->ci->SitefunctionIot;
-            
-            // Get token and user_id from headers
-            $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
-            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
-
-            {$debugStatus}
-        } 
-    }
-    
-    {$methodFunction}
-    
-    public function index($token = "", $user_id="")
-    {
-        $method = '{$apiType}';
-        
-        // Default GET method check
-        if ($_SERVER['REQUEST_METHOD'] !== '{$requested_method}') {
-            http_response_code(405);
-            header('Content-Type: application/json');
-            echo json_encode(['status' => 'error', 'message' => "Method not allowed.", 'data' => ['records' => []] ]);
-            die;
-        }
-
-        try {
-            // Validate token
-            if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
-                $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
-                if (!$decodedToken) {
-                    http_response_code(401);
-                    header('Content-Type: application/json');
-                    echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
-                    die;
-                }
-            }
-
+        $postSection = '';
+        $excludeSameOption = '';
+        if($requested_method == 'POST') {
+            $postSection = <<<'CODE'
             if($method == 'POST') {
                 $selecteValues = $this->ci->input->post('selected_values');
                 $sectionKey = $this->ci->input->post('current_section_key');
@@ -1115,8 +1084,30 @@ class {$className}
                 }
                 //log_message('debug', 'form_data JSON: ' . print_r($selecteValues, true));
             }
+CODE;
 
-            // Prepare arguments
+            $excludeSameOption = <<<'CODE'
+            if($method == 'POST') {
+                if($exclude_same_option && !empty($answersToRemove)){
+                    // Filter out records with answers to remove
+                    $filteredData = [];
+                    foreach ($data as $record) {
+                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
+                            $filteredData[] = $record;
+                        }
+                    }
+                    $data = $filteredData;
+                }
+
+                $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
+            }
+CODE;
+
+        }
+
+        $validationSection = '';
+        if($requested_method == 'VALIDATION') {
+            $validationSection = <<<'CODE'
             if($method == 'VALIDATION') {
                 // Extract form data JSON from POST
                 $form_data = $this->ci->input->post('form_answer_json');
@@ -1146,13 +1137,12 @@ class {$className}
                 }
                 //echo '<pre>';print_r($form_data);die;
             }
+CODE;
+        }
 
-
-            // Prepare argument handling code if needed
-            {$arguments_code}
-            
-            {$arguments_check_code}
-
+        $formDataSection = '';
+        if(in_array($requested_method, array('VALIDATION', 'POST'))){
+            $formDataSection = <<<'CODE'
             // Write form data
             if(!in_array($method, array('GET', 'INSERT', 'QR'))) {
                 $userJson = json_decode('{$formData}');
@@ -1201,6 +1191,79 @@ class {$className}
                 //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
             }
             // End form data
+CODE;
+        }
+
+        // Boilerplate template for API
+        $template = <<<'PHP'
+<?php
+if (!defined('BASEPATH')) exit('No direct script access allowed');
+class {$className}
+{
+    public $ci;
+    protected $db;
+    public function __construct()
+    {
+        // Get CI instance from wrapper
+        if (function_exists('get_instance')) {
+            $this->ci =& get_instance();
+            // Load database connection
+            {$dbConnction}
+
+            // Load necessary models, libraries, helpers
+            $this->Sitefunction = $this->ci->Sitefunction;
+            $this->SitefunctionIot = $this->ci->SitefunctionIot;
+            
+            // Get token and user_id from headers
+            $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
+            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
+
+            {$debugStatus}
+        } 
+    }
+    
+    {$methodFunction}
+    
+    public function index($token = "", $user_id="")
+    {
+        $method = '{$apiType}';
+        
+        // Default GET method check
+        if ($_SERVER['REQUEST_METHOD'] !== '{$requested_method}') {
+            http_response_code(405);
+            header('Content-Type: application/json');
+            echo json_encode(['status' => 'error', 'message' => "Method not allowed.", 'data' => ['records' => []] ]);
+            die;
+        }
+
+        try {
+            // Validate token
+            if($_SERVER['HTTP_HOST'] != 'cdgn-iot.mindacorp.com'){ // Skip token validation for minda environments
+
+                if(!$this->user_id && !$user_id){
+                    $user_id = getHeaderDataByName("user_id"); //@kiran@29012026#headernamechangephpfpm
+                }
+                
+                $decodedToken = $this->Sitefunction->validateHeaderToken($token ?? $this->token, $user_id ?? $this->user_id);
+                if (!$decodedToken) {
+                    http_response_code(401);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
+                    die;
+                }
+            }
+
+            {$postSection}
+
+            {$validationSection}
+
+            // Prepare argument handling code if needed
+            {$arguments_code}
+            //print_r(json_decode($jsonFormData));die;
+            
+            {$arguments_check_code}
+
+            {$formDataSection}
 
             // Example query logic (replace with your own)
             {$userCode}
@@ -1213,24 +1276,14 @@ class {$className}
                 $result = $data;
             }
 
-            if($method == 'POST') {
-                if($exclude_same_option && !empty($answersToRemove)){
-                    // Filter out records with answers to remove
-                    $filteredData = [];
-                    foreach ($data as $record) {
-                        if (!in_array($record['fvf_main_field_option_name'], $answersToRemove)) {
-                            $filteredData[] = $record;
-                        }
-                    }
-                    $data = $filteredData;
-                }
-
-                $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
-            }
+            {$excludeSameOption}
 
             if($method == 'VALIDATION') {
                 $result = ['status' => 'success', 'message' => 'Successfully!', 'data' => ['records' => [] ]];
             }
+
+            {$botTrigger}
+
             http_response_code(200);
             header('Content-Type: application/json');
             echo json_encode($result);
@@ -1254,6 +1307,10 @@ PHP;
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
         $template = str_replace('{$methodFunction}', $methodFunction, $template);
+        $template = str_replace('{$formDataSection}', $formDataSection, $template);
+        $template = str_replace('{$postSection}', $postSection, $template);
+        $template = str_replace('{$validationSection}', $validationSection, $template);
+        $template = str_replace('{$excludeSameOption}', $excludeSameOption, $template);
         $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : ($requested_method == 'QR' ? 'GET' : $requested_method), $template);
         $template = str_replace('{$apiType}', $requested_method, $template);
         if ($requested_method != 'VALIDATION') {
@@ -1267,7 +1324,7 @@ PHP;
         $arguments_code = '';
         $arguments_check_code = '';
 
-        if(!in_array($requested_method, array('INSERT', 'QR'))){
+        if(!in_array($requested_method, array('INSERT'))){
             if (!empty($arguments) && is_array($arguments)) {
                 foreach ($arguments as $arg) {
                     if (!empty($arg)) {
@@ -1279,16 +1336,19 @@ PHP;
             
             // Prepare argument handling code if needed --- IGNORE ---
             if (!empty($arguments_code)) {
-                foreach ($arguments as $arg) {
-                    if (!empty($arg)) {
-                        $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                if(!in_array($requested_method, array('QR'))){
+                    foreach ($arguments as $arg) {
+                        if (!empty($arg)) {
+                            $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                        }
                     }
                 }
             }
         }
 
         if($requested_method == 'INSERT'){
-            $arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
+            //$arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
+            $arguments_code .= '$jsonFormData = $this->ci->input->raw_input_stream;' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
         }
         if($requested_method == 'QR'){
@@ -1302,6 +1362,9 @@ PHP;
 
         // DB connection
         $template = str_replace('{$dbConnction}', $dbConnction, $template);
+
+        // bot trigger
+        $template = str_replace('{$botTrigger}', $botTrigger, $template);
 
         // Prepare condition code if needed
         if (!empty($modifiedCode)) {
@@ -2000,71 +2063,100 @@ PHP;
             $form_id     = $this->input->post('form_id');
             $identify_by = $this->input->post('identify_by');
             $suffix      = $this->input->post('suffix');
+            $form_type  = $this->input->post('form_type'); // 'audit' or 'schedule'
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
 
-            if($identify_by == 'universal_tag'){
-                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
-            } else {
-                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
-            }
-            
-            if(empty($questionList)){
+            if($form_type == 'schedule'){
+                $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$form_id)->row()->fvf_main_form_name ?? "";
+                $cond = '';
+                $fields = $this->db->list_fields('fvf_schedule_combined');
+                foreach ($fields as $field) {
+                    $cond .= "\n";
+                    // echo $field . "<br>";
+                    $columnName = $field . ($suffix ?? '');
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $cond .= $field. ' AS ' . $columnName . ',';
+                }
+                $cond = rtrim($cond, ', ');
+                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if
+
+                // Example dynamic query generation
+                $query = "SELECT ".$cond." 
+                FROM `fvf_schedule_combined` 
+                WHERE fvf_main_form_id = ".$form_id." 
+                AND schedule_deleted_at='0000-00-00 00:00:00'";
+
                 echo json_encode([
-                    'status' => 'error',
-                    'message' => 'No questions found for the selected form.'
+                    'status' => 'success',
+                    'query'  => trim($query)
                 ]);
-                return;
-            }
-
-            $cond = '';
-            foreach($questionList as $question){
-                $columnName = $question->question_name . ($suffix ?? '');
-                // Here you can build your query parts based on the question IDs
-                // For example, you might want to select these columns
-
-                $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
-                $cond .= "\n";
+            }else{
                 if($identify_by == 'universal_tag'){
-                    $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
                 } else {
-                    $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
                 }
                 
-                // each condition on new line for clarity
+                if(empty($questionList)){
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'No questions found for the selected form.'
+                    ]);
+                    return;
+                }
+
+                $cond = '';
+                foreach($questionList as $question){
+                    $columnName = $question->question_name . ($suffix ?? '');
+                    // Here you can build your query parts based on the question IDs
+                    // For example, you might want to select these columns
+
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $cond .= "\n";
+                    if($identify_by == 'universal_tag'){
+                        $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                    } else {
+                        $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                    }
+                    
+                    // each condition on new line for clarity
+                    
+                }
+
+                $mainFormName = $questionList[0]->main_form_name;
+
+                // remove trailing comma and space
+                $cond = rtrim($cond, ', ');
+
+                // Sanitize main form name to be used as table alias
+                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
                 
+                // Example dynamic query generation
+                $query = "
+                            WITH `".$mainFormName."` AS (
+                                SELECT
+                                audit_id AS audit_id".($suffix ?? '').",
+                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".($suffix ?? '').",
+                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".($suffix ?? '').",
+                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
+                                ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
+                                ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
+                                ".$cond."
+                                FROM `fvf_combined`
+                                WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
+                                GROUP BY audit_id
+                            )
+                            SELECT * FROM `".$mainFormName."`";
+
+                // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
+
+                echo json_encode([
+                    'status' => 'success',
+                    'query'  => trim($query)
+                ]);
             }
 
-            $mainFormName = $questionList[0]->main_form_name;
-
-            // remove trailing comma and space
-            $cond = rtrim($cond, ', ');
-
-            // Sanitize main form name to be used as table alias
-            $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
-            
-            // Example dynamic query generation
-            $query = "
-                        WITH `".$mainFormName."` AS (
-                            SELECT
-                            audit_id AS audit_id,
-                            date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at,
-                            date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date,
-                            ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id,
-                            ANY_VALUE(section_repeat_id) AS section_repeat_id,
-                            ANY_VALUE(user_id) AS user_id,
-                            ".$cond."
-                            FROM `fvf_combined`
-                            WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
-                            GROUP BY audit_id
-                        )
-                        SELECT * FROM `".$mainFormName."` ORDER BY audit_id;
-            ";
-
-            echo json_encode([
-                'status' => 'success',
-                'query'  => trim($query)
-            ]);
         } else {
             echo json_encode([
                 'status' => 'error',
