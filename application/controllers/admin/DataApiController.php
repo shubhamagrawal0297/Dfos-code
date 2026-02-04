@@ -431,6 +431,18 @@ class DataApiController extends CI_Controller
                     if (in_array($requested_method, array('VALIDATION') )) {
                         $snippet = $this->replaceQueryParameters($snippet, $formData);
                     }
+                    $qrQueryResult = "";
+                    if (in_array($requested_method, array('QR') )) {
+                        $queryFind = array_unique(preg_match_all('/data_model_\d+/i', $snippet, $qmatches) ? $qmatches[0] : []);
+                        if(!empty($queryFind)) {
+                            // Else if conditon to return data for this query
+                            $qrQueryResult = "
+                            else if(\$method == 'QR'){
+                                \$data = \$data{$i};
+                            }
+                                            ";
+                        }
+                    }
 
                     //$code = $snippet; // Use the last snippet found
                     $querySections .= "
@@ -462,7 +474,9 @@ class DataApiController extends CI_Controller
                                     \$\$fname = (string)0; // Initialize variables to null
                                     //log_message('debug', 'Validation_api Query Result: FieldName' . $i . ' ' .  \$fname  . ' ' . \$\$fname);
                                 }
-                            } else {
+                            }
+                            {$qrQueryResult} 
+                            else {
                                 http_response_code(404);
                                 header('Content-Type: application/json');
                                 echo json_encode([
