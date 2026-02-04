@@ -197,6 +197,27 @@ if ($mainform_data->is_informationform == 1) {
         </div>
         <div class="col-3 col-md-4 order-2 order-md-1">
             <a href="<?= $url_back; ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
+            <?php if ($isEditIconAvailable) : ?>
+                <?php if ($is_show == 0 || $is_information_show == 0) : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
+                    class="btn btn-white ml-3 mb-2" style="width: 94px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                        alt="icon">
+                    Flowy
+                </a>
+                <?php else : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
+                    class="btn btn-white  ml-3 mb-2" style="width: 94px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                        alt="icon">
+                    Flowy
+                </a>
+                <?php endif; ?>
+            <?php endif; ?>
         </div>
         <div class="col-9 col-md-4 order-3 order-md-3">
             <?php if ($isViewControlsAvailable) : ?>
@@ -207,27 +228,6 @@ if ($mainform_data->is_informationform == 1) {
                         src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
                     View Controls
                 </a>
-            <?php endif; ?>
-            <?php if ($isEditIconAvailable) : ?>
-                <?php if ($is_show == 0 || $is_information_show == 0) : ?>
-                <a
-                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
-                    class="btn btn-white float-right mr-3 mb-2" style="width: 94px;">
-                    <img class="add_btns"
-                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
-                        alt="icon">
-                    Flowy
-                </a>
-                <?php else : ?>
-                <a
-                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
-                    class="btn btn-white float-right mr-3 mb-2" style="width: 94px;">
-                    <img class="add_btns"
-                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
-                        alt="icon">
-                    Flowy
-                </a>
-                <?php endif; ?>
             <?php endif; ?>
         </div>
 
