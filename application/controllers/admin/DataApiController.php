@@ -607,7 +607,9 @@ class DataApiController extends CI_Controller
 
             // Now for each string columns create a column name variable
             foreach (\$columns_result as \$key => \$col) {
-                \${\$col['data_tag_column']} = \$part[\$key] ?? ''; // Initialize variable for each column
+                \$newKey = \$key + 1;
+                // \${\$col['data_tag_column']} = \$part[\$key] ?? ''; // Initialize variable for each column
+                \$qr.\$newKey = \$part[\$key] ?? '';    // For building QR string
             }
 
             ";
