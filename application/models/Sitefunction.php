@@ -2439,22 +2439,25 @@ class SiteFunction extends CI_Model
     //@mitesh@22012026#ScheduleJobWorker
     public function addQueueForFvfScheduleCombined($fvfScheduleId,$call_from = '')
     {
-        $insertJob = [
-            'job_type' => 'manage_fvf_schedule_combined',
-            'created_at' => date('Y-m-d H:i:s'),
-            'payload'  => json_encode([
-                'call_from'=>$call_from,
-                'schedule_id'=>$fvfScheduleId,
-                'api_url'=>site_url() . "api/v3/schedule-job-worker/".$fvfScheduleId //passing api url to be call as there is issue in creating dynamic api url in cli 
-            ]),
-        ];
+        if(isWorkspaceUrl())
+        {
+            $insertJob = [
+                'job_type' => 'manage_fvf_schedule_combined',
+                'created_at' => date('Y-m-d H:i:s'),
+                'payload'  => json_encode([
+                    'call_from'=>$call_from,
+                    'schedule_id'=>$fvfScheduleId,
+                    'api_url'=>site_url() . "api/v3/schedule-job-worker/".$fvfScheduleId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
 
-        //Insert the Job
-        $this->db->insert('jobs', $insertJob);
-        $jobId = $this->db->insert_id();
-        
-        //Process the Job
-        $this->Sitefunction->processJob($jobId);
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+        }
     }
 
     //@mitesh@22012026#ScheduleJobWorker
