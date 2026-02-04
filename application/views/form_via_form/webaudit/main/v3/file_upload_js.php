@@ -2,6 +2,8 @@
     var video_data = {};
     var canvas;
     var answer_type_img;
+    var max_file_size = 20 * 1024 * 1024; // 20 MB in bytes //@kiran@04022026 - FR - Set max fil size cap for attachment & multi image answer type - 20 MB - Admin, API & Web
+    var max_file_size_msg = 20; //@kiran@04022026 - FR - Set max fil size cap for attachment & multi image answer type - 20 MB - Admin, API & Web
     
     function fnStartCamera(question_id, cloneId, questionCounter = '0', callFrom) {
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -570,7 +572,8 @@
         const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
 
         // Max file size in bytes (10 MB)
-        const maxSize = 10 * 1024 * 1024; // 10 MB in bytes
+        //const maxSize = 10 * 1024 * 1024; // 10 MB in bytes
+        const maxSize = max_file_size;
 
         if (input.files && input.files[0]) {
             const file = input.files[0];
@@ -586,7 +589,7 @@
             // Check file size
             if (file.size > maxSize) {
                 // File size exceeds 10 MB, show popup
-                let message = 'Selected file size exceeds 10 MB. Please upload a smaller file.';
+                let message = 'Selected file size exceeds ' + max_file_size_msg + ' MB. Please upload a smaller file.';
                 showSwalMessage('warning', message);
                 input.value = '';
                 return;
@@ -657,6 +660,14 @@
     function uploadAnswerAttachment(thisa, file, id, cloneId = "0", questionCounter = '0', index = 0) {
         let questionSelector = id + "_" + cloneId + "_" + questionCounter;
 
+        //@kiran@04022026 - FR - Set max fil size cap for attachment & multi image answer type - 20 MB - Admin, API & Web
+        if (file.size > max_file_size) {
+            let message = 'Selected file size exceeds ' + max_file_size_msg + ' MB. Please upload a smaller file.';
+            swal.fire(message);
+            $("#answer_attachment_file_" + questionSelector).val('');
+            return false;
+        }
+
         // @mitesh@20022024#MultipleAttachment
         let max_upload_limit = $(thisa).attr('data-max_upload_limit');
         //alert(max_upload_limit);
@@ -717,6 +728,14 @@
 
     function uploadEnableAttachmentAnswer(thisa, file, id, cloneId, questionCounter = '0') {
         let questionSelector = id + "_" + cloneId +"_" + questionCounter;
+
+        //@kiran@04022026 - FR - Set max fil size cap for attachment & multi image answer type - 20 MB - Admin, API & Web
+        if (file.size > max_file_size) {
+            let message = 'Selected file size exceeds ' + max_file_size_msg + ' MB. Please upload a smaller file.';
+            swal.fire(message);
+            $("#answer_attachment_file_" + questionSelector).val('');
+            return false;
+        }
 
         var data = new FormData();
         data.append('answer_image', $("#answer_image_" + questionSelector).get(0).files[0]);
