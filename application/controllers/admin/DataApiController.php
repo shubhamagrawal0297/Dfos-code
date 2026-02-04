@@ -1296,6 +1296,15 @@ class {$className}
             {$condition}
             // End your condition
 
+            if(in_array($method, array('QR'))) {
+                if(isset($message) && !empty($message)){
+                    http_response_code(400);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => $message, 'data' => ['records' => []] ]);
+                    die;
+                }
+            }
+
             if(in_array($method, array('GET', 'QR'))) {
                 $result = $data;
             }
