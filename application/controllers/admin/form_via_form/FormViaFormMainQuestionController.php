@@ -2788,7 +2788,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "drilldown_relational_qn_id" => $drillDownRelationQuestionID[$qkey] ? $drillDownRelationQuestionID[$qkey] : null,
                 "is_answer_reference_audit" => $is_answer_reference_audit[$qkey] ? $is_answer_reference_audit[$qkey] : 0, //@kiran@17102024#answerreferenceaudit
                 "drilldown_exclude_same_option" => $drilldown_exclude_same_option[$qkey] ? $drilldown_exclude_same_option[$qkey] : 0, //@mitesh@19032025#DrillDownExcludeRepeatSelection
-                //"allow_multiple_select" => $allow_multiple_select[$qkey] ? $allow_multiple_select[$qkey] : 0, //@mitesh@03022026#ApiMultipleSelect
+                "allow_multiple_select" => $allow_multiple_select[$qkey] ? $allow_multiple_select[$qkey] : 0, //@mitesh@03022026#ApiMultipleSelect
                 //"created_at" => CURRENT_DATETIME,//@kiran@17042025
                 "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
