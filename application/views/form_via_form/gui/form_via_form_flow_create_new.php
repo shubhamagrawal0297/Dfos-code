@@ -241,6 +241,7 @@
   /* @kiran@05022026 - hide delete or remove node from flolwy */
   .secondary_form .drawflow-delete { display: none!important; }
   .deviation .drawflow-delete { display: none!important; }
+  .users .drawflow-delete { display: none!important; }
   /* end */
 
   .select2-results__group
