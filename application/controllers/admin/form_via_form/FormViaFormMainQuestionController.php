@@ -5652,8 +5652,27 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // Get value of column I in the current row
                     $processName_value = $worksheet->getCell('C' . $row1)->getFormattedValue(); //get Process name values from column H
                     $serialNo_value = $worksheet->getCell('A' . $row1)->getFormattedValue(); //get sequence of process values from column H
+                    
                     $controlItem_value = $worksheet->getCell('H' . $row1)->getFormattedValue(); //get control unit values from column H
                     $controlItem_value2 = $worksheet->getCell('O' . $row1)->getFormattedValue(); //get control unit values from column O
+                    
+                    //@mitesh@05022026#PQCSCallValueValidation
+                    $sepcified_value = $worksheet->getCell('I' . $row1)->getFormattedValue(); //get specified values from column I
+                    $sepcified_value2 = $worksheet->getCell('P' . $row1)->getFormattedValue(); //get specified values from column P
+                    
+                    $inspected_by_value = $worksheet->getCell('J' . $row1)->getFormattedValue(); //get inspected by values from column J
+                    $inspected_by_value2 = $worksheet->getCell('Q' . $row1)->getFormattedValue(); //get inspected by values from column Q
+                    
+                    $inspected_method_value = $worksheet->getCell('K' . $row1)->getFormattedValue(); //get inspected method values from column K
+                    $inspected_method_value2 = $worksheet->getCell('R' . $row1)->getFormattedValue(); //get inspected method values from column R
+                    
+                    $inspection_frequency_value = $worksheet->getCell('L' . $row1)->getFormattedValue(); //get inspection frequency values from column L
+                    $inspection_frequency_value2 = $worksheet->getCell('S' . $row1)->getFormattedValue(); //get inspection frequency values from column S
+                    
+                    $data_from_value = $worksheet->getCell('M' . $row1)->getFormattedValue(); //get data from values from column M
+                    $data_from_value2 = $worksheet->getCell('T' . $row1)->getFormattedValue(); //get data from values from column T
+                    //end@mitesh@05022026#PQCSCallValueValidation
+                    
                     $importantItem_value = $worksheet->getCell('F' . $row1)->getFormattedValue(); //get Important Item values from column O
 
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
@@ -5662,21 +5681,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
                     // Handle error: validation to check Sequence of process value
                     if (empty($serialNo_value)) {
-                        $this->session->set_flashdata('error', 'Error: Sequence of process is mandatory it cannot be blank in between at column A.');
+                        $this->session->set_flashdata('error', 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row '.$orw);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     // Handle error: validation to check Process Name value
                     if (empty($processName_value)) {
-                        $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
-                    }
-
-                    // Handle error: validation to check Control Items value
-                    if (empty($controlItem_value) && empty($controlItem_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Control Item cannot be blank.Atleast one control item must be fill at column H or column O');
+                        $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C, in Row '.$row);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
@@ -5684,11 +5696,57 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // Handle error: validation to check Important Items value
                     if ($importantItem_value != '') {
                         if ($importantItem_value != 'CTQ' && $importantItem_value != 'CTP' && $importantItem_value != 'P' && $importantItem_value != 'CTS') {
-                            $this->session->set_flashdata('error', 'Error: Invalid Important Items value at column F');
+                            $this->session->set_flashdata('error', 'Error: Invalid Important Items value at column F, in Row '.$row);
                             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                             exit;
                         }
                     }
+
+                    // Handle error: validation to check Control Items value
+                    if (empty($controlItem_value) && empty($controlItem_value2)) {
+                        $this->session->set_flashdata('error', 'Error: Control Item cannot be blank. Atleast one control item must be fill at column H or column O, in Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+
+                    //@mitesh@05022026#PQCSCallValueValidation
+                    if (empty($sepcified_value) && empty($sepcified_value2)) {
+                        $this->session->set_flashdata('error', 'Error: Specified Value cannot be blank. Atleast one specified value must be fill at column I or column P, in Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+
+                    if (empty($inspected_by_value) && empty($inspected_by_value2)) {
+                        $this->session->set_flashdata('error', 'Error: Inspected By cannot be blank. Atleast one inspected by must be fill at column J or column Q, in Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+
+                    if (empty($inspected_method_value) && empty($inspected_method_value2)) {
+                        $this->session->set_flashdata('error', 'Error: Inspected Method cannot be blank. Atleast one inspected method must be fill at column K or column R, in Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+
+                    if (empty($inspection_frequency_value) && empty($inspection_frequency_value2)) {
+                        $this->session->set_flashdata('error', 'Error: Inspection Frequency cannot be blank. Atleast one inspection frequency must be fill at column L or column S, in Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+
+                    if (empty($data_from_value) && empty($data_from_value2)) {
+                        $this->session->set_flashdata('error', 'Error: Data From cannot be blank. Atleast one data from must be fill at column M or column T, in Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+
+                    if((empty($controlItem_value) || empty($sepcified_value) || empty($inspected_by_value) || empty($inspected_method_value) || empty($inspection_frequency_value) || empty($data_from_value)) && (empty($controlItem_value2) || empty($sepcified_value2) || empty($inspected_by_value2) || empty($inspected_method_value2) || empty($inspection_frequency_value2) || empty($data_from_value2)))    
+                    {
+                        $this->session->set_flashdata('error', 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row '.$row);
+                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        exit;
+                    }
+                    //end@mitesh@05022026#PQCSCallValueValidation
                 }
             }
             //@end
