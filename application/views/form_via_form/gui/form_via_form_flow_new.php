@@ -895,11 +895,21 @@ $this->load->view("layout/header");
 
         var offset_start = 0;
 	    var page_limit = 10;
+
+        function getTableScrollY() {
+            return (window.innerHeight - 300) + 'px';
+        }
+
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
+            scrollY: getTableScrollY(),     // table height (adjust as needed)
+            scrollX: true,       // horizontal scroll
+            scrollCollapse: true,
+            paging: true,
+            fixedHeader: true,
             order: [],
             dom: 'fBrtlip',
-            scrollX: true,
+            //scrollX: true,
             buttons: [
                 //'excel'
                 {
