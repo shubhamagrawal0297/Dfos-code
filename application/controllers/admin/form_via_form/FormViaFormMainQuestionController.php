@@ -9270,6 +9270,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     function delete_pqcs_processed_forms()
     {
+        echo "<h3>Unauthorized Access</h3>";
+        die;
+
         if (empty($this->module_id)) {
             echo "Module ID is missing";
             die;
