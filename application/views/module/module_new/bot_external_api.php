@@ -4,7 +4,11 @@ $nameLabel = "BOT";
 if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
     $burl = "https://qabot.dfos.co:8080/";
 } else {
-    $burl = "https://bot.dfos.co:8080/";
+    if($_SERVER['HTTP_HOST'] == HERO_URL){
+        $burl = "https://dfosreport.heromotocorp.com:8080/";
+    } else {
+        $burl = "https://bot.dfos.co:8080/";
+    }
 }
 ?>
 <?php $this->load->view("layout/header"); ?>
@@ -110,14 +114,14 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         <div class="col-md-8">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
-                                    Api Name
+                                    Bot Name
                                 </label>
                                 <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" required="">
                             </div>
                         </div>
                         <div class="col-md-8">
                             <div class=" form-group ">
-                                <label>Api Description</label>
+                                <label>Bot Description</label>
                                 <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
                             </div>
                         </div>
