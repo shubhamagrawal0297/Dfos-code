@@ -480,11 +480,16 @@ $(document).ready(function() {
                 
                 // Initialize Select2 in modal if exists
                 if ($.fn.select2) {
-                    modal.find('.m-select2').select2({
+                    let select2Options = {
                         width: '100%',
-                        dropdownParent: modal, // @kiran@22122025 - added To resolve search on select2 dropdown
-                        dropdownPosition: 'below' // @kiran@22122025 - added To resolve search on select2 dropdown
-                    });
+                        dropdownParent: modal,
+                        dropdownPosition: 'below'
+                    };
+                    if (answerType === 'sku' || answerType === 'User' || answerType === 'Resource') {
+                        select2Options.closeOnSelect = false;
+                        select2Options.selectOnClose = false;
+                    }
+                    modal.find('.m-select2').select2(select2Options);
                 }
                 
                 // Initialize color pickers
