@@ -7,6 +7,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing; //@mitesh@04022026#PFD_validation_pqcs1
 
 if (file_exists(FCPATH . 'vendor/autoload.php')) {
     require FCPATH . 'vendor/autoload.php';
@@ -4440,6 +4441,24 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
+            //@mitesh@04022026#PFD_validation_pqcs1
+            $imageFound = false;
+            foreach ($worksheet->getDrawingCollection() as $drawing) {
+                $drawingCell = $drawing->getCoordinates(); // e.g. B10
+                
+                if ($this->cellInFixedRange($drawingCell, 'A7', 'F26')) {
+                    $imageFound = true;
+                    break;
+                }
+            }
+
+            if (!$imageFound) {
+                 $this->session->set_flashdata('error', 'PFD is missing in the Excel file.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            //end@mitesh@04022026#PFD_validation_pqcs1
+
             //@mitesh@20012026#PQCS_Material_Vendor_validation
             $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id);
 
@@ -5421,7 +5440,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             'mainFormAuditCount' => $getMainFormAuditCount,
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
-            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
+            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
+            'user_id' => $this->user_id //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
@@ -5812,10 +5832,39 @@ class FormViaFormMainQuestionController extends CI_Controller
                 #### End - Save QAV Checklist
                 */
 
-                //$path = $_FILES["question_excel_file"]["tmp_name"];
+                //@mitesh@04022026#CopyPqcs1SectionQuestion
+            
+                //Step 1 : Get Information Form Id
+                $pqcs1MainFormId = $this->db->query("SELECT f.fvf_main_form_id FROM form_via_form_main_forms f WHERE f.linked_main_form = $fvf_main_form_id")->row();
+                $pqcs1MainFormId = $pqcs1MainFormId->fvf_main_form_id;
 
-                //$this->load->library("SpreadsheetLib");
-                //$object = IOFactory::load($path);
+                if($pqcs1MainFormId)
+                {
+                    // Step 2 : Get Sections
+                    $pqcs1Sections = $this->db->query("SELECT f.fvf_section_id,f.fvf_section_name FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $pqcs1MainFormId")->result();
+
+                    //Step 3
+                    foreach($pqcs1Sections as $pqcsSection)
+                    {
+                        $sectionID = $this->getSectionId($pqcsSection->fvf_section_name, $fvf_main_form_id);
+                        if($sectionID)
+                        {
+                            $pqcs1SectionQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_section_id = {$pqcsSection->fvf_section_id}")->result();
+                            foreach ($pqcs1SectionQuestions as $pqcs1SectionQuestion) {
+                                $data = clone $pqcs1SectionQuestion; // clone to avoid reference issues
+                                // 🔴 IMPORTANT: remove primary key
+                                unset($data->fvf_main_field_id);
+                                // Set new values
+                                $data->fvf_main_form_id = $fvf_main_form_id;
+                                $data->fvf_section_id  = $sectionID;
+                                
+                                // ✅ Direct insert
+                                $this->db->insert('form_via_form_main_fields', $data);
+                            }
+                        }
+                    }
+                }
+                //end@mitesh@04022026#CopyPqcs1SectionQuestion
 
                 /*
                 #### Tier-II Supplier Confirmation - Start -10062024
@@ -9407,7 +9456,26 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('error', 'Vendor code '.$number.' does not have material ' . $cellValue . ' in the database.');
             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
             exit;
-        }
-        
+        }   
     }
+
+    //@mitesh@04022026#PFD_validation_pqcs1
+    function cellInFixedRange($cell, $start = 'A7', $end = 'F26')
+    {
+        [$startCol, $startRow] = Coordinate::coordinateFromString($start);
+        [$endCol, $endRow]     = Coordinate::coordinateFromString($end);
+        [$cellCol, $cellRow]   = Coordinate::coordinateFromString($cell);
+
+        $cellColIndex  = Coordinate::columnIndexFromString($cellCol);
+        $startColIndex = Coordinate::columnIndexFromString($startCol);
+        $endColIndex   = Coordinate::columnIndexFromString($endCol);
+
+        return (
+            $cellColIndex >= $startColIndex &&
+            $cellColIndex <= $endColIndex &&
+            $cellRow >= $startRow &&
+            $cellRow <= $endRow
+        );
+    }
+
 }
