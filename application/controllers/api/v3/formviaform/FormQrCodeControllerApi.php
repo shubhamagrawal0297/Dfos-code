@@ -38,6 +38,13 @@ class FormQrCodeControllerApi extends REST_Controller {
                 $this->response($response, 403);
             endif;
             $qrcode_data_array = json_decode($qrcode_data);
+
+            //@kiran@05022026 - JSON parse issue resolved for data-model
+            if(!$qrcode_data_array && $qrcode_data != ''){
+                $qrcode_data_array = json_decode($this->convertToJsonData($qrcode_data));
+            }
+            //end@kiran@05022026
+            
             $type = $qrcode_data_array->type;
             if($type != ''){
                 if($type == 'resource'){
@@ -105,6 +112,13 @@ class FormQrCodeControllerApi extends REST_Controller {
             endif;
             $status = 'success';
             $qrcode_data_array = json_decode($qrcode_data);
+
+            //@kiran@05022026 - JSON parse issue resolved for data-model
+            if(!$qrcode_data_array && $qrcode_data != ''){
+                $qrcode_data_array = json_decode($this->convertToJsonData($qrcode_data));
+            }
+            //end@kiran@05022026
+
             $question_data = $this->Sitefunction->getIdWiseData('form_via_form_main_fields','fvf_main_field_id',$question_id);
             if(empty($question_data)){
                  $response = [
@@ -197,5 +211,27 @@ class FormQrCodeControllerApi extends REST_Controller {
         }
     }
 
+    /* @kiran@05022026
+    *  To convert string data to json data
+    */
+    function convertToJsonData($string_data) {
+        // Check if string is wrapped in quotes
+        if (preg_match('/^["\'](.*)["\']$/s', $string_data, $matches)) {
+            $string_data = $matches[1];
+        }
+        // Replace escaped newlines
+        $string_data = str_replace("\\n", "\n", $string_data);
+        $result = [];
+        $lines = array_filter(explode("\n", $string_data));
+        foreach ($lines as $line) {
+            $parts = explode(':', $line, 2);
+            if (count($parts) == 2) {
+                $key = trim($parts[0]);
+                $value = trim($parts[1]);
+                $result[$key] = $value; // Keep empty as empty string
+            }
+        }
+        return json_encode($result);
+    }
 }
 ?>
