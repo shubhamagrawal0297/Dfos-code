@@ -558,6 +558,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
         $show_auditqr_dynamicdata = $this->input->post("show_auditqr_dynamicdata");
 
+        //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+        $enable_conditional_sections = $this->input->post("enable_conditional_sections");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -628,6 +631,9 @@ class FormViaFormMainController extends CI_Controller
             
             //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
             $array_up['show_auditqr_dynamicdata'] = $show_auditqr_dynamicdata ? 1 : 0;
+
+            //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+            $array_up['enable_conditional_sections'] = $enable_conditional_sections ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {
