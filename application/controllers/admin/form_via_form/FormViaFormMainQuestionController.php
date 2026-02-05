@@ -8878,6 +8878,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "created_at" => CURRENT_DATETIME,
                     "parent_form_id" => $mainFormId,
                     "workflow_approve_status" => $workflow_approve_status, #3 = Draft
+                    "is_schedule_audit_form"=> 1
                 ];
 
                 $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -9129,6 +9130,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "created_at" => CURRENT_DATETIME,
                             "parent_form_id" => $fvf_main_form_id,
                             "workflow_approve_status" => !$internal?($mainFormData->workflow_approve_status):3, #3 = Draft
+                            "is_schedule_audit_form" => 1
                         ];
 
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
