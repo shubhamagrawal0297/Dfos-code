@@ -198,6 +198,10 @@ class FormViaFormScheduleController extends CI_Controller
 
             $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $update_sc);
 
+            //@mitesh@22012026#ScheduleJobWorker
+            $this->Sitefunction->addQueueForFvfScheduleCombined($id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleStore');
+            //end@mitesh@22012026#ScheduleJobWorker
+
             if (!$scheduledata->is_allow_once):
                 $old_users = is_string($scheduledata->fvf_schedule_users) ? array_filter(explode(',', $scheduledata->fvf_schedule_users)) : [];
                 $add_array = array_diff($fvf_schedule_users_final, $old_users);
@@ -225,6 +229,10 @@ class FormViaFormScheduleController extends CI_Controller
                     $this->db->query("UPDATE form_via_form_schedule_intervals SET user_id = '" . $fvf_schedule_users_final_im . "' WHERE fvf_schedule_id = " . $id . "");
                 endif;
             endif;
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfScheduleCombined($id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleInsert');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
 
             if ($is_ajax_edit):
                 echo json_encode(array("status" => 1));
@@ -342,6 +350,10 @@ class FormViaFormScheduleController extends CI_Controller
                 }
             }
 
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfScheduleCombined($inserted_id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleInsert');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             if ($fvf_schedule_users && $fvf_main_form_id) {
                 $array_noti = array("user_id" => $this->user_id, "schedule_user" => $fvf_schedule_users, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
                 try {
@@ -394,6 +406,10 @@ class FormViaFormScheduleController extends CI_Controller
         $updated = $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $array_update);
         $this->Sitefunction->deleteData("form_via_form_schedule_reminders", "fvf_schedule_id", $id);
 
+        //@mitesh@22012026#ScheduleJobWorker
+        $this->Sitefunction->addQueueForDeleteSchedule($id,'fvf_schedule_id');
+        //end@mitesh@22012026#ScheduleJobWorker
+        
         #ActivityLog-start
         $logData = [
             "action" => "delete",
@@ -586,6 +602,10 @@ class FormViaFormScheduleController extends CI_Controller
 
         $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = " . $fvf_schedule_id . " AND ( ( startdate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') OR ( enddate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') )");
 
+        //@mitesh@22012026#ScheduleJobWorker
+        $this->Sitefunction->addQueueForFvfScheduleCombined($fvf_schedule_id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleSkipStore');
+        //end@mitesh@22012026#ScheduleJobWorker
+
         redirect($_SERVER['HTTP_REFERER']);
     }
     //@kiran for schedule skip
@@ -624,6 +644,10 @@ class FormViaFormScheduleController extends CI_Controller
             );
             $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $schedules->fvf_schedule_id, $update_data);
             $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = " . $schedules->fvf_schedule_id . " AND ( ( startdate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') OR ( enddate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') )");
+
+            //@mitesh@22012026#ScheduleJobWorker
+            $this->Sitefunction->addQueueForFvfScheduleCombined($schedules->fvf_schedule_id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleSkipMultiple');
+            //end@mitesh@22012026#ScheduleJobWorker
         }
 
         if($scheduleUpdated)
@@ -713,6 +737,10 @@ class FormViaFormScheduleController extends CI_Controller
                         continue;
 
                     $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $schedule_id, ["schedule_order_no" => $schedule_order_no]);
+
+                    //@mitesh@22012026#ScheduleJobWorker
+                    $this->Sitefunction->addQueueForFvfScheduleCombined($schedule_id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleReOrderSave');
+                    //end@mitesh@22012026#ScheduleJobWorker
                 }
             }
             $this->session->set_flashdata('success', 'Schedule re-ordering updated successfully.');
@@ -1526,6 +1554,10 @@ class FormViaFormScheduleController extends CI_Controller
                         } else {
                             $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $inserted_id, ["fvf_schedule_status" => 0]);
                         }
+
+                        //@mitesh@22012026#ScheduleJobWorker
+                        $this->Sitefunction->addQueueForFvfScheduleCombined($inserted_id,'application/controllers/admin/form_via_form/FormViaFormScheduleController.php > scheduleBulkUpload');
+                        //end@mitesh@22012026#ScheduleJobWorker
 
                         $inserted_count[] = $inserted_id;
                     }

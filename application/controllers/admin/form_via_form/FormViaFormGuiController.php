@@ -1684,6 +1684,10 @@ class FormViaFormGuiController extends CI_Controller
                 $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $secForm, $deleteUp);
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $secForm, $deleteUp);
 
+                //@mitesh@22012026#ScheduleJobWorker
+                $this->Sitefunction->addQueueForDeleteSchedule($secForm,'fvf_main_form_id');
+                //end@mitesh@22012026#ScheduleJobWorker
+
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForDeleteCompany($secForm,'main_form_id');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined

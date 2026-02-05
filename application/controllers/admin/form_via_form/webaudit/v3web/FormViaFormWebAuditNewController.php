@@ -1261,6 +1261,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             $field_array['answer'] = implode(',', $answer[$key][$keyA][$keyQ][$keyRepeatQ]);
                         }
 
+                        //@mitesh@03022026#ApiMultipleSelect
+                        if ($fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ] == 'Api' && $answer[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['answer'] = implode(',', $answer[$key][$keyA][$keyQ][$keyRepeatQ]);
+                        }
+
                         //Multi Answer Image
                         if ($audit_temp_image[$key][$keyA][$keyQ][$keyRepeatQ]) {
                             $field_array['audit_temp_image'] = implode(',', $audit_temp_image[$key][$keyA][$keyQ][$keyRepeatQ]);

@@ -1619,6 +1619,15 @@ class FormViaFormMainQuestionController extends CI_Controller
             "esg_answer_formula",
             "options_value", // @maulik@30012025 ## Add column display_type and options_value
             "is_outrange_nc_enabled",
+
+            //@kiran@04022026
+            "api_url",
+            "api_view_type",
+            "api_param_name",
+            "api_parameters",
+            "drilldown_exclude_same_option",
+            "drilldown_api"
+            //end@kiran@04022026
         );
 
 
@@ -1726,6 +1735,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $value->is_outrange_nc_enabled);
                 // end@maulik
+
+                //@kiran@04022026
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(82) . $excel_row, $value->api_url);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(83) . $excel_row, $value->api_view_type);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(84) . $excel_row, $value->api_param_name);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(85) . $excel_row, $value->api_parameters);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->drilldown_exclude_same_option);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->drilldown_api);
+                //@kiran@04022026
+
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
                 // Truncated for brevity but identical to your original logic
@@ -2590,6 +2609,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         //$customized_question_view = $this->input->post("customized_question_view");
         //end@mitesh@24112025#QuestionScreenCustomizedUI
 
+        //@mitesh@03022026#ApiMultipleSelect
+        $allow_multiple_select = $this->input->post("allow_multiple_select");
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -2766,6 +2788,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "drilldown_relational_qn_id" => $drillDownRelationQuestionID[$qkey] ? $drillDownRelationQuestionID[$qkey] : null,
                 "is_answer_reference_audit" => $is_answer_reference_audit[$qkey] ? $is_answer_reference_audit[$qkey] : 0, //@kiran@17102024#answerreferenceaudit
                 "drilldown_exclude_same_option" => $drilldown_exclude_same_option[$qkey] ? $drilldown_exclude_same_option[$qkey] : 0, //@mitesh@19032025#DrillDownExcludeRepeatSelection
+                //"allow_multiple_select" => $allow_multiple_select[$qkey] ? $allow_multiple_select[$qkey] : 0, //@mitesh@03022026#ApiMultipleSelect
                 //"created_at" => CURRENT_DATETIME,//@kiran@17042025
                 "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
