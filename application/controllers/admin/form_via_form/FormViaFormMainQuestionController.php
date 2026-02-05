@@ -5416,7 +5416,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             'mainFormAuditCount' => $getMainFormAuditCount,
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
-            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
+            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
+            'user_id' => $this->user_id //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero

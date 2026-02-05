@@ -2,7 +2,7 @@
 $this->load->view("layout/header");
 $is_show = 1;
 $redirect_url = $this->input->get('redirect'); // @maulik@23092024- ##backURL
-
+$isScpUser = $_SERVER['HTTP_HOST'] == 'devn.dfos.co' ? true : false; //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
 if ($mainform_data->is_secondary == 1) {
     $is_show = 0;
 }
@@ -55,12 +55,28 @@ if ($mainform_data->is_secondary == 1) {
     }
     else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
     {
+        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
+        $getScpUser = $this->db->query("SELECT f.fvf_main_audit_id, MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id, 
+                                        MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id
+                                        FROM form_via_form_main_audit_answers f 
+                                        WHERE f.fvf_main_form_id=75656
+                                        GROUP BY f.fvf_main_audit_id
+                                        HAVING module_id = $module_id;"
+                                    )->row();
+        if(!empty($getScpUser) && $getScpUser->scp1_user_id == $user_id)
+        {
+            $isScpUser = true;
+        }
+
+        if($isScpUser)
+        {
     ?>
         <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
         <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs">
             Delete PQCS
         </a>
     <?php
+        }
     }
     ?>
     <!--  create section -->
@@ -164,6 +180,11 @@ if ($mainform_data->is_secondary == 1) {
     } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 2 for Hero url
     {
     ?>
+        <?php
+        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
+        if($isScpUser)
+        {
+        ?>
         <!-- standard excel hide -->
         <div class="row" style="padding-top: 19px;display:none">
             <div class="col-md-12">
@@ -326,6 +347,15 @@ if ($mainform_data->is_secondary == 1) {
                 </div>
             </div>
         </div>
+        <?php
+        }
+        else
+        {
+            ?>
+            <h5 style="text-align: center;">Kindly upload PQCS by SCP L1 User</h5>
+            <?php
+        }
+        ?>
 
     <?php
         } else if ((($_SERVER['HTTP_HOST'] == HERO_URL && !in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && !in_array($modDept, [70, 71])))) {
