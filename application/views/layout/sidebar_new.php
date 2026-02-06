@@ -627,7 +627,7 @@ if($module_id){
                 } ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="javascript:void(0)" class="m-menu__link" id="redirectDfosChatAiUrl">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/ai-technology.svg" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/ai-technology.png" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img" style="width: 30px;">
                         <span class="m-menu__link-text" style="margin-top: 6px">Df-OS Chat AI</span>
                     </a>
                 </li>
