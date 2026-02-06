@@ -895,11 +895,21 @@ $this->load->view("layout/header");
 
         var offset_start = 0;
 	    var page_limit = 10;
+
+        function getTableScrollY() {
+            return (window.innerHeight - 300) + 'px';
+        }
+
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
+            scrollY: getTableScrollY(),     // table height (adjust as needed)
+            scrollX: true,       // horizontal scroll
+            scrollCollapse: true,
+            paging: true,
+            fixedHeader: true,
             order: [],
             dom: 'fBrtlip',
-            scrollX: true,
+            //scrollX: true,
             buttons: [
                 //'excel'
                 {
@@ -1239,7 +1249,7 @@ $this->load->view("layout/header");
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 10px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
-                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, \`${datanew}\`)" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
 
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {

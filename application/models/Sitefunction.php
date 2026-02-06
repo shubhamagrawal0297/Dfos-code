@@ -447,6 +447,8 @@ class SiteFunction extends CI_Model
     protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
     protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
 
+    protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
+
     public function __construct()
     {
         parent::__construct();
@@ -2442,6 +2444,61 @@ class SiteFunction extends CI_Model
         if($auditId)
         {
             return $auditId->fvf_main_audit_id;
+        }
+        return false;
+    }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForFvfScheduleCombined($fvfScheduleId,$call_from = '')
+    {
+        if(isWorkspaceUrl())
+        {
+            $insertJob = [
+                'job_type' => 'manage_fvf_schedule_combined',
+                'created_at' => date('Y-m-d H:i:s'),
+                'payload'  => json_encode([
+                    'call_from'=>$call_from,
+                    'schedule_id'=>$fvfScheduleId,
+                    'api_url'=>site_url() . "api/v3/schedule-job-worker/".$fvfScheduleId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+        }
+    }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForDeleteSchedule($id,$field)
+    {
+        $fvfScheduleCombinedTable = "fvf_schedule_combined";
+        $this->db->where($field, $id)->delete($fvfScheduleCombinedTable);
+    }
+
+    public function getScheduleIdFromAuditId($auditId)
+    {
+        $where = ['audit_id'=>$auditId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
+
+    public function getScheduleIdFromIntervalId($intervalId)
+    {
+        $where = ['id'=>$intervalId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
         }
         return false;
     }

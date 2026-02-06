@@ -525,6 +525,8 @@ class FormWebTaskToMeController extends CI_Controller
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $audit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list";
         $formData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
 
+        $this->load->model("FormViaFormMainModel"); //@kiran@05022026 - Load model for getButtonURLquestionAnswerID function
+
         // echo "<pre>";
         // print_r();
         // die;
@@ -534,6 +536,7 @@ class FormWebTaskToMeController extends CI_Controller
             'main_form' => $formData->main_form,
             'other_data' => $data->other_data,
             'audit_id' => $audit_id,
+            'fvf_main_audit_id' => $audit_id,
             'form_id' => $form_id,
             'module_id' => $this->module_id,
             'secondary_dynamic_buttons' => $secondary_dynamic_buttons,

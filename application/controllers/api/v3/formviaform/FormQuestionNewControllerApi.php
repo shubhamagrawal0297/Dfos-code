@@ -1123,7 +1123,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-            $arg = array('fvf_main_form_id' => $fvf_main_form_id);
+            $arg = array('fvf_main_form_id' => $fvf_main_form_id,"enable_conditional_sections" => $formData->enable_conditional_sections, "fvf_main_audit_id" => $fvf_main_audit_id);
             $sections = $this->getApiSections($arg);
             if (empty($sections)):
                 $response = [
@@ -1248,6 +1248,13 @@ class FormQuestionNewControllerApi extends REST_Controller
         $this->db->where('fmms.is_hide_section', 0);
         //$this->db->order_by('fmms.order_sequence', 'asc');//@kiran@12052025
         $this->db->order_by("CASE WHEN (fmms.order_sequence = 0 OR fmms.order_sequence IS NULL) THEN fmms.fvf_section_id ELSE fmms.order_sequence END", "ASC");//@kiran@12052025 - order sequence issue in clonned checksheet in case of order_sequence value is 0
+        
+        //@kiran@23012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+        if ($arg['enable_conditional_sections'] == 1 && $arg['fvf_main_audit_id'] > 0) {
+            $this->db->where('fmms.fvf_section_id IN (SELECT section_id FROM form_via_form_audit_required_sections WHERE audit_id = '.$arg['fvf_main_audit_id'].' AND deleted_at IS NULL)');
+        }
+        //end@kiran@23012026
+
         $this->db->group_by("fmms.fvf_section_id");
         $res = $this->db->get();
         if ($res->num_rows() == 0) {

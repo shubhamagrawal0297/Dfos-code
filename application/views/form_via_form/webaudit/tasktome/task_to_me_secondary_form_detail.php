@@ -39,7 +39,13 @@
 								<a href='javascript:void(0)' data-id="<?= $secondary_button->modules_url_id ?>" class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton"> <?= $secondary_button->title ?></a>
 							<?php elseif($secondary_button->disp_new_tab == 2) : ?>
 								<a href='javascript:void(0)' data-url="<?= $secondary_button->url ?>" class="btn btn-dark float-right btn-dynamic api-button"> <?= $secondary_button->title ?> </a>
-							<?php else : ?>
+							<?php else : 
+								//@kiran@29122025 - Improvement - Button URL : question_answer_id to be passed as a new parameter using question mark
+								$secondary_button->linked_mainaudit_id = $linked_mainaudit_id;
+								$secondary_button->fvf_main_audit_id = $fvf_main_audit_id;
+								$secondary_button->url = $this->FormViaFormMainModel->getButtonURLquestionAnswerID($secondary_button);
+								//end@kiran@29122025
+							?>
 							<a href='<?= $secondary_button->url ?>' class="btn btn-dark float-right mb-3" <?= $secondary_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $secondary_button->title ?> </a>
 							<?php endif; ?>
 						<?php endforeach; ?>

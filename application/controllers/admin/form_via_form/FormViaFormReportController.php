@@ -2677,6 +2677,14 @@ class FormViaFormReportController extends CI_Controller
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers", "linked_mainaudit_id", $fvf_main_audit_id[$i], $delete_audit);
                 //end deleted data in addition tables as required
 
+                $scheduleIdData = $this->Sitefunction->getScheduleIdFromAuditId($fvf_main_audit_id[$i]);
+                if($scheduleIdData)
+                {
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteMultipleAuditData');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+                }
+
                 $auditIdData = $this->Sitefunction->getAuditIdFromLinkedAuditId($fvf_main_audit_id[$i]);
                 if ($auditIdData) {
                     //@mitesh@16122025#ProcessQueueForFvfCombined
@@ -2764,6 +2772,14 @@ class FormViaFormReportController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_audits", "linked_mainaudit_id", $fvf_main_audit_id, $delete_audit);
             $this->Sitefunction->updateData("form_via_form_main_audit_answers", "linked_mainaudit_id", $fvf_main_audit_id, $delete_audit);
             //end deleted data in addition tables as required
+
+            $scheduleIdData = $this->Sitefunction->getScheduleIdFromAuditId($fvf_main_audit_id);
+            if($scheduleIdData)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/admin/form_via_form/FormViaFormReportController.php > deleteFormAudit');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
 
             $auditIdData = $this->Sitefunction->getAuditIdFromLinkedAuditId($fvf_main_audit_id);
             if ($auditIdData) {

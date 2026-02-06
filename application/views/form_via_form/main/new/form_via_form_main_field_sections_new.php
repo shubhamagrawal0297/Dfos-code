@@ -197,6 +197,27 @@ if ($mainform_data->is_informationform == 1) {
         </div>
         <div class="col-3 col-md-4 order-2 order-md-1">
             <a href="<?= $url_back; ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
+            <?php if ($isEditIconAvailable) : ?>
+                <?php if ($is_show == 0 || $is_information_show == 0) : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
+                    class="btn btn-white ml-3 mb-2" style="width: 94px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                        alt="icon">
+                    Flowy
+                </a>
+                <?php else : ?>
+                <a
+                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
+                    class="btn btn-white  ml-3 mb-2" style="width: 94px;">
+                    <img class="add_btns"
+                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                        alt="icon">
+                    Flowy
+                </a>
+                <?php endif; ?>
+            <?php endif; ?>
         </div>
         <div class="col-9 col-md-4 order-3 order-md-3">
             <?php if ($isViewControlsAvailable) : ?>
@@ -207,27 +228,6 @@ if ($mainform_data->is_informationform == 1) {
                         src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
                     View Controls
                 </a>
-            <?php endif; ?>
-            <?php if ($isEditIconAvailable) : ?>
-                <?php if ($is_show == 0 || $is_information_show == 0) : ?>
-                <a
-                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
-                    class="btn btn-white float-right mr-3 mb-2" style="width: 94px;">
-                    <img class="add_btns"
-                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
-                        alt="icon">
-                    Flowy
-                </a>
-                <?php else : ?>
-                <a
-                    href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
-                    class="btn btn-white float-right mr-3 mb-2" style="width: 94px;">
-                    <img class="add_btns"
-                        src="<?= base_url('assets/image_used/data-2.svg') ?>"
-                        alt="icon">
-                    Flowy
-                </a>
-                <?php endif; ?>
             <?php endif; ?>
         </div>
 
@@ -489,7 +489,16 @@ if ($mainform_data->is_informationform == 1) {
                                         </a>
                                     </span>
                                     <span class="comp_txt">
-                                        <div class="dropdown mt-2">
+                                        <div class="dropdown mt-2" style="display: flex; gap: 10px;">
+                                        
+                                            <!-- @kiran@27012026#conditionalsectionopen - add section questions button -->
+                                            <a href="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/create_question/<?= $section->fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" 
+                                            class="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2 w-100 py-2" style="gap:5px;background:#E9ECF8;color:black;border: 1px solid lightgrey;">
+                                                <img src="<?= site_url(); ?>assets/image_used/Addicongray.svg" alt="Add" width="16" height="16">
+                                                <span class="fw-medium">Add Question</span>
+                                            </a>
+                                            <!-- end@kiran -->
+
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                                 <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                             </a>
@@ -503,9 +512,6 @@ if ($mainform_data->is_informationform == 1) {
                                                 <?php if ($isSectionDeleteAvailable) : ?>
                                                 <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                                 <?php endif; ?>
-                                                <!-- //@kiran@23122025#fvfQuestionCreateTableDesignV3 -->
-                                                <a class="dropdown-item" href="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/create_question/<?=$section->fvf_main_form_id;?>/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Delete" class="deleteIcon ml-0">Create Question New</a>
-                                                <!-- End -->
                                             </div>
                                         </div>
                                     </span>

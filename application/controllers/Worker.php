@@ -194,7 +194,7 @@ class Worker extends CI_Controller
             try {
                 $payload = json_decode($job->payload, true);
 
-                log_message("info", "Worker Payload = " . $job->payload);
+                //log_message("info", "Worker Payload = " . $job->payload);
                 
                 switch ($job->job_type) {
                     case 'send_email':
@@ -232,8 +232,36 @@ class Worker extends CI_Controller
                             //echo "Curl error = ".$error_msg."\n";
                             //die;
                         }
+                        
                         //echo "Result = ".$result;
-                        log_message("info", "Worker Result = " . $result);
+                        //log_message("info", "Worker Result = " . $result);
+                        
+                        if($result)
+                        {
+                            $this->db->where('id', $job->id)->update('jobs', [
+                                'status' => 'done',
+                                'updated_at' => date("Y-m-d H:i:s"),
+                            ]);
+                        }
+                        break;
+                    case 'manage_fvf_schedule_combined':
+                        $fvfScheduleId = $payload['fvf_schedule_id'];
+                        $apiUrl = $payload['api_url'];
+                        $url = $apiUrl;
+                        $curl = curl_init();
+                        curl_setopt($curl, CURLOPT_URL, $url);
+                        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
+                        curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+                        // EXECUTE:
+                        $result = curl_exec($curl);
+
+                        if (curl_errno($curl)) {
+                            $error_msg = curl_error($curl);
+                        }
+
+                        //log_message("info", "Schedule Worker Result = " . $result);
+                        
                         if($result)
                         {
                             $this->db->where('id', $job->id)->update('jobs', [

@@ -129,6 +129,14 @@ class FormViaFormScheduleControllerApi extends REST_Controller {
 
         $res = $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$interval_id,$updateArray);
 
+        $scheduleIdData = $this->Sitefunction->getScheduleIdFromIntervalId($interval_id);
+        if($scheduleIdData)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/api/v2/FormViaFormScheduleControllerApi.php > scheduleMarkedNotPlanned_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
+
         $data_updated = $this->Sitefunction->getIdWiseData("form_via_form_schedule_intervals","id",$interval_id);
 
         if(!$res || !$data_updated){

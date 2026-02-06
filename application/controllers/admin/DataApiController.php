@@ -94,7 +94,7 @@ class DataApiController extends CI_Controller
                 "request_type" => $fetchData->method ?? '',
                 "parameters"   => $fetchData->parameters ?? '[]',
                 "description"  => $fetchData->description ?? '',
-                "code"         => ($fetchData->method != 'GET' ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
+                "code"         => ( !in_array($fetchData->method, array('GET')) ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . (in_array($fetchData->method, array('VALIDATION','QR')) ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
             ); 
         }
         //echo '<pre>';print_r($editData);die;
@@ -405,7 +405,7 @@ class DataApiController extends CI_Controller
             $formData = trim(stripslashes($matches[1]));
         }
 
-        if ($requested_method == 'VALIDATION') {
+        if (in_array($requested_method, array('QR', 'VALIDATION') )) {
             // Extract Query
             if (preg_match_all('/<!--\s*Write your query here\s*-->(.*?)<!--\s*End your query\s*-->/s', $code, $matches)) {
                 //$query = trim($matches[1]);
@@ -428,7 +428,21 @@ class DataApiController extends CI_Controller
                     }
 
                     // Build query execution sections
-                    $snippet = $this->replaceQueryParameters($snippet, $formData);
+                    if (in_array($requested_method, array('VALIDATION') )) {
+                        $snippet = $this->replaceQueryParameters($snippet, $formData);
+                    }
+                    $qrQueryResult = "";
+                    if (in_array($requested_method, array('QR') )) {
+                        $queryFind = array_unique(preg_match_all('/data_model_\d+/i', $snippet, $qmatches) ? $qmatches[0] : []);
+                        if(!empty($queryFind)) {
+                            // Else if conditon to return data for this query
+                            $qrQueryResult = "
+                            if(\$method == 'QR'){
+                                \$data = \$data{$i};
+                            }
+                                            ";
+                        }
+                    }
 
                     //$code = $snippet; // Use the last snippet found
                     $querySections .= "
@@ -460,7 +474,8 @@ class DataApiController extends CI_Controller
                                     \$\$fname = (string)0; // Initialize variables to null
                                     //log_message('debug', 'Validation_api Query Result: FieldName' . $i . ' ' .  \$fname  . ' ' . \$\$fname);
                                 }
-                            } else {
+                            }
+                            else {
                                 http_response_code(404);
                                 header('Content-Type: application/json');
                                 echo json_encode([
@@ -483,6 +498,8 @@ class DataApiController extends CI_Controller
                                 //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
                             }
                         }
+
+                        {$qrQueryResult} 
                     ";
                     $i++;
                 }
@@ -513,13 +530,17 @@ class DataApiController extends CI_Controller
                     $conditionBlock = trim($conditionBlock);
                     
                     // Process the condition for repeated questions
-                    $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData, $querySections);
+                    if (in_array($requested_method, array('VALIDATION') )) {
+                        $processedCondition = $this->processConditionsForRepeatedQuestions($conditionBlock, $formData, $querySections);
+                    } else {
+                        $processedCondition = $conditionBlock;
+                    }
                     $modifiedCode .= $processedCondition . "\n";
                 }
                 
             }
         }
-
+        //echo '<pre>';print_r($querySections);die;
         if ($requested_method == 'POST') {
             // Remove the entire form data section including comments
             $pattern = '/<!--\s*Write form data\s*-->.*?<!--\s*End form data\s*-->/s';
@@ -529,88 +550,89 @@ class DataApiController extends CI_Controller
         // Clean up the code by removing comments
         $code = $this->removeCommentLines(!in_array($requested_method, array('VALIDATION', 'INSERT')) ? $code : '');
 
-        // If not validation api, wrap the query execution and response handling
-        if (in_array($requested_method, array('POST','GET','QR'))) {
-            $qrStringAppend = "";   // Initialize QR string append code
-            if($requested_method == 'QR') {
-                // Extract table names from the code for QR method
-                $tables = array_unique(preg_match_all('/data_model_\d+/i', $code, $matches) ? $matches[0] : []);
-                if (empty($tables)) {
-                    $this->session->set_flashdata('error', "No valid data model table found in the query for QR method.");
-                    if($edit_file && $edit_file != ''){
-                        $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
-                    }
-                    redirect($url_redirect);
+        $qrStringAppend = "";   // Initialize QR string append code
+        if (in_array($requested_method, array('QR'))) {
+            // Extract table names from the code for QR method
+            $tables = array_unique(preg_match_all('/data_model_\d+/i', $code, $matches) ? $matches[0] : []);
+            if (empty($tables)) {
+                $this->session->set_flashdata('error', "No valid data model table found in the query for QR method.");
+                if($edit_file && $edit_file != ''){
+                    $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
                 }
-                // Validate each table
-                foreach ($tables as $table) {
-                    // Check whether table exists
-                    if (!$this->db->table_exists($table)) {
-                        $this->session->set_flashdata('error', "Specified table does not exist: " . $table);
-                        if($edit_file && $edit_file != ''){
-                            $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
-                        }
-                        redirect($url_redirect);
-                    }
-                }
-                // Extract id from table name
-                $tableFetch = $tables[0]; // Use the first table found
-                // Extract numeric part from table name
-                preg_match('/\d+/', $tableFetch, $matches);
-                $data_model_id = $matches[0]; // 9
-                $dataModel = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
-                if(!$dataModel){
-                    $this->session->set_flashdata('error', "Data model not found for the specified table: " . $tableFetch);
-                    if($edit_file && $edit_file != ''){
-                        $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
-                    }
-                    redirect($url_redirect);
-                }
-                
-                $qrStringAppend = "
+                redirect($url_redirect);
+            }
+            // Validate each table
+            foreach ($tables as $table) {
                 // Check whether table exists
-                if (!\$this->db->table_exists(\"{$tableFetch}\")) {
-                    http_response_code(500);
-                    header('Content-Type: application/json');
-                    echo json_encode([
-                        'status' => 'error',
-                        'message' => 'Specified table does not exist: ' . \"{$tableName}\",
-                        'data' => ['records' => []]
-                    ]);
-                    die;
+                if (!$this->db->table_exists($table)) {
+                    $this->session->set_flashdata('error', "Specified table does not exist: " . $table);
+                    if($edit_file && $edit_file != ''){
+                        $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
+                    }
+                    redirect($url_redirect);
                 }
-
-                // Find the QR string columns for the data model from data_model_tags table
-                \$queryColumns = \$this->db->select('data_tag_column')
-                                    ->from('data_model_tags')
-                                    ->where('data_model_id', \"{$data_model_id}\")
-                                    ->where('qr_string', 1)
-                                    ->where('deleted_at', '0000-00-00 00:00:00')
-                                    ->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END', 'ASC');
-                \$columns_result = \$queryColumns->get()->result_array();
-                if(empty(\$columns_result)){
-                    http_response_code(404);
-                    header('Content-Type: application/json');
-                    echo json_encode([
-                        'status' => 'error',
-                        'message' => 'No string columns found for QR code generation..',
-                        'data' => ['records' => []]
-                    ]);
-                    die;
+            }
+            // Extract id from table name
+            $tableFetch = $tables[0]; // Use the first table found
+            // Extract numeric part from table name
+            preg_match('/\d+/', $tableFetch, $matches);
+            $data_model_id = $matches[0]; // 9
+            $dataModel = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+            if(!$dataModel){
+                $this->session->set_flashdata('error', "Data model not found for the specified table: " . $tableFetch);
+                if($edit_file && $edit_file != ''){
+                    $url_redirect = $url_redirect.'?file='.$edit_file; // Use existing file name for edits
                 }
-
-                \$part = explode('/',\$jsonFormData);   // Get parts from form data
-
-                // Now for each string columns create a column name variable
-                foreach (\$columns_result as \$key => \$col) {
-                    \${\$col['data_tag_column']} = \$part[\$key] ?? ''; // Initialize variable for each column
-                }
-
-                ";
+                redirect($url_redirect);
+            }
+            
+            $qrStringAppend = "
+            // Check whether table exists
+            if (!\$this->db->table_exists(\"{$tableFetch}\")) {
+                http_response_code(500);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Specified table does not exist: ' . \"{$tableName}\",
+                    'data' => ['records' => []]
+                ]);
+                die;
             }
 
+            // Find the QR string columns for the data model from data_model_tags table
+            \$queryColumns = \$this->db->select('data_tag_column')
+                                ->from('data_model_tags')
+                                ->where('data_model_id', \"{$data_model_id}\")
+                                ->where('qr_string', 1)
+                                ->where('deleted_at', '0000-00-00 00:00:00')
+                                ->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END', 'ASC');
+            \$columns_result = \$queryColumns->get()->result_array();
+            if(empty(\$columns_result)){
+                http_response_code(404);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'No string columns found for QR code generation..',
+                    'data' => ['records' => []]
+                ]);
+                die;
+            }
+
+            \$part = explode('/',\$jsonFormData);   // Get parts from form data
+
+            // Now for each string columns create a column name variable
+            foreach (\$columns_result as \$key => \$col) {
+                \$newKey = 'qr'.(\$key + 1);
+                // \${\$col['data_tag_column']} = \$part[\$key] ?? ''; // Initialize variable for each column
+                \$\$newKey = \$part[\$key] ?? '';    // For building QR string
+            }
+
+            ";
+        }
+
+        // If not validation api, wrap the query execution and response handling
+        if (in_array($requested_method, array('POST','GET'))) {
             $querySections = "
-            {$qrStringAppend}
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
             \$queryResult = \$this->db->query(\$query);
@@ -1265,12 +1287,23 @@ class {$className}
 
             {$formDataSection}
 
+            {$qrStringAppend}
+
             // Example query logic (replace with your own)
             {$userCode}
             
             // Write your condition here
             {$condition}
             // End your condition
+
+            if(in_array($method, array('QR'))) {
+                if(isset($message) && !empty($message)){
+                    http_response_code(400);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => $message, 'data' => ['records' => []] ]);
+                    die;
+                }
+            }
 
             if(in_array($method, array('GET', 'QR'))) {
                 $result = $data;
@@ -1318,6 +1351,7 @@ PHP;
         } else {
             $template = str_replace('{$userCode}', '', $template);
         }
+        $template = str_replace('{$qrStringAppend}', $qrStringAppend, $template);
         
         // Prepare argument handling code if needed
         $arguments   = $this->input->post("argument_key");
@@ -1653,13 +1687,15 @@ PHP;
             //echo '<pre>';print_r($payload);//exit;
             // Encode as JSON
             $jsonData = json_encode($payload);
-
+            // API endpoint
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                // API endpoint
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                // API endpoint
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // API endpoint
@@ -1800,13 +1836,15 @@ PHP;
             //echo '<pre>';print_r($payload);exit;
             // Encode as JSON
             $jsonData = json_encode($payload);
-
+            // API endpoint
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                // API endpoint
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                // API endpoint
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // API endpoint
@@ -1888,7 +1926,11 @@ PHP;
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // First, verify DAG exists
@@ -1996,7 +2038,11 @@ PHP;
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // First, verify DAG exists
