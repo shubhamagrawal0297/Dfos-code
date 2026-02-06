@@ -5898,6 +5898,35 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 if($pqcs1MainFormId)
                 {
+                    $staticFieldType = "Dropdown";
+
+                    $staticDropDownAnswers = [
+                        "OK" => [
+                            'question' => [],
+                            'is_notok_flag' => null,
+                            'is_option_remark_required' => 0,
+                            'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
+                        ],
+                        "NG" => [
+                            'question' => [],
+                            'is_notok_flag' => null,
+                            'is_option_remark_required' => 1,
+                            'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                        ]
+                    ];
+                    
+                    $pqcs1AuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $pqcs1MainFormId . "' AND deleted_at = '0000-00-00 00:00:00'")->row();
+                    if($pqcs1AuditId)
+                    {
+                        $pqcs1AuditId = $pqcs1AuditId->fvf_main_audit_id;
+                    }
+                    else
+                    {
+                        $pqcs1AuditId = 0;
+                    }
+
                     // Step 2 : Get Sections
                     $pqcs1Sections = $this->db->query("SELECT f.fvf_section_id,f.fvf_section_name FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $pqcs1MainFormId")->result();
 
@@ -5909,15 +5938,66 @@ class FormViaFormMainQuestionController extends CI_Controller
                         {
                             $pqcs1SectionQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_section_id = {$pqcsSection->fvf_section_id}")->result();
                             foreach ($pqcs1SectionQuestions as $pqcs1SectionQuestion) {
+                                $pqcs1AuditAnswer = $this->db->query("SELECT answer,answer_image,created_at FROM form_via_form_main_audit_answers WHERE fvf_main_field_id = {$pqcs1SectionQuestion->fvf_main_field_id} AND fvf_main_audit_id = {$pqcs1AuditId}")->row();
                                 $data = clone $pqcs1SectionQuestion; // clone to avoid reference issues
+                                if($pqcs1AuditAnswer)
+                                {
+                                    $data->is_info_display_view = 1;
+                                    $infoData["info1"] = array(
+                                        'color' => "#000000",
+                                        'flag' => 1
+                                    );
+                                    $data->is_question_json = json_encode($infoData);         
+                                    $data->fvf_main_field_info = $pqcs1AuditAnswer->answer;
+                                    if($pqcs1AuditAnswer->answer_image)
+                                    {
+                                        $imagePath = FCPATH . "uploads/form_via_form/answer_images/"
+                                                . date('Y/m', strtotime($pqcs1AuditAnswer->created_at)) . "/"
+                                                . $pqcs1AuditAnswer->answer_image;
+
+                                        $newDir  = FCPATH . "uploads/form_via_form/question_image/";
+                                        $newPath = $newDir . $pqcs1AuditAnswer->answer_image;
+
+                                        log_message("info", "Image Path: " . $imagePath);
+                                        log_message("info", "New Path: " . $newPath);
+
+                                        /* 1. Check source file */
+                                        if (file_exists($imagePath)) {
+                                            /* 2. Create destination directory if not exists */
+                                            if (!is_dir($newDir)) {
+                                                mkdir($newDir, 0777, true);
+                                            }
+
+                                            /* 3. Copy file */
+                                            if (copy($imagePath, $newPath)) {
+                                                $data->fvf_main_field_image = $pqcs1AuditAnswer->answer_image;
+                                                log_message("info", "Image copied successfully");
+                                            } else {
+                                                log_message("error", "Failed to copy image");
+                                            }
+                                        }
+                                    }
+                                }
                                 // 🔴 IMPORTANT: remove primary key
                                 unset($data->fvf_main_field_id);
                                 // Set new values
                                 $data->fvf_main_form_id = $fvf_main_form_id;
                                 $data->fvf_section_id  = $sectionID;
+                                $data->fvf_main_field_type  = $staticFieldType;
+                                $data->image_attachment = 1;
+                                $data->image_attachment_mandatory = 0;
                                 
                                 // ✅ Direct insert
                                 $this->db->insert('form_via_form_main_fields', $data);
+                                $questionID = $this->db->insert_id();
+
+                                #Save Dropdown Answers
+                                $queAnswer = new stdClass();
+                                $queAnswer->questionId = $questionID;
+                                $queAnswer->fieldType = $staticFieldType;
+                                $queAnswer->answerOption = $staticDropDownAnswers;
+
+                                $this->insertQuestionAnswer($queAnswer);
                             }
                         }
                     }
@@ -8985,6 +9065,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "created_at" => CURRENT_DATETIME,
                     "parent_form_id" => $mainFormId,
                     "workflow_approve_status" => $workflow_approve_status, #3 = Draft
+                    "is_schedule_audit_form"=> 1
                 ];
 
                 $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -9236,6 +9317,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "created_at" => CURRENT_DATETIME,
                             "parent_form_id" => $fvf_main_form_id,
                             "workflow_approve_status" => !$internal?($mainFormData->workflow_approve_status):3, #3 = Draft
+                            "is_schedule_audit_form" => 1
                         ];
 
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -9375,6 +9457,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     function delete_pqcs_processed_forms()
     {
+        echo "<h3>Unauthorized Access</h3>";
+        die;
+
         if (empty($this->module_id)) {
             echo "Module ID is missing";
             die;

@@ -1904,7 +1904,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             if ($value->fvf_main_field_image) { //Image Reference 
             ?>
                 <div class="ques-img mt-3 ml-3">
-                    <img title="Question Image" src="<?= $value->fvf_main_field_image; ?>" style="max-width: 90%;" class="mb-3">
+                    <img title="Click here to preview Question Image" onclick="showDetails('<?= $value->fvf_main_field_image; ?>')" src="<?= $value->fvf_main_field_image; ?>" style="max-width: 90%;" class="mb-3 cursor-pointer">
                 </div>
             <?php } ?>
 

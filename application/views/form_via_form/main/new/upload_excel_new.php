@@ -185,34 +185,6 @@ if ($mainform_data->is_secondary == 1) {
         if($isScpUser)
         {
         ?>
-        <!-- standard excel hide -->
-        <div class="row" style="padding-top: 19px;display:none">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="Standard Excel Upload">Standard Excel Upload</label>
-                                <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                            </div>
-                            <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button>
-                                <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a>  
-                            </div>
-                            <!-- @maulik@20092024 - add note -->
-                            <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
         <!-- pqcs 1 show-->
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
@@ -231,7 +203,6 @@ if ($mainform_data->is_secondary == 1) {
                                 <button type="Submit" class="btn btn-success" onclick>
                                     Upload
                                 </button>
-                                <!-- <a href="https://devn.dfos.co/app/sample_csv/PQCS.xlsx" class="btn btn-secondary" download> -->
                                 <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
                                     Sample File
                                 </a> 
@@ -244,17 +215,12 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS1</label><br>
-                                
-                                <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download> -->
-                                <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" > -->
                                 <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success" >
                                     Report
                                 </a>
                             </div>
                         </div>
                     </div>
-                
-
                     <!--@end-->
                 </div>
             </div>
