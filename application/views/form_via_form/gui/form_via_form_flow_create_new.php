@@ -244,6 +244,7 @@
   .users .drawflow-delete { display: none!important; }
   .schedule .drawflow-delete { display: none!important; }
   .information_form .drawflow-delete { display: none!important; }
+  .drawflow-delete { display: none !important; }
   /* end */
 
   .select2-results__group
