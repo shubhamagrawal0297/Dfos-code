@@ -627,7 +627,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $question->is_repeat_question = "0";
                     }
 
-                    $question->is_future_time = $question->is_future_time //@bhavesh@06022026#FutureTimeSelection
+                    $question->is_future_time = $question->is_future_time; //@bhavesh@06022026#FutureTimeSelection
                     
                     $questionArray[] = $question;
                 }
