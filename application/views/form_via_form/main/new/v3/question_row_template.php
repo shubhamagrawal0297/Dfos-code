@@ -66,7 +66,7 @@ $icon_base_url = site_url('assets/image_used/');
     </td>
     <td style="border-right: 1px solid #dee2e6 !important;">
         <?php
-            $noSettingAnsType = ['ExternalApi','Email','rfid','ocr_scan','Location','no_answer_type','Time','DateTime'];
+            $noSettingAnsType = ['ExternalApi','Email','rfid','ocr_scan','Location','no_answer_type','DateTime'];
             if(!$question_data->fvf_main_field_type || ($question_data->fvf_main_field_type && !in_array($question_data->fvf_main_field_type,$noSettingAnsType)) ):
         ?>
         <div class="btn-group">
