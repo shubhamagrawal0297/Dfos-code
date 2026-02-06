@@ -958,6 +958,7 @@ class FormQuestionCreateController extends CI_Controller {
         $api_param_name = $this->input->post('api_param_name');
         $api_parameters = $this->input->post('api_parameters');
         $api_exclude_same_option = $this->input->post('api_exclude_same_option');
+        $allow_multiple_select = $this->input->post('allow_multiple_select'); //@mitesh@03022026#ApiMultipleSelect
 
         //DrillDown
         $is_answer_reference_audit = $this->input->post('is_answer_reference_audit');
@@ -977,7 +978,8 @@ class FormQuestionCreateController extends CI_Controller {
                 'api_view_type' => $api_view_type,
                 'api_param_name' => $api_param_name,
                 'api_parameters' => $api_parameters,
-                'drilldown_exclude_same_option' => $api_exclude_same_option ? 1 : 0
+                'drilldown_exclude_same_option' => $api_exclude_same_option ? 1 : 0,
+                'allow_multiple_select' => $allow_multiple_select ? 1 : 0  //@mitesh@03022026#ApiMultipleSelect
             ];
         endif;
 
@@ -1194,6 +1196,9 @@ class FormQuestionCreateController extends CI_Controller {
             if(!empty($this->input->post('question_pdf_remove'))){
                 $updateQnData['fvf_main_field_pdf'] = '';
             }
+            if(!empty($this->input->post('question_excel_remove'))){
+                $updateQnData['fvf_main_field_excel'] = '';
+            }
             if(!empty($this->input->post('question_video_remove'))){
                 $updateQnData['fvf_main_field_video'] = '';
                 $updateQnData['fvf_main_field_video_url'] = '';
@@ -1252,6 +1257,25 @@ class FormQuestionCreateController extends CI_Controller {
                         if ($_FILES['fvf_main_field_pdf']['name']) {
                             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_pdf/' . date('Y/m/d') . '/';
                             $updateQnData['fvf_main_field_pdf'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_pdf');
+                        }
+                    }
+                }
+            }
+            // Handle question Excel upload
+            if (!empty($_FILES['question_excel']['name'])) {
+                $valid_pdf = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_excel']['name'], 'excel');
+                if ($valid_pdf) {
+                    if ($_FILES['question_excel']['size'] <= 10485760) { // 10MB limit
+                        $_FILES['fvf_main_field_excel'] = array(
+                            'name' => $_FILES['question_excel']['name'],
+                            'type' => $_FILES['question_excel']['type'],
+                            'tmp_name' => $_FILES['question_excel']['tmp_name'],
+                            'error' => $_FILES['question_excel']['error'],
+                            'size' => $_FILES['question_excel']['size']
+                        );
+                        if ($_FILES['fvf_main_field_excel']['name']) {
+                            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_excel/' . date('Y/m/d') . '/';
+                            $updateQnData['fvf_main_field_excel'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_excel');
                         }
                     }
                 }
