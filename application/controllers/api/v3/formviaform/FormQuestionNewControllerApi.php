@@ -626,6 +626,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     if($fvf_main_field_id_repeatqn){
                         $question->is_repeat_question = "0";
                     }
+
+                    $question->is_future_time = $question->is_future_time; //@bhavesh@06022026#FutureTimeSelection
                     
                     $questionArray[] = $question;
                 }
@@ -756,7 +758,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                     "Date",
                     "DateTime"
                 ],
-                "is_api_validation"=>$formData->is_api_validation //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
+                "is_api_validation"=>$formData->is_api_validation, //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
