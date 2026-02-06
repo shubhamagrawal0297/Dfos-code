@@ -5440,8 +5440,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             'mainFormAuditCount' => $getMainFormAuditCount,
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
-            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
-            'user_id' => $this->user_id //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
+            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
@@ -5453,6 +5452,24 @@ class FormViaFormMainQuestionController extends CI_Controller
         );
         $data['staticReports'] = $staticReports;
         //end@kiran
+
+        $isScpUser = $_SERVER['HTTP_HOST'] == 'devn.dfos.co' ? true : false; //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
+        $data['isScpUser'] = $isScpUser;
+        
+        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
+        if($_SERVER['HTTP_HOST'] == HERO_URL){
+            $getScpUser = $this->db->query("SELECT f.fvf_main_audit_id, MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id, 
+                                        MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id
+                                        FROM form_via_form_main_audit_answers f 
+                                        WHERE f.fvf_main_form_id=75656
+                                        GROUP BY f.fvf_main_audit_id
+                                        HAVING module_id = $module_id;"
+                                    )->row();
+            if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
+            {
+                $data['isScpUser'] = true;
+            }
+        }
 
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){

@@ -2,7 +2,6 @@
 $this->load->view("layout/header");
 $is_show = 1;
 $redirect_url = $this->input->get('redirect'); // @maulik@23092024- ##backURL
-$isScpUser = $_SERVER['HTTP_HOST'] == 'devn.dfos.co' ? true : false; //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
 if ($mainform_data->is_secondary == 1) {
     $is_show = 0;
 }
@@ -55,19 +54,7 @@ if ($mainform_data->is_secondary == 1) {
     }
     else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
     {
-        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
-        $getScpUser = $this->db->query("SELECT f.fvf_main_audit_id, MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id, 
-                                        MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id
-                                        FROM form_via_form_main_audit_answers f 
-                                        WHERE f.fvf_main_form_id=75656
-                                        GROUP BY f.fvf_main_audit_id
-                                        HAVING module_id = $module_id;"
-                                    )->row();
-        if(!empty($getScpUser) && $getScpUser->scp1_user_id == $user_id)
-        {
-            $isScpUser = true;
-        }
-
+        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
         if($isScpUser)
         {
     ?>
@@ -218,6 +205,15 @@ if ($mainform_data->is_secondary == 1) {
                                 <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success" >
                                     Report
                                 </a>
+                                <?php
+                                    $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
+                                    if (file_exists($file_path)) {
+                                        $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
+                                        ?>
+                                        <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
+                                        <?php
+                                    }
+                                ?>
                             </div>
                         </div>
                     </div>
@@ -261,55 +257,16 @@ if ($mainform_data->is_secondary == 1) {
                                 <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success" >
                                     Report
                                 </a>
+                                <?php 
+                                    $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
+                                    if (file_exists($file2_path)) {
+                                        $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
+                                        echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
+                                    }
+                                ?>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ndp pqcs show-->
-        <div class="row" style="padding-top: 19px;display:none;">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <!--@gunjan@17102024-NDP PQCS excel file upload --> 
-                    <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
-                    <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NPD PQCS</label>
-                                <input class="form-control" type="file" value="" name="ndp_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                            </div>
-                            <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success" onclick>
-                                    Upload
-                                </button>
-                                <!-- <a href="https://devn.dfos.co/app/sample_csv/PQCS.xlsx" class="btn btn-secondary" download> -->
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a> 
-                            </div>
-                            <div id="progressPqcsNdp" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
-                        </div>
-                    </form>
-                    
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
-                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NDP PQCS</label><br>
-                                
-                                <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download> -->
-                                <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success" download>
-                                    Report
-                                </a> 
-                            </div>
-                        </div>
-                    </div>
-                
-
-                    <!--@end-->
                 </div>
             </div>
         </div>
@@ -327,12 +284,28 @@ if ($mainform_data->is_secondary == 1) {
                         <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success" >
                             Report
                         </a>
+                        <?php
+                            $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
+                            if (file_exists($file_path)) {
+                                $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
+                                ?>
+                                <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
+                                <?php
+                            }
+                        ?>
                     </div> 
                     <div class="form-group m-form__group col-md-7 mt-4">
                         <label for="PQCS2 Excel Upload">PQCS2</label><br>
                         <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success" >
                             Report
                         </a>
+                        <?php 
+                            $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
+                            if (file_exists($file2_path)) {
+                                $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
+                                echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
+                            }
+                        ?>
                     </div>
                 </div>
             </div>
