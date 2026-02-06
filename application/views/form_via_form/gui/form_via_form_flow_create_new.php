@@ -239,12 +239,12 @@
   .main_form .drawflow-delete { display: none!important; }
 
   /* @kiran@05022026 - hide delete or remove node from flolwy */
-  .secondary_form .drawflow-delete { display: none!important; }
+  /*.secondary_form .drawflow-delete { display: none!important; }
   .deviation .drawflow-delete { display: none!important; }
   .users .drawflow-delete { display: none!important; }
   .schedule .drawflow-delete { display: none!important; }
   .information_form .drawflow-delete { display: none!important; }
-  .drawflow-delete { display: none !important; }
+  .drawflow-delete { display: none !important; }*/
   /* end */
 
   .select2-results__group
