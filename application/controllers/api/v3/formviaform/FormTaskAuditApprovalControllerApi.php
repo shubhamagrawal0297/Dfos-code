@@ -47,7 +47,7 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['X-Filter-Json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@kiran@06022026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -193,8 +193,7 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
                 $this->response($response, 403);
             endif;
 
-            $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['X-Filter-Json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@kiran@06022026#headernamechangephpfpm
 
             // $pagelimit = 10;
             $pagelimit = $pagelimit  ? $pagelimit  : 10; //Maulik@13062024 changing pagelimit parameter in case of table view
