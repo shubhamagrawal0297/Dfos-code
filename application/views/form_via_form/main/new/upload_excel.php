@@ -395,6 +395,13 @@ if ($mainform_data->is_secondary == 1) {
                                     }
                                 ?>
                             </div>
+                            <?php if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
+                            <div class="form-group m-form__group col-md-7 mt-5">
+                                <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success" >
+                                    Combined Report
+                                </a>
+                            </div>
+                            <?php } ?>
                         </div>
                     </div>
                     <?php

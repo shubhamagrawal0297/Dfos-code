@@ -18,6 +18,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 {
 
     protected $module_name;
+    protected $department;
     public function __construct()
     {
         parent::__construct();
@@ -36,6 +37,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->module_name = $this->session->userdata("is_user_logged_in")['module_name'];
         $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
+        $this->department = isset($this->session->userdata("is_user_logged_in")['department']) ? $this->session->userdata("is_user_logged_in")['department'] : "";
     }
 
     /** New Design **/
@@ -5445,7 +5447,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             'mainFormAuditCount' => $getMainFormAuditCount,
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
-            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
+            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
+            'department' => $this->department
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
@@ -5506,7 +5509,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
                 "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
                 "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}"
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+                "pqcs_combined_report" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
             ];
         }
         else
@@ -5515,7 +5519,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
                 "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
                 "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}"
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+                "pqcs_combined_report" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
             ];
         }
 
