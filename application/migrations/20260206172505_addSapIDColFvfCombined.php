@@ -27,19 +27,6 @@ class Migration_AddSapIDColFvfCombined extends CI_Migration {
             else {
                 echo "Column 'sap_id' already exists in 'fvf_combined'.\n";
             }
-
-            if ($this->db->field_exists('answer', 'fvf_combined')) {
-                $fields = array(
-                    'answer' => array(
-                        'type' => 'TEXT',       // Column type
-                        'null' => TRUE,
-                        'default' => NULL,       // Optional: Default value
-                        'comment' => '', // Column comment
-                    ),
-                );
-                $this->dbforge->modify_column('fvf_combined', $fields);
-                echo "Column 'answer' modified to TEXT in 'fvf_combined' table successfully.\n";
-            }
         }
     }
 
