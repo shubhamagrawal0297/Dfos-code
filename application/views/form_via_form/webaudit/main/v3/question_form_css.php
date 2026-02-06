@@ -30,7 +30,7 @@
         width: 100%;
     }
 
-    .infoIcon {
+    .infoIcon, .refreshIcon {
         font-size: 25px;
         float: right;
         cursor: pointer;

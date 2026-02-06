@@ -2026,6 +2026,36 @@ if (!$isQuestionCreationAvailable):
                                                             <?php endif; ?>
                                                             <!-- end -->
 
+                                                            <!-- @bhavesh@05022025#Time option -->
+                                                            <?php if ($qvalue->answer_type == 'Time') : ?>
+                                                            <div id="TimeOption_<?= $qvalue->question_id ?>" class="Time timeOptionClass">
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title">Time Option</h5>
+                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="m-portlet__body">
+                                                                                <div class="row">
+                                                                                    <div class="col-md-6 d-flex">
+                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                            <label title="future time selection will be allowed in answer selection. If you want to restrict auditor to select only past time then enable this flag">
+                                                                                                <input type="checkbox" name="futureTime_selected[<?= $qvalue->fvf_main_field_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_future_time == 1) ? "checked" : ''; ?>>
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </span>
+                                                                                        <span class="switch-label ml-3 mt-1">Future time selection</span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <?php endif; ?>
+                                                            <!-- @bhavesh@05022025 - EndTime option -->
+
                                                         </div>
                                                     </div>
                                                 </div>
@@ -5995,6 +6025,34 @@ if (!$isQuestionCreationAvailable):
                                     </div>
                                 </div>
                                 <!-- end -->
+
+                                <!-- @bhavesh@05022025#Time option -->
+                                <div id="TimeOption">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Time Option</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="m-portlet__body">
+                                                    <div class="row">
+                                                        <div class="col-md-6 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="future time selection will be allowed in answer selection. If you want to restrict auditor to select only past time then enable this flag">
+                                                                    <input type="checkbox" name="futureTime_selected[]" value="1" checked>
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Future time selection</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @bhavesh@05022025 - EndTime option -->
                             </div>
 
                         </div>
@@ -8251,6 +8309,14 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="special_barcode_checksheet_id[]"]').attr('name', 'special_barcode_checksheet_id[' + id_split[1] + ']');
                 html.find('[name="special_barcode_question_id[]"]').attr('name', 'special_barcode_question_id[' + id_split[1] + ']');
                 html.find('[name="special_barcode_parameters[]"]').attr('name', 'special_barcode_parameters[' + id_split[1] + '][]');
+            }
+
+            // @bhavesh@05022025 - Time answer type setting popup
+            if (inputType == 'Time') {
+                var html = '';   
+                html = $('#QuestionOptions #TimeOption').clone();//@kiran@15042025-line un-commented
+                html.find('[name="futureTime_selected[]"]').attr('name', 'futureTime_selected[' + id_split[1] + ']');
+                
             }
 
             if (html != '') {
