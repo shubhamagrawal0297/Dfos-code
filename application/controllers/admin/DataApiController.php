@@ -1687,13 +1687,15 @@ PHP;
             //echo '<pre>';print_r($payload);//exit;
             // Encode as JSON
             $jsonData = json_encode($payload);
-
+            // API endpoint
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                // API endpoint
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                // API endpoint
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // API endpoint
@@ -1834,13 +1836,15 @@ PHP;
             //echo '<pre>';print_r($payload);exit;
             // Encode as JSON
             $jsonData = json_encode($payload);
-
+            // API endpoint
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                // API endpoint
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                // API endpoint
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // API endpoint
@@ -1922,7 +1926,11 @@ PHP;
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // First, verify DAG exists
@@ -2030,7 +2038,11 @@ PHP;
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // First, verify DAG exists
