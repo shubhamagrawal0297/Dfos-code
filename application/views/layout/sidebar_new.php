@@ -624,7 +624,7 @@ if($module_id){
                         <span class="m-menu__link-text">DFOS Chat AI</span>
                     </a>
                 </li>
-                <form id="clientRedirectDfosChat" method="get" action="https://chat.dfos.co/dfos_login" style="display: none;">
+                <form id="clientRedirectDfosChat" method="get" action="https://chat.dfos.co/manufacturing_agentic_intelligence_dev/#/login" style="display: none;">
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>
