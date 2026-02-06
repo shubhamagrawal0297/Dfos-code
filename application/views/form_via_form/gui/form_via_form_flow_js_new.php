@@ -458,7 +458,7 @@
             let inputNodeName = (inputNodeDetails.data['name']?inputNodeDetails.data['name']:inputNodeDetails.name);
             
             //@kiran@05022026 - hide delete or remove node from flolwy
-            if(inputNodeName == 'Secondary Form' || inputNodeName == 'secondary_form' || inputNodeName == 'deviation' || inputNodeName == 'Users'){
+            /*if(inputNodeName == 'Secondary Form' || inputNodeName == 'secondary_form' || inputNodeName == 'deviation' || inputNodeName == 'Users'){
                 Swal.fire({
                     title: 'You cannot delete this node from flow',
                     icon: 'error',
@@ -469,7 +469,7 @@
                     }
                 });
                 return false;
-            }
+            }*/ //Delete option enabled for flowy
             //end@kiran
 
             $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();

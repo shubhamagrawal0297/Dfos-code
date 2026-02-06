@@ -326,7 +326,7 @@ $this->load->view("layout/header");
                                 <!-- end overdue reminder check users-->
 
                                 <!-- @kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected -->
-                                <?php if($edit_data->fvf_schedule_frequency == 'Weekly' || $edit_data->fvf_schedule_frequency == 'Monthly'):?>
+                                <?php if($edit_data->fvf_schedule_frequency == 'Weekly' || $edit_data->fvf_schedule_frequency == 'Monthly' || $edit_data->fvf_schedule_frequency == 'Daily'):?>
                                     <div class="col-md-12 row" id="scheduleActiveDayDiv">
                                         <div class="form-group m-form__group row">
                                             <label class="form-label">Active Days<small>(Leave blank for all day)</small></label>
@@ -699,7 +699,7 @@ $this->load->view("layout/header");
         //@kiran@05112025#scheduledayselection
         $("#scheduleActiveDayDiv").hide();
         $('#active_days_selection').val(null).trigger('change');
-        if(frequency == 'Weekly' || frequency == 'Monthly'){
+        if(frequency == 'Weekly' || frequency == 'Monthly' || frequency == 'Daily'){
             $("#scheduleActiveDayDiv").show();
         }
         //end@kiran@05112025#scheduledayselection

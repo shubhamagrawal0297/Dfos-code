@@ -49,7 +49,7 @@ class FormApprovalControllerApi extends REST_Controller {
             endif;
             
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['X-Filter-Json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@kiran@06022026#headernamechangephpfpm
 
             $pagelimit = 10;
             $arg = (object) array(

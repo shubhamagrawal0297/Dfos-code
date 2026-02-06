@@ -2386,7 +2386,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function formViaFormNewMainFieldStore()
     {
-        // echo '<pre>';print_r($_REQUEST);die();
+        //echo '<pre>';print_r($_REQUEST);die();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $section_id = $this->input->post("section_id");
@@ -2613,6 +2613,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@mitesh@03022026#ApiMultipleSelect
         $allow_multiple_select = $this->input->post("allow_multiple_select");
 
+        //@bhavesh@05022025 - Future time selection for Time answer type
+        $is_future_time = $this->input->post("futureTime_selected");
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -2799,6 +2802,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
                 //"customized_question_view" => $customized_question_view[$qkey] ? $customized_question_view[$qkey] : 0, //@mitesh@24112025#QuestionScreenCustomizedUI
                 //"customized_question_ui_value" => $customized_question_ui_value[$qkey] ? $customized_question_ui_value[$qkey] : null, //@mitesh@24112025#QuestionScreenCustomizedUI
+
+                "is_future_time" => $is_future_time[$qkey] ? 1 : 0, //@bhavesh@05022025 - Future time selection for Time answer type
             );
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {

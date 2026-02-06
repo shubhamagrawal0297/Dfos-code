@@ -181,6 +181,14 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <i title="Delete" class="fa fa-times deleteIcon delete-repeat-question-<?= $question_count; ?>" onclick="removeRepeatedQuestion(<?= $value->fvf_main_field_id; ?>, <?= $uniqueSectionCount; ?>, <?= $uniqueQuestionCount; ?>,'<?= $value_sec->fvf_section_id; ?>')   "></i>
                         <?php
                     }
+                    if($value->fvf_main_field_type == "Time") {
+                    ?>
+                        <a title="Refresh Time" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                            Get Current Time
+                        </a>
+                        <?php
+                    }
                     ?>
                 </label>
 
@@ -396,6 +404,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         value="<?= $queAnswer; ?>"
                         class="required_input form-control m_datetimepicker_time question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        data-future-time-allowed="<?= $value->is_future_time; ?>"
                         required>
                 <?php
                 } else if ($value->fvf_main_field_type == "Checkbox") { ?>

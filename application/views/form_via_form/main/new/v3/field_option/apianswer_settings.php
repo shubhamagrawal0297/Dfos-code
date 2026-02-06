@@ -12,6 +12,7 @@
         $api_parameters = explode(',', $question_data->api_parameters);
     }
     $drilldown_exclude_same_option = $question_data->drilldown_exclude_same_option ?? 0;
+    $allow_multiple_select = $question_data->allow_multiple_select ?? 0;
     ?>
     
     <div class="p-4">
@@ -116,6 +117,28 @@
                     </small>
                 </div>
             </div>
+
+            <!-- //@mitesh@03022026#ApiMultipleSelect -->
+            <div class="col-md-12 mt-3">
+                <div class="form-group">
+                    <div class="m-checkbox-inline">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" 
+                                   name="allow_multiple_select" 
+                                   value="1" 
+                                   id="allow_multiple_select_<?= $question_data->question_id ?>"
+                                   <?= $allow_multiple_select == 1 ? "checked" : ''; ?> />
+                                Allow Multiple Selection
+                            <span></span>
+                        </label>
+                    </div>
+                    <small class="form-text text-muted">
+                        <i class="fa fa-info-circle me-1"></i>
+                        By allowing this flag, Drilldown will not work
+                    </small>
+                </div>
+            </div>
+            <!-- //end@mitesh@03022026#ApiMultipleSelect -->
             
             <!-- API Response Preview -->
             <div class="col-md-12 mt-4">
