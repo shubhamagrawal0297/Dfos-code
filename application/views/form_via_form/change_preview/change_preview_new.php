@@ -2,111 +2,169 @@
 
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 
-<!-- @kiran@05022026 - Bug - UI bug in question change preview-->
+<!-- Font Awesome -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <style>
 /* ===============================
-   Section Row Layout
+   Section Card Layout
    =============================== */
 li.section {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
+    padding: 14px 16px;
     list-style: none;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    margin-bottom: 10px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    margin-bottom: 12px;
     background: #fff;
-    flex-wrap: nowrap;
-    text-align: left;
-}
-
-/* Left icon */
-li.section img:first-child {
-    flex-shrink: 0;
-}
-
-/* Section name */
-li.section strong {
-    flex: 1 1 auto;
-    min-width: 0;
-    text-align: left;
-    word-break: break-word;
+    gap: 14px;
 }
 
 /* Drag icon */
-li.section .dragIcon {
-    flex-shrink: 0;
+.dragIcon {
+    width: 20px;
     cursor: grab;
+    opacity: 0.7;
 }
 
-/* ===============================
-   jQuery UI Sortable Overrides
-   =============================== */
-.ui-sortable li.section {
-    display: flex !important;
+/* Content */
+.section-content {
+    flex: 1;
+}
+
+.section-content strong {
+    display: block;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.section-content small {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Actions */
+.section-actions {
+    display: flex;
     align-items: center;
+    gap: 12px;
 }
 
-.ui-sortable-helper {
-    display: flex !important;
+/* Number badge */
+.order-badge {
+    width: 35px;
+    height: 35px;
+    border-radius: 6px;
+    background: #dddde1;
+    color: #5867dd;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
+/* Arrow box */
+.seq-arrow-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #eef2ff;
+    color: #5867dd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.seq-arrow-box:hover {
+    background: #dfe3ff;
+}
+
+/* Sort placeholder */
 .ui-state-highlight {
-    height: auto !important;
-    border: 2px dashed #ccc;
-    border-radius: 8px;
-    background: #f9f9f9;
+    border: 1px dashed #c7d2fe;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+/* Active highlight */
+.section.active-move {
+    border-color: #5867dd;
+    box-shadow: 0 0 0 3px rgba(88, 103, 221, 0.15);
+    background: #f5f7ff;
+}
+
+/* Keyboard focus */
+.section.keyboard-active {
+    outline: 1px dashed #5867dd;
+    outline-offset: 2px;
 }
 </style>
 
-<div id="section-question-data">
-    <div class="m-content">
-        <div class="row ml-1">
-            <a href="<?= site_url(); ?>/admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>"
-               class="btn btn-white float-left" style="width:75px;">Back</a>
+<div class="m-content">
+    <div class="row ml-1">
+        <a href="<?= site_url(); ?>/admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>"
+           class="btn btn-white" style="width:75px;">Back</a>
+    </div>
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">
+                        Change Preview - <?= $main_form_data->fvf_main_form_name ?>
+                    </h3>
+                </div>
+            </div>
         </div>
 
-        <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
-            <div class="m-portlet__head">
-                <div class="m-portlet__head-caption">
-                    <div class="m-portlet__head-title">
-                        <h3 class="m-portlet__head-text">Change Preview</h3>
-                    </div>
-                </div>
+        <div class="m-portlet__body">
+
+            <div class="mt-3 col-md-12">
+                <strong>Note:</strong>
+                <small>You can change the sequence using
+                <b>drag & drop</b>,
+                the <b>Up / Down arrow icons</b>,
+                or by <b>clicking the name and using the keyboard ↑ / ↓ arrows</b>.</small>
             </div>
+            
+            <div class="sortable-sections p-3">
 
-            <div class="m-portlet__body">
-                <div class="section-list-container sortable-sections p-3">
+                <?php foreach ($section_data as $key => $value) : ?>
+                    <a href="javascript:void(0)"
+                       style="text-decoration:none;">
 
-                    <?php foreach ($section_data as $value) : ?>
-                        <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $value->fvf_section_id ?>/<?= $value->fvf_main_form_id ?>" style="text-decoration: none;color:#6E7079;">
-                            <li class="section"
-                                id="<?= $value->fvf_section_id; ?>"
-                                data-section-id="<?= $value->fvf_section_id ?>"
-                                data-main-form-id="<?= $value->fvf_main_form_id ?>"
-                                sort="<?= $value->order_sequence ? $value->order_sequence : $value->fvf_section_id; ?>">
+                        <li class="section"
+                            id="<?= $value->fvf_section_id ?>"
+                            sort="<?= $value->order_sequence ?>">
 
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
+                            <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
+                                 class="dragIcon">
 
+                            <div class="section-content">
                                 <strong><?= $value->fvf_section_name ?></strong>
+                                <small><?= $value->section_description ?? '' ?></small>
+                            </div>
 
-                                <img class="dragIcon"
-                                     src="<?= site_url(); ?>assets/image_used/drag-icon.svg" />
-                            </li>
-                        </a>
-                    <?php endforeach; ?>
+                            <div class="section-actions">
+                                <div class="order-badge"><?= $key + 1 ?></div>
+                                <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
+                                <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
+                            </div>
 
-                </div>
+                        </li>
+                    </a>
+                <?php endforeach; ?>
+
             </div>
+        </div>
 
-            <div class="m-portlet__foot m-portlet__foot--fit">
-                <div class="m-form__actions text-left">
-                    <button type="button" class="btn btn-success" onclick="saveOrder();">
-                        Save
-                    </button>
-                </div>
-            </div>
+        <div class="m-portlet__foot">
+            <button class="btn btn-success" onclick="saveOrder()">Save Sequence</button>
         </div>
     </div>
 </div>
@@ -117,69 +175,143 @@ li.section .dragIcon {
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 
 <script>
-$(function () {
+let activeSection = null;
 
-    $('.sortable-sections').sortable({
-        placeholder: "ui-state-highlight",
-        forcePlaceholderSize: true,
+/* ===============================
+   Sortable
+   =============================== */
+$('.sortable-sections').sortable({
+    items: '> a',
+    placeholder: "ui-state-highlight",
 
-        helper: function (e, ui) {
-            ui.children().each(function () {
-                $(this).width($(this).width());
-            });
-            return ui;
-        },
+    start: function (e, ui) {
+        setActiveSection(ui.item);
+    },
+    stop: function () {
+        clearActiveMove();
+    }
+});
 
-        start: function (e, ui) {
-            ui.item.css('display', 'flex');
+/* ===============================
+   ICON CLICK → ACTIVATE ONLY
+   =============================== */
+$(document).on(
+    'click',
+    '.section',
+    function (e) {
+        e.preventDefault();
+        e.stopPropagation();
 
-            var oldView = $.map($(this).find('li'), function (el) {
-                return el.id;
-            });
+        let row = $(this).closest('a');
 
-            var sortArray = [];
-            $(this).find('li').each(function () {
-                sortArray.push($(this).attr("sort"));
-            });
+        $('.section').removeClass('keyboard-active active-move');
 
-            $(this).attr('data-previndex', oldView);
-            $(this).attr('data-sort', sortArray);
-        },
+        row.find('.section')
+            .addClass('keyboard-active active-move');
 
-        stop: function (e, ui) {
-            ui.item.css('display', 'flex');
+        activeSection = row;
+    }
+);
 
-            var newValue = $.map($(this).find('li'), function (el) {
-                return el.id;
-            });
+/* ===============================
+   TEXT CLICK → NAVIGATE
+   =============================== */
+$(document).on('click', '.section-content', function () {
+    return true;
+});
 
-            var sortArr = $(this).attr('data-sort').split(',');
+/* ===============================
+   BLOCK OTHER CLICKS
+   =============================== */
+$(document).on('click', '.sortable-sections a', function (e) {
+    if (!$(e.target).closest('.section-content').length) {
+        e.preventDefault();
+        return false;
+    }
+});
 
-            $.map(newValue, function (val, i) {
-                $(".sectionDiv").find('li#' + val).attr('sort', sortArr[i]);
-            });
+/* ===============================
+   Mouse arrows (move)
+   =============================== */
+$(document).on('click', '.move-up', function () {
+    let row = $(this).closest('a');
+    let prev = row.prev('a');
+
+    if (prev.length) {
+        row.insertBefore(prev);
+        flashActive(row);
+    }
+});
+
+$(document).on('click', '.move-down', function () {
+    let row = $(this).closest('a');
+    let next = row.next('a');
+
+    if (next.length) {
+        row.insertAfter(next);
+        flashActive(row);
+    }
+});
+
+/* ===============================
+   Keyboard ↑ / ↓
+   =============================== */
+$(document).on('keydown', function (e) {
+
+    if (!activeSection) return;
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+    }
+
+    if (e.key === 'ArrowUp') {
+        let prev = activeSection.prev('a');
+        if (prev.length) {
+            activeSection.insertBefore(prev);
+            flashActive(activeSection);
         }
-    });
+    }
 
+    if (e.key === 'ArrowDown') {
+        let next = activeSection.next('a');
+        if (next.length) {
+            activeSection.insertAfter(next);
+            flashActive(activeSection);
+        }
+    }
 });
 
-/* old order */
-var old_order = $.map($('.sortable-sections').find('li'), function (el) {
-    return el.getAttribute("sort");
-});
+/* ===============================
+   Helpers
+   =============================== */
+function setActiveSection(row) {
+    $('.section').removeClass('keyboard-active active-move');
+    row.find('.section').addClass('keyboard-active active-move');
+    activeSection = row;
+}
 
+function clearActiveMove() {
+    $('.section').removeClass('active-move');
+}
+
+function flashActive(row) {
+    row.find('.section').addClass('active-move');
+    setTimeout(() => {
+        row.find('.section').removeClass('active-move');
+    }, 300);
+}
+
+/* ===============================
+   Save Order
+   =============================== */
 function saveOrder() {
 
-    var selectedSectionData = [];
+    let orderData = [];
 
-    var newValue = $.map($('.sortable-sections').find('li'), function (el) {
-        return el.id;
-    });
-
-    $.map(newValue, function (val, i) {
-        selectedSectionData.push({
-            sort: old_order[i],
-            section: val,
+    $('.sortable-sections li.section').each(function (index) {
+        orderData.push({
+            section: this.id,
+            sort: index + 1,
             type: 'section'
         });
     });
@@ -187,7 +319,7 @@ function saveOrder() {
     $.ajax({
         url: site_url + "admin/form_via_form/FormViaFormMainController/changeMainFieldOrderSequenceNew",
         type: 'post',
-        data: { section: selectedSectionData },
+        data: { section: orderData },
         success: function () {
             location.reload();
         }
