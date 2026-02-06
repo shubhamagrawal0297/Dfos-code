@@ -8,7 +8,7 @@
 
 <style>
 /* ===============================
-   Card Row Layout (Image Style)
+   Section Card Layout
    =============================== */
 li.section {
     display: flex;
@@ -22,22 +22,14 @@ li.section {
     gap: 14px;
 }
 
-/* Number badge */
-.order-badge {
-    width: 35px;
-    height: 35px;
-    min-width: 35px;
-    border-radius: 6px;
-    background: #eef2ff;
-    color: #5867dd;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* Drag icon */
+.dragIcon {
+    width: 20px;
+    cursor: grab;
+    opacity: 0.7;
 }
 
-/* Content block */
+/* Content */
 .section-content {
     flex: 1;
 }
@@ -53,131 +45,126 @@ li.section {
     color: #6b7280;
 }
 
-/* Right actions */
+/* Actions */
 .section-actions {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* Up / Down arrows */
-.seq-arrows {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.seq-arrows i {
-    font-size: 14px;
-    color: #9ca3af;
-    cursor: pointer;
-}
-
-.seq-arrows i:hover {
-    color: #5867dd;
-}
-
-.seq-arrow-box {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
+/* Number badge */
+.order-badge {
+    width: 35px;
+    height: 35px;
     border-radius: 6px;
-    background: #eef2ff;
+    background: #dddde1;
     color: #5867dd;
     font-size: 13px;
     font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
 }
 
-/* Drag icon */
-.dragIcon {
-    cursor: grab;
-    width: 20px;
-    opacity: 0.7;
+/* Arrow box */
+.seq-arrow-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #eef2ff;
+    color: #5867dd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
-/* Sortable */
+.seq-arrow-box:hover {
+    background: #dfe3ff;
+}
+
+/* Sort placeholder */
 .ui-state-highlight {
-    border: 2px dashed #c7d2fe;
+    border: 1px dashed #c7d2fe;
     border-radius: 10px;
     background: #f8fafc;
 }
 
-/* ===============================
-   Active / Move Highlight
-   =============================== */
+/* Active highlight */
 .section.active-move {
     border-color: #5867dd;
     box-shadow: 0 0 0 3px rgba(88, 103, 221, 0.15);
     background: #f5f7ff;
-    transition: all 0.3s ease;
 }
 
+/* Keyboard focus */
+.section.keyboard-active {
+    outline: 1px dashed #5867dd;
+    outline-offset: 2px;
+}
 </style>
 
-<div id="section-question-data">
-    <div class="m-content">
+<div class="m-content">
+    <div class="row ml-1">
+        <a href="<?= site_url(); ?>/admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>"
+           class="btn btn-white" style="width:75px;">Back</a>
+    </div>
 
-        <div class="row ml-1">
-            <a href="<?= site_url(); ?>/admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>"
-               class="btn btn-white" style="width:75px;">Back</a>
+    <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">
+                        Change Preview - <?= $main_form_data->fvf_main_form_name ?>
+                    </h3>
+                </div>
+            </div>
         </div>
 
-        <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
-            <div class="m-portlet__head">
-                <div class="m-portlet__head-caption">
-                    <div class="m-portlet__head-title">
-                        <h3 class="m-portlet__head-text" style="width: 85%;">Change Preview - <?=$main_form_data->fvf_main_form_name?></h3>
-                    </div>
-                </div>
+        <div class="m-portlet__body">
+
+            <div class="mt-3 col-md-12">
+                <strong>Note:</strong>
+                <small>You can change the sequence using
+                <b>drag & drop</b>,
+                the <b>Up / Down arrow icons</b>,
+                or by <b>clicking the name and using the keyboard ↑ / ↓ arrows</b>.</small>
             </div>
-            <div class="m-portlet__body">
-                <div class="sortable-sections p-3">
+            
+            <div class="sortable-sections p-3">
 
-                    <?php foreach ($section_data as $key => $value) : ?>
-                        <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $value->fvf_section_id ?>/<?= $value->fvf_main_form_id ?>"
-                           style="text-decoration:none;">
+                <?php foreach ($section_data as $key => $value) : ?>
+                    <a href="javascript:void(0)"
+                       style="text-decoration:none;">
 
-                            <li class="section"
-                                id="<?= $value->fvf_section_id; ?>"
-                                sort="<?= $value->order_sequence; ?>">
+                        <li class="section"
+                            id="<?= $value->fvf_section_id ?>"
+                            sort="<?= $value->order_sequence ?>">
 
-                                <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
-                                         class="dragIcon mt-0">
+                            <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
+                                 class="dragIcon">
 
-                                <!-- Content -->
-                                <div class="section-content">
-                                    <strong><?= $value->fvf_section_name ?></strong>
-                                    <small><?= $value->section_description ?? '' ?></small>
-                                </div>
+                            <div class="section-content">
+                                <strong><?= $value->fvf_section_name ?></strong>
+                                <small><?= $value->section_description ?? '' ?></small>
+                            </div>
 
-                                <!-- Actions -->    
-                                <div class="section-actions">
-                                    <!-- Number -->
-                                    <div class="order-badge">
-                                        <?= $key + 1; ?>
-                                    </div>
-                                    
-                                    <div class="seq-arrows">
-                                        <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
-                                    </div>
-                                    <div class="seq-arrows">
-                                        <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
-                                    </div>
-                                </div>
+                            <div class="section-actions">
+                                <div class="order-badge"><?= $key + 1 ?></div>
+                                <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
+                                <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
+                            </div>
 
-                            </li>
-                        </a>
-                    <?php endforeach; ?>
+                        </li>
+                    </a>
+                <?php endforeach; ?>
 
-                </div>
             </div>
+        </div>
 
-            <div class="m-portlet__foot">
-                <button class="btn btn-success" onclick="saveOrder()">Save Sequence</button>
-            </div>
+        <div class="m-portlet__foot">
+            <button class="btn btn-success" onclick="saveOrder()">Save Sequence</button>
         </div>
     </div>
 </div>
@@ -188,75 +175,140 @@ li.section {
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 
 <script>
-$(function () {
+let activeSection = null;
 
-    $('.sortable-sections').sortable({
-        items: '> a',
-        placeholder: "ui-state-highlight",
-        start: function (event, ui) {
-            setActiveRow(ui.item);
-        },
-        stop: function (event, ui) {
-            clearActiveRow();
-        }
-    });
+/* ===============================
+   Sortable
+   =============================== */
+$('.sortable-sections').sortable({
+    items: '> a',
+    placeholder: "ui-state-highlight",
 
+    start: function (e, ui) {
+        setActiveSection(ui.item);
+    },
+    stop: function () {
+        clearActiveMove();
+    }
 });
 
-function setActiveRow(row) {
-    $('.section').removeClass('active-move');
-    row.find('li.section').addClass('active-move');
-}
-function clearActiveRow() {
-    $('.section').removeClass('active-move');
-}
+/* ===============================
+   ICON CLICK → ACTIVATE ONLY
+   =============================== */
+$(document).on(
+    'click',
+    '.section',
+    function (e) {
+        e.preventDefault();
+        e.stopPropagation();
 
-function highlightRow(row) {
-    row.find('li.section').addClass('active-move');
+        let row = $(this).closest('a');
 
-    setTimeout(function () {
-        row.find('li.section').removeClass('active-move');
-    }, 600);
-}
+        $('.section').removeClass('keyboard-active active-move');
 
-/* Move UP */
-$(document).on('click', '.move-up', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
+        row.find('.section')
+            .addClass('keyboard-active active-move');
 
-    var row = $(this).closest('a');
-    var prev = row.prev('a');
+        activeSection = row;
+    }
+);
+
+/* ===============================
+   TEXT CLICK → NAVIGATE
+   =============================== */
+$(document).on('click', '.section-content', function () {
+    return true;
+});
+
+/* ===============================
+   BLOCK OTHER CLICKS
+   =============================== */
+$(document).on('click', '.sortable-sections a', function (e) {
+    if (!$(e.target).closest('.section-content').length) {
+        e.preventDefault();
+        return false;
+    }
+});
+
+/* ===============================
+   Mouse arrows (move)
+   =============================== */
+$(document).on('click', '.move-up', function () {
+    let row = $(this).closest('a');
+    let prev = row.prev('a');
 
     if (prev.length) {
         row.insertBefore(prev);
-        setActiveRow(row);
+        flashActive(row);
     }
 });
 
-/* Move DOWN */
-$(document).on('click', '.move-down', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-
-    var row = $(this).closest('a');
-    var next = row.next('a');
+$(document).on('click', '.move-down', function () {
+    let row = $(this).closest('a');
+    let next = row.next('a');
 
     if (next.length) {
         row.insertAfter(next);
-        setActiveRow(row);
+        flashActive(row);
     }
 });
 
-$(document).on('click', '.sortable-sections a', function () {
-    setActiveRow($(this));
+/* ===============================
+   Keyboard ↑ / ↓
+   =============================== */
+$(document).on('keydown', function (e) {
+
+    if (!activeSection) return;
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+    }
+
+    if (e.key === 'ArrowUp') {
+        let prev = activeSection.prev('a');
+        if (prev.length) {
+            activeSection.insertBefore(prev);
+            flashActive(activeSection);
+        }
+    }
+
+    if (e.key === 'ArrowDown') {
+        let next = activeSection.next('a');
+        if (next.length) {
+            activeSection.insertAfter(next);
+            flashActive(activeSection);
+        }
+    }
 });
 
-/* Save order */
+/* ===============================
+   Helpers
+   =============================== */
+function setActiveSection(row) {
+    $('.section').removeClass('keyboard-active active-move');
+    row.find('.section').addClass('keyboard-active active-move');
+    activeSection = row;
+}
+
+function clearActiveMove() {
+    $('.section').removeClass('active-move');
+}
+
+function flashActive(row) {
+    row.find('.section').addClass('active-move');
+    setTimeout(() => {
+        row.find('.section').removeClass('active-move');
+    }, 300);
+}
+
+/* ===============================
+   Save Order
+   =============================== */
 function saveOrder() {
 
-    var orderData = [];
+    let orderData = [];
 
-    $('.sortable-sections li').each(function (index) {
+    $('.sortable-sections li.section').each(function (index) {
         orderData.push({
             section: this.id,
             sort: index + 1,
@@ -273,15 +325,4 @@ function saveOrder() {
         }
     });
 }
-
-$(document).on('click', '.sortable-sections a', function (e) {
-    // If click is NOT inside content area → block navigation
-    if (!$(e.target).closest('.section-content').length) {
-        e.preventDefault();
-        return false;
-    }
-    // Otherwise highlight selected row
-    setActiveRow($(this));
-});
-
 </script>

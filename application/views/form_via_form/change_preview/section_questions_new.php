@@ -30,10 +30,25 @@ li.question {
     opacity: 0.7;
 }
 
+
+/* Number badge */
+.order-badge {
+    width: 35px;
+    height: 35px;
+    border-radius: 6px;
+    background: #dddde1;
+    color: #5867dd;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
 /* Content */
 .question-content {
     flex: 1;
-    min-width: 0;
 }
 
 .question-content strong {
@@ -47,38 +62,19 @@ li.question {
     color: #6b7280;
 }
 
-/* Right actions */
+/* Actions */
 .question-actions {
     display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-
-/* Number badge */
-.order-badge {
-    width: 35px;
-    height: 35px;
-    min-width: 35px;
-    border-radius: 6px;
-    background: #eef2ff;
-    color: #5867dd;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    gap: 10px;
 }
 
 /* Arrow box */
 .seq-arrow-box {
     width: 30px;
     height: 30px;
-    min-width: 30px;
     border-radius: 6px;
     background: #eef2ff;
     color: #5867dd;
-    font-size: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -91,16 +87,20 @@ li.question {
 
 /* Sort placeholder */
 .ui-state-highlight {
-    border: 2px dashed #c7d2fe;
+    border: 1px dashed #c7d2fe;
     border-radius: 10px;
     background: #f8fafc;
 }
 
-/* Active highlight */
+/* Active states */
 li.question.active-move {
-    border-color: #5867dd;
-    box-shadow: 0 0 0 3px rgba(88, 103, 221, 0.15);
     background: #f5f7ff;
+    border-color: #5867dd;
+}
+
+li.question.keyboard-active {
+    outline: 1px dashed #5867dd;
+    outline-offset: 2px;
 }
 </style>
 
@@ -121,32 +121,33 @@ li.question.active-move {
         </div>
 
         <div class="m-portlet__body">
+            <div class="mt-3 col-md-12">
+                <strong>Note:</strong>
+                <small>You can change the sequence using
+                <b>drag & drop</b>,
+                the <b>Up / Down arrow icons</b>,
+                or by <b>clicking name and using the keyboard ↑ / ↓ arrows</b>.</small>
+            </div>
+
             <div class="sortable-questions p-3">
 
-                <?php foreach ($questions as $key => $question) : ?>
+                <?php foreach ($questions as $key => $question): ?>
                     <li class="question"
-                        id="<?= $question->fvf_main_field_id; ?>"
-                        sort="<?= $question->order_sequence; ?>">
+                        id="<?= $question->fvf_main_field_id; ?>">
 
-                        <!-- Drag -->
                         <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
                              class="dragIcon">
 
-                        <!-- Content -->
                         <div class="question-content">
                             <strong><?= $question->fvf_main_field_name ?></strong>
                             <small>(<?= $question->fvf_main_field_type ?>)</small>
                         </div>
 
-                        <!-- Actions -->
                         <div class="question-actions">
-                            <div class="order-badge">
-                                <?= $key + 1; ?>
-                            </div>
+                            <div class="order-badge"><?= $key + 1 ?></div>
                             <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
                             <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
                         </div>
-
                     </li>
                 <?php endforeach; ?>
 
@@ -165,68 +166,108 @@ li.question.active-move {
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 
 <script>
+let activeQuestion = null;
+
 /* ===============================
    Sortable
    =============================== */
 $('.sortable-questions').sortable({
     items: '> li',
     placeholder: "ui-state-highlight",
-
     start: function (e, ui) {
-        setActiveQuestion(ui.item);
+        setActive(ui.item);
     },
     stop: function () {
-        clearActiveQuestion();
+        clearMove();
     }
 });
 
-function setActiveQuestion(row) {
-    $('li.question').removeClass('active-move');
-    row.addClass('active-move');
-}
+/* ===============================
+   Icon click → activate ONLY
+   =============================== */
+$(document).on(
+    'click',
+    '.question',
+    function (e) {
+        e.preventDefault();
+        e.stopPropagation();
 
-function clearActiveQuestion() {
-    $('li.question').removeClass('active-move');
-}
+        let row = $(this).closest('li.question');
+
+        $('.question').removeClass('keyboard-active active-move');
+        row.addClass('keyboard-active active-move');
+
+        activeQuestion = row;
+    }
+);
 
 /* ===============================
-   Move UP
+   Mouse arrows
    =============================== */
 $(document).on('click', '.move-up', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
+    let row = $(this).closest('li');
+    let prev = row.prev('li');
+    if (prev.length) row.insertBefore(prev);
+});
 
-    var row = $(this).closest('li');
-    var prev = row.prev('li');
+$(document).on('click', '.move-down', function (e) {
+    let row = $(this).closest('li');
+    let next = row.next('li');
+    if (next.length) row.insertAfter(next);
+});
 
-    if (prev.length) {
-        row.insertBefore(prev);
-        setActiveQuestion(row);
+/* ===============================
+   Keyboard UP / DOWN
+   =============================== */
+$(document).on('keydown', function (e) {
+
+    if (!activeQuestion) return;
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+    }
+
+    if (e.key === 'ArrowUp') {
+        let prev = activeQuestion.prev('li');
+        if (prev.length) {
+            activeQuestion.insertBefore(prev);
+            flash(activeQuestion);
+        }
+    }
+
+    if (e.key === 'ArrowDown') {
+        let next = activeQuestion.next('li');
+        if (next.length) {
+            activeQuestion.insertAfter(next);
+            flash(activeQuestion);
+        }
     }
 });
 
 /* ===============================
-   Move DOWN
+   Helpers
    =============================== */
-$(document).on('click', '.move-down', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
+function setActive(row) {
+    $('.question').removeClass('keyboard-active active-move');
+    row.addClass('keyboard-active active-move');
+    activeQuestion = row;
+}
 
-    var row = $(this).closest('li');
-    var next = row.next('li');
+function clearMove() {
+    $('.question').removeClass('active-move');
+}
 
-    if (next.length) {
-        row.insertAfter(next);
-        setActiveQuestion(row);
-    }
-});
+function flash(row) {
+    row.addClass('active-move');
+    setTimeout(() => row.removeClass('active-move'), 300);
+}
 
 /* ===============================
    Save Order
    =============================== */
 function saveOrder() {
 
-    var orderData = [];
+    let orderData = [];
 
     $('.sortable-questions li.question').each(function (index) {
         orderData.push({
