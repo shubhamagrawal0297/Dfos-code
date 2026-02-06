@@ -617,14 +617,21 @@ if($module_id){
                 <?php endif; ?>
                 <!-- @bhavesh - end -->
                 <!-- @bhavesh01012026 - DFOS Chat AI -->
-                <?php if (in_array($user_role, array(2,7))) : ?>
+                <?php if (in_array($user_role, array(2,7))) : 
+                if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                    // API endpoint
+                    $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence_dev/login";
+                } else {
+                    // API endpoint
+                    $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence/login";
+                } ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="javascript:void(0)" class="m-menu__link" id="redirectDfosChatAiUrl">
-                        <img src="<?= site_url(); ?>assets/image_used/ai-technology.png" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/ai-technology.png" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text" style="margin-top: 6px">Df-OS Chat AI</span>
                     </a>
                 </li>
-                <form id="clientRedirectDfosChat" method="get" target="_blank" action="https://chat.dfos.co/manufacturing_agentic_intelligence_dev/login" style="display: none;">
+                <form id="clientRedirectDfosChat" method="get" target="_blank" action="<?=$chatUrl;?>" style="display: none;">
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>
