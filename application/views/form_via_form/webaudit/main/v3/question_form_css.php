@@ -558,4 +558,16 @@
         background-color: #f4f5f8 !important; /* Slightly grey background to make cards pop */
     }
     /* @end@nilesh */
+    .refreshIcon{
+        margin-right: 10px;
+        width: 155px;
+        font-size: 13px;
+        color: #5c6fe9 !important;
+        padding: 6px;
+        text-align: justify;
+        background-color: #f4f5f8;
+        margin-top: -4px;
+        border: 1px solid #dadce1;
+        margin-bottom: 4px;
+    }
 </style>

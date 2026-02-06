@@ -183,7 +183,10 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     }
                     if($value->fvf_main_field_type == "Time") {
                     ?>
-                        <i title="Refresh Time" class="fa fa-refresh refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;"></i>
+                        <a title="Refresh Time" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                            Get Current Time
+                        </a>
                         <?php
                     }
                     ?>
