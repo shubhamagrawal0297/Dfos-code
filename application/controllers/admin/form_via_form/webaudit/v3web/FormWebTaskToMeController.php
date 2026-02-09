@@ -744,4 +744,25 @@ class FormWebTaskToMeController extends CI_Controller
         echo json_encode($nc_list);
     }
     //end@kiran@30102025#ncauditstableview
+
+    // @bhavesh@08022026 - Audit Approval Table View
+    public function auditApprovalsTableView()
+    {
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        if (!isset($dynamic_labels->tab_audit_approval)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        $activebtn = 0; #Pending
+        $offset = 0;
+
+        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $activebtn . "&offset=" . $offset;
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new_table_view', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+    }
 }

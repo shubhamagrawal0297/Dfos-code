@@ -3985,5 +3985,11 @@ $route['api/v3/manual-run-schedule-job-worker'] = "api/v3/job-worker/ManageSched
 //@bhavesh@01012026 - DFOS Chat AI API
 $route['api/v1/dfos/chat/ai'] = "api/v1/UserController/dfosChatAiApi"; // Api for DFOS Chat AI integration
 //end
+
+//@bhavesh@08022026 - Audit approval table view
+$route['admin/web/formviaform/tasktome/approval/audit-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/auditApprovalsTableView';
+
+
+
 ?>
 
