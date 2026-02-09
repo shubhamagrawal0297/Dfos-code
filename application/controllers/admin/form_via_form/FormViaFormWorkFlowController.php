@@ -525,7 +525,7 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $assigned_users = $result;
 
         if(!empty($assigned_users)){
-            $q1= 'select * from users where user_id IN ('.$assigned_users.')';
+            $q1= 'select * from users where user_id IN ('.$assigned_users.') AND deleted_at="0000-00-00 00:00:00"';
             $assigned_users_data = $this->db->query($q1)->result();
         }
 
