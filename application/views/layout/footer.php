@@ -533,32 +533,33 @@
 <!-- @bhavesh@01012026 - ## Dfos chat AI with quthentication token code -->
 <script>
 	// Example button click to trigger redirection with secure token
-	document.getElementById('redirectDfosChatAiUrl').addEventListener('click', async function() {
-		<?php 
-		$canAccessThis = true;
-        if($this->user_role != 2)
-        {
-            $canAccessThis = false;
-            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
-            if($specialAccess && isset($specialAccess->can_access_dfos_chat_ai) && $specialAccess->can_access_dfos_chat_ai == 1)
-            {
-                $canAccessThis = true;
-            }
+	document.getElementById('redirectDfosChatAiUrl').addEventListener('click', async function(e) {
+		e.preventDefault();
 
-        }
-		?>
-
-		const canAccessDfosChatAI = <?= $canAccessThis; ?>;
-		if (!canAccessDfosChatAI) {
-			alert('You do not have access to Df-OS Chat AI. Please contact your administrator.');
-			return;
-		}
 		// Fetch the secure token from your server.
 		const token = document.getElementById('authToken').value;
 		if (!token) {
 			alert('Authentication token is missing.');
 			return;
 		}
+
+		// Create FormData object
+		const formData = new FormData();
+		formData.append('userId', <?= $this->user_id; ?>);
+
+		// Make AJAX call to check current access status
+        const response = await fetch(site_url + '/api/v1/UserController/checkDfosChatAiAccess', {
+            method: 'POST',
+			body: formData
+        });
+        
+        const result = await response.json();
+        console.log('Access check result:', result);
+        if (!result.hasAccess) {
+            alert('You no longer have access to Df-OS Chat AI. Please contact your administrator.');
+            return;
+        }
+
 		// Submit form to open client URL in new tab
 		document.getElementById('clientRedirectDfosChat').submit();
 	});
