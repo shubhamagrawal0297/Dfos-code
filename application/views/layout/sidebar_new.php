@@ -396,6 +396,7 @@ if($module_id){
                                $can_access_data_api = true;
                                $can_access_external_bot_api = true;
                                $can_access_highlights = false;
+                               $can_access_dfos_chat_ai = false;
 
                                if($user_role == 7)
                                {
@@ -414,12 +415,16 @@ if($module_id){
                                         {
                                             $can_access_external_bot_api = true;
                                         }
-                                        
+                                        if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
+                                        {
+                                            $can_access_dfos_chat_ai = true;
+                                        }
                                     }
                                 }
                                 else if($user_role == 2)
                                 {
                                     $can_access_highlights = true;
+                                    $can_access_dfos_chat_ai = true;
                                 }
                                 
                                 ?>
@@ -639,10 +644,10 @@ if($module_id){
                 <?php endif; ?>
                 <!-- @bhavesh - end -->
                 <!-- @bhavesh01012026 - DFOS Chat AI -->
-                <?php if (in_array($user_role, array(2,7))) : 
+                <?php if($can_access_dfos_chat_ai) : 
                 if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                     // API endpoint
-                    $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence_dev/login";
+                    $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence_dev/auth_verify_dfos";
                 } else {
                     // API endpoint
                     $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence/login";
