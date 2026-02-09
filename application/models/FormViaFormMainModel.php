@@ -3280,7 +3280,7 @@ Class FormViaFormMainModel extends CI_Model
         }
         return $conditionalOptions;
     }
-    function getLinearNextSection($arg){
+    function getLinearNextSection_09022026($arg){
         $nextSection = $this->db->select('s.fvf_section_id')
             ->from('form_via_form_main_sections s')
             ->join('form_via_form_main_fields q','s.fvf_section_id = q.fvf_section_id')
@@ -3330,6 +3330,83 @@ Class FormViaFormMainModel extends CI_Model
             return false;
         }
         return $nextSection;
+    }
+    function getLinearNextSection($arg)
+    {
+        $this->db->select('s.fvf_section_id')
+            ->from('form_via_form_main_sections s')
+
+            // Ensure section has at least one non-conditional field
+            ->join(
+                'form_via_form_main_fields q',
+                'q.fvf_section_id = s.fvf_section_id 
+                AND q.is_conditional_section_qn = 0 
+                AND q.deleted_at = 0',
+                'INNER'
+            )
+
+            ->where('s.fvf_main_form_id', $arg['form_id'])
+            ->where('s.deleted_at', 0)
+
+            // Exclude already audited sections
+            ->where("
+                NOT EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_audit_answers aa
+                    WHERE aa.fvf_section_id = s.fvf_section_id
+                    AND aa.fvf_main_audit_id = {$arg['audit_id']}
+                    AND aa.deleted_at = 0
+                    AND aa.is_draft_answer = 0
+                )
+            ", null, false)
+
+            // Conditional next_section logic
+            ->where("
+                (
+                    NOT EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_field_options fo
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0
+                        AND fo.next_section_id IS NOT NULL
+                        AND fo.next_section_id != 0
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_field_options fo
+                        JOIN form_via_form_main_fields f 
+                            ON f.fvf_main_field_id = fo.fvf_main_field_id
+                        JOIN form_via_form_audit_required_sections rs
+                            ON rs.section_id = f.fvf_section_id
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0
+                        AND fo.next_section_id IS NOT NULL
+                        AND fo.next_section_id != 0
+                        AND rs.audit_id = {$arg['audit_id']}
+                        AND rs.deleted_at IS NULL
+                    )
+                )
+            ", null, false)
+
+            // Exclude sections referenced as next_section_id anywhere
+            ->where("
+                NOT EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_field_options fo2
+                    WHERE fo2.next_section_id = s.fvf_section_id
+                    AND fo2.deleted_at = 0
+                    AND fo2.next_section_id IS NOT NULL
+                    AND fo2.next_section_id != 0
+                )
+            ", null, false)
+
+            ->order_by('s.order_sequence', 'ASC')
+            ->limit(1);
+
+        $result = $this->db->get()->row();
+        // echo $this->db->last_query(); die();
+
+        return $result ?: false;
     }
     //end@kiran@22012026#conditionalsectionopen
 
