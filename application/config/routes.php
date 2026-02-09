@@ -3981,5 +3981,9 @@ $route['api/v6/custom/qr-data/(:any)'] = 'api/DynamicDataApiController/dataApi/$
 #@mitesh@22012026#ScheduleJobWorker
 $route['api/v3/schedule-job-worker/(:num)'] = "api/v3/job-worker/ManageScheduleJobWorker/run/$1";
 $route['api/v3/manual-run-schedule-job-worker'] = "api/v3/job-worker/ManageScheduleJobWorker/manual/$1";
+
+//@bhavesh@01012026 - DFOS Chat AI API
+$route['api/v1/dfos/chat/ai'] = "api/v1/UserController/dfosChatAiApi"; // Api for DFOS Chat AI integration
+//end
 ?>
 

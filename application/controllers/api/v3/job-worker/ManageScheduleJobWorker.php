@@ -155,7 +155,7 @@ class ManageScheduleJobWorker extends REST_Controller {
             LEFT JOIN departments a
                 ON a.department_id = s.area_id
 
-            LEFT JOIN shifts sh
+            LEFT JOIN tbl_shift sh
                 ON sh.shift_id = s.shift_id
 
             LEFT JOIN locations r
