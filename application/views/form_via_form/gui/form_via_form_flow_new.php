@@ -548,8 +548,11 @@ $this->load->view("layout/header");
                             <div class="container form-check create_new_version">
                                 <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
                                 <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked> -->
-                                <label class="form-check-label" for="create_new_type_version">
+                                <label class="form-check-label normal_status_label" for="create_new_type_version">
                                     Create a new version
+                                </label>
+                                <label class="form-check-label rejected_status_label" for="create_new_type_version" style="display:none">
+                                    Create a new version <small class="text-danger">(Previous version is Rejected so you can create new version)</small>
                                 </label>
                             </div>
                             <div class="container form-check create_copy">
@@ -2276,6 +2279,26 @@ $(document).on("click", '.users_mainform_model', function(){
         const heroUrl = '<?=HERO_URL;?>';
         let userRole = `<?=$user_role;?>`;
         
+        //@mitesh@09022026#WorflowVersioning
+        $.ajax({
+            url: '<?= site_url('admin/form_via_form/FormViaFormGuiNewController/isPreviousVesrionRejected'); ?>',
+            type: 'GET',
+            data: { formId: formId },
+            dataType: 'json',
+            success: function(response) {
+                console.log(response);
+                if (response.status == 1) {
+                    modal.find("input#create_new_type_version").attr('disabled',true).prop('checked',false);
+                    $(".normal_status_label").hide();
+                    $(".rejected_status_label").show();
+                }
+                else{
+                    modal.find("input#create_new_type_version").attr('disabled',false).prop('checked',true);
+                    $(".normal_status_label").show();
+                    $(".rejected_status_label").hide();
+                }
+            }
+        });
         /*
             Pending = 0
             Accepted = 1

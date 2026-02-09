@@ -3368,5 +3368,23 @@ Class FormViaFormMainModel extends CI_Model
         return $audit_dynamic_button->url;
     }
     //end@kiran@05022026
+
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected($form_id)
+    {
+        $this->db->select('workflow_approve_status');
+        $this->db->from($this->table_form_via_form_main_forms);
+        $this->db->where('clone_reference_id', $form_id);
+        $this->db->order_by('fvf_main_form_id', 'DESC');
+        $this->db->limit(1);
+        $query = $this->db->get();
+        $data = $query->row();
+
+        if($data && $data->workflow_approve_status == 2){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
 }
 ?> 

@@ -270,15 +270,15 @@ class FormCloneNewController extends CI_Controller {
             $versionData = null;
             if(!$formData->linked_main_form && $formData->cloneType == 'create_new_type_version'){
                 //Last clonned version
-                $versionData = $this->db->select('workflow_version')
+                $versionData = $this->db->select('count(workflow_version) as workflow_version')
                     ->from('form_via_form_main_forms')
                     ->where('clone_reference_id', $formData->fvf_main_form_id)
+                    ->where('workflow_approve_status !=', '2') //2 = Rejected
                     ->where('deleted_at', '0000-00-00 00:00:00')
-                    ->order_by('fvf_main_form_id', 'DESC')
-                    ->limit(1)
                     ->get()
                     ->row();
-                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
+                //$formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
+                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+2 : 2;//@mitesh@09022026#WorflowVersioning 
                 $formInsert['clone_reference_id'] = 0;
             }
 
@@ -316,6 +316,12 @@ class FormCloneNewController extends CI_Controller {
                 redirect($_SERVER['HTTP_REFERER'],'refresh');
             }
 
+            //@mitesh@09022026#WorflowVersioning 
+            if($formData->cloneType == 'create_new_type_version'){
+                // Update the current versioning with 1,2,3 ...
+                $this->updateWorkflowVersion($formData->fvf_main_form_id);
+            }
+
             //@kiran@23012025 - copy ifblock conditions
             if(!$linkedMainForm){
                 if($formData->selectType == 'with_question'){
@@ -333,7 +339,8 @@ class FormCloneNewController extends CI_Controller {
             //Update clone version to all clone reference forms
             if(!$formData->linked_main_form && $formData->cloneType == 'create_new_type_version'){
                 //Update lastest version in main form formData form
-                $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.1 : 1.0;
+                // $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.1 : 1.0;
+                $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+1 : 1;//@mitesh@09022026#WorflowVersioning 
                 $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$formData->fvf_main_form_id,array('workflow_version'=>$versionNew,'clone_reference_id'=>$formData->fvf_main_form_id));
                 //Update clone reference ID
                 $this->db->where('clone_reference_id',$formData->fvf_main_form_id);
@@ -367,6 +374,24 @@ class FormCloneNewController extends CI_Controller {
             $this->db->trans_rollback();
             $this->session->set_flashdata('error', 'Something went wrong with clonning of forms.');
             redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
+    }
+
+    //@mitesh@09022026#WorflowVersioning
+    private function updateWorkflowVersion($fvf_main_form_id){
+        $query = "SELECT f.fvf_main_form_id,f.clone_reference_id,f.workflow_version 
+            FROM form_via_form_main_forms f 
+            WHERE f.clone_reference_id=$fvf_main_form_id 
+            AND f.workflow_approve_status!='2'
+            AND f.deleted_at='0000-00-00 00:00:00' 
+            ORDER BY f.fvf_main_form_id ASC";
+            
+        $result = $this->db->query($query)->result();
+        $version = 1;
+        foreach($result as $row){
+            $this->db->where('fvf_main_form_id',$row->fvf_main_form_id);
+            $this->db->update('form_via_form_main_forms',array('workflow_version'=>$version));
+            $version++;
         }
     }
 
