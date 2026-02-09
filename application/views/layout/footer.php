@@ -546,6 +546,7 @@
 		// Create FormData object
 		const formData = new FormData();
 		formData.append('userId', <?= $this->user_id; ?>);
+		formData.append('user_role', <?= $this->user_role; ?>);
 
 		// Make AJAX call to check current access status
         const response = await fetch(site_url + '/api/v1/UserController/checkDfosChatAiAccess', {
