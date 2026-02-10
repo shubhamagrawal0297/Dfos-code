@@ -2966,19 +2966,33 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 var uniqueArray = [...new Set(allRadioIds)];
                 var is_na = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
+                    var firstErrorElement = null; //@mitesh@10022026#ScrollToTopIfError
+
                     for (var i = 0; i < uniqueArray.length; i++) {
                         $('#radio-button-error' + uniqueArray[i]).hide();
                         is_na = $('#is_na_id_' + uniqueArray[i]).val();
                         if (is_na == 0) {
                             var radioGroupChecked = $('.radioid_' + uniqueArray[i] + ':checked').length > 0;
                             if (!radioGroupChecked) {
-                                $('#radio-button-error' + uniqueArray[i]).show();
+                                var errorEl = $('#radio-button-error' + uniqueArray[i]); //@mitesh@10022026#ScrollToTopIfError
+                                errorEl.show();
                                 is_error = 1;
                                 event.preventDefault();
+                                // store first error only
+                                if (!firstErrorElement) {
+                                    firstErrorElement = errorEl;
+                                }
                                 // alert("Please select an option for radioId110519.");
                                 // isValid = false;
                             }
                         }
+                    }
+
+                    // scroll after loop //@mitesh@10022026#ScrollToTopIfError
+                    if (firstErrorElement) {
+                        $('html, body').animate({
+                            scrollTop: firstErrorElement.offset().top - 200 // adjust gap if needed
+                        }, 500);
                     }
                 }
 
