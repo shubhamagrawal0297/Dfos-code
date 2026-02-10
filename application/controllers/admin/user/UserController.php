@@ -3879,6 +3879,12 @@ class UserController extends CI_Controller
     // @maulik@30092024 ##changePasswordNewForm
     public function changePassword()
     {
+        //@kiran@10022026 - ##Super Admin can't change password
+        if(isset($this->session->userdata("is_user_logged_in")['USER_ROLE']) && $this->session->userdata("is_user_logged_in")['USER_ROLE'] == 1){
+            redirect("/admin/dashboard");
+        }
+        //end@kiran
+
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
 
@@ -3893,6 +3899,12 @@ class UserController extends CI_Controller
 
     public function changePasswordStore()
     {
+        //@kiran@10022026 - ##Super Admin can't change password
+        if(isset($this->session->userdata("is_user_logged_in")['USER_ROLE']) && $this->session->userdata("is_user_logged_in")['USER_ROLE'] == 1){
+            redirect("/admin/dashboard");
+        }
+        //end@kiran
+
         //Validate CSRF token
         validateCsrf("custom_csrf_token_user_controller");
 

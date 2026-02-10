@@ -1174,6 +1174,15 @@ class UserController extends REST_Controller
             if (!empty($headers['Authorization'])) {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id, '1');
 
+                //@kiran@10022026 - ##Super Admin can't change password
+                if(isset($decodedToken->user_role) && $decodedToken->user_role == 1){
+                    $status = "error";
+                    $message = "Super Admin can't change password.";
+                    $techfiles = (object)$user_id;
+                    $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+                }
+                //end@kiran
+
                 if ($decodedToken != false) {
                     $oldpassword = $this->Sitefunction->encrypt($oldpassword);
 
