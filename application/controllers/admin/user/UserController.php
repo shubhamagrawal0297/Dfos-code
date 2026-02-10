@@ -3890,6 +3890,8 @@ class UserController extends CI_Controller
 
             $data['user_id'] = $user_id;
 
+            $data['user_id_new'] = $this->Sitefunction->encrypt($user_id); //@kiran@10022026#impSecurityResetpassword
+
             $token = generate_csrf_token("custom_csrf_token_user_controller");
             $data['csrf'] = $token;
 
@@ -3922,6 +3924,8 @@ class UserController extends CI_Controller
             }
         }
         //@end
+        
+        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($new_password && $old_password && $confirm_password) {
             $old_password_encrypt = $this->Sitefunction->encrypt($old_password);

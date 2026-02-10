@@ -54,8 +54,8 @@ $this->load->view("layout/header");
 
 					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
 
-					<?php if(isset($user_id)) { ?>
-						<input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>">
+					<?php if(isset($user_id_new)) { ?>
+						<input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id_new;?>">
 					<?php } ?>
 
 					<div class="m-portlet__body">

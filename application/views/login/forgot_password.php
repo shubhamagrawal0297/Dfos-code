@@ -73,7 +73,7 @@ $login_logo = $logo_data['login_logo'];
 					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
 						<div class="relative mx-auto">
 							<input
-								type="text"
+								type="email"
 								name="email"
 								id="m_email"
 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"

@@ -215,6 +215,11 @@ class CompanySelectionControllerApi extends REST_Controller
                     $updateData['device_iphone'] = $deviceToken;
                 }
                 $this->Sitefunction->updateData("users", "user_id", $input['user_id'], $updateData);
+            }else{
+                $updateData = [
+                    "last_logged_in" => CURRENT_DATETIME,
+                ];
+                $this->Sitefunction->updateData("users", "user_id", $input['user_id'], $updateData);
             }
             // end device token update
 
