@@ -591,6 +591,16 @@ class FormWebTaskToMeController extends CI_Controller
             set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
         }
         $offset = $this->input->post('offset');
+        $tableView = $this->input->post('tableView');
+        $viewPage = "form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data";
+        if($tableView)
+        {
+            if($offset > 0) {
+                $viewPage = "form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view_tbody";    
+            } else {
+                $viewPage = "form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view";
+            }
+        }
         $requestHeader = $this->getRequestFilter();
         $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
         $approvals = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
@@ -603,7 +613,7 @@ class FormWebTaskToMeController extends CI_Controller
             $filter_status = $filterData['filter_status'];
         }
 
-        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data', [
+        $view = $this->load->view($viewPage, [
             'approvals' => $approvals->Root,
             'dynamic_labels' => $dynamic_labels,
             'filter_status' => $filter_status,

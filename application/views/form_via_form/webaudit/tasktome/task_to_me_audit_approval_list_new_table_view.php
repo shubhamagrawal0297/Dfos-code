@@ -105,6 +105,15 @@
 						}
 					}
 					?>
+					<?php //if($isPending) { ?>
+					<a id="switchToTabularView" 
+						title="Switch to Normal View"
+						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list'); ?>" 
+						class="btn hidden btn-k-i-transperancy p-0">
+						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
+					</a>
+					<?php //}?>
+					<span data-value="1" class="btn btn-primary bulkAuditApproval">Bulk Audit Approve</span>
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Approved</button>
 					<button type="button" data-value="3" class="filter-btn btn btn-danger <?=$$isRejected?$filterBtnClass:''?>">Rejected</button>
@@ -118,7 +127,7 @@
 		<div class="m-portlet__body">
 			<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header", ['activebtn' => $activebtn]); ?>
 
-			<div class="row audit_approval_list" style="width:100%">
+			<div class="row audit_approval_list" style="width:100%; margin-left: 0px; margin-top: 10px;">
 				<?php
 				$this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view', [
 					'approvals' => $approvals
@@ -138,6 +147,34 @@
 <!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
 <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => true, 'showAuditStatus' => true]); ?>
 <!-- /.Filter Modal -->
+
+<div class="modal fade bd-example-modal-lg" id="exampleBulkAuditModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  	<div class="modal-dialog modal-lg" role="document">
+    	<div class="modal-content">
+			<form id="bulkAuditApprovalForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
+				<div class="modal-header">
+					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">Remark</label>
+						<div class="col-sm-9">
+							<textarea name="approver_remark" class="form-control" placeholder="Remark" rows="3"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
+						</div>
+					</div>				
+					<input type="hidden" name="fvf_main_audit_id" value="">
+				</div>
+				<div class="modal-footer">
+					<button type="submit" value="1" name="approve_status" class="btn btn-success">Approve</button>
+					<button type="submit" value="2" name="approve_status" class="btn btn-danger">Reject</button>
+				</div>
+			</form>
+    	</div>
+  	</div>
+</div>
 
 <script>
 	$(function() {
@@ -198,7 +235,8 @@
 			data: {
 				offset: offset,
 				filter: formDataObject,
-				newUrl: newUrl
+				newUrl: newUrl,
+				tableView:true
 			},
 			success: function(data) {
 				// start@mitesh@28042025#filter_btn_ttm
@@ -206,7 +244,12 @@
 				// end@mitesh@28042025#filter_btn_ttm
 
 				data = JSON.parse(data);
-				document.querySelector('.audit_approval_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
+				//document.querySelector('.audit_approval_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
+				if (offset == 0) {
+					$('.audit_approval_list').append(data.view);
+				} else {
+					$('.activity_list_data').append(data.view);
+				}
 				
 				$('.loadMore').attr('rel', data.offset);
 				if (!data.is_more_data) {
@@ -221,6 +264,10 @@
 
 				// @mitesh@28042025#filter_btn_ttm
 				hideClearButton(formDataArray);
+
+				// Scroll to the bottom of the container after appending new data
+				//var container = $('.table-container'); // Target the container with the list of activities
+				//container.scrollTop(container[0].scrollHeight); // Scroll to the bottom
 			}
 		});
 	}
@@ -233,6 +280,21 @@
 				$('.search_filter').val(filter_status).trigger('change');
 			}
 		}
+	});
+
+	$(document).on('click', '.bulkAuditApproval', function() {
+		var selectedApprovals = [];
+		$('.approval_checkbox:checked').each(function() {
+			selectedApprovals.push($(this).val());
+		});
+
+		if (selectedApprovals.length === 0) {
+			alert('Please select at least one audit to approve.');
+			return;
+		}
+		$('#bulkAuditApprovalForm [name="fvf_main_audit_id"]').val(selectedApprovals.join(','));
+		$('#exampleBulkAuditModal').modal('show');
+		// The actual approval logic will be handled in the form submission of the modal
 	});
 </script>
 <?php
