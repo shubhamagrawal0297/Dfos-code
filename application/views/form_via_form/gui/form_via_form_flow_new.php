@@ -552,7 +552,7 @@ $this->load->view("layout/header");
                                     Create a new version
                                 </label>
                                 <label class="form-check-label rejected_status_label" for="create_new_type_version" style="display:none">
-                                    Create a new version <small class="text-danger">(Previous version is Rejected so you can create new version)</small>
+                                    Create a new version <small class="text-danger">(Previous version is Rejected so you cannot create new version)</small>
                                 </label>
                             </div>
                             <div class="container form-check create_copy">
@@ -2286,7 +2286,6 @@ $(document).on("click", '.users_mainform_model', function(){
             data: { formId: formId },
             dataType: 'json',
             success: function(response) {
-                console.log(response);
                 if (response.status == 1) {
                     modal.find("input#create_new_type_version").attr('disabled',true).prop('checked',false);
                     $(".normal_status_label").hide();
