@@ -219,6 +219,9 @@ class FormWebTaskToMeController extends CI_Controller
         if (isset($filterData['filter_status']) && $filterData['filter_status'] !=  '') {
             $requestHeader['filter_status'] = $filterData['filter_status'];
         }
+        if (isset($filterData['area']) && $filterData['area'] !=  '') {
+            $requestHeader['area'] = $filterData['area'];
+        }
         if (isset($filterData['line']) && $filterData['line'] !=  '') {
             $requestHeader['line'] = $filterData['line'];
         }
