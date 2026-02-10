@@ -1937,5 +1937,26 @@ class UserController extends REST_Controller
         $techfiles = $res;
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
+
+    public function checkDfosChatAiAccess_post(){
+        $user_id = $this->input->post('userId');
+        $user_role = $this->input->post('user_role');
+        $can_access_dfos_chat_ai = true;
+        if($user_role != 2)
+        {
+            $can_access_dfos_chat_ai = false;
+            $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+            if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+            {
+                $specialAccessData = json_decode($specialAccessData->special_access);
+                if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
+                {
+                    $can_access_dfos_chat_ai = true;
+                }
+            }
+        }
+
+        echo json_encode(['hasAccess' => $can_access_dfos_chat_ai]);
+    }
     
 }

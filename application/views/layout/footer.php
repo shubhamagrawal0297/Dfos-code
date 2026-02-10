@@ -533,13 +533,36 @@
 <!-- @bhavesh@01012026 - ## Dfos chat AI with quthentication token code -->
 <script>
 	// Example button click to trigger redirection with secure token
-	document.getElementById('redirectDfosChatAiUrl').addEventListener('click', async function() {
+	document.getElementById('redirectDfosChatAiUrl').addEventListener('click', async function(e) {
+		e.preventDefault();
+
 		// Fetch the secure token from your server.
 		const token = document.getElementById('authToken').value;
 		if (!token) {
 			alert('Authentication token is missing.');
 			return;
 		}
+		<?php
+		$user_data = $this->session->userdata("is_user_logged_in");
+		?>
+		// Create FormData object
+		const formData = new FormData();
+		formData.append('userId', <?= $user_data['USER_ID']; ?>);
+		formData.append('user_role', <?= $user_data['USER_ROLE']; ?>);
+
+		// Make AJAX call to check current access status
+        const response = await fetch(site_url + '/api/v1/UserController/checkDfosChatAiAccess', {
+            method: 'POST',
+			body: formData
+        });
+        
+        const result = await response.json();
+        console.log('Access check result:', result);
+        if (!result.hasAccess) {
+            alert('You no longer have access to Df-OS Chat AI. Please contact your administrator.');
+            return;
+        }
+
 		// Submit form to open client URL in new tab
 		document.getElementById('clientRedirectDfosChat').submit();
 	});
