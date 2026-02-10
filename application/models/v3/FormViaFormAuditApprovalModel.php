@@ -26,6 +26,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
 
         $arg->offset = $arg->offset !== '' ? $arg->offset : 0;
 
+        //@mitesh@11022026#AnswerRemarkColumn - Added section join to get section name to get process name infront of section name. ex. 10.1 - Incoming Material
         $sql = "(SELECT
                 ans.user_id,
                 ans.fvf_main_audit_id AS audit_id,
@@ -56,11 +57,15 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 f.is_self_nc_approve,
                 a.user_id as auditor_id,
                 ans.workflow_ncform_id,
-                ans.answer
+                ans.answer,
+                ans.answer_remark,
+                s.fvf_section_name
             FROM
                 form_via_form_main_audit_answers ans
             JOIN
                 form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+            JOIN
+                form_via_form_main_sections s ON s.fvf_section_id = ans.fvf_section_id
             JOIN
                 form_via_form_main_forms f ON f.fvf_main_form_id = ans.fvf_main_form_id
             LEFT JOIN

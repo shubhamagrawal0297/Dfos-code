@@ -108,13 +108,14 @@ table{
   display: block;
     overflow: auto;
 }
-table#sample_1 th:nth-child(2) {         
-padding-right: 237.8625px !important; 
-}
+/* //@mitesh@11022026#AnswerRemarkColumn - Changed the sequence from 2 to 3, 3 to 4 and 4 to 5 */
 table#sample_1 th:nth-child(3) {         
 padding-right: 237.8625px !important; 
 }
 table#sample_1 th:nth-child(4) {         
+padding-right: 237.8625px !important; 
+}
+table#sample_1 th:nth-child(5) {         
 padding-right: 142.8625px !important; 
 }
 </style>
@@ -197,11 +198,25 @@ padding-right: 142.8625px !important;
 					<thead>
 						<tr>
 							<th></th>
+							<?php
+							//@mitesh@11022026#AnswerRemarkColumn
+							if($_SERVER['HTTP_HOST'] == HERO_URL)
+							{
+								?>
+								<th>Process No</th>
+								<?php
+							}
+							?>
 							
 							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
 							
 							<?php if ($data->answer !== '') { ?>
 								<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
+							<?php } ?>
+							
+							<!-- @mitesh@10022026#AnswerRemarkColumn -->
+							<?php if ($data->answer_remark !== '') { ?>
+								<th>Answer Remark</th>
 							<?php } ?>
                             
 							<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -230,7 +245,7 @@ padding-right: 142.8625px !important;
 							<!--@end -->
                             
 							<!--@gunjan@24062024-Add status-->
-							<th>NC Closure Status</th>
+							<th>NC Closure Status</th> 
 							<th>Sent for Approval Status</th>
 							<th>Approval Status</th>
 							<!--@end -->
@@ -275,6 +290,17 @@ padding-right: 142.8625px !important;
 										<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
 									</td>
 								
+							<?php
+							if($_SERVER['HTTP_HOST'] == HERO_URL)
+							{
+								$sectionName = $data->fvf_section_name;
+								$sectionName = explode("-", $sectionName);
+								$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
+								?>
+								<td><?=is_numeric($processNo)?$processNo:'-';?></td>
+								<?php
+							}
+							?>
 								<td>
 								<?= $data->question_name ?>
 								</td>
@@ -283,6 +309,13 @@ padding-right: 142.8625px !important;
                                 <?php if ($data->answer !== '') { ?>
 								<td>
 									<?= $data->answer ?>
+								</td>
+								<?php } ?>
+
+								<!-- @mitesh@10022026-#AnswerRemarkColumn -->
+								<?php if ($data->answer_remark !== '') { ?>
+								<td>
+									<?= $data->answer_remark; ?>
 								</td>
 								<?php } ?>
 							

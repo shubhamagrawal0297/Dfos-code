@@ -13,6 +13,10 @@ if ($nc_list) {
         //end//@kiran@30072024#ncsecondaryclosure
 
         $redirectionUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list-detail/' . $data->audit_id;
+        if($_SERVER['HTTP_HOST'] == HERO_URL) //@mitesh@11022026#AnswerRemarkColumn - Default Tabular view for Hero only
+        {
+            $redirectionUrl.="?screen=tabular_view";
+        }
 
 ?>
         <div class="col-md-6 mt-2 ">
