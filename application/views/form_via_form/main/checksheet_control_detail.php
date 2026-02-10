@@ -1255,7 +1255,7 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label class="form-label">Checksheet Tag</label>
                                     <select placeholder="Select Tag" class="form-control m-input" name="global_tag_id" id="global_tag_id_id">
@@ -1272,13 +1272,21 @@ if ($mainform_data->is_secondary == '1') {
                                 </div>
                             </div>
                             <!-- //@kiran@15042025#universal_tag_id -->
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label class="form-label">Universal Tag Id </label>
                                     <input type="number" name="universal_tag_id" value="<?= $mainform_data->universal_tag_id; ?>" class="form-control m-input" />
                                 </div>
                             </div>
                             <!-- end -->
+                            <!-- @bhavesh@06022026 - SAP ID -->
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">SAP Id </label>
+                                    <input type="number" name="sap_id" value="<?= $mainform_data->sap_id; ?>" class="form-control m-input" />
+                                </div>
+                            </div>
+                            <!-- @bhavesh@06022026 - SAP ID End -->
                         </div>
                     </div>
                     <div class="m-portlet__foot m-portlet__foot--fit">

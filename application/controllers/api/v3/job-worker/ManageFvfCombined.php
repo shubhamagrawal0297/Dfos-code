@@ -445,6 +445,7 @@ class ManageFvfCombined extends REST_Controller {
         f.fvf_main_form_name AS main_form_name,
         f.global_tag_id AS form_tag_id,
         f.universal_tag_id AS universal_tag_form,
+        f.sap_id as sap_id,
         f.linked_main_form,
         f.assigned_users,
         s.site_name,

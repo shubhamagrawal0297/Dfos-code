@@ -1521,7 +1521,7 @@ PHP;
         //end@kiran
         
         $canAccessThis = true;
-        if($this->user_role == 7)
+        if($this->user_role != 2)
         {
             $canAccessThis = false;
             $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
@@ -1587,7 +1587,24 @@ PHP;
     {
         $userRole = $this->user_role;
         
-        $this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
         // Retrieve form data
         
         $api_name        = $this->input->post("api_url");
@@ -1814,7 +1831,24 @@ PHP;
     public function deployBotAPI()
     {
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
 
         // Retrieve form data
         $dag_run_id        = $this->input->post("dag_run_id");
@@ -1913,7 +1947,24 @@ PHP;
     public function changeBotAPIStatus()
     {
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
 
         // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");
@@ -2026,7 +2077,25 @@ PHP;
     public function checkDag()
     {
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
 
         // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");

@@ -1252,6 +1252,7 @@ class FormViaFormMainController extends CI_Controller
 
         $global_tag_id = $this->input->post("global_tag_id");
         $universal_tag_id = $this->input->post("universal_tag_id");
+        $sap_id = $this->input->post("sap_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
             redirect($_SERVER['HTTP_REFERER']);
@@ -1259,7 +1260,8 @@ class FormViaFormMainController extends CI_Controller
         $global_tag_id = $global_tag_id ?: NULL; // @maulik@18102024 - add option to deselect global tag id
         $array_up = array(
             "global_tag_id" => $global_tag_id,
-            "universal_tag_id"=> $universal_tag_id !== '' ? $universal_tag_id : null
+            "universal_tag_id"=> $universal_tag_id !== '' ? $universal_tag_id : null,
+            "sap_id"=> $sap_id !== '' ? $sap_id : null
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
