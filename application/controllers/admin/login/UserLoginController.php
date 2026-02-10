@@ -1105,8 +1105,9 @@ class UserLoginController extends CI_Controller
             "action" => "Update",
             "table_name" => "users",
             "table_id" => $user->user_id,
+            "user_id" => $user->user_id,
             "log_type" => 'user_password_change',
-            "additional_data" => "Password has been changed, User id is $user_id",
+            "additional_data" => "Password has been changed, User id is $user->user_id",
             "existing_entry" => null
         ];
         $this->ActivityLogModel->log_activity($logData);
