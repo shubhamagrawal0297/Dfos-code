@@ -581,7 +581,28 @@ class FormWebTaskToMeController extends CI_Controller
         $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $activebtn . "&offset=" . $offset;
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1 && $showLineFilter->is_column_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $areaFilterLabel = 'Area';
+        $showAreaFilter = true;
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1 && $showAuditDateFilter->is_column_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status, 'showLineFilter' => $showLineFilter, 'lineFilterLabel' => $lineFilterLabel, 'showAreaFilter' => $showAreaFilter, 'areaFilterLabel' => $areaFilterLabel, 'showAuditDateFilter' => $showAuditDateFilter, 'auditDateFilterLabel' => $auditDateFilterLabel]);
     }
 
     public function auditApprovalsListFilter()
@@ -773,6 +794,27 @@ class FormWebTaskToMeController extends CI_Controller
         $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $activebtn . "&offset=" . $offset;
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new_table_view', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1 && $showLineFilter->is_column_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $areaFilterLabel = 'Area';
+        $showAreaFilter = true;
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1 && $showAuditDateFilter->is_column_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new_table_view', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status, 'showLineFilter' => $showLineFilter, 'lineFilterLabel' => $lineFilterLabel, 'showAreaFilter' => $showAreaFilter, 'areaFilterLabel' => $areaFilterLabel, 'showAuditDateFilter' => $showAuditDateFilter, 'auditDateFilterLabel' => $auditDateFilterLabel]);
     }
 }

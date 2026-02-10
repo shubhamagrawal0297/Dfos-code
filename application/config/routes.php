@@ -3988,8 +3988,8 @@ $route['api/v1/dfos/chat/ai'] = "api/v1/UserController/dfosChatAiApi"; // Api fo
 
 //@bhavesh@08022026 - Audit approval table view
 $route['admin/web/formviaform/tasktome/approval/audit-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/auditApprovalsTableView';
-
-
+//@bhavesh@10022026 - Area list
+$route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/FormTaskControllerApi/getAreaList';
 
 ?>
 

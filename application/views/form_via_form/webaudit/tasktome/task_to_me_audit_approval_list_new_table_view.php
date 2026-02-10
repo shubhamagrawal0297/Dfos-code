@@ -70,6 +70,10 @@
 		border-bottom: 3px solid #28a745;
 		padding: 3px;
 	}
+	.rowCheckbox {
+		transform: scale(1.5);
+		margin: 5px;
+	}
 </style>
 
 <div class="m-content">
@@ -105,15 +109,14 @@
 						}
 					}
 					?>
-					<?php //if($isPending) { ?>
+					
 					<a id="switchToTabularView" 
 						title="Switch to Normal View"
 						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list'); ?>" 
 						class="btn hidden btn-k-i-transperancy p-0">
 						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
 					</a>
-					<?php //}?>
-					<span data-value="1" class="btn btn-primary bulkAuditApproval">Bulk Audit Approve</span>
+					<!-- <span data-value="1" class="btn btn-primary bulkAuditApproval">Bulk Audit Approve</span> -->
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Approved</button>
 					<button type="button" data-value="3" class="filter-btn btn btn-danger <?=$$isRejected?$filterBtnClass:''?>">Rejected</button>
@@ -126,6 +129,13 @@
 		</div>
 		<div class="m-portlet__body">
 			<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header", ['activebtn' => $activebtn]); ?>
+
+			<?php if($approvals[0]->approve_status == 0):?>
+			<div class="row col-md-12 mt-3">
+				<span data-value="1" class="btn btn-success bulkAuditApproval">Approve Selected </span>
+				<span data-value="1" class="btn btn-danger bulkAuditReject ml-3">Reject Selected</span>
+			</div>
+			<?php endif; ?>
 
 			<div class="row audit_approval_list" style="width:100%; margin-left: 0px; margin-top: 10px;">
 				<?php
@@ -153,7 +163,7 @@
     	<div class="modal-content">
 			<form id="bulkAuditApprovalForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
 				<div class="modal-header">
-					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit</h5>
+					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit Approval</h5>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
@@ -169,6 +179,31 @@
 				</div>
 				<div class="modal-footer">
 					<button type="submit" value="1" name="approve_status" class="btn btn-success">Approve</button>
+				</div>
+			</form>
+    	</div>
+  	</div>
+</div>
+<div class="modal fade bd-example-modal-lg" id="exampleBulkAuditRejectModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  	<div class="modal-dialog modal-lg" role="document">
+    	<div class="modal-content">
+			<form id="bulkAuditRejectForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
+				<div class="modal-header">
+					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit Reject</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">Remark</label>
+						<div class="col-sm-9">
+							<textarea name="approver_remark" class="form-control" placeholder="Remark" rows="3"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
+						</div>
+					</div>				
+					<input type="hidden" name="fvf_main_audit_id" value="">
+				</div>
+				<div class="modal-footer">
 					<button type="submit" value="2" name="approve_status" class="btn btn-danger">Reject</button>
 				</div>
 			</form>
@@ -209,6 +244,15 @@
 		var offset = $('.loadMore').attr('rel');
 		if (offset == 0) {
 			document.querySelector('.audit_approval_list').innerHTML = '';
+		}
+
+		if(filter_status == 1){
+			$('.bulkAuditApproval').show();
+			$('.bulkAuditReject').show();
+		} else {
+			$('.bulkAuditApproval').hide();
+			$('.bulkAuditReject').hide();
+			$('.rowCheckbox').prop('checked', false); // Uncheck all checkboxes when filter is applied
 		}
 
 		//FilterData
@@ -294,6 +338,20 @@
 		}
 		$('#bulkAuditApprovalForm [name="fvf_main_audit_id"]').val(selectedApprovals.join(','));
 		$('#exampleBulkAuditModal').modal('show');
+		// The actual approval logic will be handled in the form submission of the modal
+	});
+	$(document).on('click', '.bulkAuditReject', function() {
+		var selectedApprovals = [];
+		$('.approval_checkbox:checked').each(function() {
+			selectedApprovals.push($(this).val());
+		});
+
+		if (selectedApprovals.length === 0) {
+			alert('Please select at least one audit to reject.');
+			return;
+		}
+		$('#bulkAuditRejectForm [name="fvf_main_audit_id"]').val(selectedApprovals.join(','));
+		$('#exampleBulkAuditRejectModal').modal('show');
 		// The actual approval logic will be handled in the form submission of the modal
 	});
 </script>

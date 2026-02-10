@@ -4,7 +4,7 @@
         <tr>
             <?php if($data->approve_status == 0): // Show checkbox only for pending approvals ?>
             <td>
-                <input type="checkbox" class="approval_checkbox" name="approval_checkbox[]" value="<?=$data->fvf_main_audit_id?>">
+                <input type="checkbox" class="approval_checkbox rowCheckbox" name="approval_checkbox[]" value="<?=$data->fvf_main_audit_id?>">
             </td>
             <?php endif; ?>
             <td>
