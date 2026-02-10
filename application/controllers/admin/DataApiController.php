@@ -1635,7 +1635,9 @@ PHP;
         // }
 
         if($this->validateCommandSafety($code) === false) {
-            die("The provided code contains potentially dangerous commands and cannot be saved.");
+            $this->session->set_flashdata('error', 'We have identified some keyword which are not allowed for further operation. Kindly check the code.');
+            redirect(site_url('admin/bot_external_api')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
+            die;
         }
         
         $api_name = str_replace(' ', '_', $api_name); // Replace spaces with underscores
