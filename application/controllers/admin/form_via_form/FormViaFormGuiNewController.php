@@ -543,4 +543,13 @@ class FormViaFormGuiNewController extends CI_Controller
         // $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);
     }
     /*end*/
+
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected()
+    {
+        $form_id = $this->input->get('formId');
+        $previous_version_status = $this->FormViaFormMainModel->isPreviousVesrionRejected($form_id);
+        echo json_encode(['status'=>$previous_version_status]);
+
+    }
 }
