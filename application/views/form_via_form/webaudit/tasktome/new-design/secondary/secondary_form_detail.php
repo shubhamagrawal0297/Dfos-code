@@ -24,31 +24,20 @@
                         <a href="<?= $backUrl; ?>" class="btn btn-secondary" style="background:#ccc">
                             BACK
                         </a>
-                        <span class="ml-2">Secondary Form Detail #<?= $audit_id ?></span>
+                        <span class="ml-2">Secondary Form List #<?= $audit_id ?></span>
                     </h3>
                 </div>
             </div>
         </div>
         <!-- End back button -->
 
-        <div class="m-portlet__body">
+        <div class="m-portlet__body pt-0">
 
             <!-- Dynamic Buttons -->
             <?php $this->load->view(
                 "form_via_form/webaudit/tasktome/new-design/secondary/secondary_dynamic_button",
                 compact('secondary_dynamic_buttons','linked_mainaudit_id','fvf_main_audit_id')
             ); ?>
-
-            <!-- @mitesh@21062024-ttm_secondary_form_view - bind common view for main form details -->
-            <?php if($filter_status != 1){ ?>
-                <?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details",[
-                    'main_form'=>$main_form,
-                    'secondary_forms'=>$secondaryFormList,
-                    'dynamic_labels'=>$dynamic_labels,
-                    'page_screen'=>'task_to_me_secondary'//@mitesh@27052025#AllowEditSecondaryForm - Value changed from secondary_form to task_to_me_secondary
-                ]); ?>
-            <?php } ?>
-            <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
 
             <!-- Secondary Forms -->
             <?php
@@ -102,12 +91,16 @@ $(document).ready(function () {
 
 <script>
 $(document).ready(function () {
-    $('#formStatusTable').DataTable({
+    var table = $('#formStatusTable').DataTable({
         responsive: true,
         searching: true,
         ordering: false,
         lengthChange: false,
-        info: false
+        info: false,
+        dom: '<"top"f>rt<"bottom"p>'
     });
+    // Move default search box to custom container
+    $('.datatable-search-wrapper').append($('.dataTables_filter'));
 });
+
 </script>

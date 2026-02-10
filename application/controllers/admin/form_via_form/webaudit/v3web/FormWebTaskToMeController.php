@@ -531,7 +531,7 @@ class FormWebTaskToMeController extends CI_Controller
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
         $fileName = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_detail";
-        if($selected_theme == 2){
+        if($selected_theme == 2 && $filter_status != 2){
             $fileName = "form_via_form/webaudit/tasktome/new-design/secondary/secondary_form_detail";
         }
         //end@kiran@06022026
