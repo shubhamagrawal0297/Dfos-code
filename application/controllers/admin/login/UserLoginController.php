@@ -609,7 +609,7 @@ class UserLoginController extends CI_Controller
                         "email" => $email,
                         "password" => $password_en,
                         "user_role" => 2,
-                        "user_status" => 0,
+                        "user_status" => 1, //@kiran@10022026 - Mark signup user as in-active
                     );
 
                     if ($id != null && $id != '') {
