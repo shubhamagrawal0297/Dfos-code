@@ -398,7 +398,7 @@ class UserLoginController extends CI_Controller
         redirect('login?clear=1');
     }
 
-    public function resetpassword_10022026()
+    public function resetpassword()
     {
         $link = $this->input->get("link");
         // @gunjan@26112024 - #vaptreport - Reset Password link can be used multiple times
@@ -417,7 +417,7 @@ class UserLoginController extends CI_Controller
         }
     }
 
-    public function resetpassword_action_10022026()
+    public function resetpassword_action()
     {
         $user_id = $this->input->post("user_id");
         $password = $this->input->post("password");
@@ -609,7 +609,7 @@ class UserLoginController extends CI_Controller
                         "email" => $email,
                         "password" => $password_en,
                         "user_role" => 2,
-                        "user_status" => 1, //@kiran@10022026 - Mark signup user as in-active
+                        "user_status" => 0,
                     );
 
                     if ($id != null && $id != '') {
@@ -765,7 +765,7 @@ class UserLoginController extends CI_Controller
         }
     }
 
-    public function forgetPassword_10022026()
+    public function forgetPassword()
     {
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Sending Password Reset Link
         //$this->load->helper('ratelimit_helper');
@@ -881,8 +881,6 @@ class UserLoginController extends CI_Controller
         $user_id = $this->Sitefunction->decrypt($encrypt_user_id);
 
         $data['user_id'] = $user_id;
-        $data['user_id_new'] = $encrypt_user_id; //@kiran@10022026#impSecurityResetpassword
-
         //Generate Custom Csrf Token
         $token = generate_csrf_token("custom_csrf_token_login_controller");
         $data['csrf'] = $token;
@@ -907,8 +905,6 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
             //@end
-
-        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($user_id && $password && $old_password) {
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
@@ -949,171 +945,4 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
     }
-
-    //@kiran@10022026#impSecurityResetpassword
-    public function forgetPassword()
-    {
-        // Allow POST only
-        if ($this->input->method(TRUE) !== 'POST') {
-            show_error('Invalid request method', 405);
-        }
-
-        // Input sanitization
-        $email = trim($this->input->post('email', TRUE));
-
-        $type = trim($this->input->post('type', TRUE));
-        $type = $type ? $type : 'send_reset_link';
-
-        $description = '';
-        if ($type === 'contact_admin') {
-            $description = trim($this->input->post('description', TRUE));
-        }
-
-        // Basic validation (no enumeration)
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->session->set_flashdata(
-                'success',
-                'If your email address is registered with us, you will receive further instructions.'
-            );
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        // Prepare API payload
-        $post_data = [
-            'email'       => $email,
-            'type'        => $type,
-            'description' => $description
-        ];
-
-        // Call updated API
-        $url = site_url('api/v1/forgotpassword');
-        $api_response = $this->Sitefunction->callAPI(
-            'POST',
-            $url,
-            $post_data,
-            $this->Authorization,
-            'return_status'
-        );
-
-        // Mixpanel (do NOT send email)
-        $this->MixPanelModal->trackActivity(
-            null,
-            'Forgot Password Attempt',
-            [
-                'Type' => $type
-            ]
-        );
-
-        /*
-        * IMPORTANT:
-        * Regardless of API response, always show generic success
-        * to prevent user enumeration.
-        */
-        $this->session->set_flashdata(
-            'success',
-            'If your email address is registered with us, you will receive the password reset instructions.'
-        );
-
-        redirect($_SERVER['HTTP_REFERER']);
-    }
-    public function resetpassword()
-    {
-        $token = $this->input->get('token', TRUE);
-
-        if (empty($token)) {
-            show_error('Invalid password reset link.', 400);
-        }
-
-        // Fetch valid token
-        $user = $this->db
-            ->select('user_id')
-            ->where('reset_token', $token)
-            ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
-            ->limit(1)
-            ->get('users')
-            ->row();
-
-        if (!$user) {
-            show_error('This password reset link is invalid or expired.', 400);
-        }
-
-        // Pass token only (NOT user_id)
-        $data['token'] = $token;
-
-        $this->load->view('login/resetpassword', $data);
-    }
-    public function resetpassword_action()
-    {
-        $token            = $this->input->post('token', TRUE);
-        $password         = $this->input->post('password', TRUE);
-        $confirmPassword  = $this->input->post('confirmpassword', TRUE);
-
-        if (empty($token) || empty($password) || empty($confirmPassword)) {
-            $this->session->set_flashdata('error', 'Invalid request.');
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        if ($password !== $confirmPassword) {
-            $this->session->set_flashdata('error', 'New password and confirm password do not match.');
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        // Password policy
-        $validation = validate_password($password);
-        if ($validation !== true) {
-            $this->session->set_flashdata('error', $validation);
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        // Fetch valid token user
-        $user = $this->db
-            ->select('user_id, password')
-            ->where('reset_token', $token)
-            ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
-            ->limit(1)
-            ->get('users')
-            ->row();
-
-        if (!$user) {
-            $this->session->set_flashdata('error', 'This reset link has expired or already been used.');
-            redirect('/login');
-        }
-
-        $newPassword = $this->Sitefunction->encrypt($password);
-        
-        // Prevent reuse of old password
-        if ($newPassword == $user->password) {
-            $this->session->set_flashdata(
-                'error',
-                'The new password cannot be the same as your old password.'
-            );
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        // Update password securely
-        $this->db->where('user_id', $user->user_id)->update('users', [
-            'password'              => $newPassword,
-            'password_updated_at'   => date('Y-m-d H:i:s'),
-            'reset_token'           => NULL,
-            'reset_token_expiry'    => NULL,
-            'is_reset_password'     => 1,
-            'is_new_password'       => 0
-        ]);
-
-        // Store log
-        $logData = [
-            "action" => "Update",
-            "table_name" => "users",
-            "table_id" => $user->user_id,
-            "user_id" => $user->user_id,
-            "log_type" => 'user_password_change',
-            "additional_data" => "Password has been changed, User id is $user->user_id",
-            "existing_entry" => null
-        ];
-        $this->ActivityLogModel->log_activity($logData);
-
-        $this->session->set_flashdata('success', 'Password changed successfully.');
-        redirect('/login');
-    }
-    //end@kiran
 }

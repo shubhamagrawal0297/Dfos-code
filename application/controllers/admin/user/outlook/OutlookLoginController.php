@@ -232,6 +232,13 @@ class OutlookLoginController extends CI_Controller {
         //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
         $referrer_url = $this->session->userdata('referrer_url');
 
+        //@kiran@10022026#impSecurityResetpassword
+        if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
+            redirect('admin/dashboard');
+            exit;
+        }
+        //end@kiran
+
         //@kiran@24042025 - Select company redirect issue
         $this->load->library('user_agent');
         $previous_url = $this->agent->referrer();
