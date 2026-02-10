@@ -1583,6 +1583,21 @@ PHP;
         $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
+    public function validateCommandSafety($input) {
+        $dangerousKeywords = [
+            'sudo', 'rm', 'import os', 'import subprocess', 
+            'import logging', 'subprocess', 'os.system'
+        ];
+        
+        foreach ($dangerousKeywords as $keyword) {
+            if (stripos($input, $keyword) !== false) {
+                return false; // Dangerous keyword found
+            }
+        }
+        
+        return true;
+    }
+
     public function botExternalAPIStore()
     {
         $userRole = $this->user_role;
@@ -1618,6 +1633,10 @@ PHP;
         // if (strpos(trim($code), '<?php') !== 0) {
         //     $code = "<?php\n" . $code;
         // }
+
+        if($this->validateCommandSafety($code) === false) {
+            die("The provided code contains potentially dangerous commands and cannot be saved.");
+        }
         
         $api_name = str_replace(' ', '_', $api_name); // Replace spaces with underscores
         // Check if input contains a dot (potential extension)
