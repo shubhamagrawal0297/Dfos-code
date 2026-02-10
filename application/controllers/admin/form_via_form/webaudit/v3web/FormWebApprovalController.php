@@ -209,7 +209,7 @@ class FormWebApprovalController extends CI_Controller{
         }
         
         $this->session->set_flashdata('success', 'Submitted Successfully');
-        redirect('admin/web/formviaform/tasktome/approval/audit-list');
+        redirect('admin/web/formviaform/tasktome/approval/audit-list-table-view');
     }
 }
 ?>
