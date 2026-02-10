@@ -1124,6 +1124,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let na_value = naValueSelector.val();
         let ansopdiv = $(".answer_extra_options_" + questionSelector);
 
+        //@mitesh@10022026#HideErrorLabelWhenClickOnNA
+        let questionType = $(".question_"+questionSelector).attr('type');
+        if(questionType == "text" || questionType == "email")
+        {
+            // find nearest question div and hide all error labels inside it
+            $(thiselement)
+                .closest('.question-div')
+                .find('label.error')
+                .hide();
+
+            // also remove error class from inputs
+            $(thiselement)
+                .closest('.question-div')
+                .find('.error')
+                .removeClass('error');
+        }
+        else if(questionType == "radio")
+        {
+            $("#radio-button-error"+questionSelector).hide();
+        }
+        //end@mitesh@10022026#HideErrorLabelWhenClickOnNA
 
         if (na_value != 0) {
             naValueSelector.val(0);
@@ -2891,6 +2912,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $(".radioInput").on("click", function() {
             let redioSelector = $(this).attr('data-radioid');
             $("#radio-button-error" + redioSelector).hide();
+        });
+        $(".DynamicSelect").on("change", function() {
+            if($(this).val())
+            {
+                let selector = $(this).attr('id');
+                $("#" + selector+"-error").hide();
+            }
         });
 
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
