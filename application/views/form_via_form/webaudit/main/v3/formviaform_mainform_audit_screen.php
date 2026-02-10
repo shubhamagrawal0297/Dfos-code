@@ -2887,6 +2887,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#fvfAuditForm").submit(); // Triggers the submit event
         });
 
+        //@mitesh@10022026#ScrollToTopIfError - Once radio is clicked the error message should be hide
+        $(".radioInput").on("click", function() {
+            let redioSelector = $(this).attr('data-radioid');
+            $("#radio-button-error" + redioSelector).hide();
+        });
+
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
             is_error = 0;
             event.preventDefault();
