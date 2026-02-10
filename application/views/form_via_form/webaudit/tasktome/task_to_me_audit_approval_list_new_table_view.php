@@ -130,7 +130,7 @@
 		<div class="m-portlet__body">
 			<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header", ['activebtn' => $activebtn]); ?>
 
-			<?php if($approvals[0]->approve_status == 0):?>
+			<?php if(!empty($approvals) && $approvals[0]->approve_status == 0):?>
 			<div class="row col-md-12 mt-3">
 				<span data-value="1" class="btn btn-success bulkAuditApproval">Approve Selected </span>
 				<span data-value="1" class="btn btn-danger bulkAuditReject ml-3">Reject Selected</span>
