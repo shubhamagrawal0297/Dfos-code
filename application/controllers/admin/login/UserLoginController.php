@@ -881,6 +881,8 @@ class UserLoginController extends CI_Controller
         $user_id = $this->Sitefunction->decrypt($encrypt_user_id);
 
         $data['user_id'] = $user_id;
+        $data['user_id_new'] = $encrypt_user_id; //@kiran@10022026#impSecurityResetpassword
+
         //Generate Custom Csrf Token
         $token = generate_csrf_token("custom_csrf_token_login_controller");
         $data['csrf'] = $token;
@@ -905,6 +907,8 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
             //@end
+
+        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($user_id && $password && $old_password) {
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
