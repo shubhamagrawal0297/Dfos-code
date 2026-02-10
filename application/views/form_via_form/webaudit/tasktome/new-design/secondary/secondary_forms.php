@@ -1,145 +1,258 @@
 <!-- @kiran@06022026#secondaryformnewui -->
-<?php foreach ($secondaryFormList as $value): ?>
 
-    <?php
-    $status = (string)$value->secondary_audit_status;
-    ?>
+<style>
+/* ===============================
+   FORM STATUS BOARD – FINAL UI
+   =============================== */
 
-    <?php /* =====================================================
-    =============== PENDING FORMS (STATUS = 1) ===============
-    ===================================================== */ ?>
-    <?php if ($status === '1'): ?>
+/* Card Container */
+.form-board-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 8px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
 
-    <?php
-    set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+/* Table */
+.form-status-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
 
-    /* ---------- BASE URL ---------- */
-    $url_pending = site_url(
-        "admin/web/formviaform/main/formfields/".$value->fvf_main_form_id
-    )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
+/* Header */
+.form-status-table thead th {
+    background: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
 
-    /* ---------- SECTION WISE ---------- */
-    if ($value->is_section_wise_audit) {
+/* Rows */
+.form-status-table tbody tr {
+    height: 78px;
+}
 
-        if ($value->is_section_show) {
-            $url_pending = site_url(
-                "admin/web/formviaform/main/section/".$value->fvf_main_form_id
-            )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
+.row-pending {
+    background: #fffbea;
+}
+
+.row-normal {
+    background: #ffffff;
+}
+
+/* Cells */
+.form-status-table td {
+    padding: 18px 20px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Form Name Cell */
+.form-name-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.form-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+/* Icon Tile */
+.form-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+/* Icon Colors */
+.form-icon.badge-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.form-icon.badge-completed {
+    background: #dcfce7;
+    color: #065f46;
+}
+
+.form-icon.badge-disabled {
+    background: #f1f5f9;
+    color: #6b7280;
+}
+
+/* Status Badge */
+.status-badge {
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.badge-pending {
+    background: #fde68a;
+    color: #92400e;
+}
+
+.badge-completed {
+    background: #bbf7d0;
+    color: #065f46;
+}
+
+.badge-disabled {
+    background: #e5e7eb;
+    color: #6b7280;
+}
+
+/* Action Button */
+.btn-open-form {
+    background: #1e40af;
+    color: #fff;
+    padding: 8px 18px;
+    font-size: 13px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-open-form:hover {
+    background: #1e3a8a;
+    color: #fff;
+}
+</style>
+
+<div class="form-board-card">
+
+<table id="formStatusTable" class="table form-status-table align-middle">
+    <thead>
+        <tr>
+            <th style="width:55%">Form Name</th>
+            <th style="width:20%">Status</th>
+            <th style="width:25%">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+
+    <?php foreach ($secondaryFormList as $value): ?>
+
+        <?php
+        $status = (string)$value->secondary_audit_status;
+
+        if ($status === '1') {
+            $statusText  = 'PENDING';
+            $statusClass = 'badge-pending';
+            $rowClass    = 'row-pending';
+        } elseif ($status === '2') {
+            $statusText  = 'COMPLETED';
+            $statusClass = 'badge-completed';
+            $rowClass    = 'row-normal';
+        } else {
+            $statusText  = 'DISABLED';
+            $statusClass = 'badge-disabled';
+            $rowClass    = 'row-normal';
         }
+        ?>
 
-        if ($value->fvf_section_id && !$value->is_section_show) {
-            $url_pending .= "&fvf_section_id=".$value->fvf_section_id;
-        }
-    }
+        <tr class="<?= $rowClass ?>">
 
-    /* ---------- DETAIL BTN FLAG ---------- */
-    if (!empty($other_data->is_detailbtn_form)) {
-        $url_pending .= "&is_detailbtn_form=".$other_data->is_detailbtn_form;
-    }
+            <!-- FORM NAME -->
+            <td>
+                <div class="form-name-wrapper">
+                    <div class="form-icon <?= $statusClass ?>">
+                        <?php if($status == 1): ?>
+                            <i class="fa fa-sticky-note"></i>
+                        <?php elseif($status == 2): ?>
+                            <i class="fa fa-check-circle"></i>
+                        <?php else: ?>
+                            <i class="fa fa-lock"></i>
+                        <?php endif; ?>
+                    </div>
 
-    /* ---------- BACK BUTTON ---------- */
-    $url_pending .= "&backbtn=".base64_encode(current_url().'?'.$_SERVER['QUERY_STRING']);
+                    <div class="form-title">
+                        <?= $value->fvf_main_form_name ?>
+                    </div>
+                </div>
+            </td>
 
-    /* ---------- SECTIONWISE USER SECONDARY ---------- */
-    if ($value->fvf_main_audit_id) {
-        $url_pending .= "&fvf_main_audit_id=".$value->fvf_main_audit_id;
-    }
+            <!-- STATUS -->
+            <td>
+                <span class="status-badge <?= $statusClass ?>">
+                    <?= $statusText ?>
+                </span>
+            </td>
 
-    /* ---------- BACKGROUND COLOR ---------- */
-    $bgColor = ($value->is_draft_save == 1) ? "#64C9FA" : "yellow";
-    ?>
+            <!-- ACTION -->
+            <td>
+                <?php if ($status === '1'): ?>
 
-    <a
-        href="<?= $url_pending ?>"
-        class="btn btn-primary col-md-12 subFormBtn"
-        style="background:<?= $bgColor ?>!important;margin-bottom:10px;color:black;text-decoration:none;"
-    >
-        <?= $value->fvf_main_form_name ?>
-    </a>
+                    <?php
+                    set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 
-    <?php endif; ?>
+                    $url_pending = site_url(
+                        "admin/web/formviaform/main/formfields/".$value->fvf_main_form_id
+                    )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
 
+                    if ($value->is_section_wise_audit) {
+                        if ($value->is_section_show) {
+                            $url_pending = site_url(
+                                "admin/web/formviaform/main/section/".$value->fvf_main_form_id
+                            )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
+                        }
+                        if ($value->fvf_section_id && !$value->is_section_show) {
+                            $url_pending .= "&fvf_section_id=".$value->fvf_section_id;
+                        }
+                    }
 
-    <?php /* =====================================================
-    ============== COMPLETED FORMS (STATUS = 2) ===============
-    ===================================================== */ ?>
-    <?php if ($status === '2'): ?>
+                    $url_pending .= "&backbtn=".base64_encode(current_url().'?'.$_SERVER['QUERY_STRING']);
+                    ?>
 
-    <?php
-    $url_completed = site_url(
-        "admin/web/formviaform/main/auditedform/list/detail/".
-        $value->lastAuditData->fvf_main_audit_id
-    )."?is_screen=closure_form_audit";
+                    <a href="<?= $url_pending ?>" class="btn-open-form">
+                        <i class="fa fa-arrow-up-right-from-square"></i>
+                        Open Form
+                    </a>
 
-    if ($value->is_allow_multiple_audit) {
-        $url_completed = site_url(
-            "admin/web/formviaform/secondary/auditedforms/".$value->fvf_main_form_id
-        )."?linked_mainaudit_id=".$value->linked_mainaudit_id;
-    }
-    ?>
+                <?php elseif ($status === '2'): ?>
 
-    <div class="btn btn-primary col-md-12 subFormBtn"
-        style="background:green!important;margin-bottom:4px;text-align:left">
+                    <?php
+                    $url_completed = site_url(
+                        "admin/web/formviaform/main/auditedform/list/detail/".
+                        $value->lastAuditData->fvf_main_audit_id
+                    )."?is_screen=closure_form_audit";
 
-        <a href="<?= $url_completed ?>" target="_blank"
-        style="color:white;text-decoration:none;">
+                    if ($value->is_allow_multiple_audit) {
+                        $url_completed = site_url(
+                            "admin/web/formviaform/secondary/auditedforms/".$value->fvf_main_form_id
+                        )."?linked_mainaudit_id=".$value->linked_mainaudit_id;
+                    }
+                    ?>
 
-            <p><strong><?= $value->fvf_main_form_name ?></strong></p>
-            <p><strong>Last Submitted By:</strong> <?= $value->lastAuditData->audited_by ?></p>
-            <p><strong>Last Submitted Date:</strong>
-                <?= date("d M, Y h:i A", strtotime($value->lastAuditData->created_at)) ?>
-            </p>
+                    <a href="<?= $url_completed ?>" target="_blank" class="btn-open-form">
+                        View
+                    </a>
 
-        </a>
-    </div>
+                <?php else: ?>
+                    <span class="text-muted">—</span>
+                <?php endif; ?>
+            </td>
 
-    <?php if ($value->is_allow_multiple_audit): ?>
+        </tr>
 
-    <?php
-    set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+    <?php endforeach; ?>
 
-    $url_pending = site_url(
-        "admin/web/formviaform/main/formfields/".$value->fvf_main_form_id
-    )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
+    </tbody>
+</table>
 
-    if ($value->is_section_wise_audit) {
-
-        if ($value->is_section_show) {
-            $url_pending = site_url(
-                "admin/web/formviaform/main/section/".$value->fvf_main_form_id
-            )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
-        }
-
-        if ($value->fvf_section_id && !$value->is_section_show) {
-            $url_pending .= "&fvf_section_id=".$value->fvf_section_id;
-        }
-    }
-
-    $url_pending .= "&backbtn=".base64_encode(current_url().'?'.$_SERVER['QUERY_STRING']);
-    ?>
-
-    <a href="<?= $url_pending ?>">
-        <i class="fa fa-plus-circle"
-        style="margin-top:-9px;margin-left:3px;font-size:35px;color:black;vertical-align:middle;">
-        </i>
-    </a>
-
-    <?php endif; ?>
-    <?php endif; ?>
-
-
-    <?php /* =====================================================
-    =============== DISABLED FORMS (STATUS = 3) ===============
-    ===================================================== */ ?>
-    <?php if ($status === '3'): ?>
-
-    <div class="btn btn-primary col-md-12 subFormBtn"
-        style="background:grey!important;margin-bottom:10px;">
-        <span style="color:black;">
-            <?= $value->fvf_main_form_name ?>
-        </span>
-    </div>
-
-    <?php endif; ?>
-
-<?php endforeach; ?>
+</div>

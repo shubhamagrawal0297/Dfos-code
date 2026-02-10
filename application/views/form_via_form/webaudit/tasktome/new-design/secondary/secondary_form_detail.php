@@ -78,6 +78,7 @@
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script src="<?= site_url(); ?>assets/externaljscss/dynamic-variable.js"></script>
 
@@ -95,6 +96,18 @@ replaceDynamicVariable(dynamicVariables);
 $(document).ready(function () {
     $('.api-button').on('click', function () {
         callAPI($(this).data('url'));
+    });
+});
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#formStatusTable').DataTable({
+        responsive: true,
+        searching: true,
+        ordering: false,
+        lengthChange: false,
+        info: false
     });
 });
 </script>
