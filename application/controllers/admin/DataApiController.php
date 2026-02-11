@@ -1795,7 +1795,7 @@ PHP;
         }
 
         echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
-        
+        log_message('info', "BOT External DAG API response: " . $result['dag_run_id'] ?? 'No dag_run_id in response');
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
         
@@ -1891,9 +1891,9 @@ PHP;
             }
 
             // API endpoint
-            if($bot_type == 'Auto Run'){
+            if($data->bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if($bot_type == 'Iot'){
+            } else if($data->bot_type == 'Iot'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
             } else {
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
