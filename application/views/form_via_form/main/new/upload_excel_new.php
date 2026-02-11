@@ -330,6 +330,26 @@ if ($mainform_data->is_secondary == 1) {
                 </div>
             </div>
 
+            <?php 
+            if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
+            <div class="row" style="padding-top: 0px;display:block">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <div class="m-portlet__body row" style="padding: 0px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                                <div class="form-group m-form__group col-md-7 p-0">
+                                    <!-- <label for="">Combined Report</label><br> -->
+                                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success" >
+                                    Combined Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php } ?>
+
             <?php
         }
         ?>

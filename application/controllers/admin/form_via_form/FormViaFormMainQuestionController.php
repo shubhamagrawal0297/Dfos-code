@@ -5437,6 +5437,10 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik@06092024 - hide standard excel upload div in hero url
         $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->result();
 
+        $user = "Select department from users where user_id = ".$this->user_id;
+        $user = $this->db->query($user)->row();
+        $this->department = $user->department;
+        
         // end
         $data = [
             'fvf_main_form_id' => $formId,
