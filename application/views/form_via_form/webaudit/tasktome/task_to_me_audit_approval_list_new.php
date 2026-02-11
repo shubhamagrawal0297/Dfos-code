@@ -32,6 +32,14 @@
 						}
 					}
 					?>
+					<?php //if($isPending) { ?>
+					<a id="switchToTabularView" 
+						title="Switch to Tabular View"
+						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list-table-view'); ?>" 
+						class="btn hidden btn-k-i-transperancy p-0">
+						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
+					</a>
+					<?php //} ?>
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Approved</button>
 					<button type="button" data-value="3" class="filter-btn btn btn-danger <?=$$isRejected?$filterBtnClass:''?>">Rejected</button>
@@ -100,6 +108,14 @@
 		if (offset == 0) {
 			document.querySelector('.audit_approval_list').innerHTML = '';
 		}
+
+		/*
+		if(filter_status != 1){
+			$('#switchToTabularView').hide();
+		} else {
+			$('#switchToTabularView').show();
+			//$('#switchToTabularView').attr('href', '<?= site_url('admin/web/formviaform/tasktome/approval/audit-list-table-view'); ?>?filter_status=' + filter_status);
+		}*/
 
 		//FilterData
 		var formDataArray = $('#filter').serializeArray();

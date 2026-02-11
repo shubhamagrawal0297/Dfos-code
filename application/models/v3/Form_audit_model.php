@@ -1268,6 +1268,39 @@ class Form_audit_model extends CI_Model
             if (isset($filter_json_ex->unique_no) && $filter_json_ex->unique_no) :
                 $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
             endif;
+            if (isset($filter_json_ex->line) && $filter_json_ex->line) :
+                $this->db->or_where('a.line_id', $filter_json_ex->line);
+            endif;
+            if (isset($filter_json_ex->area) && $filter_json_ex->area) :
+                $this->db->or_where('a.area_id', $filter_json_ex->area);
+            endif;
+            if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+
+                $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_from_date)) {
+                $fromDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_from_date)
+                );
+                $this->db->where("DATE(a.created_at) >= '{$fromDate}'");
+            }
+            else if (!empty($filter_json_ex->audit_to_date)) {
+                $toDate = date(
+                    'Y-m-d',
+                    strtotime($filter_json_ex->audit_to_date)
+                );
+                $this->db->where("DATE(a.created_at) <= '{$toDate}'");
+            }
             $this->db->group_end();
         endif;
     }

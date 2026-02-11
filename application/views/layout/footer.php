@@ -542,10 +542,13 @@
 			alert('Authentication token is missing.');
 			return;
 		}
-
+		<?php
+		$user_data = $this->session->userdata("is_user_logged_in");
+		?>
 		// Create FormData object
 		const formData = new FormData();
-		formData.append('userId', <?= $this->user_id; ?>);
+		formData.append('userId', <?= $user_data['USER_ID']; ?>);
+		formData.append('user_role', <?= $user_data['USER_ROLE']; ?>);
 
 		// Make AJAX call to check current access status
         const response = await fetch(site_url + '/api/v1/UserController/checkDfosChatAiAccess', {

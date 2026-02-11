@@ -1174,6 +1174,15 @@ class UserController extends REST_Controller
             if (!empty($headers['Authorization'])) {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id, '1');
 
+                //@kiran@10022026 - ##Super Admin can't change password
+                if(isset($decodedToken->user_role) && $decodedToken->user_role == 1){
+                    $status = "error";
+                    $message = "Super Admin can't change password.";
+                    $techfiles = (object)$user_id;
+                    $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+                }
+                //end@kiran
+
                 if ($decodedToken != false) {
                     $oldpassword = $this->Sitefunction->encrypt($oldpassword);
 
@@ -1714,7 +1723,7 @@ class UserController extends REST_Controller
     }
 
     //@kiran@17032025 - Feature - Forgot password add contact admin & send reset link option - API
-    public function forgotpasswordNew_post() {
+    public function forgotpasswordNew_post_10022026() {
         try {
             $email = trim($this->input->post("email"));
             $type = $this->input->post("type");
@@ -1838,6 +1847,138 @@ class UserController extends REST_Controller
     }
     //end
 
+    //@kiran@10022026#impSecurityResetpassword
+    public function forgotpasswordNew_post()
+    {
+        try {
+            $email = trim($this->input->post('email', TRUE));
+            $type  = $this->input->post('type', TRUE) ?: 'send_reset_link';
+            $description = trim($this->input->post('description', TRUE));
+
+            if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return $this->response([
+                    'status' => 'success',
+                    'message' => 'If your email address is registered with us, you will receive further instructions.'
+                ], 200);
+            }
+
+            $user = $this->db->select('user_id, firstname, lastname, email, company_id')
+                ->from('users')
+                ->where('email', $email)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->limit(1)
+                ->get()
+                ->row();
+
+            /* =====================================================
+            CONTACT ADMIN FLOW (unchanged but secured)
+            ===================================================== */
+            if ($type === 'contact_admin') {
+
+                if ($user) {
+                    // Mail admin
+                    $adminMessage = $this->load->view(
+                        'emailtemplate/forgot_password_admin_template',
+                        [
+                            'customer_name'  => $user->firstname . ' ' . $user->lastname,
+                            'customer_email' => $user->email,
+                            'description'    => $description,
+                            'requested_date' => date('d/M/Y h:i A')
+                        ],
+                        true
+                    );
+
+                    $this->EmailModel->sendMailNew((object)[
+                        'email'   => 'support@designx.in',
+                        'subject' => 'Password Reset Request',
+                        'message' => $adminMessage
+                    ]);
+
+                    // Notify customer
+                    $customerMessage = $this->load->view(
+                        'emailtemplate/forgot_password_customerupdate_template',
+                        [
+                            'customer_name' => $user->firstname . ' ' . $user->lastname
+                        ],
+                        true
+                    );
+
+                    $this->EmailModel->sendMailNew((object)[
+                        'email'   => $user->email,
+                        'subject' => 'Password Reset Request',
+                        'message' => $customerMessage
+                    ]);
+                }
+
+                return $this->response([
+                    'status' => 'success',
+                    'message' => 'Your request has been submitted. Our support team will contact you.'
+                ], 200);
+            }
+
+            /* =====================================================
+            RESET LINK FLOW (SECURE)
+            ===================================================== */
+            if ($user) {
+
+                // Generate secure token
+                $token = bin2hex(random_bytes(32));
+
+                // Store token + expiry
+                $this->db->where('user_id', $user->user_id)->update('users', [
+                    'reset_token'        => $token,
+                    'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+                    'is_reset_password'  => 0
+                ]);
+
+                // Secure reset link
+                $password_link = site_url('user/resetpassword?token=' . $token);
+
+                $email_message = $this->load->view(
+                    'emailtemplate/forgot_password_template',
+                    [
+                        'firstname'     => $user->firstname,
+                        'lastname'      => $user->lastname,
+                        'password_link' => $password_link
+                    ],
+                    true
+                );
+
+                $this->EmailModel->sendMailNew((object)[
+                    'email'   => $user->email,
+                    'subject' => 'DFOS : Forgot your password',
+                    'message' => $email_message
+                ]);
+
+                // Email log
+                $this->EmailModel->storeEmailLog([
+                    'company_id'   => $user->company_id,
+                    'module_id'    => null,
+                    'email_id'     => $user->email,
+                    'type'         => 'forgot_password',
+                    'success_flag' => 1
+                ]);
+            }
+
+            /* =====================================================
+            GENERIC RESPONSE (ANTI ENUMERATION)
+            ===================================================== */
+            return $this->response([
+                'status' => 'success',
+                'message' => 'If your email address is registered with us, you will receive the password reset link.'
+            ], 200);
+
+        } catch (Throwable $e) {
+            log_message('error', 'Forgot Password API Error: ' . $e->getMessage());
+
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Something went wrong. Please try again later.'
+            ], 200);
+        }
+    }
+    //end@kiran
+
     // ========== CHECK FOR OPTIONS REQUEST ========== @bhavesh@01122025 - Predco API
     public function predcoApi_options()
     {
@@ -1940,14 +2081,19 @@ class UserController extends REST_Controller
 
     public function checkDfosChatAiAccess_post(){
         $user_id = $this->input->post('userId');
-        $can_access_dfos_chat_ai = false;
-        $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
-        if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+        $user_role = $this->input->post('user_role');
+        $can_access_dfos_chat_ai = true;
+        if($user_role != 2)
         {
-            $specialAccessData = json_decode($specialAccessData->special_access);
-            if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
+            $can_access_dfos_chat_ai = false;
+            $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+            if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
             {
-                $can_access_dfos_chat_ai = true;
+                $specialAccessData = json_decode($specialAccessData->special_access);
+                if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
+                {
+                    $can_access_dfos_chat_ai = true;
+                }
             }
         }
 
