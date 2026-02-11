@@ -91,6 +91,14 @@ $(document).ready(function () {
 
 <script>
 $(document).ready(function () {
+    $(document).on('click', '.clickable-row', function (e) {
+        var url = $(this).data('href');
+        if (url) {
+            window.location.href = url;
+        }
+    });
+});
+$(document).ready(function () {
     var table = $('#formStatusTable').DataTable({
         responsive: true,
         searching: true,
