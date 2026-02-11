@@ -183,6 +183,13 @@
     outline: none;
 }
 
+table.dataTable thead th, table.dataTable thead td , tbody tr{
+    border-bottom: 1px solid #e5e7eb !important;
+}
+table.dataTable.no-footer{
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .form-board-header {
