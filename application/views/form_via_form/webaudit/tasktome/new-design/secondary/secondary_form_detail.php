@@ -8,30 +8,30 @@
 </style>
 
 <div class="m-content">
-    <div class="m-portlet m-portlet--mobile">
-
-        <!-- Back button -->
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text">
-                        <?php
-                        $backUrl = get_ttm_previous_url_cookie();
-                        if (!$backUrl) {
-                            $backUrl = site_url().'admin/web/formviaform/tasktome/secondary-form-list';
-                        }
-                        ?>
-                        <a href="<?= $backUrl; ?>" class="btn btn-secondary" style="background:#ccc">
-                            BACK
-                        </a>
-                        <span class="ml-2">Secondary Form List #<?= $audit_id ?></span>
-                    </h3>
-                </div>
+    
+    <!-- Back button -->
+    <div class="m-portlet__head mb-3">
+        <div class="m-portlet__head-caption">
+            <div class="m-portlet__head-title">
+                <h3 class="m-portlet__head-text">
+                    <?php
+                    $backUrl = get_ttm_previous_url_cookie();
+                    if (!$backUrl) {
+                        $backUrl = site_url().'admin/web/formviaform/tasktome/secondary-form-list';
+                    }
+                    ?>
+                    <a href="<?= $backUrl; ?>" class="btn btn-secondary" style="background:#E3E9F0;font-weight:bold;">
+                        BACK
+                    </a>
+                    <span class="ml-2" style="font-size: 18px;font-weight: 600;">Secondary Form List #<?= $audit_id ?></span>
+                </h3>
             </div>
         </div>
-        <!-- End back button -->
+    </div>
+    <!-- End back button -->
 
-        <div class="m-portlet__body pt-0">
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__body p-0">
 
             <!-- Dynamic Buttons -->
             <?php $this->load->view(

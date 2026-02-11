@@ -68,10 +68,18 @@
 .form-icon {
     width: 35px;
     height: 35px;
-    border-radius: 12px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 18px;
+}
+
+.form-icon > img{
+    width: 20px;
+    height: 20px;
+}
+.form-icon > i{
     font-size: 18px;
 }
 
@@ -191,7 +199,7 @@
 
 <div class="form-board-card">
     <!-- Table Header -->
-    <div class="form-board-header pl-2">
+    <div class="form-board-header">
         <div class="form-board-title">
             <div class="form-title form-icon" style="background: #3883F6;color: #fff">
                 <i class="fa fa-bar-chart"></i>
@@ -204,9 +212,9 @@
     <table id="formStatusTable" class="table form-status-table align-middle">
         <thead>
             <tr>
-                <th style="width:55%">Form Name</th>
-                <th style="width:20%">Status</th>
-                <th style="width:25%">Action</th>
+                <th style="width:55%">FORM NAME</th>
+                <th style="width:20%">STATUS</th>
+                <th style="width:25%">ACTION</th>
             </tr>
         </thead>
         <tbody>
@@ -234,11 +242,11 @@
             <tr class="<?= $rowClass ?>">
 
                 <!-- FORM NAME -->
-                <td>
+                <td class="pl-4">
                     <div class="form-name-wrapper">
                         <div class="form-icon <?= $statusClass ?>">
                             <?php if($status == 1): ?>
-                                <i class="fa fa-sticky-note"></i>
+                                <img src="<?= base_url() ?>assets/image_used/calendar-clock.png" alt="">
                             <?php elseif($status == 2): ?>
                                 <i class="fa fa-check-circle"></i>
                             <?php else: ?>
