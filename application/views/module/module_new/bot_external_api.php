@@ -116,7 +116,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                 <label for="url" class="form-label">
                                     Bot Name
                                 </label>
-                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" required="">
+                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : 'required'; ?>>
                             </div>
                         </div>
                         <div class="col-md-6">
