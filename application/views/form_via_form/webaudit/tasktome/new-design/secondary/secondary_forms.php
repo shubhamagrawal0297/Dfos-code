@@ -260,10 +260,35 @@ table.dataTable.no-footer{
                                 <i class="fa fa-lock"></i>
                             <?php endif; ?>
                         </div>
+                        <?php 
+                        if ($status === '1') {
+                            set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 
-                        <div class="form-title">
-                            <?= $value->fvf_main_form_name ?>
-                        </div>
+                            $url_pending = site_url(
+                                "admin/web/formviaform/main/formfields/".$value->fvf_main_form_id
+                            )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary&is_detailbtn_form=1";
+
+                            if ($value->is_section_wise_audit) {
+                                if ($value->is_section_show) {
+                                    $url_pending = site_url(
+                                        "admin/web/formviaform/main/section/".$value->fvf_main_form_id
+                                    )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary&is_detailbtn_form=1";
+                                }
+                                if ($value->fvf_section_id && !$value->is_section_show) {
+                                    $url_pending .= "&fvf_section_id=".$value->fvf_section_id;
+                                }
+                            }
+
+                            $url_pending .= "&backbtn=".base64_encode(current_url().'?'.$_SERVER['QUERY_STRING']);
+                        ?>
+                            <a href="<?= $url_pending ?>" class="form-title">
+                                <?= $value->fvf_main_form_name ?>
+                            </a>
+                        <?php } else { ?>
+                            <div class="form-title">
+                                <?= $value->fvf_main_form_name ?>
+                            </div>
+                        <?php } ?>
                     </div>
                 </td>
 
