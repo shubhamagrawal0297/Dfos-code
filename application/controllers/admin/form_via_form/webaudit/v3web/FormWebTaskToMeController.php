@@ -25,6 +25,13 @@ class FormWebTaskToMeController extends CI_Controller
             unset($getParams['clearfilter']);
         }
 
+        //@kiran@11022026#tableviewuisession - If user is coming from table view, return empty filter
+        $is_uiSwitch = $this->input->get("is_uiSwitch");
+        if($is_uiSwitch){
+            return [];
+        }
+        //end@kiran@11022026
+
         $filteredParams = array_filter((is_array($getParams)?$getParams:[]), function ($value) {
             return !empty($value);
         });
@@ -86,10 +93,11 @@ class FormWebTaskToMeController extends CI_Controller
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
-        //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
-        $this->session->set_userdata(array(
-            'nc_audit_view_type' => 'card_view'
-        ));
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'nc_audit_view_type',
+            'card_view'
+        );
         //@end@kiran@11022026
 
         $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
@@ -285,10 +293,11 @@ class FormWebTaskToMeController extends CI_Controller
             exit;
         }
 
-        //@kiran@11022026#tableviewuisession - Store one parameter in cookie to check if user is coming from activity list table view
-        $this->session->set_userdata(array(
-            'secondary_form_view_type' => 'card_view'
-        ));
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'secondary_form_view_type',
+            'card_view'
+        );
         //@end@kiran@11022026
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
@@ -341,11 +350,12 @@ class FormWebTaskToMeController extends CI_Controller
             redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
             exit;
         }
-
-        //@kiran@11022026#tableviewuisession - Store one parameter in cookie to check if user is coming from activity list table view
-        $this->session->set_userdata(array(
-            'secondary_form_view_type' => 'table_view'
-        ));
+        
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'secondary_form_view_type',
+            'table_view'
+        );
         //@end@kiran@11022026
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
@@ -596,10 +606,11 @@ class FormWebTaskToMeController extends CI_Controller
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
-        //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
-        $this->session->set_userdata(array(
-            'audit_approval_view_type' => 'card_view'
-        ));
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'audit_approval_view_type',
+            'card_view'
+        );
         //@end@kiran@11022026
 
         $activebtn = 0; #Pending
@@ -767,10 +778,11 @@ class FormWebTaskToMeController extends CI_Controller
         }
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
-        //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
-        $this->session->set_userdata(array(
-            'nc_audit_view_type' => 'table_view'
-        ));
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'nc_audit_view_type',
+            'table_view'
+        );
         //@end@kiran@11022026
 
         $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
@@ -810,10 +822,11 @@ class FormWebTaskToMeController extends CI_Controller
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
-        //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
-        $this->session->set_userdata(array(
-            'audit_approval_view_type' => 'table_view'
-        ));
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'audit_approval_view_type',
+            'table_view'
+        );
         //@end@kiran@11022026
 
         $activebtn = 0; #Pending

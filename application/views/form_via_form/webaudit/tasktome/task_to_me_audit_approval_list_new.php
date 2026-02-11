@@ -35,7 +35,7 @@
 					<?php //if($isPending) { ?>
 					<a id="switchToTabularView" 
 						title="Switch to Tabular View"
-						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list-table-view'); ?>" 
+						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list-table-view?is_uiSwitch=2'); ?>" 
 						class="btn hidden btn-k-i-transperancy p-0">
 						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
 					</a>

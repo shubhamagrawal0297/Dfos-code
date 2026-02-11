@@ -81,10 +81,11 @@ class FormWebActivityController extends CI_Controller{
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
 
-        //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
-        $this->session->set_userdata(array(
-            'activity_view_type' => 'card_view'
-        ));
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'activity_view_type',
+            'card_view'
+        );
         //@end@kiran@11022026
 
         $activity_type = 3;
@@ -108,11 +109,12 @@ class FormWebActivityController extends CI_Controller{
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
-
-        //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
-        $this->session->set_userdata(array(
-            'activity_view_type' => 'table_view'
-        ));
+        
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'activity_view_type',
+            'table_view'
+        );
         //@end@kiran@11022026
 
         $activity_type = 3;

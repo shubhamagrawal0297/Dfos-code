@@ -1024,6 +1024,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $activity_list_url = $audit_view_type == "tabular" ? "admin/web/formviaform/main/auditedforms-table-view":"admin/web/formviaform/main/auditedforms";
         //end@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
 
+        //@kiran@11022026#tableviewuisession
+        $activity_view_type = $this->session->userdata('activity_view_type');
+        if($activity_view_type && $activity_view_type == 'table_view'){
+            $activity_list_url = "admin/web/formviaform/main/auditedforms-table-view";
+        }
+        //end@kiran@11022026#tableviewuisession
+
         /*
         ** @mitesh@18102024 - reference_answer_id 
         */
@@ -1806,6 +1813,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($api_responsedata->is_final_audited) :
                 //$previous_url = "admin/web/formviaform/main/auditedform/detail/new/" . ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id); //@mitesh@30072024 - added ternary condition here to check if linked main audit found from response else append main audit id 
                 $previous_url = "admin/web/formviaform/tasktome/secondary-form-list"; //@mitesh@19012026#Confirmed with kiran and harshit for this to resovle solex issue
+
+                //@kiran@11022026#tableviewuisession
+                $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
+                if($secondary_form_view_type && $secondary_form_view_type == 'table_view'){
+                    $previous_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
+                }
+                //end@kiran@11022026#tableviewuisession
+
             endif;
             //vipin@11Apr2024
             if (!empty($redirect_url)) {
