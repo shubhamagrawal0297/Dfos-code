@@ -111,7 +111,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
 
                 <div class="m-portlet__body">
                     <div class="row ">
-                        <div class="col-md-8">
+                        <div class="col-md-6">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
                                     Bot Name
@@ -119,7 +119,22 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                 <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" required="">
                             </div>
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-6">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Bot Type
+                                </label>
+                                <select class="form-control m-input" id="bot_type" name="bot_type" required="">
+                                    <option value="">Select Bot Type</option>
+                                    <option value="On Submission" <?= isset($edit_data) && $edit_data->bot_type == 'On Submission' ? 'selected' : ''; ?>>On Submission</option>
+                                    <option value="Auto Run" <?= isset($edit_data) && $edit_data->bot_type == 'Auto Run' ? 'selected' : ''; ?>>Auto Run</option>
+                                    <option value="Iot" <?= isset($edit_data) && $edit_data->bot_type == 'IoT' ? 'selected' : ''; ?>>IoT</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col-md-12">
                             <div class=" form-group ">
                                 <label>Bot Description</label>
                                 <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
