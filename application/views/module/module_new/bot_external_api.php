@@ -124,7 +124,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                 <label for="url" class="form-label">
                                     Bot Type
                                 </label>
-                                <select class="form-control m-input" id="bot_type" name="bot_type" required="">
+                                <select class="form-control m-input" id="bot_type" name="api_type" required="">
                                     <option value="">Select Bot Type</option>
                                     <option value="On Submission" <?= isset($edit_data) && $edit_data->bot_type == 'On Submission' ? 'selected' : ''; ?>>On Submission</option>
                                     <option value="Auto Run" <?= isset($edit_data) && $edit_data->bot_type == 'Auto Run' ? 'selected' : ''; ?>>Auto Run</option>
@@ -179,6 +179,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         <th>Name</th>
                         <th>Descrption</th>
                         <th>Dag run id</th>
+                        <th>Type</th>
                         <th>URL</th>
                     </tr>
                 </thead>
@@ -224,6 +225,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         <td><?=$fileName;?></td>
                         <td><?=$value->description;?></td>
                         <td><?= $value->dag_run_id; ?></td>
+                        <td><?= $value->bot_type; ?></td>
                         <td><?= $burl . 'api/v1/dags/'.$fileName.'/dagRuns' ?></td>
                     </tr>
                     <?php

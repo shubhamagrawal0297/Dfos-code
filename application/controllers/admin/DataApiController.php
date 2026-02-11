@@ -1609,6 +1609,7 @@ PHP;
         
         $api_name        = $this->input->post("api_url");
         $api_description = $this->input->post("api_description");
+        $bot_type        = $this->input->post("api_type");
         $code            = $this->input->post("code");
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
@@ -1644,6 +1645,7 @@ PHP;
         $insert_data = array(
             "name"        => $api_name,
             "description" => $api_description,
+            "bot_type"    => $bot_type,
             "query"       => $code,
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
             "company_id"     => $this->company_id ?? 0,    // replace with your session value
@@ -1716,7 +1718,14 @@ PHP;
             }
 
             // API endpoint
-            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            if($bot_type == 'Auto Run'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else if($bot_type == 'Iot'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else {
+                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            }
+            
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
             // cURL init
@@ -1882,7 +1891,13 @@ PHP;
             }
 
             // API endpoint
-            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            if($bot_type == 'Auto Run'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else if($bot_type == 'Iot'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else {
+                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            }
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
             // cURL init
