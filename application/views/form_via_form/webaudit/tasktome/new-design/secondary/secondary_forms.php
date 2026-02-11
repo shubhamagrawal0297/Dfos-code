@@ -283,13 +283,13 @@ table.dataTable.no-footer{
 
                         $url_pending = site_url(
                             "admin/web/formviaform/main/formfields/".$value->fvf_main_form_id
-                        )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
+                        )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary&is_detailbtn_form=1";
 
                         if ($value->is_section_wise_audit) {
                             if ($value->is_section_show) {
                                 $url_pending = site_url(
                                     "admin/web/formviaform/main/section/".$value->fvf_main_form_id
-                                )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary";
+                                )."?linked_mainaudit_id=".$value->linked_mainaudit_id."&redirect=tasktome_secondary&is_detailbtn_form=1";
                             }
                             if ($value->fvf_section_id && !$value->is_section_show) {
                                 $url_pending .= "&fvf_section_id=".$value->fvf_section_id;
