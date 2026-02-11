@@ -271,7 +271,8 @@
 			path: newUrl
 		}, '', newUrl);
 		//End-@mitesh-04062024 - Bind filter data in URL
-
+		console.log(newUrl);
+		document.getElementById('switchToTabularView').href = newUrl.replace('approval/audit-list-table-view', 'approval/audit-list'); // Update Tabular view URL based on filters
 		// $('.loadMore').hide();
 		xhr = $.ajax({
 			type: 'POST',
@@ -354,6 +355,11 @@
 		$('#exampleBulkAuditRejectModal').modal('show');
 		// The actual approval logic will be handled in the form submission of the modal
 	});
+
+	const queryString = window.location.search;
+	if(queryString.includes('filter_status')) {
+		document.getElementById('switchToTabularView').href = document.getElementById('switchToTabularView').href + queryString; // Append existing query string to Tabular view URL
+	}
 </script>
 <?php
 //@mitesh@10062025#Activity_List_Image_Preview

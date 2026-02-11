@@ -1143,6 +1143,7 @@ class Form_audit_model extends CI_Model
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         $this->db->join('users ur', 'ur.user_id = a.user_id', 'LEFT');
         $this->db->join('users ar', 'ar.user_id = a.approver_id', 'LEFT');
+        $this->db->join('form_via_form_main_audits a2', 'a2.linked_mainaudit_id = a.fvf_main_audit_id AND a2.deleted_at = "0000-00-00 00:00:00"', 'LEFT'); //@bhavesh@11022026 - area filter for secondary form audit
         $this->db->where("a.module_id", $arg->module_id);
         //$this->db->where("a.is_secondary_audit", 0);//@kiran@07062024#sequenceapproval Enabled for secondary form
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
@@ -1273,6 +1274,7 @@ class Form_audit_model extends CI_Model
             endif;
             if (isset($filter_json_ex->area) && $filter_json_ex->area) :
                 $this->db->or_where('a.area_id', $filter_json_ex->area);
+                $this->db->or_where('a2.area_id', $filter_json_ex->area); //@bhavesh@11022026 - area filter for secondary form audit
             endif;
             if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
                 $fromDate = date(
