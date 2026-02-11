@@ -5889,14 +5889,14 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     $staticFieldType = "Dropdown";
                     $staticRadioAnswers = [
-                        "Yes" => [
+                        "OK" => [  //@mitesh@11022025#Yes replaced with OK
                             'question' => [],
                             'is_notok_flag' => null,
                             'is_option_remark_required' => 0,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                             'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
                         ],
-                        "No" => [
+                        "NG" => [ //@mitesh@11022025#No replaced with NG
                             'question' => [],
                             'is_notok_flag' => null,
                             'is_option_remark_required' => 1,
@@ -6111,7 +6111,10 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                             $data->is_na = 0;
                             $data->is_answer_remark = 0;
-                            $data->image_attachment = 1;
+                            $data->image_attachment = 0;
+                            $data->enable_attachment = 2; //@mitesh@11022026#EnableAttachmentForTierIISupplierConfirmation
+                            $data->is_repeat_question = 1; //@mitesh@11022026#RepeatQuestionForTierIISupplierConfirmation
+                            $data->repeat_question_label = "Repeat Question"; //@mitesh@11022026#RepeatQuestionForTierIISupplierConfirmation
                             $data->show_external_view_flag = 0;
 
                             $data->is_improvement = 0;
@@ -6472,12 +6475,15 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->criticalPointMapping = 0; //Updated with 0 on 16072025 as confirmed with Shivam Rastogi //Enable Critical Point Mapping Check - FRD 302000 @mitesh@05092024 
                     $data->is_na = 0;
                     $data->is_answer_remark = 1;
-                    $data->image_attachment = 1; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
+                    $data->image_attachment = 0; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
+                    $data->enable_attachment = 2; //@mitesh@11022026#EnableAttachmentForGeneralHeighlights => 2 = Enable Attachment for with Non mandatory
                     $data->show_external_view_flag = 1;
                     $data->is_improvement = 0;
                     $data->is_number_value = 0;
                     $data->is_rnc = 0;
                     $data->is_info_display_view = '';
+                    $data->is_repeat_question = 1; //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
+                    $data->repeat_question_label = "Repeat Question"; //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
                     $questionID = $this->insertQuestion($data);
@@ -6525,7 +6531,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
                         else{
                             $staticDropDownAnswers = [
-                                "Yes" => [
+                                "OK " => [ //@mitesh@11022025#Yes replaced with OK
                                     'question' => [
                                         'question_name' => 'IPPT Conditions',
                                         'answer_type' => 'Checkbox',
@@ -6536,7 +6542,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                     'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                                 ],
-                                "No" => [
+                                "NG" => [ //@mitesh@11022025#No replaced with NG
                                     'question' => [],
                                     'is_notok_flag' => null,
                                     'is_option_remark_required' => 0,
@@ -7725,6 +7731,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             "qr_linked_question_id" => '',
             "radio_viewtype" => 0,
             "is_outrange_nc_enabled" => 0, //@kiran@25072025-Default off outrange NC flag
+            "is_repeat_question" => isset($data->is_repeat_question) ? $data->is_repeat_question : 0, //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
+            "repeat_question_label" => isset($data->repeat_question_label) ? $data->repeat_question_label : NULL, //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
+            "enable_attachment" => isset($data->enable_attachment) ? $data->enable_attachment : 0, //@mitesh@11022026#EnableAttachmentForGeneralHeighlights
             "created_at" => CURRENT_DATETIME
         );
 
