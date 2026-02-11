@@ -290,13 +290,13 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
                 $flag = true;
             }
         }
-        else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
+        // else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
+        // {
+        //     if($requestFrom != 'dashboard')
+        //     {
+        //         $flag = true;
+        //     }
+        // }
         else if($_SERVER['HTTP_HOST'] == 'staging.dfos.co')
         {
             if($requestFrom != 'dashboard')
