@@ -98,7 +98,7 @@ $(document).ready(function () {
         lengthChange: false,
         info: false,
         paging: true,
-        pageLength: 50,
+        pageLength: 100,
         dom: '<"top"f>rt<"bottom"p>'
     });
     // Move default search box to custom container
