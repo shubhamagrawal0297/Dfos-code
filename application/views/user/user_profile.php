@@ -37,10 +37,12 @@ $this->load->view("layout/header");
 							</h3>
 						</div>
 					</div>
+					<?php if($edit_data->user_role != 1):?>
 					<div style="float:right; margin-top:15px;">
                         <!-- <button type="button" class="btn btn-primary" id="btnAddUserGroup" style="float:right;margin-bottom: 4px;margin-left: 10px;"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;Manage Groups</button> -->
                         <a href="<?= site_url();?>admin/user/change-password" class="ml-2 btn btn-primary" title="Change Password">Change Password </a>
                     </div>
+					<?php endif;?>
 				</div>
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<!--begin::Form-->

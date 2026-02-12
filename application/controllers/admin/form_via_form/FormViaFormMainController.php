@@ -455,7 +455,12 @@ class FormViaFormMainController extends CI_Controller
         // #maulik#01-04-2024 add answer_prefix
         $fvf_form_main_question = $this->input->post("fvf_form_main_question");
         // add multiple selected questions #Maulik#18-03-2024
-        $fvf_form_main_question_str = implode(",", $fvf_form_main_question);
+        $fvf_form_main_question_str = 0;
+        if(!empty($fvf_form_main_question) && is_array($fvf_form_main_question)){
+            $fvf_form_main_question = array_filter($fvf_form_main_question);
+            $fvf_form_main_question_str = implode(",", $fvf_form_main_question);
+        }
+        
         //update is_display_resource #vipin@04Oct2023
         $is_display_resource = $this->input->post("is_display_resource");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");

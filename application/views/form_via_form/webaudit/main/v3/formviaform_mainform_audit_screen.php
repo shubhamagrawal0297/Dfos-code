@@ -1124,6 +1124,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let na_value = naValueSelector.val();
         let ansopdiv = $(".answer_extra_options_" + questionSelector);
 
+        //@mitesh@10022026#HideErrorLabelWhenClickOnNA
+        let questionType = $(".question_"+questionSelector).attr('type');
+        if(questionType == "text" || questionType == "email")
+        {
+            // find nearest question div and hide all error labels inside it
+            $(thiselement)
+                .closest('.question-div')
+                .find('label.error')
+                .hide();
+
+            // also remove error class from inputs
+            $(thiselement)
+                .closest('.question-div')
+                .find('.error')
+                .removeClass('error');
+        }
+        else if(questionType == "radio")
+        {
+            $("#radio-button-error"+questionSelector).hide();
+        }
+        //end@mitesh@10022026#HideErrorLabelWhenClickOnNA
 
         if (na_value != 0) {
             naValueSelector.val(0);
@@ -2887,6 +2908,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#fvfAuditForm").submit(); // Triggers the submit event
         });
 
+        //@mitesh@10022026#ScrollToTopIfError - Once radio is clicked the error message should be hide
+        $(".radioInput").on("click", function() {
+            let redioSelector = $(this).attr('data-radioid');
+            $("#radio-button-error" + redioSelector).hide();
+        });
+        $(".DynamicSelect").on("change", function() {
+            if($(this).val())
+            {
+                let selector = $(this).attr('id');
+                $("#" + selector+"-error").hide();
+            }
+        });
+
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
             is_error = 0;
             event.preventDefault();
@@ -2966,19 +3000,33 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 var uniqueArray = [...new Set(allRadioIds)];
                 var is_na = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
+                    var firstErrorElement = null; //@mitesh@10022026#ScrollToTopIfError
+
                     for (var i = 0; i < uniqueArray.length; i++) {
                         $('#radio-button-error' + uniqueArray[i]).hide();
                         is_na = $('#is_na_id_' + uniqueArray[i]).val();
                         if (is_na == 0) {
                             var radioGroupChecked = $('.radioid_' + uniqueArray[i] + ':checked').length > 0;
                             if (!radioGroupChecked) {
-                                $('#radio-button-error' + uniqueArray[i]).show();
+                                var errorEl = $('#radio-button-error' + uniqueArray[i]); //@mitesh@10022026#ScrollToTopIfError
+                                errorEl.show();
                                 is_error = 1;
                                 event.preventDefault();
+                                // store first error only
+                                if (!firstErrorElement) {
+                                    firstErrorElement = errorEl;
+                                }
                                 // alert("Please select an option for radioId110519.");
                                 // isValid = false;
                             }
                         }
+                    }
+
+                    // scroll after loop //@mitesh@10022026#ScrollToTopIfError
+                    if (firstErrorElement) {
+                        $('html, body').animate({
+                            scrollTop: firstErrorElement.offset().top - 200 // adjust gap if needed
+                        }, 500);
                     }
                 }
 

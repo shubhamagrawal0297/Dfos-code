@@ -3879,10 +3879,18 @@ class UserController extends CI_Controller
     // @maulik@30092024 ##changePasswordNewForm
     public function changePassword()
     {
+        //@kiran@10022026 - ##Super Admin can't change password
+        if(isset($this->session->userdata("is_user_logged_in")['USER_ROLE']) && $this->session->userdata("is_user_logged_in")['USER_ROLE'] == 1){
+            redirect("/admin/dashboard");
+        }
+        //end@kiran
+
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
 
             $data['user_id'] = $user_id;
+
+            $data['user_id_new'] = $this->Sitefunction->encrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
             $token = generate_csrf_token("custom_csrf_token_user_controller");
             $data['csrf'] = $token;
@@ -3893,6 +3901,12 @@ class UserController extends CI_Controller
 
     public function changePasswordStore()
     {
+        //@kiran@10022026 - ##Super Admin can't change password
+        if(isset($this->session->userdata("is_user_logged_in")['USER_ROLE']) && $this->session->userdata("is_user_logged_in")['USER_ROLE'] == 1){
+            redirect("/admin/dashboard");
+        }
+        //end@kiran
+
         //Validate CSRF token
         validateCsrf("custom_csrf_token_user_controller");
 
@@ -3910,6 +3924,8 @@ class UserController extends CI_Controller
             }
         }
         //@end
+        
+        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($new_password && $old_password && $confirm_password) {
             $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
