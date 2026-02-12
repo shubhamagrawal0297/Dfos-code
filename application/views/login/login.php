@@ -160,7 +160,7 @@ $login_logo = $logo_data['login_logo'];
 						<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[3px] cursor-pointer">Sign Up</span></a>
 					</p>
 					<p class="text-center text-[#E0E0E0] my-[20px]">
-						<a href="https://www.dfos.ai/privacy-policy" target="_blank"><span class="ml-[10px] cursor-pointer" style="text-decoration: underline; text-decoration-thickness: 2px">Privacy Policy.</span></a>
+						<a href="https://www.dfos.ai/privacy-policy" target="_blank"><span class="ml-[10px] cursor-pointer" style="text-decoration: underline; text-decoration-thickness: 2px">Privacy Policy</span></a>
 					</p>
 				</div>
 			</div>
