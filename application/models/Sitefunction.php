@@ -2512,7 +2512,6 @@ class SiteFunction extends CI_Model
 
         // If already in table view, redirect
         if ($current_view_type && $current_view_type == 'table_view' && $default_switch_value == 'card_view' && !$is_uiSwitch) {
-            echo "Hi";die();
             $table_view_url = "";
             if($session_key == 'secondary_form_view_type'){
                 $table_view_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
