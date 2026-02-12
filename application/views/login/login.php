@@ -22,6 +22,42 @@ $login_logo = $logo_data['login_logo'];
 			margin: 2%;
 			background: white;
 		}
+		@media (max-width: 1152px) {
+			.md\:pt-\[30px\] {
+				padding-top: 0px !important;
+			}
+			.md\:mt-\[40px\], .margtp-20 {
+				margin-top: 20px !important;
+			}
+			.mt-\[20px\] {
+				margin-top: 15px !important;
+			}
+			.mt-\[30px\] {
+				margin-top: 10px !important;
+			}
+			.my-\[20px\] {
+				margin-top: 15px !important;
+				margin-bottom: 5px !important;
+			}
+		}
+		@media (max-width: 960px) {
+			.md\:pt-\[30px\] {
+				padding-top: 0px !important;
+			}
+			.md\:mt-\[40px\], .margtp-20 {
+				margin-top: 20px !important;
+			}
+			.mt-\[20px\] {
+				margin-top: 15px !important;
+			}
+			.mt-\[30px\] {
+				margin-top: 10px !important;
+			}
+			.my-\[20px\] {
+				margin-top: 15px !important;
+				margin-bottom: 5px !important;
+			}
+		}
 	</style>
 </head>
 <!-- end::Head -->
@@ -66,7 +102,7 @@ $login_logo = $logo_data['login_logo'];
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
-						<div class="relative w-full  mx-auto">
+						<div class="relative w-full  mx-auto margtp-20">
 							<input
 								type="text"
 								name="email"
