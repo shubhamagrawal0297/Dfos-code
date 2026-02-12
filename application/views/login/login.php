@@ -121,8 +121,8 @@ $login_logo = $logo_data['login_logo'];
 					<div
 						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
 						<button
-							type="submit" class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase">
-							Sign in
+							type="submit" class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px]">
+							Sign In
 						</button>
 					</div>
 				</form>
