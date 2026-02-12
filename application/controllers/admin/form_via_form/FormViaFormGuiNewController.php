@@ -193,6 +193,7 @@ class FormViaFormGuiNewController extends CI_Controller
             "start" => $start,
             "user_id" => $this->user_id,
             "user_role" => $this->user_role,
+            "department" => $this->department
         ];
         $formList = $this->FormViaFormMainModel->formViaFormNewMainGuiTypeListNew($arg_main, $sort_order, $reference_form_id);
         // Get filtered data
