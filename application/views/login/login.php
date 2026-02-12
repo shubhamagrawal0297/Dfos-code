@@ -163,6 +163,9 @@ $login_logo = $logo_data['login_logo'];
 					Don’t have an account yet ?
 					<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[10px] cursor-pointer">Sign Up</span></a>
 				</p>
+				<p class="text-center text-[#E0E0E0] my-[20px] w-full md:w-full max-w-[500px] mx-auto" style="position: absolute; bottom: 0;">
+					<a href="https://www.dfos.ai/privacy-policy" target="_blank"><span class="ml-[10px] cursor-pointer">By continuing, you agree to our Privacy Policy.</span></a>
+				</p>
 			</div>
 		</div>
 	</div>
