@@ -22,62 +22,21 @@ $login_logo = $logo_data['login_logo'];
 			margin: 2%;
 			background: white;
 		}
-		@media (max-width: 1152px) {
-			.md\:pt-\[30px\] {
-				padding-top: 0px !important;
-			}
-			.md\:mt-\[40px\], .margtp-20 {
-				margin-top: 20px !important;
-			}
-			.mt-\[20px\] {
-				margin-top: 15px !important;
-			}
-			.mt-\[30px\] {
-				margin-top: 10px !important;
-			}
-			.my-\[20px\] {
-				margin-top: 15px !important;
-				margin-bottom: 5px !important;
-			}
-		}
-		@media (max-width: 960px) {
-			.md\:pt-\[30px\] {
-				padding-top: 0px !important;
-			}
-			.md\:mt-\[40px\], .margtp-20 {
-				margin-top: 20px !important;
-			}
-			.mt-\[20px\] {
-				margin-top: 15px !important;
-			}
-			.mt-\[30px\] {
-				margin-top: 10px !important;
-			}
-			.my-\[20px\] {
-				margin-top: 15px !important;
-				margin-bottom: 5px !important;
-			}
-		}
 	</style>
 </head>
 <!-- end::Head -->
 
 <body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
 	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:75?>%]" />
+		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center">
+			<div class="flex justify-center mt-[50px]">
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:50?>%]" />
 			</div>
-			<!-- <div class="flex justify-center text-[14px] lg:text-[18px] 2xl:text-[18px] text-[#0f27a4] font-medium mt-[5px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div> -->
-			<div class="mt-[40px] flex justify-center">
+			<div class="mt-[35px] flex justify-center">
 				<img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
+					src="<?= site_url(); ?>assets/login/media/DFOS_Login_Left_Optimized.svg"
 					alt=""
-					class="w-[75%]" />
+					class="w-[100%]" style="width: 100%;height:84vh;" />
 			</div>
 		</div>
 		<div class="bg-[#1e3e9e] min-h-screen flex items-center justify-center">
@@ -88,14 +47,14 @@ $login_logo = $logo_data['login_logo'];
 						alt=""
 						class="h-[70px]" />
 				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
+				<div class="text-white text-center pt-[0px] md:pt-[0px]">
 					<p
 						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Hello!!
+						Sign In to Df-OS
 					</p>
-					<p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
-						Sign In
-					</p>
+					<!-- <p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
+						Sign In to Df-OS
+					</p> -->
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
 
@@ -195,13 +154,15 @@ $login_logo = $logo_data['login_logo'];
 						<p class="ml-[10px]">Outlook</p>
 					</a>
 				</div>
-				<p class="text-center text-[#E0E0E0] my-[20px]">
-					Don’t have an account yet ?
-					<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[10px] cursor-pointer">Sign Up</span></a>
-				</p>
-				<p class="text-center text-[#E0E0E0] my-[20px] w-full md:w-full max-w-[500px] mx-auto" style="position: absolute; bottom: 0;">
-					By continuing, you agree to our<a href="https://www.dfos.ai/privacy-policy" target="_blank"><span class="ml-[10px] cursor-pointer" style="text-decoration: underline; text-decoration-thickness: 2px">Privacy Policy.</span></a>
-				</p>
+				<div class="flex justify-between items-center md:px-[20px]">
+					<p class="text-center text-[#E0E0E0] my-[20px]">
+						Don’t have an account?
+						<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[3px] cursor-pointer">Sign Up</span></a>
+					</p>
+					<p class="text-center text-[#E0E0E0] my-[20px]">
+						<a href="https://www.dfos.ai/privacy-policy" target="_blank"><span class="ml-[10px] cursor-pointer" style="text-decoration: underline; text-decoration-thickness: 2px">Privacy Policy.</span></a>
+					</p>
+				</div>
 			</div>
 		</div>
 	</div>
