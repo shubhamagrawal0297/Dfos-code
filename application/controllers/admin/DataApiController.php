@@ -2189,29 +2189,49 @@ PHP;
     // @mitesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $this->load->view("module/module_new/query_builder");
+        $mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
+        $data['mainForm'] = $mainForm;
+        
+        $this->load->view("module/module_new/query_builder", $data);
+    }
+    public function getSecondaryForms()
+    {
+        if ($this->input->is_ajax_request()) {
+            $main_form_id = $this->input->post('main_form_id');
+            $secondaryForms = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "linked_main_form"=>$main_form_id, "is_secondary"=>1, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name");
+            echo json_encode([
+                'status' => 'success',
+                'data'  => $secondaryForms
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ]);
+        }
     }
 
     public function generateQuery()
     {
         if ($this->input->is_ajax_request()) {
 
-            $form_id     = $this->input->post('form_id');
-            $identify_by = $this->input->post('identify_by');
-            $suffix      = $this->input->post('suffix');
-            $form_type  = $this->input->post('form_type'); // 'audit' or 'schedule'
+            $mainFormId         = $this->input->post('main_form');
+            $secondaryFormId    = $this->input->post('secondary_form');
+            $identify_by        = $this->input->post('identify_by');
+            $suffix             = $this->input->post('suffix');
+            $form_type          = $this->input->post('form_type'); // 'audit' or 'schedule'
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
 
             if($form_type == 'schedule'){
-                $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$form_id)->row()->fvf_main_form_name ?? "";
+                $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$mainFormId)->row()->fvf_main_form_name ?? "";
                 $cond = '';
                 $fields = $this->db->list_fields('fvf_schedule_combined');
                 foreach ($fields as $field) {
                     $cond .= "\n";
                     // echo $field . "<br>";
                     $columnName = $field . ($suffix ?? '');
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', str_replace(' ', '_', $columnName)); // Sanitize column name
                     $cond .= $field. ' AS ' . $columnName . ',';
                 }
                 $cond = rtrim($cond, ', ');
@@ -2220,7 +2240,7 @@ PHP;
                 // Example dynamic query generation
                 $query = "SELECT ".$cond." 
                 FROM `fvf_schedule_combined` 
-                WHERE fvf_main_form_id = ".$form_id." 
+                WHERE fvf_main_form_id = ".$mainFormId." 
                 AND schedule_deleted_at='0000-00-00 00:00:00'";
 
                 echo json_encode([
@@ -2229,10 +2249,20 @@ PHP;
                 ]);
             }else{
                 if($identify_by == 'universal_tag'){
-                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
+                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$mainFormId.' and universal_tag_question != "" group by universal_tag_question')->result();
                 } else {
-                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
+                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
                 }
+
+                $scond = '';
+                if($secondaryFormId){
+                    $scond = ' AND main_form_id = '.$secondaryFormId;
+                }
+                //echo 'SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id';exit;
+                $getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
+                $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
+                //echo '<pre>';print_r($getSecondaryForms);exit;
+                
                 
                 if(empty($questionList)){
                     echo json_encode([
@@ -2248,7 +2278,7 @@ PHP;
                     // Here you can build your query parts based on the question IDs
                     // For example, you might want to select these columns
 
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
                     $cond .= "\n";
                     if($identify_by == 'universal_tag'){
                         $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
@@ -2266,9 +2296,9 @@ PHP;
                 $cond = rtrim($cond, ', ');
 
                 // Sanitize main form name to be used as table alias
-                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
+                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $mainFormName)) . ($suffix ?? '');  // Append suffix if provided
                 
-                // Example dynamic query generation
+                // Example dynamic query generation using CTEs for main form and joining with secondary forms if they exist
                 $query = "
                             WITH `".$mainFormName."` AS (
                                 SELECT
@@ -2278,13 +2308,88 @@ PHP;
                                 ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
                                 ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
+                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').",
                                 ".$cond."
                                 FROM `fvf_combined`
-                                WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
+                                WHERE main_form_id = ".$mainFormId." AND deleted_at='0000-00-00 00:00:00'
                                 GROUP BY audit_id
                             )
-                            SELECT * FROM `".$mainFormName."`";
+                            ";
 
+                // If there are secondary forms, create CTEs for each of them
+                if(!empty($secondaryFormIds)){
+                    $query .= ", ";     // Add comma to separate CTEs if there are secondary forms
+
+                    // Loop through secondary forms and create CTEs for each
+                    foreach($secondaryFormIds as $index => $secId){
+                        $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
+                        // Get the form name for the secondary form ID
+                        $secFormName = array_filter($getSecondaryForms, function($item) use ($secId) {
+                            return $item['main_form_id'] == $secId;
+                        });
+                        $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
+                        $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                        // Get questions for the secondary form
+                        if($identify_by == 'universal_tag'){ // If identify_by is universal_tag, fetch universal_tag_question as well
+                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                        } else {
+                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        }
+                        // Build the select conditions for the secondary form based on its questions
+                        $secondaryCond = '';
+                        foreach($secondaryQuestionList as $question){   // Loop through questions of the secondary form to build select conditions
+                            $secondaryColumnName = $question->question_name . ($suffixSecondary ?? ''); // Column name with suffix for secondary form
+                            $secondaryColumnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secondaryColumnName)); // Sanitize column name for secondary form 
+                            $secondaryCond .= "\n";
+                            if($identify_by == 'universal_tag'){    // If identify_by is universal_tag, use universal_tag_question in CASE statement
+                                $secondaryCond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$secondaryColumnName."`, ";
+                            } else {
+                                $secondaryCond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$secondaryColumnName."`, ";
+                            }
+                        }
+                        $secondaryCond = rtrim($secondaryCond, ', ');   // Remove trailing comma and space from secondary form conditions.
+
+                        // Build the CTE for the secondary form
+                        $query .= "
+                                    `".$secFormName."` AS (
+                                        SELECT 
+                                        audit_id AS audit_id".$suffixSecondary.",
+                                        date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".$suffixSecondary.",
+                                        date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".$suffixSecondary.",
+                                        ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
+                                        ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
+                                        ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
+                                        ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
+                                        ".$secondaryCond."
+                                        FROM `fvf_combined` 
+                                        WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'
+                                        GROUP BY audit_id
+                                    )";
+                        if($index < count($secondaryFormIds) - 1){
+                            $query .= ", ";     // Add comma between CTEs except after the last one
+                        }
+                    }
+                }
+
+                $query .= "\n";
+                // Final select statement joining main form with secondary forms
+                $query .= "SELECT * FROM `".$mainFormName."`";
+                $query .= "\n";
+                if(!empty($secondaryFormIds)){
+                    foreach($secondaryFormIds as $index => $secId){
+                        $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
+                        // Get the form name for the secondary form ID
+                        $secFormName = array_filter($getSecondaryForms, function($item) use ($secId) {
+                            return $item['main_form_id'] == $secId;
+                        });
+                        $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
+                        $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                        // Assuming the join condition is based on linked_mainaudit_id and audit_id, adjust as necessary
+                        $query .= " LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".($suffixSecondary ?? '')." = `".$mainFormName."`.audit_id".($suffix ?? '');
+                        $query .= "\n";
+                    }
+                }
+                //echo '<pre>'; print_r($query);die;
                 // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
 
                 echo json_encode([
