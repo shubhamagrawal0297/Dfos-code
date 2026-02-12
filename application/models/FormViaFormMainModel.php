@@ -2781,6 +2781,11 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("flowdata !=", "");
         $this->db->where("fvf_main_form_name !=", "");
         $this->db->where("is_secondary", 0);
+
+        //@mitesh@12022026#For-HeroHMCLUser
+        if(isset($array_arg['department']) && $array_arg['department'] == "HMCL"){
+            $this->db->where_not_in("workflow_approve_status ", [2,3]); //2=Draft,3=Reject
+        }
         
         // Use a direct condition for the clone reference ID
         $this->db->where("clone_reference_id", $reference_form_id);

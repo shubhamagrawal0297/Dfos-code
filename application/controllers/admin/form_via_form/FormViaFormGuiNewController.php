@@ -4,6 +4,7 @@
 class FormViaFormGuiNewController extends CI_Controller
 {
 
+    private $department; //@mitesh@12022026#For-HeroHMCLUser
     public function __construct()
     {
         parent::__construct();
@@ -25,6 +26,7 @@ class FormViaFormGuiNewController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->department = $this->session->userdata("is_user_logged_in")['department']; //@mitesh@12022026#For-HeroHMCLUser
     }
 
     public function formViaFormGuiFlowNew()
@@ -177,6 +179,7 @@ class FormViaFormGuiNewController extends CI_Controller
             "user_id" => $this->user_id,
             "is_total" => 1,
             "user_role" => $this->user_role,
+            "department" => $this->department
         ];
         $totalRecords = $this->FormViaFormMainModel->formViaFormNewMainGuiTypeListNew($arg_total, $sort_order, $reference_form_id);
 
