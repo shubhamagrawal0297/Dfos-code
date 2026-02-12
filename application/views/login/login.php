@@ -29,10 +29,10 @@ $login_logo = $logo_data['login_logo'];
 <body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
 	<div class="block md:grid md:grid-cols-2 gap-4">
 		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center">
-			<div class="flex justify-center mt-[30px]">
+			<div class="flex justify-center mt-[50px]">
 				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:50?>%]" />
 			</div>
-			<div class="mt-[20px] flex justify-center">
+			<div class="mt-[30px] flex justify-center">
 				<img
 					src="<?= site_url(); ?>assets/login/media/DFOS_Login_Left_Optimized.svg"
 					alt=""
