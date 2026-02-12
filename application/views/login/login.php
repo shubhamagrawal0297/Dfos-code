@@ -28,24 +28,15 @@ $login_logo = $logo_data['login_logo'];
 
 <body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
 	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
+		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center">
 			<div class="flex justify-center mt-[30px]">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:60?>%]" />
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:50?>%]" />
 			</div>
-			<!-- <div class="flex justify-center text-[14px] lg:text-[18px] 2xl:text-[18px] text-[#0f27a4] font-medium mt-[5px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div> -->
-			<div class="mt-[40px] flex justify-center">
+			<div class="mt-[20px] flex justify-center">
 				<img
 					src="<?= site_url(); ?>assets/login/media/DFOS_Login_Left_Optimized.svg"
 					alt=""
 					class="w-[100%]" style="width: 100%;height:84vh;" />
-				<!-- <img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
-					alt=""
-					class="w-[75%]" /> -->
 			</div>
 		</div>
 		<div class="bg-[#1e3e9e] min-h-screen flex items-center justify-center">
@@ -56,7 +47,7 @@ $login_logo = $logo_data['login_logo'];
 						alt=""
 						class="h-[70px]" />
 				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
+				<div class="text-white text-center pt-[0px] md:pt-[0px]">
 					<p
 						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
 						Hello!!
