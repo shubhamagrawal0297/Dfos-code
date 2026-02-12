@@ -32,7 +32,7 @@ $login_logo = $logo_data['login_logo'];
 			<div class="flex justify-center mt-[50px]">
 				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:50?>%]" />
 			</div>
-			<div class="mt-[30px] flex justify-center">
+			<div class="mt-[35px] flex justify-center">
 				<img
 					src="<?= site_url(); ?>assets/login/media/DFOS_Login_Left_Optimized.svg"
 					alt=""
