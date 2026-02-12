@@ -54,7 +54,7 @@ $login_logo = $logo_data['login_logo'];
                         class="text-white text-center pt-[0px]">
                         <p
                             class="font-ubuntu text-[40px] md:text-[30px] 2xl:text-[40px] font-medium">
-                            Sign up
+                            Sign Up
                         </p>
                         <?php $this->load->view("layout/flash_messages"); ?>
                     </div>
@@ -153,7 +153,7 @@ $login_logo = $logo_data['login_logo'];
                         <div class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
                             <button
                                 type="submit"
-                                class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase">
+                                class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px]">
                                 Sign Up
                             </button>
                         </div>
