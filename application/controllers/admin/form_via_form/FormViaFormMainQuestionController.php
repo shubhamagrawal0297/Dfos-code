@@ -6251,10 +6251,33 @@ class FormViaFormMainQuestionController extends CI_Controller
                     ],
                     "OK - OPFI" => [
                         'question' => [
-                            'question_name' => 'Category of NCs',
-                            'answer_type' => 'Checkbox',
-                            'answer_values' => $staticCheboxValues,
-                            'is_notok_flag' => 1
+                            [
+                                'question_name' => 'Category of NCs',
+                                'answer_type' => 'Checkbox',
+                                'answer_values' => $staticCheboxValues,
+                                'is_notok_flag' => 1
+                            ],
+                            [
+                                'question_name' => 'Feasibility Study',
+                                'answer_type' => 'Textbox',
+                                'answer_values' => [],
+                                'is_notok_flag' => 0
+                            ],
+                            [
+                                'question_name' => 'Feasibility Status',
+                                'answer_type' => 'Dropdown',
+                                'answer_values' => 
+                                [
+                                    'Yes'=>[
+                                        'question_name' => 'Target Date',
+                                        'answer_type' => 'Date',
+                                        'answer_values' => [],
+                                        'is_notok_flag' => 0
+                                    ],
+                                    'No'=>[]
+                                ],
+                                'is_notok_flag' => 0
+                            ]
                         ],
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
@@ -7771,31 +7794,21 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $insertedOption = $this->Sitefunction->insertData("form_via_form_main_field_options", $insertOption);
 
-            if ($dvalue['question']) {
+            if (isset($dvalue['question']) && !empty($dvalue['question'])) {
                 foreach ($dvalue as $fvfKey => $fvfMainOptQue) {
                     if ($fvfKey == 'question') {
-                        $insertQuestion = array(
-                            "question_id" => $queAnswer->questionId,
-                            "option_id" => $insertedOption,
-                            "opt_question_name" => $fvfMainOptQue['question_name'],
-                            "answer_type" => $fvfMainOptQue['answer_type'],
-                            "scoring_min_range" => "",
-                            "scoring_max_range" => "",
-                            "scoring_step_range" => "",
-                            "opt_question_status" => 0,
-                            "image_attachment_mandatory" => 0,
-                        );
-
-                        $fvfMainOptQueId = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insertQuestion);
-
-                        foreach ($fvfMainOptQue['answer_values'] as $answer) {
-                            $insertAnswer = array(
-                                "ans_opt_question_name" => $answer,
-                                "ans_opt_question_value" => 0,
-                                "answer_type" => $fvfMainOptQue['answer_type'],
-                                "opt_question_id" => $fvfMainOptQueId
-                            );
-                            $inserted_option = $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options", $insertAnswer);
+                        //log_message("error","PQCS2:A = ".json_encode($fvfMainOptQue));
+                        if(isset($fvfMainOptQue[0]) && is_array($fvfMainOptQue[0]))
+                        {
+                            foreach($fvfMainOptQue as $singleQuestion)
+                            {
+                                //log_message("error","PQCS2:B = ".json_encode($singleQuestion));
+                                $this->addHiddenQuestionOptions($queAnswer,$insertedOption,$singleQuestion);
+                            }
+                        }
+                        else
+                        {
+                            $this->addHiddenQuestionOptions($queAnswer,$insertedOption,$fvfMainOptQue);
                         }
                     }
                 }
@@ -7805,6 +7818,42 @@ class FormViaFormMainQuestionController extends CI_Controller
         return true;
     }
     ##End of Code by Mitesh Panchal 08 April 2024
+
+    public function addHiddenQuestionOptions($queAnswer,$insertedOption,$fvfMainOptQue,$level=2,$inserted_option=NULL)
+    {
+        //log_message("error","PQCS2:C = ".json_encode($fvfMainOptQue));
+        $insertQuestion = array(
+            "question_id" => $queAnswer->questionId,
+            "option_id" => $level==2?$insertedOption:NULL,
+            "rel_opt_question_id" => $level==3?$insertedOption:NULL,
+            "rel_option_id" => $level==3?$inserted_option:NULL,
+            "opt_question_name" => $fvfMainOptQue['question_name'],
+            "answer_type" => $fvfMainOptQue['answer_type'],
+            "scoring_min_range" => "",
+            "scoring_max_range" => "",
+            "scoring_step_range" => "",
+            "opt_question_status" => 0,
+            "image_attachment_mandatory" => 0,
+        );
+
+        $fvfMainOptQueId = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insertQuestion);
+
+        foreach ($fvfMainOptQue['answer_values'] as $answer=>$nextLevelQuestion) {
+            $insertAnswer = array(
+                "ans_opt_question_name" => $answer,
+                "ans_opt_question_value" => 0,
+                "answer_type" => $fvfMainOptQue['answer_type'],
+                "opt_question_id" => $fvfMainOptQueId
+            );
+            $inserted_option = $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options", $insertAnswer);
+
+            //3rd level hidden question
+            if(!empty($nextLevelQuestion) && is_array($nextLevelQuestion)){
+                //log_message("error","PQCS2:D = ".json_encode($nextLevelQuestion));
+                $this->addHiddenQuestionOptions($queAnswer,$fvfMainOptQueId,$nextLevelQuestion,3,$inserted_option);
+            }
+        }
+    }
 
     public function PqcsNdpExcelUpload()
     {
