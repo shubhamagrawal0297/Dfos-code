@@ -1585,13 +1585,36 @@ PHP;
 
     public function validateCommandSafety($input) {
         $dangerousKeywords = [
-            'sudo', 'rm', 'import os', 'import subprocess', 
-            'import logging', 'subprocess', 'os.system'
+            // 'sudo', 'rm', 'import os', 'import subprocess', 
+            // 'import logging', 'subprocess', 'os.system'
+
+            'sudo' => 'contains',       // Match even if part of larger word
+            'rm' => 'exact',            // Only match standalone 'rm'
+            'import os' => 'exact',     // Multi-word exact match
+            'subprocess' => 'contains', // Match even if part of larger word
+            'os.system' => 'exact',
+            'import logging' => 'exact',
+            'os.system' => 'exact',
         ];
         
-        foreach ($dangerousKeywords as $keyword) {
-            if (stripos($input, $keyword) !== false) {
-                return false; // Dangerous keyword found
+        foreach ($dangerousKeywords as $keyword => $matchMode) {
+            // if (stripos($input, $keyword) !== false) {
+            //     return false; // Dangerous keyword found
+            // }
+
+            if ($matchMode === 'contains') {
+                // Match anywhere in the string (even as part of larger words)
+                if (stripos($input, $keyword) !== false) {
+                    return false;
+                }
+            } else {
+
+                // Create regex pattern with word boundaries
+                $pattern = '/\b' . preg_quote($keyword, '/') . '\b/i';
+                
+                if (preg_match($pattern, $input)) {
+                    return false; // Dangerous keyword found
+                }
             }
         }
         
