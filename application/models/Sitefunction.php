@@ -2511,7 +2511,8 @@ class SiteFunction extends CI_Model
         $current_view_type = $CI->session->userdata($session_key);
 
         // If already in table view, redirect
-        if ($current_view_type && $current_view_type == 'table_view') {
+        if ($current_view_type && $current_view_type == 'table_view' && $default_switch_value == 'card_view' && !$is_uiSwitch) {
+            echo "Hi";die();
             $table_view_url = "";
             if($session_key == 'secondary_form_view_type'){
                 $table_view_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
@@ -2525,8 +2526,8 @@ class SiteFunction extends CI_Model
             if($session_key == 'activity_view_type'){
                 $table_view_url = "admin/web/formviaform/main/auditedforms-table-view";
             }
-            //redirect(site_url($table_view_url));
-            //exit;
+            redirect(site_url($table_view_url));
+            exit;
         }
 
         // If UI switch triggered, update session

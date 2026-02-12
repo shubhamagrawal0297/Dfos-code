@@ -1811,16 +1811,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $this->module_id), "selected_page_id")[0] ?? "";
         if ($is_secondary_audit) :
             if ($api_responsedata->is_final_audited) :
+                
                 //$previous_url = "admin/web/formviaform/main/auditedform/detail/new/" . ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id); //@mitesh@30072024 - added ternary condition here to check if linked main audit found from response else append main audit id 
                 $previous_url = "admin/web/formviaform/tasktome/secondary-form-list"; //@mitesh@19012026#Confirmed with kiran and harshit for this to resovle solex issue
-
-                //@kiran@11022026#tableviewuisession
-                $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
-                if($secondary_form_view_type && $secondary_form_view_type == 'table_view'){
-                    $previous_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
-                }
-                //end@kiran@11022026#tableviewuisession
-
             endif;
             //vipin@11Apr2024
             if (!empty($redirect_url)) {
@@ -1971,6 +1964,18 @@ class FormViaFormWebAuditNewController extends CI_Controller
             http_response_code(200); //@kiran@19022025 - Bug : Open URL is not working
             $this->session->set_flashdata('success', $ajaxResponse['message']);
         }
+
+        //@kiran@11022026#tableviewuisession
+        $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
+        if (
+            isset($ajaxResponse['redirection_url']) &&
+            strpos($ajaxResponse['redirection_url'], 'tasktome/secondary-form-list') !== false &&
+            $secondary_form_view_type === 'table_view'
+        ) {
+            $ajaxResponse['redirection_url'] = 'admin/web/formviaform/tasktome/secondary-form-list-table-view';
+        }
+        //end@kiran@11022026#tableviewuisession
+        
         echo json_encode($ajaxResponse);
         die;
     }

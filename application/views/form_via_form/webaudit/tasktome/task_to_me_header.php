@@ -105,7 +105,7 @@
             //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
             $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
             $secondary_form_url = site_url()."admin/web/formviaform/tasktome/secondary-form-list";
-            if($secondary_form_view_type == "table_view"){
+            if($secondary_form_view_type && $secondary_form_view_type == "table_view"){
                 $secondary_form_url = site_url()."admin/web/formviaform/tasktome/secondary-form-list-table-view";   
             }
             //@end@kiran@11022026
@@ -120,7 +120,7 @@
             //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
             $nc_audit_view_type = $this->session->userdata('nc_audit_view_type');
             $nc_audit_url = site_url()."admin/web/formviaform/tasktome/nc-audit-list";
-            if($nc_audit_view_type == "table_view"){
+            if($nc_audit_view_type && $nc_audit_view_type == "table_view"){
                 $nc_audit_url = site_url()."admin/web/formviaform/tasktome/nc-audit-list-table-view";   
             }
             //@end@kiran@11022026
@@ -132,7 +132,7 @@
             //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
             $audit_approval_view_type = $this->session->userdata('audit_approval_view_type');
             $audit_approval_url = site_url()."admin/web/formviaform/tasktome/approval/audit-list";
-            if($audit_approval_view_type == "table_view"){
+            if($audit_approval_view_type && $audit_approval_view_type == "table_view"){
                 $audit_approval_url = site_url()."admin/web/formviaform/tasktome/approval/audit-list-table-view";   
             }
             //@end@kiran@11022026

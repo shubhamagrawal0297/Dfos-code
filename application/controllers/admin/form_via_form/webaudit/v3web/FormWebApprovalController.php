@@ -69,9 +69,18 @@ class FormWebApprovalController extends CI_Controller{
             $this->session->set_flashdata('error', 'Something went wrong.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        $redirectURL = "admin/web/formviaform/tasktome/approval/audit-list";
+
+        //@kiran@11022026#tableviewuisession
+        $audit_approval_view_type = $this->session->userdata('audit_approval_view_type');
+        if ($audit_approval_view_type && $audit_approval_view_type == 'table_view') {
+            $redirectURL = "admin/web/formviaform/tasktome/approval/audit-list-table-view";
+        }
+        //end@kiran@11022026#tableviewuisession
         
         $this->session->set_flashdata('success', 'Submitted Successfully');
-        redirect('admin/web/formviaform/tasktome/approval/audit-list');
+        redirect($redirectURL);
     }
 
     public function approvalDetail($fvf_main_audit_id){

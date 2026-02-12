@@ -1059,7 +1059,7 @@ if($module_id){
                         //@kiran@11022026#tableviewuisession - added activity view type check
                         $activity_view_type = $this->session->userdata('activity_view_type');
                         $activity_url = site_url()."admin/web/formviaform/main/auditedforms";
-                        if($activity_view_type == 'table_view'){
+                        if($activity_view_type && $activity_view_type == 'table_view'){
                             $activity_url = site_url()."admin/web/formviaform/main/auditedforms-table-view";
                         }
                         //end@kiran@11022026
