@@ -50,7 +50,7 @@ $login_logo = $logo_data['login_logo'];
 				<div class="text-white text-center pt-[0px] md:pt-[0px]">
 					<p
 						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Sign In to Df-OS
+						Sign In
 					</p>
 					<!-- <p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
 						Sign In to Df-OS
