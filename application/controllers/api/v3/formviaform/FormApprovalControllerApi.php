@@ -626,6 +626,10 @@ class FormApprovalControllerApi extends REST_Controller {
             }
             // end
 
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v3/formviaform/FormApprovalControllerApi.php > approvalSubmitNew_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             $approve_status_name  = $approve_status == 1 ? "Approved" : "Rejected";
             $response = [
                 'status' => 'success',
