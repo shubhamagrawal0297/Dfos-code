@@ -82,11 +82,11 @@ $this->load->view("layout/header");
 								<td id="mdskuth">
 									<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" name="id[]">
 									<div class="form-group">
-										<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" required />
+										<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" <?= !empty($edit_data) ? 'readonly' : 'required' ?>  />
 									</div>
 								</td>
 								<td id="mdskuth">
-									<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" required />
+									<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" <?= !empty($edit_data) ? 'readonly' : 'required' ?> />
 								</td>
 								<td id="minCol">
 									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required />
