@@ -1024,6 +1024,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $activity_list_url = $audit_view_type == "tabular" ? "admin/web/formviaform/main/auditedforms-table-view":"admin/web/formviaform/main/auditedforms";
         //end@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
 
+        //@kiran@11022026#tableviewuisession
+        $activity_view_type = $this->session->userdata('activity_view_type');
+        if($activity_view_type && $activity_view_type == 'table_view'){
+            $activity_list_url = "admin/web/formviaform/main/auditedforms-table-view";
+        }
+        //end@kiran@11022026#tableviewuisession
+
         /*
         ** @mitesh@18102024 - reference_answer_id 
         */
@@ -1634,7 +1641,21 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($api_responsedata->is_section_show) :
                 //redirect("admin/web/formviaform/main/section/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id ."&redirect=" .$redirect);
                 //@kiran@07052024 - Back button issue resolved
-                $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect;
+                
+                //@mitesh@13022026#KiranRedirectionIssue
+                $redirectToBackUrl = false;
+                if($backbtn)
+                {
+                    $checkBackBtnUrl = base64_decode($backbtn);
+                    if ($checkBackBtnUrl && strpos($checkBackBtnUrl, 'admin/web/formviaform/main/section') !== false)
+                    {
+                        $backUrl = $checkBackBtnUrl."&fvf_main_audit_id=".$api_responsedata->fvf_main_audit_id;
+                        $redirectToBackUrl = true;
+                    }
+                }
+                //end@mitesh@13022026#KiranRedirectionIssue-end
+                
+                $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect."&backbtn=".$backbtn;
                 if($audit_view_type)
                 {
                     $redirectionUrl .= "&view=".$audit_view_type;
@@ -1647,7 +1668,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
                     $ajaxResponse['redirect_from'] = 7;
-                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirectionUrl);
+
+                    //@mitesh@13022026#KiranRedirectionIssue - one more term condition added
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : ($redirectToBackUrl ? $backUrl : site_url($redirectionUrl));
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirectionUrl);
@@ -1804,6 +1827,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $this->module_id), "selected_page_id")[0] ?? "";
         if ($is_secondary_audit) :
             if ($api_responsedata->is_final_audited) :
+                
                 //$previous_url = "admin/web/formviaform/main/auditedform/detail/new/" . ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id); //@mitesh@30072024 - added ternary condition here to check if linked main audit found from response else append main audit id 
                 $previous_url = "admin/web/formviaform/tasktome/secondary-form-list"; //@mitesh@19012026#Confirmed with kiran and harshit for this to resovle solex issue
             endif;
@@ -1956,6 +1980,18 @@ class FormViaFormWebAuditNewController extends CI_Controller
             http_response_code(200); //@kiran@19022025 - Bug : Open URL is not working
             $this->session->set_flashdata('success', $ajaxResponse['message']);
         }
+
+        //@kiran@11022026#tableviewuisession
+        $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
+        if (
+            isset($ajaxResponse['redirection_url']) &&
+            strpos($ajaxResponse['redirection_url'], 'tasktome/secondary-form-list') !== false &&
+            $secondary_form_view_type === 'table_view'
+        ) {
+            $ajaxResponse['redirection_url'] = 'admin/web/formviaform/tasktome/secondary-form-list-table-view';
+        }
+        //end@kiran@11022026#tableviewuisession
+        
         echo json_encode($ajaxResponse);
         die;
     }

@@ -8859,6 +8859,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $counter++;
                 }
 
+                //@mitesh@12022026#Global_Tag_Static_Value
+                $globalTag = [
+                    'CTQ'=>'431',
+                    'CTP'=>'432',
+                    'P'=>'433'
+                ];
+
                 //Create new checksheet
                 $insertWorkFlow = [
                     "company_id" => $this->company_id,
@@ -8883,7 +8890,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "created_at" => CURRENT_DATETIME,
                     "parent_form_id" => $mainFormId,
                     "workflow_approve_status" => $workflow_approve_status, #3 = Draft
-                    "is_schedule_audit_form"=> 1
+                    "is_schedule_audit_form"=> 1,
+                    "global_tag_id"=> $globalTag[$type] //@mitesh@12022026#Global_Tag_Static_Value
                 ];
 
                 $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -9135,7 +9143,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "created_at" => CURRENT_DATETIME,
                             "parent_form_id" => $fvf_main_form_id,
                             "workflow_approve_status" => !$internal?($mainFormData->workflow_approve_status):3, #3 = Draft
-                            "is_schedule_audit_form" => 1
+                            "is_schedule_audit_form" => 1,
+                            "global_tag_id" => 430 //@mitesh@12022026#Global_Tag_Static_Value
                         ];
 
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
