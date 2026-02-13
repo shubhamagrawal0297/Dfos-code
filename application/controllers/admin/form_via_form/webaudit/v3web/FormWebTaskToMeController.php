@@ -558,10 +558,16 @@ class FormWebTaskToMeController extends CI_Controller
 
         $this->load->model("FormViaFormMainModel"); //@kiran@05022026 - Load model for getButtonURLquestionAnswerID function
 
-        // echo "<pre>";
-        // print_r();
-        // die;
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_detail', [
+        //@kiran@06022026#secondaryformnewui - New UI for secondary form screen
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+        $fileName = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_detail";
+        if($selected_theme == 2 && $filter_status != 2){
+            $fileName = "form_via_form/webaudit/tasktome/new-design/secondary/secondary_form_detail";
+        }
+        //end@kiran@06022026
+
+        $this->load->view($fileName, [
             'filter_status' => $filter_status,
             'secondaryFormList' => $data->forms,
             'main_form' => $formData->main_form,
