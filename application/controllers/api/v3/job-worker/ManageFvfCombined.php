@@ -722,8 +722,8 @@ class ManageFvfCombined extends REST_Controller {
 
     function getMissedAudits()
     {
-        // $moduleDepartment = 2; //For PQCS on Hero
-        $moduleDepartment = 0; //For Testing only
+        $moduleDepartment = 2; //For PQCS on Hero
+        // $moduleDepartment = 0; //For Testing only
         
         $query = "with cte1 AS  
                 (
