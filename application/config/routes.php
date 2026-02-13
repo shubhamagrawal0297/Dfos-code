@@ -3992,6 +3992,6 @@ $route['admin/web/formviaform/tasktome/approval/audit-list-table-view'] = 'admin
 //@bhavesh@10022026 - Area list
 $route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/FormTaskControllerApi/getAreaList';
 //@mitesh@13022026 - Create missing npd pqcs forms
-$route['admin/pqcs/create-missing-pqcs-forms'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_missing_pqcs_forms';
+//$route['admin/pqcs/create-missing-pqcs-forms'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_missing_pqcs_forms';
 ?>
 
