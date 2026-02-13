@@ -9428,7 +9428,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //ModuleId
 
         $query = "SELECT
-	            f1.company_id,f1.module_id,f1.fvf_main_form_id AS pqcs_2,f1.fvf_main_form_name
+	            f1.company_id,f1.module_id,f1.fvf_main_form_id,f1.fvf_main_form_name
                 FROM form_via_form_main_forms AS f1
                 WHERE f1.module_id IN
                 (
@@ -9447,9 +9447,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                     ORDER BY f1.module_id ASC;
                 ";
 
+        $query = "SELECT f1.company_id,f1.module_id,f1.fvf_main_form_id,f1.fvf_main_form_name 
+FROM form_via_form_main_forms AS f1
+WHERE f1.fvf_main_form_id = 9670";
+
         $results = $this->db->query($query)->result();
 
-        $questions = "SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = 9660 ";
+        $questions = "SELECT f.*,s.fvf_section_name FROM form_via_form_main_fields f 
+                                        JOIN form_via_form_main_sections s ON f.fvf_section_id = s.fvf_section_id
+                                        WHERE f.fvf_main_form_id = 9671";
+
         $questions = $this->db->query($questions)->result_array();
 
         foreach($results as $result)
@@ -9492,6 +9499,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
             if($fvfMainFormId)
             {
+                //Upadate node connector
+                $updateQuery = $this->db->query("UPDATE form_via_form_node_connector set `typeId` = $fvfMainFormId where fvf_main_form_id = ".$result->fvf_main_form_id);
+                
                 //Create Questions
                 foreach ($questions as $question) {
 
@@ -9508,6 +9518,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     $questionID = $this->Sitefunction->insertData("form_via_form_main_fields", $question);
                 }
+
+                echo "Form Created with ID = ".$fvfMainFormId."<br>";
             }
         }
     }
