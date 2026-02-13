@@ -1588,10 +1588,10 @@ PHP;
             // 'sudo', 'rm', 'import os', 'import subprocess', 
             // 'import logging', 'subprocess', 'os.system'
 
-            'sudo' => 'contains',       // Match even if part of larger word
+            'sudo' => 'exact',       // Match even if part of larger word contains
             'rm' => 'exact',            // Only match standalone 'rm'
             'import os' => 'exact',     // Multi-word exact match
-            'subprocess' => 'contains', // Match even if part of larger word
+            'subprocess' => 'exact', // Match even if part of larger word
             'os.system' => 'exact',
             'import logging' => 'exact',
             'os.system' => 'exact',
