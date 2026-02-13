@@ -103,7 +103,7 @@
                                 </label>
                                 <!-- <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required> -->
                                 <select class="form-control m-input m-select2" name="main_form" id="Mainform" placeholder="Select Main Form" required>
-                                    <option value="" disabled selected>Select Form ID</option>
+                                    <option value="" disabled selected></option>
                                     <?php foreach($mainForm as $form){ ?>
                                         <option value="<?= $form->fvf_main_form_id ?>"> (<?= $form->fvf_main_form_id ?>) <?= $form->fvf_main_form_name ?></option>
                                     <?php } ?>
@@ -116,9 +116,8 @@
                                     Secondary Form
                                 </label>
                                 <!-- <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required> -->
-                                <select class="form-control m-input m-select2" name="secondary_form" id="secondaryForm" placeholder="Select Secondary Form">
-                                    <option value="" disabled selected>Select Form ID</option>
-                                    
+                                <select class="form-control m-input m-select2" name="secondary_form[]" id="secondaryForm" placeholder="Select Secondary Form" multiple>
+                                    <!-- Options will be populated dynamically based on main form selection -->
                                 </select>
                             </div>
                         </div>
@@ -213,7 +212,7 @@
         width:"100%"
     }); 
     $('#secondaryForm').select2({
-        placeholder:"Select Main Form",
+        placeholder:"Select Secondary Form",
         width:"100%"
     }); 
     $('#generateQueryBtn').on('click', function () {
@@ -288,7 +287,7 @@
                 dataType: "json",
                 success: function (response) {
                     if (response.status === 'success') {
-                        let options = '<option value="" disabled selected>Select Secondary Form</option>';
+                        let options = '';
                         response.data.forEach(function(form){
                             options += `<option value="${form.fvf_main_form_id}"> (${form.fvf_main_form_id}) ${form.fvf_main_form_name}</option>`;
                         });
