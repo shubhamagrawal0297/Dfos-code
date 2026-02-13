@@ -4411,7 +4411,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
 
             // Get linked form id against main form id
-            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->result();
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "' ORDER BY fvf_main_form_id DESC LIMIT 1) ")->result();
             $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
 
             if(!$linkedFormID)
