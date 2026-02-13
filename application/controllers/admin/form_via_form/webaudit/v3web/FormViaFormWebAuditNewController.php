@@ -1647,7 +1647,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if($backbtn)
                 {
                     $checkBackBtnUrl = base64_decode($backbtn);
-                    if($checkBackBtnUrl && str_contains($checkBackBtnUrl, 'admin/web/formviaform/main/section'))
+                    if ($checkBackBtnUrl && strpos($checkBackBtnUrl, 'admin/web/formviaform/main/section') !== false)
                     {
                         $backUrl = $checkBackBtnUrl."&fvf_main_audit_id=".$api_responsedata->fvf_main_audit_id;
                         $redirectToBackUrl = true;
