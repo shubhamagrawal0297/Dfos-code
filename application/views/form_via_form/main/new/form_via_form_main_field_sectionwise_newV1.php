@@ -10333,4 +10333,12 @@ if (!$isQuestionCreationAvailable):
             // Trigger change event to update the UI
             dropdown.trigger('change');
         });
+
+    $(document).on('change', '[name^="futureTime_selected"]', function() {
+        var ques = $(this).closest('.timeOptionClass').attr('id').split('_')[1]; // Clear the input field when dropdown value changes
+        console.log(ques);
+        var selectedValue = $(this).prop('checked') ? 1 : 0; // Get the selected value (1 for Yes, 0 for No)
+        console.log(selectedValue);
+        $('[name="futureTime_selected[' + ques + ']"]').val(selectedValue);
+    });
 </script>

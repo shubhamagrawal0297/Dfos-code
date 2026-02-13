@@ -2385,7 +2385,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function formViaFormNewMainFieldStore()
     {
-        //echo '<pre>';print_r($_REQUEST);die();
+        echo '<pre>';print_r($_REQUEST);die();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $section_id = $this->input->post("section_id");
