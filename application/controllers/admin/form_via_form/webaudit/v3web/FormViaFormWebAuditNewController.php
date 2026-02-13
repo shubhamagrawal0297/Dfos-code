@@ -1634,7 +1634,21 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($api_responsedata->is_section_show) :
                 //redirect("admin/web/formviaform/main/section/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id ."&redirect=" .$redirect);
                 //@kiran@07052024 - Back button issue resolved
-                $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect;
+                
+                //@mitesh@13022026#KiranRedirectionIssue
+                $redirectToBackUrl = false;
+                if($backbtn)
+                {
+                    $checkBackBtnUrl = base64_decode($backbtn);
+                    if($checkBackBtnUrl && str_contains($checkBackBtnUrl, 'admin/web/formviaform/main/section'))
+                    {
+                        $backUrl = $checkBackBtnUrl."&fvf_main_audit_id=".$api_responsedata->fvf_main_audit_id;
+                        $redirectToBackUrl = true;
+                    }
+                }
+                //end@mitesh@13022026#KiranRedirectionIssue-end
+                
+                $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect."&backbtn=".$backbtn;
                 if($audit_view_type)
                 {
                     $redirectionUrl .= "&view=".$audit_view_type;
@@ -1647,7 +1661,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
                     $ajaxResponse['redirect_from'] = 7;
-                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirectionUrl);
+
+                    //@mitesh@13022026#KiranRedirectionIssue - one more term condition added
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : ($redirectToBackUrl ? $backUrl : site_url($redirectionUrl));
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirectionUrl);
