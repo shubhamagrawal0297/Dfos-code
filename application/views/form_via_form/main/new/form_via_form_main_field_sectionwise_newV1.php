@@ -7718,7 +7718,9 @@ if (!$isQuestionCreationAvailable):
 <script>
     //@mitesh@11022025 - To prevent multiple click of submit button at same time 
     $(document).ready(function() {
-        $("#submitBtn").click(function() {
+        $("#submitBtn").click(function(e) {
+            e.preventDefault(); // Prevent the default form submission
+
             var btn = $(this);
             btn.prop("disabled", true); // Disable the button
             setTimeout(function() {
@@ -10340,5 +10342,17 @@ if (!$isQuestionCreationAvailable):
         var selectedValue = $(this).prop('checked') ? 1 : 0; // Get the selected value (1 for Yes, 0 for No)
         console.log(selectedValue);
         $('[name="futureTime_selected[' + ques + ']"]').val(selectedValue);
+
+        // Create or update hidden field
+        var hiddenField = $('[name="futureTime_selected_submitted[' + ques + ']"]');
+        if (hiddenField.length === 0) {
+            hiddenField = $('<input>')
+                .attr('type', 'hidden')
+                .attr('name', 'futureTime_selected_submitted[' + ques + ']')
+                .val(selectedValue);
+            $(this).closest('#questionForm').append(hiddenField);
+        } else {
+            hiddenField.val(selectedValue);
+        }
     });
 </script>
