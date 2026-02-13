@@ -1721,7 +1721,7 @@ PHP;
             if($bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
             } else if($bot_type == 'Iot'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
             } else {
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
             }
@@ -1894,7 +1894,7 @@ PHP;
             if($data->bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
             } else if($data->bot_type == 'Iot'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
             } else {
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
             }
