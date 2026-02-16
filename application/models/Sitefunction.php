@@ -2502,4 +2502,40 @@ class SiteFunction extends CI_Model
         }
         return false;
     }
+
+    //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+    function handleViewTypeTableUISession($session_key, $default_switch_value = 'card_view') {
+        $CI =& get_instance();
+        
+        $is_uiSwitch = $CI->input->get("is_uiSwitch");
+        $current_view_type = $CI->session->userdata($session_key);
+
+        // If already in table view, redirect
+        if ($current_view_type && $current_view_type == 'table_view' && $default_switch_value == 'card_view' && !$is_uiSwitch) {
+            $table_view_url = "";
+            if($session_key == 'secondary_form_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
+            }
+            if($session_key == 'nc_audit_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/nc-audit-list-table-view";
+            }
+            if($session_key == 'audit_approval_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/approval/audit-list-table-view";
+            }
+            if($session_key == 'activity_view_type'){
+                $table_view_url = "admin/web/formviaform/main/auditedforms-table-view";
+            }
+            redirect(site_url($table_view_url));
+            exit;
+        }
+
+        // If UI switch triggered, update session
+        if ($is_uiSwitch) {
+            $CI->session->set_userdata([
+                $session_key => $default_switch_value
+            ]);
+        }
+    }
+    //end@kiran@11022026#tableviewuisession
+
 }

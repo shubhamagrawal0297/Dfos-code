@@ -1055,7 +1055,16 @@ if($module_id){
 
                 <?php if ($activityDynamicName->is_display) { ?>
                     <li class="m-menu__item m-menu__item--bottom-1 fvfactivity-menu" aria-haspopup="true">
-                        <a href="<?= site_url(); ?>admin/web/formviaform/main/auditedforms" class="m-menu__link">
+                        <?php
+                        //@kiran@11022026#tableviewuisession - added activity view type check
+                        $activity_view_type = $this->session->userdata('activity_view_type');
+                        $activity_url = site_url()."admin/web/formviaform/main/auditedforms";
+                        if($activity_view_type && $activity_view_type == 'table_view'){
+                            $activity_url = site_url()."admin/web/formviaform/main/auditedforms-table-view";
+                        }
+                        //end@kiran@11022026
+                        ?>
+                        <a href="<?= $activity_url; ?>" class="m-menu__link">
 
                             <span class="m-menu__item-here"></span>
                             <img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg" alt="<?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>" class="m-menu__link-icon m-menu__link-icon-img">

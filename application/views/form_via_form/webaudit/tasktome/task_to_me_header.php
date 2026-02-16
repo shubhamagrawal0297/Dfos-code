@@ -101,16 +101,43 @@
             <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="btn btn-secondary <?= $activebtn == 'nc-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_secondaryform)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/secondary-form-list" class="btn btn-secondary <?= $activebtn == 'secondary-form-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_secondaryform ?></a>
+            <?php 
+            //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+            $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
+            $secondary_form_url = site_url()."admin/web/formviaform/tasktome/secondary-form-list";
+            if($secondary_form_view_type && $secondary_form_view_type == "table_view"){
+                $secondary_form_url = site_url()."admin/web/formviaform/tasktome/secondary-form-list-table-view";   
+            }
+            //@end@kiran@11022026
+            ?>
+            <a href="<?= $secondary_form_url; ?>" class="btn btn-secondary <?= $activebtn == 'secondary-form-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_secondaryform ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_subform)) { ?>
             <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/sub-form-list" class="btn btn-secondary <?= $activebtn == 'sub-form-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_subform ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_nc_audit)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list" class="btn btn-secondary <?= $activebtn == 'nc-audit-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_audit ?></a>
+            <?php
+            //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+            $nc_audit_view_type = $this->session->userdata('nc_audit_view_type');
+            $nc_audit_url = site_url()."admin/web/formviaform/tasktome/nc-audit-list";
+            if($nc_audit_view_type && $nc_audit_view_type == "table_view"){
+                $nc_audit_url = site_url()."admin/web/formviaform/tasktome/nc-audit-list-table-view";   
+            }
+            //@end@kiran@11022026
+            ?>
+            <a href="<?= $nc_audit_url; ?>" class="btn btn-secondary <?= $activebtn == 'nc-audit-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_audit ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_audit_approval)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/approval/audit-list" class="btn btn-secondary <?= $activebtn == 'audit_approvals' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_audit_approval ?></a>
+            <?php   
+            //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+            $audit_approval_view_type = $this->session->userdata('audit_approval_view_type');
+            $audit_approval_url = site_url()."admin/web/formviaform/tasktome/approval/audit-list";
+            if($audit_approval_view_type && $audit_approval_view_type == "table_view"){
+                $audit_approval_url = site_url()."admin/web/formviaform/tasktome/approval/audit-list-table-view";   
+            }
+            //@end@kiran@11022026
+            ?>
+            <a href="<?= $audit_approval_url; ?>" class="btn btn-secondary <?= $activebtn == 'audit_approvals' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_audit_approval ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_nc_approval)) { ?>
             <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-approval-list" class="btn btn-secondary <?= $activebtn == 'nc_approvals' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_approval ?></a>

@@ -80,6 +80,14 @@ class FormWebActivityController extends CI_Controller{
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'activity_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
+
         $activity_type = 3;
         $activebtn = 'activity-list';
         if($is_draft == 1){
@@ -101,6 +109,14 @@ class FormWebActivityController extends CI_Controller{
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
+        
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'activity_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
+
         $activity_type = 3;
         $activebtn = 'activity-list';
         if($is_draft == 1){
