@@ -2614,7 +2614,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@bhavesh@05022025 - Future time selection for Time answer type
         $is_future_time = $this->input->post("futureTime_selected");
-
+        $is_future_time_submitted = $this->input->post("futureTime_selected_submitted");
+        
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -2801,9 +2802,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
                 //"customized_question_view" => $customized_question_view[$qkey] ? $customized_question_view[$qkey] : 0, //@mitesh@24112025#QuestionScreenCustomizedUI
                 //"customized_question_ui_value" => $customized_question_ui_value[$qkey] ? $customized_question_ui_value[$qkey] : null, //@mitesh@24112025#QuestionScreenCustomizedUI
-
-                "is_future_time" => $is_future_time[$qkey] ? 1 : 0, //@bhavesh@05022025 - Future time selection for Time answer type
             );
+
+            if(isset($is_future_time_submitted[$qkey])){
+                $insert_question['is_future_time'] = $is_future_time_submitted[$qkey] ?? 0;
+            }
+
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
 
@@ -3148,7 +3152,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->Sitefunction->deleteData("form_via_form_main_field_options", "fvf_main_field_id ", $ques_insert_id);
             }
         }
-
         //@kiran@17042025
         $logData = [
             "action" => "update",
