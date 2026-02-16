@@ -30,6 +30,10 @@ $this->load->view("layout/header");
 	#sample_2>thead>tr>th {
         word-break: break-all;
     }
+	.form-control[readonly] {
+		background-color: #e5e8eb !important;
+		cursor: not-allowed;
+	}
 
 </style>
 <div class="m-content">
