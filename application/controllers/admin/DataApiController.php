@@ -2283,7 +2283,7 @@ PHP;
                 if(empty($questionList)){
                     echo json_encode([
                         'status' => 'error',
-                        'message' => 'No questions found for the selected form.'
+                        'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.'
                     ]);
                     return;
                 }
@@ -2462,7 +2462,7 @@ PHP;
                 if(empty($questionList)){
                     echo json_encode([
                         'status' => 'error',
-                        'message' => 'No questions found for the selected form.'
+                        'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.' //'No questions found for the selected form.'
                     ]);
                     return;
                 }
