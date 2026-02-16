@@ -2617,7 +2617,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@bhavesh@05022025 - Future time selection for Time answer type
         $is_future_time = $this->input->post("futureTime_selected");
-
+        $is_future_time_submitted = $this->input->post("futureTime_selected_submitted");
+        
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -2804,9 +2805,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
                 //"customized_question_view" => $customized_question_view[$qkey] ? $customized_question_view[$qkey] : 0, //@mitesh@24112025#QuestionScreenCustomizedUI
                 //"customized_question_ui_value" => $customized_question_ui_value[$qkey] ? $customized_question_ui_value[$qkey] : null, //@mitesh@24112025#QuestionScreenCustomizedUI
-
-                "is_future_time" => $is_future_time[$qkey] ? 1 : 0, //@bhavesh@05022025 - Future time selection for Time answer type
             );
+
+            if(isset($is_future_time_submitted[$qkey])){
+                $insert_question['is_future_time'] = $is_future_time_submitted[$qkey] ?? 0;
+            }
+
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
 
@@ -3151,7 +3155,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->Sitefunction->deleteData("form_via_form_main_field_options", "fvf_main_field_id ", $ques_insert_id);
             }
         }
-
         //@kiran@17042025
         $logData = [
             "action" => "update",
@@ -4414,7 +4417,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
 
             // Get linked form id against main form id
-            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->result();
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "' ORDER BY fvf_main_form_id DESC LIMIT 1) ")->result();
             $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
 
             if(!$linkedFormID)
@@ -7867,7 +7870,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
 
             // Get linked form id against main form id
-            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->result();
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "' ORDER BY fvf_main_form_id DESC LIMIT 1) ")->result();
             $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
 
             if(!$linkedFormID)
@@ -9358,7 +9361,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo "PQCS 1 process started<br>";
             }
             // Get linked form id against main form id
-            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "') ")->row();
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "' ORDER BY fvf_main_form_id DESC LIMIT 1) ")->row();
             if($linkedFormResult)
             {
                 $linkedFormID = $linkedFormResult->fvf_main_form_id;
@@ -9700,23 +9703,110 @@ class FormViaFormMainQuestionController extends CI_Controller
         }   
     }
 
-    //@mitesh@04022026#PFD_validation_pqcs1
-    function cellInFixedRange($cell, $start = 'A7', $end = 'F26')
+    //@mitesh@13022026 - Create missing npd pqcs forms
+    function create_missing_pqcs_forms()
     {
-        [$startCol, $startRow] = Coordinate::coordinateFromString($start);
-        [$endCol, $endRow]     = Coordinate::coordinateFromString($end);
-        [$cellCol, $cellRow]   = Coordinate::coordinateFromString($cell);
+        echo "Unauthorized Access";
+        die;
+        //CompanyId
+        //ModuleId
 
-        $cellColIndex  = Coordinate::columnIndexFromString($cellCol);
-        $startColIndex = Coordinate::columnIndexFromString($startCol);
-        $endColIndex   = Coordinate::columnIndexFromString($endCol);
+        $query = "SELECT
+	f1.company_id,
+	f1.module_id
+	,f1.fvf_main_form_id,
+	f1.fvf_main_form_name
+FROM form_via_form_main_forms AS f1
+WHERE f1.module_id IN
+(
+SELECT m.module_id
+FROM modules AS m
+WHERE m.module_department = 13
+AND m.deleted_at = 0
+)
+AND f1.fvf_main_form_id NOT IN (79275, 80453, 87428, 87484, 87492, 87494, 87496, 87506, 87569, 88176, 88178, 88180, 88190, 89419, 90740, 100154, 100262, 89421, 89423, 89427, 89429, 89529, 89533, 90152, 90509, 90523, 90560, 90564, 89531, 79471, 89535, 90934, 89537, 79365, 89539, 89541, 89543, 89545, 89547, 89549, 89551, 89553, 89555, 89557, 89559, 89561, 89563, 89565, 89567, 90636, 90939, 90949, 91252, 91268, 91304, 89569, 89571, 89573, 89575, 89577, 89579, 89581, 89583, 89585, 89587, 89589, 89591, 89593, 89595, 89597, 89599, 89601, 89603, 89605, 89607, 89609, 89611, 89613, 89615, 89617, 89619, 89621, 89623, 89625, 89627, 100219, 89629, 89631, 89633, 89635, 180333, 89637, 91467, 91555, 99982, 100002, 180472, 180556, 89639, 89641, 87478, 89645, 180304, 180409, 89647, 89649, 89651, 89653, 89655, 89657, 89659, 89661, 89663, 89665, 89667, 89669, 89671, 89673, 89675, 89677, 91236, 100059, 78541, 78551, 78804, 79469, 89679, 89681, 89683, 89685, 89687, 89689, 89691, 89693, 89695, 89697, 89699, 89701, 89703, 89705, 89707, 89709, 89711, 89713, 89715, 89717, 89719, 89721, 89723, 89725, 89497, 99988, 100104, 89727, 89729, 89731, 89733, 89735, 89737, 89739, 89741, 89743, 89745, 89747, 89749, 89751, 89753, 89755, 89757, 89759, 89761, 89763, 89765, 89767, 89769, 89771, 89773, 89775, 89777, 89779, 89781, 89783, 89785, 89787, 89789, 89791, 89793, 89795, 89797, 89799, 89801, 89803, 89805, 89807, 89809, 89811, 89813, 89815, 89817, 89819, 89821, 89823, 90650, 89825, 89827, 89829, 89831, 89833, 89835, 89837, 89839, 179804, 89841, 89843, 89845, 89417, 89849, 89851, 89853, 89855, 89857, 89859, 89861, 89863, 89865, 89867, 89869, 89871, 89873, 89875, 89877, 89879, 89881, 89883, 89885, 89887, 89889, 89891, 89893, 89895, 89897, 89899, 89901, 89903, 89905, 79616, 79957, 89909, 89911, 89913, 89915, 89917, 89919, 89921, 89923, 89925, 89927, 89929, 89931, 89933, 89935, 89937, 89939, 89941, 89943, 89945, 89947, 89949, 89951, 89953, 89955, 89957, 89959, 89961, 89963, 89965, 89967, 89969, 89973, 89975, 89977, 89979, 89981, 89983, 89985, 89987, 89989, 89991, 89993, 89995, 89997, 89999, 90009, 90011, 90013, 91254, 91312, 91329, 91365, 90015, 90017, 90019, 90021, 90023, 90025, 90027, 90029, 90031, 90033, 90035, 79473, 87657, 88208, 90037, 90039, 90041, 180402, 90043, 90045, 90047, 90049, 90051, 90053, 90055, 90057, 179871, 90059, 90061, 90063, 26956, 90069, 90071, 90073, 54916, 90075, 54918, 90077, 54920, 90079, 54922, 90081, 90083, 54926, 90085, 89329, 89364, 90087, 90089, 90091, 90093, 90095, 90097, 90099, 90101, 90103, 90105, 90107, 90109, 90111, 90113, 90115, 180362, 180474, 180491, 180497, 180554, 90117, 90119, 90121, 90123, 90125, 90127, 90129, 90131, 90133, 90135, 90137, 90139, 90141, 90158, 180571, 180573, 90162, 90164, 180384, 90166, 76160, 90168, 90170, 90172, 90174, 90176, 90178, 90180, 90182, 90184, 90186, 90188, 90190, 90192, 90194, 90196, 90198, 90200, 90202, 90204, 90206, 90208, 90210, 79008, 90212, 90214, 90216, 90218, 90220, 90222, 90224, 90226, 90228, 90230, 90232, 90234, 90236, 90238, 180558, 58182, 62746, 90240, 90242, 91337, 91417, 90246, 90248, 90250, 90252, 90254, 90256, 90258, 90260, 80127, 90262, 80194, 90264, 80196, 90266, 89133, 90268, 88440, 90429, 90439, 90477, 90501, 91481, 91487, 91580, 91151) 
+AND f1.deleted_at = 0
+AND f1.module_id != 618
+AND (
+    f1.fvf_main_form_name LIKE 'N-%'
+    OR f1.fvf_main_form_name LIKE 'NPD M%'
+)
+ORDER BY f1.module_id ASC";
 
-        return (
-            $cellColIndex >= $startColIndex &&
-            $cellColIndex <= $endColIndex &&
-            $cellRow >= $startRow &&
-            $cellRow <= $endRow
-        );
+//         $query = "SELECT f1.company_id,f1.module_id,f1.fvf_main_form_id,f1.fvf_main_form_name 
+// FROM form_via_form_main_forms AS f1
+// WHERE f1.fvf_main_form_id = 9670";
+
+        $results = $this->db->query($query)->result();
+
+        $questions = "SELECT f.*,s.fvf_section_name FROM form_via_form_main_fields f 
+                                        JOIN form_via_form_main_sections s ON f.fvf_section_id = s.fvf_section_id
+                                        WHERE f.fvf_main_form_id = 79276";
+
+        $questions = $this->db->query($questions)->result_array();
+
+        foreach($results as $result)
+        {    
+            $insertWorkFlow = [
+                "company_id" => $result->company_id,
+                "module_id" => $result->module_id,
+                "parent_node_no" => "1",
+                "fvf_main_form_name" => "NPD PQCS 1",
+                "fvf_main_form_status" => "0",
+                "assigned_users" => "",
+                "user_node" => NULL,
+                "is_sequence_wise_audit" => 0,
+                "is_signature" => 0,
+                "control_number" => "",
+                "fvf_main_type" => 0,
+                "flowdata" => NULL,
+                "workflow_thumb" => '',
+                "is_section_wise_audit" => 1,
+                "is_section_show" => 1,
+                "fvf_main_form_style" => 1,
+                "edit_option_disable" => 1,
+                "is_hide_disabled_subform" => 1,
+                "is_ncclose_mandatory" => 0,
+                "nc_types" => 1,
+                "is_checksheet_display_type" => 1,
+                "is_informationform" => 1,
+                "is_allow_share_report" => 1,
+                "is_hira_checksheet" => 0,
+                "linked_main_form" => $result->fvf_main_form_id,
+                "is_secondary" => 0,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => "2020-02-12 00:00:00",
+                "parent_form_id" => NULL,
+                "workflow_approve_status" => 0,
+                "is_schedule_audit_form"=> NULL,
+                "deleted_at"=>'2020-02-12 00:00:00'
+            ];
+
+            $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
+            if($fvfMainFormId)
+            {
+                //Upadate node connector
+                $updateQuery = $this->db->query("UPDATE form_via_form_node_connector set `typeId` = $fvfMainFormId where fvf_main_form_id = ".$result->fvf_main_form_id);
+                
+                //Create Questions
+                foreach ($questions as $question) {
+
+                    //Create Section
+                    $sectionId = $this->getSectionId($question['fvf_section_name'], $fvfMainFormId);
+
+                    // Remove primary key field
+                    unset($question['fvf_main_field_id']);
+                    unset($question['fvf_section_name']);
+                    
+                    // Map required values
+                    $question['fvf_main_form_id'] = $fvfMainFormId;   // new form id
+                    $question['fvf_section_id'] = $sectionId; // new section id
+
+                    $questionID = $this->Sitefunction->insertData("form_via_form_main_fields", $question);
+                }
+
+                echo "Form Created with ID = ".$fvfMainFormId."<br>";
+            }
+        }
     }
-
 }

@@ -23,7 +23,7 @@
 				<div class="float-right mt-3">					
 					<a id="switchToTabularView" 
 						title="Switch to Tabular View"
-						href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view'); ?>" 
+						href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2'); ?>" 
 						class="btn hidden btn-k-i-transperancy p-0">
 						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
 					</a>

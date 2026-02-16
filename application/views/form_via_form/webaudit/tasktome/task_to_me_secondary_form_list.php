@@ -11,7 +11,7 @@
 
 				<div class="float-right mt-3">
 					<!-- @mitesh@09012026#secondaryformtabularview  -->
-					<a id="switchToTabularView" title="Switch to Tabular View" href="<?=site_url();?>admin/web/formviaform/tasktome/secondary-form-list-table-view" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
+					<a id="switchToTabularView" title="Switch to Tabular View" href="<?=site_url();?>admin/web/formviaform/tasktome/secondary-form-list-table-view?is_uiSwitch=2" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
 						<img width="44" src="<?=site_url();?>assets/icons/table_view.png" alt="Table View">
 					</a>
 					<!-- end@mitesh@09012026#secondaryformtabularview -->
@@ -164,7 +164,7 @@
 document.getElementById('switchToTabularView').addEventListener('click', function (e) {
     const baseUrl = this.getAttribute('href');
     const queryString = window.location.search; // gets latest query string
-
+	queryString = ""; //@kiran@11022026#tableviewuisession
     if (queryString) {
         e.preventDefault();
         window.location.href = baseUrl + queryString;

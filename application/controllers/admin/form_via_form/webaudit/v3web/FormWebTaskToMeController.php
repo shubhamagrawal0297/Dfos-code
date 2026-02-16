@@ -25,6 +25,13 @@ class FormWebTaskToMeController extends CI_Controller
             unset($getParams['clearfilter']);
         }
 
+        //@kiran@11022026#tableviewuisession - If user is coming from table view, return empty filter
+        $is_uiSwitch = $this->input->get("is_uiSwitch");
+        if($is_uiSwitch){
+            return [];
+        }
+        //end@kiran@11022026
+
         $filteredParams = array_filter((is_array($getParams)?$getParams:[]), function ($value) {
             return !empty($value);
         });
@@ -85,6 +92,13 @@ class FormWebTaskToMeController extends CI_Controller
         }
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'nc_audit_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
 
         $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0&filter_status=" . $filter_status;
@@ -279,6 +293,13 @@ class FormWebTaskToMeController extends CI_Controller
             exit;
         }
 
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'secondary_form_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
+
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
 
         $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0";
@@ -329,6 +350,13 @@ class FormWebTaskToMeController extends CI_Controller
             redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
             exit;
         }
+        
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'secondary_form_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
 
@@ -584,6 +612,13 @@ class FormWebTaskToMeController extends CI_Controller
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'audit_approval_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
+
         $activebtn = 0; #Pending
         $offset = 0;
 
@@ -748,6 +783,14 @@ class FormWebTaskToMeController extends CI_Controller
             exit;
         }
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'nc_audit_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
+
         $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0&filter_status=" . $filter_status;
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
@@ -784,6 +827,13 @@ class FormWebTaskToMeController extends CI_Controller
         }
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'audit_approval_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
 
         $activebtn = 0; #Pending
         $offset = 0;

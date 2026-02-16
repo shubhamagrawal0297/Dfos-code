@@ -112,7 +112,7 @@
 					
 					<a id="switchToTabularView" 
 						title="Switch to Normal View"
-						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list'); ?>" 
+						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list?is_uiSwitch=1'); ?>" 
 						class="btn hidden btn-k-i-transperancy p-0">
 						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
 					</a>

@@ -28,20 +28,15 @@ $login_logo = $logo_data['login_logo'];
 
 <body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
 	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:75?>%]" />
+		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center">
+			<div class="flex justify-center mt-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?'30px':'50px'?>]">
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:50?>%]" />
 			</div>
-			<!-- <div class="flex justify-center text-[14px] lg:text-[18px] 2xl:text-[18px] text-[#0f27a4] font-medium mt-[5px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div> -->
-			<div class="mt-[40px] flex justify-center">
+			<div class="mt-[35px] flex justify-center">
 				<img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
+					src="<?= site_url(); ?>assets/login/media/DFOS_Login_Left_Optimized.svg"
 					alt=""
-					class="w-[75%]" />
+					class="w-[100%]" style="width: 100%;height:84vh;" />
 			</div>
 		</div>
 		<div class="bg-[#1e3e9e] min-h-screen flex items-center justify-center">
@@ -52,21 +47,21 @@ $login_logo = $logo_data['login_logo'];
 						alt=""
 						class="h-[70px]" />
 				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
+				<div class="text-white text-center pt-[0px] md:pt-[0px]">
 					<p
 						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Hello!!
-					</p>
-					<p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
 						Sign In
 					</p>
+					<!-- <p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
+						Sign In to Df-OS
+					</p> -->
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
-						<div class="relative w-full  mx-auto">
+						<div class="relative w-full  mx-auto margtp-20">
 							<input
 								type="text"
 								name="email"
@@ -126,8 +121,8 @@ $login_logo = $logo_data['login_logo'];
 					<div
 						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
 						<button
-							type="submit" class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase">
-							Log in
+							type="submit" class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px]">
+							Sign In
 						</button>
 					</div>
 				</form>
@@ -159,10 +154,15 @@ $login_logo = $logo_data['login_logo'];
 						<p class="ml-[10px]">Outlook</p>
 					</a>
 				</div>
-				<p class="text-center text-[#E0E0E0] my-[20px]">
-					Don’t have an account yet ?
-					<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[10px] cursor-pointer">Sign Up</span></a>
-				</p>
+				<div class="flex justify-between items-center md:px-[20px]">
+					<p class="text-center text-[#E0E0E0] my-[20px]">
+						Don’t have an account?
+						<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[3px] cursor-pointer">Sign Up</span></a>
+					</p>
+					<p class="text-center text-[#E0E0E0] my-[20px]">
+						<a href="https://www.dfos.ai/privacy-policy" target="_blank"><span class="ml-[10px] cursor-pointer" style="text-decoration: underline; text-decoration-thickness: 2px">Privacy Policy</span></a>
+					</p>
+				</div>
 			</div>
 		</div>
 	</div>

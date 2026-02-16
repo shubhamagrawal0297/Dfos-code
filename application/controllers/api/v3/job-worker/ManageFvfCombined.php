@@ -28,6 +28,39 @@ class ManageFvfCombined extends REST_Controller {
         }
     }
 
+    //@mitesh@13022026
+    public function processMissedAudits_get()
+    {
+        try {
+            set_time_limit(0);
+            ini_set('memory_limit', '-1');
+
+            $missedAudits = $this->getMissedAudits();
+
+            if (empty($missedAudits)) {
+                log_message('info', 'No missed audits found');
+                echo "No missed audits found";
+                die;
+            }
+
+            $batchSize = 50;
+            $chunks = array_chunk($missedAudits, $batchSize);
+
+            foreach ($chunks as $chunk) {
+                $auditIds = array_column($chunk, 'auditid1');
+                $this->process_audits($auditIds);
+            }
+
+            log_message('info', 'All missed audits processed successfully');
+            echo "All missed audits are processed";
+            die;
+        } catch (Throwable $e) {
+            log_message('error', 'FVF_Combined Error: ' . $e->getMessage());
+            echo "Error: " . $e->getMessage();
+            die;
+        }
+    }
+
     protected function process_audits(array $audit_ids)
     {
         $i = 0;
@@ -523,7 +556,7 @@ class ManageFvfCombined extends REST_Controller {
     LEFT JOIN form_via_form_main_opt_quest_audits opt ON opt.fvf_main_ans_id = ans.fvf_main_ans_id
     LEFT JOIN au ON au.fvf_main_form_id = a.fvf_main_form_id
     LEFT JOIN users u3 ON u3.user_id = a.approver_id
-    WHERE a.fvf_main_audit_id = ?
+    WHERE a.fvf_main_audit_id = ? AND a.fvf_main_audit_id IS NOT NULL AND ans.created_at IS NOT NULL
     ";
 
         return $this->db->query($sql, [$latest_audit_id, $latest_audit_id])->result_array();
@@ -687,4 +720,35 @@ class ManageFvfCombined extends REST_Controller {
             }
         }
     }
+
+    //@mitesh@13022026
+    function getMissedAudits()
+    {
+        $moduleDepartment = 2; //For PQCS on Hero
+        // $moduleDepartment = 0; //For Testing only
+        
+        $query = "with cte1 AS  
+                (
+                SELECT fvf_main_audit_id AS  auditid1 FROM form_via_form_main_audits a
+                WHERE a.module_id IN (SELECT module_id FROM modules WHERE module_department = {$moduleDepartment}
+                    AND deleted_at = 0 AND module_id != 145 AND deleted_at = 0)
+                AND a.deleted_at = 0
+                ),
+                
+                cte2 AS 
+                (
+                SELECT distinct audit_id AS auditid2 FROM fvf_combined fc
+                WHERE module_id IN (SELECT module_id FROM modules WHERE module_department = {$moduleDepartment}
+                    AND deleted_at = 0 AND module_id != 145 AND deleted_at = 0)
+                AND fc.deleted_at = 0 
+                )
+                
+                SELECT * FROM cte1 
+                LEFT JOIN cte2 ON cte1.auditid1 = cte2.auditid2
+                WHERE cte2.auditid2 IS null ORDER BY cte1.auditid1 DESC";
+
+        $query = $this->db->query($query);
+        return $query->result_array();
+    }
+    
 }

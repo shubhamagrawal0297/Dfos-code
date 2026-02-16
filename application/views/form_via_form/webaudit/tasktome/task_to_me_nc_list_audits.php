@@ -34,7 +34,7 @@
 					?>
 					
 					<!-- @kiran@30102025#ncauditstableview  -->
-					<a id="switchToTabularView" title="Switch to Tabular View" href="<?=site_url();?>admin/web/formviaform/tasktome/nc-audit-list-table-view" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
+					<a id="switchToTabularView" title="Switch to Tabular View" href="<?=site_url();?>admin/web/formviaform/tasktome/nc-audit-list-table-view?is_uiSwitch=2" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
 						<img width="44" src="<?=site_url();?>assets/icons/table_view.png" alt="Table View">
 					</a>
 					<!-- end@kiran@30102025#ncauditstableview -->

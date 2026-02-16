@@ -138,6 +138,12 @@
             <div class="question-ans-options">
                 <?php if ($audit_data->fvf_main_field_type != "no_answer_type" && $audit_data->fvf_main_field_type != "MultipleImage" && $audit_data->fvf_main_field_type != "Attachment") { ?>
                     <label>New Answer </label>
+                    <?php if ($audit_data->fvf_main_field_type == "Time") { ?>
+                    <a title="Refresh Time" class="refreshIcon"  rel="<?= $audit_data->fvf_main_field_id; ?>" data-section="<?= $fvf_section_id?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                        <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                        Get Current Time
+                    </a>
+                    <?php } ?>
                 <?php } ?>
                 <?php if ($audit_data->fvf_main_field_type == "Textbox") {
                     $type_settings = $audit_data->type_settings;
@@ -420,7 +426,7 @@
 
                 <?php if ($audit_data->fvf_main_field_type == "Time") { ?>
                     <input type="text" name="answer" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_time" required readonly>
+                        class="form-control m_datetimepicker_time" data-future-time-allowed="<?= $audit_data->is_future_time; ?>" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Dropdown") { ?>
@@ -1103,11 +1109,75 @@
         });
     });
 
-    $(".m_datetimepicker_time").timepicker({
-        showMeridian: false,
-        minuteStep: 1,
-        secondStep: 1, //@kiran@31052024
-        showSeconds: true, //@kiran@31052024
+    // $(".m_datetimepicker_time").timepicker({
+    //     showMeridian: false,
+    //     minuteStep: 1,
+    //     secondStep: 1, //@kiran@31052024
+    //     showSeconds: true, //@kiran@31052024
+    // });
+
+    //Timepicker
+    $(document).on('focus', '.m_datetimepicker_time', function() {
+        // @bhavesh@05022025 - Time answer type setting popup
+        var isFutureTimeAllowed = $(this).data('future-time-allowed');
+        console.log("isFutureTimeAllowed:", isFutureTimeAllowed);
+        var timepickerOptions = {
+            showMeridian: false,
+            minuteStep: 1,
+            todayHighlight: true,
+            secondStep: 1, 
+            showSeconds: true, 
+            autoclose: true
+        };
+        
+        // Only restrict to current time when is_future_time == 0
+        if(isFutureTimeAllowed == 0) {
+            var now = new Date();
+            var currentTime = now.getHours() + ':' + now.getMinutes() + ':' + now.getSeconds();
+            timepickerOptions.maxTime = currentTime;
+        }
+        console.log("Timepicker Options:", timepickerOptions);
+        $(this).timepicker(timepickerOptions)
+        .on('show.timepicker', function() {
+            setTimeout(function() {
+                $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
+                $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
+                $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
+            }, 10);
+        });
+
+        // Add changeTime event handler to validate against future time
+        if(isFutureTimeAllowed == 0) {
+            $(this).on('changeTime.timepicker', function(e) {
+                var selectedTime = e.time;
+                var selectedHours = selectedTime.hours || selectedTime.hours;
+                var selectedMinutes = selectedTime.minutes || selectedTime.minutes;
+                var selectedSeconds = selectedTime.seconds || selectedTime.seconds;
+                
+                var now = new Date();
+                var currentHours = now.getHours();
+                var currentMinutes = now.getMinutes();
+                var currentSeconds = now.getSeconds();
+                
+                // Convert times to total seconds for comparison
+                var selectedTotalSeconds = (selectedHours * 3600) + (selectedMinutes * 60) + selectedSeconds;
+                var currentTotalSeconds = (currentHours * 3600) + (currentMinutes * 60) + currentSeconds;
+                
+                // If selected time is in the future
+                if(selectedTotalSeconds > currentTotalSeconds) {
+                    //alert('Future time selection is not allowed!');
+                    
+                    // Reset to current time
+                    var currentTime = currentHours.toString().padStart(2, '0') + ':' + 
+                                    currentMinutes.toString().padStart(2, '0') + ':' + 
+                                    currentSeconds.toString().padStart(2, '0');
+                    
+                    $(this).timepicker('setTime', currentTime);
+                }
+            });
+        }
+
+        // End @bhavesh@05022025 - Time answer type setting popup
     });
 
     //@mitesh@23042025#DateAndSliderInAuditEdit
@@ -2418,6 +2488,39 @@ if ($audit_data->is_nc_marked){
         });
 
 
+    });
+
+    $(document).on('click', '.refreshIcon', function() {
+        var currentTime = new Date();
+        var hours = currentTime.getHours().toString().padStart(2, '0');
+        var minutes = currentTime.getMinutes().toString().padStart(2, '0');
+        var seconds = currentTime.getSeconds().toString().padStart(2, '0');
+        var formattedTime = hours + ':' + minutes + ':' + seconds;
+        console.log("Refreshing Time for", "Formatted Time:", formattedTime);
+        const $timeInput = $(this).closest('.question-ans-options').find('[name="answer"]');
+        $timeInput.val(formattedTime);
+
+        // Set the time to current time
+        $timeInput.timepicker('setTime', formattedTime);
+
+        // If timepicker is initialized, update it properly
+            if($timeInput.data('timepicker')) {
+                // Destroy and reinitialize with proper format
+                $timeInput.timepicker('remove');
+                
+                // Reinitialize with 24-hour format
+                $timeInput.timepicker({
+                    showMeridian: false, // Force 24-hour format
+                    showSeconds: true,
+                    minuteStep: 1,
+                    secondStep: 1,
+                    autoclose: true
+                }).timepicker('setTime', formattedTime);
+            }
+            
+            // Trigger events
+            $timeInput.trigger('change');
+            $timeInput.trigger('changeTime');
     });
 </script>
 <!-- @mitesh@04072024 -->
