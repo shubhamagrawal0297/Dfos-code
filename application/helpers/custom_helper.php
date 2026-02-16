@@ -238,7 +238,7 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
 if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
     function isPhpFpmRequest()
     {
-        $server = ['staging.dfos.co'];
+        $server = ['staging.dfos.co','devn.dfos.co'];
         if(in_array($_SERVER['HTTP_HOST'], $server))
         {
             return true;
@@ -290,13 +290,13 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
                 $flag = true;
             }
         }
-        // else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
-        // {
-        //     if($requestFrom != 'dashboard')
-        //     {
-        //         $flag = true;
-        //     }
-        // }
+        else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
         else if($_SERVER['HTTP_HOST'] == 'staging.dfos.co')
         {
             if($requestFrom != 'dashboard')
