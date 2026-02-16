@@ -140,8 +140,6 @@
                                     Generic Fields
                                 </label>
                                 <select placeholder="Select Generic Fields" id="genericFields" class="form-control m-input m-select2" name="generic_fields[]" id="identify_by" multiple>
-                                    <option value="user_id">user_id</option>
-                                    <option value="user_name">user_name</option>
                                     <option value="main_form_id">main_form_id</option>
                                     <option value="main_form_name">main_form_name</option>
                                     <option value="plant_id">plant_id</option>

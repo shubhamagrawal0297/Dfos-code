@@ -2290,14 +2290,16 @@ PHP;
 
                 if(!empty($genericFields)){
                     foreach($genericFields as $field){
-                        $genericSelect .= $field.$suffix . ', ';
+                        $genericSelect .= " 
+                            ANY_VALUE(" . $field . ") AS " . $field.$suffix . ', ';
+                        //$genericSelect .= "\n";
                     }
                     $genericSelect = rtrim($genericSelect, ', ');
                 }
 
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = $question->question_name . ($suffix ?? '');
+                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
                     // Here you can build your query parts based on the question IDs
                     // For example, you might want to select these columns
 
@@ -2342,8 +2344,8 @@ PHP;
                             section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
                             user_id                                   AS user_id".($suffix ?? '').",
                             user_name                                 AS user_name".($suffix ?? '').",
+                            ". ($genericSelect ? $genericSelect : '') ."
                             ".$cond."
-                            ". ($genericSelect ? ', '.$genericSelect : '') ."
                         FROM fvf_combined 
                         AND main_form_id = ".$mainFormId." 
                         AND deleted_at = '0000-00-00 00:00:00'
@@ -2377,50 +2379,53 @@ PHP;
                         $genericSecondarySelect = '';
                         if(!empty($genericFields)){
                             foreach($genericFields as $field){
-                                $genericSecondarySelect .= $field.$suffixSecondary . ', ';
+                                $genericSecondarySelect .= "
+                            ANY_VALUE (". $field . ") AS " . $field.$suffixSecondary . ", ";
+                                //$genericSecondarySelect .= "\n";
                             }
                             $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
                         }
 
                         $condSecondary = '';
                         foreach($questionListSecondary as $question){
-                            $columnName = $question->question_name . ($suffixSecondary ?? '');
+                            $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? '');
                             // Here you can build your query parts based on the question IDs
                             // For example, you might want to select these columns
 
                             $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
                             //$condSecondary .= "\n";
                             $condSecondary .= "
-                                    MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                            MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
                             // each condition on new line for clarity
                         }
                         $condSecondary = rtrim($condSecondary, ', ');
                         
                         $query .= "
-                            `".$secFormName."` AS (
-                                SELECT 
-                                    audit_id                                  AS audit_id".($suffixSecondary ?? '').",
-                                    fvf_schedule_interval_id                  AS interval_id".($suffixSecondary ?? '').",
-                                    created_date                              AS audit_date".($suffixSecondary ?? '').",
-                                    DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffixSecondary ?? '').",
-                                    DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffixSecondary ?? '').",
-                                    linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
-                                    section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
-                                    user_id                                   AS user_id".($suffixSecondary ?? '').",
-                                    user_name                                 AS user_name".($suffixSecondary ?? '').",
-                                    ".$condSecondary."
-                                    ". ($genericSecondarySelect ? ', '.$genericSecondarySelect : '') ."
-                                FROM fvf_combined 
-                                AND main_form_id = ".$secId." 
-                                AND deleted_at = '0000-00-00 00:00:00'
-                                GROUP BY audit_id".($suffixSecondary ?? '')."
-                            )
+                    `".$secFormName."` AS (
+                        SELECT 
+                            audit_id                                  AS audit_id".($suffixSecondary ?? '').",
+                            fvf_schedule_interval_id                  AS interval_id".($suffixSecondary ?? '').",
+                            created_date                              AS audit_date".($suffixSecondary ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffixSecondary ?? '').",
+                            DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffixSecondary ?? '').",
+                            linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
+                            section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
+                            user_id                                   AS user_id".($suffixSecondary ?? '').",
+                            user_name                                 AS user_name".($suffixSecondary ?? '').",
+                            ". ($genericSecondarySelect ? $genericSecondarySelect : '') ."
+                            ".$condSecondary."
+                        FROM fvf_combined 
+                        AND main_form_id = ".$secId." 
+                        AND deleted_at = '0000-00-00 00:00:00'
+                        GROUP BY audit_id".($suffixSecondary ?? '')."
+                    )
                         ";
                     }
                 }
 
-                $query .= "SELECT * FROM Scheduled 
-                            LEFT JOIN `".$mainFormName."` ON `Scheduled`.schedule_interval_id = `".$mainFormName."`.interval_id".($suffix ?? '');
+                $query .= "
+            SELECT * FROM Scheduled 
+                LEFT JOIN `".$mainFormName."` ON `Scheduled`.schedule_interval_id = `".$mainFormName."`.interval_id".($suffix ?? '');
                 //$query .= "\n";
                 foreach($secondaryFormIds as $index => $secId){
                     $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
@@ -2430,7 +2435,7 @@ PHP;
                     $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                     $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                     $query .= " 
-                            LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".$suffixSecondary." = `".$mainFormName."`.audit_id".($suffix ?? '');
+                LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".$suffixSecondary." = `".$mainFormName."`.audit_id".($suffix ?? '');
                     //$query .= "\n";
                 }
 
@@ -2453,9 +2458,6 @@ PHP;
                     $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
                 }
                 
-                //echo '<pre>';print_r($getSecondaryForms);exit;
-                
-                
                 if(empty($questionList)){
                     echo json_encode([
                         'status' => 'error',
@@ -2466,27 +2468,29 @@ PHP;
 
                 if(!empty($genericFields)){
                     foreach($genericFields as $field){
-                        $genericSelect .= $field.$suffix . ', ';
+                        $genericSelect .= '
+                                ANY_VALUE('. $field .') AS '. $field.$suffix . ', ';
+                        //$genericSelect .= "\n";
                     }
                     $genericSelect = rtrim($genericSelect, ', ');
                 }
                 
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = $question->question_name . ($suffix ?? '');
+                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
                     // Here you can build your query parts based on the question IDs
                     // For example, you might want to select these columns
 
                     $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                    $cond .= "\n";
+                    //$cond .= "\n";
                     if($identify_by == 'universal_tag'){
-                        $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                        $cond .= "
+                                MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
                     } else {
-                        $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                        $cond .= "
+                                MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
                     }
-                    
                     // each condition on new line for clarity
-                    
                 }
 
                 $mainFormName = $questionList[0]->main_form_name;
@@ -2508,19 +2512,17 @@ PHP;
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
                                 ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
                                 ANY_VALUE(user_name) AS user_name".($suffix ?? '').",
+                                ". ($genericSelect ? $genericSelect.', ' : '') ."
                                 ".$cond."
-                                ". ($genericSelect ? ', '.$genericSelect : '')."
                                 FROM `fvf_combined`
                                 WHERE main_form_id = ".$mainFormId." AND deleted_at='0000-00-00 00:00:00'
                                 GROUP BY audit_id".($suffix ?? '')."
                             )
                             ";
-                //echo '<pre>';print_r($query);exit;
+                
                 // If there are secondary forms, create CTEs for each of them
                 if(!empty($secondaryFormIds)){
                     $query .= ", ";     // Add comma to separate CTEs if there are secondary forms
-
-                    
 
                     // Loop through secondary forms and create CTEs for each
                     foreach($secondaryFormIds as $index => $secId){
@@ -2541,7 +2543,9 @@ PHP;
                         $genericSecondarySelect = '';
                         if(!empty($genericFields)){
                             foreach($genericFields as $field){
-                                $genericSecondarySelect .= $field.$suffixSecondary . ', ';
+                                $genericSecondarySelect .= '
+                                ANY_VALUE('. $field .') AS '.$field.$suffixSecondary . ', ';
+                                //$genericSecondarySelect .= "\n";
                             }
                             $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
                         }
@@ -2549,34 +2553,36 @@ PHP;
                         // Build the select conditions for the secondary form based on its questions
                         $secondaryCond = '';
                         foreach($secondaryQuestionList as $question){   // Loop through questions of the secondary form to build select conditions
-                            $secondaryColumnName = $question->question_name . ($suffixSecondary ?? ''); // Column name with suffix for secondary form
+                            $secondaryColumnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? ''); // Column name with suffix for secondary form
                             $secondaryColumnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secondaryColumnName)); // Sanitize column name for secondary form 
-                            $secondaryCond .= "\n";
+                            //$secondaryCond .= "\n";
                             if($identify_by == 'universal_tag'){    // If identify_by is universal_tag, use universal_tag_question in CASE statement
-                                $secondaryCond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$secondaryColumnName."`, ";
+                                $secondaryCond .= "
+                                MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$secondaryColumnName."`, ";
                             } else {
-                                $secondaryCond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$secondaryColumnName."`, ";
+                                $secondaryCond .= "
+                                MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$secondaryColumnName."`, ";
                             }
                         }
                         $secondaryCond = rtrim($secondaryCond, ', ');   // Remove trailing comma and space from secondary form conditions.
 
                         // Build the CTE for the secondary form
                         $query .= "
-                                    `".$secFormName."` AS (
-                                        SELECT 
-                                        audit_id AS audit_id".$suffixSecondary.",
-                                        date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".$suffixSecondary.",
-                                        date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".$suffixSecondary.",
-                                        ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
-                                        ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
-                                        ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
-                                        ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
-                                        ".$secondaryCond."
-                                        ". ($genericSecondarySelect ? ', '.$genericSecondarySelect : '') ."
-                                        FROM `fvf_combined` 
-                                        WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'
-                                        GROUP BY audit_id".$suffixSecondary."
-                                    )";
+                            `".$secFormName."` AS (
+                                SELECT 
+                                audit_id AS audit_id".$suffixSecondary.",
+                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".$suffixSecondary.",
+                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".$suffixSecondary.",
+                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
+                                ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
+                                ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
+                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
+                                ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                                ".$secondaryCond."
+                                FROM `fvf_combined` 
+                                WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'
+                                GROUP BY audit_id".$suffixSecondary."
+                            )";
                         if($index < count($secondaryFormIds) - 1){
                             $query .= ", ";     // Add comma between CTEs except after the last one
                         }
@@ -2585,8 +2591,9 @@ PHP;
 
                 $query .= "\n";
                 // Final select statement joining main form with secondary forms
-                $query .= "SELECT * FROM `".$mainFormName."`";
-                $query .= "\n";
+                $query .= "
+                SELECT * FROM `".$mainFormName."`";
+                //$query .= "\n";
                 if(!empty($secondaryFormIds)){
                     foreach($secondaryFormIds as $index => $secId){
                         $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
@@ -2597,8 +2604,9 @@ PHP;
                         $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Assuming the join condition is based on linked_mainaudit_id and audit_id, adjust as necessary
-                        $query .= " LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".($suffixSecondary ?? '')." = `".$mainFormName."`.audit_id".($suffix ?? '');
-                        $query .= "\n";
+                        $query .= " 
+                    LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".($suffixSecondary ?? '')." = `".$mainFormName."`.audit_id".($suffix ?? '');
+                        //$query .= "\n";
                     }
                 }
                 //echo '<pre>'; print_r($query);die;
