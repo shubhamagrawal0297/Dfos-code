@@ -2425,7 +2425,7 @@ PHP;
 
                 $query .= "
             SELECT * FROM Scheduled 
-                LEFT JOIN `".$mainFormName."` ON `Scheduled`.schedule_interval_id = `".$mainFormName."`.interval_id".($suffix ?? '');
+                LEFT JOIN `".$mainFormName."` AS t1 ON `Scheduled`.schedule_interval_id = t1.interval_id".($suffix ?? '');
                 //$query .= "\n";
                 foreach($secondaryFormIds as $index => $secId){
                     $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
@@ -2434,8 +2434,9 @@ PHP;
                     });
                     $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                     $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                    $secondaryFormAlias = 't'.($index + 2); // Alias for secondary form tables (t2, t3, etc.)
                     $query .= " 
-                LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".$suffixSecondary." = `".$mainFormName."`.audit_id".($suffix ?? '');
+                LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".$suffixSecondary." = t1.audit_id".($suffix ?? '');
                     //$query .= "\n";
                 }
 
@@ -2604,8 +2605,9 @@ PHP;
                         $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Assuming the join condition is based on linked_mainaudit_id and audit_id, adjust as necessary
+                        $secondaryFormAlias = 't'.($index + 1); // Alias for the secondary form in the join
                         $query .= " 
-                    LEFT JOIN `".$secFormName."` ON `".$secFormName."`.linked_mainaudit_id".($suffixSecondary ?? '')." = `".$mainFormName."`.audit_id".($suffix ?? '');
+                    LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".($suffixSecondary ?? '')." = `".$mainFormName."`.audit_id".($suffix ?? '');
                         //$query .= "\n";
                     }
                 }
