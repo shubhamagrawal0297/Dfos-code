@@ -723,6 +723,14 @@ class DataApiController extends CI_Controller
                 // Prepare data array from form data
                 \$data_array = json_decode(\$jsonFormData, true);
 
+                // Prepare the POST data with conf wrapper
+                \$postData = [
+                    'conf' => \$data_array
+                ];
+
+                // Convert to JSON
+                \$postJsonData = json_encode(\$postData);
+
                 \$referenceID = \$this->SitefunctionIot->get_data_by_id(\$tableName,'reference_audit_id','EX_','reference_audit_id',array('deleted_at'=>'0000-00-00 00:00:00'),'id','DESC','1','row',true);
                 
                 if(\$referenceID && !empty(\$referenceID->reference_audit_id)){
@@ -821,6 +829,10 @@ class DataApiController extends CI_Controller
                     curl_setopt(\$ch, CURLOPT_USERPWD, \"\$apiUser:\$apiPass\");
                     curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
                     curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
+
+                    // Set POST method and POST fields
+                    curl_setopt(\$ch, CURLOPT_POST, true);
+                    curl_setopt(\$ch, CURLOPT_POSTFIELDS, \$postJsonData);
 
                     \$response = curl_exec(\$ch);
                     \$httpCode = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);
