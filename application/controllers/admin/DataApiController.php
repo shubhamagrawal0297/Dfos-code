@@ -2240,12 +2240,15 @@ PHP;
 
             $mainFormId         = $this->input->post('main_form');
             $secondaryFormId    = $this->input->post('secondary_form');
+            $genericFields      = $this->input->post('generic_fields'); // Array of generic fields to include
             $identify_by        = $this->input->post('identify_by');
             $suffix             = $this->input->post('suffix');
             $form_type          = $this->input->post('form_type'); // 'audit' or 'schedule'
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
-            $secondaryFormIds = [];
+            $secondaryFormIds = [];   
+            $genericSelect = '';
+                     
             if($form_type == 'schedule'){
                 $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$mainFormId)->row()->fvf_main_form_name ?? "";
                 if(empty($mainFormName)){
@@ -2283,6 +2286,13 @@ PHP;
                         'message' => 'No questions found for the selected form.'
                     ]);
                     return;
+                }
+
+                if(!empty($genericFields)){
+                    foreach($genericFields as $field){
+                        $genericSelect .= $field.$suffix . ', ';
+                    }
+                    $genericSelect = rtrim($genericSelect, ', ');
                 }
 
                 $cond = '';
@@ -2333,6 +2343,7 @@ PHP;
                             user_id                                   AS user_id".($suffix ?? '').",
                             user_name                                 AS user_name".($suffix ?? '').",
                             ".$cond."
+                            ". ($genericSelect ? ', '.$genericSelect : '') ."
                         FROM fvf_combined 
                         AND main_form_id = ".$mainFormId." 
                         AND deleted_at = '0000-00-00 00:00:00'
@@ -2363,6 +2374,14 @@ PHP;
                             return;
                         }
 
+                        $genericSecondarySelect = '';
+                        if(!empty($genericFields)){
+                            foreach($genericFields as $field){
+                                $genericSecondarySelect .= $field.$suffixSecondary . ', ';
+                            }
+                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
+                        }
+
                         $condSecondary = '';
                         foreach($questionListSecondary as $question){
                             $columnName = $question->question_name . ($suffixSecondary ?? '');
@@ -2376,6 +2395,7 @@ PHP;
                             // each condition on new line for clarity
                         }
                         $condSecondary = rtrim($condSecondary, ', ');
+                        
                         $query .= "
                             `".$secFormName."` AS (
                                 SELECT 
@@ -2389,6 +2409,7 @@ PHP;
                                     user_id                                   AS user_id".($suffixSecondary ?? '').",
                                     user_name                                 AS user_name".($suffixSecondary ?? '').",
                                     ".$condSecondary."
+                                    ". ($genericSecondarySelect ? ', '.$genericSecondarySelect : '') ."
                                 FROM fvf_combined 
                                 AND main_form_id = ".$secId." 
                                 AND deleted_at = '0000-00-00 00:00:00'
@@ -2443,6 +2464,13 @@ PHP;
                     return;
                 }
 
+                if(!empty($genericFields)){
+                    foreach($genericFields as $field){
+                        $genericSelect .= $field.$suffix . ', ';
+                    }
+                    $genericSelect = rtrim($genericSelect, ', ');
+                }
+                
                 $cond = '';
                 foreach($questionList as $question){
                     $columnName = $question->question_name . ($suffix ?? '');
@@ -2481,15 +2509,18 @@ PHP;
                                 ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
                                 ANY_VALUE(user_name) AS user_name".($suffix ?? '').",
                                 ".$cond."
+                                ". ($genericSelect ? ', '.$genericSelect : '')."
                                 FROM `fvf_combined`
                                 WHERE main_form_id = ".$mainFormId." AND deleted_at='0000-00-00 00:00:00'
                                 GROUP BY audit_id".($suffix ?? '')."
                             )
                             ";
-
+                //echo '<pre>';print_r($query);exit;
                 // If there are secondary forms, create CTEs for each of them
                 if(!empty($secondaryFormIds)){
                     $query .= ", ";     // Add comma to separate CTEs if there are secondary forms
+
+                    
 
                     // Loop through secondary forms and create CTEs for each
                     foreach($secondaryFormIds as $index => $secId){
@@ -2506,6 +2537,15 @@ PHP;
                         } else {
                             $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
                         }
+
+                        $genericSecondarySelect = '';
+                        if(!empty($genericFields)){
+                            foreach($genericFields as $field){
+                                $genericSecondarySelect .= $field.$suffixSecondary . ', ';
+                            }
+                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
+                        }
+
                         // Build the select conditions for the secondary form based on its questions
                         $secondaryCond = '';
                         foreach($secondaryQuestionList as $question){   // Loop through questions of the secondary form to build select conditions
@@ -2532,6 +2572,7 @@ PHP;
                                         ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
                                         ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
                                         ".$secondaryCond."
+                                        ". ($genericSecondarySelect ? ', '.$genericSecondarySelect : '') ."
                                         FROM `fvf_combined` 
                                         WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'
                                         GROUP BY audit_id".$suffixSecondary."

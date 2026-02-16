@@ -134,7 +134,26 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-6" id="identify-question-div">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Generic Fields
+                                </label>
+                                <select placeholder="Select Generic Fields" id="genericFields" class="form-control m-input m-select2" name="generic_fields[]" id="identify_by" multiple>
+                                    <option value="user_id">user_id</option>
+                                    <option value="user_name">user_name</option>
+                                    <option value="main_form_id">main_form_id</option>
+                                    <option value="main_form_name">main_form_name</option>
+                                    <option value="plant_id">plant_id</option>
+                                    <option value="plant_name">plant_name</option>
+                                    <option value="department_id">department_id</option>
+                                    <option value="department_name">department_name</option>
+                                    <option value="machine_id">machine_id</option>
+                                    <option value="machine_name">machine_name</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4" id="identify-question-div">
                             <div class="form-group">
                                 <label class="form-label">
                                     Identify questions by
@@ -145,7 +164,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class=" form-group ">
                                 <label>Column Suffix (optional)</label>
                                 <input type="text" class="form-control m-input" name="suffix" id="suffix" placeholder="e.g., _final or 1" /input>
@@ -215,6 +234,11 @@
         placeholder:"Select Secondary Form",
         width:"100%"
     }); 
+    $('#genericFields').select2({
+        placeholder:"Select Generic Fields",
+        width:"100%"
+    });
+    
     $('#generateQueryBtn').on('click', function () {
 
         let form = document.getElementById('data_api_forms');
