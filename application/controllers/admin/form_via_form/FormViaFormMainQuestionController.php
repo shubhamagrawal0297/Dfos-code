@@ -4451,23 +4451,23 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            //@mitesh@04022026#PFD_validation_pqcs1
-            $imageFound = false;
-            foreach ($worksheet->getDrawingCollection() as $drawing) {
-                $drawingCell = $drawing->getCoordinates(); // e.g. B10
+            // //@mitesh@04022026#PFD_validation_pqcs1
+            // $imageFound = false;
+            // foreach ($worksheet->getDrawingCollection() as $drawing) {
+            //     $drawingCell = $drawing->getCoordinates(); // e.g. B10
                 
-                if ($this->cellInFixedRange($drawingCell, 'A7', 'F26')) {
-                    $imageFound = true;
-                    break;
-                }
-            }
+            //     if ($this->cellInFixedRange($drawingCell, 'A7', 'F26')) {
+            //         $imageFound = true;
+            //         break;
+            //     }
+            // }
 
-            if (!$imageFound) {
-                 $this->session->set_flashdata('error', 'PFD is missing in the Excel file.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-            //end@mitesh@04022026#PFD_validation_pqcs1
+            // if (!$imageFound) {
+            //      $this->session->set_flashdata('error', 'PFD is missing in the Excel file.');
+            //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            //     exit;
+            // }
+            // //end@mitesh@04022026#PFD_validation_pqcs1
 
             //@mitesh@20012026#PQCS_Material_Vendor_validation
             $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id);
