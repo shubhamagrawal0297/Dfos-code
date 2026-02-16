@@ -43,7 +43,7 @@ if ($mainform_data->is_secondary == 1) {
     <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
 
     <?php
-    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
     {
     ?>
         <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
@@ -52,7 +52,7 @@ if ($mainform_data->is_secondary == 1) {
         </a>
     <?php
     }
-    else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+    else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
     {
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
         if($isScpUser)

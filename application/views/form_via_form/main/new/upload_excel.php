@@ -61,7 +61,7 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- @maulik@23092024- ##backURL -->
             <?php endif; ?>
             <?php
-            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
             ?>
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
@@ -70,7 +70,7 @@ if ($mainform_data->is_secondary == 1) {
                 </a>
             <?php
             }
-            else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+            else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
                 //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
                 if($isScpUser)
@@ -355,6 +355,10 @@ if ($mainform_data->is_secondary == 1) {
                                             ?>
                                         </div>
                                     </div>
+                                    <?php
+                                    if($department=="HMCL")
+                                    { //@mitesh@1022026
+                                    ?>
                                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                         <div class="form-group m-form__group col-md-7">
                                             <label for="PQCS2 Excel Upload">Combined Report</label><br>
@@ -363,6 +367,9 @@ if ($mainform_data->is_secondary == 1) {
                                             </a>
                                         </div>
                                     </div>
+                                    <?php
+                                    }
+                                    ?>
                                 </div>
                             </div>
                         </div>

@@ -216,7 +216,7 @@ padding-right: 142.8625px !important;
 							
 							<!-- @mitesh@10022026#AnswerRemarkColumn -->
 							<?php if ($data->answer_remark !== '') { ?>
-								<th>Answer Remark</th>
+								<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
 							<?php } ?>
                             
 							<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
