@@ -96,15 +96,32 @@
 
                 <div class="m-portlet__body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
-                                    Form ID
+                                    Main Form
                                 </label>
-                                <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required>
+                                <!-- <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required> -->
+                                <select class="form-control m-input m-select2" name="main_form" id="Mainform" placeholder="Select Main Form" required>
+                                    <option value="" disabled selected></option>
+                                    <?php foreach($mainForm as $form){ ?>
+                                        <option value="<?= $form->fvf_main_form_id ?>"> (<?= $form->fvf_main_form_id ?>) <?= $form->fvf_main_form_name ?></option>
+                                    <?php } ?>
+                                </select>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Secondary Form
+                                </label>
+                                <!-- <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required> -->
+                                <select class="form-control m-input m-select2" name="secondary_form[]" id="secondaryForm" placeholder="Select Secondary Form" multiple>
+                                    <!-- Options will be populated dynamically based on main form selection -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
                                     Query Type
@@ -117,7 +134,24 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-6" id="identify-question-div">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Generic Fields
+                                </label>
+                                <select placeholder="Select Generic Fields" id="genericFields" class="form-control m-input m-select2" name="generic_fields[]" id="identify_by" multiple>
+                                    <option value="main_form_id">main_form_id</option>
+                                    <option value="main_form_name">main_form_name</option>
+                                    <option value="plant_id">plant_id</option>
+                                    <option value="plant_name">plant_name</option>
+                                    <option value="department_id">department_id</option>
+                                    <option value="department_name">department_name</option>
+                                    <option value="machine_id">machine_id</option>
+                                    <option value="machine_name">machine_name</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4" id="identify-question-div">
                             <div class="form-group">
                                 <label class="form-label">
                                     Identify questions by
@@ -128,7 +162,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class=" form-group ">
                                 <label>Column Suffix (optional)</label>
                                 <input type="text" class="form-control m-input" name="suffix" id="suffix" placeholder="e.g., _final or 1" /input>
@@ -190,6 +224,19 @@
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script>
+    $('#Mainform').select2({
+        placeholder:"Select Main Form",
+        width:"100%"
+    }); 
+    $('#secondaryForm').select2({
+        placeholder:"Select Secondary Form",
+        width:"100%"
+    }); 
+    $('#genericFields').select2({
+        placeholder:"Select Generic Fields",
+        width:"100%"
+    });
+    
     $('#generateQueryBtn').on('click', function () {
 
         let form = document.getElementById('data_api_forms');
@@ -251,4 +298,32 @@
         }
     });
     //end
+
+    $(document).on("change", "#Mainform", function(){
+        let main_form_id = $(this).find("option:selected").val();
+        if(main_form_id){
+            $.ajax({
+                url: "<?= site_url('admin/DataApiController/getSecondaryForms'); ?>",
+                type: "POST",
+                data: {main_form_id: main_form_id, csrf_token: '<?= $this->security->get_csrf_hash(); ?>'},
+                dataType: "json",
+                success: function (response) {
+                    if (response.status === 'success') {
+                        let options = '';
+                        response.data.forEach(function(form){
+                            options += `<option value="${form.fvf_main_form_id}"> (${form.fvf_main_form_id}) ${form.fvf_main_form_name}</option>`;
+                        });
+                        $('#secondaryForm').html(options);
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('Something went wrong!');
+                }
+            });
+        }else{
+            $('#secondaryForm').html('<option value="" disabled selected>Select Secondary Form</option>');
+        }
+    });
 </script>
