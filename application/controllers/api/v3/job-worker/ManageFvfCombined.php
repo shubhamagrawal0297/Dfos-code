@@ -695,6 +695,13 @@ class ManageFvfCombined extends REST_Controller {
         $query = $this->db->get();
         $data =  $query->result_array();
 
+        if(empty($data))
+        {
+            echo "No jobs to process.";
+            die;
+        }
+
+        echo "Processing " . count($data) . " jobs.";
         foreach($data as $record)
         {
             $payload = json_decode($record['payload'], true);  
@@ -724,6 +731,9 @@ class ManageFvfCombined extends REST_Controller {
                 ]);
             }
         }
+
+        echo "All jobs processed.";
+        die;
     }
 
     //@mitesh@13022026
