@@ -701,7 +701,7 @@ class DataApiController extends CI_Controller
             $debugStatus = "
                 \$this->db->db_debug = FALSE;
             ";
-
+            $siteUrl = site_url(); // Get site URL for potential use in the query sections
             $querySections = " 
                 \$tableName = \"{$tableName}\";
 
@@ -722,6 +722,14 @@ class DataApiController extends CI_Controller
 
                 // Prepare data array from form data
                 \$data_array = json_decode(\$jsonFormData, true);
+
+                // Prepare the POST data with conf wrapper
+                \$postData = [
+                    'conf' => array('audit_id' => (isset(\$audit_id) && \$audit_id) ? \$audit_id : 0, 'form_id' => (isset(\$form_id) && \$form_id) ? \$form_id : 0, 'url' => \"{$siteUrl}\" , 'nc_id' => (isset(\$nc_id) && \$nc_id) ? \$nc_id : 0, 'data' => \$data_array)
+                ];
+
+                // Convert to JSON
+                \$postJsonData = json_encode(\$postData);
 
                 \$referenceID = \$this->SitefunctionIot->get_data_by_id(\$tableName,'reference_audit_id','EX_','reference_audit_id',array('deleted_at'=>'0000-00-00 00:00:00'),'id','DESC','1','row',true);
                 
@@ -822,6 +830,10 @@ class DataApiController extends CI_Controller
                     curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
                     curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
 
+                    // Set POST method and POST fields
+                    curl_setopt(\$ch, CURLOPT_POST, true);
+                    curl_setopt(\$ch, CURLOPT_POSTFIELDS, \$postJsonData);
+
                     \$response = curl_exec(\$ch);
                     \$httpCode = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);
 
@@ -842,6 +854,7 @@ class DataApiController extends CI_Controller
                     }
 
                     curl_close(\$ch);
+                    //\$result = json_decode(\$response, true);
                 ";
             }
         }
@@ -1384,6 +1397,10 @@ PHP;
             //$arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
             $arguments_code .= '$jsonFormData = $this->ci->input->raw_input_stream;' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+
+            $arguments_code .= '$audit_id = $this->ci->input->post("audit_id");' . "\n";
+            $arguments_code .= '$form_id = $this->ci->input->post("form_id");' . "\n";
+            $arguments_code .= '$nc_id = $this->ci->input->post("nc_id");' . "\n";
         }
         if($requested_method == 'QR'){
             $arguments_code .= '$jsonFormData = $this->ci->input->get("answer");' . "\n";
