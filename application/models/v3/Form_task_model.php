@@ -869,7 +869,7 @@ Class Form_task_model extends CI_Model {
             "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00' AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) ",
             'LEFT'
         );*/ //@kiran@20012026#sectionwiseusersecondaryform - line commented
-        $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = 0 AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) AND sa.created_at = (SELECT MAX(created_at) FROM form_via_form_main_audits WHERE linked_mainaudit_id = a.fvf_main_audit_id AND fvf_main_form_id = sf.fvf_main_form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)', 'LEFT'); //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id
+        $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = 0 AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) AND sa.fvf_main_audit_id = (SELECT MAX(fvf_main_audit_id) FROM form_via_form_main_audits WHERE linked_mainaudit_id = a.fvf_main_audit_id AND fvf_main_form_id = sf.fvf_main_form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)', 'LEFT'); //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id //@kiran@16022026 - Replaced MAX(created_at) with MAX(fvf_main_audit_id)
         //end@kiran@15102025
         $this->db->join('form_via_form_ifblock_status sts', 'sts.audit_id = a.fvf_main_audit_id AND sts.form_id = sf.fvf_main_form_id','LEFT');
         $this->db->join('locations la', 'la.location_id = a.resource_id', 'LEFT'); //@kiran@28032024 - Resource from audit list function
@@ -1080,7 +1080,7 @@ Class Form_task_model extends CI_Model {
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("f.deleted_at", '0000-00-00 00:00:00');
         
-        $this->db->where("a.is_draft_save",0);
+        $this->db->where("a.is_draft_save",0);  
 
         $this->db->group_start();
         $this->db->where("ans.is_nc_marked", 1);

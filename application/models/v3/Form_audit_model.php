@@ -1720,13 +1720,13 @@ class Form_audit_model extends CI_Model
     {
         $mainansData = null;
         if ($audit->fvf_form_main_question) :
-            //@kiran@19032025 - Feature - Display Serial no. in NC Card
+            //@kiran@19032025 - Feature - Display Serial no. in NC Card //@kiran@16022026 - Sec form answers should also be visible on activity card after selecting them from check sheet control screen. - Web & API (activity condition added)
             $this->db->select("q.question_prefix,aa.fvf_main_field_name as opt_question_name,aa.answer,q.fvf_main_field_type,aa.fvf_main_ans_id", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
                 ->where_in('aa.fvf_main_field_id', explode(',', $audit->fvf_form_main_question)); // Ensure it’s an array
-                if($audit->screen_name && $audit->screen_name == 'nclist'):
+                if($audit->screen_name && ($audit->screen_name == 'nclist' || $audit->screen_name == 'activity')):
                 $this->db->group_start()
                     ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
                     ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
