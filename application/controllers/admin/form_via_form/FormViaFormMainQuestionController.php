@@ -5715,14 +5715,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
                     // Handle error: validation to check Sequence of process value
                     if (empty($serialNo_value)) {
-                        $this->session->set_flashdata('error', 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row '.$orw);
+                        $this->session->set_flashdata('error', 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     // Handle error: validation to check Process Name value
                     if (empty($processName_value)) {
-                        $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
@@ -5730,7 +5730,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // Handle error: validation to check Important Items value
                     if ($importantItem_value != '') {
                         if ($importantItem_value != 'CTQ' && $importantItem_value != 'CTP' && $importantItem_value != 'P' && $importantItem_value != 'CTS') {
-                            $this->session->set_flashdata('error', 'Error: Invalid Important Items value at column F, in Row '.$row);
+                            $this->session->set_flashdata('error', 'Error: Invalid Important Items value at column F, in Row '.$row1);
                             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                             exit;
                         }
@@ -5738,45 +5738,45 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Handle error: validation to check Control Items value
                     if (empty($controlItem_value) && empty($controlItem_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Control Item cannot be blank. Atleast one control item must be fill at column H or column O, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Control Item cannot be blank. Atleast one control item must be fill at column H or column O, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     //@mitesh@05022026#PQCSCallValueValidation
                     if (empty($sepcified_value) && empty($sepcified_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Specified Value cannot be blank. Atleast one specified value must be fill at column I or column P, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Specified Value cannot be blank. Atleast one specified value must be fill at column I or column P, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     if (empty($inspected_by_value) && empty($inspected_by_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Inspected By cannot be blank. Atleast one inspected by must be fill at column J or column Q, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Inspected By cannot be blank. Atleast one inspected by must be fill at column J or column Q, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     if (empty($inspected_method_value) && empty($inspected_method_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Inspected Method cannot be blank. Atleast one inspected method must be fill at column K or column R, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Inspected Method cannot be blank. Atleast one inspected method must be fill at column K or column R, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     if (empty($inspection_frequency_value) && empty($inspection_frequency_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Inspection Frequency cannot be blank. Atleast one inspection frequency must be fill at column L or column S, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Inspection Frequency cannot be blank. Atleast one inspection frequency must be fill at column L or column S, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     if (empty($data_from_value) && empty($data_from_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Data From cannot be blank. Atleast one data from must be fill at column M or column T, in Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: Data From cannot be blank. Atleast one data from must be fill at column M or column T, in Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
 
                     if((empty($controlItem_value) || empty($sepcified_value) || empty($inspected_by_value) || empty($inspected_method_value) || empty($inspection_frequency_value) || empty($data_from_value)) && (empty($controlItem_value2) || empty($sepcified_value2) || empty($inspected_by_value2) || empty($inspected_method_value2) || empty($inspection_frequency_value2) || empty($data_from_value2)))    
                     {
-                        $this->session->set_flashdata('error', 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row '.$row);
+                        $this->session->set_flashdata('error', 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row '.$row1);
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
@@ -5962,7 +5962,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
 
                     // Step 2 : Get Sections
-                    $pqcs1Sections = $this->db->query("SELECT f.fvf_section_id,f.fvf_section_name FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $pqcs1MainFormId")->result();
+                    $pqcs1Sections = $this->db->query("SELECT f.fvf_section_id,f.fvf_section_name FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $pqcs1MainFormId AND f.fvf_section_name NOT LIKE 'RAW MATERIAL%'")->result();
 
                     //Step 3
                     foreach($pqcs1Sections as $pqcsSection)
@@ -6064,7 +6064,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     ],
                     "NG" => [
                         'question' => [],
-                        'is_notok_flag' => null,
+                        'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
@@ -6538,6 +6538,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                         if($question['question_name'] == 'Critical Point')
                         {
                             $staticDropDownAnswers = [
+                            "OK" => [
+                                'question' => [],
+                                'is_notok_flag' => null,
+                                'is_option_remark_required' => 0,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                            ],
                             "NG" => [
                                 //@gunjan@01092025 - Relation question is not required for Critical Point question
                                 // 'question' => [
@@ -6550,18 +6557,25 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                             ],
-                            "Not Needed" => [
-                                'question' => [],
-                                'is_notok_flag' => null,
-                                'is_option_remark_required' => 0,
-                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
-                            ]
+                            // "Not Needed" => [
+                            //     'question' => [],
+                            //     'is_notok_flag' => null,
+                            //     'is_option_remark_required' => 0,
+                            //     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            //     'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                            // ]
                         ];
                         }
                         else{
                             $staticDropDownAnswers = [
-                                "OK " => [ //@mitesh@11022025#Yes replaced with OK
+                                "OK" => [ //@mitesh@11022025#No replaced with NG
+                                    'question' => [],
+                                    'is_notok_flag' => null,
+                                    'is_option_remark_required' => 0,
+                                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                    'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                                ],
+                                "NG" => [ //@mitesh@11022025#Yes replaced with OK
                                     'question' => [
                                         'question_name' => 'IPPT Conditions',
                                         'answer_type' => 'Checkbox',
@@ -6571,13 +6585,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                     'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                                ],
-                                "NG" => [ //@mitesh@11022025#No replaced with NG
-                                    'question' => [],
-                                    'is_notok_flag' => null,
-                                    'is_option_remark_required' => 0,
-                                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                    'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
                                 ]
                             ];
                         }
@@ -7843,7 +7850,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         foreach ($fvfMainOptQue['answer_values'] as $answer=>$nextLevelQuestion) {
             $insertAnswer = array(
-                "ans_opt_question_name" => $answer,
+                "ans_opt_question_name" => is_string($answer)?$answer:$nextLevelQuestion,
                 "ans_opt_question_value" => 0,
                 "answer_type" => $fvfMainOptQue['answer_type'],
                 "opt_question_id" => $fvfMainOptQueId
@@ -8822,7 +8829,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
-            if ($workflowApproveStatus->workflow_approve_status == 10 || $workflowApproveStatus->workflow_approve_status == 3) #3 = Draft, 10 = NPD Draft
+            if ($workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 2) #1 = Approved, 2 = Reject
             {
                 $this->db->trans_start(); #StartTransaction
 
