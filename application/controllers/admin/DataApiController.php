@@ -1650,7 +1650,7 @@ PHP;
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
             "company_id"     => $this->company_id ?? 0,    // replace with your session value
         );
-        echo '<pre>';print_r($insert_data);exit;
+        //echo '<pre>';print_r($insert_data);exit;
 
         $path = "uploads/botApis";
         $directories = explode('/', $path);
@@ -1720,7 +1720,7 @@ PHP;
             // API endpoint
             if($bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if(in_array($bot_type, array('Iot', 'Ems')) ){
+            } else if ($bot_type == 'Iot' || $bot_type == 'Ems'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
             } else {
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
@@ -1893,7 +1893,7 @@ PHP;
             // API endpoint
             if($data->bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if(in_arrray($data->bot_type, array('Iot', 'Ems') )){
+            } else if ($data->bot_type == 'Iot' || $data->bot_type == 'Ems'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
             } else {
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
