@@ -676,23 +676,28 @@ class ManageFvfCombined extends REST_Controller {
 
     function getCronJobData_get()
     {
+        $isManual = $this->input->get('is_manual')?1:0;
         $this->db->select("j.*");
         $this->db->from("jobs j");
-        $this->db->where("j.job_type", "manage_fvf_combined");
+        if(!$isManual)
+        {
+            $this->db->where("j.job_type", "manage_fvf_combined");
+            // time filter: last 12 hours only
+            $this->db->where("j.created_at >=", date('Y-m-d H:i:s', strtotime('-12 hours')));
+            $this->db->where("j.created_at <", date('Y-m-d H:i:s'));
+        }
         $this->db->where("j.status !=", "done");
-
-        // time filter: last 12 hours only
-        $this->db->where("j.created_at >=", date('Y-m-d H:i:s', strtotime('-12 hours')));
-        $this->db->where("j.created_at <", date('Y-m-d H:i:s'));
-
         $this->db->order_by("j.id", "desc");
+        if($isManual)
+        {
+            $this->db->limit(100);
+        }
         $query = $this->db->get();
-
         $data =  $query->result_array();
-      
+
         foreach($data as $record)
         {
-            $payload = json_decode($record['payload'], true);   
+            $payload = json_decode($record['payload'], true);  
             $jobId = $record['id'];
             $auditId = $payload['audit_id'];
             $apiUrl = $payload['api_url'];
@@ -710,7 +715,7 @@ class ManageFvfCombined extends REST_Controller {
                 echo "Curl error = ".$error_msg."\n";
                 //die;
             }
-            
+
             if($result)
             {
                 $this->db->where('id', $jobId)->update('jobs', [
