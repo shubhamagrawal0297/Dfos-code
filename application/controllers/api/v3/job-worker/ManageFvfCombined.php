@@ -763,7 +763,7 @@ class ManageFvfCombined extends REST_Controller {
         */
 
         //@mitesh@17022026#CustomQueryTable
-        $query = $this->Sitefunction->fetchDataSingleRow($query)->query_string;
+        $query = $this->Sitefunction->fetchDataSingleRow('custom_query',['id'=>1])->query_string;
         $query = $this->db->query($query);
         return $query->result_array();
     }
