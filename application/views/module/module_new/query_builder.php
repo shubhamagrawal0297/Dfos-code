@@ -66,9 +66,13 @@
     /* end */
     #generatedQuery {
         min-height: 500px;
-        background: #000;
-        color: #fff;
+        background: #f4f4f4;
+        color: #000;
         padding: 20px;
+    }
+    textarea#generatedQuery[readonly] {
+        background: #000 !important;
+        color: #fff !important;
     }
 </style>
 <div class="m-content">
@@ -190,14 +194,18 @@
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title" style="width: 100%;">
-                    <span class="m-portlet__head-icon m--hide">
+                    <!-- <span class="m-portlet__head-icon m--hide">
                         <i class="la la-gear"></i>
-                    </span>
-                    <h3 class="m-portlet__head-text">
+                    </span> -->
+                    <h3 class="m-portlet__head-text col-md-5">
                         Generated Query
                     </h3>
-                    <button type="button" class="btn btn-default mt-4 copy_Btn" onclick="copyQuery()">
+                    
+                    <button type="button" class="btn btn-default mt-4 copy_Btn float-right" onclick="copyQuery()">
                         Copy Query
+                    </button>
+                    <button type="button" class="btn btn-default mt-4 mr-3 edit_Btn float-right" onclick="editQuery()">
+                        Edit Query
                     </button>
                 </div>
             </div>
@@ -286,6 +294,16 @@
         document.execCommand("copy");
         //alert("Query copied to clipboard!");
         $('.copy_Btn').text('Copied!');
+    }
+
+    function editQuery() {
+        if($('#generatedQuery').is('[readonly]')){
+            $('#generatedQuery').prop('readonly', false).focus();
+            $(this).text('Save Query');
+        }else{
+            $('#generatedQuery').prop('readonly', true);
+            $(this).text('Edit Query');
+        }   
     }
 
     //@Nilesh@23012026#-when query type selected as schedule then hide Identify questions option
