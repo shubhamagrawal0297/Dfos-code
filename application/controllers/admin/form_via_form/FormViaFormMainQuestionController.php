@@ -5823,7 +5823,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
                 if($checkAudited && $checkAudited->is_draft_save == 1)
                 {
-                    $this->session->set_flashdata('error', 'Error: Please fill all the details of PQCS1');
+                    $this->session->set_flashdata('error', 'Error: Please upload the Process Flow Diagram in PQCS1 first');
                     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                     exit;
                 }
