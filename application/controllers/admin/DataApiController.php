@@ -725,7 +725,7 @@ class DataApiController extends CI_Controller
 
                 // Prepare the POST data with conf wrapper
                 \$postData = [
-                    'conf' => \$data_array
+                    'conf' => array('materials' => \$data_array)
                 ];
 
                 // Convert to JSON
@@ -854,6 +854,7 @@ class DataApiController extends CI_Controller
                     }
 
                     curl_close(\$ch);
+                    //\$result = json_decode(\$response, true);
                 ";
             }
         }
