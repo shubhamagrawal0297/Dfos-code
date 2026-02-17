@@ -78,6 +78,9 @@
         width: 100%;
         overflow-y : auto;
     }
+    .table-bordered thead th {
+        background: #f4f4f4;
+    }
 </style>
 <div class="m-content">
 
@@ -211,9 +214,9 @@
                     <button type="button" class="btn btn-default mt-4 mr-3 copy_Btn float-right" onclick="copyQuery()">
                         Copy Query
                     </button>
-                    <button type="button" class="btn btn-default mt-4 mr-3 edit_Btn float-right" onclick="editQuery()">
+                    <!-- <button type="button" class="btn btn-default mt-4 mr-3 edit_Btn float-right" onclick="editQuery()">
                         Edit Query
-                    </button>
+                    </button> -->
                 </div>
             </div>
         </div>
@@ -221,7 +224,7 @@
             <div class="m-portlet__body">
                 <div class="row" id="queryDisplaySection">
                     <div class="col-md-12">
-                        <textarea id="generatedQuery" class="form-control" rows="6" readonly></textarea>
+                        <textarea id="generatedQuery" class="form-control" rows="6"></textarea>
                     </div>
                 </div>
                 <div class="row" id="errorSection">
@@ -267,6 +270,11 @@
 <?php $this->load->view("layout/footer"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<style tye="text/css">
+    .table-bordered th, .table-bordered td {
+        border: 1px solid #e5e6e9 !important;
+    }
+</style>
 <script>
     $('#Mainform').select2({
         placeholder:"Select Main Form",
