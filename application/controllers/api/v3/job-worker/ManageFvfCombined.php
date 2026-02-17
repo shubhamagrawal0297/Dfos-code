@@ -749,6 +749,7 @@ class ManageFvfCombined extends REST_Controller {
                 WHERE cte2.auditid2 IS null ORDER BY cte1.auditid1 DESC";
         */
         
+        /*
         //@mitesh@17022026#QuerySharedByShivam - To process is_remark_checked issue audits
         $query = "SELECT t1.fvf_main_audit_id as auditid1
             FROM form_via_form_main_audit_answers t1
@@ -759,7 +760,10 @@ class ManageFvfCombined extends REST_Controller {
             AND t1.is_remark_checked != t2.is_remark_checked
             LIMIT 500
         ";
+        */
 
+        //@mitesh@17022026#CustomQueryTable
+        $query = $this->Sitefunction->fetchDataSingleRow($query)->query_string;
         $query = $this->db->query($query);
         return $query->result_array();
     }
