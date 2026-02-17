@@ -2212,10 +2212,27 @@ PHP;
     // @mitesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
-        $data['mainForm'] = $mainForm;
+        //$mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
+        //$data['mainForm'] = $mainForm;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
         
         $this->load->view("module/module_new/query_builder", $data);
+    }
+    public function getFormsByModule()
+    {
+        if ($this->input->is_ajax_request()) {
+            $module_id = $this->input->post('module_id');
+            $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "module_id"=>$module_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name");
+            echo json_encode([
+                'status' => 'success',
+                'data'  => $forms
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ]);
+        }
     }
     public function getSecondaryForms()
     {

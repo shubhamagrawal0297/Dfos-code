@@ -110,6 +110,20 @@
                         <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
+                                    Module
+                                </label>
+                                <!-- <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required> -->
+                                <select class="name form-control" name="module" id="moduleSelect" style="width: 100%;">
+                                    <option value="">Select Module</option>
+                                    <?php foreach ($module_list as $module) : ?>
+                                        <option value="<?= $module->module_id; ?>"><?= $module->module_name; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
                                     Main Form
                                 </label>
                                 <!-- <input class="form-control m-input" id="form_id" type="text" value="" name="form_id" placeholder="Enter Form ID" required> -->
@@ -132,6 +146,8 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
@@ -143,8 +159,6 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label class="form-label">
@@ -173,6 +187,8 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-4">
                             <div class=" form-group ">
                                 <label>Column Suffix (optional)</label>
@@ -180,7 +196,6 @@
                             </div>
                         </div>
                     </div>
-                    
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
@@ -276,6 +291,10 @@
     }
 </style>
 <script>
+    $('#moduleSelect').select2({
+        placeholder:"Select Module",
+        width:"100%"
+    });
     $('#Mainform').select2({
         placeholder:"Select Main Form",
         width:"100%"
@@ -421,6 +440,37 @@
         }
     });
     //end
+
+    $(document).on('change', '#moduleSelect', function(){
+        let module_id = $(this).val();
+        if(module_id){
+            $.ajax({
+                url: "<?= site_url('admin/DataApiController/getFormsByModule'); ?>",
+                type: "POST",
+                data: {module_id: module_id, csrf_token: '<?= $this->security->get_csrf_hash(); ?>'},
+                dataType: "json",
+                success: function (response) {
+                    if (response.status === 'success') {
+                        let options = '<option value="" disabled selected></option>';
+                        response.data.forEach(function(form){
+                            options += `<option value="${form.fvf_main_form_id}"> (${form.fvf_main_form_id}) ${form.fvf_main_form_name}</option>`;
+                        });
+                        $('#Mainform').html(options);
+                        $('#secondaryForm').html('<option value="" disabled selected>Select Secondary Form</option>');
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('Something went wrong!');
+                }
+            });
+        }else{
+            $('#Mainform').html('<option value="" disabled selected>Select Main Form</option>');
+            $('#secondaryForm').html('<option value="" disabled selected>Select Secondary Form</option>');
+        }
+        
+    });
 
     $(document).on("change", "#Mainform", function(){
         let main_form_id = $(this).find("option:selected").val();
