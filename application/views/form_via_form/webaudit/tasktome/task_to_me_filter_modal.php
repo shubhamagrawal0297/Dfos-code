@@ -169,7 +169,7 @@ if($showAreaFilter)
 					{
 						?>
 						<div class="col-sm-9">
-							<select name="filter_status" class="form-control search_filter" id="">
+							<select name="filter_status" class="form-control search_filter p-2" id="">
 								<option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
 								<option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Approved</option>
 								<option value="3" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 3 ?'selected':'')?>>Rejected</option>
@@ -181,7 +181,7 @@ if($showAreaFilter)
 					{
 					?>
 						<div class="col-sm-9">
-							<select name="filter_status" class="form-control search_filter" id="">
+							<select name="filter_status" class="form-control search_filter p-2" id="">
 								<?php if($is_allfilter): //@kiran@30072024#ncsecondaryclosure ?>
 									<option value="4" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 4 ?'selected':'')?>>All</option>
 								<?php endif; //end@kiran@30072024#ncsecondaryclosure?>
