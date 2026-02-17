@@ -1650,8 +1650,7 @@ PHP;
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
             "company_id"     => $this->company_id ?? 0,    // replace with your session value
         );
-        //echo '<pre>';print_r($insert_data);exit;
-
+        
         $path = "uploads/botApis";
         $directories = explode('/', $path);
         $fixpath = FCPATH; // Adjust the base path as per your requirement
@@ -1703,7 +1702,7 @@ PHP;
                     "user_id"        => $this->user_id ?? 0,    // replace with your session value
                 ]
             ];
-            //echo '<pre>';print_r($payload);//exit;
+            
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
