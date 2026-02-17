@@ -448,7 +448,8 @@ class SiteFunction extends CI_Model
     protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
 
     protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
-
+    protected $table_custom_query = "custom_query"; //@mitesh@17022026#CustomQueryTable
+    
     public function __construct()
     {
         parent::__construct();
