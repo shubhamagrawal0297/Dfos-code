@@ -701,7 +701,7 @@ class DataApiController extends CI_Controller
             $debugStatus = "
                 \$this->db->db_debug = FALSE;
             ";
-
+            $siteUrl = site_url(); // Get site URL for potential use in the query sections
             $querySections = " 
                 \$tableName = \"{$tableName}\";
 
@@ -725,7 +725,7 @@ class DataApiController extends CI_Controller
 
                 // Prepare the POST data with conf wrapper
                 \$postData = [
-                    'conf' => array('materials' => \$data_array)
+                    'conf' => array('audit_id' => (isset(\$audit_id) && \$audit_id) ? \$audit_id : 0, 'form_id' => (isset(\$form_id) && \$form_id) ? \$form_id : 0, 'url' => \"{$siteUrl}\" , 'nc_id' => (isset(\$nc_id) && \$nc_id) ? \$nc_id : 0, 'data' => \$data_array)
                 ];
 
                 // Convert to JSON
@@ -1397,6 +1397,10 @@ PHP;
             //$arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
             $arguments_code .= '$jsonFormData = $this->ci->input->raw_input_stream;' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+
+            $arguments_code .= '$audit_id = $this->ci->input->post("audit_id");' . "\n";
+            $arguments_code .= '$form_id = $this->ci->input->post("form_id");' . "\n";
+            $arguments_code .= '$nc_id = $this->ci->input->post("nc_id");' . "\n";
         }
         if($requested_method == 'QR'){
             $arguments_code .= '$jsonFormData = $this->ci->input->get("answer");' . "\n";
