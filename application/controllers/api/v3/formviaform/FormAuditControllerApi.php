@@ -354,12 +354,12 @@ class FormAuditControllerApi extends REST_Controller
                     $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
 
-                //@kiran@090124-Workflow-status includes task-secondaryform-approval, showing a border color in the activity screen based on the status.
-                $audit->audit_workflow_status = 0; // Hide status
-                if ($decodedToken->api_version >= 4 && $activity_type != 2):
-                    $argst = array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_main_form_id" => $audit->fvf_main_form_id, "approve_status" => $audit->approve_status, "area_id" => $audit->area_id, "approver_users" => $audit->approver_users, "approval_type" => $audit->approval_type);
-                    $audit->audit_workflow_status = $this->Form_audit_model->getAuditWorkflowStatusApi($argst);
-                endif;
+                //@kiran@090124-Workflow-status includes task-secondaryform-approval, showing a border color in the activity screen based on the status. //@kiran@17022026#activityworkflowfilter - code commented
+                // $audit->audit_workflow_status = 0; // Hide status
+                // if ($decodedToken->api_version >= 4 && $activity_type != 2):
+                //     $argst = array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_main_form_id" => $audit->fvf_main_form_id, "approve_status" => $audit->approve_status, "area_id" => $audit->area_id, "approver_users" => $audit->approver_users, "approval_type" => $audit->approval_type);
+                //     $audit->audit_workflow_status = $this->Form_audit_model->getAuditWorkflowStatusApi($argst);
+                // endif;
 
                 //@mitesh@26072024 #saveasdraft - Show is any question level draft in audit for draft list
                 if ($decodedToken->api_version >= 7 && $activity_type == 2):

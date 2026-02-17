@@ -16,6 +16,7 @@ class Form_audit_model extends CI_Model
         // @gunjan@13082024 - add f.is_fvf_main_proxydate parameter
         //@kiran@22102024#answerreferenceaudit -  a.reference_answer_id parameter added
         //@kiran@22072025#areainActivityTTm - area_id added in list
+        //@kiran@17022026#activityworkflowfilter - Case condition added to find audit_workflow_status
         $this->db->select('
             a.user_id,
             a.fvf_main_audit_id,
@@ -59,7 +60,62 @@ class Form_audit_model extends CI_Model
             f.enable_edit_auditing,
             a.enable_audit_resubmission,
             f.is_checksheet_offline,
-            CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
+            CONCAT(ur.firstname," ",ur.lastname) as audited_by,
+            CASE
+                WHEN
+
+                /* NC Pending */
+                EXISTS (
+                    SELECT 1 
+                    FROM form_via_form_main_audit_answers ans
+                    WHERE ans.fvf_main_audit_id = a.fvf_main_audit_id
+                    AND ans.is_nc_marked = 1
+                    AND ans.task_status != 2
+                )
+
+                OR
+
+                /* Secondary Form Pending */
+                EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_forms sf
+                    WHERE sf.linked_main_form = a.fvf_main_form_id
+                    AND sf.is_secondary = 1
+                    AND sf.deleted_at = 0
+                    AND EXISTS (
+                        SELECT 1
+                        FROM form_via_form_ifblock_status s
+                        WHERE s.audit_id = a.fvf_main_audit_id
+                        AND s.is_auditable = 1
+                        AND s.is_terminate = 0
+                        AND s.form_id NOT IN (
+                            SELECT fvf_main_form_id
+                            FROM form_via_form_main_audits sa
+                            WHERE sa.linked_mainaudit_id = a.fvf_main_audit_id
+                            AND sa.deleted_at = 0
+                            AND sa.is_draft_save = 0
+                        )
+                    )
+                )
+
+                OR
+
+                /* Approval Pending (Main + Secondary) */
+                EXISTS (
+                    SELECT 1 
+                    FROM form_via_form_main_audits ap
+                    WHERE (ap.fvf_main_audit_id = a.fvf_main_audit_id
+                        OR ap.linked_mainaudit_id = a.fvf_main_audit_id)
+                    AND ap.deleted_at = 0
+                    AND ap.approval_type > 0
+                    AND ap.approve_status = 0
+                )
+
+                THEN 1  /* Pending */
+
+                ELSE 2  /* Completed */
+            END AS audit_workflow_status
+        ', false);
 
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
@@ -164,80 +220,13 @@ class Form_audit_model extends CI_Model
             //$this->db->where("(a.user_id = {$arg->user_id} OR f.is_section_wise_audit = 1)");//code commented @kiran@01052024
             //@kiran@28032024#activityadvancedfilter
 
-            #@mitesh@07102025#ActivityScreenTableView
-            if (isset($arg->filter_json) && $arg->filter_json) :
-                $filter_json_ex = json_decode($arg->filter_json);
-                $this->db->group_start();
-                if (isset($filter_json_ex->checksheet_name) && $filter_json_ex->checksheet_name) :
-                    $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
-                    $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
-                    $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.is_checksheet_question) AND answer like '%{$filter_json_ex->checksheet_name}%'", false); //@kiran@26092024 - Checksheet masked question answer search not working resolved
-                endif;
-                if (isset($filter_json_ex->ticket_no) && $filter_json_ex->ticket_no) :
-                    $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
-                endif;
-                if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
-                    //@mitesh@12032025 - Query changed from whereIn to find_in_set
-                    $this->db->or_where_in(
-                        'a.fvf_main_audit_id',
-                        "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers 
-                         WHERE fvf_main_audit_id = a.fvf_main_audit_id 
-                         AND FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) 
-                         AND answer LIKE '%{$filter_json_ex->main_answer}%'",
-                        false
-                ); //change query ---fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'--- from ---answer = '{$filter_json_ex->main_answer}' #vipin@24Apr2024
-                endif;
-                if (isset($filter_json_ex->auditor_name) && $filter_json_ex->auditor_name) :
-                    $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
-                endif;
-                if (isset($filter_json_ex->resource_name) && $filter_json_ex->resource_name) :
-                    $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
-                endif;
-                if (isset($filter_json_ex->unique_no) && $filter_json_ex->unique_no) :
-                    $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
-                endif;
-                $this->db->group_end();
-            endif;
-            //End@kiran@28032024#activityadvancedfilter
+            $this->applyActivityAdvancedFilter($arg->filter_json);
+
         } elseif ($arg->activity_type == 3) {
             $this->db->where("a.is_draft_save !=", 1);
             $this->db->where("a.is_secondary_audit", 0);
 
-            //@kiran@28032024#activityadvancedfilter
-            if (isset($arg->filter_json) && $arg->filter_json && $arg->filter_json != '') :
-                $filter_json_ex = json_decode($arg->filter_json);
-                $this->db->group_start();
-                if (isset($filter_json_ex->checksheet_name) && $filter_json_ex->checksheet_name) :
-                    $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
-                    $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
-                    $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.is_checksheet_question) AND answer like '%{$filter_json_ex->checksheet_name}%'", false); //@kiran@26092024 - Checksheet masked question answer search not working resolved
-                endif;
-                if (isset($filter_json_ex->ticket_no) && $filter_json_ex->ticket_no) :
-                    $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
-                endif;
-                if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
-                    //@mitesh@12032025 - Query changed from whereIn to find_in_set
-                    $this->db->or_where_in(
-                        'a.fvf_main_audit_id',
-                        "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers 
-                         WHERE fvf_main_audit_id = a.fvf_main_audit_id 
-                         AND FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) 
-                         AND answer LIKE '%{$filter_json_ex->main_answer}%'",
-                        false
-                ); //change query ---fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'--- from ---answer = '{$filter_json_ex->main_answer}' #vipin@24Apr2024
-                endif;
-                if (isset($filter_json_ex->auditor_name) && $filter_json_ex->auditor_name) :
-                    $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
-                endif;
-                if (isset($filter_json_ex->resource_name) && $filter_json_ex->resource_name) :
-                    $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
-                endif;
-                if (isset($filter_json_ex->unique_no) && $filter_json_ex->unique_no) :
-                    $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
-                endif;
-                $this->db->group_end();
-            endif;
-            //End@kiran@28032024#activityadvancedfilter
+            $this->applyActivityAdvancedFilter($arg->filter_json);
         }
 
         $this->db->order_by("a.created_at", "desc");
@@ -249,6 +238,8 @@ class Form_audit_model extends CI_Model
         
         $res = $this->db->get();
 
+        //echo $this->db->last_query();die();
+
         if (!$res->num_rows() > 0) {
             return false;
         }
@@ -256,6 +247,97 @@ class Form_audit_model extends CI_Model
         $data = $res->result();
         return $data;
     }
+
+    //@kiran@17022026#activityworkflowfilter
+    function applyActivityAdvancedFilter($filter_json)
+    {        
+        if (!$filter_json) {
+            return;
+        }
+
+        $filter_json_ex = json_decode($filter_json);
+        if (!$filter_json_ex) {
+            return;
+        }
+
+        // Check if at least one filter exists
+        $hasFilter = false;
+
+        foreach ([
+            'checksheet_name',
+            'ticket_no',
+            'main_answer',
+            'auditor_name',
+            'resource_name',
+            'unique_no'
+        ] as $field) {
+            if (!empty($filter_json_ex->$field)) {
+                $hasFilter = true;
+                break;
+            }
+        }
+
+        if(!empty($filter_json_ex->filter_status)){
+            //$this->db->having('audit_workflow_status', $filter_json_ex->filter_status);
+        }
+
+        if (!$hasFilter) {
+            return;
+        }
+
+        $this->db->group_start();
+
+        // Checksheet name
+        if (!empty($filter_json_ex->checksheet_name)) {
+            $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
+            $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+            $this->db->or_where_in(
+                'a.fvf_main_audit_id',
+                "SELECT fvf_main_audit_id 
+                FROM form_via_form_main_audit_answers 
+                WHERE fvf_main_audit_id = a.fvf_main_audit_id 
+                AND fvf_main_field_id IN (f.is_checksheet_question) 
+                AND answer LIKE '%{$filter_json_ex->checksheet_name}%'",
+                false
+            );
+        }
+
+        // Ticket no
+        if (!empty($filter_json_ex->ticket_no)) {
+            $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+        }
+
+        // Main answer
+        if (!empty($filter_json_ex->main_answer)) {
+            $this->db->or_where_in(
+                'a.fvf_main_audit_id',
+                "SELECT fvf_main_audit_id 
+                FROM form_via_form_main_audit_answers 
+                WHERE fvf_main_audit_id = a.fvf_main_audit_id 
+                AND FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) 
+                AND answer LIKE '%{$filter_json_ex->main_answer}%'",
+                false
+            );
+        }
+
+        // Auditor name
+        if (!empty($filter_json_ex->auditor_name)) {
+            $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
+        }
+
+        // Resource name
+        if (!empty($filter_json_ex->resource_name)) {
+            $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
+        }
+
+        // Unique number
+        if (!empty($filter_json_ex->unique_no)) {
+            $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
+        }
+
+        $this->db->group_end();
+    }
+    //end@kiran
 
     function getAuditQRcode($audit_id)
     {
@@ -267,7 +349,6 @@ class Form_audit_model extends CI_Model
         $auditQRcodePath = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/audit_qrcodes/qrcodesubaudit_{$audit_id}.png";
         return file_exists($auditQRcodePath) ? site_url($auditQRcodePath) : '';
     }
-
 
     public function getAuditDetailApi($arg)
     {
