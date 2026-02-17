@@ -32,6 +32,9 @@ if ($mainform_data->is_secondary == 1) {
         /* height: 82px; @maulik@06012025 ## commented because of mismatching issue with workflow listing screen */
         padding: 1.25rem 1rem;
     }
+    .m-portlet{
+        margin-bottom: 0px!important;
+    }
 </style>
 
 <div class="m-content">
@@ -181,6 +184,7 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                        <input type="hidden" name="file_type" value="PQCS1">
                         <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS1</label>
@@ -230,6 +234,7 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                        <input type="hidden" name="file_type" value="PQCS2">
                         <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS Excel Upload">PQCS2</label>
@@ -271,7 +276,8 @@ if ($mainform_data->is_secondary == 1) {
             </div>
         </div>
 
-        <?php if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
+        <?php
+        if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
                 <div class="m-portlet m-portlet--tab bg-white">
