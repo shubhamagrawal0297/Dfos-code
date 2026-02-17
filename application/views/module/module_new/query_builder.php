@@ -74,6 +74,10 @@
         background: #000 !important;
         color: #fff !important;
     }
+    #queryResultDisplaySection {
+        width: 100%;
+        overflow-y : auto;
+    }
 </style>
 <div class="m-content">
 
@@ -201,7 +205,10 @@
                         Generated Query
                     </h3>
                     
-                    <button type="button" class="btn btn-default mt-4 copy_Btn float-right" onclick="copyQuery()">
+                    <button type="button" class="btn btn-success mt-4 mr-3 execute_Btn float-right" onclick="runQuery()">
+                        Run Query
+                    </button>
+                    <button type="button" class="btn btn-default mt-4 mr-3 copy_Btn float-right" onclick="copyQuery()">
                         Copy Query
                     </button>
                     <button type="button" class="btn btn-default mt-4 mr-3 edit_Btn float-right" onclick="editQuery()">
@@ -220,6 +227,35 @@
                 <div class="row" id="errorSection">
                     <div class="col-md-12">
                         <div id="errorMessage" class="text-danger mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12" id="queryResultDisplaySection" style="display:none;">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title" style="width: 100%;">
+                    <!-- <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span> -->
+                    <h3 class="m-portlet__head-text col-md-5">
+                        Query Result (Limited to 20 rows for performance)
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <div class="m-portlet__body">
+                <div class="row" id="errorSectionTable" style="display:none;">
+                    <div class="col-md-12">
+                        <div id="errorMessageTable" class="text-danger mt-3"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="queryResult"></div>
                     </div>
                 </div>
             </div>
@@ -276,6 +312,7 @@
                     $('#queryDisplaySection').hide();
                     $('.copy_Btn').hide();
                 }
+                $('#queryResultDisplaySection').hide();
             },
             error: function () {
                 //alert('Something went wrong!');
@@ -283,6 +320,7 @@
                 $('#queryResultSection').show();
                 $('#queryDisplaySection').hide();
                 $('.copy_Btn').hide();
+                $('#queryResultDisplaySection').hide();
             }
         });
 
@@ -299,11 +337,70 @@
     function editQuery() {
         if($('#generatedQuery').is('[readonly]')){
             $('#generatedQuery').prop('readonly', false).focus();
-            $(this).text('Save Query');
+            $('.edit_Btn').text('Save Query');
         }else{
             $('#generatedQuery').prop('readonly', true);
-            $(this).text('Edit Query');
+            $('.edit_Btn').text('Edit Query');
         }   
+    }
+    function runQuery() {
+        let query = $('#generatedQuery').val();
+        if(query){
+            $.ajax({
+                url: "<?= site_url('admin/DataApiController/runQuery'); ?>",
+                type: "POST",
+                data: {query: query, csrf_token: '<?= $this->security->get_csrf_hash(); ?>'},
+                dataType: "json",
+                success: function (response) {
+                    //console.log(response.data);
+                    if (response.status === 'success') {
+                        // Want to display results in a table format
+                        let tableHtml = '<table class="table table-bordered"><thead><tr>';
+
+                        if(response.data.length === 0){
+                            $('#queryResultDisplaySection').hide();
+                            $('#errorMessage').text('Query executed successfully but returned no results.').removeClass('text-danger').addClass('text-success').show();
+                            return;
+                        }
+                        // Add table headers
+                        response.columns.forEach(function(col){
+                            tableHtml += `<th>${col}</th>`;
+                        });
+                        tableHtml += '</tr></thead><tbody>';
+                        // Add table rows
+                        response.data.forEach(function(row){
+                            tableHtml += '<tr>';
+                            response.columns.forEach(function(col){
+                                tableHtml += `<td>${row[col]}</td>`;
+                            });
+                            tableHtml += '</tr>';
+                        });
+                        tableHtml += '</tbody></table>';
+                        $('#queryResult').html(tableHtml);
+                        $('#queryResultDisplaySection').show();
+                        $('#errorSectionTable').hide();
+
+                        //$('#errorMessage').text('Query executed successfully!').removeClass('text-danger').addClass('text-success').show();
+                        $('#errorMessage').hide();
+                    } else {
+                        $('#queryResultDisplaySection').show();
+                        $('#errorSectionTable').show();
+                        $('#errorMessageTable').text(response.message);
+                    }
+                },
+                error: function (response) {
+                    response = response.responseJSON;
+                    // Stop loading and show error message
+                    $('#loading_ajax').hide();
+                    $('#queryResultDisplaySection').show();
+                    $('#queryResult').html('');
+                    //$('#errorMessage').text(response.message).removeClass('text-success').addClass('text-danger').show();
+                    //$('#errorMessage').text('An error occurred while executing the query. Please try again.').removeClass('text-success').addClass('text-danger').show();
+                    $('#errorSectionTable').show();
+                    $('#errorMessageTable').text(response.message);
+                }
+            });
+        }
     }
 
     //@Nilesh@23012026#-when query type selected as schedule then hide Identify questions option
