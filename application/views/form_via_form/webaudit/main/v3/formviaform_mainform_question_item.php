@@ -405,7 +405,6 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         value="<?= $queAnswer; ?>"
                         class="required_input form-control m_datetimepicker_time question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         data-future-time-allowed="<?= $value->is_future_time; ?>"
-                        data-old="<?= $queAnswer ?>"
                         required>
                 <?php
                 } else if ($value->fvf_main_field_type == "Checkbox") { ?>
