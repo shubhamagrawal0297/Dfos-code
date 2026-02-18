@@ -239,7 +239,7 @@
             <div class="m-portlet__body">
                 <div class="row" id="queryDisplaySection">
                     <div class="col-md-12">
-                        <textarea id="generatedQuery" class="form-control" rows="6"></textarea>
+                        <textarea id="generatedQuery" class="form-control" rows="6" readonly></textarea>
                     </div>
                 </div>
                 <div class="row" id="errorSection">
