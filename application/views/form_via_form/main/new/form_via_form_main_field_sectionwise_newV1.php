@@ -1042,11 +1042,11 @@ if (!$isQuestionCreationAvailable):
                                                                                         <div class="col-md-6">
                                                                                             <div class="from-group d-flex">
                                                                                                 <label class="form-label mt-3 mr-3">Past Days</label>
-                                                                                                <button type="button" class="mt-1 btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                <button type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-minus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                                 <input class="hidden_past_days form-control m-input text-center pastDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input past-day-input" type="text" placeholder="Enter Past Days" name="past_days[<?= $qvalue->fvf_main_field_id ?>]" id="pastDaysCount_<?= $qvalue->question_id ?>" data-question="<?= $qvalue->question_id ?>"  value="<?= $qvalue->past_days ?>" />
-                                                                                                <button type="button" class="mt-1 ml-0 btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                                                                                <button type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 ml-0 btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-plus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                             </div>
@@ -1054,11 +1054,11 @@ if (!$isQuestionCreationAvailable):
                                                                                         <div class="col-md-6">
                                                                                             <div class="from-group d-flex">
                                                                                                 <label class="form-label mt-3 mr-3">Future Days</label>
-                                                                                                <button type="button" class="mt-1 btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                <button type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-minus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                                 <input type="text" class="hidden_future_days form-control m-input text-center futureDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input" id="hidden_future_days_value" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"  value="<?= $qvalue->future_days ?>" />
-                                                                                                <butotn type="button" class="mt-1 ml-0 btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                <butotn type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 ml-0 btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-plus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                             </div>
@@ -10038,12 +10038,13 @@ if (!$isQuestionCreationAvailable):
 
     // past days plus button click /* @mitesh@01052025#input_date_number_text */
     $(document).on('click', '.btn-pastDays-plus', function() {
+        //console.log('test');
         var questionId = $(this).attr('data-question');
-        var pastDaysCount = parseInt($('.pastDays_' + questionId).eq(0).val()); //@mitesh@01052025#input_date_number_text
+        var pastDaysCount = parseInt($('#pastDaysCount_' + questionId).val()); //@mitesh@01052025#input_date_number_text
         if (isNaN(pastDaysCount)) {
             pastDaysCount = 0;
         }
-        $('.pastDays_' + questionId).val(pastDaysCount + 1);
+        $('#pastDaysCount_' + questionId).val(pastDaysCount + 1);
         $('input[name="past_days[' + questionId + ']"]').val(pastDaysCount + 1); //@mitesh@01052025#input_date_number_text
     });
 
