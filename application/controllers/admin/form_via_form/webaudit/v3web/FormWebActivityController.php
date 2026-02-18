@@ -141,6 +141,17 @@ class FormWebActivityController extends CI_Controller{
         $filter = $filter && $filter !="null" ? $filter : '';
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
         $tableView = $this->input->post('tableView');
+
+        //@kiran@18022026 - Page showing json content while back press
+        if (!$this->input->is_ajax_request()) {
+            $activity_view_type = $this->session->userdata('activity_view_type');
+            $activity_url = site_url()."admin/web/formviaform/main/auditedforms";
+            if($activity_view_type && $activity_view_type == 'table_view'){
+                $activity_url = site_url()."admin/web/formviaform/main/auditedforms-table-view";
+            }
+            redirect($activity_url);
+        }
+        //end@kiran@18022026
         
         $viewPage = "form_via_form/webaudit/activity/audit_activity_list_cards";
         if($tableView)
