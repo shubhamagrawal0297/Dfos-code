@@ -260,19 +260,19 @@ class Form_audit_model extends CI_Model
     //@kiran@17022026#activityworkflowfilter
     public function auditsListApi($arg)
     {
-        $this->db->select('
+        $this->db->select("
             a.user_id,
             a.fvf_main_audit_id,
             a.reference_answer_id,
             a.fvf_main_form_id,
-            IFNULL(a.tag_serial_id,"") as tag_serial_id,
+            IFNULL(a.tag_serial_id,'') as tag_serial_id,
             a.created_at,
             f.approver_users,
             a.approve_status,
             CASE 
-                WHEN a.approve_status = 0 THEN "Pending" 
-                WHEN a.approve_status = 1 THEN "Approved" 
-                ELSE "Rejected" 
+                WHEN a.approve_status = 0 THEN 'Pending' 
+                WHEN a.approve_status = 1 THEN 'Approved' 
+                ELSE 'Rejected' 
             END as approve_status_name,
             a.approval_type,
             a.is_draft_save,
@@ -295,107 +295,124 @@ class Form_audit_model extends CI_Model
             f.fvf_form_main_image_question,
             f.answer_prefix,
             f.is_audit_clone_feature,
-            f.is_fvf_main_proxydate, 
+            f.is_fvf_main_proxydate,
             la.location_name as resource_name,
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
             a.enable_audit_resubmission,
             f.is_checksheet_offline,
-            CONCAT(ur.firstname," ",ur.lastname) as audited_by,
+            CONCAT(ur.firstname,' ',ur.lastname) as audited_by,
 
-            /* 🚀 Optimized Workflow Status */
+            /* 🚀 FULL WORKFLOW LOGIC */
             CASE
-                WHEN nc.fvf_main_audit_id IS NOT NULL
-                OR ap.parent_id IS NOT NULL
-                OR sec.audit_id IS NOT NULL
+
+                /* 1️⃣ NC Pending */
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_audit_answers ans
+                    WHERE ans.fvf_main_audit_id = a.fvf_main_audit_id
+                    AND ans.is_nc_marked = 1
+                    AND ans.task_status != 2
+                    AND ans.deleted_at = 0
+                )
                 THEN 1
+
+                /* 2️⃣ Secondary Pending */
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM form_via_form_ifblock_status s
+                    JOIN form_via_form_main_forms sf
+                        ON sf.fvf_main_form_id = s.form_id
+                        AND sf.is_secondary = 1
+                        AND sf.deleted_at = '0000-00-00 00:00:00'
+                    WHERE s.audit_id = a.fvf_main_audit_id
+                    AND s.is_auditable = 1
+                    AND s.is_terminate = 0
+
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_audits sa
+                        WHERE sa.linked_mainaudit_id = a.fvf_main_audit_id
+                        AND sa.fvf_main_form_id = s.form_id
+                        AND sa.deleted_at = '0000-00-00 00:00:00'
+                        AND sa.is_draft_save = 0
+                    )
+
+                    /* Rejected + approval required condition */
+                    AND NOT (
+                        a.approve_status = 2
+                        AND sf.is_approval_required = 1
+                    )
+                )
+                THEN 1
+
+                /* 3️⃣ Approval Pending (Main + Secondary) */
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_audits ap
+                    WHERE (
+                            ap.fvf_main_audit_id = a.fvf_main_audit_id
+                            OR ap.linked_mainaudit_id = a.fvf_main_audit_id
+                        )
+                    AND ap.deleted_at = '0000-00-00 00:00:00'
+                    AND ap.approval_type > 0
+                    AND ap.approve_status = 0
+                )
+                THEN 1
+
                 ELSE 2
-            END AS audit_workflow_status
-        ', false);
+            END as audit_workflow_status
+        ", false);
 
         $this->db->from('form_via_form_main_audits a');
 
-        $this->db->join('form_via_form_main_forms f', 
-            'f.fvf_main_form_id = a.fvf_main_form_id 
-            AND f.deleted_at = 0');
+        $this->db->join(
+            'form_via_form_main_forms f',
+            "f.fvf_main_form_id = a.fvf_main_form_id 
+            AND f.deleted_at = '0000-00-00 00:00:00'"
+        );
 
         $this->db->join('users ur', 'ur.user_id = a.user_id', 'LEFT');
         $this->db->join('locations la', 'la.location_id = a.resource_id', 'LEFT');
 
-        /* 1️⃣ NC Pending */
-        $this->db->join('
-            (SELECT DISTINCT fvf_main_audit_id
-            FROM form_via_form_main_audit_answers
-            WHERE is_nc_marked = 1 AND task_status != 2
-            AND deleted_at = 0
-            ) nc',
-            'nc.fvf_main_audit_id = a.fvf_main_audit_id',
-            'LEFT'
-        );
-
-        /* 2️⃣ Approval Pending */
-        $this->db->join('
-            (SELECT DISTINCT
-                CASE 
-                    WHEN linked_mainaudit_id IS NULL OR linked_mainaudit_id = 0 
-                    THEN fvf_main_audit_id
-                    ELSE linked_mainaudit_id
-                END as parent_id
-            FROM form_via_form_main_audits
-            WHERE deleted_at = 0
-            AND approval_type > 0
-            AND approve_status = 0
-            ) ap',
-            'ap.parent_id = a.fvf_main_audit_id',
-            'LEFT'
-        );
-
-        /* 3️⃣ Secondary Pending */
-        $this->db->join('
-            (SELECT DISTINCT audit_id
-            FROM form_via_form_ifblock_status
-            WHERE is_auditable = 1
-            AND is_terminate = 0
-            ) sec',
-            'sec.audit_id = a.fvf_main_audit_id',
-            'LEFT'
-        );
-
         /* Base Conditions */
-        $this->db->where("a.module_id", $arg->module_id);
-        $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
-        $this->db->where("a.nc_id", NULL);
-        $this->db->where('f.is_informationform',0);
+        $this->db->where('a.module_id', $arg->module_id);
+        $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('a.nc_id IS NULL', null, false);
+        $this->db->where('f.is_informationform', 0);
 
         /* Activity Conditions */
         if ($arg->activity_type == 1) {
-            $this->db->where("a.is_draft_save !=", 1);
-            $this->db->where("a.is_secondary_audit", 0);
+            $this->db->where('a.is_draft_save !=', 1);
+            $this->db->where('a.is_secondary_audit', 0);
         } elseif ($arg->activity_type == 2) {
-            $this->db->where("a.is_draft_save", 1);
-            $this->db->where("a.is_secondary_audit", 0);
+            $this->db->where('a.is_draft_save', 1);
+            $this->db->where('a.is_secondary_audit', 0);
         } elseif ($arg->activity_type == 3) {
-            $this->db->where("a.is_draft_save !=", 1);
-            $this->db->where("a.is_secondary_audit", 0);
+            $this->db->where('a.is_draft_save !=', 1);
+            $this->db->where('a.is_secondary_audit', 0);
         }
 
-        /* Apply Advanced Filter */
-        $this->applyActivityAdvancedFilter($arg->filter_json);
+        /* Advanced Filter */
+        if (!empty($arg->filter_json)) {
+            $this->applyActivityAdvancedFilter($arg->filter_json);
+        }
 
-        $this->db->order_by("a.created_at", "desc");
+        $this->db->order_by('a.created_at', 'DESC');
 
         if ($arg->offset !== '') {
             $this->db->limit($arg->pagelimit, $arg->offset);
         }
 
-        $res = $this->db->get();
+        $query = $this->db->get();
 
-        if (!$res->num_rows()) {
+        if (!$query->num_rows()) {
             return false;
         }
 
-        return $res->result();
+        return $query->result();
     }
+
     function applyActivityAdvancedFilter($filter_json)
     {
         if (!$filter_json) return;
@@ -455,11 +472,28 @@ class Form_audit_model extends CI_Model
             $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
         }
 
-        if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
-            //Main-form
-            $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND deleted_at = 0 AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false);
-            //Secondary-form
-            $this->db->or_where_in('a.fvf_main_audit_id', "SELECT linked_mainaudit_id FROM form_via_form_main_audit_answers WHERE linked_mainaudit_id = a.fvf_main_audit_id AND deleted_at = 0 AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false);
+        if (!empty($filter_json_ex->main_answer)) :
+            $search = $this->db->escape_like_str($filter_json_ex->main_answer);
+            $this->db->group_start();
+                /* ✅ Main Audit Answers */
+                $this->db->where("EXISTS (
+                    SELECT 1 
+                    FROM form_via_form_main_audit_answers ans
+                    WHERE ans.deleted_at = 0
+                    AND ans.answer LIKE '%{$search}%'
+                    AND FIND_IN_SET(ans.fvf_main_field_id, f.fvf_form_main_question)
+                    AND ans.fvf_main_audit_id = a.fvf_main_audit_id
+                )", NULL, FALSE);
+                /* ✅ Secondary Audit Answers */
+                $this->db->or_where("EXISTS (
+                    SELECT 1 
+                    FROM form_via_form_main_audit_answers ans2
+                    WHERE ans2.deleted_at = 0
+                    AND ans2.answer LIKE '%{$search}%'
+                    AND FIND_IN_SET(ans2.fvf_main_field_id, f.fvf_form_main_question)
+                    AND ans2.linked_mainaudit_id = a.fvf_main_audit_id
+                )", NULL, FALSE);
+            $this->db->group_end();
         endif;
 
         $this->db->group_end();

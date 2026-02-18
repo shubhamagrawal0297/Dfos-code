@@ -30,26 +30,29 @@
 					
 					<!-- //@kiran@17022026#activityworkflowfilter -->
 					<?php
-					$filterBtnClass = "filter-btn-selected";
-					$isPending = false;
-					$isCompleted = false;
-					$isAll = true;
-					if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
+					if($activity_type != 2)
 					{
+						$filterBtnClass = "filter-btn-selected";
 						$isPending = false;
-						$isCompleted = true;
-						$isAll = false;
-					}
-					elseif(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
-					{
-						$isPending = true;
 						$isCompleted = false;
-						$isAll = false;
-					}
+						$isAll = true;
+						if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
+						{
+							$isPending = false;
+							$isCompleted = true;
+							$isAll = false;
+						}
+						elseif(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
+						{
+							$isPending = true;
+							$isCompleted = false;
+							$isAll = false;
+						}
 					?>
 					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
+					<?php } ?>
 					<!-- end@kiran -->
 
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
