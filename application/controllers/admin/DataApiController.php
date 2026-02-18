@@ -701,7 +701,7 @@ class DataApiController extends CI_Controller
             $debugStatus = "
                 \$this->db->db_debug = FALSE;
             ";
-
+            $siteUrl = site_url(); // Get site URL for potential use in the query sections
             $querySections = " 
                 \$tableName = \"{$tableName}\";
 
@@ -722,6 +722,14 @@ class DataApiController extends CI_Controller
 
                 // Prepare data array from form data
                 \$data_array = json_decode(\$jsonFormData, true);
+
+                // Prepare the POST data with conf wrapper
+                \$postData = [
+                    'conf' => array('audit_id' => (isset(\$audit_id) && \$audit_id) ? \$audit_id : 0, 'form_id' => (isset(\$form_id) && \$form_id) ? \$form_id : 0, 'url' => \"{$siteUrl}\" , 'nc_id' => (isset(\$nc_id) && \$nc_id) ? \$nc_id : 0, 'data' => \$data_array)
+                ];
+
+                // Convert to JSON
+                \$postJsonData = json_encode(\$postData);
 
                 \$referenceID = \$this->SitefunctionIot->get_data_by_id(\$tableName,'reference_audit_id','EX_','reference_audit_id',array('deleted_at'=>'0000-00-00 00:00:00'),'id','DESC','1','row',true);
                 
@@ -822,6 +830,10 @@ class DataApiController extends CI_Controller
                     curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
                     curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
 
+                    // Set POST method and POST fields
+                    curl_setopt(\$ch, CURLOPT_POST, true);
+                    curl_setopt(\$ch, CURLOPT_POSTFIELDS, \$postJsonData);
+
                     \$response = curl_exec(\$ch);
                     \$httpCode = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);
 
@@ -842,6 +854,7 @@ class DataApiController extends CI_Controller
                     }
 
                     curl_close(\$ch);
+                    //\$result = json_decode(\$response, true);
                 ";
             }
         }
@@ -1384,6 +1397,10 @@ PHP;
             //$arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
             $arguments_code .= '$jsonFormData = $this->ci->input->raw_input_stream;' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+
+            $arguments_code .= '$audit_id = $this->ci->input->post("audit_id");' . "\n";
+            $arguments_code .= '$form_id = $this->ci->input->post("form_id");' . "\n";
+            $arguments_code .= '$nc_id = $this->ci->input->post("nc_id");' . "\n";
         }
         if($requested_method == 'QR'){
             $arguments_code .= '$jsonFormData = $this->ci->input->get("answer");' . "\n";
@@ -2212,10 +2229,27 @@ PHP;
     // @mitesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
-        $data['mainForm'] = $mainForm;
+        //$mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
+        //$data['mainForm'] = $mainForm;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
         
         $this->load->view("module/module_new/query_builder", $data);
+    }
+    public function getFormsByModule()
+    {
+        if ($this->input->is_ajax_request()) {
+            $module_id = $this->input->post('module_id');
+            $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "module_id"=>$module_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name");
+            echo json_encode([
+                'status' => 'success',
+                'data'  => $forms
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ]);
+        }
     }
     public function getSecondaryForms()
     {
@@ -2344,10 +2378,10 @@ PHP;
                             section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
                             user_id                                   AS user_id".($suffix ?? '').",
                             user_name                                 AS user_name".($suffix ?? '').",
-                            ". ($genericSelect ? $genericSelect : '') ."
+                            ". ($genericSelect ? $genericSelect.', ' : '') ."
                             ".$cond."
                         FROM fvf_combined 
-                        AND main_form_id = ".$mainFormId." 
+                        WHERE main_form_id = ".$mainFormId." 
                         AND deleted_at = '0000-00-00 00:00:00'
                         GROUP BY audit_id".($suffix ?? '')."
                     )
@@ -2412,10 +2446,10 @@ PHP;
                             section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
                             user_id                                   AS user_id".($suffixSecondary ?? '').",
                             user_name                                 AS user_name".($suffixSecondary ?? '').",
-                            ". ($genericSecondarySelect ? $genericSecondarySelect : '') ."
+                            ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
                             ".$condSecondary."
                         FROM fvf_combined 
-                        AND main_form_id = ".$secId." 
+                        WHERE main_form_id = ".$secId." 
                         AND deleted_at = '0000-00-00 00:00:00'
                         GROUP BY audit_id".($suffixSecondary ?? '')."
                     )
@@ -2624,6 +2658,88 @@ PHP;
             echo json_encode([
                 'status' => 'error',
                 'message' => 'Invalid request'
+            ]);
+        }
+    }
+
+    public function runQuery()
+    {
+        $this->ci =& get_instance();
+        $this->db = $this->ci->load->database('readonly', TRUE);
+
+        // Store original debug setting
+        $original_db_debug = $this->db->db_debug;
+        
+        // Disable DB debug for this method to prevent HTML errors
+        $this->db->db_debug = false;
+        
+        // Also set db_exception to true to force exceptions
+        $this->db->db_exception = true;
+        
+        // Clear any output buffers
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        
+        // Set JSON header
+        header('Content-Type: application/json');
+
+        $query = $this->input->post('query');
+        if (empty($query)) {
+            http_response_code(404);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Query is required'
+            ]);
+            return;
+        }
+
+        try {
+            $code = $this->db->query($query);
+            if (!$code) {
+                if (strpos($this->db->error()['message'], 'UPDATE command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to update this record.';
+                } else if (strpos($this->db->error()['message'], 'INSERT command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to insert this record.';
+                } else {
+                    $custom_message = $this->db->error()['message'];
+                }
+                http_response_code(500);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => $custom_message // Return the database error message
+                ]);
+                //throw new Exception('Query execution failed');
+            }
+
+            $result = $code->result_array();
+
+            //Get column names from the result set
+            $columns = [];
+            if (!empty($result)) {
+                $columns = array_keys($result[0]);
+
+                // Limit the number of rows returned to 20 for performance and usability in the frontend (you can adjust this as needed)
+                $result = array_slice($result, 0, 20);
+            }
+
+            // Return both columns and data in the response
+            http_response_code(200);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'success',
+                'columns' => $columns,
+                'data' => $result
+            ]);
+        } catch (Exception $e) {
+            // Set content type header to ensure JSON response
+            http_response_code(500);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Query execution failed: ' . $e->getMessage()
             ]);
         }
     }
