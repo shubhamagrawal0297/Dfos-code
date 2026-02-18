@@ -388,6 +388,78 @@ class Form_audit_model extends CI_Model
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("a.nc_id", NULL);
         $this->db->where('f.is_informationform',0);
+        
+        //🔹 ACTIVITY TYPE 1 (Audits) & 3 (Filter-search) : Normal User
+        if (in_array($arg->activity_type, [1, 3]) && $arg->user_role == 3):
+            // Role 3 (Normal User)
+            // If section-wise audit → user must be part of audit answers
+            // Else → only own audits
+            $this->db->where("
+                CASE 
+                    WHEN 
+                        f.is_section_wise_audit = 1 THEN find_in_set({$arg->user_id},(SELECT GROUP_CONCAT(DISTINCT user_id) FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id))
+                    ELSE
+                        a.user_id = {$arg->user_id} 
+                END
+            ");
+        endif;
+        // 🔹 ROLE 5 & 7 (Normal Admin / IT Admin)
+        if ( in_array($arg->activity_type, [1, 3]) && in_array($arg->user_role, [5, 7]) ):
+            $assignedModules = (
+                isset($arg->user_admin_modules) &&
+                is_string($arg->user_admin_modules) &&
+                trim($arg->user_admin_modules) !== ''
+            ) ? array_filter(explode(',', $arg->user_admin_modules)) : [];
+
+            // 🔹 ROLE 5 - Module Admin
+            if ($arg->user_role == 5):
+                if (!empty($assignedModules)):
+                    // Show assigned module audits + own audits
+                    $this->db->where("
+                        (a.module_id IN (" . implode(',', $assignedModules) . ")
+                        OR a.user_id = {$arg->user_id})
+                    ");
+                else:
+                    // No module assigned → only own audits
+                    $this->db->where("a.user_id", $arg->user_id);
+                endif;
+                
+            // 🔹 ROLE 7 - Normal Admin
+            elseif ($arg->user_role == 7):
+
+                if (!empty($assignedModules)):
+                    // Show assigned module audits + own audits
+                    $this->db->where("
+                        (a.module_id IN (" . implode(',', $assignedModules) . ")
+                        OR a.user_id = {$arg->user_id})
+                    ");
+                else:
+                    // No module assigned → show all audits (no filter) : Show all audits
+                endif;
+            endif;
+        endif;
+        // 🔹 ACTIVITY TYPE 2 (Drafts)
+        if ($arg->activity_type == 2):
+            // If section-wise:
+            //   - User must be section user
+            //   - OR audit creator
+            // Else:
+            //   - Only own drafts
+            $this->db->where("
+                CASE 
+                    WHEN
+                        f.is_section_wise_audit = 1 
+                            THEN ( find_in_set({$arg->user_id}, COALESCE((SELECT GROUP_CONCAT(fvf_section_users) FROM form_via_form_main_sections WHERE fvf_main_form_id = a.fvf_main_form_id AND fvf_section_users !='' AND fvf_section_users IS NOT NULL), '')) OR a.user_id = {$arg->user_id})
+                    ELSE
+                        a.user_id = {$arg->user_id} 
+                END
+            ");
+            //@kiran@05082024#saveasdraftapikiran - Hide draft audit if the draft audit was performed from an API version less than 7. and is_draft_answer = 1 in answers table
+            // Hide draft audits created from API version < 7
+            if ($arg->api_version < 7):
+                $this->db->where("NOT EXISTS (SELECT 1 FROM form_via_form_main_audit_answers WHERE is_draft_answer = 1 AND fvf_main_audit_id = a.fvf_main_audit_id)");
+            endif;
+        endif;
 
         /* Activity Conditions */
         if ($arg->activity_type == 1) {
