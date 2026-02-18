@@ -41,7 +41,7 @@ class FormViaFormGuiNewController extends CI_Controller
         //@kiran@18022026#userAdminModule
         $isModuleAdmin = $this->User->checkModuleAdmin();
         if(!$isModuleAdmin){
-            redirect("admin/dashboard", 'refresh');
+            redirect("admin/web/formviaform/main/formlist", 'refresh');
             die();
         }
 
