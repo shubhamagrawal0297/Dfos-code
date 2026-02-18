@@ -91,6 +91,9 @@ class Worker extends CI_Controller
             case 'manage_fvf_combined':
                 return $this->processApiJob($payload);
 
+            case 'manage_fvf_schedule_combined':
+                return $this->processApiJob($payload);
+
             default:
                 return false;
         }
@@ -182,7 +185,7 @@ class Worker extends CI_Controller
                 continue; // For general loop, move to next job
             }
 
-            echo "Processing Job ID: " . $job->id . "\n";
+            //echo "Processing Job ID: " . $job->id . "\n";
 
             // Mark processing
             $this->db->where('id', $job->id)->update('jobs', [
@@ -199,10 +202,7 @@ class Worker extends CI_Controller
                 switch ($job->job_type) {
                     case 'send_email':
                         $argmail = (object) $payload;
-
-                        for ($i = 0; $i <= 20; $i++) {
-                            $isSent = $this->EmailModel->sendMailNew($argmail);
-                        }
+                        $isSent = $this->EmailModel->sendMailNew($argmail);
                         if ($isSent) {
                             // Mark done
                             $this->db->where('id', $job->id)->update('jobs', [
@@ -210,68 +210,97 @@ class Worker extends CI_Controller
                                 'updated_at' => date("Y-m-d H:i:s"),
 
                             ]);
-                            echo "Job completed\n";
+                            //echo "Job completed\n";
                         } else {
-                            throw new Exception("Email sending failed.");
+                            $this->db->where('id', $job->id)->update('jobs', [
+                                'status' => 'failed',
+                                'updated_at' => date("Y-m-d H:i:s"),
+
+                            ]);
+                            //throw new Exception("Email sending failed.");
                         }
                         break;
+
                     case 'manage_fvf_combined':
+
+                        $this->db->where('id', $job->id)->update('jobs', [
+                            'status' => 'queued',
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ]);
+                        
                         $auditId = $payload['audit_id'];
                         $apiUrl = $payload['api_url'];
-                        $url = $apiUrl;
+
                         $curl = curl_init();
-                        curl_setopt($curl, CURLOPT_URL, $url);
+                        curl_setopt($curl, CURLOPT_URL, $apiUrl);
                         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
                         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
                         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
                         // EXECUTE:
                         $result = curl_exec($curl);
+                        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+                        $curlErr  = curl_error($curl);
+                        curl_close($curl);
 
-                        if (curl_errno($curl)) {
-                            $error_msg = curl_error($curl);
-                            //echo "Curl error = ".$error_msg."\n";
-                            //die;
+                        $updateData = [
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ];
+
+                        // ✅ Check for curl error OR bad HTTP response
+                        if ($result === false || !empty($curlErr) || $httpCode !== 200) {
+                            log_message('error', "Job ID {$job->id} API Failed | HTTP: {$httpCode} | Curl Error: {$curlErr}");
+                            $updateData['status'] = 'failed';
+                            $this->sendFailedJobEmail($job);
+                        } else {
+                            $updateData['status'] = 'done';
                         }
+
+                        $this->db->where('id', $job->id)->update('jobs', $updateData);
                         
-                        //echo "Result = ".$result;
-                        //log_message("info", "Worker Result = " . $result);
-                        
-                        if($result)
-                        {
-                            $this->db->where('id', $job->id)->update('jobs', [
-                                'status' => 'done',
-                                'updated_at' => date("Y-m-d H:i:s"),
-                            ]);
-                        }
                         break;
+
                     case 'manage_fvf_schedule_combined':
+
+                        $this->db->where('id', $job->id)->update('jobs', [
+                            'status' => 'queued',
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ]);
+
                         $fvfScheduleId = $payload['fvf_schedule_id'];
                         $apiUrl = $payload['api_url'];
-                        $url = $apiUrl;
+                        
                         $curl = curl_init();
-                        curl_setopt($curl, CURLOPT_URL, $url);
+                        curl_setopt($curl, CURLOPT_URL, $apiUrl);
                         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
                         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
                         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
                         // EXECUTE:
-                        $result = curl_exec($curl);
+                        $result   = curl_exec($curl);
+                        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+                        $curlErr  = curl_error($curl);
+                        curl_close($curl);
 
-                        if (curl_errno($curl)) {
-                            $error_msg = curl_error($curl);
+                        $updateData = [
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ];
+
+                        // ✅ Check for curl error OR bad HTTP response
+                        if ($result === false || !empty($curlErr) || $httpCode !== 200) {
+                            log_message('error', "Job ID {$job->id} API Failed | HTTP: {$httpCode} | Curl Error: {$curlErr}");
+                            $updateData['status'] = 'failed';
+                        } else {
+                            $updateData['status'] = 'done';
                         }
 
-                        //log_message("info", "Schedule Worker Result = " . $result);
+                        $this->db->where('id', $job->id)->update('jobs', $updateData);
                         
-                        if($result)
-                        {
-                            $this->db->where('id', $job->id)->update('jobs', [
-                                'status' => 'done',
-                                'updated_at' => date("Y-m-d H:i:s"),
-                            ]);
-                        }
                         break;
                     default:
-                        throw new Exception("Unknown job type");
+                        $this->db->where('id', $job->id)->update('jobs', [
+                            'status' => 'unknown',
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ]);
+                        //throw new Exception("Unknown job type");
                 }
             } catch (Exception $e) {
                 // If attempts < 3, set status back to pending
@@ -280,7 +309,7 @@ class Worker extends CI_Controller
                         'status' => 'pending',
                         'updated_at' => date("Y-m-d H:i:s"),
                     ]);
-                    echo "Job failed, will retry: " . $e->getMessage() . "\n";
+                    //echo "Job failed, will retry: " . $e->getMessage() . "\n";
                 } else {
                     // Max attempts reached, mark failed and send email
                     $this->db->where('id', $job->id)->update('jobs', [
@@ -288,7 +317,7 @@ class Worker extends CI_Controller
                         'updated_at' => date("Y-m-d H:i:s")
                     ]);
                     $this->sendFailedJobEmail($job);
-                    echo "Job failed permanently: " . $e->getMessage() . "\n";
+                    //echo "Job failed permanently: " . $e->getMessage() . "\n";
                 }
             }
 
@@ -304,7 +333,8 @@ class Worker extends CI_Controller
      */
     private function sendFailedJobEmail($job)
     {
-        $subject = "Job ID {$job->id} Failed";
+        $payload = json_decode($job->payload, true);
+        $subject = "Job ID {$job->id} Failed For API = ".$payload['api_url'];
         $message = "Job ID {$job->id} failed after 3 attempts. Job type: {$job->job_type}. Payload: {$job->payload}";
 
         $argmail = [
