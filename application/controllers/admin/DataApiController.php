@@ -2298,7 +2298,9 @@ PHP;
             $genericSelect = '';
                      
             if($form_type == 'schedule'){
-                $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$mainFormId)->row()->fvf_main_form_name ?? "";
+                //$mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$mainFormId)->row()->fvf_main_form_name ?? "";
+                $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
+                $mainFormName = $mainForm->fvf_main_form_name;
                 if(empty($mainFormName)){
                     echo json_encode([
                         'status' => 'error',
@@ -2320,11 +2322,13 @@ PHP;
                 $cond = rtrim($cond, ', ');*/
                 $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if
 
-                $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
-                $scond = '';
+                //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
+                $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
+                //$scond = '';
                 if($secondaryFormId){
-                    $scond = ' AND main_form_id IN ('.implode(',', $secondaryFormId).')';
-                    $getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
+                    $scond = ' AND fvf_main_form_id IN ('.implode(',', $secondaryFormId).')';
+                    //$getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
+                    $getSecondaryForms = $this->db->query('SELECT fvf_main_form_id as main_form_id, fvf_main_form_name as main_form_name FROM form_via_form_main_forms where company_id = '. $this->company_id .' and is_secondary = 1 ' . $scond . ' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" ')->result_array();
                     $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
                 }
                 
@@ -2472,8 +2476,8 @@ PHP;
                 }
 
                 $query .= "
-            SELECT * FROM Scheduled 
-                LEFT JOIN `".$mainFormName."` AS t1 ON `Scheduled`.schedule_interval_id = t1.interval_id".($suffix ?? '');
+            SELECT * FROM Scheduled AS t1
+                LEFT JOIN `".$mainFormName."` AS t2 ON t1.schedule_interval_id = t2.interval_id".($suffix ?? '');
                 //$query .= "\n";
                 foreach($secondaryFormIds as $index => $secId){
                     $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
@@ -2482,9 +2486,9 @@ PHP;
                     });
                     $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                     $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
-                    $secondaryFormAlias = 't'.($index + 2); // Alias for secondary form tables (t2, t3, etc.)
+                    $secondaryFormAlias = 't'.($index + 3); // Alias for secondary form tables (t2, t3, etc.)
                     $query .= " 
-                LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".$suffixSecondary." = t1.audit_id".($suffix ?? '');
+                LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".$suffixSecondary." = t2.audit_id".($suffix ?? '');
                     //$query .= "\n";
                 }
 
@@ -2494,16 +2498,18 @@ PHP;
                 ]);
             }else{
                 if($identify_by == 'universal_tag'){
-                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$mainFormId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                    //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$mainFormId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                    $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name, universal_tag_id as universal_tag_question FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and universal_tag_id != "" and deleted_at = "0000-00-00 00:00:00" ')->result();
                 } else {
-                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
+                    //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
+                    $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                 }
                 
                 $scond = '';
                 if(!empty($secondaryFormId)){
-                    $scond = ' AND main_form_id IN ('.implode(',', $secondaryFormId).')';
-                    $getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
-                    //echo $this->db->last_query();exit;
+                    $scond = ' AND fvf_main_form_id IN ('.implode(',', $secondaryFormId).')';
+                    //$getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
+                    $getSecondaryForms = $this->db->query('SELECT fvf_main_form_id as main_form_id, fvf_main_form_name as main_form_name FROM form_via_form_main_forms where company_id = '. $this->company_id .' and is_secondary = 1 ' . $scond . ' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" ')->result_array();
                     $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
                 }
                 
@@ -2541,8 +2547,8 @@ PHP;
                     }
                     // each condition on new line for clarity
                 }
-
-                $mainFormName = $questionList[0]->main_form_name;
+                $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
+                $mainFormName = $mainForm->fvf_main_form_name;
 
                 // remove trailing comma and space
                 $cond = rtrim($cond, ', ');
@@ -2641,7 +2647,7 @@ PHP;
                 $query .= "\n";
                 // Final select statement joining main form with secondary forms
                 $query .= "
-                SELECT * FROM `".$mainFormName."`";
+                SELECT * FROM `".$mainFormName."` AS t1";
                 //$query .= "\n";
                 if(!empty($secondaryFormIds)){
                     foreach($secondaryFormIds as $index => $secId){
@@ -2653,9 +2659,9 @@ PHP;
                         $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Assuming the join condition is based on linked_mainaudit_id and audit_id, adjust as necessary
-                        $secondaryFormAlias = 't'.($index + 1); // Alias for the secondary form in the join
+                        $secondaryFormAlias = 't'.($index + 2); // Alias for the secondary form in the join
                         $query .= " 
-                    LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".($suffixSecondary ?? '')." = `".$mainFormName."`.audit_id".($suffix ?? '');
+                    LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".($suffixSecondary ?? '')." = t1.audit_id".($suffix ?? '');
                         //$query .= "\n";
                     }
                 }
@@ -2679,7 +2685,7 @@ PHP;
     public function runQuery()
     {
         $this->ci =& get_instance();
-        $this->db = $this->ci->load->database('readonly', TRUE);
+        $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
 
         // Store original debug setting
         $original_db_debug = $this->db->db_debug;
@@ -2716,6 +2722,10 @@ PHP;
                     $custom_message = 'You do not have permission to update this record.';
                 } else if (strpos($this->db->error()['message'], 'INSERT command denied') !== FALSE) {
                     $custom_message = 'You do not have permission to insert this record.';
+                } else if (strpos($this->db->error()['message'], 'SELECT command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to access this table.';
+                } else if (strpos($this->db->error()['message'], 'DELETE command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission!.';
                 } else {
                     $custom_message = $this->db->error()['message'];
                 }

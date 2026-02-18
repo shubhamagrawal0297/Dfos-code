@@ -3974,7 +3974,7 @@ $route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/Form
 #@mitesh@09012026#secondaryformtabularview
 $route['admin/web/formviaform/tasktome/secondary-form-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/secondaryFormTaskListTableView';
 
-$route['admin/query_builder'] = "admin/DataApiController/queryBuilderView";
+$route['admin/builder'] = "admin/DataApiController/queryBuilderView";
 //@bhavesh@12012026 - Data model post api
 $route['api/v6/custom/post/(:any)'] = 'api/DynamicDataApiController/drillDown/$1';
 //@bhavesh@19012026 - QR Data api
