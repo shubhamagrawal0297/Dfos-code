@@ -2647,6 +2647,9 @@ PHP;
 
     public function runQuery()
     {
+        $this->ci =& get_instance();
+        $this->db = $this->ci->load->database('readonly', TRUE);
+
         // Store original debug setting
         $original_db_debug = $this->db->db_debug;
         
@@ -2678,11 +2681,18 @@ PHP;
         try {
             $code = $this->db->query($query);
             if (!$code) {
+                if (strpos($this->db->error()['message'], 'UPDATE command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to update this record.';
+                } else if (strpos($this->db->error()['message'], 'INSERT command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to insert this record.';
+                } else {
+                    $custom_message = $this->db->error()['message'];
+                }
                 http_response_code(500);
                 header('Content-Type: application/json');
                 echo json_encode([
                     'status' => 'error',
-                    'message' => $this->db->error()['message'] // Return the database error message
+                    'message' => $custom_message // Return the database error message
                 ]);
                 //throw new Exception('Query execution failed');
             }
