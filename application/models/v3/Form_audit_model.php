@@ -420,8 +420,15 @@ class Form_audit_model extends CI_Model
                         OR a.user_id = {$arg->user_id})
                     ");
                 else:
-                    // No module assigned → only own audits
-                    $this->db->where("a.user_id", $arg->user_id);
+                    // No module assigned → only own audits + section user based audits
+                    $this->db->where("
+                        CASE 
+                            WHEN 
+                                f.is_section_wise_audit = 1 THEN find_in_set({$arg->user_id},(SELECT GROUP_CONCAT(DISTINCT user_id) FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id))
+                            ELSE
+                                a.user_id = {$arg->user_id} 
+                        END
+                    ");
                 endif;
                 
             // 🔹 ROLE 7 - Normal Admin
