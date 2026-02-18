@@ -455,6 +455,13 @@ class Form_audit_model extends CI_Model
             $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
         }
 
+        if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
+            //Main-form
+            $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND deleted_at = 0 AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false);
+            //Secondary-form
+            $this->db->or_where_in('a.fvf_main_audit_id', "SELECT linked_mainaudit_id FROM form_via_form_main_audit_answers WHERE linked_mainaudit_id = a.fvf_main_audit_id AND deleted_at = 0 AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false);
+        endif;
+
         $this->db->group_end();
     }
     //end@kiran#activityworkflowfilter
