@@ -593,7 +593,9 @@
 
             if(!empty($report_type) && $report_type == "onchange"){
                 $url = site_url('admin/things-connect/on-change-downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
-            }else{
+            }elseif(!empty($report_type) && $report_type == "fin_press"){
+                $url = site_url('admin/things-connect/fin-press-downtime/production-loss-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
+            } else{
                 $url = site_url('admin/things-connect/downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
             }
             redirect($url,'refresh');
