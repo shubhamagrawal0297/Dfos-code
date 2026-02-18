@@ -2648,7 +2648,7 @@ PHP;
     public function runQuery()
     {
         $this->ci =& get_instance();
-        $this->db = $this->ci->load->database('readonly', TRUE);
+        $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
 
         // Store original debug setting
         $original_db_debug = $this->db->db_debug;
@@ -2685,6 +2685,10 @@ PHP;
                     $custom_message = 'You do not have permission to update this record.';
                 } else if (strpos($this->db->error()['message'], 'INSERT command denied') !== FALSE) {
                     $custom_message = 'You do not have permission to insert this record.';
+                } else if (strpos($this->db->error()['message'], 'SELECT command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to access this table.';
+                } else if (strpos($this->db->error()['message'], 'DELETE command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission!.';
                 } else {
                     $custom_message = $this->db->error()['message'];
                 }
