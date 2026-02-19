@@ -572,7 +572,7 @@
                     <div class="m-switch m-switch--outline m-switch--warning">
                         <label>
                             <input type="checkbox" 
-                                   name="futureTime_selected[<?= $qvalue->fvf_main_field_id ?>]" 
+                                   name="futureTime_selected" 
                                    value="1" 
                                    <?= (isset($question_data) && $question_data->is_future_time == 1) ? "checked" : ''; ?> />
                                     

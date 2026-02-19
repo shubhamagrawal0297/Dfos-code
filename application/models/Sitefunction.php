@@ -1134,11 +1134,31 @@ class SiteFunction extends CI_Model
         // EXECUTE:
         $result = curl_exec($curl);
 
+        //@kiran@18022026#handleapierror
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
         if ($url == 'https://apache.dfos.co/app2/api/v3/formviaform/audit-detail-nc/86464?user_id=8841&module_id=1793&fvf_main_ans_id=1342532&screen_name=nc_closure') {
             // print_r($result);
             // die();
         }
         curl_close($curl);
+
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 504) {
+            return array(
+                'status'  => 'error',
+                'message' => '504 Gateway timeout error',
+                'Root'    => []
+            );
+        }
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 500) {
+            return array(
+                'status'  => 'error',
+                'message' => '500 Internal Server Error',
+                'Root'    => []
+            );
+        }
 
         if ($result) {
             $result_data = json_decode($result);
@@ -1211,12 +1231,32 @@ class SiteFunction extends CI_Model
         // EXECUTE:
         $result = curl_exec($curl);
 
+        //@kiran@18022026#handleapierror
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
         //print_r($result);die();
 
         if (!$result) {
             print_r($result);
         }
         curl_close($curl);
+
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 504) {
+            return array(
+                'status'  => 'error',
+                'message' => '504 Gateway timeout error',
+                'Root'    => []
+            );
+        }
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 500) {
+            return array(
+                'status'  => 'error',
+                'message' => '500 Internal Server Error',
+                'Root'    => []
+            );
+        }
 
         if ($result) {
             $result_data = json_decode($result);
