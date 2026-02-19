@@ -506,8 +506,15 @@ if ($mainform_data->is_secondary == 1) {
                     processData: false,
                     contentType: false,
                     success:function(data) {
-                       window.location.href = data;
-                        //alert(data); // Show any response from the server
+                    <?php
+                    if($staticReports['pqcs_combined_report'])
+                    {
+                    ?>
+                        window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
+                    <?php
+                    }
+                    ?>
+                    window.location.href = data;
                     }
                 });
             });
