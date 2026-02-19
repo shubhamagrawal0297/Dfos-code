@@ -52,7 +52,7 @@ if ($mainform_data->is_secondary == 1) {
 				</div>
             </div>
         </div>
-		<div class="m-portlet__body">
+		<div class="m-portlet__body" style="padding-top: 20px">
             <?php $this->load->view("layout/flash_messages"); ?>
             <?php if($mainform_data &&  $mainform_data->fvf_main_form_name) : ?>
                 <h4 style="text-align: center;color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?><div>
@@ -73,7 +73,7 @@ if ($mainform_data->is_secondary == 1) {
             else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
                 //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-                if($isScpUser)
+                if($isScpUser || $isScp2User)
                 {
                     ?>
                         <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
