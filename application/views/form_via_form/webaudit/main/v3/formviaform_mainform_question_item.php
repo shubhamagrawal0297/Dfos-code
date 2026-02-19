@@ -866,7 +866,10 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <option value="">--- Select Value ---</option>
                         <?php
                         foreach ($value->field_options as $key_op => $value_op) {
-
+                            if(!$value_op->fvf_main_field_option_name)
+                            {
+                                continue;
+                            }
                             // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption
                             if($excludeOption && in_array($value_op->fvf_main_field_option_name, $excludeOption)) {
                                 continue; // Skip options that are in the exclude list
@@ -874,8 +877,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
-                                $queAnswer = $value_op->fvf_main_field_option_name;
-                                $queAnswerArr[] = $value_op->fvf_main_field_option_name;
+                                $queAnswer = trim($value_op->fvf_main_field_option_name);
+                                $queAnswerArr[] = trim($value_op->fvf_main_field_option_name);
                             }
                             $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
                         ?>
