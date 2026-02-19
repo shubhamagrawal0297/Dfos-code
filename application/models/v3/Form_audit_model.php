@@ -311,7 +311,7 @@ class Form_audit_model extends CI_Model
                     sec.audit_id IS NOT NULL
                     AND NOT (
                         a.approve_status = 2
-                        AND f.is_approval_required = 1
+                        AND sec.is_approval_required = 1
                     )
                 )
                 THEN 1
@@ -359,7 +359,9 @@ class Form_audit_model extends CI_Model
         /* 3️⃣ Secondary Pending - Correct Logic */
         $this->db->join('
             (
-                SELECT DISTINCT s.audit_id
+                SELECT DISTINCT 
+                    s.audit_id,
+                    sf.is_approval_required
                 FROM form_via_form_ifblock_status s
                 JOIN form_via_form_main_forms sf
                     ON sf.fvf_main_form_id = s.form_id
@@ -381,7 +383,6 @@ class Form_audit_model extends CI_Model
             'sec.audit_id = a.fvf_main_audit_id',
             'LEFT'
         );
-
 
         /* Base Conditions */
         $this->db->where("a.module_id", $arg->module_id);
@@ -582,7 +583,7 @@ class Form_audit_model extends CI_Model
 
         $this->db->group_end();
     }
-    //end@kiran#activityworkflowfilter
+    //@kiran@17022026#activityworkflowfilter
 
     function getAuditQRcode($audit_id)
     {
