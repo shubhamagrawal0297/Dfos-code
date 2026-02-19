@@ -87,14 +87,19 @@
 
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width: 100%;">
+            <div class="m-portlet__head-caption ">
+                <div class="m-portlet__head-title float-left " >
                     <span class="m-portlet__head-icon m--hide">
                         <i class="la la-gear"></i>
                     </span>
                     <h3 class="m-portlet__head-text">
                         Query Builder
                     </h3>
+                </div>
+                <div class="button-div float-right">
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_EMS_Query.html" class="btn btn btn-success ml-2  mt-3" target="_blank" style="color: #fff;" >EMS</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_Filter_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >Filter</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_IoT_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >iOT</a>
                 </div>
             </div>
         </div>
