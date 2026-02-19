@@ -143,7 +143,7 @@
 </div> -->
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>false]); ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>true]); ?>
 
 <script>
 
