@@ -5470,11 +5470,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $isScpUser = $_SERVER['HTTP_HOST'] == 'devn.dfos.co' ? true : false; //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
         $data['isScpUser'] = $isScpUser;
+        $data['isScp2User'] = $isScpUser;
         
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
         if($_SERVER['HTTP_HOST'] == HERO_URL){
             $getScpUser = $this->db->query("SELECT f.fvf_main_audit_id, MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id, 
-                                        MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id
+                                        MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id,
+                                        MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
                                         FROM form_via_form_main_audit_answers f 
                                         WHERE f.fvf_main_form_id=75656
                                         GROUP BY f.fvf_main_audit_id
@@ -5483,6 +5485,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
             {
                 $data['isScpUser'] = true;
+            }
+            if(!empty($getScpUser) && $getScpUser->scp2_user_id == $this->user_id)
+            {
+                $data['isScp2User'] = true;
             }
         }
 
