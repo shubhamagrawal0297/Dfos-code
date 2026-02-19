@@ -88,11 +88,11 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    $queAnswer = date("Y-m-d H:i:s");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i:s")) : date("Y-m-d H:i:s");
 } else if ($value->fvf_main_field_type == "Date") {
-    $queAnswer = date("Y-m-d");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : date("Y-m-d");
 } else if ($value->fvf_main_field_type == "Time") {
-    $queAnswer = date("H:i:s");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i:s")) : date("H:i:s");
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
@@ -866,7 +866,10 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <option value="">--- Select Value ---</option>
                         <?php
                         foreach ($value->field_options as $key_op => $value_op) {
-
+                            if(!$value_op->fvf_main_field_option_name)
+                            {
+                                continue;
+                            }
                             // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption
                             if($excludeOption && in_array($value_op->fvf_main_field_option_name, $excludeOption)) {
                                 continue; // Skip options that are in the exclude list
@@ -874,8 +877,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
-                                $queAnswer = $value_op->fvf_main_field_option_name;
-                                $queAnswerArr[] = $value_op->fvf_main_field_option_name;
+                                $queAnswer = trim($value_op->fvf_main_field_option_name);
+                                $queAnswerArr[] = trim($value_op->fvf_main_field_option_name);
                             }
                             $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
                         ?>

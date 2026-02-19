@@ -83,6 +83,12 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
         border: 1px solid #ddd;
         font-size: 14px;
     }
+    .onSelection .select2-container {
+        width: 100% !important;
+        width: -moz-available !important;
+        width: -webkit-fill-available !important;
+        width: fill-available !important;
+    }
     /* end */
 </style>
 <div class="m-content">
@@ -111,15 +117,58 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
 
                 <div class="m-portlet__body">
                     <div class="row ">
-                        <div class="col-md-8">
+                        <div class="col-md-4">
                             <div class="form-group ">
                                 <label for="url" class="form-label">
                                     Bot Name
                                 </label>
-                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" required="">
+                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : 'required'; ?>>
                             </div>
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-4">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Bot Type 
+                                </label>
+                                <select class="form-control m-input m-select2" id="bot_type" name="api_type_main" required="">
+                                    <option value="">Select Bot Type</option>
+                                    <option value="Process" <?= isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run') ) ? 'selected' : ''; ?>>Process</option>
+                                    <option value="IoT" <?= isset($edit_data) && in_array($edit_data->bot_type, array('IoT','Ems') ) ? 'selected' : ''; ?>>IOT</option>
+
+                                    <!-- <option value="On Submission" <?= isset($edit_data) && $edit_data->bot_type == 'On Submission' ? 'selected' : ''; ?>>On Submission</option>
+                                    <option value="Auto Run" <?= isset($edit_data) && $edit_data->bot_type == 'Auto Run' ? 'selected' : ''; ?>>Auto Run</option>
+                                    <option value="Iot" <?= isset($edit_data) && $edit_data->bot_type == 'IoT' ? 'selected' : ''; ?>>IoT</option> -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4 onSelection" style="display: <?= isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run', 'Iot')) ? 'block' : 'none'; ?>;">
+                            <div class="form-group ">
+                                <label for="url" class="form-label botTypeLabel">
+                                    <?= isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run') ) ? 'Select Process' : (isset($edit_data) && in_array($edit_data->bot_type, array('IoT') ) ? 'Select IoT' : 'Select Process'); ?>
+                                </label>
+                                <select class="form-control m-input m-select2" id="type_selection" name="api_type" required="">
+                                    <option value="">Select Type</option>
+                                    <?php
+                                    if(isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run') ) ){
+                                        $processTypes = ['On Submission', 'Auto Run'];
+                                        foreach($processTypes as $type){
+                                            echo '<option value="'.$type.'" '.(isset($edit_data) && $edit_data->bot_type == $type ? 'selected' : '').'>'.$type.'</option>';
+                                        }
+                                    } elseif(isset($edit_data) && in_array($edit_data->bot_type, array('IoT', 'Ems') ) ){
+                                        $iotTypes = ['Ems'];
+                                        foreach($iotTypes as $type){
+                                            echo '<option value="'.$type.'" '.(isset($edit_data) && $edit_data->bot_type == $type ? 'selected' : '').'>'.$type.'</option>';
+                                        }   
+                                    }?>
+                                    <!-- <option value="On Submission" <?= isset($edit_data) && $edit_data->bot_type == 'On Submission' ? 'selected' : ''; ?>>On Submission</option>
+                                    <option value="Auto Run" <?= isset($edit_data) && $edit_data->bot_type == 'Auto Run' ? 'selected' : ''; ?>>Auto Run</option>
+                                    <option value="Ems" <?= isset($edit_data) && $edit_data->bot_type == 'IoT' ? 'selected' : ''; ?>>Ems</option> -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col-md-12">
                             <div class=" form-group ">
                                 <label>Bot Description</label>
                                 <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
@@ -164,6 +213,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         <th>Name</th>
                         <th>Descrption</th>
                         <th>Dag run id</th>
+                        <th>Type</th>
                         <th>URL</th>
                     </tr>
                 </thead>
@@ -209,6 +259,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         <td><?=$fileName;?></td>
                         <td><?=$value->description;?></td>
                         <td><?= $value->dag_run_id; ?></td>
+                        <td><?= $value->bot_type; ?></td>
                         <td><?= $burl . 'api/v1/dags/'.$fileName.'/dagRuns' ?></td>
                     </tr>
                     <?php
@@ -290,6 +341,34 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
         });
         editor.session.setUseWrapMode(true);
     <?php endif; ?>
+
+    $('#bot_type').select2({
+        placeholder: "Select Bot Type",
+        //allowClear: true
+    });
+    $('#type_selection').select2({
+        placeholder: "Select Type",
+        //allowClear: true
+    });
+
+    $(document).on('change', '#bot_type', function() {
+        var selectedType = $(this).val();
+        if (selectedType === 'Process') {
+            $('#type_selection').html('<option value="">Select Process</option><option value="On Submission">On Submission</option><option value="Auto Run">Auto Run</option>');
+            $('#type_selection').prop('required', true);
+            $('.botTypeLabel').text('Select Process');
+            $('.onSelection').show();
+        } else if (selectedType === 'IoT') {
+            $('#type_selection').html('<option value="">Select IoT</option><option value="Ems">Ems</option>');
+            $('#type_selection').prop('required', true);
+            $('.botTypeLabel').text('Select IoT');
+            $('.onSelection').show();
+        } else {
+            $('#type_selection').html('');
+            $('#type_selection').prop('required', false);
+            $('.onSelection').hide();
+        }
+    });
 
     // Before form submit, copy editor content into hidden textarea
     // document.querySelector("form").addEventListener("submit", function() {

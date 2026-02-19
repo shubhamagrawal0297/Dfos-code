@@ -33,7 +33,26 @@ class UserLoginController extends CI_Controller
             'signin'
         ];
 
-        if ($previousURL && !in_array($endpoint, $excludedEndpoints)) {
+        //@kiran@19022026 - URLs that should NOT be stored
+        $excludedUrlPatterns = [
+            'query/view_file/ems',
+            'query/view_file/filter',
+            'query/view_file/iot'
+        ];
+        $shouldExclude = false;
+        // Check endpoint exclusion
+        if (in_array($endpoint, $excludedEndpoints)) {
+            $shouldExclude = true;
+        }
+        // Check URL pattern exclusion
+        foreach ($excludedUrlPatterns as $pattern) {
+            if (strpos($previousURL, $pattern) !== false) {
+                $shouldExclude = true;
+                break;
+            }
+        }
+ 
+        if ($previousURL && !$shouldExclude) {
             $this->session->set_userdata('referrer_url', $previousURL);
         } else {
             $this->session->unset_userdata('referrer_url');

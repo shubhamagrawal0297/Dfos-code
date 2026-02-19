@@ -37,6 +37,13 @@ class FormViaFormGuiNewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@18022026#userAdminModule
+        $isModuleAdmin = $this->User->checkModuleAdmin();
+        if(!$isModuleAdmin){
+            redirect("admin/web/formviaform/main/formlist", 'refresh');
+            die();
+        }
+
         $this->data['currentModuleId'] = $this->module_id;
         $this->data['moduleData'] = $this->Sitefunction->fetchData(
             "modules",

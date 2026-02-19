@@ -102,7 +102,7 @@
 						<img width="44" src="<?=site_url();?>assets/icons/table_view.png" alt="Table View">
 					</a> -->
 					<a id="switchToTabularView" title="Switch to Normal View" href="<?= site_url('admin/web/formviaform/tasktome/secondary-form-list?is_uiSwitch=1') ?>" class="btn hidden btn-k-i-transperancy p-0" style="visibility: visible;">
-						<img width="44" src="<?=site_url();?>assets/icons/table_view.png" alt="Table View">
+						<img width="44" src="<?=site_url();?>assets/icons/card_view.png" alt="Table View">
 					</a>
 					<!-- end@mitesh@09012026#secondaryformtabularview -->
 					 
@@ -147,7 +147,7 @@
 
 <!-- Filter Modal -->
  <!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['showAnserFilter'=>true,'showResourceFilter'=>false]); ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['showAnserFilter'=>true,'showResourceFilter'=>true]); ?>
 <!-- /.Filter Modal -->
 
 <script>
