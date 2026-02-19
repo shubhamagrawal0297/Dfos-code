@@ -173,7 +173,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
             
             //@kiran@19022026 - append form_unique_number to url
-            $urlredirect .= '&form_unique_number=' . $form_unique_number;
+            $separator = strpos($urlredirect, '?') ? '&' : '?';
+            $urlredirect .= $separator . 'form_unique_number=' . $form_unique_number;
 
             set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
             redirect($urlredirect);
