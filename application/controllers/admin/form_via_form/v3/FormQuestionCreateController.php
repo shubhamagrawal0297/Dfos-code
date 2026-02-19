@@ -566,6 +566,9 @@ class FormQuestionCreateController extends CI_Controller {
                 case 'scan_to_api': //@kiran@02012026#scantoapi
                     $this->saveApiFieldOptions($field_id , $answer_type);
                     break;
+                case 'Time':
+                    $this->saveTime($field_id , $answer_type);
+                    break;
                 default:
                     echo json_encode(['success' => false, 'message' => 'Unsupported answer type: ' . $answer_type]);
                     return;
@@ -1285,5 +1288,15 @@ class FormQuestionCreateController extends CI_Controller {
         }
     }
     /*--------------------------------- End -------------------------------------------------*/
+
+    public function saveTime($field_id, $answer_type) {
+        $future = $this->input->post("futureTime_selected");
+        $updateQnData = [
+                'is_future_time' => $future ?? 0,
+            ];
+        $updateQnData['updated_at'] = CURRENT_DATETIME;
+        $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $updateQnData);
+        echo json_encode(['success' => true, 'message' => 'Future time option updated']);
+    }
 }
 ?>
