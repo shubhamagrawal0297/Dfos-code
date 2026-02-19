@@ -147,7 +147,7 @@
 
 <!-- Filter Modal -->
  <!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['showAnserFilter'=>true,'showResourceFilter'=>false]); ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['showAnserFilter'=>true,'showResourceFilter'=>true]); ?>
 <!-- /.Filter Modal -->
 
 <script>
