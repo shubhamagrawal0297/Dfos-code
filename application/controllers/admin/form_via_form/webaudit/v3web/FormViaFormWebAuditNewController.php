@@ -171,6 +171,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $urlredirect = site_url() . 'admin/web/formviaform/main/formfields/' . $formdata->fvf_main_form_id . '?fvf_section_id=' . $formdata->fvf_section_id . '&form_unique_number=' . $form_unique_number;
                 }
             }
+            
+            //@kiran@19022026 - append form_unique_number to url
+            $urlredirect .= '&form_unique_number=' . $form_unique_number;
+
             set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
             redirect($urlredirect);
         }
