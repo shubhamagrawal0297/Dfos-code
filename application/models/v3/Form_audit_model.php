@@ -271,7 +271,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users,f.allow_main_auditor_secondary_edit, a.linked_mainaudit_id'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -281,6 +281,16 @@ class Form_audit_model extends CI_Model
             return false;
         }
         $auditData = $query->row();
+
+        //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
+        $allow_mainauditor_secondary_edit = false;
+        if($auditData->allow_main_auditor_secondary_edit == 1 && $auditData->linked_mainaudit_id){
+            $mainAuditData = $this->db->select('user_id')->from('form_via_form_main_audits')->where('fvf_main_audit_id', $auditData->linked_mainaudit_id)->limit(1)->get()->row();
+            if($mainAuditData->user_id == $arg->user_id){
+                $allow_mainauditor_secondary_edit = true;
+            }
+        }
+        //end@kiran@18022026#allowmainauditorsecondaryedit
 
         $sections = $this->getAuditedSections($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id, $arg->fvf_section_id , $arg->fvf_main_ans_id);
         if (!$sections) :
@@ -453,8 +463,8 @@ class Form_audit_model extends CI_Model
                 $value->is_edit_icon = $is_edit_icon_new;
                 // add Bluetooth @kiran@29012024 //@kiran@16052025 - Improvement - Linked answer type answer edit enable
                 //@kiran@03052024 - Edit icon auditor condition based on answers table user_id
-                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment","Linked");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment
-                if ($arg->user_id != $value->user_id && !$arg->is_supplier_report) :
+                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment","Linked");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment //@kiran@18022026#allowmainauditorsecondaryedit
+                if ($arg->user_id != $value->user_id && !$arg->is_supplier_report && !$allow_mainauditor_secondary_edit) :
                     $value->is_edit_icon = "0";
                 endif;
                 if (!in_array($value->fvf_main_field_type, $edit_arr)) :
