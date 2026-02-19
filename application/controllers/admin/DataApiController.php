@@ -2780,25 +2780,12 @@ PHP;
 
         // 2. Define allowed files (Security: prevents Directory Traversal)
         $allowed_files = [
-            'ems'    => 'DFOS_EMS_Query.html',
-            'filter' => 'DFOS_Filter_Query.html',
-            'iot'    => 'DFOS_IoT_Query.html'
+            'ems'    => 'DFOS_EMS_Query',
+            'filter' => 'DFOS_Filter_Query',
+            'iot'    => 'DFOS_IoT_Query'
         ];
 
-        // 3. Validate request and serve file
-        if (array_key_exists($filename, $allowed_files)) {
-            $path = FCPATH . 'assets/html/' . $allowed_files[$filename];
-
-            if (file_exists($path)) {
-                // Set header so the browser treats it as HTML
-                $this->output->set_content_type('text/html');
-                echo file_get_contents($path);
-            } else {
-                show_404();
-            }
-        } else {
-            show_404();
-        }
+        $this->load->view("module/module_new/query_bilder/".$allowed_files[$filename]);
     }
     // @Nilesh@end
 }
