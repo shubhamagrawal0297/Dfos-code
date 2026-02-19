@@ -2767,4 +2767,38 @@ PHP;
             ]);
         }
     }
+
+    // @Nilesh@19022026#access file if user can login 
+    public function view_file($filename) {
+        // 1. Check if user is logged in
+        // Adjust 'is_logged_in' to whatever key you use in your session
+
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            redirect("login", 'refresh');
+            die();
+        }
+
+        // 2. Define allowed files (Security: prevents Directory Traversal)
+        $allowed_files = [
+            'ems'    => 'DFOS_EMS_Query.html',
+            'filter' => 'DFOS_Filter_Query.html',
+            'iot'    => 'DFOS_IoT_Query.html'
+        ];
+
+        // 3. Validate request and serve file
+        if (array_key_exists($filename, $allowed_files)) {
+            $path = FCPATH . 'assets/html/' . $allowed_files[$filename];
+
+            if (file_exists($path)) {
+                // Set header so the browser treats it as HTML
+                $this->output->set_content_type('text/html');
+                echo file_get_contents($path);
+            } else {
+                show_404();
+            }
+        } else {
+            show_404();
+        }
+    }
+    // @Nilesh@end
 }
