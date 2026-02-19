@@ -2767,4 +2767,25 @@ PHP;
             ]);
         }
     }
+
+    // @Nilesh@19022026#access file if user can login 
+    public function view_file($filename) {
+        // 1. Check if user is logged in
+        // Adjust 'is_logged_in' to whatever key you use in your session
+
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            redirect("login", 'refresh');
+            die();
+        }
+
+        // 2. Define allowed files (Security: prevents Directory Traversal)
+        $allowed_files = [
+            'ems'    => 'DFOS_EMS_Query',
+            'filter' => 'DFOS_Filter_Query',
+            'iot'    => 'DFOS_IoT_Query'
+        ];
+
+        $this->load->view("module/module_new/query_bilder/".$allowed_files[$filename]);
+    }
+    // @Nilesh@end
 }
