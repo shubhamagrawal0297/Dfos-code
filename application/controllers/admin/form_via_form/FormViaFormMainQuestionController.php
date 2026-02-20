@@ -5455,7 +5455,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
             'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
-            'department' => $this->department
+            'department' => $this->department,
+            'form_data'=>$form_via_form_main_form[0]
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
@@ -9853,5 +9854,18 @@ ORDER BY f1.module_id ASC";
                 echo "Form Created with ID = ".$fvfMainFormId."<br>";
             }
         }
+    }
+
+    public function pqcsConfirmation()
+    {
+        $formId = $this->input->post('fvf_main_form_id');
+        $confirmation = $this->input->post('pqcs_confirmation');
+
+        $this->db->where('fvf_main_form_id',$formId);
+        $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
+
+        $this->session->set_flashdata('success', 'Confirmation done successfully.');
+        $url = site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId;
+        redirect($url);
     }
 }

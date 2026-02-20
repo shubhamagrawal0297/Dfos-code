@@ -172,7 +172,7 @@ if ($mainform_data->is_secondary == 1) {
     ?>
         <?php
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-        if($isScpUser)
+        if($isScpUser || 1)
         {
         ?>
         <!-- pqcs 1 show-->
@@ -295,6 +295,39 @@ if ($mainform_data->is_secondary == 1) {
             </div>
         </div>
         <?php } ?>
+
+        <div class="row" style="padding-top: 19px;display:block">
+           <div class="col-md-12">
+                <div class="m-portlet m-portlet--tab bg-white">
+                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
+                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                            <?php
+                            if(!$form_data->pqcs_confirmation){
+                            ?>
+                            <form action="<?= site_url('admin/form_via_form/main/pqcs/confirmation'); ?>" method="post">
+                                <div class="form-group m-form__group col-md-7">
+                                    <label for="">Confirmation</label><br>
+                                    <input type="hidden" name="fvf_main_form_id"  value="<?=$fvf_main_form_id?>">
+                                    <input type="checkbox" name="pqcs_confirmation" id="" value="1" required>
+                                    <input type="submit" name="submit" value="Confirm">
+                                </div>
+                            </form>
+                            <?php
+                            }
+                            else
+                            {
+                                ?>
+                                <div class="form-group m-form__group col-md-7">
+                                    <b>PQCS is confirmed</b>
+                                </div>
+                                <?php
+                            }
+                            ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         
         <?php
         }

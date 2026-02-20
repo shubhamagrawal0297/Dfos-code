@@ -3997,5 +3997,8 @@ $route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/Form
 // @Nilesh@19022026## access file if user login 
 $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
 
+//@mitesh@19022026#PQCSConfirmation
+$route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/FormViaFormMainQuestionController/pqcsConfirmation";
+
 ?>
 
