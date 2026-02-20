@@ -119,7 +119,7 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
     } else if ($flag == 'secondary_form') {
     ?>
         <!-- SECONDARY FORM POPUP -->
-        <table class="table table-bordered display nowrap" id="secondary_form">
+        <table class="table" id="secondary_form">
             <thead>
                 <tr>
                     <th id="idAction">Id</th>
