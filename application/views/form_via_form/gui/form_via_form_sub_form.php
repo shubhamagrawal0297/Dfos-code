@@ -7,25 +7,37 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
 ));
 ?><!-- @maulik@04102024 - end##editoption -->
 <style type="text/css">
-    #sub_form tbody td,
-    #secondary_form tbody td {
-        max-width: 750px !important;
+    #sub_form tbody td {
+        max-width: 550px !important;
         min-width: 250px !important;
         white-space: normal;
     }
 
-    #sub_form thead tr th,
-    #secondary_form thead tr th {
-        max-width: 750px !important;
+    #sub_form thead tr th {
+        max-width: 550px !important;
         min-width: 250px !important;
         white-space: normal;
         border: 1px solid #ddd;
     }
 
-    #sub_form tbody td,
-    #secondary_form tbody td {
-        max-width: 150px !important;
-        min-width: 150px !important;
+    #secondary_form tbody td#idAction, #secondary_form thead tr th#idAction{
+        max-width: 20px !important;
+        min-width: 20px !important;
+        white-space: normal;
+        border: 1px solid #ddd;
+    }
+
+    #secondary_form tbody td#nameCol, #secondary_form thead tr th#nameCol{
+        max-width: 100px !important;
+        min-width: 100px !important;
+        white-space: normal;
+        border: 1px solid #ddd;
+    }
+
+
+    #sub_form tbody td {
+        max-width: 100px !important;
+        min-width: 100px !important;
         white-space: normal;
         border: 1px solid #ddd;
     }
@@ -110,8 +122,9 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         <table class="table" id="secondary_form">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Action</th>
+                    <th id="idAction">Id</th>
+                    <th id="nameCol">Name</th>
+                    <th id="idAction">Action</th>
                     <!-- <th>Add User</th> @maulik@21102024 - ##workflowassignusers -->
                 </tr>
             </thead>
@@ -121,7 +134,10 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
                 foreach ($secondary_forms as $key => $value_sec) {
                 ?>
                     <tr>
-                        <td>
+                        <td id="idAction">
+                            <?= $value_sec->fvf_main_form_id; ?>
+                        </td>
+                        <td id="nameCol">
                             <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $value_sec->fvf_main_form_id; ?>" class="mb-2 sec_form_name<?=  $value_sec->fvf_main_form_id; ?>"><?= $value_sec->fvf_main_form_name; ?></a>
                             <span class="sub_form_name_input<?= $value_sec->fvf_main_form_id; ?>"></span> 
                             <?php if($isEditIconAvailable) : ?><!-- @maulik@04102024 - ##editoption -->
@@ -131,7 +147,7 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
                             <?php endif; ?><!-- @maulik@04102024 - end##editoption -->
                             <span class="secaddbuttons<?= $value_sec->fvf_main_form_id; ?>" style="float:right;"></span>
                         </td>
-                        <td>
+                        <td id="idAction">
                             <!-- <input class="secondary_form_enabledisable make-switch" name="status[]" rel="<?= $value_sec->fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if ($value_sec->fvf_main_form_status == 0) { ?> checked="checked" <?php } ?> data-on-color="brand"> -->
 
                             <span class="m-switch m-switch--outline m-switch--warning">
