@@ -706,8 +706,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@16092025#isrepeatquestion- Repeat Question Button - Store repeat section index in case of section repeated from audit detail screen
             $section_repeat_id_repeatqn = trim($this->input->post("section_repeat_id"));
             //end@kiran
-
-            if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
+            
+            if(!$user_id || !$fvf_main_form_id || !$form_answer_json || !$module_id)
             {
                 $status = 'incomplete';
                 $message = 'Please complete all fields.';
