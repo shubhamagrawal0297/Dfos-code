@@ -2356,7 +2356,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </span>
-                                                                                                        &nbsp; Remark A&nbsp;&nbsp;&nbsp;
+                                                                                                        &nbsp; Remark &nbsp;&nbsp;&nbsp;
                                                                                                     </div>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">

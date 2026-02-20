@@ -1540,7 +1540,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             <span
                                 class="icon-flag na-icon NAMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 onclick="return isNAMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $value->fvf_main_field_type ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>')">
-                                NA
+                                <?=$value->fvf_main_field_na_name?$value->fvf_main_field_na_name:'NA'?>
                             </span>
                             <?php
                             if ($isNa) {
