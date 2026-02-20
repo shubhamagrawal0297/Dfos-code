@@ -70,25 +70,17 @@ if($showAreaFilter)
 					</div>
 				</div>
 
+				<?php
+				if(isset($showResourceFilter) &&  $showResourceFilter)
+				{
+				?>
 				<div class="form-group row">
 					<label class="col-sm-3 col-form-label">Resource Name</label>
 					<div class="col-sm-9">
-						<?php
-						if(isset($showResourceFilter) && $showResourceFilter)
-						{
-						?>
-							<input type="text" name="resource_name" class="form-control" placeholder="Resource Name" value="<?=(isset($_GET['resource_name']) ?$_GET['resource_name']:'')?>">
-						<?php
-						}
-						else
-						{
-							?>
-							<input type="text" class="form-control" placeholder="Resource Name">
-							<?php
-						}
-						?>
+						<input type="text" name="resource_name" class="form-control" placeholder="Resource Name" value="<?=(isset($_GET['resource_name']) ?$_GET['resource_name']:'')?>">
 					</div>
 				</div>
+				<?php } ?>
 
 				<div class="form-group row">
 					<label class="col-sm-3 col-form-label">Unique No</label>

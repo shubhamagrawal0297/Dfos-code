@@ -86,8 +86,37 @@
 						class="btn hidden btn-k-i-transperancy p-0">
 						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
 					</a>	
+					
+					<!-- //@kiran@17022026#activityworkflowfilter -->
+					<?php
+					if($activity_type != 2)
+					{
+						$filterBtnClass = "filter-btn-selected";
+						$isPending = false;
+						$isCompleted = false;
+						$isAll = true;
+						if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
+						{
+							$isPending = false;
+							$isCompleted = true;
+							$isAll = false;
+						}
+						elseif(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
+						{
+							$isPending = true;
+							$isCompleted = false;
+							$isAll = false;
+						}
+					?>
+					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
+					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
+					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
+					<?php } ?>
+					<!-- end@kiran -->
+
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
-					<button type="button" class="btn btn-primary" id="clear_filter" style="display: none;" onclick="location.reload()">Clear Filter</button>
+					<a href="<?=site_url().'admin/web/formviaform/main/auditedforms-table-view';?>" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
+
 				</div>
 			</div>
 		</div>
@@ -111,7 +140,7 @@
 </div>
 
 <!-- Modal -->
-<div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<!-- <div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   	<div class="modal-dialog modal-lg" role="document">
     	<div class="modal-content">
       	<div class="modal-header">
@@ -164,90 +193,111 @@
 						<input type="text" name="unique_no" class="form-control" placeholder="Unique No">
 					</div>
 				</div>
-				<!-- <button type="submit" class="btn btn-primary">Submit</button> -->
 			</form>
       </div>
       <div class="modal-footer">
-        <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Clear Filter</button> -->
         <button type="button" onclick="searchFilter('<?=$activity_type?>')" class="btn btn-primary">Search</button>
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>true]); ?>
+
 <script>
+
+	$(function(){
+		<?php
+		if(isset($_GET['clearfilter']) && $_GET['clearfilter'] == 1)
+		{
+			?>
+			$('#clear_filter').show();//If clearfilter exist in query string then show clear filter button -@mitesh-11062024
+			<?php
+		}
+		?>
+	});
 	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
-	function searchFilter(activityType = 3){
+	function searchFilter(activityType=3){
+		var filter_search = $('.search_filter').val();//$('.search_filter').checked();
+		if(filter_search != undefined || filter_search != ''){
+			var offset = 0;
+		}
 		$('.loadMore').attr('rel',0)
 		formList(activityType);
 	}
 	
 	var xhr;
-	function formList(activity_type){		
+	function formList(activity_type){
 		if (xhr && xhr.readyState !== 4) {
 			// If so, abort it
 			xhr.abort();
 		}
+		var filter_status = $('.search_filter').val();
+		var offset = $('.loadMore').attr('rel');
+		if(offset == 0){
+			document.querySelector('.activity_list_data').innerHTML = '';
+		}
+
+		//@mitesh-04062024 - Bind filter data in URL
 		var formDataArray = $('#filter').serializeArray();
 		var formDataObject = {};
 		$.each(formDataArray, function(index, item) {
             formDataObject[item.name] = item.value;
         });
-		//@kiran@25042024-filter error issue
-		Object.keys(formDataObject).forEach(key => formDataObject[key] === '' && delete formDataObject[key]);
-		
-		/*
-		if(Object.keys(formDataObject).length !== 0){
-			activity_type = 3;
-		}
-		*/
-		
-		if(activity_type == 3){
-			// if(Object.keys(formDataObject).length === 0){ return false; };
-		}
-		//End
 
-		var offset = $('.loadMore').attr('rel');
-		if(offset == 0){
-			document.querySelector('.activity_list_data').innerHTML = '';
-		}
-		// $('.loadMore').hide();
+		// Append query string @mitesh-04062024
+		var queryString = $.param(formDataObject);
+		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
+		// Update the Browser URL
+		window.history.pushState({ path: newUrl }, '', newUrl);
+		//End-@mitesh-04062024 - Bind filter data in URL
+
 		xhr =  $.ajax({
 			type: 'POST',
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListFilter',
-			data:{offset:offset,activity_type:activity_type,filter:formDataObject,tableView:true},   
+			data:{offset:offset,activity_type:activity_type,filter:formDataObject,newUrl:newUrl,tableView:true},   
 			success:function(data){
+
+				// start@mitesh@28042025#filter_btn_ttm
+				makeFilterBtnActive();
+				// end@mitesh@28042025#filter_btn_ttm
+
 				data = JSON.parse(data);
-				$('.activity_list_data').append(data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
-				if(activity_type == 1 || activity_type == 3)
-				{
+				document.querySelector('.activity_list_data').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
+
+				if(activity_type == 1 || activity_type == 3){
 					cloneAudit();//Bind audit clone event @mitesh@26072024
-				}
-				else if(activity_type == 2)
-				{
+				}else if(activity_type == 2){
 					deleteDraft();//Bind delete draft event @mitesh@25072024
 				}
+				
 				$('.loadMore').attr('rel',data.offset);
 				if(!data.is_more_data){
 					$('.loadMore').hide()
 				}
-				else{
+				else
+				{
 					$('.loadMore').show()
 				}
 
-				if(formDataObject && activity_type != 1){
+				if(formDataObject)
+				{
 					$('#clear_filter').show();
 				}
 				$('#exampleModal').modal('hide');
+
+				// @mitesh@28042025#filter_btn_ttm
+				hideClearButton(formDataArray);
 
 				// Scroll to the bottom of the container after appending new data
 				var container = $('.table-container'); // Target the container with the list of activities
 				container.scrollTop(container[0].scrollHeight); // Scroll to the bottom
 			}
 		});
+
 	}
-	
+
 	window.addEventListener('pageshow', function() {
 		if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
             var filter_status = $('.search_filter').val();
@@ -257,11 +307,7 @@
             }
         }
 	});
-
-    $('.search_filter').select2({
-		minimumResultsForSearch: Infinity
-	});
-
+	
 	<?php
 	if($activity_type == 1 || $activity_type == 3)
 	{

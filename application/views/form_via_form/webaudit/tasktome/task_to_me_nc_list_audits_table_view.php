@@ -105,7 +105,7 @@
 						title="Switch to Normal View"
 						href="<?= site_url('admin/web/formviaform/tasktome/nc-audit-list?is_uiSwitch=1'); ?>" 
 						class="btn hidden btn-k-i-transperancy p-0">
-						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
+						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
 					</a>
 					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>

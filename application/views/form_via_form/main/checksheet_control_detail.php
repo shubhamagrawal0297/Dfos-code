@@ -490,7 +490,7 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Approval Required</span>
-                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used for secondary form approval">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="When this flag is enabled, the secondary form will not be available for submission until the main form audit is approved. If the main form audit is rejected, the secondary form will also not be available for audit.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>

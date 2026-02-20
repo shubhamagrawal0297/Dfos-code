@@ -1706,6 +1706,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             try {
                 var apidata = JSON.parse(apioption_json);
+                console.log($(this).val());
 
                 if (Array.isArray(apidata)) {
                     apidata.forEach(function (item) {
