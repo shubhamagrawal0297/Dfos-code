@@ -509,9 +509,7 @@ class Form_audit_model extends CI_Model
                 END
             )
             ", null, false);
-
             //end@kiran@20022026#draftschedulefilter
-
 
             //@kiran@05082024#saveasdraftapikiran - Hide draft audit if the draft audit was performed from an API version less than 7. and is_draft_answer = 1 in answers table
             // Hide draft audits created from API version < 7

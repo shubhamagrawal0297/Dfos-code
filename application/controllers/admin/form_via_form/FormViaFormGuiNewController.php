@@ -159,6 +159,7 @@ class FormViaFormGuiNewController extends CI_Controller
         $this->data['flag'] = $this->input->get("flag");
         $this->data['sub_forms'] = $this->getSubForms($fvf_main_form_id, 0);
         $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
+        // echo "<pre>";print_r($this->data);exit;
         $this->load->view('form_via_form/gui/form_via_form_sub_form', $this->data);
     }
 
