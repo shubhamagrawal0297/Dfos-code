@@ -136,16 +136,16 @@ tfoot tr td {
                         <i class="la la-arrow-left"></i> Back 
                     </a>
                     
+                    <?php if($allowQuestionCreation){ ?>
                     <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
                         <i class="la la-plus"></i> Add Questions
                     </button>
-
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $section_id ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> 
                         <i class="la la-exchange"></i>
                         <span style="vertical-align: super;margin-left: 6px;">Change Preview</span>
                     </a>
-
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/customized-ui/<?= $section_id; ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= base_url(); ?>assets/image_used/arrow-3.svg">Customized View</a>
+                    <?php } ?>
 
                     <h5 class="form-section-name"><?= $formData->fvf_main_form_name; ?> > <?= $sectionData->fvf_section_name ?></h5>
                 </div>
@@ -189,6 +189,7 @@ tfoot tr td {
                             }
                             ?>
                         </tbody>
+                        <?php if($allowQuestionCreation){ ?>
                         <tfoot id="tableFooter" style="display: <?= (isset($existing_questions) && !empty($existing_questions)) ? 'table-footer-group' : 'none'; ?>;">
                             <tr>
                                 <td colspan="6" class="text-left py-3" style="border-top: 2px solid #dee2e6 !important;">
@@ -201,6 +202,7 @@ tfoot tr td {
                                 </td>
                             </tr>
                         </tfoot>
+                        <?php } ?>
                     </table>
                     <p class="mt-2"><strong>Note : </strong>The settings and info icons become available only after you save the question.</p>
                 </form>
