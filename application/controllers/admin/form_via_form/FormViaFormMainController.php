@@ -455,7 +455,12 @@ class FormViaFormMainController extends CI_Controller
         // #maulik#01-04-2024 add answer_prefix
         $fvf_form_main_question = $this->input->post("fvf_form_main_question");
         // add multiple selected questions #Maulik#18-03-2024
-        $fvf_form_main_question_str = implode(",", $fvf_form_main_question);
+        $fvf_form_main_question_str = 0;
+        if(!empty($fvf_form_main_question) && is_array($fvf_form_main_question)){
+            $fvf_form_main_question = array_filter($fvf_form_main_question);
+            $fvf_form_main_question_str = implode(",", $fvf_form_main_question);
+        }
+        
         //update is_display_resource #vipin@04Oct2023
         $is_display_resource = $this->input->post("is_display_resource");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -558,6 +563,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
         $show_auditqr_dynamicdata = $this->input->post("show_auditqr_dynamicdata");
 
+        //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+        $enable_conditional_sections = $this->input->post("enable_conditional_sections");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -628,6 +636,9 @@ class FormViaFormMainController extends CI_Controller
             
             //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
             $array_up['show_auditqr_dynamicdata'] = $show_auditqr_dynamicdata ? 1 : 0;
+
+            //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+            $array_up['enable_conditional_sections'] = $enable_conditional_sections ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {
@@ -1246,6 +1257,7 @@ class FormViaFormMainController extends CI_Controller
 
         $global_tag_id = $this->input->post("global_tag_id");
         $universal_tag_id = $this->input->post("universal_tag_id");
+        $sap_id = $this->input->post("sap_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
             redirect($_SERVER['HTTP_REFERER']);
@@ -1253,7 +1265,8 @@ class FormViaFormMainController extends CI_Controller
         $global_tag_id = $global_tag_id ?: NULL; // @maulik@18102024 - add option to deselect global tag id
         $array_up = array(
             "global_tag_id" => $global_tag_id,
-            "universal_tag_id"=> $universal_tag_id !== '' ? $universal_tag_id : null
+            "universal_tag_id"=> $universal_tag_id !== '' ? $universal_tag_id : null,
+            "sap_id"=> $sap_id !== '' ? $sap_id : null
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');

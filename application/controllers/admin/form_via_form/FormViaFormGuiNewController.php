@@ -38,6 +38,13 @@ class FormViaFormGuiNewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@18022026#userAdminModule
+        $isModuleAdmin = $this->User->checkModuleAdmin();
+        if(!$isModuleAdmin){
+            redirect("admin/web/formviaform/main/formlist", 'refresh');
+            die();
+        }
+
         $this->data['currentModuleId'] = $this->module_id;
         $this->data['moduleData'] = $this->Sitefunction->fetchData(
             "modules",
@@ -256,7 +263,7 @@ class FormViaFormGuiNewController extends CI_Controller
             );
 
             //@kiran@23052024#informationForm
-            $informationForm = $this->Sitefunction->fetchData("form_via_form_main_forms", array("linked_main_form" => $value->fvf_main_form_id, "is_informationform" => 1), "fvf_main_form_id,fvf_main_form_name,is_section_wise_audit,is_section_show")[0] ?? false;
+            $informationForm = $this->Sitefunction->fetchData("form_via_form_main_forms", array("linked_main_form" => $value->fvf_main_form_id, "is_informationform" => 1), "fvf_main_form_id,fvf_main_form_name,is_section_wise_audit,is_section_show",'fvf_main_form_id','desc')[0] ?? false;
             $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $informationForm->fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false; //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
             $info_audit_url = site_url() . "admin/web/formviaform/main/formfields/" . $informationForm->fvf_main_form_id . "?redirect=workflow_list";//New Audit
             $information_audit_status = 0;

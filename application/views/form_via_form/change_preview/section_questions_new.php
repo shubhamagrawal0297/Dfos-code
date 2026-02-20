@@ -1,28 +1,113 @@
 <?php $this->load->view("layout/header"); ?>
-<style>
-    
-</style>
+
+<!-- jQuery UI -->
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* ===============================
+   Question Card Layout
+   =============================== */
+li.question {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    list-style: none;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: #fff;
+}
+
+/* Drag icon */
+.dragIcon {
+    width: 20px;
+    cursor: grab;
+    opacity: 0.7;
+}
+
+
+/* Number badge */
+.order-badge {
+    width: 35px;
+    height: 35px;
+    border-radius: 6px;
+    background: #dddde1;
+    color: #5867dd;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Content */
+.question-content {
+    flex: 1;
+}
+
+.question-content strong {
+    display: block;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.question-content small {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Actions */
+.question-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* Arrow box */
+.seq-arrow-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #eef2ff;
+    color: #5867dd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.seq-arrow-box:hover {
+    background: #dfe3ff;
+}
+
+/* Sort placeholder */
+.ui-state-highlight {
+    border: 1px dashed #c7d2fe;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+/* Active states */
+li.question.active-move {
+    background: #f5f7ff;
+    border-color: #5867dd;
+}
+
+li.question.keyboard-active {
+    outline: 1px dashed #5867dd;
+    outline-offset: 2px;
+}
+</style>
+
 <div class="m-content">
     <div class="row ml-1">
-        <a href="<?=$redirect;?>" class="btn btn-white float-left" style="width: 75px;"> Back </a>
+        <a href="<?= $redirect; ?>" class="btn btn-white" style="width:75px;">Back</a>
     </div>
-    <?php /*
-    <div class="row">
-        <div class="col-md-2">
-            <!-- @kiran@10092024 - Bug :- change preview button in question list screen not working  -->
-            <a href="<?=$redirect;?>" class="btn btn-default mb-3">BACK</a>
-        </div>
-        <div class="col-md-8" style="text-align: center;font-size: 20px;">
-            Change Questions Sequence - <?= $section_data->fvf_section_name ?>
-        </div>
-        <div class="col-md-2">
-            <input type='button' value='Save Sequence' class="btn btn-primary mb-3" style="float: right;" onclick='saveOrder();'/>
-        </div>
-    </div>
-    */?>
-
-    <!-- <input type='button' value='Save Sequence' class="btn btn-primary mb-3" style="float: right;" onclick='saveOrder();'/> -->
 
     <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
         <div class="m-portlet__head">
@@ -34,143 +119,171 @@
                 </div>
             </div>
         </div>
+
         <div class="m-portlet__body">
-            <div class="m-portlet__body">
-                <div class="section-list-container sortable-questions">
-                    <?php foreach($questions as $key=>$question) : ?>
-                        <div class="questions-name">
-                            <li id="<?= $question->fvf_main_field_id ?>" class="question" data-section-id="<?= $question->fvf_section_id ?>" sort="<?=$question->order_sequence;?>">
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
-                                <span><strong><?= $question->fvf_main_field_name ?></strong></span>
-                                <span style="float: right; margin-top: 10px;"><strong>(<?= $question->fvf_main_field_type ?>)</strong></span>
-                                <img class="dragIcon" src="<?= site_url(); ?>assets/image_used/drag-icon.svg" />
-                            </li>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-                <!-- <input type='button' value='Save Sequence' class="btn btn-primary" style="float: right;" onclick='saveOrder();' /> -->
+            <div class="mt-3 col-md-12">
+                <strong>Note:</strong>
+                <small>You can change the sequence using
+                <b>drag & drop</b>,
+                the <b>Up / Down arrow icons</b>,
+                or by <b>clicking name and using the keyboard ↑ / ↓ arrows</b>.</small>
             </div>
-            <div class="m-portlet__foot m-portlet__foot--fit">
-                <div class="m-form__actions text-left">
-                    <div class="row">
-                        <div class="col-12">
-                            <button type="button" class="btn btn-success" onclick='saveOrder();'>
-                                Save
-                            </button>
+
+            <div class="sortable-questions p-3">
+
+                <?php foreach ($questions as $key => $question): ?>
+                    <li class="question"
+                        id="<?= $question->fvf_main_field_id; ?>">
+
+                        <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
+                             class="dragIcon">
+
+                        <div class="question-content">
+                            <strong><?= $question->fvf_main_field_name ?></strong>
+                            <small>(<?= $question->fvf_main_field_type ?>)</small>
                         </div>
-                    </div>
-                </div>
+
+                        <div class="question-actions">
+                            <div class="order-badge"><?= $key + 1 ?></div>
+                            <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
+                            <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+
             </div>
         </div>
-        <!-- <div class="m-portlet__body" style="padding-bottom: 3.2rem ;">
-            <div class="section-list-container sortable-questions">
-                <?php foreach($questions as $key=>$question) : ?>
-                    <div class="questions-name">
-                        <li id="<?= $question->fvf_main_field_id ?>" class="question" data-section-id="<?= $question->fvf_section_id ?>" sort="<?=$question->order_sequence;?>">
-                            <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
-                            <span><strong><?= $question->fvf_main_field_name ?></strong></span>
-                            <span style="float: right;"><strong>(<?= $question->fvf_main_field_type ?>)</strong></span>
-                            <img class="dragIcon" src="<?= site_url(); ?>assets/image_used/drag-icon.svg" />
-                        </li>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            <input type='button' value='Save Sequence' class="btn btn-primary" style="float: right;" onclick='saveOrder();'/>
-        </div> -->
-        <div id="questions-container"></div>
+
+        <div class="m-portlet__foot">
+            <button class="btn btn-success" onclick="saveOrder()">Save Sequence</button>
+        </div>
     </div>
 </div>
+
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/newDesignJsCss");?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
+
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 
-<script type="text/javascript">
-    $('.sortable-questions').sortable({
-        placeholder: "ui-state-highlight",
-        start: function(e, ui) {
-            var oldView = $.map($(this).find('li'), function(el, i) {
-                return el.id;
-            });
+<script>
+let activeQuestion = null;
 
-            var sortArray = new Array();
-            $(this).find('li').each(function() {
-                sortArray.push($(this).attr("sort"));
-            });
+/* ===============================
+   Sortable
+   =============================== */
+$('.sortable-questions').sortable({
+    items: '> li',
+    placeholder: "ui-state-highlight",
+    start: function (e, ui) {
+        setActive(ui.item);
+    },
+    stop: function () {
+        clearMove();
+    }
+});
 
-            console.log('old IDS'+ oldView);
-            console.log('old sort'+ sortArray);
+/* ===============================
+   Icon click → activate ONLY
+   =============================== */
+$(document).on(
+    'click',
+    '.question',
+    function (e) {
+        e.preventDefault();
+        e.stopPropagation();
 
-            $(this).attr('data-previndex', oldView);
-            $(this).attr('data-sort', sortArray);
-        },
+        let row = $(this).closest('li.question');
 
-        stop: function(e, ui) { 
-            var selectedData = new Array();
+        $('.question').removeClass('keyboard-active active-move');
+        row.addClass('keyboard-active active-move');
 
-            var newSortArray = new Array();
-            $(this).find('li').each(function() {
-                newSortArray.push($(this).attr("sort"));
-            });
+        activeQuestion = row;
+    }
+);
 
+/* ===============================
+   Mouse arrows
+   =============================== */
+$(document).on('click', '.move-up', function (e) {
+    let row = $(this).closest('li');
+    let prev = row.prev('li');
+    if (prev.length) row.insertBefore(prev);
+});
 
-            var newValue = $.map($(this).find('li'), function(el, i) {
-                return el.id;
-            });
+$(document).on('click', '.move-down', function (e) {
+    let row = $(this).closest('li');
+    let next = row.next('li');
+    if (next.length) row.insertAfter(next);
+});
 
-            var oldIndex = $(this).attr('data-previndex');
-            var oldArr = oldIndex.split(',');
+/* ===============================
+   Keyboard UP / DOWN
+   =============================== */
+$(document).on('keydown', function (e) {
 
-            var sortIndex = $(this).attr('data-sort');
-            var sortArr = sortIndex.split(',');
-            // console.log('new IDS'+ newValue);
+    if (!activeQuestion) return;
 
-            // console.log('new sort'+ newSortArray);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+    }
 
-            $.map(newValue, function(val, i) {//console.log(oldArr);
-                    //return 'new value ' + val + ' Old value '+ oldArr[i];
-
-                selectedData.push({sort:sortArr[i], section:val, type:'section'});
-
-                $(".sectionDiv").find('li#'+val).attr('sort',sortArr[i]);
-            });
-
+    if (e.key === 'ArrowUp') {
+        let prev = activeQuestion.prev('li');
+        if (prev.length) {
+            activeQuestion.insertBefore(prev);
+            flash(activeQuestion);
         }
+    }
+
+    if (e.key === 'ArrowDown') {
+        let next = activeQuestion.next('li');
+        if (next.length) {
+            activeQuestion.insertAfter(next);
+            flash(activeQuestion);
+        }
+    }
+});
+
+/* ===============================
+   Helpers
+   =============================== */
+function setActive(row) {
+    $('.question').removeClass('keyboard-active active-move');
+    row.addClass('keyboard-active active-move');
+    activeQuestion = row;
+}
+
+function clearMove() {
+    $('.question').removeClass('active-move');
+}
+
+function flash(row) {
+    row.addClass('active-move');
+    setTimeout(() => row.removeClass('active-move'), 300);
+}
+
+/* ===============================
+   Save Order
+   =============================== */
+function saveOrder() {
+
+    let orderData = [];
+
+    $('.sortable-questions li.question').each(function (index) {
+        orderData.push({
+            question: this.id,
+            sort: index + 1,
+            type: 'question'
+        });
     });
 
-    function saveOrder() {
-        var selectedData = new Array();
-        var selectedSectionData = new Array();
-        $("li.question").each(function() {
-            selectedData.push({
-                question: $(this).attr("id"),
-                type: 'question'
-            });
-        });
-
-        var newValue = $.map($('.sortable-sections').find('li'), function(el, i) {
-            return el.id;
-        });
-
-        $.map(newValue, function(val, i) {
-            selectedSectionData.push({
-                sort: old_order[i],
-                section: val,
-                type: 'section'
-            });
-        });
-
-        $.ajax({
-            url: site_url + "admin/form_via_form/FormViaFormMainController/changeMainFieldOrderSequenceNew",
-            type: 'post',
-            data: {
-                question: selectedData,
-                section: selectedSectionData
-            },
-            success: function(result) {
-                console.log(result);
-                location.reload();
-            }
-        })
-
-    }
+    $.ajax({
+        url: site_url + "admin/form_via_form/FormViaFormMainController/changeMainFieldOrderSequenceNew",
+        type: 'post',
+        data: { question: orderData },
+        success: function () {
+            location.reload();
+        }
+    });
+}
 </script>

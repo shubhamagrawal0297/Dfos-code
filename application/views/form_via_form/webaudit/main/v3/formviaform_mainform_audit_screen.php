@@ -727,8 +727,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             var option_id = selectedOption.attr("data-optionid"); // Get option ID
                             var excludeSameOption = $(this).attr("data-exclude-same-option"); // if exclude same option == 1 then and then remove the selected option in repeat section
 
+                            //@mitesh@03022026#ApiMultipleSelect
                             if (question_id && option_id && selectedValue && (selectedQuestionId == question_id) && excludeSameOption == 1) {
-                                apiQuestionSelector.find(`option[value='${selectedValue}']`).remove();
+                                var valuesArr = Array.isArray(selectedValue)
+                                    ? selectedValue
+                                    : [selectedValue];
+
+                                valuesArr.forEach(function (val) {
+                                    apiQuestionSelector.find(`option[value='${val}']`).remove();
+                                });
                             }
                         });
                     });
@@ -1117,6 +1124,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let na_value = naValueSelector.val();
         let ansopdiv = $(".answer_extra_options_" + questionSelector);
 
+        //@mitesh@10022026#HideErrorLabelWhenClickOnNA
+        let questionType = $(".question_"+questionSelector).attr('type');
+        if(questionType == "text" || questionType == "email")
+        {
+            // find nearest question div and hide all error labels inside it
+            $(thiselement)
+                .closest('.question-div')
+                .find('label.error')
+                .hide();
+
+            // also remove error class from inputs
+            $(thiselement)
+                .closest('.question-div')
+                .find('.error')
+                .removeClass('error');
+        }
+        else if(questionType == "radio")
+        {
+            $("#radio-button-error"+questionSelector).hide();
+        }
+        //end@mitesh@10022026#HideErrorLabelWhenClickOnNA
 
         if (na_value != 0) {
             naValueSelector.val(0);
@@ -1650,10 +1678,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function apiDropdownChange(thiselement, question_id, cloneId = "0", questionCounter = '0') {
         var currentSectionId = $(thiselement).attr("data-section-id");
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
-
+        var isMultiple = $(thiselement).attr('is-multiple'); //@mitesh@03022026#ApiMultipleSelect
+        
         getDrillDownSelect("4", question_id, 'api', null, cloneId, questionCounter, currentSectionId);
         $(".apitype_labeldata_" + questionSelector).html("");
 
+        /*
         var apioption_json = $('option:selected', thiselement).attr('api_parameters_object');
         if (apioption_json) {
             var apidata = JSON.parse(apioption_json);
@@ -1666,9 +1696,87 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $(".apitype_labeldata_" + questionSelector).html(htmlappend);
             }
         }
+        */
+
+        //start@mitesh@03022026#ApiMultipleSelect
+        var keyValueMap = {}; // { key: [values] }
+        $('option:selected', thiselement).each(function () {
+            var apioption_json = $(this).attr('api_parameters_object');
+            if (!apioption_json) return;
+
+            try {
+                var apidata = JSON.parse(apioption_json);
+                console.log($(this).val());
+
+                if (Array.isArray(apidata)) {
+                    apidata.forEach(function (item) {
+                        if (!keyValueMap[item.key]) {
+                            keyValueMap[item.key] = [];
+                        }
+
+                        // Avoid duplicate values
+                        // if (!keyValueMap[item.key].includes(item.value)) {
+                            keyValueMap[item.key].push(item.value);
+                        // }
+                    });
+                }
+            } catch (e) {
+                console.error('Invalid JSON in api_parameters_object', e);
+            }
+        });
+
+        // Build HTML
+        var htmlappend = "<div style='border: 1px solid #d3d3d3ab;padding: 9px 6px 0px 17px;'>";
+        $.each(keyValueMap, function (key, values) {
+            htmlappend +=
+                "<p><strong>" +
+                key +
+                "</strong> : " +
+                values.join(', ') +
+                "</p>";
+        });
+
+        htmlappend += "</div>";
+
+        // Render
+        if (Object.keys(keyValueMap).length) {
+            $(".apitype_labeldata_" + questionSelector).html(htmlappend);
+        } else {
+            $(".apitype_labeldata_" + questionSelector).empty();
+        }
+        //end@mitesh@03022026#ApiMultipleSelect
+
         //@kiran@19062024 - Store option ID for api answer
+        
+        /*
+        ** @mitesh@03022026#ApiMultipleSelect-Commented below 2 lines
         selected_option_id = $(thiselement).find('option:selected').attr('data-optionid');
         $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
+        */
+
+        //start@mitesh@03022026#ApiMultipleSelect
+        var apiQuestionSelector = '#fvf_main_field_option_id_' + questionSelector;
+        var $target = $(apiQuestionSelector);
+
+        // Get existing values
+        var existingVal = $target.val();
+        var existingArr = existingVal
+            ? existingVal.split(',').map(v => v.trim())
+            : [];
+
+        // Collect selected option IDs
+        $(thiselement).find('option:selected').each(function () {
+            var optionId = $(this).data('optionid');
+
+            if (optionId !== undefined && !existingArr.includes(String(optionId))) {
+                existingArr.push(optionId);
+            }
+        });
+
+        // Set updated value
+        $target.val(existingArr.join(','));
+        //end@mitesh@03022026#ApiMultipleSelect
+        
         //End
     }
 
@@ -1873,7 +1981,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         answer: selectedValue,
                         option_id: selectedOptionId,
                         user_id: "<?= $user_id ?>",
-                        token: "<?= $this->Authorization ?>",
+                        token: "<?= $token ?>",
                         url: "<?= site_url() ?>", //@maulik@24042025 - ## apend site_url()
                         fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         infra_data: JSON.stringify(infraQuestions) // Ensuring infraQuestions is always passed as a JSON string
@@ -2255,7 +2363,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         // Construct URL safely
         const separator = apiUrl.includes('?') ? '&' : '?';
         const encodedAnswer = encodeURIComponent(answer);
-        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}&user_id=<?=$user_id;?>&token=<?= $this->Authorization ?>`;
+        const newApiURL = `${apiUrl}${separator}answer=${encodedAnswer}&user_id=<?=$user_id;?>&token=<?= $token ?>`;
 
         // Add loading state
         apiPreview.html('<div class="alert alert-info">Loading API response...</div>');
@@ -2801,6 +2909,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#fvfAuditForm").submit(); // Triggers the submit event
         });
 
+        //@mitesh@10022026#ScrollToTopIfError - Once radio is clicked the error message should be hide
+        $(".radioInput").on("click", function() {
+            let redioSelector = $(this).attr('data-radioid');
+            $("#radio-button-error" + redioSelector).hide();
+        });
+        $(".DynamicSelect").on("change", function() {
+            if($(this).val())
+            {
+                let selector = $(this).attr('id');
+                $("#" + selector+"-error").hide();
+            }
+        });
+
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
             is_error = 0;
             event.preventDefault();
@@ -2880,19 +3001,33 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 var uniqueArray = [...new Set(allRadioIds)];
                 var is_na = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
+                    var firstErrorElement = null; //@mitesh@10022026#ScrollToTopIfError
+
                     for (var i = 0; i < uniqueArray.length; i++) {
                         $('#radio-button-error' + uniqueArray[i]).hide();
                         is_na = $('#is_na_id_' + uniqueArray[i]).val();
                         if (is_na == 0) {
                             var radioGroupChecked = $('.radioid_' + uniqueArray[i] + ':checked').length > 0;
                             if (!radioGroupChecked) {
-                                $('#radio-button-error' + uniqueArray[i]).show();
+                                var errorEl = $('#radio-button-error' + uniqueArray[i]); //@mitesh@10022026#ScrollToTopIfError
+                                errorEl.show();
                                 is_error = 1;
                                 event.preventDefault();
+                                // store first error only
+                                if (!firstErrorElement) {
+                                    firstErrorElement = errorEl;
+                                }
                                 // alert("Please select an option for radioId110519.");
                                 // isValid = false;
                             }
                         }
+                    }
+
+                    // scroll after loop //@mitesh@10022026#ScrollToTopIfError
+                    if (firstErrorElement) {
+                        $('html, body').animate({
+                            scrollTop: firstErrorElement.offset().top - 200 // adjust gap if needed
+                        }, 500);
                     }
                 }
 
@@ -3203,7 +3338,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if ($(".api_answer_type_" + question_id).length && questionType == 'Api') {
             $(".api_answer_type_" + question_id).each(function() {
                 if ($(this).attr('data-exclude-same-option') == 1) {
-                    apiQuestionSelectedAnswers.push($(this).val());
+                    //apiQuestionSelectedAnswers.push($(this).val());
+                    var apiSelectedVal = $(this).val();
+                    if (Array.isArray(apiSelectedVal)) {
+                        apiSelectedVal.forEach(v => {
+                            if (!apiQuestionSelectedAnswers.includes(v)) {
+                                apiQuestionSelectedAnswers.push(v);
+                            }
+                        });
+                    } else if (apiSelectedVal && !apiQuestionSelectedAnswers.includes(apiSelectedVal)) {
+                        apiQuestionSelectedAnswers.push(apiSelectedVal);
+                    }
+
                 }
             });
         }
@@ -3340,20 +3486,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     // Handle Dropdowns
                     const select = $(this).find('select');
+
+                    //@mitesh@03022026#ApiMultipleSelect - Code changed for multiple selection dropdown
                     if (select.length > 0) {
-                        if (!select.is(':visible')){
+                        if (!select.is(':visible')) {
                             console.log("Skipping hidden or dynamic select:", select.attr('name'));
-                        }else{
-                            const selectedOption = select.find('option:selected');
-                            const val = selectedOption.val();
-                            const text = selectedOption.text();
-                            if (val !== undefined && val !== null && val.trim() !== '' ) {
-                                value = val;
-                            } else {
-                                value = "";
-                            }
+                        } else {
+                            const selectedOptions = select.find('option:selected');
+                            let values = [];
+
+                            selectedOptions.each(function () {
+                                const val = $(this).val();
+                                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                                    values.push(val);
+                                }
+                            });
+
+                            // Final value
+                            value = values.length ? values.join(', ') : "";
                         }
                     }
+
 
                     // Handle Radio Buttons
                     const checkedRadio = $(this).find('input[type="radio"]:checked');

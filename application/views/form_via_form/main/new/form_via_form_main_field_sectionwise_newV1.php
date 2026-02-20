@@ -1042,11 +1042,11 @@ if (!$isQuestionCreationAvailable):
                                                                                         <div class="col-md-6">
                                                                                             <div class="from-group d-flex">
                                                                                                 <label class="form-label mt-3 mr-3">Past Days</label>
-                                                                                                <button type="button" class="mt-1 btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                <button type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-minus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                                 <input class="hidden_past_days form-control m-input text-center pastDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input past-day-input" type="text" placeholder="Enter Past Days" name="past_days[<?= $qvalue->fvf_main_field_id ?>]" id="pastDaysCount_<?= $qvalue->question_id ?>" data-question="<?= $qvalue->question_id ?>"  value="<?= $qvalue->past_days ?>" />
-                                                                                                <button type="button" class="mt-1 ml-0 btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                                                                                <button type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 ml-0 btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-plus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                             </div>
@@ -1054,11 +1054,11 @@ if (!$isQuestionCreationAvailable):
                                                                                         <div class="col-md-6">
                                                                                             <div class="from-group d-flex">
                                                                                                 <label class="form-label mt-3 mr-3">Future Days</label>
-                                                                                                <button type="button" class="mt-1 btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                <button type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-minus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                                 <input type="text" class="hidden_future_days form-control m-input text-center futureDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input" id="hidden_future_days_value" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"  value="<?= $qvalue->future_days ?>" />
-                                                                                                <butotn type="button" class="mt-1 ml-0 btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                <butotn type="button" data-question="<?= $qvalue->question_id ?>" class="mt-1 ml-0 btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
                                                                                                     <i class="fa fa-plus" aria-hidden="true"></i>
                                                                                                 </button>
                                                                                             </div>
@@ -1756,6 +1756,18 @@ if (!$isQuestionCreationAvailable):
                                                                                             </span>
                                                                                             <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
                                                                                         </div>
+                                                                                        <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                                                                        <div class="col-md-6 d-flex">
+                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                <label title="Allow multiple selection in Dropdown">
+                                                                                                    <input type="checkbox" name="allow_multiple_select[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->allow_multiple_select == 1) ? "checked" : ''; ?>>
+                                                                                                    <span></span>
+                                                                                                </label>
+                                                                                            </span>
+                                                                                            <span class="switch-label ml-3 mt-1">Allow Multiple Selection (By allowing this flag, Drilldown will not work)</span>
+                                                                                        </div>
+                                                                                        <!-- //end@mitesh@03022026#ApiMultipleSelect -->
+
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -2013,6 +2025,36 @@ if (!$isQuestionCreationAvailable):
                                                                 </div>
                                                             <?php endif; ?>
                                                             <!-- end -->
+
+                                                            <!-- @bhavesh@05022025#Time option -->
+                                                            <?php if ($qvalue->answer_type == 'Time') : ?>
+                                                            <div id="TimeOption_<?= $qvalue->question_id ?>" class="Time timeOptionClass">
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title">Time Option</h5>
+                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="m-portlet__body">
+                                                                                <div class="row">
+                                                                                    <div class="col-md-6 d-flex">
+                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                            <label title="future time selection will be allowed in answer selection. If you want to restrict auditor to select only past time then enable this flag">
+                                                                                                <input type="checkbox" name="futureTime_selected[<?= $qvalue->fvf_main_field_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_future_time == 1) ? "checked" : ''; ?>>
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </span>
+                                                                                        <span class="switch-label ml-3 mt-1">Future time selection</span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <?php endif; ?>
+                                                            <!-- @bhavesh@05022025 - EndTime option -->
 
                                                         </div>
                                                     </div>
@@ -5639,6 +5681,17 @@ if (!$isQuestionCreationAvailable):
                                                             </span>
                                                             <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
                                                         </div>
+                                                        <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                                        <div class="col-md-6 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="Allow multiple selection in Dropdown">
+                                                                    <input type="checkbox" name="allow_multiple_select[]" value="1">
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Allow Multiple Selection (By allowing this flag, Drilldown will not work)</span>
+                                                        </div>
+                                                        <!-- //end@mitesh@03022026#ApiMultipleSelect -->
                                                     </div>
                                                 </div>
                                                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -5972,6 +6025,34 @@ if (!$isQuestionCreationAvailable):
                                     </div>
                                 </div>
                                 <!-- end -->
+
+                                <!-- @bhavesh@05022025#Time option -->
+                                <div id="TimeOption">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Time Option</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="m-portlet__body">
+                                                    <div class="row">
+                                                        <div class="col-md-6 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="future time selection will be allowed in answer selection. If you want to restrict auditor to select only past time then enable this flag">
+                                                                    <input type="checkbox" name="futureTime_selected[]" value="1" checked>
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Future time selection</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @bhavesh@05022025 - EndTime option -->
                             </div>
 
                         </div>
@@ -7637,7 +7718,9 @@ if (!$isQuestionCreationAvailable):
 <script>
     //@mitesh@11022025 - To prevent multiple click of submit button at same time 
     $(document).ready(function() {
-        $("#submitBtn").click(function() {
+        $("#submitBtn").click(function(e) {
+            e.preventDefault(); // Prevent the default form submission
+
             var btn = $(this);
             btn.prop("disabled", true); // Disable the button
             setTimeout(function() {
@@ -8228,6 +8311,14 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="special_barcode_checksheet_id[]"]').attr('name', 'special_barcode_checksheet_id[' + id_split[1] + ']');
                 html.find('[name="special_barcode_question_id[]"]').attr('name', 'special_barcode_question_id[' + id_split[1] + ']');
                 html.find('[name="special_barcode_parameters[]"]').attr('name', 'special_barcode_parameters[' + id_split[1] + '][]');
+            }
+
+            // @bhavesh@05022025 - Time answer type setting popup
+            if (inputType == 'Time') {
+                var html = '';   
+                html = $('#QuestionOptions #TimeOption').clone();//@kiran@15042025-line un-commented
+                html.find('[name="futureTime_selected[]"]').attr('name', 'futureTime_selected[' + id_split[1] + ']');
+                
             }
 
             if (html != '') {
@@ -9947,12 +10038,13 @@ if (!$isQuestionCreationAvailable):
 
     // past days plus button click /* @mitesh@01052025#input_date_number_text */
     $(document).on('click', '.btn-pastDays-plus', function() {
+        //console.log('test');
         var questionId = $(this).attr('data-question');
-        var pastDaysCount = parseInt($('.pastDays_' + questionId).eq(0).val()); //@mitesh@01052025#input_date_number_text
+        var pastDaysCount = parseInt($('#pastDaysCount_' + questionId).val()); //@mitesh@01052025#input_date_number_text
         if (isNaN(pastDaysCount)) {
             pastDaysCount = 0;
         }
-        $('.pastDays_' + questionId).val(pastDaysCount + 1);
+        $('#pastDaysCount_' + questionId).val(pastDaysCount + 1);
         $('input[name="past_days[' + questionId + ']"]').val(pastDaysCount + 1); //@mitesh@01052025#input_date_number_text
     });
 
@@ -10244,4 +10336,24 @@ if (!$isQuestionCreationAvailable):
             // Trigger change event to update the UI
             dropdown.trigger('change');
         });
+
+    $(document).on('change', '[name^="futureTime_selected"]', function() {
+        var ques = $(this).closest('.timeOptionClass').attr('id').split('_')[1]; // Clear the input field when dropdown value changes
+        console.log(ques);
+        var selectedValue = $(this).prop('checked') ? 1 : 0; // Get the selected value (1 for Yes, 0 for No)
+        console.log(selectedValue);
+        $('[name="futureTime_selected[' + ques + ']"]').val(selectedValue);
+
+        // Create or update hidden field
+        var hiddenField = $('[name="futureTime_selected_submitted[' + ques + ']"]');
+        if (hiddenField.length === 0) {
+            hiddenField = $('<input>')
+                .attr('type', 'hidden')
+                .attr('name', 'futureTime_selected_submitted[' + ques + ']')
+                .val(selectedValue);
+            $(this).closest('#questionForm').append(hiddenField);
+        } else {
+            hiddenField.val(selectedValue);
+        }
+    });
 </script>

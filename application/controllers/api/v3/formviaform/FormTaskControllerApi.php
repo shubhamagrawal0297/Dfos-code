@@ -1322,7 +1322,12 @@ class FormTaskControllerApi extends REST_Controller {
     function getLineList_get(){
         try {
             $module_id = $this->input->get("module_id");
-            $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
+            $area_id = $this->input->get("area_id");
+            if($area_id){
+                $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND d.department_id = $area_id AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
+            }else{
+                $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
+            }
             $result = $this->db->query($lineData);
             $linesData = $result->result_array();
             
@@ -1330,6 +1335,29 @@ class FormTaskControllerApi extends REST_Controller {
                 'status' => 'success',
                 'message' => 'Listed successfully',
                 'Root'=> $linesData
+            ];
+            $this->response($response, 200);
+        }
+        catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
+
+    function getAreaList_get(){
+        try {
+            $module_id = $this->input->get("module_id");
+            $areaData = "SELECT * FROM `departments` WHERE FIND_IN_SET($module_id,area_modules) > 0 AND deleted_at = '0000-00-00 00:00:00' ;";
+            $result = $this->db->query($areaData);
+            $areasData = $result->result_array();
+            
+            $response = [
+                'status' => 'success',
+                'message' => 'Listed successfully',
+                'Root'=> $areasData
             ];
             $this->response($response, 200);
         }

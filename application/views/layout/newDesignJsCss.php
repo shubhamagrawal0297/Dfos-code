@@ -772,7 +772,9 @@
 
     .section-list-container .section-name, .section-list-container .questions-name { background-color: #F8FAFC; border: 1px solid #E1E2E9; padding: 12px 20px; border-radius: 5px; margin-bottom: 15px; cursor: pointer;}
     .section-list-container .section-name li strong, .section-list-container .questions-name li strong { margin-left: 12px; color: #45464E; }
+    .section-list-container .section-name li strong, .section-list-container .questions-name .question strong { margin-left: 12px; color: #45464E; }
     .section-list-container .section-name li, .section-list-container .questions-name li { list-style: none;}
+    .section-list-container .section-name li, .section-list-container .questions-name .question { list-style: none;}
     img.dragIcon {
         float: right;
         margin-top: 7px;
@@ -810,6 +812,56 @@
             margin-top: 70px;
         }
     }
+
+    .form-name {
+        display: inline-block;
+        max-width: 70%;      /* adjust as needed */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+    .full-name {
+        display: inline-block;
+        width: 95%;      /* adjust as needed */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+    /* @media (max-width: 767px) {
+        .last-submit-date {
+            margin-left: 0px !important;
+        }
+    } */
+    
+    @media (max-width: 767px) {
+        .question {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .form-name,
+        .full-name {
+            width: 80%;
+            max-width: 100%;
+        }
+
+        .last-submit-date {
+            display: block;
+            margin-left: 0px !important;
+            margin-top: 6px;
+            font-size: 12px;
+        }
+
+        .question span[style*="float:right"] {
+            float: none !important;
+            width: 100%;
+            padding-top: 0.3rem !important;
+        }
+}
+
+
 </style>
 
 <script>

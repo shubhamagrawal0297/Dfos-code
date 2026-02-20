@@ -701,7 +701,7 @@ class DataApiController extends CI_Controller
             $debugStatus = "
                 \$this->db->db_debug = FALSE;
             ";
-
+            $siteUrl = site_url(); // Get site URL for potential use in the query sections
             $querySections = " 
                 \$tableName = \"{$tableName}\";
 
@@ -722,6 +722,14 @@ class DataApiController extends CI_Controller
 
                 // Prepare data array from form data
                 \$data_array = json_decode(\$jsonFormData, true);
+
+                // Prepare the POST data with conf wrapper
+                \$postData = [
+                    'conf' => array('audit_id' => (isset(\$audit_id) && \$audit_id) ? \$audit_id : 0, 'form_id' => (isset(\$form_id) && \$form_id) ? \$form_id : 0, 'url' => \"{$siteUrl}\" , 'nc_id' => (isset(\$nc_id) && \$nc_id) ? \$nc_id : 0, 'data' => \$data_array)
+                ];
+
+                // Convert to JSON
+                \$postJsonData = json_encode(\$postData);
 
                 \$referenceID = \$this->SitefunctionIot->get_data_by_id(\$tableName,'reference_audit_id','EX_','reference_audit_id',array('deleted_at'=>'0000-00-00 00:00:00'),'id','DESC','1','row',true);
                 
@@ -822,6 +830,10 @@ class DataApiController extends CI_Controller
                     curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
                     curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
 
+                    // Set POST method and POST fields
+                    curl_setopt(\$ch, CURLOPT_POST, true);
+                    curl_setopt(\$ch, CURLOPT_POSTFIELDS, \$postJsonData);
+
                     \$response = curl_exec(\$ch);
                     \$httpCode = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);
 
@@ -842,6 +854,7 @@ class DataApiController extends CI_Controller
                     }
 
                     curl_close(\$ch);
+                    //\$result = json_decode(\$response, true);
                 ";
             }
         }
@@ -1384,6 +1397,10 @@ PHP;
             //$arguments_code .= '$jsonFormData = $this->ci->input->post("form_answer_json");' . "\n";
             $arguments_code .= '$jsonFormData = $this->ci->input->raw_input_stream;' . "\n";
             $arguments_check_code .= 'if (empty($jsonFormData)) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument form_answer_json cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+
+            $arguments_code .= '$audit_id = $this->ci->input->post("audit_id");' . "\n";
+            $arguments_code .= '$form_id = $this->ci->input->post("form_id");' . "\n";
+            $arguments_code .= '$nc_id = $this->ci->input->post("nc_id");' . "\n";
         }
         if($requested_method == 'QR'){
             $arguments_code .= '$jsonFormData = $this->ci->input->get("answer");' . "\n";
@@ -1521,7 +1538,7 @@ PHP;
         //end@kiran
         
         $canAccessThis = true;
-        if($this->user_role == 7)
+        if($this->user_role != 2)
         {
             $canAccessThis = false;
             $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
@@ -1565,7 +1582,7 @@ PHP;
                                 ["name" => $editFile]
                             );
                 
-                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '',"id" => $fetchData->id ?? '');
+                $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '',"id" => $fetchData->id ?? '', "bot_type" => $fetchData->bot_type ?? '');
             }
         }
         
@@ -1583,15 +1600,71 @@ PHP;
         $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
+    public function validateCommandSafety($input) {
+        $dangerousKeywords = [
+            // 'sudo', 'rm', 'import os', 'import subprocess', 
+            // 'import logging', 'subprocess', 'os.system'
+
+            'sudo' => 'exact',       // Match even if part of larger word contains
+            'rm' => 'exact',            // Only match standalone 'rm'
+            'import os' => 'exact',     // Multi-word exact match
+            'subprocess' => 'exact', // Match even if part of larger word
+            'os.system' => 'exact',
+            'import logging' => 'exact',
+            'os.system' => 'exact',
+        ];
+        
+        foreach ($dangerousKeywords as $keyword => $matchMode) {
+            // if (stripos($input, $keyword) !== false) {
+            //     return false; // Dangerous keyword found
+            // }
+
+            if ($matchMode === 'contains') {
+                // Match anywhere in the string (even as part of larger words)
+                if (stripos($input, $keyword) !== false) {
+                    return false;
+                }
+            } else {
+
+                // Create regex pattern with word boundaries
+                $pattern = '/\b' . preg_quote($keyword, '/') . '\b/i';
+                
+                if (preg_match($pattern, $input)) {
+                    return false; // Dangerous keyword found
+                }
+            }
+        }
+        
+        return true;
+    }
+
     public function botExternalAPIStore()
     {
         $userRole = $this->user_role;
         
-        $this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole, $notclearsession=1); //@mitesh@14112024#brokenaccesscontrol
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
         // Retrieve form data
         
         $api_name        = $this->input->post("api_url");
         $api_description = $this->input->post("api_description");
+        $bot_type        = $this->input->post("api_type");
         $code            = $this->input->post("code");
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
@@ -1601,6 +1674,12 @@ PHP;
         // if (strpos(trim($code), '<?php') !== 0) {
         //     $code = "<?php\n" . $code;
         // }
+
+        if($this->validateCommandSafety($code) === false) {
+            $this->session->set_flashdata('error', 'We have identified some keyword which are not allowed for further operation. Kindly check the code.');
+            redirect(site_url('admin/bot_external_api')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
+            die;
+        }
         
         $api_name = str_replace(' ', '_', $api_name); // Replace spaces with underscores
         // Check if input contains a dot (potential extension)
@@ -1627,12 +1706,12 @@ PHP;
         $insert_data = array(
             "name"        => $api_name,
             "description" => $api_description,
+            "bot_type"    => $bot_type,
             "query"       => $code,
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
             "company_id"     => $this->company_id ?? 0,    // replace with your session value
         );
-        //echo '<pre>';print_r($insert_data);exit;
-
+        
         $path = "uploads/botApis";
         $directories = explode('/', $path);
         $fixpath = FCPATH; // Adjust the base path as per your requirement
@@ -1684,20 +1763,29 @@ PHP;
                     "user_id"        => $this->user_id ?? 0,    // replace with your session value
                 ]
             ];
-            //echo '<pre>';print_r($payload);//exit;
+            
             // Encode as JSON
             $jsonData = json_encode($payload);
-
+            // API endpoint
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                // API endpoint
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                // API endpoint
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // API endpoint
-            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            if($bot_type == 'Auto Run'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else if ($bot_type == 'Iot' || $bot_type == 'Ems'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
+            } else {
+                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            }
+            
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
             // cURL init
@@ -1767,7 +1855,7 @@ PHP;
         }
 
         echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
-        
+        log_message('info', "BOT External DAG API response: " . $result['dag_run_id'] ?? 'No dag_run_id in response');
         // Redirect to appropriate page
         $url_redirect = 'admin/bot_external_api';
         
@@ -1812,7 +1900,24 @@ PHP;
     public function deployBotAPI()
     {
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
 
         // Retrieve form data
         $dag_run_id        = $this->input->post("dag_run_id");
@@ -1834,17 +1939,25 @@ PHP;
             //echo '<pre>';print_r($payload);exit;
             // Encode as JSON
             $jsonData = json_encode($payload);
-
+            // API endpoint
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                // API endpoint
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                // API endpoint
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // API endpoint
-            $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            if($data->bot_type == 'Auto Run'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else if ($data->bot_type == 'Iot' || $data->bot_type == 'Ems'){
+                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
+            } else {
+                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+            }
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
             // cURL init
@@ -1909,7 +2022,24 @@ PHP;
     public function changeBotAPIStatus()
     {
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
 
         // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");
@@ -1922,7 +2052,11 @@ PHP;
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // First, verify DAG exists
@@ -2018,7 +2152,25 @@ PHP;
     public function checkDag()
     {
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        //$this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
 
         // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");
@@ -2030,7 +2182,11 @@ PHP;
             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
-                $burl = "https://bot.dfos.co:8080/";
+                if($_SERVER['HTTP_HOST'] == HERO_URL){
+                    $burl = "https://dfosreport.heromotocorp.com:8080/";
+                } else {
+                    $burl = "https://bot.dfos.co:8080/";
+                }
             }
 
             // First, verify DAG exists
@@ -2087,39 +2243,254 @@ PHP;
     // @mitesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $this->load->view("module/module_new/query_builder");
+        //$mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
+        //$data['mainForm'] = $mainForm;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        
+        $this->load->view("module/module_new/query_builder", $data);
+    }
+    public function getFormsByModule()
+    {
+        if ($this->input->is_ajax_request()) {
+            $module_id = $this->input->post('module_id');
+            $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "module_id"=>$module_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name");
+            echo json_encode([
+                'status' => 'success',
+                'data'  => $forms
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ]);
+        }
+    }
+    public function getSecondaryForms()
+    {
+        if ($this->input->is_ajax_request()) {
+            $main_form_id = $this->input->post('main_form_id');
+            $secondaryForms = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "linked_main_form"=>$main_form_id, "is_secondary"=>1, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name");
+            echo json_encode([
+                'status' => 'success',
+                'data'  => $secondaryForms
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ]);
+        }
     }
 
     public function generateQuery()
     {
         if ($this->input->is_ajax_request()) {
 
-            $form_id     = $this->input->post('form_id');
-            $identify_by = $this->input->post('identify_by');
-            $suffix      = $this->input->post('suffix');
-            $form_type  = $this->input->post('form_type'); // 'audit' or 'schedule'
+            $mainFormId         = $this->input->post('main_form');
+            $secondaryFormId    = $this->input->post('secondary_form');
+            $genericFields      = $this->input->post('generic_fields'); // Array of generic fields to include
+            $identify_by        = $this->input->post('identify_by');
+            $suffix             = $this->input->post('suffix');
+            $form_type          = $this->input->post('form_type'); // 'audit' or 'schedule'
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
-
+            $secondaryFormIds = [];   
+            $genericSelect = '';
+                     
             if($form_type == 'schedule'){
-                $mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$form_id)->row()->fvf_main_form_name ?? "";
+                //$mainFormName = $this->db->query('SELECT fvf_main_form_name FROM fvf_schedule_combined where fvf_main_form_id = '.$mainFormId)->row()->fvf_main_form_name ?? "";
+                $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
+                $mainFormName = $mainForm->fvf_main_form_name;
+                if(empty($mainFormName)){
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Main form not found for the selected schedule form.'
+                    ]);
+                    return;
+                } 
+
+                /* // For schedule form, we will select all fields as is without pivoting as we don't have question_id and answer structure like audit forms. We will just append suffix to all column names to avoid conflicts in case of multiple schedule forms are selected.
                 $cond = '';
                 $fields = $this->db->list_fields('fvf_schedule_combined');
                 foreach ($fields as $field) {
                     $cond .= "\n";
                     // echo $field . "<br>";
                     $columnName = $field . ($suffix ?? '');
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', str_replace(' ', '_', $columnName)); // Sanitize column name
                     $cond .= $field. ' AS ' . $columnName . ',';
                 }
-                $cond = rtrim($cond, ', ');
+                $cond = rtrim($cond, ', ');*/
                 $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if
 
+                //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
+                $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
+                //$scond = '';
+                if($secondaryFormId){
+                    $scond = ' AND fvf_main_form_id IN ('.implode(',', $secondaryFormId).')';
+                    //$getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
+                    $getSecondaryForms = $this->db->query('SELECT fvf_main_form_id as main_form_id, fvf_main_form_name as main_form_name FROM form_via_form_main_forms where company_id = '. $this->company_id .' and is_secondary = 1 ' . $scond . ' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" ')->result_array();
+                    $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
+                }
+                
+                if(empty($questionList)){
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.'
+                    ]);
+                    return;
+                }
+
+                if(!empty($genericFields)){
+                    foreach($genericFields as $field){
+                        $genericSelect .= " 
+                            ANY_VALUE(" . $field . ") AS " . $field.$suffix . ', ';
+                        //$genericSelect .= "\n";
+                    }
+                    $genericSelect = rtrim($genericSelect, ', ');
+                }
+
+                $cond = '';
+                foreach($questionList as $question){
+                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
+                    // Here you can build your query parts based on the question IDs
+                    // For example, you might want to select these columns
+
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
+                    //$cond .= "\n";
+                    $cond .= "
+                            MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                    // each condition on new line for clarity
+                }
+
+                // remove trailing comma and space
+                $cond = rtrim($cond, ', ');
+                
                 // Example dynamic query generation
-                $query = "SELECT ".$cond." 
-                FROM `fvf_schedule_combined` 
-                WHERE fvf_main_form_id = ".$form_id." 
-                AND schedule_deleted_at='0000-00-00 00:00:00'";
+                $query = "
+                    WITH Scheduled AS (
+                        SELECT  
+                            fvf_schedule_id          AS schedule_id,
+                            interval_id              AS schedule_interval_id,
+                            fvf_main_form_name       AS schedule_form,
+                            fvf_schedule_users       AS schedule_user_id,
+                            fvf_schedule_frequency   AS schedule_frequency,
+                            fvf_schedule_startdate   AS schedule_startdate,
+                            fvf_schedule_enddate     AS schedule_enddate,
+                            user_id                  AS user_id,
+                            user_name                AS user_name,
+                            startdate                AS startdate,
+                            enddate                  AS enddate,
+                            audit_id                 AS schedule_audit_id
+                        FROM `fvf_schedule_combined` 
+                        WHERE fvf_main_form_id = ".$mainFormId." 
+                        AND schedule_deleted_at='0000-00-00 00:00:00'
+                    ),
+                    `".$mainFormName."` AS (
+                        SELECT 
+                            audit_id                                  AS audit_id".($suffix ?? '').",
+                            fvf_schedule_interval_id                  AS interval_id".($suffix ?? '').",
+                            created_date                              AS audit_date".($suffix ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffix ?? '').",
+                            DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffix ?? '').",
+                            linked_mainaudit_id                       AS linked_mainaudit_id".($suffix ?? '').",
+                            section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
+                            user_id                                   AS user_id".($suffix ?? '').",
+                            user_name                                 AS user_name".($suffix ?? '').",
+                            ". ($genericSelect ? $genericSelect.', ' : '') ."
+                            ".$cond."
+                        FROM fvf_combined 
+                        WHERE main_form_id = ".$mainFormId." 
+                        AND deleted_at = '0000-00-00 00:00:00'
+                        GROUP BY audit_id".($suffix ?? '')."
+                    )
+                ";
+
+                if(!empty($secondaryFormIds)){
+                    $query .= ", ";     // Add comma to separate CTEs if there are secondary forms
+
+                    // Loop through secondary forms and create CTEs for each
+                    foreach($secondaryFormIds as $index => $secId){
+                        $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
+                        // Get the form name for the secondary form ID
+                        $secFormName = array_filter($getSecondaryForms, function($item) use ($secId) {
+                            return $item['main_form_id'] == $secId;
+                        });
+                        $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
+                        $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                        // Get questions for the secondary form
+                        $questionListSecondary = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        
+                        if(empty($questionListSecondary)){
+                            echo json_encode([
+                                'status' => 'error',
+                                'message' => 'No questions found for the selected secondary form: '.$secFormName
+                            ]);
+                            return;
+                        }
+
+                        $genericSecondarySelect = '';
+                        if(!empty($genericFields)){
+                            foreach($genericFields as $field){
+                                $genericSecondarySelect .= "
+                            ANY_VALUE (". $field . ") AS " . $field.$suffixSecondary . ", ";
+                                //$genericSecondarySelect .= "\n";
+                            }
+                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
+                        }
+
+                        $condSecondary = '';
+                        foreach($questionListSecondary as $question){
+                            $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? '');
+                            // Here you can build your query parts based on the question IDs
+                            // For example, you might want to select these columns
+
+                            $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
+                            //$condSecondary .= "\n";
+                            $condSecondary .= "
+                            MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                            // each condition on new line for clarity
+                        }
+                        $condSecondary = rtrim($condSecondary, ', ');
+                        
+                        $query .= "
+                    `".$secFormName."` AS (
+                        SELECT 
+                            audit_id                                  AS audit_id".($suffixSecondary ?? '').",
+                            fvf_schedule_interval_id                  AS interval_id".($suffixSecondary ?? '').",
+                            created_date                              AS audit_date".($suffixSecondary ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffixSecondary ?? '').",
+                            DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffixSecondary ?? '').",
+                            linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
+                            section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
+                            user_id                                   AS user_id".($suffixSecondary ?? '').",
+                            user_name                                 AS user_name".($suffixSecondary ?? '').",
+                            ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                            ".$condSecondary."
+                        FROM fvf_combined 
+                        WHERE main_form_id = ".$secId." 
+                        AND deleted_at = '0000-00-00 00:00:00'
+                        GROUP BY audit_id".($suffixSecondary ?? '')."
+                    )
+                        ";
+                    }
+                }
+
+                $query .= "
+            SELECT * FROM Scheduled AS t1
+                LEFT JOIN `".$mainFormName."` AS t2 ON t1.schedule_interval_id = t2.interval_id".($suffix ?? '');
+                //$query .= "\n";
+                foreach($secondaryFormIds as $index => $secId){
+                    $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
+                    $secFormName = array_filter($getSecondaryForms, function($item) use ($secId) {
+                        return $item['main_form_id'] == $secId;
+                    });
+                    $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
+                    $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                    $secondaryFormAlias = 't'.($index + 3); // Alias for secondary form tables (t2, t3, etc.)
+                    $query .= " 
+                LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".$suffixSecondary." = t2.audit_id".($suffix ?? '');
+                    //$query .= "\n";
+                }
 
                 echo json_encode([
                     'status' => 'success',
@@ -2127,46 +2498,65 @@ PHP;
                 ]);
             }else{
                 if($identify_by == 'universal_tag'){
-                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$form_id.' and universal_tag_question != "" group by universal_tag_question')->result();
+                    //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$mainFormId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                    $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name, universal_tag_id as universal_tag_question FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and universal_tag_id != "" and deleted_at = "0000-00-00 00:00:00" ')->result();
                 } else {
-                    $questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$form_id.' group by question_id')->result();
+                    //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
+                    $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
+                }
+                
+                $scond = '';
+                if(!empty($secondaryFormId)){
+                    $scond = ' AND fvf_main_form_id IN ('.implode(',', $secondaryFormId).')';
+                    //$getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
+                    $getSecondaryForms = $this->db->query('SELECT fvf_main_form_id as main_form_id, fvf_main_form_name as main_form_name FROM form_via_form_main_forms where company_id = '. $this->company_id .' and is_secondary = 1 ' . $scond . ' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" ')->result_array();
+                    $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
                 }
                 
                 if(empty($questionList)){
                     echo json_encode([
                         'status' => 'error',
-                        'message' => 'No questions found for the selected form.'
+                        'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.' //'No questions found for the selected form.'
                     ]);
                     return;
                 }
 
+                if(!empty($genericFields)){
+                    foreach($genericFields as $field){
+                        $genericSelect .= '
+                                ANY_VALUE('. $field .') AS '. $field.$suffix . ', ';
+                        //$genericSelect .= "\n";
+                    }
+                    $genericSelect = rtrim($genericSelect, ', ');
+                }
+                
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = $question->question_name . ($suffix ?? '');
+                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
                     // Here you can build your query parts based on the question IDs
                     // For example, you might want to select these columns
 
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '_', $columnName); // Sanitize column name
-                    $cond .= "\n";
+                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
+                    //$cond .= "\n";
                     if($identify_by == 'universal_tag'){
-                        $cond .= "MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
+                        $cond .= "
+                                MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
                     } else {
-                        $cond .= "MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
+                        $cond .= "
+                                MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
                     }
-                    
                     // each condition on new line for clarity
-                    
                 }
-
-                $mainFormName = $questionList[0]->main_form_name;
+                $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
+                $mainFormName = $mainForm->fvf_main_form_name;
 
                 // remove trailing comma and space
                 $cond = rtrim($cond, ', ');
 
                 // Sanitize main form name to be used as table alias
-                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if provided
+                $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $mainFormName)) . ($suffix ?? '');  // Append suffix if provided
                 
-                // Example dynamic query generation
+                // Example dynamic query generation using CTEs for main form and joining with secondary forms if they exist
                 $query = "
                             WITH `".$mainFormName."` AS (
                                 SELECT
@@ -2176,13 +2566,106 @@ PHP;
                                 ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
                                 ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
+                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').",
+                                ". ($genericSelect ? $genericSelect.', ' : '') ."
                                 ".$cond."
                                 FROM `fvf_combined`
-                                WHERE main_form_id = ".$form_id." AND deleted_at='0000-00-00 00:00:00'
-                                GROUP BY audit_id
+                                WHERE main_form_id = ".$mainFormId." AND deleted_at='0000-00-00 00:00:00'
+                                GROUP BY audit_id".($suffix ?? '')."
                             )
-                            SELECT * FROM `".$mainFormName."`";
+                            ";
+                
+                // If there are secondary forms, create CTEs for each of them
+                if(!empty($secondaryFormIds)){
+                    $query .= ", ";     // Add comma to separate CTEs if there are secondary forms
 
+                    // Loop through secondary forms and create CTEs for each
+                    foreach($secondaryFormIds as $index => $secId){
+                        $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
+                        // Get the form name for the secondary form ID
+                        $secFormName = array_filter($getSecondaryForms, function($item) use ($secId) {
+                            return $item['main_form_id'] == $secId;
+                        });
+                        $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
+                        $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                        // Get questions for the secondary form
+                        if($identify_by == 'universal_tag'){ // If identify_by is universal_tag, fetch universal_tag_question as well
+                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                        } else {
+                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        }
+
+                        $genericSecondarySelect = '';
+                        if(!empty($genericFields)){
+                            foreach($genericFields as $field){
+                                $genericSecondarySelect .= '
+                                ANY_VALUE('. $field .') AS '.$field.$suffixSecondary . ', ';
+                                //$genericSecondarySelect .= "\n";
+                            }
+                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
+                        }
+
+                        // Build the select conditions for the secondary form based on its questions
+                        $secondaryCond = '';
+                        foreach($secondaryQuestionList as $question){   // Loop through questions of the secondary form to build select conditions
+                            $secondaryColumnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? ''); // Column name with suffix for secondary form
+                            $secondaryColumnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secondaryColumnName)); // Sanitize column name for secondary form 
+                            //$secondaryCond .= "\n";
+                            if($identify_by == 'universal_tag'){    // If identify_by is universal_tag, use universal_tag_question in CASE statement
+                                $secondaryCond .= "
+                                MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$secondaryColumnName."`, ";
+                            } else {
+                                $secondaryCond .= "
+                                MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$secondaryColumnName."`, ";
+                            }
+                        }
+                        $secondaryCond = rtrim($secondaryCond, ', ');   // Remove trailing comma and space from secondary form conditions.
+
+                        // Build the CTE for the secondary form
+                        $query .= "
+                            `".$secFormName."` AS (
+                                SELECT 
+                                audit_id AS audit_id".$suffixSecondary.",
+                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".$suffixSecondary.",
+                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".$suffixSecondary.",
+                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
+                                ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
+                                ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
+                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
+                                ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                                ".$secondaryCond."
+                                FROM `fvf_combined` 
+                                WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'
+                                GROUP BY audit_id".$suffixSecondary."
+                            )";
+                        if($index < count($secondaryFormIds) - 1){
+                            $query .= ", ";     // Add comma between CTEs except after the last one
+                        }
+                    }
+                }
+
+                $query .= "\n";
+                // Final select statement joining main form with secondary forms
+                $query .= "
+                SELECT * FROM `".$mainFormName."` AS t1";
+                //$query .= "\n";
+                if(!empty($secondaryFormIds)){
+                    foreach($secondaryFormIds as $index => $secId){
+                        $suffixSecondary = $suffix.'_'.($index + 1) ?? '_'.($index + 1); // Append index to suffix for secondary forms
+                        // Get the form name for the secondary form ID
+                        $secFormName = array_filter($getSecondaryForms, function($item) use ($secId) {
+                            return $item['main_form_id'] == $secId;
+                        });
+                        $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
+                        $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
+                        // Assuming the join condition is based on linked_mainaudit_id and audit_id, adjust as necessary
+                        $secondaryFormAlias = 't'.($index + 2); // Alias for the secondary form in the join
+                        $query .= " 
+                    LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".($suffixSecondary ?? '')." = t1.audit_id".($suffix ?? '');
+                        //$query .= "\n";
+                    }
+                }
+                //echo '<pre>'; print_r($query);die;
                 // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
 
                 echo json_encode([
@@ -2198,4 +2681,111 @@ PHP;
             ]);
         }
     }
+
+    public function runQuery()
+    {
+        $this->ci =& get_instance();
+        $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
+
+        // Store original debug setting
+        $original_db_debug = $this->db->db_debug;
+        
+        // Disable DB debug for this method to prevent HTML errors
+        $this->db->db_debug = false;
+        
+        // Also set db_exception to true to force exceptions
+        $this->db->db_exception = true;
+        
+        // Clear any output buffers
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        
+        // Set JSON header
+        header('Content-Type: application/json');
+
+        $query = $this->input->post('query');
+        if (empty($query)) {
+            http_response_code(404);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Query is required'
+            ]);
+            return;
+        }
+
+        try {
+            $code = $this->db->query($query);
+            if (!$code) {
+                if (strpos($this->db->error()['message'], 'UPDATE command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to update this record.';
+                } else if (strpos($this->db->error()['message'], 'INSERT command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to insert this record.';
+                } else if (strpos($this->db->error()['message'], 'SELECT command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission to access this table.';
+                } else if (strpos($this->db->error()['message'], 'DELETE command denied') !== FALSE) {
+                    $custom_message = 'You do not have permission!.';
+                } else {
+                    $custom_message = $this->db->error()['message'];
+                }
+                http_response_code(500);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => $custom_message // Return the database error message
+                ]);
+                //throw new Exception('Query execution failed');
+            }
+
+            $result = $code->result_array();
+
+            //Get column names from the result set
+            $columns = [];
+            if (!empty($result)) {
+                $columns = array_keys($result[0]);
+
+                // Limit the number of rows returned to 20 for performance and usability in the frontend (you can adjust this as needed)
+                $result = array_slice($result, 0, 20);
+            }
+
+            // Return both columns and data in the response
+            http_response_code(200);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'success',
+                'columns' => $columns,
+                'data' => $result
+            ]);
+        } catch (Exception $e) {
+            // Set content type header to ensure JSON response
+            http_response_code(500);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Query execution failed: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    // @Nilesh@19022026#access file if user can login 
+    public function view_file($filename) {
+        // 1. Check if user is logged in
+        // Adjust 'is_logged_in' to whatever key you use in your session
+
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            redirect("login", 'refresh');
+            die();
+        }
+
+        // 2. Define allowed files (Security: prevents Directory Traversal)
+        $allowed_files = [
+            'ems'    => 'DFOS_EMS_Query',
+            'filter' => 'DFOS_Filter_Query',
+            'iot'    => 'DFOS_IoT_Query'
+        ];
+
+        $this->load->view("module/module_new/query_bilder/".$allowed_files[$filename]);
+    }
+    // @Nilesh@end
 }

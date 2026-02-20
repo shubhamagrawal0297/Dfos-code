@@ -217,6 +217,7 @@
 					<input type="hidden" name="muchine_ids" id="muchine_ids" value="">
 					<input type="hidden" name="filterFrom" id="filterFrom" value="">
 					<input type="hidden" name="filterTo" id="filterTo" value="">
+					<input type="hidden" name="report_type" id="report_type" value="fin_press">
 					<div class="form-group">
 						<label for="rejection_id">Downtime Reason</label>
 						<select class="form-control m-input" name="rejection_id" required >
@@ -407,7 +408,7 @@
             // paging: false,
 			pageLength: 50,  // Set default to 50 rows per page
     		paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             "bSort": false,
             'processing': true,
             'serverSide': true,

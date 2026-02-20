@@ -571,7 +571,7 @@
                                                             <?php
                                                             $cond_p = 'style="display:none;"';
                                                             if (!empty($qvalue->fvf_main_field_pdf)) {
-                                                                $question_pdf = site_url() . IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_pdf/' . $qvalue->fvf_main_field_pdf;
+                                                                $question_pdf = site_url() . IMAGES_UPLOAD_DISPLAY_PATH.'form_via_form/question_pdf/' . $qvalue->fvf_main_field_pdf;
                                                                 $cond_p = 'src="' . htmlspecialchars($question_pdf, ENT_QUOTES, 'UTF-8') . '"';
                                                             ?>
                                                                 <input type="hidden" name="existing_question_pdf" value="<?= htmlspecialchars($qvalue->fvf_main_field_pdf, ENT_QUOTES, 'UTF-8'); ?>">
@@ -581,6 +581,36 @@
                                                             ?>
                                                         </div>
                                                     </div>
+                                                    <!-- @mitesh@06022026 -->
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="example-email-input" class="form-label">
+                                                                Question Excel
+                                                            </label>
+                                                            <?php 
+                                                            $is_display_p = 'display:none;';
+                                                            if (!empty($qvalue->fvf_main_field_excel)) {
+                                                                $is_display_p = 'display:block;';
+                                                            }
+                                                            ?>
+                                                            <span style="float: right;<?= $is_display_p ?>" id="removeExcelIcon<?= $qvalue->question_id ?>"><a href="javascript:void(0);" onclick="removeExcel('<?= htmlspecialchars($qvalue->fvf_main_field_excel ?? '', ENT_QUOTES, 'UTF-8'); ?>','<?= $qvalue->question_id ?>')">Remove Excel</a></span>
+                                                            <input type="hidden" name="question_excel_remove" id="question_excel_remove" value="">
+                                                            <input class="form-control m-input" accept=".xlsx,.xls" type="file" value="" name="question_excel" id="questionInfoExcel<?= $qvalue->question_id ?>">
+
+                                                            <?php
+                                                            $cond_p = 'style="display:none;"';
+                                                            if (!empty($qvalue->fvf_main_field_excel)) {
+                                                                $question_excel = site_url() . IMAGES_UPLOAD_DISPLAY_PATH.'form_via_form/question_excel/' . $qvalue->fvf_main_field_excel;
+                                                                $cond_p = 'src="' . htmlspecialchars($question_excel, ENT_QUOTES, 'UTF-8') . '"';
+                                                            ?>
+                                                                <input type="hidden" name="existing_question_excel" value="<?= htmlspecialchars($qvalue->fvf_main_field_excel, ENT_QUOTES, 'UTF-8'); ?>">
+                                                                <a href="<?=$question_excel;?>" target="_blank">View</a>
+                                                            <?php
+                                                            }
+                                                            ?>
+                                                        </div>
+                                                    </div>
+                                                    <!-- end@mitesh@06022026 -->
                                                 </div>
                                             </div>
 
@@ -990,6 +1020,11 @@ function removePDF(filename,question_id){
     $('#question_pdf_remove').val(filename);
     //hide remove button
     $('#removePDFIcon'+question_id).hide();
+}   
+function removeExcel(filename,question_id){
+    $('#question_excel_remove').val(filename);
+    //hide remove button
+    $('#removeExcelIcon'+question_id).hide();
 }   
 function removeVideo(filename,question_id){
     $('#question_video_remove').val(filename);

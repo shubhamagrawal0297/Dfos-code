@@ -447,6 +447,9 @@ class SiteFunction extends CI_Model
     protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
     protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
 
+    protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
+    protected $table_custom_query = "custom_query"; //@mitesh@17022026#CustomQueryTable
+    
     public function __construct()
     {
         parent::__construct();
@@ -1131,11 +1134,31 @@ class SiteFunction extends CI_Model
         // EXECUTE:
         $result = curl_exec($curl);
 
+        //@kiran@18022026#handleapierror
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
         if ($url == 'https://apache.dfos.co/app2/api/v3/formviaform/audit-detail-nc/86464?user_id=8841&module_id=1793&fvf_main_ans_id=1342532&screen_name=nc_closure') {
             // print_r($result);
             // die();
         }
         curl_close($curl);
+
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 504) {
+            return array(
+                'status'  => 'error',
+                'message' => '504 Gateway timeout error',
+                'Root'    => []
+            );
+        }
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 500) {
+            return array(
+                'status'  => 'error',
+                'message' => '500 Internal Server Error',
+                'Root'    => []
+            );
+        }
 
         if ($result) {
             $result_data = json_decode($result);
@@ -1208,12 +1231,32 @@ class SiteFunction extends CI_Model
         // EXECUTE:
         $result = curl_exec($curl);
 
+        //@kiran@18022026#handleapierror
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
         //print_r($result);die();
 
         if (!$result) {
             print_r($result);
         }
         curl_close($curl);
+
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 504) {
+            return array(
+                'status'  => 'error',
+                'message' => '504 Gateway timeout error',
+                'Root'    => []
+            );
+        }
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 500) {
+            return array(
+                'status'  => 'error',
+                'message' => '500 Internal Server Error',
+                'Root'    => []
+            );
+        }
 
         if ($result) {
             $result_data = json_decode($result);
@@ -2445,4 +2488,95 @@ class SiteFunction extends CI_Model
         }
         return false;
     }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForFvfScheduleCombined($fvfScheduleId,$call_from = '')
+    {
+        if(isWorkspaceUrl())
+        {
+            $insertJob = [
+                'job_type' => 'manage_fvf_schedule_combined',
+                'created_at' => date('Y-m-d H:i:s'),
+                'payload'  => json_encode([
+                    'call_from'=>$call_from,
+                    'schedule_id'=>$fvfScheduleId,
+                    'api_url'=>site_url() . "api/v3/schedule-job-worker/".$fvfScheduleId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+        }
+    }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForDeleteSchedule($id,$field)
+    {
+        $fvfScheduleCombinedTable = "fvf_schedule_combined";
+        $this->db->where($field, $id)->delete($fvfScheduleCombinedTable);
+    }
+
+    public function getScheduleIdFromAuditId($auditId)
+    {
+        $where = ['audit_id'=>$auditId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
+
+    public function getScheduleIdFromIntervalId($intervalId)
+    {
+        $where = ['id'=>$intervalId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
+
+    //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+    function handleViewTypeTableUISession($session_key, $default_switch_value = 'card_view') {
+        $CI =& get_instance();
+        
+        $is_uiSwitch = $CI->input->get("is_uiSwitch");
+        $current_view_type = $CI->session->userdata($session_key);
+
+        // If already in table view, redirect
+        if ($current_view_type && $current_view_type == 'table_view' && $default_switch_value == 'card_view' && !$is_uiSwitch) {
+            $table_view_url = "";
+            if($session_key == 'secondary_form_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
+            }
+            if($session_key == 'nc_audit_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/nc-audit-list-table-view";
+            }
+            if($session_key == 'audit_approval_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/approval/audit-list-table-view";
+            }
+            if($session_key == 'activity_view_type'){
+                $table_view_url = "admin/web/formviaform/main/auditedforms-table-view";
+            }
+            redirect(site_url($table_view_url));
+            exit;
+        }
+
+        // If UI switch triggered, update session
+        if ($is_uiSwitch) {
+            $CI->session->set_userdata([
+                $session_key => $default_switch_value
+            ]);
+        }
+    }
+    //end@kiran@11022026#tableviewuisession
+
 }

@@ -490,7 +490,7 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Approval Required</span>
-                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used for secondary form approval">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="When this flag is enabled, the secondary form will not be available for submission until the main form audit is approved. If the main form audit is rejected, the secondary form will also not be available for audit.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
@@ -603,6 +603,23 @@ if ($mainform_data->is_secondary == '1') {
                         </span>
                         <span class="switch-label">Show Audit-QR Dynamic-data</span>
                         <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag determines whether to show dynamic info like week number, month, and year on the audit QR code download.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <?php endif;?>
+                    <!-- end@kiran -->
+
+                    <!-- //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers -->
+                    <?php if($mainform_data->is_secondary == 0):?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="enable_conditional_sections" <?= $mainform_data->enable_conditional_sections == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Conditional Sections<small>(Skipping sections)</small></span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag determines whether to enable conditional sections for a form (1: as enabled, 0: as disabled).">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
@@ -1238,7 +1255,7 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label class="form-label">Checksheet Tag</label>
                                     <select placeholder="Select Tag" class="form-control m-input" name="global_tag_id" id="global_tag_id_id">
@@ -1255,13 +1272,21 @@ if ($mainform_data->is_secondary == '1') {
                                 </div>
                             </div>
                             <!-- //@kiran@15042025#universal_tag_id -->
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label class="form-label">Universal Tag Id </label>
                                     <input type="number" name="universal_tag_id" value="<?= $mainform_data->universal_tag_id; ?>" class="form-control m-input" />
                                 </div>
                             </div>
                             <!-- end -->
+                            <!-- @bhavesh@06022026 - SAP ID -->
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">SAP Id </label>
+                                    <input type="number" name="sap_id" value="<?= $mainform_data->sap_id; ?>" class="form-control m-input" />
+                                </div>
+                            </div>
+                            <!-- @bhavesh@06022026 - SAP ID End -->
                         </div>
                     </div>
                     <div class="m-portlet__foot m-portlet__foot--fit">

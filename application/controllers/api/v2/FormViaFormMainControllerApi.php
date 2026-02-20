@@ -1244,6 +1244,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $updateAudit = array("audit_id"=>NULL);
             $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$auditData->fvf_schedule_interval_id,$updateAudit);
 
+            $scheduleIdData = $this->Sitefunction->getScheduleIdFromIntervalId($auditData->fvf_schedule_interval_id);
+            if($scheduleIdData)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/api/v2/FormViaFormMainControllerApi.php > draftDelete_post');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+
             //@kiran@16092025 - delete log added for draft audit delete #ActivityLog-start
             $logData = [
                 "action" => "delete",

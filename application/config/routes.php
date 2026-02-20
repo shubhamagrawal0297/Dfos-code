@@ -3936,6 +3936,7 @@ $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerV
 
 #@mitesh@20112025#QueueJobWorkerAPI
 $route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
+$route['api/v3/queue-job-worker/process-missed-audits'] = "api/v3/job-worker/ManageFvfCombined/processMissedAudits"; //@mitesh@13022026
 #@Nilesh@20112025#- qrlable file upload
 $route['admin/module/formviaform/qrlabel/file-upload'] = 'admin/module/QRLabelRedirectController/qrLabelFileUpload';
 $route['admin/module/formviaform/qrlabel/file-upload/store'] = "admin/module/QRLabelRedirectController/qrLabelStore";
@@ -3973,10 +3974,28 @@ $route['api/v3/formviaform/task-to-me/get-line-list'] = 'api/v3/formviaform/Form
 #@mitesh@09012026#secondaryformtabularview
 $route['admin/web/formviaform/tasktome/secondary-form-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/secondaryFormTaskListTableView';
 
-$route['admin/query_builder'] = "admin/DataApiController/queryBuilderView";
+$route['admin/builder'] = "admin/DataApiController/queryBuilderView";
 //@bhavesh@12012026 - Data model post api
 $route['api/v6/custom/post/(:any)'] = 'api/DynamicDataApiController/drillDown/$1';
 //@bhavesh@19012026 - QR Data api
 $route['api/v6/custom/qr-data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1';
+#@mitesh@22012026#ScheduleJobWorker
+$route['api/v3/schedule-job-worker/(:num)'] = "api/v3/job-worker/ManageScheduleJobWorker/run/$1";
+$route['api/v3/manual-run-schedule-job-worker'] = "api/v3/job-worker/ManageScheduleJobWorker/manual/$1";
+
+//@bhavesh@01012026 - DFOS Chat AI API
+$route['api/v1/dfos/chat/ai'] = "api/v1/UserController/dfosChatAiApi"; // Api for DFOS Chat AI integration
+//end
+
+//@bhavesh@08022026 - Audit approval table view
+$route['admin/web/formviaform/tasktome/approval/audit-list-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/auditApprovalsTableView';
+//@bhavesh@10022026 - Area list
+$route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/FormTaskControllerApi/getAreaList';
+//@mitesh@13022026 - Create missing npd pqcs forms
+//$route['admin/pqcs/create-missing-pqcs-forms'] = 'admin/form_via_form/FormViaFormMainQuestionController/create_missing_pqcs_forms';
+
+// @Nilesh@19022026## access file if user login 
+$route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
+
 ?>
 

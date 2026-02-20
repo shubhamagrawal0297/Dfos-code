@@ -1318,6 +1318,14 @@ class User extends CI_Model
 
         #Check if referrer_url (Previous url before login page) was set or nor
         $referrer_url = $this->session->userdata('referrer_url');
+
+        //@kiran@10022026#impSecurityResetpassword
+        if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
+            redirect('admin/dashboard');
+            exit;
+        }
+        //end@kiran
+
         if ($referrer_url) {
             $selectedModuleId = null;
 

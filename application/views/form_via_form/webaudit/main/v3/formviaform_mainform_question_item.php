@@ -88,11 +88,11 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    $queAnswer = date("Y-m-d H:i:s");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i:s")) : date("Y-m-d H:i:s");
 } else if ($value->fvf_main_field_type == "Date") {
-    $queAnswer = date("Y-m-d");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : date("Y-m-d");
 } else if ($value->fvf_main_field_type == "Time") {
-    $queAnswer = date("H:i:s");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i:s")) : date("H:i:s");
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
@@ -179,6 +179,14 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     {
                         ?>
                         <i title="Delete" class="fa fa-times deleteIcon delete-repeat-question-<?= $question_count; ?>" onclick="removeRepeatedQuestion(<?= $value->fvf_main_field_id; ?>, <?= $uniqueSectionCount; ?>, <?= $uniqueQuestionCount; ?>,'<?= $value_sec->fvf_section_id; ?>')   "></i>
+                        <?php
+                    }
+                    if($value->fvf_main_field_type == "Time") {
+                    ?>
+                        <a title="Refresh Time" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                            Get Current Time
+                        </a>
                         <?php
                     }
                     ?>
@@ -396,6 +404,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         value="<?= $queAnswer; ?>"
                         class="required_input form-control m_datetimepicker_time question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        data-future-time-allowed="<?= $value->is_future_time; ?>"
                         required>
                 <?php
                 } else if ($value->fvf_main_field_type == "Checkbox") { ?>
@@ -790,16 +799,43 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-sectionkey = section repeat number
                         data-question-id = question id added                        
                     */
+                    
+                    $allowApiMultipleSelect = isset($value->allow_multiple_select)? $value->allow_multiple_select: 0; //@mitesh@03022026#ApiMultipleSelect
+                    $allowMultiple = $allowApiMultipleSelect ? 'multiple' : ''; //@mitesh@03022026#ApiMultipleSelect
 
                     // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption -- if drilldown_exclude_same_option == 1 then and then exclude will work else work normal
                     $excludeOption = []; 
-                    if(isset($value_sec->saved_api_answer_data) && $value_sec->saved_api_answer_data && $value->drilldown_exclude_same_option == 1)
-                    {
+
+                    // Convert queAnswer string to array //@mitesh@03022026#ApiMultipleSelect- Logic changed
+                    $queAnswerArr = array_map(
+                        'trim',
+                        explode(',', $queAnswer)
+                    );
+
+                    if (
+                        isset($value_sec->saved_api_answer_data) &&
+                        $value_sec->saved_api_answer_data &&
+                        $value->drilldown_exclude_same_option == 1
+                    ) {
                         $apiAnswers = $value_sec->saved_api_answer_data;
-                        $excludeOption = isset($apiAnswers->{$value->fvf_main_field_id}) ? $apiAnswers->{$value->fvf_main_field_id} : [];
-                        $excludeOption = array_values(array_filter($excludeOption, function($v) use ($queAnswer) {
-                            return $v !== $queAnswer;
-                        }));
+                      
+                        //@mitesh@03022026#ApiMultipleSelect
+                        $excludeOption = isset($apiAnswers->{$value->fvf_main_field_id})
+                            ? $apiAnswers->{$value->fvf_main_field_id}
+                            : [];
+                            
+                        //@mitesh@03022026#ApiMultipleSelect
+                        $excludeOption = array_values(array_filter(array_map(
+                            'trim',
+                            explode(',', implode(',', $excludeOption))
+                        )));
+
+                        // Remove matching answers
+                        $excludeOption = array_values(
+                            array_filter($excludeOption, function ($v) use ($queAnswerArr) {
+                                return !in_array(trim($v), $queAnswerArr, true);
+                            })
+                        );
                     }
 
                     //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
@@ -818,15 +854,22 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         data-exclude-same-option="<?= $value->drilldown_exclude_same_option; ?>"
                         id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                        name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
+                        name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>][]"
                         onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>')"
                         required
+                        is-multiple="<?= $allowApiMultipleSelect ?>"
                         data-sectionkey="<?= $uniqueSectionCount ?>"
-                        data-question-id="<?= $value->fvf_main_field_id; ?>">
+                        data-question-id="<?= $value->fvf_main_field_id; ?>"
+                        <?= $allowMultiple ?> 
+                        >
+                        <!-- @mitesh@03022026#ApiMultipleSelect multiple added, name changed to array,is-multiple attribute added -->
                         <option value="">--- Select Value ---</option>
                         <?php
                         foreach ($value->field_options as $key_op => $value_op) {
-
+                            if(!$value_op->fvf_main_field_option_name)
+                            {
+                                continue;
+                            }
                             // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption
                             if($excludeOption && in_array($value_op->fvf_main_field_option_name, $excludeOption)) {
                                 continue; // Skip options that are in the exclude list
@@ -834,9 +877,10 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
-                                $queAnswer = $value_op->fvf_main_field_option_name;
+                                $queAnswer = trim($value_op->fvf_main_field_option_name);
+                                $queAnswerArr[] = trim($value_op->fvf_main_field_option_name);
                             }
-                            $selected = ($queAnswer && $value_op->fvf_main_field_option_name == $queAnswer) ? 'selected' : '';
+                            $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
                         ?>
                             <option
                                 data-optionid='<?= $value_op->fvf_main_field_option_id ?>'

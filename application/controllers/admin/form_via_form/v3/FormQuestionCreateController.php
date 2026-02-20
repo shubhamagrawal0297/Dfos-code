@@ -122,6 +122,15 @@ class FormQuestionCreateController extends CI_Controller {
         if (in_array($answer_type, ['Radio', 'Dropdown', 'Checkbox'])) {
             $answer_options = $this->get_answer_options($field_id);
         }
+
+        //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "fvf_main_form_id,enable_conditional_sections");
+        $allow_next_section_selection = $formData->enable_conditional_sections == 1 ? 1 : 0;
+        $sections = [];
+        if($allow_next_section_selection){
+            $sections = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_main_form_id" => $question_data->fvf_main_form_id,"fvf_section_id !=" => $question_data->fvf_section_id,"deleted_at" => 0), "fvf_section_id,fvf_section_name");
+        }
+        //end@kiran@20012026#conditionalsectionopen
         
         // Prepare data for template
         $data = [
@@ -130,7 +139,10 @@ class FormQuestionCreateController extends CI_Controller {
             'answer_type' => $answer_type,
             'question_data' => $question_data,
             'answer_options' => $answer_options,
-            'modal_title' => $answer_type
+            'modal_title' => $answer_type,
+            'formData' => $formData,
+            'sections' => $sections,
+            'allow_next_section_selection' => $allow_next_section_selection,
         ];
         
         // Load the specific settings template
@@ -554,6 +566,9 @@ class FormQuestionCreateController extends CI_Controller {
                 case 'scan_to_api': //@kiran@02012026#scantoapi
                     $this->saveApiFieldOptions($field_id , $answer_type);
                     break;
+                case 'Time':
+                    $this->saveTime($field_id , $answer_type);
+                    break;
                 default:
                     echo json_encode(['success' => false, 'message' => 'Unsupported answer type: ' . $answer_type]);
                     return;
@@ -573,10 +588,22 @@ class FormQuestionCreateController extends CI_Controller {
         $is_color_flags = $this->input->post('is_color_flag');
         $removed_option_ids = $this->input->post('removed_option_ids');
         
+        //@kiran@20012026#conditionalsectionopen
+        $next_section_ids = $this->input->post('next_section_id');
+        $is_conditional_section_qn = $this->input->post('is_conditional_section_qn');
+        
         // Update main question field if it has viewtype (Radio specific)
-        if ($answer_type === 'Radio' && isset($radio_viewtype)) {
+        if ($answer_type === 'Radio') {
             $update_data = [
                 'radio_viewtype' => $radio_viewtype ? 1 : 0,
+                'is_conditional_section_qn' => $is_conditional_section_qn ? 1 : 0,
+                'updated_at' => CURRENT_DATETIME
+            ];
+            $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);
+        }
+        if($answer_type === 'Dropdown'){
+            $update_data = [
+                'is_conditional_section_qn' => $is_conditional_section_qn ? 1 : 0,
                 'updated_at' => CURRENT_DATETIME
             ];
             $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $update_data);
@@ -624,6 +651,7 @@ class FormQuestionCreateController extends CI_Controller {
                     'is_option_remark_required' => isset($is_option_remark_required[$option_id]) ? 1 : 0,
                     'enable_color_code_flag' => isset($enable_color_code_flags[$option_id]) ? 1 : 0,
                     'is_color_flag' => isset($is_color_flags[$option_id]) ? $is_color_flags[$option_id] : '#000000',
+                    'next_section_id' => $is_conditional_section_qn == 1 ? (isset($next_section_ids[$option_id]) ? $next_section_ids[$option_id] : null) : null,
                     'updated_at' => date('Y-m-d H:i:s')
                 ];
                 
@@ -933,6 +961,7 @@ class FormQuestionCreateController extends CI_Controller {
         $api_param_name = $this->input->post('api_param_name');
         $api_parameters = $this->input->post('api_parameters');
         $api_exclude_same_option = $this->input->post('api_exclude_same_option');
+        $allow_multiple_select = $this->input->post('allow_multiple_select'); //@mitesh@03022026#ApiMultipleSelect
 
         //DrillDown
         $is_answer_reference_audit = $this->input->post('is_answer_reference_audit');
@@ -952,7 +981,8 @@ class FormQuestionCreateController extends CI_Controller {
                 'api_view_type' => $api_view_type,
                 'api_param_name' => $api_param_name,
                 'api_parameters' => $api_parameters,
-                'drilldown_exclude_same_option' => $api_exclude_same_option ? 1 : 0
+                'drilldown_exclude_same_option' => $api_exclude_same_option ? 1 : 0,
+                'allow_multiple_select' => $allow_multiple_select ? 1 : 0  //@mitesh@03022026#ApiMultipleSelect
             ];
         endif;
 
@@ -1169,6 +1199,9 @@ class FormQuestionCreateController extends CI_Controller {
             if(!empty($this->input->post('question_pdf_remove'))){
                 $updateQnData['fvf_main_field_pdf'] = '';
             }
+            if(!empty($this->input->post('question_excel_remove'))){
+                $updateQnData['fvf_main_field_excel'] = '';
+            }
             if(!empty($this->input->post('question_video_remove'))){
                 $updateQnData['fvf_main_field_video'] = '';
                 $updateQnData['fvf_main_field_video_url'] = '';
@@ -1231,10 +1264,39 @@ class FormQuestionCreateController extends CI_Controller {
                     }
                 }
             }
+            // Handle question Excel upload
+            if (!empty($_FILES['question_excel']['name'])) {
+                $valid_pdf = $this->Sitefunction->uploadFileExtensionValidity($_FILES['question_excel']['name'], 'excel');
+                if ($valid_pdf) {
+                    if ($_FILES['question_excel']['size'] <= 10485760) { // 10MB limit
+                        $_FILES['fvf_main_field_excel'] = array(
+                            'name' => $_FILES['question_excel']['name'],
+                            'type' => $_FILES['question_excel']['type'],
+                            'tmp_name' => $_FILES['question_excel']['tmp_name'],
+                            'error' => $_FILES['question_excel']['error'],
+                            'size' => $_FILES['question_excel']['size']
+                        );
+                        if ($_FILES['fvf_main_field_excel']['name']) {
+                            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH.'/form_via_form/question_excel/' . date('Y/m/d') . '/';
+                            $updateQnData['fvf_main_field_excel'] = date('Y/m/d') . '/' . $this->ImageUpload->file_upload($upload_path, 'fvf_main_field_excel');
+                        }
+                    }
+                }
+            }
         }catch(Exception $e){
             return false;
         }
     }
     /*--------------------------------- End -------------------------------------------------*/
+
+    public function saveTime($field_id, $answer_type) {
+        $future = $this->input->post("futureTime_selected");
+        $updateQnData = [
+                'is_future_time' => $future ?? 0,
+            ];
+        $updateQnData['updated_at'] = CURRENT_DATETIME;
+        $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $updateQnData);
+        echo json_encode(['success' => true, 'message' => 'Future time option updated']);
+    }
 }
 ?>

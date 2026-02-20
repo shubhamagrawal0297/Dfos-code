@@ -68,7 +68,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 				//End
 				?>
-				<a href="<?= $backUrl; ?>" class="btn btn-secondary show_loader" style="background: #ccc; float: left;">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
+				<a href="<?= $backUrl; ?>" class="btn btn-secondary show_loader" style="background: #efefef; float: left; margin-top:-6px">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
 				<strong style="text-align: center;font-size: 15px;">Section List</strong>
 			</div>
 			<?php

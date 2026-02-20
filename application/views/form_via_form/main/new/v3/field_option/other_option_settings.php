@@ -563,3 +563,30 @@
     });
     </script>
 <?php endif; ?>
+<!-- @bhavesh@06022026#FutureTimeSelection -->
+<?php if ($answer_type == 'Time') : ?>
+    <div class="p-4">
+        <div class="row mb-4">
+            <div class="col-md-12 mt-3">
+                <div class="form-group d-flex mb-0">
+                    <div class="m-switch m-switch--outline m-switch--warning">
+                        <label>
+                            <input type="checkbox" 
+                                   name="futureTime_selected" 
+                                   value="1" 
+                                   <?= (isset($question_data) && $question_data->is_future_time == 1) ? "checked" : ''; ?> />
+                                    
+                            <span></span>
+                        </label>
+                    </div>
+                    <span class="switch-label ml-3 mt-1">Allow Future Time Selection</span>
+                </div>
+                <small class="form-text text-muted">
+                    <i class="fa fa-info-circle me-1"></i>
+                    Selecting this option will allow users to select future time values in the time picker.
+                </small>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+<!-- @bhavesh@06022026#FutureTimeSelection End -->

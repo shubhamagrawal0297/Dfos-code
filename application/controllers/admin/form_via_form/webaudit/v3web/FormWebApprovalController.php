@@ -69,9 +69,18 @@ class FormWebApprovalController extends CI_Controller{
             $this->session->set_flashdata('error', 'Something went wrong.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        $redirectURL = "admin/web/formviaform/tasktome/approval/audit-list";
+
+        //@kiran@11022026#tableviewuisession
+        $audit_approval_view_type = $this->session->userdata('audit_approval_view_type');
+        if ($audit_approval_view_type && $audit_approval_view_type == 'table_view') {
+            $redirectURL = "admin/web/formviaform/tasktome/approval/audit-list-table-view";
+        }
+        //end@kiran@11022026#tableviewuisession
         
         $this->session->set_flashdata('success', 'Submitted Successfully');
-        redirect('admin/web/formviaform/tasktome/approval/audit-list');
+        redirect($redirectURL);
     }
 
     public function approvalDetail($fvf_main_audit_id){
@@ -187,5 +196,29 @@ class FormWebApprovalController extends CI_Controller{
     //     $query = $this->db->get();
     //     return $query->result();
     // }
+
+    public function bulkApprovalStore(){
+                
+        $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
+        $approver_remark = $this->input->post("approver_remark");
+        $approve_status = $this->input->post("approve_status");
+
+        if (!$this->user_id || !$fvf_main_audit_id || !$approve_status) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $post_data = array("user_id" => $this->user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "approve_status" => $approve_status, "approver_remark" => $approver_remark);
+
+        $url = site_url() . "api/v3/formviaform/approval-store";
+        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+
+        if (!$api_response) {
+            $this->session->set_flashdata('error', 'Something went wrong.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        
+        $this->session->set_flashdata('success', 'Submitted Successfully');
+        redirect('admin/web/formviaform/tasktome/approval/audit-list-table-view');
+    }
 }
 ?>
