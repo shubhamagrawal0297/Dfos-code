@@ -2356,7 +2356,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </span>
-                                                                                                        &nbsp; Remark A&nbsp;&nbsp;&nbsp;
+                                                                                                        &nbsp; Remark &nbsp;&nbsp;&nbsp;
                                                                                                     </div>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -2529,6 +2529,13 @@ if (!$isQuestionCreationAvailable):
                                                                                                 <div class="form-group">
                                                                                                     <label class="form-label"> NC Label </label>
                                                                                                     <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc[<?= $qvalue->question_id ?>]" placeholder="Enter NC Label">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- //@mitesh@19022026#NaLabelDynamic -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> NA Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_na_name : 'NA'; ?>" name="question_na[<?= $qvalue->question_id ?>]" placeholder="Enter NA Label">
                                                                                                 </div>
                                                                                             </div>
                                                                                             <!-- @shraddha@15062024 - add new field Number Value --->
@@ -6598,6 +6605,13 @@ if (!$isQuestionCreationAvailable):
                                                                             <div class="form-group">
                                                                                 <label class="form-label"> NC Label </label>
                                                                                 <input class="form-control m-input" type="text" value="NC" name="question_nc" placeholder="Enter NC Label">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- //@mitesh@19022026#NaLabelDynamic -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> NA Label </label>
+                                                                                <input class="form-control m-input" type="text" value="NA" name="question_na" placeholder="Enter NA Label">
                                                                             </div>
                                                                         </div>
                                                                         <!-- @shraddha@15062024 - add new field Number Value --->

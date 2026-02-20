@@ -644,14 +644,14 @@
                                 }
                             }
                         ?>
-                            <label class="radi_ans  <?= $audit_data->radio_viewtype == 1 ? 'radio-view-button' : ''; ?>"
+                            <label class="radi_ans pl-3 <?= $audit_data->radio_viewtype == 1 ? 'radio-view-button' : ''; ?>"
                                 style="<?= $style ?>">
                                 <?php
 
                                 ?>
                                 <input type="radio" name="answer" value="<?= $value_op->fvf_main_field_option_name; ?>"
                                     rel="<?= $value_op->is_notok_flag; ?>" targetDate="<?= $audit_data->is_targetdate_required; ?>"
-                                    <?= $checked ?> style="width: 20px;height: 20px;" required
+                                    <?= $checked ?> style="padding-left: 5px;" required
                                     onchange="return changeRadio(this,<?= $audit_data->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>','<?= $audit_data->is_answer_remark ?>','<?= $audit_data->is_answer_remark_required ?>','<?= $value_op->is_option_remark_required; ?>' )"
                                     radiovalue="<?= $value_op->fvf_main_field_option_value; ?>"
                                     idname="<?= $value_op->fvf_main_field_option_id; ?>">
@@ -732,7 +732,7 @@
                         <span 
                             style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;"
                             class="icon-flag NAMarked"
-                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA
+                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')"><?=$audit_data->fvf_main_field_na_name?$audit_data->fvf_main_field_na_name:'NA'?>
                         </span>
                     <?php endif; ?>
                 </div>
