@@ -446,6 +446,7 @@ class Form_audit_model extends CI_Model
                 endif;
             endif;
         endif;
+        
         // 🔹 ACTIVITY TYPE 2 (Drafts)
         if ($arg->activity_type == 2):
             // If section-wise:
@@ -466,49 +467,49 @@ class Form_audit_model extends CI_Model
             //@kiran@20022026#draftschedulefilter - When audit has been done through schedule then selected user id should have an access to draft listing instead of all mapped users of section
             $this->db->where("
             (
-                (
-                    f.is_section_wise_audit = 1
-                    AND COALESCE(a.fvf_schedule_id, '') != ''
-                    AND FIND_IN_SET(
-                        {$arg->user_id},
-                        COALESCE(
-                            (
-                                SELECT fs.fvf_schedule_users
-                                FROM form_via_form_schedules fs
-                                WHERE fs.fvf_schedule_id = a.fvf_schedule_id
-                                LIMIT 1
-                            ),
-                            ''
-                        )
-                    )
-                )
-                OR
-                (
-                    f.is_section_wise_audit = 1
-                    AND COALESCE(a.fvf_schedule_id, '') = ''
-                    AND (
+                CASE
+                    WHEN 
+                        f.is_section_wise_audit = 1
+                        AND COALESCE(a.fvf_schedule_id, '') != ''
+                    THEN
                         FIND_IN_SET(
                             {$arg->user_id},
                             COALESCE(
                                 (
-                                    SELECT GROUP_CONCAT(fms.fvf_section_users)
-                                    FROM form_via_form_main_sections fms
-                                    WHERE fms.fvf_main_form_id = a.fvf_main_form_id
-                                    AND fms.fvf_section_users IS NOT NULL
-                                    AND fms.fvf_section_users != ''
+                                    SELECT fs.fvf_schedule_users
+                                    FROM form_via_form_schedules fs
+                                    WHERE fs.fvf_schedule_id = a.fvf_schedule_id
+                                    LIMIT 1
                                 ),
                                 ''
                             )
                         )
-                        OR a.user_id = {$arg->user_id}
-                    )
-                )
-                OR
-                (
-                    a.user_id = {$arg->user_id}
-                )
+                    WHEN
+                        f.is_section_wise_audit = 1
+                    THEN
+                        (
+                            FIND_IN_SET(
+                                {$arg->user_id},
+                                COALESCE(
+                                    (
+                                        SELECT GROUP_CONCAT(fms.fvf_section_users)
+                                        FROM form_via_form_main_sections fms
+                                        WHERE fms.fvf_main_form_id = a.fvf_main_form_id
+                                        AND fms.fvf_section_users IS NOT NULL
+                                        AND fms.fvf_section_users != ''
+                                    ),
+                                    ''
+                                )
+                            )
+                            OR a.user_id = {$arg->user_id}
+                        )
+
+                    ELSE
+                        a.user_id = {$arg->user_id}
+                END
             )
-            ");
+            ", null, false);
+
             //end@kiran@20022026#draftschedulefilter
 
 
