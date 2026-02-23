@@ -143,6 +143,7 @@ $this->load->view("layout/header");
                                 <th title="Field #2">Module Name</th>
                                 <th>Module Type</th>
                                 <th>Module Image</th>
+                                <th>BG Color</th>
                                 <!-- <th>Department</th> -->
                                 <!-- <?php if ($user_role != 5) : ?>
                                     <th>IOT Tab</th>
@@ -577,6 +578,13 @@ $this->load->view("layout/header");
 
                         // Else use normal image with onerror fallback
                         return "<img src='" + data + "' onerror=\"this.onerror=null; this.src='" + fallback + "';\" width='50' height='50'/>";
+                    }
+                },
+                {
+                    data: 'module_bgcolor',
+                    class: 'text-center',
+                    render: function(data, type, row) {
+                        return "<div style='width:30px; height:30px; margin: 0 auto; background-color:" + data + "'></div>";
                     }
                 },
                 {
