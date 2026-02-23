@@ -1375,6 +1375,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                             <!-- Scan Input -->
                             <div class="col-md-5 col-sm-12 mb-2">
+                                <label class="font-weight-bold">Scanned Value</label>
                                 <input
                                     type="text"
                                     name="answer_scanapi[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
@@ -1387,6 +1388,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                             <!-- Fetch Button -->
                             <div class="col-md-2 col-sm-12 mb-2">
+                                <label style="visibility:hidden;">Fetch</label>
                                 <button
                                     type="button"
                                     class="btn btn-primary btn-block"
@@ -1397,6 +1399,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                             <!-- API Answer -->
                             <div class="col-md-5 col-sm-12 mb-2">
+                                <label class="font-weight-bold">Scanned Answer</label>
                                 <div class="scantoapi-answer-wrapper">
                                     <input
                                         type="text"
