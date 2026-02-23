@@ -470,6 +470,7 @@ class Form_audit_model extends CI_Model
                     WHEN 
                         f.is_section_wise_audit = 1
                         AND COALESCE(a.fvf_schedule_id, '') != ''
+                        AND a.fvf_schedule_id != 0
                     THEN
                         FIND_IN_SET(
                             {$arg->user_id},
@@ -483,6 +484,7 @@ class Form_audit_model extends CI_Model
                                 ''
                             )
                         )
+                        OR a.user_id = {$arg->user_id}
                     WHEN
                         f.is_section_wise_audit = 1
                     THEN
