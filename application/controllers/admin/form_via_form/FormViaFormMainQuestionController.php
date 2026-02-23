@@ -35,6 +35,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->module_name = $this->session->userdata("is_user_logged_in")['module_name'];
         $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
+        $this->group_id = $this->session->userdata("is_user_logged_in")['group_id'];
     }
 
     /** New Design **/
@@ -1365,6 +1366,15 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
 
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        $data['allowQuestionCreation'] = $allowQuestionCreation;
+        //end@kiran@20022026
+
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){
             $this->load->view('form_via_form/main/new/form_via_form_main_field_sections_new', $data);
@@ -1391,6 +1401,16 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@kiran@10042025#sectionAnswerReferenceRequired
         $data["section_list"] = $this->Sitefunction->fetchData("form_via_form_main_sections", ["fvf_main_form_id" => $fvf_main_form_id, "fvf_section_id !=" => $fvf_section_id, "deleted_at" => "0000-00-00 00:00:00"], 'fvf_section_id,fvf_section_name');
         //end
+
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        $data['allowQuestionCreation'] = $allowQuestionCreation;
+        //end@kiran@20022026
+        
         $this->load->view('form_via_form/main/new/form_via_form_sectionSettings', $data);
     }
     // end

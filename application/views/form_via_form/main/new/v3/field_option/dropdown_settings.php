@@ -187,11 +187,13 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                 </div>
                             </td>
                             <td>
+                                <?php if($allowQuestionCreation){ ?>
                                 <button type="button" class="btn btn-sm btn-icon btn-outline-danger remove-option-row" 
                                         data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" 
                                         data-option-id="<?= htmlspecialchars($ovalue->ans_option_id, ENT_QUOTES, 'UTF-8'); ?>">
                                     <i class="la la-trash"></i>
                                 </button>
+                                <?php } ?>
                             </td>
                             <!-- @kiran@20012026#conditionalsectionopen -->
                             <?php if ($allow_next_section_selection): ?>
@@ -218,6 +220,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
     </div>
 
     <!-- Add New Row Button -->
+    <?php if($allowQuestionCreation){ ?>
     <div class="row mt-3">
         <div class="col-12">
             <button type="button" class="btn btn-success add-dropdown-option" 
@@ -227,6 +230,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
             </button>
         </div>
     </div>
+    <?php } ?>
 </div>
 
 <script>
