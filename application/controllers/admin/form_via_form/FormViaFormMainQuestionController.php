@@ -119,7 +119,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $global_tag_id = $this->input->post("global_tag_id");
         $question_nc = $this->input->post("question_nc");
-        $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -300,7 +299,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_name" => trim($qvalue),
                     "fvf_main_field_info" => $question_info[$key][$qkey] ? $question_info[$key][$qkey] : '',
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
-                    "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -570,7 +568,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_name" => trim($qvalue),
                     "fvf_main_field_info" => $question_info[$key][$qkey] ? $question_info[$key][$qkey] : '',
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
-                    "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -2409,7 +2406,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $global_tag_id = $this->input->post("global_tag_id");
         $question_nc = $this->input->post("question_nc");
-        $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -2701,7 +2697,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // "fvf_main_field_name" => trim($qvalue),
                 "fvf_main_field_info" => $question_info[$qkey] ? $question_info[$qkey] : '',
                 "fvf_main_field_nc_name" => $question_nc[$qkey],
-                "fvf_main_field_na_name" => $question_na[$qkey],//@mitesh@19022026#NaLabelDynamic
                 "fvf_main_field_mask_name" => $question_mask[$qkey],
 
                 "fvf_main_question_specification_first" => $question_specification1[$qkey] ? $question_specification1[$qkey] : '',
@@ -8893,7 +8888,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
                 $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
                 $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
-                $this->db->query("UPDATE form_via_form_main_forms SET is_pqcs_processed = 0 WHERE fvf_main_form_id='" . $formId . "'");
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0 WHERE fvf_main_form_id='" . $formId . "'");
 
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForDeleteCompany($linkedFormID,'main_form_id');
@@ -9884,7 +9879,7 @@ ORDER BY f1.module_id ASC";
         $this->db->where('fvf_main_form_id',$formId);
         $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
 
-        $this->session->set_flashdata('success', 'Confirmation done successfully.');
+        $this->session->set_flashdata('success', 'PQCS confirmation has been completed successfully.');
         $url = site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId;
         redirect($url);
     }

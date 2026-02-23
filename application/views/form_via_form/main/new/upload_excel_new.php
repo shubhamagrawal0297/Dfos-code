@@ -359,6 +359,25 @@ if ($mainform_data->is_secondary == 1) {
             </div>
             <?php
             }
+            else
+            {
+                ?>
+                <div class="row verification_messsage" style="padding-top: 19px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                    <div class="col-md-12">
+                            <div class="m-portlet m-portlet--tab bg-white">
+                                <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;"> 
+                                    <div class="m-portlet__body row"> 
+                                        <div class="form-group m-form__group">
+                                            <i class="fa fa-check me-2 text-success"></i>
+                                            <strong>Check and verify both the reports, then you will have option to confirm this PQCS</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php
+            }
             ?>
         
         <?php
@@ -585,6 +604,7 @@ if ($mainform_data->is_secondary == 1) {
         if(pqcs1ReportClicked && pqcs2ReportClicked)
         {
             $(".pqcs_confirmation").show();
+            $(".verification_messsage").hide();
         }
         else
         {
@@ -623,7 +643,7 @@ if ($mainform_data->is_secondary == 1) {
                             if($staticReports['pqcs_combined_report'])
                             {
                             ?>
-                               //window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
+                               window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
                             <?php
                             }
                             ?>
@@ -635,7 +655,7 @@ if ($mainform_data->is_secondary == 1) {
                             icon: data.status?'success':'error',
                         }).then(() => {
                             //window.location.href = data.url;
-                            window.location.reload;
+                            window.location.reload();
                         }); 
                     }
                 });
