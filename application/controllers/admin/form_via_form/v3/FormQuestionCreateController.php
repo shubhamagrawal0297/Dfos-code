@@ -1104,6 +1104,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'local_directory_path' => $postData['local_directory_path'] ?? NULL,
                 'esg_report_flag' => $postData['esg_report_flag'] ?? NULL,
                 'fvf_main_field_nc_name' => $postData['question_nc'] ?? NULL,
+                'fvf_main_field_na_name' => $postData['question_na'] ?? NULL,//@mitesh@19022026#NaLabelDynamic
                 'number_value_label' => $postData['number_value_label'] ?? NULL,
                 'answer_remark_label' => $postData['answer_remark_label'] ?? NULL,
                 'repeat_question_label' => $postData['repeat_question_label'] ?? NULL,

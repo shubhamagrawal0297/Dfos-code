@@ -472,6 +472,13 @@
                                                             <input class="form-control m-input" type="text" value="<?= isset($qvalue->fvf_main_field_nc_name) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc" placeholder="Enter NC Label">
                                                         </div>
                                                     </div>
+                                                    <!-- //@mitesh@19022026#NaLabelDynamic -->
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label"> NA Label </label>
+                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue->fvf_main_field_na_name) ? $qvalue->fvf_main_field_na_name : 'NA'; ?>" name="question_na" placeholder="Enter NA Label">
+                                                        </div>
+                                                    </div>
                                                     <!-- @shraddha@15062024 - add new field Number Value --->
                                                     <div class="col-md-3">
                                                         <div class="form-group">
