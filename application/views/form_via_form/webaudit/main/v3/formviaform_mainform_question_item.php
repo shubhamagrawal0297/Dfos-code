@@ -1327,7 +1327,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         </div>
                         <!-- End -->
                     </div>
-                <?php } else if($value->fvf_main_field_type == "scan_to_api") { ?>
+                <?php
+                } else if($value->fvf_main_field_type == "scan_to_api"){ ?>
                     <!-- //@kiran@02012026#scantoapi -->
                     <style>
                         .api-response {
@@ -1335,108 +1336,72 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             line-height: 1.6;
                             font-size: 14px;
                         }
-                        .scantoapi-answer-wrapper {
-                            position: relative;
-                        }
-                        .scantoapi-answer-wrapper-input {
-                            padding-right: 35px;
-                            background-color: #e9ecef !important;
-                            pointer-events: none !important;
-                            user-select: none;
-                            caret-color: transparent;
-                            width: 100% !important;
-                        }
-                        .scantoapi-success-icon {
-                            position: absolute;
-                            right: 10px;
-                            top: 50%;
-                            transform: translateY(-50%);
-                            color: #28a745;
-                            font-weight: bold;
-                            font-size: 18px;
-                            display: none;
-                            z-index: 9999;
-                        }
                         .api-key-value {
-                            font-size: 14px;
-                            word-break: break-all;
+                            padding: 4px 0;
+                            border-bottom: 1px solid #eee;
                         }
                         .api-key {
-                            color: #000;
-                            font-weight: 600;
+                            color: #d32f2f;
+                            margin-right: 8px;
+                            min-width: 150px;
+                            display: inline-block;
                         }
                         .api-value {
                             color: #333;
                         }
+                        .api-item {
+                            background-color: #f8f9fa;
+                            padding: 12px;
+                            border-radius: 4px;
+                            border-left: 3px solid #007bff;
+                        }
+                        .api-object {
+                            background-color: #fff;
+                            padding: 8px;
+                            border-radius: 4px;
+                        }
+                        .api-plain-array {
+                            background-color: #f0f8ff;
+                            padding: 8px;
+                            border-radius: 4px;
+                        }
+                        .api-array-item {
+                            padding: 4px 8px;
+                            border-bottom: 1px dotted #ddd;
+                        }
+                        .api-array-item:last-child {
+                            border-bottom: none;
+                        }                    
                     </style>
-                    <!-- //@kiran@23022026#scantoapiAnswerValidate -->
-                    <div class="api-input-group container-fluid">
-                        <div class="row align-items-end">
-
-                            <!-- Scan Input -->
-                            <div class="col-md-5 col-sm-12 mb-2">
-                                <label class="font-weight-bold">Scanned Value</label>
-                                <input
-                                    type="text"
-                                    name="answer_scanapi[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
-                                    id="scantoapi_scanvalue_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                    value="<?= htmlspecialchars($queAnswer); ?>"
-                                    class="form-control"
-                                    placeholder="Enter or Scan Value"
-                                    data-api-url="<?= htmlspecialchars($value->api_url); ?>">
-                            </div>
-
-                            <!-- Fetch Button -->
-                            <div class="col-md-2 col-sm-12 mb-2">
-                                <label style="visibility:hidden;">Fetch</label>
+                    <div class="api-input-group">
+                        <div class="input-group">
+                            <input
+                                type="text"
+                                name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
+                                id="scantoapi_answer_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                value="<?= htmlspecialchars($queAnswer); ?>"
+                                class="required_input form-control api-answer-input"
+                                placeholder="Scanned Answer" 
+                                data-api-url="<?= htmlspecialchars($value->api_url); ?>"
+                                required>
+                            
+                            <div class="input-group-append" style="margin-left: 20px;">
                                 <button
                                     type="button"
-                                    class="btn btn-primary btn-block"
+                                    class="btn btn-primary fetch-api-btn"
                                     onclick="fetchScanToApiData(<?= $value->fvf_main_field_id; ?>,'<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>')">
                                     Fetch Data
                                 </button>
                             </div>
-
-                            <!-- API Answer -->
-                            <div class="col-md-5 col-sm-12 mb-2">
-                                <label class="font-weight-bold">Scanned Answer</label>
-                                <div class="scantoapi-answer-wrapper">
-                                    <input
-                                        type="text"
-                                        name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
-                                        id="scantoapi_answer_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                        value="<?= htmlspecialchars($queAnswer); ?>"
-                                        class="required_input form-control scantoapi-answer-wrapper-input"
-                                        placeholder="Scanned Answer"
-                                        required
-                                        readonly
-                                    >
-                                    <span class="scantoapi-success-icon"
-                                        id="scantoapi_icon_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                        style="display: <?= htmlspecialchars($queAnswer) != '' ? 'block' : 'none'; ?>;">
-                                        ✓
-                                    </span>
-                                </div>
-                            </div>
-
                         </div>
-
-                        <!-- Preview Section -->
-                        <div class="row mt-3">
-                            <div class="col-md-12">
-                                <div id="scantoapipreview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" 
-                                    class="api-preview p-3 border rounded bg-light" 
-                                    style="min-height: 100px;">
-                                    <p class="text-muted mb-0">
-                                        No data fetched yet. Enter answer and click "Fetch Data".
-                                    </p>
-                                </div>
-                            </div>
+                        <div id="scantoapipreview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" 
+                            class="api-preview mt-3 p-3 border rounded bg-light" 
+                            style="min-height: 100px;">
+                            <p class="text-muted mb-0">No data fetched yet. Enter answer and click "Fetch Data".</p>
                         </div>
                     </div>
-                    <!-- end@kiran@23022026#scantoapiAnswerValidate -->
+                    <!-- end@kiran -->
                 <?php } ?>
-
                 <!-- //Question type if ends -->
 
                 <!-- Answer Extra Option Div -->
