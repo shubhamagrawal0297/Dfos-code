@@ -169,7 +169,7 @@ if ($mainform_data->is_secondary == 1) {
     ?>
         <?php
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-        if($isScpUser || 1)
+        if($isScpUser)
         {
         ?>
             <!-- pqcs 1 show-->
