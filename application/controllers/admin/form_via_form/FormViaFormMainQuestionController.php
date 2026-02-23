@@ -5514,27 +5514,29 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $arg['fvf_main_form_id'];
         $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
         $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
-        
+        $heroUrl.=strpos($_SERVER['REQUEST_URI'], 'hero_qa')?'/hero_qa':'dfos';
+        // echo current_url();
+        // die;
         if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
         {
             $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
 
             $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
+                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
             ];
         }
         else
         {
             $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
+                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
             ];
         }
 
@@ -8886,6 +8888,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
                 $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
                 $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
+                $this->db->query("UPDATE form_via_form_main_forms SET is_pqcs_processed = 0 WHERE fvf_main_form_id='" . $formId . "'");
 
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForDeleteCompany($linkedFormID,'main_form_id');
