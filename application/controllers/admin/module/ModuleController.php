@@ -5260,6 +5260,8 @@ class ModuleController extends CI_Controller
     // @Nilesh@25062025#module info view 
     public function moduleInfoView()
     {
+        $this->UrlAccessModel->canAcessSettings(); //@kiran@23022026#newvapt2026
+
         $this->data['module_list'] = $this->ModuleModel->get_module_list($this->company_id);
         $this->data['active_module'] = 'module_view';
         $this->load->view("module/module_new/module_info_view", $this->data);
@@ -5269,6 +5271,8 @@ class ModuleController extends CI_Controller
     // @Nilesh@25062025# module info list filter 
     public function moduleInfolistFilter()
     {
+        $this->UrlAccessModel->canAcessSettings(); //@kiran@23022026#newvapt2026
+        
         $postData = $this->input->post();
 
         ## Read value
