@@ -539,15 +539,26 @@ if ($mainform_data->is_secondary == 1) {
                     processData: false,
                     contentType: false,
                     success:function(data) {
-                    <?php
-                    if($staticReports['pqcs_combined_report'])
-                    {
-                    ?>
-                        window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
-                    <?php
-                    }
-                    ?>
-                    window.location.href = data;
+                        data = JSON.parse(data);
+                        if(data.status)
+                        {
+                            <?php
+                            if($staticReports['pqcs_combined_report'])
+                            {
+                            ?>
+                               //window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
+                            <?php
+                            }
+                            ?>
+                        }
+                        
+                        Swal.fire({
+                            title: data.status?'Success':'Error',
+                            text: data.message,
+                            icon: data.status?'success':'error',
+                        }).then(() => {
+                            window.location.href = data.url;
+                        }); 
                     }
                 });
             });
