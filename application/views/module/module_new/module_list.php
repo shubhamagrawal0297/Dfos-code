@@ -573,6 +573,8 @@ $this->load->view("layout/header");
                             return "<img src='" + fallback + "' width='50' height='50'/>";
                         }
 
+                        data = data + '?v=1'; //@kiran@23022026 - add version to image url
+
                         // Else use normal image with onerror fallback
                         return "<img src='" + data + "' onerror=\"this.onerror=null; this.src='" + fallback + "';\" width='50' height='50'/>";
                     }
