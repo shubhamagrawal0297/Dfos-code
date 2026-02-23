@@ -453,7 +453,7 @@ class Form_audit_model extends CI_Model
             //   - OR audit creator
             // Else:
             //   - Only own drafts
-            $this->db->where("
+            /*$this->db->where("
                 CASE 
                     WHEN
                         f.is_section_wise_audit = 1 
@@ -461,7 +461,57 @@ class Form_audit_model extends CI_Model
                     ELSE
                         a.user_id = {$arg->user_id} 
                 END
-            ");
+            ");*/
+
+            //@kiran@20022026#draftschedulefilter - When audit has been done through schedule then selected user id should have an access to draft listing instead of all mapped users of section
+            $this->db->where("
+            (
+                CASE
+                    WHEN 
+                        f.is_section_wise_audit = 1
+                        AND COALESCE(a.fvf_schedule_id, '') != ''
+                        AND a.fvf_schedule_id != 0
+                    THEN
+                        FIND_IN_SET(
+                            {$arg->user_id},
+                            COALESCE(
+                                (
+                                    SELECT fs.fvf_schedule_users
+                                    FROM form_via_form_schedules fs
+                                    WHERE fs.fvf_schedule_id = a.fvf_schedule_id
+                                    LIMIT 1
+                                ),
+                                ''
+                            )
+                        )
+                        OR a.user_id = {$arg->user_id}
+                    WHEN
+                        f.is_section_wise_audit = 1
+                    THEN
+                        (
+                            FIND_IN_SET(
+                                {$arg->user_id},
+                                COALESCE(
+                                    (
+                                        SELECT GROUP_CONCAT(fms.fvf_section_users)
+                                        FROM form_via_form_main_sections fms
+                                        WHERE fms.fvf_main_form_id = a.fvf_main_form_id
+                                        AND fms.fvf_section_users IS NOT NULL
+                                        AND fms.fvf_section_users != ''
+                                    ),
+                                    ''
+                                )
+                            )
+                            OR a.user_id = {$arg->user_id}
+                        )
+
+                    ELSE
+                        a.user_id = {$arg->user_id}
+                END
+            )
+            ", null, false);
+            //end@kiran@20022026#draftschedulefilter
+
             //@kiran@05082024#saveasdraftapikiran - Hide draft audit if the draft audit was performed from an API version less than 7. and is_draft_answer = 1 in answers table
             // Hide draft audits created from API version < 7
             if ($arg->api_version < 7):

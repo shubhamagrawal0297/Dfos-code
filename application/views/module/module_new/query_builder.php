@@ -87,8 +87,8 @@
 
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width: 100%;">
+            <div class="m-portlet__head-caption ">
+                <div class="m-portlet__head-title float-left " >
                     <span class="m-portlet__head-icon m--hide">
                         <i class="la la-gear"></i>
                     </span>
@@ -96,6 +96,17 @@
                         Query Builder
                     </h3>
                 </div>
+                <!-- @Nilesh@19022026#access file if user logged in -->
+                <div class="button-div float-right">
+                    <!-- <a href="<?= site_url(); ?>/assets/html/DFOS_EMS_Query.html" class="btn btn btn-success ml-2  mt-3" target="_blank" style="color: #fff;" >EMS</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_Filter_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >Filter</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_IoT_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >iOT</a> -->
+
+                    <a href="<?= site_url('query/view_file/ems'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>EMS</strong></a>
+                    <a href="<?= site_url('query/view_file/filter'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Filter</strong></a>
+                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>IoT</strong></a>
+                </div>
+                <!-- @end#nilesh -->
             </div>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>

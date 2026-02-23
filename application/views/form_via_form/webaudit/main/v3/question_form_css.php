@@ -128,7 +128,7 @@
 
     .icon-flag {
         background: lightgrey;
-        padding: 0 12px;
+        padding: 0px 12px 3px 12px;
         border: 1px solid lightgrey;
         font-size: 14px;
         border-radius: 5px;
