@@ -1731,13 +1731,16 @@ Class ModuleModel extends CI_Model
             endif;
         }
 
-        if($userDepartment == "HMCL")
+        if($_SERVER['HTTP_HOST'] == HERO_URL)
         {
-            $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
-        }
-        else if($userDepartment == "SCP")
-        {
-            $url = site_url().'admin/formviaform/gui/flow';
+            if($userDepartment == "HMCL")
+            {
+                $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
+            }
+            else if($userDepartment == "SCP")
+            {
+                $url = site_url().'admin/formviaform/gui/flow';
+            }
         }
 
         return $url;
