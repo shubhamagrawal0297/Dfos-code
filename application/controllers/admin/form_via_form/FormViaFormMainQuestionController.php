@@ -118,6 +118,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $global_tag_id = $this->input->post("global_tag_id");
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
+        $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -299,6 +300,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_info" => $question_info[$key][$qkey] ? $question_info[$key][$qkey] : '',
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
+                    "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -569,6 +571,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_info" => $question_info[$key][$qkey] ? $question_info[$key][$qkey] : '',
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
+                    "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -2427,6 +2430,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $global_tag_id = $this->input->post("global_tag_id");
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
+        $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -2542,7 +2546,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $is_energy_consumption_formula = $this->input->post("is_energy_consumption_formula");
         $is_energy_difference_report = $this->input->post("is_energy_difference_report");
         $is_submit_onselect = $this->input->post("is_submit_onselect");
-        $is_na = $this->input->post("is_na");
+        $is_na = $this->input->post("is_na"); //@mitesh@24022026#NotAuditedButton
+        $is_not_audited = $this->input->post("is_not_audited");
         $is_option_remark_required = $this->input->post("is_option_remark_required");
         $is_countermeasure_required = $this->input->post("is_countermeasure_required");
         $is_targetdate_required = $this->input->post("is_targetdate_required");
@@ -2719,6 +2724,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_field_info" => $question_info[$qkey] ? $question_info[$qkey] : '',
                 "fvf_main_field_nc_name" => $question_nc[$qkey],
                 "fvf_main_field_na_name" => $question_na[$qkey],//@mitesh@19022026#NaLabelDynamic
+                "fvf_main_field_not_audited_name" => $question_not_audited[$qkey],//@mitesh@24022026#NotAuditedButton
                 "fvf_main_field_mask_name" => $question_mask[$qkey],
 
                 "fvf_main_question_specification_first" => $question_specification1[$qkey] ? $question_specification1[$qkey] : '',
@@ -2799,6 +2805,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_energy_difference_report" => $is_energy_difference_report[$qkey] ? $is_energy_difference_report[$qkey] : NULL,
                 "is_submit_onselect" => $is_submit_onselect[$qkey] ? $is_submit_onselect[$qkey] : NULL,
                 "is_na" => $is_na[$qkey] ? $is_na[$qkey] : NULL,
+                "is_not_audited" => $is_not_audited[$qkey] ? $is_not_audited[$qkey] : NULL, //@mitesh@24022026#NotAuditedButton
                 "is_countermeasure_required" => $is_countermeasure_required[$qkey] ? $is_countermeasure_required[$qkey] : 0,
                 "is_targetdate_required" => $is_targetdate_required[$qkey] ? $is_targetdate_required[$qkey] : 0,
                 "is_nc_hold" => $is_nc_hold[$qkey] ? $is_nc_hold[$qkey] : NULL,
