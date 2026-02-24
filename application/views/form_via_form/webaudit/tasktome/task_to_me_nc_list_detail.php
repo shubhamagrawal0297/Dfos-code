@@ -377,7 +377,18 @@
 <script>
 	//$('#approveAudit').on('click', function(e) {
 	function checkBox() {
-		$('#approvalButton').show();
+		var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+		var getCheckedBoxes = $(visibleRows)
+			.find('input.rowCheckbox')
+			.filter(':checked').length;
+		
+		if (getCheckedBoxes === 0) {
+			$('#approvalButton').hide();
+		} else {
+			$('#approvalButton').show();
+		}
+
+		// $('#approvalButton').show();
 	}
 	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
 
@@ -466,9 +477,11 @@
 
 <!-- @Maulik@12062024 - Tabular view -->
 <script>
+	//@bhavesh-22022026 Select all option provide to approve audit
 	$('#selectAll').click(function() {
 		$('.rowCheckbox').prop('checked', this.checked);
 		checkBox();
+		
 	});
 	$(document).ready(function() {
 		var url = new URL(window.location.href);
@@ -517,10 +530,11 @@
 			});
 		});
 
+		//@bhavesh-22022026 Table column freeze and redesign
 		var table = $('#sample_1').DataTable({
 			order: [],
 			dom: 'lBfrtip',
-			pageLength: 100,
+			pageLength: 10,
 			lengthChange: false,
 			ordering: false,
 			scrollX: true,
@@ -546,5 +560,32 @@
 		});
 
 		table.columns.adjust();
+
+		function toggleSelectColumn() {
+
+			// Get only rows in current page
+			var visibleRows = table.rows({ page: 'current' }).nodes();
+
+			var visibleCheckboxes = $(visibleRows)
+				.find('input.rowCheckbox')
+				.length;
+
+			if (visibleCheckboxes === 0) {
+				//table.column(0).visible(false);
+				$('#selectAll').hide();
+			} else {
+				//table.column(0).visible(true);
+				$('#selectAll').show();
+			}
+		}
+
+		// Run on load
+		toggleSelectColumn();
+
+		// Run on pagination / search / filter
+		table.on('draw', function () {
+			toggleSelectColumn();
+		});
+		//@bhavesh-22022026 End Table column freeze and redesign
 	});
 </script>
