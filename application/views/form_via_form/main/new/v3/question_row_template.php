@@ -84,6 +84,7 @@ $icon_base_url = site_url('assets/image_used/');
     </td>
     <td>
         <?php if(!empty($question_data->fvf_main_field_id)):?>
+            <?php if($allowQuestionCreation){ ?>
             <div class="btn-group">
                 <button type="button" class="btn btn-sm btn-outline-primary cloneQuestion" href="#" >
                     <i class="la la-clone" alt="Clone Question"></i>
@@ -99,6 +100,7 @@ $icon_base_url = site_url('assets/image_used/');
                     <i class="la la-plus" alt="Add Dropdown Questions"></i>
                 </a>
             <?php endif;?>
+            <?php } ?>
         <?php endif;?>
     </td>
 </tr>
