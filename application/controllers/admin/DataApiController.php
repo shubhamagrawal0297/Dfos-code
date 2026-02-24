@@ -325,7 +325,7 @@ class DataApiController extends CI_Controller
         // Retrieve form data
 
         // Redirect to appropriate page
-        $url_redirect = 'admin/data_api';
+        $url_redirect = 'admin/data_api_builder';
         
         $api_name         = $this->input->post("api_url");
         $botUrl           = $this->input->post("bot_url");
@@ -1527,7 +1527,7 @@ PHP;
 
         endforeach;
         
-        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+        $this->load->view("module/module_new/data_api_builder", ["api_files" => $api_files, "edit_data" => $editData ]);
     }
 
     public function botExternalAPI()
@@ -1677,7 +1677,7 @@ PHP;
 
         if($this->validateCommandSafety($code) === false) {
             $this->session->set_flashdata('error', 'We have identified some keyword which are not allowed for further operation. Kindly check the code.');
-            redirect(site_url('admin/bot_external_api')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
+            redirect(site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
             die;
         }
         
@@ -1857,7 +1857,7 @@ PHP;
         echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
         log_message('info', "BOT External DAG API response: " . $result['dag_run_id'] ?? 'No dag_run_id in response');
         // Redirect to appropriate page
-        $url_redirect = 'admin/bot_external_api';
+        $url_redirect = 'admin/bot_api_builder';
         
         //@kiran@13012026#viewbotbuttonflowy
         $redirect = $this->session->userdata("flowy_external_bot_api_redirect_url");

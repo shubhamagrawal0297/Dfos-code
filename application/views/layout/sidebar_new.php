@@ -435,7 +435,7 @@ if($module_id){
                                 ?>
                                 <!-- @bhavesh22092025 - data api and external bot api -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
+                                    <a href="<?= site_url('admin/data_api_builder'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
                                             <img class="" src="<?= site_url()?>assets/image_used/more-square.svg" />
                                             <span></span>
@@ -449,7 +449,7 @@ if($module_id){
                                 {
                                 ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
+                                    <a href="<?= site_url('admin/bot_api_builder'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
                                             <img class="" src="<?= site_url()?>assets/image_used/sound.svg" />
                                             <span></span>
