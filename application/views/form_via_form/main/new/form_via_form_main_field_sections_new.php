@@ -233,7 +233,8 @@ if ($mainform_data->is_informationform == 1) {
 
         
     </div>
-
+            
+    <?php if ($allowQuestionCreation) { ?>
     <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
@@ -282,6 +283,7 @@ if ($mainform_data->is_informationform == 1) {
             <!--end::Form-->
         </div>
     </div>
+    <?php } ?>
 
     <?php /*
     <div class="col-md-12 d-flex flex-column flex-md-row align-items-center justify-content-between">
@@ -506,10 +508,10 @@ if ($mainform_data->is_informationform == 1) {
                                                 <?php if ($isSectionSettingsAvailable) : ?>
                                                 <a title="Section Setting" class="dropdown-item showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Section Setting"> Section Setting </a>
                                                 <?php endif; ?>
-                                                <?php if ($isSectionCloneAvailable) : ?>
+                                                <?php if ($isSectionCloneAvailable && $allowQuestionCreation) : ?>
                                                 <a title="Clone" class="dropdown-item cloneButton" href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Clone"> Clone </a>
                                                 <?php endif; ?>
-                                                <?php if ($isSectionDeleteAvailable) : ?>
+                                                <?php if ($isSectionDeleteAvailable && $allowQuestionCreation) : ?>
                                                 <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                                 <?php endif; ?>
                                             </div>
@@ -534,7 +536,9 @@ if ($mainform_data->is_informationform == 1) {
                                     <button title="View Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3 previewBtn"><img src="<?=site_url();?>assets/image_used/gallery.svg" style="margin-right: 8px;"> View Image </button>
                                     <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/trash.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
                                 <?php } else { ?>
+                                    <?php if ($allowQuestionCreation) { ?>
                                     <button title="Upload Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/Addicongray.svg" width="16px" style="margin-right: 8px;">Upload image</button>
+                                    <?php } ?>
                                 <?php } ?>
                                 <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
                                 <?php 

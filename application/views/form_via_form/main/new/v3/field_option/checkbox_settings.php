@@ -85,6 +85,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                 </div>
                             </td>
                             <td class="text-center">
+                                <?php if($allowQuestionCreation){ ?>
                                 <button type="button" 
                                         class="btn btn-sm btn-icon btn-outline-danger remove-option-row" 
                                         data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" 
@@ -92,6 +93,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                         title="Remove">
                                     <i class="la la-trash"></i>
                                 </button>
+                                <?php } ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -104,6 +106,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
     </div>
 
     <!-- Add New Row Button -->
+    <?php if($allowQuestionCreation){ ?>
     <div class="row mt-3">
         <div class="col-12">
             <button type="button" class="btn btn-success add-checkbox-option" 
@@ -113,6 +116,7 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
             </button>
         </div>
     </div>
+    <?php } ?>
 </div>
 
 <script>

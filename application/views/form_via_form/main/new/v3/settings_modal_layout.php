@@ -67,11 +67,13 @@
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     <i class="la la-times"></i> Close
                 </button>
+                <?php if($allowQuestionCreation){ ?>
                 <button type="button" class="btn btn-primary save-settings-btn" 
                         onclick="saveQuestionOptions('<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>')" 
                         data-form-id="optionSettingsForm_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
                     <i class="la la-save"></i> Save Settings
                 </button>
+                <?php } ?>
             </div>
         </div>
     </div>

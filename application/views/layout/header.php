@@ -306,7 +306,8 @@ $login_logo = $logo_data['login_logo'];
 						<div id="m_header_topbar" class="m-topbar  m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
-									<?php if (isset($design_option) && !isWorkspaceUrl('dashboard')) : ?>
+									<?php //if (isset($design_option) && !isWorkspaceUrl('dashboard')) : //@kiran@23022026 - line commented and below condition added to only show for hero url ?>
+									<?php if(isset($design_option) && $_SERVER['HTTP_HOST'] == HERO_URL): ?>
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img new-ui-switch-cls">
 										<span class="m-switch m-switch--outline m-switch--warning">
 											<label>
