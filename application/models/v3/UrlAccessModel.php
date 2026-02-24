@@ -232,4 +232,65 @@ class UrlAccessModel extends CI_Model
         }
         return false;
     }
+
+    //@kiran@24022026#newvapt2026 - Check workflow access
+    private function validateFormAccess($form_id)
+    {
+        $form_id = (int)$form_id;
+
+        $session = $this->session->userdata("is_user_logged_in");
+        if (!$session || empty($session['USER_ID'])) {
+            show_error('Unauthorized', 401);
+            exit;
+        }
+
+        $this->load->model('FormViaFormMainModel');
+
+        // 1️⃣ Get requested form
+        $form = $this->db
+            ->select('fvf_main_form_id,linked_main_form,clone_reference_id')
+            ->where('fvf_main_form_id', (int)$form_id)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+
+        if (!$form) {
+            show_404();
+            exit;
+        }
+
+        // 2️⃣ Determine main form ID
+        if($form->clone_reference_id){
+            $main_form_id = $form->clone_reference_id;
+        }else if($form->linked_main_form){
+            $main_form_id = $form->linked_main_form;
+        }else{
+            $main_form_id = $form->fvf_main_form_id;
+        }
+
+        // 3️⃣ Build permission array (same as listing)
+        $array_arg = [
+            'company_id' => $this->session->userdata('company_data')['company_id'],
+            'module_id'  => $session['module_id'],
+            'user_role'  => $session['USER_ROLE']
+        ];
+        
+        // 4️⃣ Validate against listing permission
+        $allowedMainForm = $this->FormViaFormMainModel->checkWorkflowAccess($main_form_id, $array_arg, 0);
+
+        if (!$allowedMainForm) {
+
+            log_message(
+                'error',
+                "IDOR Attempt: User {$this->session->userdata('user_id')} 
+                tried accessing Form {$form_id}"
+            );
+
+            show_404(); // hide existence
+            exit;
+        }
+
+        return $form;
+    }
+
 }
