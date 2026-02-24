@@ -1405,7 +1405,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                         type="text"
                                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                                         id="scantoapi_answer_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                        value="<?= htmlspecialchars($queAnswer); ?>"
+                                        value=""
                                         class="required_input form-control scantoapi-answer-wrapper-input"
                                         placeholder="Scanned Answer"
                                         required
