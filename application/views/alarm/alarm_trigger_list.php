@@ -316,16 +316,21 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 {
                     data: null,
                     render: function(data, type, detail) {
-                        let backColor = detail.closure_id ? 'limegreen' : '#000000';
-                        if(detail.fvf_main_audit_id){
-                            return `<a href="${site_url}admin/web/formviaform/main/auditedform/detail/${detail.fvf_main_audit_id}?alarm_id=${detail.alarm_id}" class="btn action_btn">
-                                        <i class="fa fa-eye" style="color: ${backColor}" title="View"></i>
-                                    </a>`;
-                        } else {
-                            return `<a href="javascript:void(0);" class="btn action_btn ${detail.closure_id ? 'alaramClosueViewModel' : '' } " rel="${detail.alarmClosureImage}" data-id="${detail.closure_date}" data-id2="${detail.closure_remark}" >
-                                        <i class="fa fa-eye" style="color: ${backColor}" title="View" ></i>
-                                    </a>`;
+                        let backColor = detail.closure_by ? 'limegreen' : '#000000';
+                        if(detail.closure_by){
+                            if(detail.fvf_main_audit_id){
+                                return `<a href="${site_url}admin/web/formviaform/main/auditedform/detail/${detail.fvf_main_audit_id}?alarm_id=${detail.alarm_id}" class="btn action_btn">
+                                            <i class="fa fa-eye" style="color: ${backColor}" title="View"></i>
+                                        </a>`;
+                            } else {
+                                return `<a href="javascript:void(0);" class="btn action_btn ${detail.closure_id ? 'alaramClosueViewModel' : '' } " rel="${detail.alarmClosureImage}" data-id="${detail.closure_date}" data-id2="${detail.closure_remark}" >
+                                            <i class="fa fa-eye" style="color: ${backColor}" title="View" ></i>
+                                        </a>`;
+                            }
                         }
+
+                        return '';
+                        
                     }
                 },
                 { data: 'alarm_name' },      // Alarm Name

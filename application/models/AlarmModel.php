@@ -503,7 +503,7 @@ Class AlarmModel extends CI_Model
     // @Nilesh@24022026#optimize query & report for alaram trigger list 
     public function alaramTriggerListFilterData($arg)
     {
-        $this->db->select("atpn.id, atpn.user_id, atpn.alarm_id, atpn.module_id, atpn.title, atpn.description, atpn.created_at, atpn.tag_value, a.alarm_name, a.parameter_id, a.resource_id, l.location_name, ant.tag_type, ant.parameter_name, a.closure_module_id, a.closure_form_id,ac.id AS closure_id,ac.remark as closure_remark, ac.date as closure_date, ac.image as closure_image,(SELECT GROUP_CONCAT(CONCAT(firstname, ' ', lastname) SEPARATOR ', ') FROM users WHERE FIND_IN_SET(users.user_id, atpn.user_id) AND deleted_at = '0000-00-00 00:00:00') as user_name", FALSE);
+        $this->db->select("atpn.id, atpn.user_id, atpn.alarm_id, atpn.module_id, atpn.title, atpn.description, atpn.created_at, atpn.tag_value, a.alarm_name, a.parameter_id, a.resource_id, l.location_name, ant.tag_type, ant.parameter_name, a.closure_module_id, a.closure_form_id,ac.id AS closure_id,ac.remark as closure_remark, ac.date as closure_date,ac.closure_by, ac.image as closure_image,(SELECT GROUP_CONCAT(CONCAT(firstname, ' ', lastname) SEPARATOR ', ') FROM users WHERE FIND_IN_SET(users.user_id, atpn.user_id) AND deleted_at = '0000-00-00 00:00:00') as user_name", FALSE);
         $this->db->from("ank_trigger_push_notification as atpn");
         $this->db->join('alarms as a', 'a.alarm_id = atpn.alarm_id', 'INNER');
         $this->db->join('locations as l', 'l.location_id = a.resource_id', 'INNER');
