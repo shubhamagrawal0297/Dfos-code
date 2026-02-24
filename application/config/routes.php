@@ -3320,8 +3320,13 @@ $route['admin/web/formviaform/main/draft/section/list/(:any)/(:any)'] = 'admin/f
 
 
 //for mandatory password change #vipin@24Apr2024
-$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserController/mandatoryNewPassword/$1';
-$route['user/reset/mandatorypassword_store'] =  'admin/user/UserController/mandatoryNewPasswordStore';
+//$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserController/mandatoryNewPassword/$1';
+//$route['user/reset/mandatorypassword_store'] =  'admin/user/UserController/mandatoryNewPasswordStore';
+
+//@kiran@24022026#newvapt2026
+$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserNewController/mandatoryNewPassword/$1';
+$route['user/reset/mandatorypassword_store'] =  'admin/user/UserNewController/mandatoryNewPasswordStore';
+//end@kiran
 
 // end
 // @Nilesh@30042024#iot cron url 

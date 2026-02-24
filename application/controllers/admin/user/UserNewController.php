@@ -225,5 +225,108 @@ class UserNewController extends CI_Controller
         redirect("/admin/user/change-password");
     }
 
+    public function mandatoryNewPassword($encrypt_user_id){
+        $token = generate_csrf_token("custom_csrf_token_user_controller");
+        $data['csrf'] = $token;
+        $data['user_id'] = $encrypt_user_id;
+        $this->load->view("login/mandatory_password", $data);
+    }
+    
+    public function mandatoryNewPasswordStore()
+    {
+        // CSRF Protection
+        validateCsrf("custom_csrf_token_user_controller");
+
+        // Get user_id from session (Prevent IDOR)
+        $user_id = $this->session->userdata('user_id');
+        if(!$user_id){
+            $user_id = $this->input->post("user_id", TRUE);
+            $user_id = $this->Sitefunction->decrypt($user_id);
+        }
+
+        // Fetch POST data with XSS filtering
+        $password     = $this->input->post("password", TRUE);
+        $old_password = $this->input->post("old_password", TRUE);
+
+        $encrypt_user_id = $this->Sitefunction->encrypt($user_id);
+        $redirectURL = 'user/reset/mandatorypassword/'.$encrypt_user_id;
+
+        if (empty($user_id) || empty($password) || empty($old_password)) {
+            $this->session->set_flashdata('error', 'Invalid request.');
+            return redirect($redirectURL);
+        }
+
+        // Validate password policy
+        $validation = validate_password($password);
+        if ($validation !== true) {
+            $this->session->set_flashdata('error', $validation);
+            return redirect($redirectURL);
+        }
+
+        // Use Query Builder (Prevents SQL Injection)
+        $user = $this->db->select('password')
+                        ->where('user_id', $user_id)
+                        ->limit(1)
+                        ->get('users')
+                        ->row();
+
+        if (!$user) {
+            $this->session->set_flashdata('error', 'User not found.');
+            return redirect($redirectURL);
+        }
+
+        // Encrypt old password using existing method
+        $encryptedOldPassword = $this->Sitefunction->encrypt($old_password);
+
+        // Verify old password
+        if ($encryptedOldPassword !== $user->password) {
+            $this->session->set_flashdata('error', 'Old password is incorrect.');
+            return redirect($redirectURL);
+        }
+
+        // Encrypt new password
+        $encryptedNewPassword = $this->Sitefunction->encrypt($password);
+
+        // Prevent same password reuse
+        if ($encryptedNewPassword === $user->password) {
+            $this->session->set_flashdata(
+                'error',
+                'The new password cannot be the same as your old password.'
+            );
+            return redirect($redirectURL);
+        }
+
+        // Call API (as per your existing logic)
+        $this->load->model('AuditDashModel');
+        $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
+
+        $params = [
+            "user_id"     => $user_id,
+            "oldpassword" => $old_password,
+            "password"    => $password
+        ];
+
+        $url  = site_url() . "api/v1/user/changepass";
+        $api_response = $this->Sitefunction->callAPI(
+            "POST",
+            $url,
+            $params,
+            $this->Authorization,
+            'response'
+        );
+
+        if (!empty($api_response) && $api_response->status === 'success') {
+            $this->session->set_flashdata('success', $api_response->message);
+            $this->session->sess_destroy();
+            return redirect('login');
+        } else {
+            $message = !empty($api_response->message)
+                ? $api_response->message
+                : 'Unable to change password. Please try again.';
+            $this->session->set_flashdata('error', $message);
+            return redirect($redirectURL);
+        }
+    }
+
 }
 ?>
