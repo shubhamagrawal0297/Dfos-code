@@ -104,7 +104,7 @@
 
                     <a href="<?= site_url('query/view_file/ems'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>EMS</strong></a>
                     <a href="<?= site_url('query/view_file/filter'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Filter</strong></a>
-                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>IoT</strong></a>
+                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>OEE</strong></a>
                 </div>
                 <!-- @end#nilesh -->
             </div>
