@@ -214,7 +214,7 @@ ManEx.submit_form( <br/>
 
 
 <tr>
-<td>Submit a form</td>
+<td>Send a mail</td>
 <td># Write Query from the query builder to get all the data from the previous form.  <br>
 # This data will be dynamically extracted from a form which is previously Filled  <br>
 # and all the answers will serve as the parameters to the mail sent & will be displayed in the mail body. <br>
@@ -497,48 +497,7 @@ Make sure that the form has all the relevant details to create schdedule.
 
 
 
-<tr>
-<td>Excel Upload to data_model</td>
-<td>
-# Write Query from the query builder to get all the data from the previous form.  <br>
-# This data will be dynamically extracted from a form which is previously Filled  <br>
-# and the answer will serve as data for inserting into data model table. <br>
- <br>
-query = f''' <br>
-WITH `Excel_Upload` AS (
-SELECT <br>
-audit_id AS audit_id, <br>
-audit_id AS answer_update_audit_id, <br>
-MAX(CASE WHEN question_id = 157311 THEN answer END) AS `excel_path` <br>
-FROM `fvf_combined` AS t1 <br>
-WHERE fvf_main_form_id = 8850 AND deleted_at = 0 <br>
-GROUP BY audit_id <br>
-) <br>
-SELECT * FROM `Excel_Upload`  <br>
-WHERE audit_id = {audit_id}; <br>
-''' <br>
- <br>
-audit_data = ManEx_query_executor.call_runitme_data(query, rows = 1) <br>
- <br>
-headers_column = { <br>
-"first_name" : "first_name", <br>
-"last_name" : "last_name", <br>
-"employee_id" : "employee_id", <br>
-"company_name": "company_name", <br>
-"date_of_joining": "date_of_joining" <br>
- <br>
-} <br>
- <br>
-ManEx.upload_excel_to_table(  <br>
-    query_result = audit_data,  <br>
-    table = "data_model_1",  <br>
-    column_mapping = headers_column <br>
-    ) <br>
-</td>
-<td>This sample takes excel sheet from a just filled form <br>
-    & submit the data into data_model<br>
-</td>
-</tr>
+
 
 
 

@@ -273,7 +273,7 @@ PHP;
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <a href="<?= site_url(); ?>admin/data_api" class="btn btn-secondary">
+                                <a href="<?= site_url(); ?>admin/data_api_builder" class="btn btn-secondary">
                                     Cancel
                                 </a>
                             </div>
@@ -310,7 +310,7 @@ PHP;
                                     // if($value->user_id == $this->user_id)
                                     // {
                                     ?>
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api_builder?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                     <?php
                                     // }
