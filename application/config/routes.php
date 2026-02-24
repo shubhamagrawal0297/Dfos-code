@@ -57,7 +57,10 @@ $route['admin/user/csv_upload'] = 'admin/user/UserController/userCSVupload';
 $route['admin/user/insert/csv'] = 'admin/user/UserController/userInsertCSV';
 $route['admin/user/profile'] = 'admin/user/UserController/profile_edit';
 $route['admin/user/inactive-account/(:any)'] = 'admin/user/UserController/inactiveAccount/$1';
-$route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
+
+//$route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
+$route['admin/user/profile/store'] = 'admin/user/UserNewController/profile_store';//@kiran@24022026newvapt2026
+
 $route['admin/user/profile/removeImage'] = 'admin/user/UserController/remove_image';
 $route['admin/user/mapuser/store'] = 'admin/user/UserController/mapuserStore';
 
@@ -3608,7 +3611,8 @@ $route['api/v3/question-info-web-view'] = "api/v3/formviaform/FormQuestionNewCon
 $route['api/v3/things-connect/combined/oee/data'] = 'api/v3/things_connect/ThingsConnectReportController/combinedOEEData';
 // @maulik@30092024 ##changePasswordNewForm
 $route['admin/user/change-password'] = "admin/user/UserController/changePassword";
-$route['admin/user/change-password-store'] = "admin/user/UserController/changePasswordStore";
+//$route['admin/user/change-password-store'] = "admin/user/UserController/changePasswordStore";
+$route['admin/user-new/change-password-store'] = "admin/user/UserNewController/changePasswordStore";//@kiran@24022026newvapt2026
 
 //@kiran@01102024
 $route['api/v3/module-list'] = 'api/v3/formviaform/ModuleControllerApi/moduleList';
