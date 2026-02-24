@@ -898,9 +898,11 @@
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     <i class="la la-times"></i> Close
                 </button>
+                <?php if($allowQuestionCreation){ ?>
                 <button type="button" class="btn btn-primary save-infosettings-btn" data-form-id="settingsForm_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
                     <i class="la la-save"></i> Save Settings
                 </button>
+                <?php } ?>
             </div>
         </div>
     </div>
@@ -1007,6 +1009,17 @@ $(document).on('click', '.enableAttachment', function() {
         $('.emageAttachmentVal').hide();
         $('.emageAttachmentVal').find('input').prop('checked', false);
         $('.emageAttachmentVal').find('input').prop('disabled', true);
+    }
+});
+
+$(document).on('click', '#image_attachment', function() {
+    if ($(this).prop('checked')) {
+        $('.mandatory_image').show();
+        $('.mandatory_image').find('input').prop('disabled', false);
+    } else {
+        $('.mandatory_image').hide();
+        $('.mandatory_image').find('input').prop('checked', false);
+        $('.mandatory_image').find('input').prop('disabled', true);
     }
 });
 
