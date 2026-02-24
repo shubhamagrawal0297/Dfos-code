@@ -230,6 +230,14 @@ if ($mainform_data->is_secondary == '1') {
                             <?php endif;?>
                             <!-- end@kiran -->
 
+                            <!-- //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user. -->
+                            <?php if($mainform_data->is_secondary == 1):?>
+                            <div class="form-group m-form__group col-md-3" style="padding-top: 15px;">
+                                <input type="checkbox" class="checkbox" <?= $mainform_data->allow_main_auditor_secondary_edit == '1' ? 'checked' : ''; ?> name="allow_main_auditor_secondary_edit">&nbsp;<span title="This flag determines whether to allow main form auditor to edit secondary form audit data (1: as allowed, 0: as disabled).">Allow Main Form Auditor Secondary Audit Edit</span> &emsp;
+                            </div>
+                            <?php endif;?>
+                            <!-- end@kiran -->
+
                         </div>
                         <div class="col-12 row mt-3" style="<?= $display; ?>">
                             <div class="form-group m-form__group col-md-12">
