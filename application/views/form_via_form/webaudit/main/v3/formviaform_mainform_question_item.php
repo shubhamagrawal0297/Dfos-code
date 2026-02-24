@@ -1413,7 +1413,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     >
                                     <span class="scantoapi-success-icon"
                                         id="scantoapi_icon_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                        style="display: <?= htmlspecialchars($queAnswer) != '' ? 'block' : 'none'; ?>;">
+                                        style="display:none;">
                                         ✓
                                     </span>
                                 </div>
