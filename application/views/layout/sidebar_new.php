@@ -351,7 +351,7 @@ if($module_id){
                                             <img class="" src="<?= site_url()?>assets/image_used/status.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">BOT API</span>
+                                        <span class="m-menu__link-text">BOT Configuration</span>
                                     </a>
                                 </li>
                                 <!-- end@maulik -->
