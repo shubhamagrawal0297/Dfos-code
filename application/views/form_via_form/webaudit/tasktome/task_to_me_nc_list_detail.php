@@ -189,7 +189,7 @@
 								<?php } ?>
 								<!--@end -->
 								<th><?= $dynamic_labels->app_question ?></th>
-								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
+								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 									<th><?= $dynamic_labels->app_answer ?></th>
 								<?php } ?>
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -274,7 +274,7 @@
 									</td>
 									
 									<!-- @uditprajapati@13062024-Add answer column in table -->
-									<?php if($data->answer) {?>
+									<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 									<?= $data->answer ?>
 									</td>
@@ -526,11 +526,11 @@
 			lengthChange: false,
 			ordering: false,
 			scrollX: true,
-			//scrollY: 400,
+			scrollY: 400,
 			scrollCollapse: true,
 			autoWidth: false,
 			fixedColumns: {
-				left: 3
+				left: 2
 			},
 			columnDefs: [
 				{ 
