@@ -351,7 +351,7 @@ if($module_id){
                                             <img class="" src="<?= site_url()?>assets/image_used/status.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">BOT API</span>
+                                        <span class="m-menu__link-text">BOT Configuration</span>
                                     </a>
                                 </li>
                                 <!-- end@maulik -->
@@ -440,7 +440,7 @@ if($module_id){
                                             <img class="" src="<?= site_url()?>assets/image_used/more-square.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">Data API</span>
+                                        <span class="m-menu__link-text">Data API Builder</span>
                                     </a>
                                 </li>
                                 <?php
@@ -454,7 +454,7 @@ if($module_id){
                                             <img class="" src="<?= site_url()?>assets/image_used/sound.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">External BOT API</span>
+                                        <span class="m-menu__link-text">BOT API Builder</span>
                                     </a>
                                 </li>
                                 <!-- @bhavesh22092025 End  -->

@@ -97,13 +97,16 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width: 100%;">
+                <div class="m-portlet__head-title float-left">
                     <span class="m-portlet__head-icon m--hide">
                         <i class="la la-gear"></i>
                     </span>
                     <h3 class="m-portlet__head-text">
                         BOT External API
                     </h3>
+                </div>
+                <div class="button-div float-right">
+                    <a href="<?= site_url('query/view_file/manex'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Manex Doc</strong></a>
                 </div>
             </div>
         </div>

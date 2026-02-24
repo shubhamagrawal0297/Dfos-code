@@ -27,7 +27,7 @@ class DataApiController extends CI_Controller
     public function dataAPI()
     {
         $canAccessThis = true;
-        if($this->user_role == 7)
+        if($this->user_role != 2)
         {
             $canAccessThis = false;
             $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
@@ -2243,8 +2243,8 @@ PHP;
     // @mitesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        //$mainForm = $this->Sitefunction->fetchData("form_via_form_main_forms", ["company_id" => $this->company_id, "is_secondary"=>0, 'fvf_main_form_name !='=>'', "deleted_at"=>"0000-00-00 00:00:00"], "fvf_main_form_id,fvf_main_form_name", "fvf_main_form_id", "DESC");
-        //$data['mainForm'] = $mainForm;
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+        
         $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
         
         $this->load->view("module/module_new/query_builder", $data);
@@ -2284,6 +2284,8 @@ PHP;
 
     public function generateQuery()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+
         if ($this->input->is_ajax_request()) {
 
             $mainFormId         = $this->input->post('main_form');
@@ -2684,6 +2686,8 @@ PHP;
 
     public function runQuery()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+
         $this->ci =& get_instance();
         $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
 
@@ -2770,6 +2774,51 @@ PHP;
 
     // @Nilesh@19022026#access file if user can login 
     public function view_file($filename) {
+        if($filename == 'manex') {
+            $canAccessThis = true;
+            if($this->user_role != 2)
+            {
+                $canAccessThis = false;
+                $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+                if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+                {
+                    $canAccessThis = true;
+                }
+
+            }
+            
+            if(!$canAccessThis)
+            {
+                show_error('Access Forbidden', 403);
+                exit;
+            }
+        }
+
+        if($filename == 'api') {
+            $canAccessThis = true;
+            if($this->user_role != 2)
+            {
+                $canAccessThis = false;
+                $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+                if($specialAccess && isset($specialAccess->can_access_data_api) && $specialAccess->can_access_data_api == 1)
+                {
+                    $canAccessThis = true;
+                }
+
+            }
+            
+            if(!$canAccessThis)
+            {
+                show_error('Access Forbidden', 403);
+                exit;
+            }
+        }
+
+        if(in_array($filename, array('ems', 'filter', 'iot'))) {
+            $this->UrlAccessModel->canAcessSettings([2,7]); 
+        }
+        
+
         // 1. Check if user is logged in
         // Adjust 'is_logged_in' to whatever key you use in your session
 
@@ -2782,7 +2831,9 @@ PHP;
         $allowed_files = [
             'ems'    => 'DFOS_EMS_Query',
             'filter' => 'DFOS_Filter_Query',
-            'iot'    => 'DFOS_IoT_Query'
+            'iot'    => 'DFOS_IoT_Query',
+            'api'    => 'DfOS_API',
+            'manex'  => 'DfOS_ManEx'
         ];
 
         $this->load->view("module/module_new/query_bilder/".$allowed_files[$filename]);
