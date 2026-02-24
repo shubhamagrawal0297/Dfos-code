@@ -234,7 +234,7 @@ class UrlAccessModel extends CI_Model
     }
 
     //@kiran@24022026#newvapt2026 - Check workflow access
-    private function validateFormAccess($form_id)
+    public function validateFormAccess($form_id)
     {
         $form_id = (int)$form_id;
 
@@ -247,13 +247,11 @@ class UrlAccessModel extends CI_Model
         $this->load->model('FormViaFormMainModel');
 
         // 1️⃣ Get requested form
-        $form = $this->db
-            ->select('fvf_main_form_id,linked_main_form,clone_reference_id')
+        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id')
             ->where('fvf_main_form_id', (int)$form_id)
             ->limit(1)
             ->get('form_via_form_main_forms')
             ->row();
-
         if (!$form) {
             show_404();
             exit;
