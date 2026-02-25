@@ -1137,6 +1137,21 @@ $this->load->view("layout/header");
                         //end@kiran
                         // @maulik@30082024 ##userpersona
                         var isCloneAvailable = `<?= $isCloneAvailable ? true : false; ?>`;
+                        <?php
+                        if($_SERVER['HTTP_HOST'] == HERO_URL)
+                        {
+                            ?>
+                            if(row.workflow_approve_status == 1 || row.workflow_approve_status == 2)
+                            {
+                                isCloneAvailable = true;
+                            }
+                            else
+                            {
+                                isCloneAvailable = false;
+                            }
+                            <?php
+                        }
+                        ?>
                         var isViewIconAvailable = `<?= $isViewIconAvailable ? true : false; ?>`;
                         var isScheduleIconAvailable = `<?= $isScheduleIconAvailable ? true : false; ?>`;
                         var isViewControlsAvailable = `<?= $isViewControlsAvailable ? true : false; ?>`
@@ -1378,10 +1393,14 @@ $this->load->view("layout/header");
                         var refvar = '<?= $refvar; ?>';
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let reference_id = row.clone_reference_id;
+
+                        var version = parseFloat(data);
+                        version = (version % 1 === 0) ? version : version;
+
                         if (data > 0 && refvar == 0) {
-                            return '<a href="<?= site_url(); ?>admin/formviaform/gui/flow?reference_form_id=' + fvf_main_form_id + '" class="display_version">Version ' + parseFloat(data).toFixed(1) + '</a>';
+                            return '<a href="<?= site_url(); ?>admin/formviaform/gui/flow?reference_form_id=' + fvf_main_form_id + '" class="display_version">Version ' + version + '</a>';
                         } else if (data > 0 && refvar == 1) {
-                            return '<span class="display_version">Version ' + parseFloat(data).toFixed(1) + '</span>';
+                            return '<span class="display_version">Version ' + version + '</span>';
                         } else {
                             return '<a href="javascript:void(0)"></a>';
                         }
