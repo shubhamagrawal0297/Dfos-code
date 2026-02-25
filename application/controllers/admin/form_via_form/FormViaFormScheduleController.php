@@ -38,6 +38,9 @@ class FormViaFormScheduleController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $screen_type = $this->input->get("type");
 
         $fvf_schedule_id = $this->input->get("id");
@@ -88,6 +91,10 @@ class FormViaFormScheduleController extends CI_Controller
         $fvfOverdueReminderUsers = $this->input->post("fvf_overdue_reminder_users");
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+        
         $fvf_schedule_type = $this->input->post("fvf_schedule_type");
         $fvf_schedule_users = $this->input->post("fvf_schedule_users");
         $fvf_overdue_reminder_users = $fvfOverdueReminderUsers ? (trim(implode(',', $fvfOverdueReminderUsers), ',')) : '';
