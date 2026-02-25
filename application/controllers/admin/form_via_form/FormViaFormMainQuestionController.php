@@ -1529,6 +1529,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('error', 'Delete error.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($section_data->fvf_main_form_id);
+
         $is_deleted = $this->FormViaFormMainModel->deleteQuestionsFromSection($fvf_section_id, $section_data->fvf_main_form_id);
         $delete_section = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $fvf_section_id, $delete_section);
@@ -1948,6 +1952,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         //added is_checksheet_display_type,is_checksheet_question,checksheet_masking_name #vipin@27mar2023
         //added fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time #vipin@04Apr2023
         //added is_enable_deep_link,android_package,ios_package,web_package,android_screen_package  #vipin@21Apr2023
@@ -2247,6 +2254,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             die;
         endif;
         //End
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
 
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show")[0] ?? "";
 
@@ -5424,6 +5434,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             die;
         endif;
         //End
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($formId);
 
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {

@@ -36,6 +36,9 @@ class FormCloneNewController extends CI_Controller {
 
         $fvf_main_form_id = $this->input->post('form_id');
         $selectType = $this->input->post('select_option');
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
         
         //Clone workflow to diffrent module
         $clone_destination = $this->input->post('clone_destination');

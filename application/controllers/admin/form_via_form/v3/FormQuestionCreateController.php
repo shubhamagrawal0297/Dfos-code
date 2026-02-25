@@ -392,8 +392,10 @@ class FormQuestionCreateController extends CI_Controller {
             return;
         }
         
-        // Validate module access if needed
-        // $this->UrlAccessModel->validateModuleAccess();
+        $qnData = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "fvf_main_form_id,fvf_main_field_id,fvf_main_field_name,fvf_main_field_type")[0] ?? "";
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($qnData->fvf_main_form_id);
         
         $deleteUp = ["deleted_at" => CURRENT_DATETIME];
         
@@ -414,7 +416,7 @@ class FormQuestionCreateController extends CI_Controller {
                     "table_name" => "form_via_form_main_fields",
                     "table_id" => $question_id,
                     "log_type" => 'fvf_question_delete',
-                    "existing_entry" => null
+                    "existing_entry" => json_encode($qnData)
                 ];
                 $this->ActivityLogModel->log_activity($logData);
                 
