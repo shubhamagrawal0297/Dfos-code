@@ -154,6 +154,7 @@ Task : Popup view for section setting
         </div>
         <!-- end -->
     </div>
+    <?php if($allowQuestionCreation) { ?>
     <div class="m-portlet__foot m-portlet__foot--fit">
 		<div class="m-form__actions text-left">
 			<div class="row">
@@ -166,6 +167,7 @@ Task : Popup view for section setting
 			</div>
 		</div>
 	</div>
+    <?php } ?>
 </form>
 <script type="text/javascript">
     $(document).ready(function() {

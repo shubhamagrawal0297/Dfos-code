@@ -342,6 +342,16 @@
                                                             </span>
                                                             &nbsp; NA &nbsp;&nbsp;&nbsp;
                                                         </div>
+                                                        <!-- //@mitesh@24022026#NotAuditedButton -->
+                                                        <div class="col-md-3 border">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_not_audited" value="1" <?= ($qvalue->show_external_view_flag == 1 && isset($qvalue->is_not_audited) && $qvalue->is_not_audited == 1) ? "checked" : ''; ?>>
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            &nbsp; Not Audited &nbsp;&nbsp;&nbsp;
+                                                        </div>
                                                         <div class="col-md-3 border">
                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                 <label class="round-switch">
@@ -477,6 +487,13 @@
                                                         <div class="form-group">
                                                             <label class="form-label"> NA Label </label>
                                                             <input class="form-control m-input" type="text" value="<?= isset($qvalue->fvf_main_field_na_name) ? $qvalue->fvf_main_field_na_name : 'NA'; ?>" name="question_na" placeholder="Enter NA Label">
+                                                        </div>
+                                                    </div>
+                                                    <!-- //@mitesh@24022026#NotAuditedButton -->
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label"> Not Audited Label </label>
+                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue->fvf_main_field_not_audited_name) ? $qvalue->fvf_main_field_not_audited_name : 'Not Audited'; ?>" name="question_not_audited" placeholder="Enter Not Audited Label">
                                                         </div>
                                                     </div>
                                                     <!-- @shraddha@15062024 - add new field Number Value --->
@@ -898,9 +915,11 @@
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     <i class="la la-times"></i> Close
                 </button>
+                <?php if($allowQuestionCreation){ ?>
                 <button type="button" class="btn btn-primary save-infosettings-btn" data-form-id="settingsForm_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
                     <i class="la la-save"></i> Save Settings
                 </button>
+                <?php } ?>
             </div>
         </div>
     </div>
@@ -1007,6 +1026,17 @@ $(document).on('click', '.enableAttachment', function() {
         $('.emageAttachmentVal').hide();
         $('.emageAttachmentVal').find('input').prop('checked', false);
         $('.emageAttachmentVal').find('input').prop('disabled', true);
+    }
+});
+
+$(document).on('click', '#image_attachment', function() {
+    if ($(this).prop('checked')) {
+        $('.mandatory_image').show();
+        $('.mandatory_image').find('input').prop('disabled', false);
+    } else {
+        $('.mandatory_image').hide();
+        $('.mandatory_image').find('input').prop('checked', false);
+        $('.mandatory_image').find('input').prop('disabled', true);
     }
 });
 

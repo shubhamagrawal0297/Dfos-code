@@ -6752,6 +6752,13 @@ class DashboardController extends CI_Controller
     // @mitesh@01122025#DepartmentSorting
     public function dashboardModuleNewDesign() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
     {
+        //@kiran@23022026 - IF logged in user have theme type 1(OLD) then change it to 2(NEW) for dashboard module listing screen Expect Hero server
+        if($this->selected_theme != 2 && $_SERVER['HTTP_HOST'] != HERO_URL){
+            $this->session->set_userdata("theme_type", 2);
+            $this->selected_theme = 2;
+        }
+        //end@kiran@23022026
+        
         if($this->selected_theme == 2)
         {
             #@mitesh@11122025#DashboardHighlights

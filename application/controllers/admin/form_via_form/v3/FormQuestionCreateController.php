@@ -29,6 +29,7 @@ class FormQuestionCreateController extends CI_Controller {
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+        $this->group_id = $this->session->userdata("is_user_logged_in")['group_id'];
 
         $isAdmin = $this->User->checkModuleAdmin();
         if (!$isAdmin):
@@ -52,12 +53,21 @@ class FormQuestionCreateController extends CI_Controller {
         
         $questions = $this->getQuestions($form_id,$section_id);
 
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        //end@kiran@20022026
+
         $data = array();
         $data['form_id'] = $form_id;
         $data['section_id'] = $section_id;
         $data['formData'] = $formData;
         $data['sectionData'] = $sectionData;
         $data['existing_questions'] = $questions;
+        $data['allowQuestionCreation'] = $allowQuestionCreation;
         $this->load->view('form_via_form/main/new/v3/question_create_v3',$data);
     }
 
@@ -79,7 +89,7 @@ class FormQuestionCreateController extends CI_Controller {
         $this->db->where('deleted_at', 0);
         $this->db->where('fvf_main_field_id !=',$notID);
         $this->db->where('is_hide_question',0);
-        $this->db->where_in('fvf_main_field_type',['Api','DrillDown']);
+        $this->db->where_in('fvf_main_field_type',['Api','DrillDown','Dropdown']);
         $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");
         $query = $this->db->get();
         return $query->result();
@@ -131,6 +141,14 @@ class FormQuestionCreateController extends CI_Controller {
             $sections = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_main_form_id" => $question_data->fvf_main_form_id,"fvf_section_id !=" => $question_data->fvf_section_id,"deleted_at" => 0), "fvf_section_id,fvf_section_name");
         }
         //end@kiran@20012026#conditionalsectionopen
+
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        //end@kiran@20022026
         
         // Prepare data for template
         $data = [
@@ -143,6 +161,7 @@ class FormQuestionCreateController extends CI_Controller {
             'formData' => $formData,
             'sections' => $sections,
             'allow_next_section_selection' => $allow_next_section_selection,
+            'allowQuestionCreation' => $allowQuestionCreation,
         ];
         
         // Load the specific settings template
@@ -266,6 +285,14 @@ class FormQuestionCreateController extends CI_Controller {
 
         // Drilldown Answer type related tab
         $aPIDataTabStyle = $question_data->fvf_main_field_type == 'DrillDown' ? true : false; 
+
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        //end@kiran@20022026
         
         // Load the common modal layout
         $modal_data = [
@@ -278,6 +305,7 @@ class FormQuestionCreateController extends CI_Controller {
             'Esgflags' => $Esgflags ?? [],
             'question_tags' => $question_tags ?? [],
             'ncapprovers' => $ncapprovers ?? [],
+            'allowQuestionCreation' => $allowQuestionCreation,
         ];
 
         echo $this->load->view('form_via_form/main/new/v3/information_modal_layout', $modal_data, TRUE);
@@ -1077,6 +1105,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'esg_report_flag' => $postData['esg_report_flag'] ?? NULL,
                 'fvf_main_field_nc_name' => $postData['question_nc'] ?? NULL,
                 'fvf_main_field_na_name' => $postData['question_na'] ?? NULL,//@mitesh@19022026#NaLabelDynamic
+                'fvf_main_field_not_audited_name' => $postData['question_not_audited'] ?? NULL,//@mitesh@24022026#NotAuditedButton
                 'number_value_label' => $postData['number_value_label'] ?? NULL,
                 'answer_remark_label' => $postData['answer_remark_label'] ?? NULL,
                 'repeat_question_label' => $postData['repeat_question_label'] ?? NULL,
@@ -1096,12 +1125,12 @@ class FormQuestionCreateController extends CI_Controller {
                 'fvf_main_question_specification_fifth' => $postData['question_specification5'] ?? NULL,
                 'drilldown_api' => $postData['drilldown_api'] ?? NULL,
                 'drilldown_relational_qn_id' => $postData['drilldown_relational_qn_id'] ?? NULL,
-                'is_nc_flag' => isset($postData['is_nc_flag']) ? 1 : 0,
+                'is_nc_flag' => isset($postData['is_question_nc']) ? 1 : 0,
                 'is_nc_hold' => isset($postData['is_nc_hold']) ? 1 : 0,
-                'is_answer_remark' => isset($postData['is_answer_remark']) ? 1 : 0,
+                'is_answer_remark' => isset($postData['is_question_remark']) ? 1 : 0,
                 'is_answer_remark_required' => isset($postData['is_answer_remark_required']) ? 1 : 0,
-                'is_improvement' => isset($postData['is_improvement']) ? 1 : 0,
-                'is_rnc' => isset($postData['is_rnc']) ? 1 : 0,
+                'is_improvement' => isset($postData['is_question_improvement']) ? 1 : 0,
+                'is_rnc' => isset($postData['is_question_rnc']) ? 1 : 0,
                 'is_critical_point_mapping' => isset($postData['is_critical_point_mapping']) ? 1 : 0,
                 'show_external_view_flag' => isset($postData['show_external_view_flag']) ? 1 : 0,
                 'image_attachment' => isset($postData['image_attachment']) ? 1 : 0,
@@ -1126,6 +1155,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_energy_difference_report' => isset($postData['is_energy_difference_report']) ? 1 : 0,
                 'is_submit_onselect' => isset($postData['is_submit_onselect']) ? 1 : 0,
                 'is_na' => isset($postData['is_na']) ? 1 : 0,
+                'is_not_audited' => isset($postData['is_not_audited']) ? 1 : 0,//@mitesh@24022026#NotAuditedButton
                 'is_countermeasure_required' => isset($postData['is_countermeasure_required']) ? 1 : 0,
                 'is_targetdate_required' => isset($postData['is_targetdate_required']) ? 1 : 0,
                 'is_qrcode_answer' => isset($postData['is_qrcode_answer']) ? 1 : 0,

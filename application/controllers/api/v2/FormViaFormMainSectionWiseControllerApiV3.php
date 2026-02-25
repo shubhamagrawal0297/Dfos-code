@@ -1183,11 +1183,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if(in_array($value->fvf_main_field_type,["no_answer_type","SpecialBarcode","Attachment"])) $is_continue = null;
                             if($is_process_termination == 1) $is_continue = null;
                             if($value->is_na) $is_continue = null;
+                            if($value->is_not_audited) $is_continue = null; //@mitesh@24022026#NotAuditedButton
                             if($is_continue) continue;
                         endif;
                         if($value->is_na):
                             $value->answer = "";
                             $value->answer_remark = ""; //@kiran@17032025 - Bug - In NPD, Questions/Fields in the database and report shows the remark but in attachment it shows NA in report and blank in db. However while auditing if NA is selected remark and attachment are removed.
+                            $value->audit_temp_image = "";
+                        endif;
+
+                        //@mitesh@24022026#NotAuditedButton
+                        if($value->is_not_audited):
+                            $value->answer = "";
                             $value->audit_temp_image = "";
                         endif;
 
@@ -1245,6 +1252,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "answer_number_value"=>$value->answer_number_value ?? null,
                             "answer_attachment"=>$value->answer_attachment ?? null, // @maulik@21062024 - answer-attachment
                             "is_na"=>$value->is_na ? 'NA' : null,
+                            "is_not_audited"=>$value->is_not_audited ? 'Not Audited' : null, //@mitesh@24022026#NotAuditedButton
                             "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
                             "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
                             //"created_at"=>CURRENT_DATETIME,//@kiran@30052024 - Created_at only add on insert data

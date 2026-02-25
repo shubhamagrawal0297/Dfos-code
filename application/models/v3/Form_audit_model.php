@@ -446,6 +446,7 @@ class Form_audit_model extends CI_Model
                 endif;
             endif;
         endif;
+        
         // 🔹 ACTIVITY TYPE 2 (Drafts)
         if ($arg->activity_type == 2):
             // If section-wise:
@@ -648,7 +649,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users,f.allow_main_auditor_secondary_edit, a.linked_mainaudit_id'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -658,6 +659,16 @@ class Form_audit_model extends CI_Model
             return false;
         }
         $auditData = $query->row();
+
+        //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
+        $allow_mainauditor_secondary_edit = false;
+        if($auditData->allow_main_auditor_secondary_edit == 1 && $auditData->linked_mainaudit_id){
+            $mainAuditData = $this->db->select('user_id')->from('form_via_form_main_audits')->where('fvf_main_audit_id', $auditData->linked_mainaudit_id)->limit(1)->get()->row();
+            if($mainAuditData->user_id == $arg->user_id){
+                $allow_mainauditor_secondary_edit = true;
+            }
+        }
+        //end@kiran@18022026#allowmainauditorsecondaryedit
 
         $sections = $this->getAuditedSections($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id, $arg->fvf_section_id , $arg->fvf_main_ans_id);
         if (!$sections) :
@@ -830,8 +841,8 @@ class Form_audit_model extends CI_Model
                 $value->is_edit_icon = $is_edit_icon_new;
                 // add Bluetooth @kiran@29012024 //@kiran@16052025 - Improvement - Linked answer type answer edit enable
                 //@kiran@03052024 - Edit icon auditor condition based on answers table user_id
-                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment","Linked");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment
-                if ($arg->user_id != $value->user_id && !$arg->is_supplier_report) :
+                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment","Linked");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment //@kiran@18022026#allowmainauditorsecondaryedit
+                if ($arg->user_id != $value->user_id && !$arg->is_supplier_report && !$allow_mainauditor_secondary_edit) :
                     $value->is_edit_icon = "0";
                 endif;
                 if (!in_array($value->fvf_main_field_type, $edit_arr)) :
@@ -930,6 +941,11 @@ class Form_audit_model extends CI_Model
 
                 $value->is_na = $value->is_na ?? '0';
                 $value->answer = $value->is_na ? $value->is_na : $value->answer;
+
+                //@mitesh@24022026#NotAuditedButton
+                $value->is_not_audited = $value->is_not_audited ?? '';
+                $value->answer = $value->is_not_audited ? $value->is_not_audited : $value->answer;
+
                 // @Maulik @17Apr2024 add is_task_release_btn in audit detail api
                 $value->is_task_release_btn = 0;
                 if ($value->is_nc_hold) :
@@ -1171,7 +1187,8 @@ class Form_audit_model extends CI_Model
     function getAuditedQuestions($audit_id, $section_id, $section_repeat_id = null, $arg = null)
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
-        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        //@mitesh@24022026#NotAuditedButton- a.is_not_audited added in select
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
         //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');

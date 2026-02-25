@@ -38,6 +38,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->module_name = $this->session->userdata("is_user_logged_in")['module_name'];
         $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
         $this->department = isset($this->session->userdata("is_user_logged_in")['department']) ? $this->session->userdata("is_user_logged_in")['department'] : "";
+        $this->group_id = $this->session->userdata("is_user_logged_in")['group_id'];
     }
 
     /** New Design **/
@@ -119,6 +120,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $global_tag_id = $this->input->post("global_tag_id");
         $question_nc = $this->input->post("question_nc");
+        $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
+        $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -299,6 +302,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_name" => trim($qvalue),
                     "fvf_main_field_info" => $question_info[$key][$qkey] ? $question_info[$key][$qkey] : '',
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
+                    "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
+                    "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -568,6 +573,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_name" => trim($qvalue),
                     "fvf_main_field_info" => $question_info[$key][$qkey] ? $question_info[$key][$qkey] : '',
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
+                    "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
+                    "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -1365,6 +1372,15 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
 
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        $data['allowQuestionCreation'] = $allowQuestionCreation;
+        //end@kiran@20022026
+
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){
             $this->load->view('form_via_form/main/new/form_via_form_main_field_sections_new', $data);
@@ -1391,6 +1407,16 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@kiran@10042025#sectionAnswerReferenceRequired
         $data["section_list"] = $this->Sitefunction->fetchData("form_via_form_main_sections", ["fvf_main_form_id" => $fvf_main_form_id, "fvf_section_id !=" => $fvf_section_id, "deleted_at" => "0000-00-00 00:00:00"], 'fvf_section_id,fvf_section_name');
         //end
+
+        //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
+        $allowQuestionCreation = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $this->group_id,
+            "screen_slug" => 'workflow_control',
+            "access_level_slug" => 'workflow_control_qscreate'
+        ));
+        $data['allowQuestionCreation'] = $allowQuestionCreation;
+        //end@kiran@20022026
+        
         $this->load->view('form_via_form/main/new/form_via_form_sectionSettings', $data);
     }
     // end
@@ -1937,7 +1963,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         // add is_approval_required #Maulik@15March2024
         // add is_min_max_sku #Vipin@29March2024
         // add answer_prefix #Maulik@01April2024
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
 
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query
 
@@ -2406,6 +2432,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $global_tag_id = $this->input->post("global_tag_id");
         $question_nc = $this->input->post("question_nc");
+        $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
+        $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -2521,7 +2549,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $is_energy_consumption_formula = $this->input->post("is_energy_consumption_formula");
         $is_energy_difference_report = $this->input->post("is_energy_difference_report");
         $is_submit_onselect = $this->input->post("is_submit_onselect");
-        $is_na = $this->input->post("is_na");
+        $is_na = $this->input->post("is_na"); //@mitesh@24022026#NotAuditedButton
+        $is_not_audited = $this->input->post("is_not_audited");
         $is_option_remark_required = $this->input->post("is_option_remark_required");
         $is_countermeasure_required = $this->input->post("is_countermeasure_required");
         $is_targetdate_required = $this->input->post("is_targetdate_required");
@@ -2697,6 +2726,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // "fvf_main_field_name" => trim($qvalue),
                 "fvf_main_field_info" => $question_info[$qkey] ? $question_info[$qkey] : '',
                 "fvf_main_field_nc_name" => $question_nc[$qkey],
+                "fvf_main_field_na_name" => $question_na[$qkey],//@mitesh@19022026#NaLabelDynamic
+                "fvf_main_field_not_audited_name" => $question_not_audited[$qkey],//@mitesh@24022026#NotAuditedButton
                 "fvf_main_field_mask_name" => $question_mask[$qkey],
 
                 "fvf_main_question_specification_first" => $question_specification1[$qkey] ? $question_specification1[$qkey] : '',
@@ -2777,6 +2808,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_energy_difference_report" => $is_energy_difference_report[$qkey] ? $is_energy_difference_report[$qkey] : NULL,
                 "is_submit_onselect" => $is_submit_onselect[$qkey] ? $is_submit_onselect[$qkey] : NULL,
                 "is_na" => $is_na[$qkey] ? $is_na[$qkey] : NULL,
+                "is_not_audited" => $is_not_audited[$qkey] ? $is_not_audited[$qkey] : NULL, //@mitesh@24022026#NotAuditedButton
                 "is_countermeasure_required" => $is_countermeasure_required[$qkey] ? $is_countermeasure_required[$qkey] : 0,
                 "is_targetdate_required" => $is_targetdate_required[$qkey] ? $is_targetdate_required[$qkey] : 0,
                 "is_nc_hold" => $is_nc_hold[$qkey] ? $is_nc_hold[$qkey] : NULL,

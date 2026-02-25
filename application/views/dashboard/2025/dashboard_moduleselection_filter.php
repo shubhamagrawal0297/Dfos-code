@@ -179,7 +179,7 @@
                                                         )" href="<?= $url ?>">
 
                                                     <div class="py-[10px] px-[10px] module-section">
-                                                        <img src="<?= $image_url; ?>" alt=""
+                                                        <img src="<?= $image_url; ?>?v=1" alt=""
                                                             style="float: left; width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
                                                         <div class="ml-[80px]">
                                                             <p class="text-[10px] lg:text-[14px] text-[#33343A] font-semibold w-[240px]"

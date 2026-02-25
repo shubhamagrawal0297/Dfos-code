@@ -247,7 +247,7 @@ $this->load->view("layout/header");
                                                         <?php endif; ?>
                                                         <!-- @maulik@01012025 ## new ui for module image selection -->
                                                         <div class="row mt-2">
-                                                            <div class="col-md-12">
+                                                            <div class="col-md-6">
                                                                 <div class="form-group">
                                                                     <label for="example-text-input" class="form-label">
                                                                         Module Image <span class="required_field">*</span>
@@ -261,14 +261,10 @@ $this->load->view("layout/header");
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                        <!-- end@maulik -->
-                                                        <!--@gunjan@11062024-add background color for module section -->
-                                                        <div class="row">
-                                                            <div class="col-md-12">
+                                                            <div class="col-md-6">
                                                                 <div class="form-group">
                                                                     <label class="form-label">Select color</label>
-                                                                    <input class="form-control m-input module_bgcolor col-md-1 p-0" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
+                                                                    <input class="form-control m-input module_bgcolor col-md-6 p-0" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
                                                                 </div>
                                                             </div>
                                                         </div>
