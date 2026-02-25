@@ -91,7 +91,7 @@
 	#sample_1 tbody td{
 		font-size: 14px;
 	}
-	.rowCheckbox {
+	.rowCheckbox, .selectAllCheckbox {
 		transform: scale(1.5);
 		margin: 5px;
 	}
@@ -173,7 +173,7 @@
 					<table id="sample_1" class="table table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 						<thead>
 							<tr>
-								<th><input type="checkbox" name="" class="rowCheckbox" id="selectAll"> All</th>
+								<th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
 								<!-- @gunjan@23072024 - fetch dynamic SKU and Resource name headers  -->
 								<!-- <?php if ($data->resource_name !== NULL && $data->resource_name !== '') { ?>
 								<th><?= $data->resource_label ?></th>
@@ -377,10 +377,21 @@
 <script>
 	//$('#approveAudit').on('click', function(e) {
 	function checkBox() {
+		//@bhavesh-25022026 Code modificaation for showing approval button
 		var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
 		var getCheckedBoxes = $(visibleRows)
 			.find('input.rowCheckbox')
 			.filter(':checked').length;
+
+		var visibleCheckboxes = $(visibleRows)
+									.find('input.rowCheckbox')
+									.length;
+		
+		if (visibleCheckboxes === 0) {
+			$('#selectAll').hide();
+		} else {
+			$('#selectAll').show();
+		}
 		
 		if (getCheckedBoxes === 0) {
 			$('#approvalButton').hide();
@@ -388,6 +399,11 @@
 			$('#approvalButton').show();
 		}
 
+		var total = $('input.rowCheckbox', visibleRows).length;
+		var checked = $('input.rowCheckbox:checked', visibleRows).length;
+
+		$('#selectAll').prop('checked', total > 0 && total === checked);
+		//@bhavesh-25022026 End Code modificaation for showing approval button
 		// $('#approvalButton').show();
 	}
 	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
@@ -561,30 +577,12 @@
 
 		table.columns.adjust();
 
-		function toggleSelectColumn() {
-
-			// Get only rows in current page
-			var visibleRows = table.rows({ page: 'current' }).nodes();
-
-			var visibleCheckboxes = $(visibleRows)
-				.find('input.rowCheckbox')
-				.length;
-
-			if (visibleCheckboxes === 0) {
-				//table.column(0).visible(false);
-				$('#selectAll').hide();
-			} else {
-				//table.column(0).visible(true);
-				$('#selectAll').show();
-			}
-		}
-
 		// Run on load
-		toggleSelectColumn();
+		checkBox();
 
 		// Run on pagination / search / filter
 		table.on('draw', function () {
-			toggleSelectColumn();
+			checkBox();
 		});
 		//@bhavesh-22022026 End Table column freeze and redesign
 	});
