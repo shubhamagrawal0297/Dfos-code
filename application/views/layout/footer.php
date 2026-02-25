@@ -115,6 +115,14 @@
 </body>
 <!-- end::Body -->
 
+<!-- @kiran@25022026#newvapt2026 - CSRF token for ajax requests -->
+<script>
+    $(document).ajaxSend(function(e, xhr, options) {
+        options.data += '&<?= $this->security->get_csrf_token_name(); ?>=' + '<?= $this->security->get_csrf_hash(); ?>';
+    });
+</script>
+<!-- end@kiran@25022026#newvapt2026 -->
+
 </html>
 <style>
 	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav>.m-menu__item .m-menu__submenu .m-menu__item.m-menu__item--active>.m-menu__heading .m-menu__link-text,
