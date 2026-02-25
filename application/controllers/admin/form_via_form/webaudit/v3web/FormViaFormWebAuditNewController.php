@@ -1185,6 +1185,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //print_r($marked_nc_type); die; 
         $is_na = $this->input->post("is_na");
 
+        // @mitesh@24022026#NotAuditedButton
+        $is_not_audited = $this->input->post("is_not_audited");
+
         $nc_id = $this->input->post('nc_id');
         //add is_secondary_audit,linked_mainaudit_id,previous_url for secondary form data submission #vipin@15may2023
         $is_secondary_audit = $this->input->post('is_secondary_audit');
@@ -1315,6 +1318,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $field_array['is_rnc'] = isset($is_rnc[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_rnc[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
 
                         $field_array['is_na'] = isset($is_na[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_na[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        // @mitesh@24022026#NotAuditedButton
+                        $field_array['is_not_audited'] = isset($is_not_audited[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_not_audited[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
 
                         $field_array['is_improvement'] = isset($is_improvement[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_improvement[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
 
@@ -2966,6 +2972,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $answer_remark = $this->input->post("answer_remark");
         $is_nc_marked = $this->input->post("is_nc_marked");
         $is_na = $this->input->post("is_na");
+
+        // @mitesh@24022026#NotAuditedButton
+        $is_not_audited = $this->input->post("is_not_audited");
+        
         $task_responsibility_id = $this->input->post("task_responsibility_id");
         $task_responsibility_id_workflow = $this->input->post('task_responsibility_id_workflow');
         $task_target_date = $this->input->post("task_target_date");
@@ -3037,6 +3047,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             "task_responsibility_id" => $task_responsibility_id,
             "is_nc_marked" => $is_nc_marked,
             "is_na" => $is_na,
+            "is_not_audited" => $is_not_audited, // @mitesh@24022026#NotAuditedButton
             "task_target_date" => $task_target_date,
             'answer_remark' => $answer_remark,
             "answer_image" => $answer_image,

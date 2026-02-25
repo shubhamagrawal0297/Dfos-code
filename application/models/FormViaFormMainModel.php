@@ -1971,7 +1971,7 @@ Class FormViaFormMainModel extends CI_Model
     public function getAnswerDataEditView($arg){
         /*$this->db->select("fvf_main_ans_id,answer,fvf_main_field_type,fvf_main_field_name,fvf_main_field_id,is_value as answer_material_value,is_nc_marked,task_responsibility_id,task_target_date,task_status");*/
         #@mitesh@30052025#EditAuditNcButton - Added fd.fvf_main_field_nc_name to get NC label dynamic
-        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment,fd.fvf_main_field_nc_name, fd.is_future_time,fd.fvf_main_field_na_name");
+        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment,fd.fvf_main_field_nc_name, fd.is_future_time,fd.fvf_main_field_na_name,fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans"); //@mitesh@24022026#NotAuditedButton - fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans these two column added in selection
         $this->db->from("form_via_form_main_audit_answers ans");
         $this->db->join("form_via_form_main_audits fa","fa.fvf_main_audit_id = ans.fvf_main_audit_id");
         $this->db->join("form_via_form_main_fields fd","fd.fvf_main_field_id = ans.fvf_main_field_id");

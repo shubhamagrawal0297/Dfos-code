@@ -14,7 +14,9 @@
         font-size: 14px;
         border-radius: 5px;
         cursor: pointer;
-        margin-left: 5px;
+
+        /* @mitesh@24022026#NotAuditedButton - Below css line commented */
+        /* margin-left: 5px; */ 
         line-height: 30px;
     }
 
@@ -103,6 +105,10 @@
         word-wrap: break-word;
     }
 </style>
+<?php
+//@mitesh@24022026#NotAuditedButton
+$mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fields:false;
+?>
 <div class="edit_view">
     <div class="detail_view">
         <p><strong>Question : </strong><?= $audit_data->fvf_main_field_name; ?></p>
@@ -731,10 +737,22 @@
                         <input id="is_na_id" name="is_na" type="hidden" value="0">
                         <span 
                             style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;"
-                            class="icon-flag NAMarked"
+                            class="icon-flag NAMarked na_button_<?= $audit_data->fvf_main_ans_id ?>"
                             onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')"><?=$audit_data->fvf_main_field_na_name?$audit_data->fvf_main_field_na_name:'NA'?>
                         </span>
                     <?php endif; ?>
+
+                    <!-- @mitesh@24022026#NotAuditedButton -->
+                    <?php
+                    if ($audit_data->is_not_audited || ($mainFormFields && isset($mainFormFields->is_not_audited) && $mainFormFields->is_not_audited == 1)) : ?>
+                        <input id="is_not_audited_id" name="is_not_audited" type="hidden" value="0">
+                        <span 
+                            style="display: <?= $audit_data->is_not_audited || (($mainFormFields && isset($mainFormFields->is_not_audited) && $mainFormFields->is_not_audited == 1))  ? 'block' : 'none' ?>;"
+                            class="icon-flag NotAuditedMarked not_audited_button_<?= $audit_data->fvf_main_ans_id ?>"
+                            onclick="return isNotAuditedMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')"><?=$audit_data->fvf_main_field_not_audited_name?$audit_data->fvf_main_field_not_audited_name:'Not Audited'?>
+                        </span>
+                    <?php endif; ?>
+                    <!-- end@mitesh@24022026#NotAuditedButton -->
                 </div>
                 
                 <?php //if($audit_data->is_nc_marked) { 
@@ -981,6 +999,13 @@
             Submit
         </button>
 
+        <!-- @mitesh@24022026#NotAuditedButton -->
+        <button type="button"
+                class="btn btn-danger m-btn m-btn--custom mt-3 float-lg-right mr-3"
+                data-dismiss="modal">
+            Cancel
+        </button>
+
     </form>
 </div>
 
@@ -1001,6 +1026,7 @@
 
     //@shraddha@24052024- custom form validation
     $("#submitQuestionForm").submit(function(event) {
+        console.log("IN");
         let fieldType = $("input[name=fvf_main_field_type]").val();
 
         if (fieldType == "Attachment") {
@@ -1037,9 +1063,12 @@
 
         $("#showErrMsg").html('');
         var isNAMarked = $("#is_na_id").val();
+        var isNotAuditedMarked = $("#is_not_audited_id").val();
         var r = $("#is_na_id").parents().eq(3).find($("input[type='radio']")).val();
 
-        if (isNAMarked == 0) {
+        if (isNAMarked == 0 && isNotAuditedMarked == 0) {
+            console.log("IN NA");
+
             $("#showErrMsg").css('display', 'block');
             var isChecked = false;
             if (currentQnAnswerType == 'Radio') {
@@ -1644,7 +1673,7 @@
                 $(this).removeAttr("data-custom-validation1"); // remove the  custom validation attribute
                 $(this).attr("required", "true"); // add 'required' attribute
             });
-
+            $(".not_audited_button_" + answer_id).css('pointer-events', 'all'); //@mitesh@24022026#NotAuditedButton
         } else {
             select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
             select_element.find('#is_nc_marked').val(0);
@@ -1766,6 +1795,190 @@
             $(thiselement).parents().eq(3).find('#radioId').val('');
             $(thiselement).css('pointer-events', 'all');
             /* end */
+            
+            $(".not_audited_button_" + answer_id).css('pointer-events', 'none');//@mitesh@24022026#NotAuditedButton
+        }
+    }
+
+    //@mitesh@24022026#NotAuditedButton
+    function isNotAuditedMarked(thiselement, answer_id) {
+        var select_element = $(thiselement).parent().parent();
+        var not_audited_value = select_element.find('#is_not_audited_id').val();
+        if (not_audited_value != 0) {
+            select_element.find('#is_not_audited_id').val(0);
+
+            select_element.find(".NotAuditedMarked").removeClass("active-icon"); //@shraddha@14052024 - enable NA
+            $(thiselement).parents().eq(3).find($("input[type='checkbox']")).removeAttr(
+                'disabled'); //@shraddha@14052024 - enable Checkbox
+            $(thiselement).parents().eq(3).find($("input[type='radio']")).removeAttr(
+                'disabled'); //@shraddha@14052024 - enable radiobutton
+            $(thiselement).parents().eq(3).find($("select[name='answer']")).removeAttr(
+                'disabled'); //@shraddha@14052024 - enable dropdown
+            $(thiselement).parents().eq(3).find($("input[type='date']")).removeAttr(
+                'disabled'); //@shraddha@14052024 - enable date
+            $(thiselement).parents().eq(3).find($("input[type='number']")).removeAttr(
+                'disabled'); //@shraddha@14052024 - enable Number field
+            $(thiselement).parents().eq(3).find($("input[type='text']")).removeAttr(
+                'disabled'); //@shraddha@20052024 - enable textarea box
+
+            $(thiselement).parents().eq(3).find($("#Textbox")).removeAttr(
+                'disabled');
+
+            $(thiselement).parents().eq(3).find($("select[id='questiondivSelectResource']")).removeAttr(
+                'disabled'); //@shraddha@14052024 - enable Resource dropdown
+
+            $(thiselement).parents().eq(3).find($("input[id='dateTimeQues']")).removeAttr(
+                'disabled'); //@shraddha@15052024-enable date-time
+            <?php if ($is_range == '1') { ?>
+                $('#vrange_slider').slider("enable"); //@shraddha@15052024-enable score
+            <?php } ?>
+
+            // $(thiselement).parents().eq(3).find($("input[type='number']")).removeAttr('disabled'); //@shraddha@14052024 - enable Number field for new one
+            // $(thiselement).parents().eq(3).find($("input[type='number']")).removeAttr('disabled'); //@shraddha@14052024 - enable Number field for new one
+
+            /*Disable all other options */
+            $(thiselement).parents().eq(2).css("background", "none");
+            $(thiselement).parents().eq(2).css("pointer-events", "all");
+            $(thiselement).parents().eq(3).find("[data-custom-validation1]").each(function() {
+                $(this).removeAttr("data-custom-validation1"); // remove the  custom validation attribute
+                $(this).attr("required", "true"); // add 'required' attribute
+            });
+            
+            $(".na_button_" + answer_id).css('pointer-events', 'all');
+            
+            //Hide remark text field if Not audited is not marked
+            hideShowRemark(false,false);
+            $(".icon-flag").css('pointer-events','all');
+        } else {
+            $(".icon-flag").not(select_element).css('pointer-events','none');
+            select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
+            select_element.find('#is_nc_marked').val(0);
+            select_element.find('#is_na_id').val(0);
+            select_element.find('#is_not_audited_id').val(1);
+
+            /*Number NA Question*/
+            $(thiselement).parents().find($("input[type='number']")).val('').attr('disabled', 'disabled');
+            $(thiselement).parents().find($("#Textbox")).val('').attr('disabled', 'disabled');
+
+            /*Dropdown NA Question*/
+            $(thiselement).parents().find($("select[id='dropdownAnswerType']")).val(
+                ''); //@shraddha@14052024 - deselect selected value
+            $(thiselement).parents().find($("select[id='dropdownAnswerType']")).prop('disabled',
+                true); //@shraddha@14052024 - disable selectbox
+
+            $(thiselement).parents().find($(".DynamicSelect")).prop('disabled',
+                true); // @Maulik
+
+            $('#select2-dropdownAnswerType-container').removeAttr(
+                'style'); // @Maulik @22052024 remove selected color when NA is selected
+            $('.responsbility-div-normal').hide();
+            $('select[name="task_responsibility_id"]').attr("required", false);
+
+            $(thiselement).parents().eq(2).find("select[name=task_responsibility_id]").val('').trigger('change');
+            
+            /*Checkbox NA Question*/
+            $(thiselement).parents().find($("input[type='checkbox']")).prop('checked',
+                false); //@shraddha@14052024 - uncheck Checkbox
+            $(thiselement).parents().find($("input[type='checkbox']")).not(':checked').attr('disabled',
+                true); //@shraddha@14052024 - disable Checkbox
+
+            // textbox NA question
+            $(thiselement).parents().find($("input[type='text']")).not("#answerRemark").val('').attr('disabled', 'disabled');
+
+            // date NA question
+            $(thiselement).parents().find($("input[type='date']")).val('').attr('disabled', 'disabled');
+
+            /*Radio NA Question*/
+            $(thiselement).parents().find($(".radi_ans")).css('background-color', 'rgb(238, 238, 238)').css('color',
+                'rgb(0, 0, 0)'); //@shraddha@14052024 - change color of radio
+            $(thiselement).parents().find($("input[type='radio']")).prop('checked',
+                false); //@shraddha@14052024 - uncheck radio button
+            $(thiselement).parents().find($("input[type='radio']")).not(':checked').attr('disabled',
+                true); //@shraddha@14052024 - disable radio button
+
+            /*Date NA Question*/
+            $(thiselement).parents().eq(3).find($("input[type='date']")).val(
+                ''); //dateId @shraddha@15052024--remove date val
+            $(thiselement).parents().eq(3).find($("input[type='date']")).attr('disabled',
+                'disabled'); //@shraddha@15052024--disable date
+
+            $(thiselement).parents().eq(3).find($("input[id='dateTimeQues']")).attr('disabled',
+                'disabled'); //@shraddha@17052024--disable date time
+
+            $(thiselement).parents().eq(3).find('#audit_temp_image_id' + answer_id).val('');
+            $(thiselement).parents().eq(3).find('#Textbox').attr('disabled',
+                'disabled'); //@shraddha@20052024 - disable textarea box
+            $(thiselement).parents().eq(3).find('#audit_temp_image_file_id' + answer_id).val('');
+            $(thiselement).parents().eq(3).find('#answer_file' + answer_id).val('');
+            $(thiselement).parents().eq(3).find('.cameraImagePreview' + answer_id).html('');
+            $(thiselement).parents().eq(3).find('number').attr('style', 'border-color:lightgray !important');
+            select_element.find(".NAMarked").removeClass("active-icon");
+            select_element.find(".NotAuditedMarked").addClass("active-icon");
+
+            // #M01 @maulik01072024 - remove selected attachment when NA is enabled in audit edit view
+            $(thiselement).parents().eq(3).find('#answer_image' + answer_id).val('');
+
+            $('#audit_temp_file_id' + answer_id).val('');
+            //end#M01
+
+            /*Disable all other options */
+            $(thiselement).parents().eq(2).css("background", "whitesmoke");
+            $('#forNAButton').css("background", "whitesmoke");
+
+            // $(thiselement).parents().eq(2).css("pointer-events", "none"); //@shraddha@14052024 - comment this line for enable NA option
+            // $(thiselement).parents().eq(3).find("input").prop('required',false);
+            $(thiselement).parents().eq(3).find("[required]").each(function() {
+                $(this).removeAttr("required"); // remove the 'required' attribute
+                $(this).attr("data-custom-validation1", "true"); // add a custom validation attribute
+            });
+
+            <?php if ($is_range == '1') { ?>
+                /*Score NA Question*/
+                var minval = $('#vrange_slider').data('slider').min;
+                $('#vrange_slider').slider('setValue', minval);
+                $('#vrange_slider').removeClass('slide_changed');
+                $('#vrange_slider').trigger('slideStart');
+
+                $('#vrange_slider').slider("disable"); //@shraddha@15052024-disable score
+            <?php } ?>
+
+            /*Resource NA Question*/
+            //@shraddha@15052024 - disable resource selectbox
+            $(thiselement).parents().eq(4).find($("select[id='questiondivSelectResource']")).prop('disabled', true);
+            //@shraddha@15052024 - deselect selected resource
+            $(thiselement).parents().eq(4).find($("select[id='questiondivSelectResource']")).val('').trigger('change');
+
+            $('.closeiconimage').closest('.col-md-4').remove();
+
+            //vipin@28Mar2024
+            $(thiselement).parents().eq(3).find('#dropdownAnswerType').val('').trigger('change');
+            $(thiselement).parents().eq(3).find('#Textbox').val('');
+            $(thiselement).parents().eq(3).find('#checkboxquestion').val('');
+            $(thiselement).parents().eq(3).find('#radioId').val('');
+            $(".na_button_" + answer_id).css('pointer-events', 'none');
+            $(thiselement).css('pointer-events', 'all');
+            /* end */
+
+            //show remark text field if Not audited is marked
+            hideShowRemark(true,true);
+        }
+    }
+
+    function hideShowRemark(show = true,required=true)
+    {
+        if(show)
+        {
+            $("#AnswerRemarkDiv").show().css('pointer-events','all')
+            $("#answerRemark").removeAttr('disabled');
+            if(required)
+            {
+                $("#answerRemark").attr('required',true);
+            }
+        }
+        else
+        {
+            $("#AnswerRemarkDiv").hide();
+            $("#answerRemark").attr('disabled',true).attr('required',false);
         }
     }
 </script>
@@ -2394,6 +2607,11 @@ if ($audit_data->is_nc_marked){
 <script>
     <?php if ($audit_data->is_na_ans == '1') { ?>
         isNAMarked($('.NAMarked'), '<?= $audit_data->fvf_main_ans_id ?>');
+    <?php } ?>
+
+    // @mitesh@24022026#NotAuditedButton
+    <?php if ($audit_data->is_not_audited_ans == '1') { ?>
+        isNotAuditedMarked($('.NotAuditedMarked'), '<?= $audit_data->fvf_main_ans_id ?>');
     <?php } ?>
 </script>
 

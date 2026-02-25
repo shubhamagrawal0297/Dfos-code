@@ -12,8 +12,8 @@ class Migration_Add_not_audited_flag_to_form_via_form_main_forms_table extends C
                 'is_not_audited' => array(
                     'type' => 'TINYINT',       // Column type
                     'constraint' => 1,       // Column length
-                    'null' => false,
-                    'default' => false,       // Optional: Default value
+                    'null' => true,
+                    'default' => 0,       // Optional: Default value
                     'comment' => 'is not audited flag', // Column comment
                     //'after' => 'is_na', // Column comment
                 ),
