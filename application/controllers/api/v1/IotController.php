@@ -444,12 +444,14 @@ class IotController extends REST_Controller {
 				LEFT JOIN alarms AS a ON a.alarm_id = tg.alarm_id
 				WHERE tg.alarm_id = ? 
 				AND FIND_IN_SET(?, tg.user_id)
-				AND tg.created_at BETWEEN ? AND ? 
+				AND DATE(tg.created_at) BETWEEN ? AND ? 
 				GROUP BY tg.id 
 				ORDER BY tg.created_at DESC" . $off_limit;
 
 		$res = $this->db->query($sql, [$alarm_id, $user_id, $from_date, $to_date]);
 		$alarm_notifications = $res->result();
+
+		// echo $this->db->last_query();exit;
 
 		if(!$alarm_notifications){
             $status = "error";

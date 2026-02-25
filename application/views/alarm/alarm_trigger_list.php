@@ -31,6 +31,16 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         right: 0 !important;
    	}
 
+    input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        transform: scale(1.5);
+        margin: 6px;
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+    
+
 </style>
 <div class="m-content">
 	<!-- #Maulik#15March2024 Add back button -->
@@ -267,7 +277,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         $('#sample_1').DataTable({ // Use DataTable (capital D)
             order: [],
             dom: 'fBrtlip',
-            // dom: '<"d-flex justify-content-between align-items-center mb-2"Bf>rtlip',
+            ordering: false,
             scrollX: true,
             buttons: [
                 //'excel'
