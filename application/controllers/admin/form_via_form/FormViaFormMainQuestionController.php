@@ -5950,6 +5950,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->criticalPointMapping = 0;
                     $data->is_na = 1;
                     $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
+                    $data->is_not_audited = 1;//@mitesh@25022026
+                    $data->fvf_main_field_not_audited_name = "Not Audited";//@mitesh@25022026
                     $data->is_answer_remark = 1;
                     $data->image_attachment = 1;
                     $data->show_external_view_flag = 1;
@@ -6446,6 +6448,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                         $data->is_na = 1;
                         $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
+                        $data->is_not_audited = 1;//@mitesh@25022026
+                        $data->fvf_main_field_not_audited_name = "Not Audited";//@mitesh@25022026
                         $data->is_answer_remark = 1;
                         $data->image_attachment = 1;
                         $data->show_external_view_flag = 1;
@@ -6540,6 +6544,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                         $data->is_na = 1;
                         $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
+                        $data->is_not_audited = 1;//@mitesh@25022026
+                        $data->fvf_main_field_not_audited_name = "Not Audited";//@mitesh@25022026
                         $data->is_answer_remark = 1;
                         $data->image_attachment = 1;
                         $data->show_external_view_flag = 1;
@@ -7805,7 +7811,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             "fvf_main_field_name" => trim($data->qvalue),
             "fvf_main_field_info" => $data->mainFieldInfo1,
             "fvf_main_field_nc_name" => "",
-            "fvf_main_field_na_name" => isset($data->fvf_main_field_na_name) ? $data->fvf_main_field_na_name : "",
+            "fvf_main_field_na_name" => isset($data->fvf_main_field_na_name) ? $data->fvf_main_field_na_name : "", //@mitesh@25022026
+            "is_not_audited" => isset($data->is_not_audited) ? $data->is_not_audited : 0, //@mitesh@25022026
+            "fvf_main_field_not_audited_name" => isset($data->fvf_main_field_not_audited_name) ? $data->fvf_main_field_not_audited_name : "", //@mitesh@25022026
             "fvf_main_field_mask_name" => "",
 
             "fvf_main_question_specification_first" => $data->queSpec1,
