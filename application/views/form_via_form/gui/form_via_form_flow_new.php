@@ -1142,7 +1142,7 @@ $this->load->view("layout/header");
                         if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2) #Here 2=PQCS Module department
                         {
                             ?>
-                            if(row.workflow_approve_status == 1 || row.workflow_approve_status == 2)
+                            if(row.workflow_approve_status == 1 || row.workflow_approve_status == 2 || row.workflow_approve_status == 7)
                             {
                                 isCloneAvailable = true;
                             }

@@ -643,7 +643,7 @@ if ($mainform_data->is_secondary == 1) {
                             if($staticReports['pqcs_combined_report'])
                             {
                             ?>
-                               window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
+                               //window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
                             <?php
                             }
                             ?>

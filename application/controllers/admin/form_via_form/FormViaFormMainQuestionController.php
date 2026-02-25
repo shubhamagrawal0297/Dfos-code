@@ -5957,7 +5957,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->show_external_view_flag = 1;
                     $data->is_improvement = 0;
                     $data->is_number_value = 0;
-                    $data->is_rnc = 0;
+                    $data->is_rnc = 1; //@mitesh@25022026
                     $data->is_info_display_view = '';
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
