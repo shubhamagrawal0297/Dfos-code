@@ -63,8 +63,9 @@ class UserLoginController extends CI_Controller
             die();
         } else {
             //@kiran@23092024#usersessionlogout
-            if ($this->input->get('returnMsg')):
-                $this->session->set_flashdata('error', $this->input->get('returnMsg'));
+            $returnMsg = strip_tags($this->input->get('returnMsg'));
+            if ($returnMsg):
+                $this->session->set_flashdata('error', $returnMsg);
             endif;
             //end
             $this->load->view('login/login');
