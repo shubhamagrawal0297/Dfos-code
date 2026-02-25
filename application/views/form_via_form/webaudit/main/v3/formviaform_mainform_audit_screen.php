@@ -1313,9 +1313,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             // $('#drillDownAnswertype_' + questionSelector).prop('disabled', false);
             $('.dropdown_' + questionSelector).prop('disabled', false); //All dropdown has same class so no need to specify each select input class here
 
-            let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
             $("#answer_file_ma_"+questionSelector).attr("required",true);//@mitesh@24112025#NA_In_MultipleImageAnswerType
-            hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+            
+            // let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
+            // hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+            hideShowRemark(false, question_id, cloneId, questionCounter, 'NotAuditedMarked',0); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
         } else {
 
             notAuditedValueSelector.val(1);
