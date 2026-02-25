@@ -175,7 +175,6 @@
 						<tr>
 							<th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
 							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
-
 							<?php
 							//@mitesh@11022026#AnswerRemarkColumn
 							if($_SERVER['HTTP_HOST'] == HERO_URL)
@@ -185,16 +184,14 @@
 								<?php
 							}
 							?>
-							
 							<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 								<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
 							<?php } ?>
 							
 							<!-- @mitesh@10022026#AnswerRemarkColumn -->
-							<?php if ($data->answer_remark !== '') { ?>
-								<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
-							<?php } ?>
-                            
+							
+							<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
+							
 							<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
 								<th><?= $dynamic_labels->submitted_by_list ?></th>
 							<?php } ?>
@@ -283,21 +280,9 @@
 										<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
 									</td>
 								
-							<td style="background-color: <?= $backgroundColor; ?>; color: black;">
+								<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 								<?= $data->question_name ?>
-							</td>
-							<?php
-							if($_SERVER['HTTP_HOST'] == HERO_URL)
-							{
-								$sectionName = $data->fvf_section_name;
-								$sectionName = explode("-", $sectionName);
-								$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
-								?>
-								<td><?=is_numeric($processNo)?$processNo:'-';?></td>
-								<?php
-							}
-							?>
-								<td>
+								</td>
 								<!-- @uditprajapati@13062024-Add answer column in table 
 								 //@kiran@06092025 - column mismatch issue resolved -->
                                 <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
@@ -306,12 +291,22 @@
 								</td>
 								<?php } ?>
 
+								<?php
+								if($_SERVER['HTTP_HOST'] == HERO_URL)
+								{
+									$sectionName = $data->fvf_section_name;
+									$sectionName = explode("-", $sectionName);
+									$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
+									?>
+									<td><?=is_numeric($processNo)?$processNo:'-';?></td>
+									<?php
+								}
+								?>
+
 								<!-- @mitesh@10022026-#AnswerRemarkColumn -->
-								<?php if ($data->answer_remark !== '') { ?>
 								<td>
-									<?= $data->answer_remark; ?>
+									<?= $data->answer_remark ?? ''; ?>
 								</td>
-								<?php } ?>
 							
                                 
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
