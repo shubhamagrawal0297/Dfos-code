@@ -2519,7 +2519,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     //@kiran@02012026#scantoapi
     function fetchScanToApiData(question_id, cloneId, questionCounter = '0') {
         const questionSelector = `${question_id}_${cloneId}_${questionCounter}`;
-        const answerInput = $(`#scantoapi_answer_${questionSelector}`);
+        const answerInput = $(`#scantoapi_scanvalue_${questionSelector}`);
         const apiUrl = answerInput.data('api-url');
         const apiPreview = $(`#scantoapipreview_${questionSelector}`);
         
@@ -2553,9 +2553,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 console.log('API Response:', response);
                 
                 try {
+
+                    //@kiran@23022026#scantoapiAnswerValidate Condition 1: If API explicitly returns status error
+                    if (response.status && response.status.toLowerCase() === 'error') {
+                        apiPreview.html(
+                            `<div class="alert alert-danger">
+                                ${response.message ? response.message : 'API returned error.'}
+                            </div>`
+                        );
+                        scanApiAnswerset(questionSelector,''); //@kiran@23022026#scantoapiAnswerValidate
+                        return;
+                    }
+                    //end@kiran
+
                     // Format the response as Key in bold : Value in normal font
                     const formattedResponse = formatApiResponse(response);
                     apiPreview.html(formattedResponse);
+
+                    scanApiAnswerset(questionSelector,answer);
                     
                     // Optional: Trigger event for other components
                     $(document).trigger('apiDataFetched', {
@@ -2566,6 +2581,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 } catch (e) {
                     console.error('Formatting error:', e);
                     apiPreview.html('<div class="alert alert-warning">Invalid API response format.</div>');
+                    
+                    scanApiAnswerset(questionSelector,'');
                 }
             },
             error: function(xhr, status, error) {
@@ -2581,9 +2598,59 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 }
                 
                 apiPreview.html(`<div class="alert alert-danger">${errorMessage}</div>`);
+
+                scanApiAnswerset(questionSelector,'');
             }
         });
     }
+
+    //@kiran@23022026#scantoapiAnswerValidate
+    function scanApiAnswerset(selectorInput, scan_value) {
+
+        const answerFinalIn = $(`#scantoapi_answer_${selectorInput}`);
+        const icon = $(`#scantoapi_icon_${selectorInput}`);
+
+        if (!answerFinalIn.length) {
+            console.warn("Answer input not found for:", selectorInput);
+            return;
+        }
+
+        if (!scan_value || scan_value.trim() === '') {
+
+            // Clear value
+            answerFinalIn.val('');
+
+            // Keep required true (so submission fails if empty)
+            answerFinalIn.prop('required', true);
+
+            // Remove validation success state
+            answerFinalIn.removeClass('is-valid');
+            
+            // Hide green tick
+            if (icon.length) {
+                icon.hide();
+            }
+
+            return;
+        }
+
+        // Set value
+        answerFinalIn.val(scan_value);
+        // Ensure required stays active
+        answerFinalIn.prop('required', true);
+        // Trigger validation refresh
+        answerFinalIn.trigger('input');
+        if (typeof answerFinalIn.valid === "function") {
+            answerFinalIn.valid();
+        }
+        
+        // Show green tick
+        if (icon.length) {
+            icon.show();
+        }
+    }
+    //end#scantoapiAnswerValidate
+
     function formatApiResponse(data) {
         // Handle null or undefined
         if (data === null || data === undefined) {
