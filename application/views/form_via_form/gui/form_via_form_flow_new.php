@@ -1138,7 +1138,8 @@ $this->load->view("layout/header");
                         // @maulik@30082024 ##userpersona
                         var isCloneAvailable = `<?= $isCloneAvailable ? true : false; ?>`;
                         <?php
-                        if($_SERVER['HTTP_HOST'] == HERO_URL)
+                        //@mitesh@25022026
+                        if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2) #Here 2=PQCS Module department
                         {
                             ?>
                             if(row.workflow_approve_status == 1 || row.workflow_approve_status == 2)
