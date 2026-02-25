@@ -26,8 +26,8 @@ class UserNewController extends CI_Controller
         $user_id = $session['USER_ID'];
 
         // Fetch and sanitize inputs
-        $firstname = trim($this->input->post("firstname", TRUE));
-        $lastname  = trim($this->input->post("lastname", TRUE));
+        $firstname = strip_tags(trim($this->input->post("firstname", TRUE)));
+        $lastname  = strip_tags(trim($this->input->post("lastname", TRUE)));
 
         if (empty($firstname) || empty($lastname)) {
             $this->session->set_flashdata('error', 'First name and last name are required.');
