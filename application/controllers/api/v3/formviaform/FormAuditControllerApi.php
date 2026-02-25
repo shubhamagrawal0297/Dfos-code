@@ -361,6 +361,10 @@ class FormAuditControllerApi extends REST_Controller
                     $audit->audit_workflow_status = $this->Form_audit_model->getAuditWorkflowStatusApi($argst);
                 endif;*/ //@kiran@17022026#activityworkflowfilter - code commented because status managed via query
 
+                //@kiran@23022026#activityworkflowfilter - Code added to resolve datatype issue in ios
+                $audit->audit_workflow_status = (int)$audit->audit_workflow_status;
+                //end@kiran
+
                 //@mitesh@26072024 #saveasdraft - Show is any question level draft in audit for draft list
                 if ($decodedToken->api_version >= 7 && $activity_type == 2):
                     $audit->audit_workflow_status = 1; // Pending

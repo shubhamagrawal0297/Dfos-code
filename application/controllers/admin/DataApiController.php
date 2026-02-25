@@ -2831,7 +2831,7 @@ PHP;
         $allowed_files = [
             'ems'    => 'DFOS_EMS_Query',
             'filter' => 'DFOS_Filter_Query',
-            'iot'    => 'DFOS_IoT_Query',
+            'iot'    => 'DFOS_OEE_Query',
             'api'    => 'DfOS_API',
             'manex'  => 'DfOS_ManEx'
         ];

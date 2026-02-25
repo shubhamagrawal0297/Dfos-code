@@ -1347,12 +1347,6 @@ class FormViaFormScheduleController extends CI_Controller
                             throw new Exception('Invalid Checksheet id. Please check your Excel file.');
                         }
 
-                        //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
-                        if(!$formData->fvf_main_areas){
-                            throw new Exception('Areas are not mapped with checksheet id '.$form_id.'. Please map areas and try again.');
-                        }
-                        //end
-
                         $users = $worksheet->getCell(Coordinate::stringFromColumnIndex(2) . $row)->getValue();
                         $area_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(3) . $row)->getValue();
                         $resource_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(4) . $row)->getValue();
@@ -1375,7 +1369,7 @@ class FormViaFormScheduleController extends CI_Controller
                         //end@kiran
 
                         // Validate required fields
-                        if (!$area_id || !$users || !$start_date || !$end_date) {
+                        if (!$users || !$start_date || !$end_date) {
                             $rowErrors[] = "Row $row: Missing required fields (Area ID, Users, Start Date, or End Date)";
                             $this->db->trans_rollback();
                             throw new Exception("Row $row: Missing required fields. Please check your Excel file.");
@@ -1411,24 +1405,44 @@ class FormViaFormScheduleController extends CI_Controller
                             throw new Exception("Row $row: Invalid user IDs. Please check your Excel file.");
                         }
 
-                        $area_data = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id ?? 0), "plant_id")[0] ?? "";
-                        if (!$area_data) {
-                            $rowErrors[] = "Row $row: Invalid area ID";
-                            $this->db->trans_rollback();
-                            throw new Exception("Row $row: Invalid area ID. Please check your Excel file.");
-                        }
+                        //@kiran@24022026 - Remove required area_id in schedule and only validate below conditions if area id exists
+                        if($area_id) 
+                        {
+                            //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
+                            if(!$formData->fvf_main_areas){
+                                throw new Exception('Areas are not mapped with checksheet id '.$form_id.'. Please map areas and try again.');
+                            }
+                            //end
+                            
+                            $area_data = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id ?? 0), "department_id,plant_id,area_modules")[0] ?? "";
+                            
+                            if (!empty($area_data) && isset($area_data->area_modules)) {
+                                $area_modules = explode(',', $area_data->area_modules);
+                                if (!in_array($this->module_id, $area_modules)) {
+                                    $this->db->trans_rollback();
+                                    throw new Exception("Row $row: Area id $area_id is not mapped with the current module.");
+                                }
+                            }
 
-                        //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
-                        $form_areas_ex = explode(',', $formData->fvf_main_areas);
-                        if (!in_array($area_id, $form_areas_ex)) {
-                            $this->db->trans_rollback();
-                            throw new Exception("Row $row: Area ID $area_id is not mapped with Checksheet id $form_id. Please map area and try again.");
-                        }
-                        //end@kiran
+                            if (!$area_data) {
+                                $rowErrors[] = "Row $row: Invalid area ID";
+                                $this->db->trans_rollback();
+                                throw new Exception("Row $row: Invalid area ID. Please check your Excel file.");
+                            }
 
-                        $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $area_data->plant_id ?? 0), "plant_id,site_id")[0] ?? "";
-                        $site_id = $plant_data->site_id;
-                        $plant_id = $plant_data->plant_id;
+                            //@kiran@06112025 - 398045 - bug- Even if just 2 machines are mapped to the checksheet in Set-up Infra controls and only machine check is enabled, all the machines are there in the dropdown when scheduling the checksheet. But only those 2 machines should come in dropdown
+                            $form_areas_ex = explode(',', $formData->fvf_main_areas);
+                            if (!in_array($area_id, $form_areas_ex)) {
+                                $this->db->trans_rollback();
+                                throw new Exception("Row $row: Area ID $area_id is not mapped with Checksheet id $form_id. Please map area and try again.");
+                            }
+                            //end@kiran
+
+                            $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $area_data->plant_id ?? 0), "plant_id,site_id")[0] ?? "";
+                            $site_id = $plant_data->site_id;
+                            $plant_id = $plant_data->plant_id;
+                        }
+                        //end@kiran@24022026
 
                         $frequency_days = $frequency_days ? $frequency_days : 1;
 
@@ -1452,18 +1466,6 @@ class FormViaFormScheduleController extends CI_Controller
                                 throw new Exception("Row $row: Resource ID $resource_id is not mapped with Checksheet id $form_id. Please map resource and try again.");
                             }
                             //end@kiran
-                        }
-
-                        // @maulik@27022025 - ## is area is mapped with current module or not
-                        if($area_id){
-                            $departmentsData = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id), "department_id,area_modules")[0] ?? [];
-                            if (!empty($departmentsData) && isset($departmentsData->area_modules)) {
-                                $area_modules = explode(',', $departmentsData->area_modules);
-                                if (!in_array($this->module_id, $area_modules)) {
-                                    $this->db->trans_rollback();
-                                    throw new Exception("Row $row: Area id $area_id is not mapped with the current module.");
-                                }
-                            }
                         }
 
                         // @maulik@27022025 - ## is schedule user ids mapped with current module or not

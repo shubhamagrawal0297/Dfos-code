@@ -30,7 +30,7 @@ $login_logo = $logo_data['login_logo'];
 	<div class="block md:grid md:grid-cols-2 gap-4">
 		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center">
 			<div class="flex justify-center mt-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?'30px':'50px'?>]">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?60:50?>%]" />
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[<?=($_SERVER['HTTP_HOST'] == HERO_URL)?68:68?>%]" />
 			</div>
 			<div class="mt-[35px] flex justify-center">
 				<img
