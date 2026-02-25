@@ -39,7 +39,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         accent-color: #2563eb;
         cursor: pointer;
     }
-    
 
 </style>
 <div class="m-content">
@@ -119,7 +118,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 							<th>User Name</th>
 							<th>Date Time</th>
 							<th>Notification</th>
-							<th><input type="checkbox" name="alarmCheckboxAll"> All</th>
+						    <th>
+                                <input type="checkbox" name="alarmCheckboxAll"> 
+                                <span class="sort-text">All</span>
+                            </th>
 							<th>Closure Action</th>
 						</tr>
 					</thead>
@@ -277,7 +279,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         $('#sample_1').DataTable({ // Use DataTable (capital D)
             order: [],
             dom: 'fBrtlip',
-            ordering: false,
+            // ordering: false,
             scrollX: true,
             buttons: [
                 //'excel'
@@ -324,7 +326,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             },
             'columns': [
                 {
-                    data: null,
+                    data: 'closure_by',
                     render: function(data, type, detail) {
                         let backColor = detail.closure_by ? 'limegreen' : '#000000';
                         if(detail.closure_by){
@@ -351,7 +353,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 { data: 'created_at' },      // Date Time
                 { data: 'description' },     // Notification
                 {                            // All (Checkbox)
-                    data: null,
+                    data: 'closure_id',
                     orderable: false,   // This disables sorting for this column
                     searchable: false,  // This prevents searching this column
                     render: function(data, type, detail) {
@@ -359,7 +361,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                     }
                 },
                 {                            // Closure Action
-                    data: null,
+                    data: 'closure_id',
                     render: function(data, type, detail) {
 
                         // console.log(detail.closure_id);
@@ -407,19 +409,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	}, cb);
 
 	cb(start, end);
-
-    $(document).on('click', '[name="alarmCheckboxAll"]', function(e) {
-        // Stop the table from sorting or redrawing when clicking the checkbox
-        e.stopPropagation();
-
-        var isChecked = $(this).is(':checked');
-        
-        // Find checkboxes only within the visible body
-        $('#sample_1 tbody input[name="alarmCheckbox"]').each(function() {
-            $(this).prop('checked', isChecked);
-        });
-    });
-
     $(document).on('click', '.multiClosure', function() {
         var checkedValues = $('input[name="alarmCheckbox"]:checked').map(function() {
             return this.value;
@@ -480,6 +469,27 @@ $dylabels = $this->Sitefunction->getDynamicLables();
           
     });
 
+    $(document).on('click', '[name="alarmCheckboxAll"]', function(e) {
+        // Stop the table from sorting or redrawing when clicking the checkbox
+        e.stopPropagation();
+
+        var isChecked = $(this).is(':checked');
+        
+        // Find checkboxes only within the visible body
+        $('#sample_1 tbody input[name="alarmCheckbox"]').each(function() {
+            $(this).prop('checked', isChecked);
+        });
+    });
+
+    // Add this listener right after initialization
+    $('#sample_1').on('draw.dt', function() {
+        // This finds the checkbox in the <thead> and unchecks it
+        $('input[name="alarmCheckboxAll"]').prop('checked', false);
+        
+        // Optional: If you want to uncheck all row checkboxes too (though draw usually replaces them)
+        // $('input[name="alarmCheckbox"]').prop('checked', false);
+    });
+
     // Separate Click Handler
     // $(document).on('click', '#ClosureImage', function() {
     //     var currentUrl = $(this).attr('src');
@@ -487,6 +497,8 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     //         showDetails(currentUrl);
     //     }
     // });
+
+  
 
 
 </script>

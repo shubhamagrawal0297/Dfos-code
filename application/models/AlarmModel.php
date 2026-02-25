@@ -520,13 +520,32 @@ Class AlarmModel extends CI_Model
             $this->db->where("atpn.created_at <=", $arg['todate'] . " 23:59:59");
         }
 
+        // --- 3. SEARCH LOGIC (FIX) ---
+        if (!empty($arg['searchValue'])) {
+            $searchVal = $arg['searchValue'];
+            $this->db->group_start(); // Important to wrap search in brackets
+            $this->db->like('a.alarm_name', $searchVal);
+            $this->db->or_like('atpn.description', $searchVal);
+            $this->db->or_like('ant.parameter_name', $searchVal);
+            $this->db->group_end();
+        }
+
+        // --- 4. DYNAMIC ORDERING (FIX) ---
+        // If DataTables sends an order request, use it. Otherwise, default to DESC.
+        if (isset($arg['columnName']) && !empty($arg['columnName'])) {
+            // Prevent sorting on 'null' data columns (like actions)
+            $this->db->order_by($arg['columnName'], $arg['order_type']);
+        } else {
+            $this->db->order_by("atpn.id", "desc");
+        }
+
         // Add this in your Model before $res = $this->db->get();
         if(isset($arg['is_limit']) && $arg['is_limit'] == 1){
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
-
-        $this->db->order_by("atpn.id", "desc");
         $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
 
         if (!$res->num_rows() > 0){
             return $arg['is_total'] ? 0 : array();

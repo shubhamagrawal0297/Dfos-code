@@ -485,9 +485,13 @@ class AlarmController extends CI_Controller {
         $draw = $postData['draw'];
         $start = $postData['start'];
         $rowperpage = $postData['length']; // Rows display per page
-        $columnIndex = $postData['order'][0]['column']; // Column index
-        $columnName = $postData['columns'][$columnIndex]['data']; // Column name
         $searchValue = $postData['search']['value']; // Search value
+
+        $columnIndex = $postData['order'][0]['column']; // Column index
+        $columnDir = $postData['order'][0]['dir'];      // 'asc' or 'desc'
+        $columnName = $postData['columns'][$columnIndex]['data']; // Column name from JS
+
+        // echo"<pre>"; print_r($postData['columns'][$columnIndex]);exit;
 
         if(!empty($fromdate) && !empty($todate)){
             $fromdate = date('Y-m-d',strtotime($fromdate));
@@ -500,9 +504,11 @@ class AlarmController extends CI_Controller {
 		$arg_total = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "alarm_id"=>$alarm_id, "is_total"=>1,"fromdate"=>$fromdate, "todate"=>$todate);
 		$totalRecords = $this->AlarmModel->alaramTriggerListFilterData($arg_total);
 		
-		$arg = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "alarm_id"=>$alarm_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start);
+		$arg = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "alarm_id"=>$alarm_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"columnName"=>$columnName,"order_type"=>$columnDir);
 
+        // print_r($arg);exit;
 		$records = $this->AlarmModel->alaramTriggerListFilterData($arg);
+        // echo $this->db->last_query();exit;
 			
         $arg['is_limit'] = 0;
         $arg['is_total'] = 1;
