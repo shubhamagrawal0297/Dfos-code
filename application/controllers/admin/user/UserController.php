@@ -2547,7 +2547,7 @@ class UserController extends CI_Controller
                 );
                 $id = $this->Sitefunction->insertData("user_plants", $insert_data);
             } else {
-                $this->session->set_flashdata('error', 'Plant id is not exist.');
+                //$this->session->set_flashdata('error', 'Plant id is not exist.');
             }
         }
     }
@@ -2572,7 +2572,7 @@ class UserController extends CI_Controller
                 );
                 $this->Sitefunction->insertData("user_areas", $insert_data);
             } else {
-                $this->session->set_flashdata('error', 'Area id does not exist.');
+                //$this->session->set_flashdata('error', 'Area id does not exist.');
                 continue;
             }
         }
