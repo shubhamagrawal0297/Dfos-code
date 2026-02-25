@@ -413,7 +413,7 @@
 		
 		if (getCheckedBoxes === 0) {
 			$('#approvalButton').hide();
-			$('#rejectButton').show();
+			$('#rejectButton').hide();
 		} else {
 			$('#approvalButton').show();
 			$('#rejectButton').show();

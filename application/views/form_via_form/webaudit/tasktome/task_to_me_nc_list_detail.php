@@ -550,7 +550,7 @@
 		var table = $('#sample_1').DataTable({
 			order: [],
 			dom: 'lBfrtip',
-			pageLength: 10,
+			pageLength: 100,
 			lengthChange: false,
 			ordering: false,
 			scrollX: true,
