@@ -97,13 +97,16 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width: 100%;">
+                <div class="m-portlet__head-title float-left">
                     <span class="m-portlet__head-icon m--hide">
                         <i class="la la-gear"></i>
                     </span>
                     <h3 class="m-portlet__head-text">
                         BOT External API
                     </h3>
+                </div>
+                <div class="button-div float-right">
+                    <a href="<?= site_url('query/view_file/manex'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Manex Doc</strong></a>
                 </div>
             </div>
         </div>
@@ -192,7 +195,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <a href="<?= site_url(); ?>admin/bot_external_api" class="btn btn-secondary">
+                                <a href="<?= site_url(); ?>admin/bot_api_builder" class="btn btn-secondary">
                                     Cancel
                                 </a>
                             </div>
@@ -235,7 +238,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                                     <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
                                     <?php } ?>
                                     <?php //if($value->user_id == $this->user_id) { ?>
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_api_builder?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <?php //} ?>
                                     <?php if( in_array($value->run_status, [2,3,4]) ) { ?>
                                     <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
