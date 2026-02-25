@@ -91,7 +91,7 @@
 	#sample_1 tbody td{
 		font-size: 14px;
 	}
-	.rowCheckbox {
+	.rowCheckbox, .selectAllCheckbox {
 		transform: scale(1.5);
 		margin: 5px;
 	}
@@ -173,7 +173,7 @@
 					<table id="sample_1" class="table table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 						<thead>
 							<tr>
-								<th><input type="checkbox" name="" class="rowCheckbox" id="selectAll"> All</th>
+								<th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
 								<!-- @gunjan@23072024 - fetch dynamic SKU and Resource name headers  -->
 								<!-- <?php if ($data->resource_name !== NULL && $data->resource_name !== '') { ?>
 								<th><?= $data->resource_label ?></th>
@@ -189,7 +189,7 @@
 								<?php } ?>
 								<!--@end -->
 								<th><?= $dynamic_labels->app_question ?></th>
-								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
+								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 									<th><?= $dynamic_labels->app_answer ?></th>
 								<?php } ?>
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -274,7 +274,7 @@
 									</td>
 									
 									<!-- @uditprajapati@13062024-Add answer column in table -->
-									<?php if($data->answer) {?>
+									<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 									<?= $data->answer ?>
 									</td>
@@ -365,8 +365,6 @@
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<!-- <link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
-<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script> -->
 
 <!-- DataTables -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
@@ -379,7 +377,34 @@
 <script>
 	//$('#approveAudit').on('click', function(e) {
 	function checkBox() {
-		$('#approvalButton').show();
+		//@bhavesh-25022026 Code modificaation for showing approval button
+		var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+		var getCheckedBoxes = $(visibleRows)
+			.find('input.rowCheckbox')
+			.filter(':checked').length;
+
+		var visibleCheckboxes = $(visibleRows)
+									.find('input.rowCheckbox')
+									.length;
+		
+		if (visibleCheckboxes === 0) {
+			$('#selectAll').hide();
+		} else {
+			$('#selectAll').show();
+		}
+		
+		if (getCheckedBoxes === 0) {
+			$('#approvalButton').hide();
+		} else {
+			$('#approvalButton').show();
+		}
+
+		var total = $('input.rowCheckbox', visibleRows).length;
+		var checked = $('input.rowCheckbox:checked', visibleRows).length;
+
+		$('#selectAll').prop('checked', total > 0 && total === checked);
+		//@bhavesh-25022026 End Code modificaation for showing approval button
+		// $('#approvalButton').show();
 	}
 	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
 
@@ -468,9 +493,11 @@
 
 <!-- @Maulik@12062024 - Tabular view -->
 <script>
+	//@bhavesh-22022026 Select all option provide to approve audit
 	$('#selectAll').click(function() {
 		$('.rowCheckbox').prop('checked', this.checked);
 		checkBox();
+		
 	});
 	$(document).ready(function() {
 		var url = new URL(window.location.href);
@@ -519,6 +546,7 @@
 			});
 		});
 
+		//@bhavesh-22022026 Table column freeze and redesign
 		var table = $('#sample_1').DataTable({
 			order: [],
 			dom: 'lBfrtip',
@@ -526,11 +554,11 @@
 			lengthChange: false,
 			ordering: false,
 			scrollX: true,
-			//scrollY: 400,
+			scrollY: 400,
 			scrollCollapse: true,
 			autoWidth: false,
 			fixedColumns: {
-				left: 3
+				left: 2
 			},
 			columnDefs: [
 				{ 
@@ -548,5 +576,14 @@
 		});
 
 		table.columns.adjust();
+
+		// Run on load
+		checkBox();
+
+		// Run on pagination / search / filter
+		table.on('draw', function () {
+			checkBox();
+		});
+		//@bhavesh-22022026 End Table column freeze and redesign
 	});
 </script>
