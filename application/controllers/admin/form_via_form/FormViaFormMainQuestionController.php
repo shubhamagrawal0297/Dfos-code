@@ -5917,6 +5917,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->mainFieldInfo5 = "";
                     $data->criticalPointMapping = 0;
                     $data->is_na = 1;
+                    $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
                     $data->is_answer_remark = 1;
                     $data->image_attachment = 1;
                     $data->show_external_view_flag = 1;
@@ -5939,11 +5940,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                         ],
                         "NG" => [ //@mitesh@11022025#No replaced with NG
                             'question' => [],
-                            'is_notok_flag' => null,
+                            'is_notok_flag' => 1,
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                             'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                        ]
+                        ],
+                        "OK - OPFI" => [
+                            'question' => [],
+                            'is_notok_flag' => 1,
+                            'is_option_remark_required' => 1,
+                            'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                        ],
                     ];
 
                     #Save Dropdown Answers
@@ -5976,11 +5984,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                         ],
                         "NG" => [
                             'question' => [],
-                            'is_notok_flag' => null,
+                            'is_notok_flag' => 1,
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                             'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                        ]
+                        ],
+                        "OK - OPFI" => [
+                            'question' => [],
+                            'is_notok_flag' => 1,
+                            'is_option_remark_required' => 1,
+                            'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                        ],
                     ];
                     
                     $pqcs1AuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $pqcs1MainFormId . "' AND deleted_at = '0000-00-00 00:00:00'")->row();
@@ -6100,7 +6115,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                    ]
+                    ],
+                    "OK - OPFI" => [
+                        'question' => [],
+                        'is_notok_flag' => 1,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                    ],
                 ];
 
                 $sectionName = "Tier-II Supplier Confirmation";
@@ -6292,6 +6314,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'answer_values' => $staticCheboxValues,
                                 'is_notok_flag' => 1
                             ],
+                            /*
                             [
                                 'question_name' => 'Feasibility Study',
                                 'answer_type' => 'Textbox',
@@ -6313,12 +6336,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 ],
                                 'is_notok_flag' => 0
                             ]
+                            */
                         ],
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
                     ],
+                    /*
                     //@mitesh@17022026-Two more options added (Not Audited, Not Applicable)
                     "Not Audited" => [
                         'question' => [],
@@ -6334,6 +6359,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#7e7cfe' #mitesh16072024 - Color hex code
                     ],
+                    */
                 ];
 
                 $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
@@ -6387,6 +6413,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getFormattedValue() ?? '');
 
                         $data->is_na = 1;
+                        $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
                         $data->is_answer_remark = 1;
                         $data->image_attachment = 1;
                         $data->show_external_view_flag = 1;
@@ -6480,6 +6507,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getFormattedValue() ?? '');
 
                         $data->is_na = 1;
+                        $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
                         $data->is_answer_remark = 1;
                         $data->image_attachment = 1;
                         $data->show_external_view_flag = 1;
@@ -6604,6 +6632,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                             ],
+                            "OK - OPFI" => [
+                                'question' => [],
+                                'is_notok_flag' => 1,
+                                'is_option_remark_required' => 1,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                            ],
                             // "Not Needed" => [
                             //     'question' => [],
                             //     'is_notok_flag' => null,
@@ -6632,7 +6667,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                     'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                                ]
+                                ],
+                                "OK - OPFI" => [
+                                    'question' => [],
+                                    'is_notok_flag' => 1,
+                                    'is_option_remark_required' => 1,
+                                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                    'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                                ],
                             ];
                         }
                         //@end
@@ -7731,6 +7773,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "fvf_main_field_name" => trim($data->qvalue),
             "fvf_main_field_info" => $data->mainFieldInfo1,
             "fvf_main_field_nc_name" => "",
+            "fvf_main_field_na_name" => isset($data->fvf_main_field_na_name) ? $data->fvf_main_field_na_name : "",
             "fvf_main_field_mask_name" => "",
 
             "fvf_main_question_specification_first" => $data->queSpec1,
