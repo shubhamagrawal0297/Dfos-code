@@ -2047,7 +2047,7 @@ class UserController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
-    public function userInsertCSV()
+    public function userInsertCSV_25022026()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
@@ -4037,5 +4037,241 @@ class UserController extends CI_Controller
         }
     }
     //@end
-    
+
+    //@kiran@25022026 - User's plant-site , created_at getting updated in csv issue resolved
+    public function userInsertCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $company_id = $this->session->userdata("company_data")['company_id'];
+        $assign_modules = $this->input->post("assign_modules");
+
+        $user_modules = !empty($assign_modules) ? implode(',', $assign_modules) : '';
+
+        if (!$_FILES['user_csv']['size'] > 0) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
+        if ($ext != 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $file = $_FILES['user_csv']['tmp_name'];
+        $handle = fopen($file, "r");
+
+        $headers = fgetcsv($handle, 10000, ",");
+
+        $already_exists_users = [];
+        $inserted_count = 0;
+        $second_incre = 1;
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+
+            $duration = "10" . $second_incre;
+            $current_date = date("Y-m-d H:i:s", strtotime("+$duration sec"));
+
+            $firstname = addslashes($data[0] ?? '');
+            $lastname = addslashes($data[1] ?? '');
+            $email = addslashes($data[2] ?? '');
+            $department = addslashes($data[3] ?? '');
+            $employee_id = addslashes($data[4] ?? '');
+
+            if (!$firstname || !$email) {
+                $second_incre++;
+                continue;
+            }
+
+            if (!empty($firstname) && !preg_match('/^[A-Za-z\s]+$/', trim($firstname))) {
+                $second_incre++;
+                continue;
+            }
+
+            if (!empty($lastname) && !preg_match('/^[A-Za-z\s]+$/', trim($lastname))) {
+                $second_incre++;
+                continue;
+            }
+
+            $user_type = addslashes($data[5] ?? '');
+            $user_type = ($user_type != 'Approver') ? "Normal" : $user_type;
+
+            $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
+            $password_new = $this->Sitefunction->encrypt($password);
+
+            $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
+            $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';
+
+            if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
+                $second_incre++;
+                continue;
+            }
+
+            $plant_id = addslashes($data[9] ?? '');
+            $area_ids = !empty($data[10]) ? explode('##', addslashes($data[10])) : [];
+            $line_ids = !empty($data[11]) ? explode('##', addslashes($data[11])) : [];
+            $resource_ids = !empty($data[12]) ? explode('##', addslashes($data[12])) : [];
+
+            $user_designation = addslashes($data[13] ?? '');
+            $role_type = addslashes($data[14] ?? '');
+            $doj_raw = addslashes($data[15] ?? '');
+            $employee_salary = addslashes($data[16] ?? '');
+
+            $date = DateTime::createFromFormat('d/m/Y', $doj_raw);
+            $doj = $date ? $date->format('Y-m-d H:i:s') : null;
+
+            $prefix = $this->Sitefunction->fetchData("companies", ["company_id" => $company_id])[0] ?? null;
+            $newEmpId = !empty($prefix) ? $prefix->emp_id_prefix . $employee_id : $employee_id;
+
+            $insert_user = [
+                "firstname" => $firstname,
+                "lastname" => $lastname,
+                "email" => $email,
+                "user_type" => $user_type,
+                "user_role" => 3,
+                "company_id" => $company_id,
+                "password" => $password_new,
+                "user_modules" => $user_modules,
+                "employee_id" => $newEmpId,
+                "created_at" => $current_date,
+                "user_status" => 0,
+                "mobile_number" => $mobile1,
+                "landline1" => $land_line_no1,
+                "department" => $department,
+                "is_new_password" => 1,
+                "user_designation" => $user_designation ?: null,
+                "role_type" => $role_type ?: null,
+                "date_of_joining" => $doj,
+                "employee_salary" => $employee_salary ?: null
+            ];
+
+            // 🔎 Check existing email
+            $existing_user = $this->Sitefunction->fetchData(
+                "users",
+                ["email" => $email, "deleted_at" => "0000-00-00 00:00:00", "company_id"=>$company_id],
+                "user_id,user_modules"
+            )[0] ?? null;
+
+            if ($existing_user) {
+
+                $user_id = $existing_user->user_id;
+
+                $already_exists_users[] = $email;
+
+                //@kiran@25022026 - Allow only module update
+                if (!empty($user_modules)) 
+                {
+                    $existing_modules = $existing_user->user_modules;
+
+                    // Convert existing modules to array
+                    $existing_array = [];
+                    if (!empty($existing_modules)) {
+                        $existing_array = explode(',', $existing_modules);
+                    }
+
+                    // Convert new modules to array
+                    $new_array = explode(',', $user_modules);
+
+                    // Merge & remove duplicates
+                    $merged_modules = array_unique(
+                        array_merge(
+                            array_map('trim', $existing_array),
+                            array_map('trim', $new_array)
+                        )
+                    );
+
+                    // Convert back to comma string
+                    $final_modules = implode(',', $merged_modules);
+
+                    // Update ONLY user_modules column
+                    $this->db->where('user_id', $user_id);
+                    $this->db->update('users', [
+                        'user_modules' => $final_modules
+                    ]);
+                }
+
+                #ActivityLog-start
+                $logData = [
+                    "action" => "update",
+                    "table_name" => "users",
+                    "table_id" => $user_id,
+                    "log_type" => 'user_module_added',
+                    "additional_data" => "users_id = $user_id",
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+
+                $second_incre++;
+                continue; // 🚫 Do nothing for existing users
+            }
+
+            // 🔎 Check employee ID
+            $employee_id_already = $this->Sitefunction->fetchData(
+                "users",
+                ["employee_id" => $newEmpId, "deleted_at" => "0000-00-00 00:00:00", "company_id"=>$company_id],
+                "user_id"
+            )[0] ?? null;
+
+            if ($employee_id_already) {
+                $second_incre++;
+                continue;
+            }
+
+            // ✅ Insert New User
+            $inserted_id = $this->Sitefunction->insertData("users", $insert_user);
+            $inserted_count++;
+
+            $this->addUserLog('user','insert', $inserted_id, null);
+            #ActivityLog-start
+            $logData = [
+                "action" => "insert",
+                "table_name" => "users",
+                "table_id" => $inserted_id,
+                "log_type" => 'user_module_added',
+                "additional_data" => "users_id = $inserted_id",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+
+            // ✅ Mapping Logic (UNCHANGED)
+            if (!empty($plant_id)) {
+                $this->mapPlantToUser($plant_id, $inserted_id);
+            }
+            
+            if (!empty($area_ids)) {
+                $this->mapAreasToUser($plant_id, $area_ids, $inserted_id);
+            }
+
+            if (!empty($line_ids)) {
+                $this->mapLinesToUser($area_ids, $line_ids, $inserted_id);
+            }
+
+            $second_incre++;
+        }
+
+        fclose($handle);
+
+        // ✅ Final Combined Message
+        $message = "";
+
+        if ($inserted_count > 0) {
+            $message .= $inserted_count . " users inserted successfully.<br><br>";
+        }
+
+        if (!empty($already_exists_users)) {
+            $message .= count($already_exists_users) . " users already exist, and only the modules are assigned to that user. No other details have been updated:<br>";
+            $message .= implode("<br>", $already_exists_users);
+        }
+
+        if (!empty($message)) {
+            $this->session->set_flashdata('success', $message);
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
 }
