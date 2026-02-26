@@ -9,13 +9,14 @@ class UserOtpApiController extends REST_Controller
     private $otp_expiry_minutes = 10;
     private $max_attempts = 5;          // Max OTP verification attempts
     private $resend_cooldown = 60;      // 60 seconds cooldown
+    private $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
     
     public function __construct() {
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->database();
     }
-
+    
     /*
     |--------------------------------------------------------------------------
     | RESEND OTP (Secure)
@@ -23,12 +24,19 @@ class UserOtpApiController extends REST_Controller
     */
     public function resend_otp_post()
     {
-        $email = trim($this->input->post('email'));
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $email_encrypted = trim($this->input->post('email_encrypted'));
+        if(!$email_encrypted){
             return $this->response([
                 'status' => 'error',
-                'message' => 'Invalid email format.'
+                'message' => 'Invalid request.'
+            ], 400);
+        }
+
+        $email = $this->decrypt_email($email_encrypted);
+        if (!$email) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid request.'
             ], 400);
         }
 
@@ -70,16 +78,17 @@ class UserOtpApiController extends REST_Controller
     */
     public function verify_otp_post()
     {
-        $email = trim($this->input->post('email'));
+        $email = trim($this->input->post('userEmail'));
         $otp   = trim($this->input->post('otp'));
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || empty($otp)) {
+        $email = $this->decrypt_email($email);
+        if (!$email) {
             return $this->response([
                 'status' => 'error',
                 'message' => 'Invalid request.'
             ], 400);
         }
-
+        
         $user = $this->Sitefunction->fetchDataSingleRow('users', array('email' => $email,'deleted_at' => 0),'user_id,email,firstname,lastname');
 
         if (!$user) {
@@ -145,6 +154,16 @@ class UserOtpApiController extends REST_Controller
         ], 200);
     }
 
+    private function decrypt_email($email_encrypted){
+        list($encryptedEmailData, $emailIv) = explode('::', base64_decode($email_encrypted), 2);
+        $email = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $this->key, 0, $emailIv);
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $email;
+        } else {
+            return false;
+        }
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Generate & Send OTP
@@ -155,10 +174,10 @@ class UserOtpApiController extends REST_Controller
         $otp = random_int(100000, 999999); // cryptographically secure
 
         $expiry_time = date('Y-m-d H:i:s', strtotime("+{$this->otp_expiry_minutes} minutes"));
-
+        
         $this->db->insert('user_otps', [
             'user_id'    => $user_id,
-            'otp'        => password_hash($otp, PASSWORD_DEFAULT), // 🔐 store hashed OTP
+            'otp'        => $otp, // 🔐 store hashed OTP
             'expires_at' => $expiry_time,
             'attempts'   => 0,
             'used'       => 0,

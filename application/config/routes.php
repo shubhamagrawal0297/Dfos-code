@@ -3631,10 +3631,15 @@ $route['admin/wip/traceablility-assembly-line-5/data/transfer'] = 'admin/setting
 // end
 
 //@gunjan@30092024 - MFA feature
-$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
+//$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
 //$route['user/verifyOtp'] = "admin/user/LoginController/verifyOtp"; // verify otp view
 $route['user/verifyOtp'] = "admin/login/UserLoginController/verifyOtp"; // verify otp view
-$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
+//$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
+//@end
+
+//@kiran@26022026#newvapt2026
+$route['api/v4/verify_otp'] = "api/v4/UserOtpApiController/verify_otp"; // Api for verify otp 
+$route['api/v4/send_otp'] = "api/v4/UserOtpApiController/resend_otp"; // Api for resend otp
 //@end
 
 //@gunjan@16102024 - screen for 90 days password policy
