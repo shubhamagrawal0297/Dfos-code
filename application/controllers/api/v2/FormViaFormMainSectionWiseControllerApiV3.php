@@ -1182,8 +1182,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             $is_continue = 1;
                             if(in_array($value->fvf_main_field_type,["no_answer_type","SpecialBarcode","Attachment"])) $is_continue = null;
                             if($is_process_termination == 1) $is_continue = null;
-                            if($value->is_na) $is_continue = null;
-                            if($value->is_not_audited) $is_continue = null; //@mitesh@24022026#NotAuditedButton
+                            if($value->is_na || $value->is_na == "0") $is_continue = null; //@mitesh@26022026#SaveAsDraftIssueFix - (Added $value->is_na == "0" in OR conditon)
+                            if($value->is_not_audited || $value->is_not_audited == "0") $is_continue = null; //@mitesh@24022026#NotAuditedButton //@mitesh@26022026#SaveAsDraftIssueFix - (Added $value->is_na == "0" in OR conditon)
                             if($is_continue) continue;
                         endif;
                         if($value->is_na):
