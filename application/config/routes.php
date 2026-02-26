@@ -3878,10 +3878,10 @@ $route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admi
 $route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
 //end@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
 //@bhavesh@18092025 - Data & Bot External API
-$route['admin/data_api'] = "admin/DataApiController/dataAPI";
+$route['admin/data_api_builder'] = "admin/DataApiController/dataAPI";
 $route['admin/data_api/store'] = "admin/DataApiController/DataAPIStore";
 
-$route['admin/bot_external_api'] = "admin/DataApiController/botExternalAPI";
+$route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/

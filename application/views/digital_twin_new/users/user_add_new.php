@@ -211,8 +211,8 @@
                 <div class="form-group">
                     <label class="form-label">Special Acess <span id="alert"></span></label>
                     <br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API Builder<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access BOT API Builder<br>
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
                     <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br>
                 </div> 
