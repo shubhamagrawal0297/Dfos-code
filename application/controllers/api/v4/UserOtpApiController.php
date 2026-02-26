@@ -80,6 +80,7 @@ class UserOtpApiController extends REST_Controller
     {
         $email = trim($this->input->post('userEmail'));
         $otp   = trim($this->input->post('otp'));
+        $is_web   = trim($this->input->post('is_web'));
 
         $email = $this->decrypt_email($email);
         if (!$email) {
@@ -147,11 +148,32 @@ class UserOtpApiController extends REST_Controller
                      'used' => 1,
                      'used_at' => date('Y-m-d H:i:s')
                  ]);
+        
+        $redirect_url = '';
+        if($is_web){
+            $redirect_url = $this->processWebLogin($user, $otp);
+        }
 
         return $this->response([
             'status' => 'success',
+            'redirect_url' => $redirect_url,
             'message' => 'OTP verified successfully.'
         ], 200);
+    }
+
+    private function processWebLogin($user, $otp){
+        $dataValue = $this->input->post('dataValue');
+        $dataValue = $this->decrypt_dataValue($dataValue);
+        if(!$dataValue){
+            return '';
+        }
+        $dataValue = json_decode($dataValue);
+        $dataValue->user_id = $user->user_id;
+        $dataValue->otp = $otp;
+        $redirect_url = $this->User->process_login($dataValue);
+        $site_url = site_url();
+        $redirect_url = preg_replace("#^(" . preg_quote($site_url, '#') . ")+#", $site_url, $redirect_url);
+        return $redirect_url;
     }
 
     private function decrypt_email($email_encrypted){
@@ -162,6 +184,11 @@ class UserOtpApiController extends REST_Controller
         } else {
             return false;
         }
+    }
+    private function decrypt_dataValue($dataValue_encrypted){
+        list($encryptedEmailData, $emailIv) = explode('::', base64_decode($dataValue_encrypted), 2);
+        $dataValue = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $this->key, 0, $emailIv);
+        return $dataValue;
     }
 
     /*

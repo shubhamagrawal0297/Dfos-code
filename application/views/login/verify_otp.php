@@ -259,6 +259,7 @@ $login_logo = $logo_data['login_logo'];
 					otp: otp,
 					userEmail: userEmail,
 					dataValue: dataValue,
+					is_web: 1,
 					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
 				},
 				success: function(response) {
