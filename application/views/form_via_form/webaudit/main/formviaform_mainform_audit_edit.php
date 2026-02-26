@@ -1086,7 +1086,7 @@
 
     $(".m_datetimepicker_datetime").datetimepicker({
         autoclose: true,
-        format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
+        format: 'yyyy-mm-dd hh:ii', //@kiran@31052024
     });
 
     //Date Only #@mitesh@16042025#DateInput=DatePicker

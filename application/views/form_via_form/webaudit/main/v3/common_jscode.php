@@ -189,7 +189,7 @@
             $(this).datetimepicker({
                 todayHighlight: true,
                 autoclose: true,
-                format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
+                format: 'yyyy-mm-dd hh:ii', //@kiran@31052024
             })
         });
 
