@@ -1189,6 +1189,18 @@ class UserController extends REST_Controller
                     $oldpasswordcheck = $this->CommonConnectionModel->oldpasswordcheck($user_id, $oldpassword);
 
                     if (isset($oldpasswordcheck) && $oldpasswordcheck != '') {
+                        //@bhavesh - 26022026 - password history check
+                        $passwordData = [
+                            'user_id' => $user_id,
+                            'password' => $password,
+                        ];
+                        $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+                        if($isPasswordUsed == false){
+                            $status = "error";
+                            $message = 'You cannot use your previous 5 passwords. Please try a different one.';
+                            $techfiles = (object)$user_id;
+                        }
+                        //@bhavesh - 26022026 - password history check end
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
                         $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $password, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
                         $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout

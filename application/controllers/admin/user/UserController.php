@@ -3934,6 +3934,18 @@ class UserController extends CI_Controller
                 $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
                 if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
                 {
+                    //@bhavesh - 26022026 - password history check
+                    $passwordData = [
+                        'user_id' => $user_id,
+                        'password' => $newPasswordEncrypt,
+                    ];
+                    $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+                    if($isPasswordUsed == false){
+                        $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                    }
+                    //@bhavesh - 26022026 - password history check end
+
                     $array_update['password'] = $newPasswordEncrypt;
                     $array_update['password_updated_at'] = CURRENT_DATETIME;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
