@@ -1215,6 +1215,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             $this->copyClonnedAuditAssets($value,$argcopy);
                         }
                         //End
+
+                        //@kiran@26022026#secondsselectionhide - Change in format of time from HH:MM:SS to HH:MM - both for Time Answer Type & Date & Time answer type. - API & Web - If answer type == Time and seconds is not there then add 00 as seconds
+                        if($value->fvf_main_field_type == 'Time' && $value->answer != '' && strlen($value->answer) == 5){
+                            $value->answer = $value->answer.':00';
+                        }
+                        //End
                         
                         //@kiran@08092025 - 394296 - Feature - Repeat question feature to added - Admin & API (Store User_id based on answer_json user_id parameter)
                         $answer_user_id = $value->user_id ? $value->user_id : $user_id;
