@@ -92,7 +92,7 @@ if ($value->fvf_main_field_type == "DateTime") {
 } else if ($value->fvf_main_field_type == "Date") {
     $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : date("Y-m-d");
 } else if ($value->fvf_main_field_type == "Time") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i:s")) : date("H:i:s");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i:s")) : date("H:i");
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
@@ -106,7 +106,7 @@ if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
     } else if ($value->fvf_main_field_type == "Date") {
         $queAnswer = date("Y-m-d");
     } else if ($value->fvf_main_field_type == "Time") {
-        $queAnswer = date("H:i:s");
+        $queAnswer = date("H:i");
     } else if ($value->fvf_main_field_type == "Number") {
         //@mitesh@27062025#Number ans type min value should be default value and if min value is not there than 0
         $queAnswer = (isset($value->number_min_range) && $value->number_min_range)?$value->number_min_range:0;
