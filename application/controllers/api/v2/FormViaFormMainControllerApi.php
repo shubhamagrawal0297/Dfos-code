@@ -1534,12 +1534,6 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
-
-        //@kiran@26022026#secondsselectionhide - Change in format of time from HH:MM:SS to HH:MM - both for Time Answer Type & Date & Time answer type. - API & Web - If answer type == Time and seconds is not there then add 00 as seconds
-        if($answer_data->fvf_main_field_type == 'Time' && $answer != '' && strlen($answer) == 5){
-            $answer = $answer.':00';
-        }
-        //End
         
         $update_ans = array("answer"=>$answer);
 
