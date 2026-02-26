@@ -1,0 +1,228 @@
+<?php
+if (! defined('BASEPATH')) exit('No direct script access allowed');
+require APPPATH . '/libraries/REST_Controller.php';
+
+//@kiran@26022026#newvapt2026 - OTP send & verify (VAPT Hardened)
+
+class UserOtpApiController extends REST_Controller
+{
+    private $otp_expiry_minutes = 10;
+    private $max_attempts = 5;          // Max OTP verification attempts
+    private $resend_cooldown = 60;      // 60 seconds cooldown
+    
+    public function __construct() {
+        parent::__construct();
+        $this->load->model('Sitefunction');
+        $this->load->database();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | RESEND OTP (Secure)
+    |--------------------------------------------------------------------------
+    */
+    public function resend_otp_post()
+    {
+        $email = trim($this->input->post('email'));
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid email format.'
+            ], 400);
+        }
+
+        $user = $this->Sitefunction->fetchDataSingleRow('users', array('email' => $email,'deleted_at' => 0),'user_id,email,firstname,lastname');
+
+        if (!$user) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'User not found.'
+            ], 404);
+        }
+
+        // 🔐 Rate limit check (cooldown protection)
+        $lastOtp = $this->db->where('user_id', $user->user_id)
+                            ->order_by('id', 'DESC')
+                            ->limit(1)
+                            ->get('user_otps')
+                            ->row();
+
+        if ($lastOtp && strtotime($lastOtp->created_at) > (time() - $this->resend_cooldown)) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Please wait before requesting another OTP.'
+            ], 429);
+        }
+
+        $this->generate_and_send_otp($user->user_id, $email);
+
+        return $this->response([
+            'status' => 'success',
+            'message' => 'OTP sent successfully.'
+        ], 200);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VERIFY OTP (Secure)
+    |--------------------------------------------------------------------------
+    */
+    public function verify_otp_post()
+    {
+        $email = trim($this->input->post('email'));
+        $otp   = trim($this->input->post('otp'));
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || empty($otp)) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid request.'
+            ], 400);
+        }
+
+        $user = $this->Sitefunction->fetchDataSingleRow('users', array('email' => $email,'deleted_at' => 0),'user_id,email,firstname,lastname');
+
+        if (!$user) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'User not found.'
+            ], 404);
+        }
+
+        $otpData = $this->db->where('user_id', $user->user_id)
+                            ->where('used', 0)
+                            ->order_by('id', 'DESC')
+                            ->limit(1)
+                            ->get('user_otps')
+                            ->row();
+
+        if (!$otpData) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'No OTP found.'
+            ], 400);
+        }
+
+        // 🚨 Brute-force protection
+        if ($otpData->attempts >= $this->max_attempts) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Maximum attempts exceeded. Request new OTP.'
+            ], 429);
+        }
+
+        // 🔐 Constant-time comparison (prevents timing attack)
+        if (!hash_equals($otpData->otp, $otp)) {
+
+            $this->db->where('id', $otpData->id)
+                     ->set('attempts', 'attempts+1', FALSE)
+                     ->update('user_otps');
+
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid OTP.'
+            ], 401);
+        }
+
+        // ⏳ Expiry check
+        if (strtotime($otpData->expires_at) < time()) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'OTP expired.'
+            ], 400);
+        }
+
+        // ✅ Mark OTP as used
+        $this->db->where('id', $otpData->id)
+                 ->update('user_otps', [
+                     'used' => 1,
+                     'used_at' => date('Y-m-d H:i:s')
+                 ]);
+
+        return $this->response([
+            'status' => 'success',
+            'message' => 'OTP verified successfully.'
+        ], 200);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate & Send OTP
+    |--------------------------------------------------------------------------
+    */
+    private function generate_and_send_otp($user_id, $email)
+    {
+        $otp = random_int(100000, 999999); // cryptographically secure
+
+        $expiry_time = date('Y-m-d H:i:s', strtotime("+{$this->otp_expiry_minutes} minutes"));
+
+        $this->db->insert('user_otps', [
+            'user_id'    => $user_id,
+            'otp'        => password_hash($otp, PASSWORD_DEFAULT), // 🔐 store hashed OTP
+            'expires_at' => $expiry_time,
+            'attempts'   => 0,
+            'used'       => 0,
+            'created_at' => date('Y-m-d H:i:s')
+        ]);
+
+        $this->send_otp_email($email, $otp);
+    }
+
+    private function send_otp_email($email, $otp)
+    {
+        try {
+
+            // ✅ Validate email format
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                log_message('error', 'Invalid email format while sending OTP.');
+                return false;
+            }
+
+            // ✅ Prevent header injection
+            if (preg_match("/[\r\n]/", $email)) {
+                log_message('error', 'Header injection attempt detected.');
+                return false;
+            }
+
+            // ✅ Mask OTP in logs (never log full OTP)
+            $maskedOtp = substr($otp, 0, 2) . "****";
+
+            $subject = "DFOS : Login OTP";
+
+            $email_content = array(
+                'otp' => $otp,
+                'expiry_minutes' => 10
+            );
+
+            // ✅ Load template safely
+            $email_message = $this->load->view(
+                'emailtemplate/login_otp_template',
+                $email_content,
+                true
+            );
+
+            $argmail = (object)array(
+                "email"   => $email,
+                "subject" => $subject,
+                "message" => $email_message
+            );
+
+            $res = $this->EmailModel->sendMailNew($argmail);
+
+            // ✅ Log success/failure (without exposing OTP)
+            if ($res) {
+                log_message('info', "OTP mail sent to {$email} | OTP: {$maskedOtp}");
+            } else {
+                log_message('error', "Failed to send OTP mail to {$email}");
+            }
+
+            return $res;
+
+        } catch (Exception $e) {
+
+            log_message('error', 'OTP Email Exception: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+?>
