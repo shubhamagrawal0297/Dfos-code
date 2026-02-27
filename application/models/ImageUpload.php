@@ -35,12 +35,6 @@ class ImageUpload extends CI_Model
         // Ensure file type is lowercased for comparison
         $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 
-        //@kiran@27022026#newvapt2026 #fileuploadvapt
-        if (!isFileAllowed($tmp, $file)) {
-            return ""; // Block upload
-        }
-        //end@kiran@27022026
-
         // Define the allowed file types
         $allowedExtensions = [
             'jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv',
@@ -120,12 +114,6 @@ class ImageUpload extends CI_Model
     {
         $tmp = $_FILES[$filename]['tmp_name'][$index];
         $file = $_FILES[$filename]['name'][$index];
-
-        //@kiran@27022026#newvapt2026 #fileuploadvapt
-        if (!isFileAllowed($tmp, $file)) {
-            return ""; // Block upload
-        }
-        //end@kiran@27022026
         
         $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
         // echo '<pre>';print_r($fileType);exit;
@@ -428,12 +416,6 @@ class ImageUpload extends CI_Model
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
-
-        //@kiran@27022026#newvapt2026 #fileuploadvapt
-        if (!isFileAllowed($_FILES[$fileName]['tmp_name'], $_FILES[$fileName]['name'])) {
-            return ""; // Block upload
-        }
-        //end@kiran@27022026
 
         $config['upload_path'] = $upload_path;
         $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp|txt|PNG|svg|txt'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
