@@ -9,8 +9,7 @@ class UserOtpApiController extends REST_Controller
     private $otp_expiry_minutes = 10;
     private $max_attempts = 5;          // Max OTP verification attempts
     private $resend_cooldown = 60;      // 60 seconds cooldown
-    private $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-    
+
     public function __construct() {
         parent::__construct();
         $this->load->model('Sitefunction');
@@ -181,8 +180,9 @@ class UserOtpApiController extends REST_Controller
     }
 
     private function decrypt_email($email_encrypted){
+        $key = $this->User->getDataEncryptKey();
         list($encryptedEmailData, $emailIv) = explode('::', base64_decode($email_encrypted), 2);
-        $email = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $this->key, 0, $emailIv);
+        $email = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $key, 0, $emailIv);
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return $email;
         } else {
@@ -190,8 +190,9 @@ class UserOtpApiController extends REST_Controller
         }
     }
     private function decrypt_dataValue($dataValue_encrypted){
+        $key = $this->User->getDataEncryptKey();
         list($encryptedEmailData, $emailIv) = explode('::', base64_decode($dataValue_encrypted), 2);
-        $dataValue = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $this->key, 0, $emailIv);
+        $dataValue = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $key, 0, $emailIv);
         return $dataValue;
     }
 
