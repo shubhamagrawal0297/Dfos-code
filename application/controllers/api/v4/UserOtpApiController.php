@@ -28,7 +28,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'Invalid request.'
-            ], 400);
+            ], 200); //400 : Need to send 200 because android existing app
         }
 
         $email = $this->decrypt_email($email_encrypted);
@@ -36,7 +36,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'Invalid request.'
-            ], 400);
+            ], 200); //400 : Need to send 200 because android existing app
         }
 
         $user = $this->Sitefunction->fetchDataSingleRow('users', array('email' => $email,'deleted_at' => 0),'user_id,email,firstname,lastname');
@@ -45,9 +45,9 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'User not found.'
-            ], 404);
+            ], 200); //404 : Need to send 200 because android existing app
         }
-
+        
         // 🔐 Rate limit check (cooldown protection)
         $lastOtp = $this->db->where('user_id', $user->user_id)
                             ->order_by('id', 'DESC')
@@ -59,7 +59,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'Please wait before requesting another OTP.'
-            ], 429);
+            ], 200); //429 : Need to send 200 because android existing app
         }
 
         $this->generate_and_send_otp($user->user_id, $email);
@@ -86,7 +86,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'Invalid request.'
-            ], 400);
+            ], 200); //400 : Need to send 200 because android existing app
         }
         
         $user = $this->Sitefunction->fetchDataSingleRow('users', array('email' => $email,'deleted_at' => 0),'user_id,email,firstname,lastname');
@@ -95,9 +95,9 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'User not found.'
-            ], 404);
+            ], 200); //404 : Need to send 200 because android existing app
         }
-
+        
         $otpData = $this->db->where('user_id', $user->user_id)
                             ->where('used', 0)
                             ->order_by('id', 'DESC')
@@ -109,7 +109,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'No OTP found.'
-            ], 400);
+            ], 200); //400 : Need to send 200 because android existing app
         }
 
         // 🚨 Brute-force protection
@@ -117,7 +117,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'Maximum attempts exceeded. Request new OTP.'
-            ], 429);
+            ], 200); //429 : Need to send 200 because android existing app
         }
 
         // 🔐 Constant-time comparison (prevents timing attack)
@@ -130,7 +130,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'Invalid OTP.'
-            ], 401);
+            ], 200); //401 : Need to send 200 because android existing app
         }
 
         // ⏳ Expiry check
@@ -138,7 +138,7 @@ class UserOtpApiController extends REST_Controller
             return $this->response([
                 'status' => 'error',
                 'message' => 'OTP expired.'
-            ], 400);
+            ], 200); //400 : Need to send 200 because android existing app
         }
 
         // ✅ Mark OTP as used
