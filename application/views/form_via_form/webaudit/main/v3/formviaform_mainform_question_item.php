@@ -88,11 +88,11 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i:s")) : date("Y-m-d H:i");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : date("Y-m-d H:i");
 } else if ($value->fvf_main_field_type == "Date") {
     $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : date("Y-m-d");
 } else if ($value->fvf_main_field_type == "Time") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i:s")) : date("H:i");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i")) : date("H:i");
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
