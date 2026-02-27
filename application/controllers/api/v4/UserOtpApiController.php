@@ -162,17 +162,21 @@ class UserOtpApiController extends REST_Controller
     }
 
     private function processWebLogin($user, $otp){
-        $dataValue = $this->input->post('dataValue');
-        $dataValue = $this->decrypt_dataValue($dataValue);
-        if(!$dataValue){
+        $dataValueGet = $this->input->post('dataValue');
+        $dataValueNew = $this->decrypt_dataValue($dataValueGet);
+        if(!$dataValueNew){
             return '';
         }
-        $dataValue = json_decode($dataValue);
-        $dataValue->user_id = $user->user_id;
-        $dataValue->otp = $otp;
-        $redirect_url = $this->User->process_login($dataValue);
-        $site_url = site_url();
-        $redirect_url = preg_replace("#^(" . preg_quote($site_url, '#') . ")+#", $site_url, $redirect_url);
+        $dataValuePass = json_decode($dataValueNew);
+        $dataValuePass->user_id = $user->user_id;
+        $dataValuePass->otp = $otp;
+        unset($dataValuePass->dataValue);
+        $dataValuePass->is_mfa_login = 1;
+        $isLoginDone = $this->User->process_login($dataValuePass);
+        $redirect_url = '';
+        if($isLoginDone){
+            $redirect_url = site_url()."admin/dashboard/new";
+        }
         return $redirect_url;
     }
 

@@ -1319,6 +1319,12 @@ class User extends CI_Model
         #Check if referrer_url (Previous url before login page) was set or nor
         $referrer_url = $this->session->userdata('referrer_url');
 
+        //@kiran@27022026#newvapt2026 - OTP send & verify (VAPT Hardened)
+        if($login_data->is_mfa_login == 1){
+            return true;
+        }
+        //end@kiran
+
         //@kiran@10022026#impSecurityResetpassword
         if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
             redirect('admin/dashboard');
