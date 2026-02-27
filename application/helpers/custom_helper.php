@@ -345,3 +345,50 @@ if(!function_exists('getHeaderDataByName')) {
     }
 }
 //end@kiran@29012026#headernamechange
+
+//@kiran@27022026#newvapt2026 #fileuploadvapt
+if(!function_exists('isFileAllowed')) {
+    function isFileAllowed(string $tmpPath, string $originalName): bool{
+        $blockedExtensions = [
+            'svg',
+            'swf',
+            'php',
+            'php3',
+            'php4',
+            'php5',
+            'phtml',
+            'octet-stream',
+            'exe',
+            'js',
+            'html',
+            'htm'
+        ];
+
+        $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+
+        // Block dangerous extensions
+        if (in_array($extension, $blockedExtensions, true)) {
+            return false;
+        }
+
+        // Validate MIME type (VERY IMPORTANT)
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = finfo_file($finfo, $tmpPath);
+        finfo_close($finfo);
+
+        $blockedMimeTypes = [
+            'image/svg+xml',
+            'application/x-shockwave-flash',
+            'text/html',
+            'application/javascript'
+        ];
+
+        if (in_array($mimeType, $blockedMimeTypes, true)) {
+            return false;
+        }
+
+        log_message('debug', 'File is allowed: ' . $originalName);
+
+        return true;
+    }
+}
