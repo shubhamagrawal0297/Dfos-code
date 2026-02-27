@@ -148,7 +148,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         margin-bottom:10px !important;
     }
     #maparea .modal-body {
-        max-height: calc(90vh);
+        max-height: calc(85vh);
         overflow: auto;
     }
 
