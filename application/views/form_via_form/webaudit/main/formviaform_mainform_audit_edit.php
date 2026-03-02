@@ -419,7 +419,14 @@
                         >
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "DateTime") { ?>
+                <?php 
+                    if ($audit_data->fvf_main_field_type == "DateTime") { 
+                        //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM
+                        if($audit_data->answer){
+                            $audit_data->answer = date('Y-m-d H:i', strtotime($audit_data->answer));
+                        }
+                        //end@kiran
+                ?>
                     <input type="text" name="answer" id="dateTimeQues" value="<?php echo $audit_data->answer; ?>"
                         class="form-control m_datetimepicker_datetime dateTimeQues" required readonly>
                 <?php } ?>
