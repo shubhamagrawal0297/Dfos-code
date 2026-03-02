@@ -117,6 +117,9 @@ class AlarmController extends CI_Controller {
     }
     
     public function alarm_delete($id){
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("alarms","alarm_id",$id,$deleteUp);

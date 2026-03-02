@@ -14,6 +14,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		border-left: 9px solid blue;
 	}
 
+	.Draft{
+		border-left: 8px solid #64C9FA;
+	}
+
 	.Completed {
 		border-left: 9px solid green;
 	}
@@ -73,7 +77,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			</div>
 			<?php
 			foreach ($sectionlist as $key => $value) {
-				$url = site_url() . 'admin/web/formviaform/main/formfields/' . $value->fvf_main_form_id . "?fvf_section_id=" . $value->fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id;
+				$url = site_url() . 'admin/web/formviaform/main/formfields/' . $value->fvf_main_form_id . "?fvf_section_id=" . $value->fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id."&is_draft_audit=1";
 				if ($form_unique_number) {
 					$url .= "&form_unique_number=" . $form_unique_number;
 				}
