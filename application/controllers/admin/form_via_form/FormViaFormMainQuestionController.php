@@ -1652,8 +1652,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             "api_param_name",
             "api_parameters",
             "drilldown_exclude_same_option",
-            "drilldown_api"
+            "drilldown_api",
             //end@kiran@04022026
+
+            "is_not_audited",//@mitesh@02032026#NotAuditedButton
         );
 
 
@@ -1670,6 +1672,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         $excel_row = 2;
         foreach ($sections as $key_a => $value_a) {
             $sectionQues = $this->FormViaFormMainModel->fvfQuestionListSectionWise($form_id, $value_a->fvf_section_id);
+            // echo "<pre>";
+            // print_r($sectionQues);
+            // die;
             foreach ($sectionQues as $value) {
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(1) . $excel_row, $value_a->fvf_section_id);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(2) . $excel_row, $value_a->universal_tag_id);
@@ -1703,7 +1708,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(26) . $excel_row, $question_options->enable_color_code_flag);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(27) . $excel_row, $question_options->is_color_flag);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(28) . $excel_row, $value->is_na);
-
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(29) . $excel_row, $value->is_option_shuffle);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(30) . $excel_row, $value->is_submit_onselect);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(31) . $excel_row, $value->is_countermeasure_required);
@@ -1770,6 +1774,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->drilldown_exclude_same_option);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->drilldown_api);
                 //@kiran@04022026
+
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
 
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
