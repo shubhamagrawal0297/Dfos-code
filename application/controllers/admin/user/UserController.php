@@ -3341,7 +3341,7 @@ class UserController extends CI_Controller
         if($password && ($password != $this->Sitefunction->decrypt($existing_user->password))){
             $passwordData = [
                 'user_id' => $user_id,
-                'password' => $password,
+                'password' => $password_en,
             ];
             $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
             if($isPasswordUsed == false){
