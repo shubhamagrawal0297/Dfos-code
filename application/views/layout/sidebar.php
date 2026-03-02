@@ -2677,6 +2677,11 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 			<?php elseif ($selected_module == "things_connect_performance") : ?>
 				<?php
+
+				//@Nilesh@27022026#userAdminModule
+				$isModuleAdmin = $this->User->checkModuleAdmin(); #used for things_connect_performance
+				//End
+
 				$module_data_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"));
 				$external_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"))[0] ?? "";
 				if (!empty($external_url)) {
@@ -2756,7 +2761,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 				
 
-				<?php if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
+				<?php // if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
+				<?php if($isModuleAdmin) : ?>
 					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/process/flow/view" class="m-menu__link ">
 							<img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg" alt="Workflow" class="m-menu__link-icon m-menu__link-icon-img">
