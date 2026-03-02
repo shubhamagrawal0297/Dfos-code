@@ -97,9 +97,9 @@ $this->load->view("layout/header");
                                 <tr data-row-id="<?=$row->id?>"> <td>
                                         <!-- <i class="fa fa-pencil action-icon editRow" title="Edit"></i> -->
                                         <!-- <i class="fa fa-save action-icon saveRow" title="Save" style="display:none;"></i> -->
-                                        <?php if(isset($assigned_users) && !empty($assigned_users) && in_array($this->user_id, explode(',', $assigned_users))):?>
+                                        <?php //if(isset($assigned_users) && !empty($assigned_users) && in_array($this->user_id, explode(',', $assigned_users))):?>
                                         <a href="javascript:void(0)"class="action-icon editRow" title="Edit" ><img src="<?=site_url()?>assets/image_used/edit.svg" width="16px"></a>
-                                        <?php endif;?>
+                                        <?php //endif;?>
                                         <a href="javascript:void(0)" class="mr-2 action-icon saveRow" style="display:none;" title="Save" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>
 
                                         <!-- <i class="fa fa-close action-icon deleteRow" title="Delete" data-id="<?=$row->id?>" data-rel="checkboxOptionTable"></i> -->
@@ -111,7 +111,7 @@ $this->load->view("layout/header");
                                         <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
                                             <?php $columnname = $value->data_tag_column; ?>
                                             <!-- Check if the column is editable -->
-                                            <?php if($value->editable == 1) :?>
+                                            <?php if($value->editable == 1 && !empty($value->assign_users) && in_array($this->user_id, explode(',', $value->assign_users))  ) :?>
                                                 <td>
                                                     <span class="cell-display"><?= htmlspecialchars($row->$columnname); ?></span>
                                                     <input type="text" class="form-control cell-edit" style="display:none;" data-column="<?=$columnname?>" value="<?= htmlspecialchars($row->$columnname); ?>">
@@ -248,6 +248,13 @@ $this->load->view("layout/header");
             columns: {}
         };
 
+        // @bhavesh-02032026 if no option then return
+        if($row.find('.cell-edit').length == 0){
+            $row.find('.editRow').show();
+            $row.find('.saveRow').hide();
+            return;
+        }
+        // @bhavesh-02032026 if no option then return ebd
         // Collect data from all inputs in this row
         $row.find('.cell-edit').each(function() {
             var $input = $(this);

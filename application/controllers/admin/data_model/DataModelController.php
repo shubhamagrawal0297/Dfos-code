@@ -699,7 +699,7 @@ class DataModelController extends CI_Controller
         // Fetch columns list as before
         $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
 
-        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable')
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable,assign_users')
             ->from('data_model_tags')
             ->where('data_model_id',$data_model_id)
             ->where('disp_status',1)
@@ -1354,4 +1354,54 @@ class DataModelController extends CI_Controller
         die(json_encode($response));
         return true;
     }
+    //@bhavesh-02032026 assign user for editing data
+    public function assignUserView()
+    {
+         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
+        // end
+        $tag_id = $this->input->get("tag_id");
+        if (!$tag_id) {
+            return "";
+        }
+        $data['tag_id'] = $tag_id;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        $dataModelTag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$tag_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $data['data_model_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$dataModelTag->data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $data['modules_assigned'] = !empty($data['data_model_data']->module_id) ? $data['data_model_data']->module_id : "";
+        $data['users_assigned'] = !empty($dataModelTag->assign_users) ? $dataModelTag->assign_users : "";
+        if($data["data_model_data"]->module_id) {
+            $module_users = $this->db->select("user_id, CONCAT(firstname, ' ', lastname) as name ", false)
+                                ->from('users')
+                                ->where("CONCAT(',', '{$data['modules_assigned']}', ',') REGEXP CONCAT(',(', REPLACE(user_modules, ',', '|'), '),')")
+                                ->where('deleted_at', '0000-00-00 00:00:00')
+                                ->where_not_in('user_role', [1, 2]);
+        
+            // Execute and return results
+            $userData = $this->db->get()->result();
+            $data['users'] = $userData;
+        }
+        // echo "<pre>";print_r($data);exit;
+
+        $this->load->view("data_model/data_model_user_map", $data);
+    }
+
+    public function dataModelUserMapStore(){
+        $data_tag_id = $this->input->post('tag_id');
+        $users = $this->input->post('userss');
+        
+        if($data_tag_id > 0){
+            if(!empty($users)) {
+                $update_arr['assign_users'] = implode(',', $users);
+            }
+
+            $update_arr['updated_at'] = CURRENT_DATETIME;
+
+            $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_arr);
+            $this->session->set_flashdata('success', 'Update Successfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER'],"refresh");
+    }
+    //@bhavesh-02032026 assign user for editing data end
 }
