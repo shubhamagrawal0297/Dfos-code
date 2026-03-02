@@ -39,6 +39,26 @@
 				</div>
 			</div>
 		</div>
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="form-group">
+					<label class="form-label">Assign User</label> 
+					<select class="form-control m-select2" placeholder="Select Users" id="users" name="userss[]" style="width:100%;" multiple>
+						<?php 
+						if(isset($users) && !empty($users)) {
+							foreach ($users as $key => $value) {
+							$selected_users = $users_assigned ? explode(',', $users_assigned) : array();
+							?>
+								<option value="<?= $value->user_id; ?>" <?= in_array($value->user_id, $selected_users) ? "selected" : ""; ?>><?= $value->name; ?></option>
+							<?php
+							}
+						}
+						?>
+					</select>
+				</div>
+			</div>
+		</div>
 		
 		
 	</div>
@@ -63,6 +83,9 @@
 <script type="text/javascript">
 	$('#modules').select2({
 		placeholder: "Select Modules"
+	});
+	$('#users').select2({
+		placeholder:"Select Users"
 	});
 </script>
 

@@ -97,9 +97,9 @@ $this->load->view("layout/header");
                                 <tr data-row-id="<?=$row->id?>"> <td>
                                         <!-- <i class="fa fa-pencil action-icon editRow" title="Edit"></i> -->
                                         <!-- <i class="fa fa-save action-icon saveRow" title="Save" style="display:none;"></i> -->
-
+                                        <?php if(isset($assigned_users) && !empty($assigned_users) && in_array($this->user_id, explode(',', $assigned_users))):?>
                                         <a href="javascript:void(0)"class="action-icon editRow" title="Edit" ><img src="<?=site_url()?>assets/image_used/edit.svg" width="16px"></a>
-
+                                        <?php endif;?>
                                         <a href="javascript:void(0)" class="mr-2 action-icon saveRow" style="display:none;" title="Save" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>
 
                                         <!-- <i class="fa fa-close action-icon deleteRow" title="Delete" data-id="<?=$row->id?>" data-rel="checkboxOptionTable"></i> -->

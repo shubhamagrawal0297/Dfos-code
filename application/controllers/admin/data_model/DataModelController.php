@@ -462,8 +462,19 @@ class DataModelController extends CI_Controller
         $data['data_model_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
 
         $data['modules_assigned'] = !empty($data['data_model_data']->module_id) ? $data['data_model_data']->module_id : "";
-
-        // echo "<pre>";print_r($data['modules_assigned']);exit;
+        $data['users_assigned'] = !empty($data['data_model_data']->assign_users) ? $data['data_model_data']->assign_users : "";
+        if($data["data_model_data"]->module_id) {
+            $module_users = $this->db->select("user_id, CONCAT(firstname, ' ', lastname) as name ", false)
+                                ->from('users')
+                                ->where("CONCAT(',', '{$data['modules_assigned']}', ',') REGEXP CONCAT(',(', REPLACE(user_modules, ',', '|'), '),')")
+                                ->where('deleted_at', '0000-00-00 00:00:00')
+                                ->where_not_in('user_role', [1, 2]);
+        
+            // Execute and return results
+            $userData = $this->db->get()->result();
+            $data['users'] = $userData;
+        }
+        // echo "<pre>";print_r($data);exit;
 
         $this->load->view("data_model/data_model_map", $data);
     }
@@ -473,12 +484,19 @@ class DataModelController extends CI_Controller
     public function dataModelMap(){
         $data_model_id = $this->input->post('data_model_id');
         $modules = $this->input->post('modules');
+        $users = $this->input->post('userss');
+        
         if($data_model_id > 0 && !empty($modules)){
-            
-            $update_arr = array(
-                "module_id" => implode(",",$modules),
-                "updated_at" => CURRENT_DATETIME
-            );
+            if(!empty($modules)){
+                $update_arr['module_id'] = implode(",",$modules);
+            }
+
+            if(!empty($users)) {
+                $update_arr['assign_users'] = implode(',', $users);
+            }
+
+            $update_arr['updated_at'] = CURRENT_DATETIME;
+
             $this->SitefunctionIot->updateData("data_model", "data_model_id", $data_model_id, $update_arr);
             $this->session->set_flashdata('success', 'Update Successfully.');
         }
@@ -702,6 +720,8 @@ class DataModelController extends CI_Controller
         $pagination_links = $this->pagination->create_links();
 
         $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+        $data_model = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $assigned_users = $data_model->assign_users;
 
         $this->load->view('data_model/data_model_show', [
             'row_list' => $row_list,
@@ -709,7 +729,8 @@ class DataModelController extends CI_Controller
             'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
-            'data_model_label_data' => $data_model_label_data
+            'data_model_label_data' => $data_model_label_data,
+            'assigned_users' => $assigned_users ?? ''
         ]);
 
     }
