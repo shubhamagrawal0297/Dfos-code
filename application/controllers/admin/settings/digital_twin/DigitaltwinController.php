@@ -1245,6 +1245,7 @@ class DigitaltwinController extends CI_Controller {
         /* End*/
     }
     public function deletemould($id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             // @Nilesh@14082024##- check model plan active or not 
             $checkPlanCurrent = $this->SitefunctionIot->checkModelPlanExits($id);
