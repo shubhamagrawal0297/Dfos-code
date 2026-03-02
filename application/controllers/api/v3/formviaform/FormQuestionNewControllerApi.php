@@ -1191,8 +1191,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     endif;
                     //End
 
-                    //Check any draft question exists for this section
-                    if ($section->section_audit_status_new == 1):
+                    //Check any draft question exists for this section //@kiran@27022026 - Bug:- The all sections have been submitted but audit is visible under my draft tab. Audit id- 206592 - Check is there any is_draft_answer = 1 in audit
+                    if ($section->section_audit_status_new == 1 || $section->section_audit_status_new == 2): 
                         $this->db->select('fvf_main_ans_id')
                             ->from('form_via_form_main_audit_answers')
                             ->where('fvf_main_audit_id', $fvf_main_audit_id)
@@ -1206,7 +1206,6 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $section->section_audit_status = "Draft";
                         endif;
                     endif;
-
                 endif;
 
                 //@kiran@10042025#sectionAnswerReferenceRequired - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API

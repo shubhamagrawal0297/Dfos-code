@@ -51,9 +51,9 @@
         </div>
     </div>
     
-    <div class="col-12 pl-0 pr-0">
-        <div class="">
-            <table class="table table-bordered table-responsive" id="plantlisttable">
+    <div class="col-12 pl-2 pr-2">
+        <div class="table-responsive">
+            <table class="table" id="plantlisttable">
                 <thead>
                     <tr>
                         <!-- <th style="width:35%;">Plants</th>
