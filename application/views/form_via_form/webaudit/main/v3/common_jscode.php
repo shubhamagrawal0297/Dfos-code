@@ -189,7 +189,7 @@
             $(this).datetimepicker({
                 todayHighlight: true,
                 autoclose: true,
-                format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
+                format: 'yyyy-mm-dd hh:ii', //@kiran@31052024
             })
         });
 
@@ -222,8 +222,8 @@
                 showMeridian: false,
                 minuteStep: 1,
                 todayHighlight: true,
-                secondStep: 1, 
-                showSeconds: true, 
+                //secondStep: 1, //@kiran@26022026#secondsselectionhide -commented
+                showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
                 autoclose: true
             };
             
@@ -239,7 +239,7 @@
                 setTimeout(function() {
                     $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
                     $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
+                    //$('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true); //@kiran@26022026#secondsselectionhide - commented
                 }, 10);
             });
 
@@ -319,9 +319,9 @@
                 // Reinitialize with 24-hour format
                 $timeInput.timepicker({
                     showMeridian: false, // Force 24-hour format
-                    showSeconds: true,
+                    showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
                     minuteStep: 1,
-                    secondStep: 1,
+                    //secondStep: 1,    //@kiran@26022026#secondsselectionhide - commented
                     autoclose: true
                 }).timepicker('setTime', formattedTime);
             }

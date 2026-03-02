@@ -1215,6 +1215,16 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             $this->copyClonnedAuditAssets($value,$argcopy);
                         }
                         //End
+
+                        //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM // If DateTime and seconds not present, add :00
+                        if (
+                            $value->fvf_main_field_type == 'DateTime' &&
+                            !empty($value->answer) &&
+                            strlen($value->answer) == 16
+                        ) {
+                            $value->answer .= ':00';
+                        }
+                        //End
                         
                         //@kiran@08092025 - 394296 - Feature - Repeat question feature to added - Admin & API (Store User_id based on answer_json user_id parameter)
                         $answer_user_id = $value->user_id ? $value->user_id : $user_id;
