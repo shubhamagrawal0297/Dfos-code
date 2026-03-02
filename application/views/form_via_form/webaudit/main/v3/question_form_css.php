@@ -570,4 +570,11 @@
         border: 1px solid #dadce1;
         margin-bottom: 4px;
     }
+
+    /* @mitesh@02032026#SectionWiseNA */
+    .section_na_btn{
+        margin-right: 31px;
+        margin-top: 11px;
+        float:right;
+    }
 </style>
