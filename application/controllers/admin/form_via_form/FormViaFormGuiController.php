@@ -423,7 +423,7 @@ class FormViaFormGuiController extends CI_Controller
         //End@kiran
 
         //@kiran@24022026#newvapt2026 - check workflow access
-        $this->UrlAccessModel->validateFormAccess($_POST['fvf_main_form_id']);
+        $this->UrlAccessModel->validateFormAccess(0,'create');
 
         foreach ($_POST['main_node'] as $key => $value) {
             //checking main form assign user
