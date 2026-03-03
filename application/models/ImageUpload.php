@@ -41,6 +41,11 @@ class ImageUpload extends CI_Model
             'avi', 'flv', 'f4v', 'csv', 'xls', 'xlsx', 'json', 'ppt', 'docx', 'pdf', 'pptx','txt','PNG','txt','webp'
         ];
 
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
+        if (substr_count($file, '.') > 1) {
+            return "";
+        }
+
         // Check if the uploaded file has an allowed extension
         if (!in_array(strtolower($fileType), $allowedExtensions, true)) {
             return ""; // Return an empty string if the file type is not allowed
@@ -118,14 +123,17 @@ class ImageUpload extends CI_Model
         // echo '<pre>';print_r($fileType);exit;
         // Define the allowed file types
         $allowedExtensions = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv', 'avi', 'flv', 'f4v','csv', 'xls', 'xlsx','json','ppt','docx','PDF','pptx','txt','PNG','txt');
+
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
+        if (substr_count($file, '.') > 1) {
+            return "";
+        }
         
         // Check if the uploaded file has an allowed extension
         if (!in_array($fileType, $allowedExtensions)) {
             return "";
             exit;
         }
-        
-        
         
         // echo '<pre>';print_r(123);exit;
         if ($imagename != null) {
@@ -155,6 +163,11 @@ class ImageUpload extends CI_Model
         $file  = str_replace(" ", "", $file);
 
         $ext = explode(".", $file);
+
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
+        if (substr_count($file, '.') > 1) {
+            return "";
+        }
 
         $imagename = "file_" . $id . "." . $ext[1];
 
@@ -415,6 +428,11 @@ class ImageUpload extends CI_Model
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
+
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
+        if (substr_count($original_name, '.') > 1) {
+            return "";
+        }
 
         $config['upload_path'] = $upload_path;
         $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|docx|PDF|pptx|txt|PNG|txt'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
