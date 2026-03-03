@@ -1073,10 +1073,10 @@ class UserLoginController extends CI_Controller
             $this->session->set_flashdata('error', $validation);
             redirect($_SERVER['HTTP_REFERER']);
         }
-
+        
         // Fetch valid token user
         $user = $this->db
-            ->select('user_id, password')
+            ->select('user_id, password, email')
             ->where('reset_token', $token)
             ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
             ->limit(1)
@@ -1099,8 +1099,8 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        // Update password securely
-        $this->db->where('user_id', $user->user_id)->update('users', [
+        // Update password securely //Update password for all users with same email
+        $this->db->where('email', $user->email)->update('users', [
             'password'              => $newPassword,
             'password_updated_at'   => date('Y-m-d H:i:s'),
             'reset_token'           => NULL,
