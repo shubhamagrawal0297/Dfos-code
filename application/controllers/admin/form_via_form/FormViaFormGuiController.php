@@ -174,7 +174,7 @@ class FormViaFormGuiController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
 
         //@kiran@24022026#newvapt2026 - check workflow access
-        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id,'create');
 
         $totalCountLists = $this->FormViaFormMainModel->formViaFormMainListCount(array("company_id" => $this->company_id, "module_id" => $this->module_id));
         if (!$fvf_main_form_id) {

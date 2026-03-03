@@ -234,7 +234,7 @@ class UrlAccessModel extends CI_Model
     }
 
     //@kiran@24022026#newvapt2026 - Check workflow access
-    public function validateFormAccess($form_id)
+    public function validateFormAccess($form_id,$screen=null)
     {
         $form_id = (int)$form_id;
 
@@ -243,6 +243,32 @@ class UrlAccessModel extends CI_Model
             show_error('Unauthorized', 401);
             exit;
         }
+        
+        //@kiran@03032026
+        $user_role = $session['USER_ROLE'];
+        if(!$form_id && $screen == 'create'){
+            if($user_role == 1 || $user_role == 2){
+                return true;
+            }
+            if($user_role == 3){
+                return false;
+            }
+            $group_id = $session['group_id'];
+            if(!$group_id){
+                return true;
+            }
+            $isAddNewWorkflowAvailable = $this->UserPersona->getAccessLevelData(array(
+                "group_id" => $group_id,
+                "screen_slug" => 'workflow_list',
+                "access_level_slug" => 'workflow_list_add_workflow'
+            ));
+            if(!$isAddNewWorkflowAvailable){
+                show_error('Unauthorized', 401);
+                exit;
+            }
+            return true;
+        }
+        //end@kiran@03032026
 
         $this->load->model('FormViaFormMainModel');
 
