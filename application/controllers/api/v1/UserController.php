@@ -1199,6 +1199,7 @@ class UserController extends REST_Controller
                             $status = "error";
                             $message = 'You cannot use your previous 5 passwords. Please try a different one.';
                             $techfiles = (object)$user_id;
+                            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                         //@bhavesh - 26022026 - password history check end
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
