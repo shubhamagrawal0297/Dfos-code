@@ -60,6 +60,12 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         max-width: 130px !important;
         max-width: 130px !important;
     }
+    /* @Nilesh@03032026#select2 option not visible on boostrap model */
+    /* Add this to your stylesheet */
+    .select2-container--open {
+        z-index: 9999 !important;
+    }
+    /* end */
 </style>
 <form action="<?= site_url('admin/module/ModuleController/addThingsReport'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -77,8 +83,11 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                     <thead>
                         <tr>
 
-                            <th style="color:black; text-align: center; width:40%;" class=""> Reports</th>
-                            <th style="color:black; text-align: center; width:40%;">Display Label</th>
+                            <th style="color:black; text-align: center; width:30%;" class=""> Reports</th>
+                            <th style="color:black; text-align: center; width:30%;">Display Label</th>
+                            <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
+                                <th style="color:black; text-align: center; width:20%;">Users</th>
+                            <?php endif;?>
                             <th id="status" style="color:black; text-align: center;">Status</th>
                             <th style="color:black;text-align: center;">Action</th>
                         </tr>
@@ -101,6 +110,18 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                     <td>
                                         <input type="text" class="form-control m-input" value="<?= $row->report_name; ?>" name="report_name[]" required pattern="^(?!0$).+">
                                     </td>
+                                    <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
+                                    <td>
+                                        <select class="form-control select2 m-input user_ids" name="user_ids[][]" required data-placeholder="Select Users" multiple >
+                                            <option value="">Select Users</option>
+                                            <?php if (!empty($module_users)) : ?>
+                                                <?php foreach ($module_users as $ukey => $uvalue) : ?>
+                                                    <option value="<?= $uvalue->user_id; ?>" ><?= $uvalue->username; ?></option>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </select>
+                                    </td>
+                                    <?php endif; ?>
                                     <td id="status">
                                         <input type="hidden" name="id[]" value="<?= $row->id; ?>">
                                         <div class="form-group" style="display:inline-flex;">
@@ -146,6 +167,18 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 <td>
                                     <input type="text" class="form-control m-input" value="" name="report_name[]" required pattern="^(?!0$).+">
                                 </td>
+                                <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
+                                <td>
+                                    <select class="form-control select2 m-input user_ids" name="user_ids[][]" required data-placeholder="Select Users" multiple >
+                                       
+                                        <?php if (!empty($module_users)) : ?>
+                                            <?php foreach ($module_users as $ukey => $uvalue) : ?>
+                                                <option value="<?= $uvalue->user_id; ?>" ><?= $uvalue->username; ?></option>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </select>
+                                </td>
+                                <?php endif; ?>
                                 <td id="status">
                                     <input type="hidden" name="id[]" value="">
                                     <!-- <div class="form-group" style="display:inline-flex;">
@@ -196,8 +229,13 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         </div>
     </div>
 </form>
-
 <script type="text/javascript">
+    <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
+    $(".user_ids").select2({
+        placeholder: "Select Users",
+        dropdownParent: $('#fvf_report-model') // Replace with your actual Modal ID
+    });
+    <?php endif; ?>
     $('#sample_1').dataTable({
         "paging": false,
         "ordering": false,
@@ -212,6 +250,20 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     var time_start = 'time_start';
     var time_end = 'time_end';
     $(".addNewRow").click(function() {
+
+        let user_select_option = "";
+        <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
+            user_select_option += ` <td>
+                            <select class="form-control select2 m-input user_ids" name="user_ids[][]" required data-placeholder="Select Users" multiple >
+                                <option value="">Select Users</option>
+                                <?php if (!empty($module_users)) : ?>
+                                    <?php foreach ($module_users as $ukey => $uvalue) : ?>
+                                        <option value="<?= $uvalue->user_id; ?>" ><?= $uvalue->username; ?></option>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </select>
+                        </td>`;
+        <?php endif; ?>
 
         // <td><input type="number" class="form-control m-input" value="0" name="sku_quantity[]" required ></td>
 
@@ -235,6 +287,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 required
                                 pattern="^(?!0$).+">
                         </td>
+                        ${user_select_option}
                         <td id="status">
                             <input type="hidden" name="id[]" value="">
                             <div class="form-group" style="display:inline-flex;">
@@ -259,6 +312,14 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
 
         q_countar++;
         var newRow = $("#sample_1").append(row_html);
+        <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
+            // Re-initialize only the newest row's select2
+            $('#sample_1 tr:last .user_ids').select2({
+                placeholder: "Select Users",
+                width: '100%',
+                dropdownParent: $('#fvf_report-model')
+            });
+        <?php endif; ?>
         // newRow.find('select[name="report_id[]"]').select2({
         //     placeholder: "Select Report",
         //     dropdownAutoWidth: true,

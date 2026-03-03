@@ -791,7 +791,20 @@ class ModuleController extends CI_Controller
         $this->data['module'] = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
         $this->data['report_list'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_list", "report_status", "1", "*", array("module_type" => "form_via_form", "deleted_at" => "0000-00-00 00:00:00"));
         $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_label", "module_id", $module_id, "*", array("deleted_at" => "0000-00-00 00:00:00", "report_type" => "form_via_form"));
-        // echo "<pre>";print_r($this->data['report_list']);exit();
+        // @Nilesh@03032026#get user list module base 
+
+        $this->db->select("user_id,CONCAT(firstname,' ',lastname) AS username");
+        $this->db->from('users');
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("user_status", 0);
+
+        // The third parameter 'FALSE' prevents CI from escaping the string
+        $this->db->where("FIND_IN_SET('$module_id', user_modules) >", 0, FALSE);
+
+        $query = $this->db->get();
+        $this->data['module_users'] = $query->result();
+        $this->data['report_type'] = 'form_via_form';
+        // echo "<pre>";print_r($this->data['module_users']);exit();
         $this->data['module_id'] = $module_id;
         $this->load->view("module/module_new/report_modal", $this->data);
     }
