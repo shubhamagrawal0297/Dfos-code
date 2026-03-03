@@ -35,20 +35,9 @@ class ImageUpload extends CI_Model
         // Ensure file type is lowercased for comparison
         $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 
-        // Define the allowed file types
-        $allowedExtensions = [
-            'jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv',
-            'avi', 'flv', 'f4v', 'csv', 'xls', 'xlsx', 'json', 'ppt', 'docx', 'pdf', 'pptx','txt','PNG','txt','webp'
-        ];
-
-        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
-        if (substr_count($file, '.') > 1) {
+        //@kiran@03032026#newvapt2026 - Call VAPT validation
+        if (!$this->validateUploadedFile($tmp, $file)) {
             return "";
-        }
-
-        // Check if the uploaded file has an allowed extension
-        if (!in_array(strtolower($fileType), $allowedExtensions, true)) {
-            return ""; // Return an empty string if the file type is not allowed
         }
 
         // Generate a unique image name if not provided
@@ -429,13 +418,14 @@ class ImageUpload extends CI_Model
             endif;
         endif;
 
-        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
-        if (substr_count($original_name, '.') > 1) {
+        //@kiran@03032026#newvapt2026 - Call VAPT validation
+        if (!$this->validateUploadedFile($_FILES[$fileName]['tmp_name'], $_FILES[$fileName]['name'])) {
             return "";
         }
+        $extensions = $this->allowedExtensions(true);
 
         $config['upload_path'] = $upload_path;
-        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|docx|PDF|pptx|txt|PNG|txt'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
+        $config['allowed_types'] = $extensions;
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
@@ -490,6 +480,114 @@ class ImageUpload extends CI_Model
 
         return false;
     }
+
+    //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
+    private function validateUploadedFile(string $tmpPath, string $originalName): bool
+    {
+        $allowedExtensions = $this->allowedExtensions();
+        
+        if (!file_exists($tmpPath)) {
+            return false;
+        }
+
+        // 1️⃣ Block double extension
+        if (substr_count($originalName, '.') > 1) {
+            return false;
+        }
+
+        $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+
+        // 2️⃣ Validate extension allowed
+        if (!in_array($extension, $allowedExtensions, true)) {
+            return false;
+        }
+
+        // 3️⃣ Block executable header (MZ)
+        $handle = fopen($tmpPath, 'rb');
+        $firstBytes = fread($handle, 4);
+        fclose($handle);
+
+        if (substr($firstBytes, 0, 2) === "MZ") {
+            return false;
+        }
+
+        // 4️⃣ MIME validation
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $realMime = finfo_file($finfo, $tmpPath);
+        finfo_close($finfo);
+
+        $mimeMap = [
+            'jpg'  => ['image/jpeg'],
+            'jpeg' => ['image/jpeg'],
+            'png'  => ['image/png'],
+            'gif'  => ['image/gif'],
+            'webp' => ['image/webp'],
+            'pdf'  => ['application/pdf'],
+            'mp4'  => ['video/mp4'],
+            'webm' => ['video/webm'],
+            'mov'  => ['video/quicktime'],
+            'avi'  => ['video/x-msvideo'],
+            'wmv'  => ['video/x-ms-wmv'],
+            'csv'  => ['text/plain', 'text/csv'],
+            'txt'  => ['text/plain'],
+            'json' => ['application/json', 'text/plain'],
+            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+            'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+            'xls'  => ['application/vnd.ms-excel'],
+            'ppt'  => ['application/vnd.ms-powerpoint'],
+        ];
+
+        if (!isset($mimeMap[$extension]) || !in_array($realMime, $mimeMap[$extension], true)) {
+            return false;
+        }
+
+        // 5️⃣ Signature validation for critical types
+        $signatures = [
+            'jpg'  => ["\xFF\xD8\xFF"],
+            'jpeg' => ["\xFF\xD8\xFF"],
+            'png'  => ["\x89\x50\x4E\x47"],
+            'gif'  => ["GIF87a", "GIF89a"],
+            'pdf'  => ["%PDF"],
+            'docx' => ["PK\x03\x04"],
+            'xlsx' => ["PK\x03\x04"],
+            'pptx' => ["PK\x03\x04"],
+        ];
+
+        if (isset($signatures[$extension])) {
+
+            $handle = fopen($tmpPath, 'rb');
+            $bytes = fread($handle, 8);
+            fclose($handle);
+
+            $valid = false;
+
+            foreach ($signatures[$extension] as $sig) {
+                if (strncmp($bytes, $sig, strlen($sig)) === 0) {
+                    $valid = true;
+                    break;
+                }
+            }
+
+            if (!$valid) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+    function allowedExtensions($is_config = false){
+        $allowedExtensions = [
+            'jpg','jpeg','png', 'PNG','gif','webp','pdf','mp4','webm','ogg',
+            'mov','wmv','avi','flv','f4v','csv','xls','xlsx',
+            'json','ppt','docx','pptx','txt'
+        ];
+        if($is_config){
+            return implode('|', $allowedExtensions);
+        }
+        return $allowedExtensions;
+    }
+    //end@kiran@03032026#newvapt2026
 
     //@kiran@05072023 Tmp image move
     public function moveTempImage($arg)
