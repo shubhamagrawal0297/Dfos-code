@@ -88,16 +88,16 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : date("Y-m-d H:i");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d H:i"));
     //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM
     if($queAnswer){
         $queAnswer = date('Y-m-d H:i', strtotime($queAnswer));
     }
     //end@kiran
 } else if ($value->fvf_main_field_type == "Date") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : date("Y-m-d");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d"));
 } else if ($value->fvf_main_field_type == "Time") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i")) : date("H:i");
+    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i")) : ($is_clone_call ? $value->answer_object->answer : date("H:i"));
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
