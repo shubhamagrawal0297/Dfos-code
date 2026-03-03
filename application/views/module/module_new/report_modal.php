@@ -51,8 +51,8 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     }
 
     #sample_1 th:nth-child(4),#sample_1 td:nth-child(4),#sample_1 th:nth-child(3),#sample_1 td:nth-child(3) {
-        max-width: 30px !important;
-        min-width: 10px !important;
+        /* max-width: 30px !important; */
+        /* min-width: 10px !important; */
         text-align: center;
     }
     .select2-container { display: inline;}
@@ -64,6 +64,16 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     /* Add this to your stylesheet */
     .select2-container--open {
         z-index: 9999 !important;
+    }
+    .resourceTbl td {
+        max-width: 200px; /* Adjust based on your needs */
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #sample_1 thead th#max-Col{
+        min-width: 260px !important;
+        max-width: 260px !important;
+        white-space: normal;
     }
     /* end */
 </style>
@@ -83,10 +93,10 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                     <thead>
                         <tr>
 
-                            <th style="color:black; text-align: center; width:30%;" class=""> Reports</th>
-                            <th style="color:black; text-align: center; width:30%;">Display Label</th>
+                            <th style="color:black; text-align: center;" id="max-Col"> Reports</th>
+                            <th style="color:black; text-align: center;" id="max-Col" >Display Label</th>
                             <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
-                                <th style="color:black; text-align: center; width:20%;">Users</th>
+                                <th style="color:black; text-align: center;" id="max-Col" >Users</th>
                             <?php endif;?>
                             <th id="status" style="color:black; text-align: center;">Status</th>
                             <th style="color:black;text-align: center;">Action</th>
@@ -94,7 +104,11 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                     </thead>
                     <tbody>
                         <?php if (!empty($edit_data)) { ?>
-                            <?php foreach ($edit_data as $key => $row) { ?>
+                            <?php foreach ($edit_data as $key => $row) { 
+                                
+                                $user_selected = !empty($row->user_ids) ? explode(",",$row->user_ids) : "";
+
+                                ?>
                                 <tr>
 
                                     <td>
@@ -112,11 +126,11 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                     </td>
                                     <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
                                     <td>
-                                        <select class="form-control select2 m-input user_ids" name="user_ids[][]" required data-placeholder="Select Users" multiple >
+                                        <select class="form-control select2 m-input user_ids" name="user_ids[<?=$key?>][]"  data-placeholder="Select Users" multiple style="width: 100%;" >
                                             <option value="">Select Users</option>
                                             <?php if (!empty($module_users)) : ?>
                                                 <?php foreach ($module_users as $ukey => $uvalue) : ?>
-                                                    <option value="<?= $uvalue->user_id; ?>" ><?= $uvalue->username; ?></option>
+                                                    <option value="<?= $uvalue->user_id; ?>" <?=(!empty($user_selected) && in_array($uvalue->user_id,$user_selected) ? "selected" : '');?> ><?= $uvalue->username; ?></option>
                                                 <?php endforeach; ?>
                                             <?php endif; ?>
                                         </select>
@@ -138,8 +152,6 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                             </span>
                                         </div>
                                     </td>
-
-
                                     <td id="status" style="text-align: center; vertical-align: middle;">
 
                                         <img src="<?= site_url() ?>assets/image_used/Delete.svg"
@@ -169,7 +181,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 </td>
                                 <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
                                 <td>
-                                    <select class="form-control select2 m-input user_ids" name="user_ids[][]" required data-placeholder="Select Users" multiple >
+                                    <select class="form-control select2 m-input user_ids" name="user_ids[0][]" data-placeholder="Select Users" multiple style="width: 100%;" >
                                        
                                         <?php if (!empty($module_users)) : ?>
                                             <?php foreach ($module_users as $ukey => $uvalue) : ?>
@@ -254,7 +266,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         let user_select_option = "";
         <?php if(isset($report_type) && $report_type == 'form_via_form') : ?>
             user_select_option += ` <td>
-                            <select class="form-control select2 m-input user_ids" name="user_ids[][]" required data-placeholder="Select Users" multiple >
+                            <select class="form-control select2 m-input user_ids" name="user_ids[${q_countar}][]" data-placeholder="Select Users" multiple style="width: 100%;" >
                                 <option value="">Select Users</option>
                                 <?php if (!empty($module_users)) : ?>
                                     <?php foreach ($module_users as $ukey => $uvalue) : ?>

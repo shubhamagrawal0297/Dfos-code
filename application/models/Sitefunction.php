@@ -1887,7 +1887,7 @@ class SiteFunction extends CI_Model
     public function getIOTReportListNew($module_id = 0, $report_type = "audit", $notIn = array())
     {
 
-        $this->db->select("lb.id,lb.module_id,lb.report_name,st.report_name as static_name,st.report_url,st.report_type,st.report_version");
+        $this->db->select("lb.id,lb.module_id,lb.report_name,lb.user_ids,st.report_name as static_name,st.report_url,st.report_type,st.report_version");
         $this->db->from("tbl_iot_report_label as lb");
         $this->db->join("tbl_iot_report_list as st", "st.id = lb.report_id");
         if (!empty($notIn)) {

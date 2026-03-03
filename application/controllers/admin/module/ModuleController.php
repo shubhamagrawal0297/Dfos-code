@@ -790,7 +790,7 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->get("module_id");
         $this->data['module'] = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
         $this->data['report_list'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_list", "report_status", "1", "*", array("module_type" => "form_via_form", "deleted_at" => "0000-00-00 00:00:00"));
-        $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_label", "module_id", $module_id, "*", array("deleted_at" => "0000-00-00 00:00:00", "report_type" => "form_via_form"));
+        $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_label", "module_id", $module_id, "*", array("deleted_at" => "0000-00-00 00:00:00", "report_type" => "form_via_form"),"id","ASC");
         // @Nilesh@03032026#get user list module base 
 
         $this->db->select("user_id,CONCAT(firstname,' ',lastname) AS username");
@@ -994,6 +994,9 @@ class ModuleController extends CI_Controller
         $report_name = $this->input->post('report_name');
         $id = $this->input->post("id");
 
+        // @Nilesh@03032026#get user_ids base report
+        $user_ids = $this->input->post('user_ids');
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
@@ -1017,6 +1020,7 @@ class ModuleController extends CI_Controller
                     "report_name" => !empty($report_name[$rkey]) ? $report_name[$rkey] : '',
                     "report_status" => !empty($report_status[$rkey]) && $report_status[$rkey] == 'on' ? '1' : '0',
                     "report_type" => $report_data->module_type ?? 'audit',
+                    "user_ids" => isset($user_ids[$rkey]) ? implode(',', $user_ids[$rkey]) : '', // @Nilesh@03032026#store users ids for access
                     "updated_at" => CURRENT_DATETIME
                 );
                 if (!empty($id[$rkey]) && $id[$rkey] > 0) {
