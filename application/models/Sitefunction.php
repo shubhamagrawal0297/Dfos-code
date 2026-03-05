@@ -2028,13 +2028,21 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg","svg","webp");
+        $arr_val['image'] = array("png", "jpg", "jpeg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
         $arr_val['excel'] = array("xlsx", "xls","XLSX","XLS"); //@mitesh@27012026#question_excel
-        $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
-        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg","webp");
+        $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v");
+        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v","PNG","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
+
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
+        if (substr_count($fileName, '.') > 1) {
+            echo "Invalid file extension: .$file_extension for type $fileType";
+            die();
+            return false;
+        }
+
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
         } else {
