@@ -1269,6 +1269,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 }
             }
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
+            $(".number_input_field_" + question_id + "_" + cloneId).val("");
         }
     }
 
@@ -1421,6 +1422,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#fvf_main_field_option_value_"+questionSelector).val('');//Clear the checkbox option values if any set in hidden
             $("#fvf_main_field_option_id_"+questionSelector).val('');//Clear the checkbox option id if any set in hidden
 
+            $(".number_input_field_" + question_id + "_" + cloneId).val("");
             let remarkCheck = true;
             hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, 'NotAuditedMarked',1);
         }
