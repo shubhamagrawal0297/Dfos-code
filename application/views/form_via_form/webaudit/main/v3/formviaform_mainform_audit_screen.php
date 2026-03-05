@@ -659,6 +659,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $.ajax({
             url: site_url + "admin/web/formviaform/get_question",
             type: "POST",
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
@@ -3603,6 +3609,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $.ajax({
             url: site_url + "admin/web/formviaform/main/form/repeat-question",
             type: "POST",
+            beforeSend: function() {
+              $("#loading_ajax").show();  
+            },
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
@@ -3640,6 +3649,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     calculateTotalScore();
                     markFormAsChanged();
                 }
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
             }
         });
     }
