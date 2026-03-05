@@ -3338,7 +3338,7 @@ class UserController extends CI_Controller
         $existing_user = $this->Sitefunction->fetchData("users", array("user_id" => $user_id), "password")[0] ?? "";
 
         //@bhavesh - 26022026 - password history check
-        if($password && ($password != $this->Sitefunction->decrypt($existing_user->password))){
+        if($password && $existing_user && ($password != $this->Sitefunction->decrypt($existing_user->password))){
             $passwordData = [
                 'user_id' => $user_id,
                 'password' => $password_en,
