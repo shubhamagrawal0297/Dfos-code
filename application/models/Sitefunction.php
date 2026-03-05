@@ -2036,11 +2036,17 @@ class SiteFunction extends CI_Model
         $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v","PNG","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
 
-        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
-        if (substr_count($fileName, '.') > 1) {
-            echo "Invalid file extension: .$file_extension for type $fileType";
-            die();
-            return false;
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack) // 1️⃣ Block double extension
+        $dangerousExtensions = ['php','php3','php4','php5','phtml','exe','js','sh','bat'];
+        $nameParts = explode('.', strtolower($fileName));
+        if (count($nameParts) > 2) {
+            foreach ($nameParts as $part) {
+                if (in_array($part, $dangerousExtensions, true)) {
+                    echo "Invalid file extension: .$file_extension for type $fileType";
+                    die();
+                    return false;
+                }
+            }
         }
 
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
