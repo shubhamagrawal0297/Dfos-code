@@ -3342,6 +3342,7 @@ class UserController extends CI_Controller
             $passwordData = [
                 'user_id' => $user_id,
                 'password' => $password_en,
+                'oldPassword' => $existing_user->password
             ];
             $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
             if($isPasswordUsed == false){
@@ -3954,6 +3955,7 @@ class UserController extends CI_Controller
                     $passwordData = [
                         'user_id' => $user_id,
                         'password' => $newPasswordEncrypt,
+                        'oldPassword' => $old_password_encrypt
                     ];
                     $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
                     if($isPasswordUsed == false){

@@ -1193,6 +1193,7 @@ class UserController extends REST_Controller
                         $passwordData = [
                             'user_id' => $user_id,
                             'password' => $password,
+                            'oldPassword' => $oldpassword
                         ];
                         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
                         if($isPasswordUsed == false){
