@@ -2604,6 +2604,15 @@ class SiteFunction extends CI_Model
                     return false;
                 }
             }
+        } else {
+            // If already user register than store thas previous password in history
+            $insertData = [
+                'user_id' => $data['user_id'],
+                'password' => $data['oldPassword'],
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            $this->db->insert('user_password_history', $insertData);
         }
 
         //Store current password into password history table

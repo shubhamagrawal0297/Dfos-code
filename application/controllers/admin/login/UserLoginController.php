@@ -1114,6 +1114,7 @@ class UserLoginController extends CI_Controller
         $passwordData = [
             'user_id' => $user->user_id,
             'password' => $newPassword,
+            'oldPassword' => $user->password
         ];
         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
         if($isPasswordUsed == false){
