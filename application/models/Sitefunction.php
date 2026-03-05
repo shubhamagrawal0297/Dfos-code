@@ -2579,4 +2579,64 @@ class SiteFunction extends CI_Model
     }
     //end@kiran@11022026#tableviewuisession
 
+    //@bhavesh-26022026#user_password_history
+    public function verifyPasswordHistory($data)
+    {
+        $user = $this->db->get_where('users', ['user_id' => $data['user_id']])->row();
+        $password = $data['password'];
+        
+        //Verifying against password history
+        $this->db->select('*');
+        $this->db->from('user_password_history');
+        $this->db->where('user_id', $data['user_id']);
+        $this->db->order_by('id', 'desc');
+        $this->db->limit(5);
+        //$this->db->where('password', $data['password']);
+        $query = $this->db->get();
+        $history = $query->result();
+
+        if(!empty($history))
+        {
+            foreach($history as $key => $value)
+            {
+                if($value->password == $password)
+                {
+                    return false;
+                }
+            }
+        }
+
+        //Store current password into password history table
+        $insertData = [
+            'user_id' => $data['user_id'],
+            'password' => $password,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->db->insert('user_password_history', $insertData);
+
+        //Keep only last 5 password history
+        $this->db->select('*');
+        $this->db->from('user_password_history');
+        $this->db->where('user_id', $data['user_id']);
+        $this->db->order_by('id', 'desc');
+        //$this->db->limit(5);
+        $query = $this->db->get();
+        $history = $query->result();
+
+        if(!empty($history))
+        {
+            foreach($history as $key => $value)
+            {
+                if($key >= 5)
+                {
+                    $this->db->where('id', $value->id)->delete('user_password_history');
+                }
+            }
+        }
+
+        return true;
+    }
+    //@bhavesh-26022026#user_password_history
+
 }
