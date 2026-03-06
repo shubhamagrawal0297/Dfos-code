@@ -1269,7 +1269,7 @@ class {$className}
             
             // Get token and user_id from headers
             $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
-            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
+            $this->user_id = $this->ci->input->get_request_header('X-User-Id', TRUE);
 
             {$debugStatus}
         } 
