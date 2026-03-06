@@ -16,6 +16,7 @@ $taskResponsibleId = "";
 $isNcMarked = false;
 $isImprovement = false;
 $isNa = false;
+$isNotAudited = false;//@mitesh@24022026#NotAuditedButton
 $isRNC = false;
 $answerAttachment = false;
 $answerMultipleImage = false;
@@ -66,6 +67,7 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     }
     $isImprovement = $value->answer_object->is_improvement;
     $isNa = $value->answer_object->is_na;
+    $isNotAudited = $value->answer_object->is_not_audited;//@mitesh@24022026#NotAuditedButton
     $isRNC = $value->answer_object->is_rnc;
     $answerAttachment = $value->answer_object->answer_attachment_url;
     $answerAttachmentFile = $value->answer_object->answer_attachment;
@@ -1454,6 +1456,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     <input class="hidden_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" id="is_rnc_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="is_rnc[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="0">
                     <!-- NA Flag -->
                     <input id="is_na_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="is_na[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?= $uniqueQuestionCount ?>]" type="hidden" value="0">
+                    <!-- Not Audited Flag @mitesh@24022026#NotAuditedButton -->
+                    <input id="is_not_audited_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="is_not_audited[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?= $uniqueQuestionCount ?>]" type="hidden" value="0">
 
                     <!-- Action Node assigned NC Users Ids -->
                     <input id="workflow_userids_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_userids[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="">
@@ -1590,6 +1594,31 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                         var element = document.querySelector('.NAMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                         if (element) {
                                             isNAMarked(element, '<?= $value->fvf_main_field_id; ?>', '<?= $value->fvf_main_field_type ?>', '<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');
+                                        }
+                                    });
+                                </script>
+                            <?php
+                            }
+                            ?>
+                        <?php
+                        } #MarkAsNA - End
+                        ?>
+
+                        <?php if ($value->is_not_audited) { //@mitesh@24022026#NotAuditedButton
+                        ?>
+                            <span
+                                class="icon-flag not-audited-icon NotAuditedMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                onclick="return isNotAuditedMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $value->fvf_main_field_type ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>')">
+                                <?=$value->fvf_main_field_not_audited_name?$value->fvf_main_field_not_audited_name:'Not Audited'?>
+                            </span>
+                            <?php
+                            if ($isNotAudited) {
+                            ?>
+                                <script>
+                                    document.addEventListener("DOMContentLoaded", function() {
+                                        var element = document.querySelector('.NotAuditedMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
+                                        if (element) {
+                                            isNotAuditedMarked(element, '<?= $value->fvf_main_field_id; ?>', '<?= $value->fvf_main_field_type ?>', '<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');
                                         }
                                     });
                                 </script>
@@ -2012,4 +2041,23 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
     });
 </script>
 <?php endif; ?>
-<!-- end@kiran -->
+
+<!-- @mitesh@24022026#NotAuditedButton -->
+<?php if(isset($isNotAudited) && ($isNotAudited == 1 || $isNotAudited === '1')): ?>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(function() {
+            var questionDiv = document.querySelector('.question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
+            if (questionDiv) {
+                // Remove required from all input, select, textarea fields with .required_input class
+                var fields = questionDiv.querySelectorAll('input.required_input, select.required_input, textarea.required_input');
+                fields.forEach(function(el) {
+                    el.removeAttribute('required');
+                    el.setAttribute('data-custom-validation', 'true');
+                });
+            }
+        }, 200); // Delay to ensure DOM is ready (increase if needed)
+    });
+</script>
+<?php endif; ?>
+<!-- end@mitesh@24022026#NotAuditedButton -->

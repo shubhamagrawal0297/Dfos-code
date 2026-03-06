@@ -183,10 +183,16 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                     foreach($terminationconditions as $item):
                         $tm_answer_value = $item->answer_value;
                         $tm_condition_qn_id = $item->question_id;
-                        $qnanswerData = array_reduce($answersar, function ($carry, $item) use ($tm_condition_qn_id) {
+                        /*$qnanswerData = array_reduce($answersar, function ($carry, $item) use ($tm_condition_qn_id) {
                             if ($item->fvf_main_field_id == $tm_condition_qn_id) { return $item; }
                             return $carry;
+                        }, null);*/
+                        //@kiran@03032026 - FR - Multiple Secondary forms to be trigger on repeat questions for Mondelez
+                        $qnanswerData = array_reduce($answersar, function ($carry, $item) use ($tm_condition_qn_id, $tm_answer_value) {
+                            if ($item->fvf_main_field_id == $tm_condition_qn_id && $item->answer == $tm_answer_value) { return $item; }
+                            return $carry;
                         }, null);
+                        //end@kiran@03032026
                         if($qnanswerData->answer !=='' && $qnanswerData->answer === $tm_answer_value):
                             $is_terminate = 1;
                         endif;
@@ -256,10 +262,16 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                     foreach ($conditionalItem as $condition) {
                         $answer_value = $condition->answer_value;
                         $condition_qn_id = $condition->question_id;
-                        $qnanswerData = array_reduce($answersar, function ($carry, $item) use ($condition_qn_id) {
+                        /*$qnanswerData = array_reduce($answersar, function ($carry, $item) use ($condition_qn_id) {
                             if ($item->fvf_main_field_id == $condition_qn_id) { return $item; }
                             return $carry;
+                        }, null);*/
+                        //@kiran@03032026 - FR - Multiple Secondary forms to be trigger on repeat questions for Mondelez
+                        $qnanswerData = array_reduce($answersar, function ($carry, $item) use ($condition_qn_id, $answer_value) {
+                            if ($item->fvf_main_field_id == $condition_qn_id && $item->answer == $answer_value) { return $item; }
+                            return $carry;
                         }, null);
+                        //end@kiran@03032026
                         if($qnanswerData->answer && $qnanswerData->answer == $answer_value):
                             $matchCount = $matchCount + 1;
                         endif;

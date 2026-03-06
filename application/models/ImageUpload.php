@@ -491,8 +491,14 @@ class ImageUpload extends CI_Model
         }
 
         // 1️⃣ Block double extension
-        if (substr_count($originalName, '.') > 1) {
-            return false;
+        $dangerousExtensions = ['php','php3','php4','php5','phtml','exe','js','sh','bat'];
+        $nameParts = explode('.', strtolower($originalName));
+        if (count($nameParts) > 2) {
+            foreach ($nameParts as $part) {
+                if (in_array($part, $dangerousExtensions, true)) {
+                    return false;
+                }
+            }
         }
 
         $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
@@ -663,5 +669,3 @@ class ImageUpload extends CI_Model
     // end
 
 }
-
-

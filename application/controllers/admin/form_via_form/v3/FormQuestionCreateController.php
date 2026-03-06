@@ -1110,6 +1110,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'esg_report_flag' => $postData['esg_report_flag'] ?? NULL,
                 'fvf_main_field_nc_name' => $postData['question_nc'] ?? NULL,
                 'fvf_main_field_na_name' => $postData['question_na'] ?? NULL,//@mitesh@19022026#NaLabelDynamic
+                'fvf_main_field_not_audited_name' => $postData['question_not_audited'] ?? NULL,//@mitesh@24022026#NotAuditedButton
                 'number_value_label' => $postData['number_value_label'] ?? NULL,
                 'answer_remark_label' => $postData['answer_remark_label'] ?? NULL,
                 'repeat_question_label' => $postData['repeat_question_label'] ?? NULL,
@@ -1159,6 +1160,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_energy_difference_report' => isset($postData['is_energy_difference_report']) ? 1 : 0,
                 'is_submit_onselect' => isset($postData['is_submit_onselect']) ? 1 : 0,
                 'is_na' => isset($postData['is_na']) ? 1 : 0,
+                'is_not_audited' => isset($postData['is_not_audited']) ? 1 : 0,//@mitesh@24022026#NotAuditedButton
                 'is_countermeasure_required' => isset($postData['is_countermeasure_required']) ? 1 : 0,
                 'is_targetdate_required' => isset($postData['is_targetdate_required']) ? 1 : 0,
                 'is_qrcode_answer' => isset($postData['is_qrcode_answer']) ? 1 : 0,

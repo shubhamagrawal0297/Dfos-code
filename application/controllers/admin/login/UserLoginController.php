@@ -1099,7 +1099,20 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        // Update password securely //Update password for all users with same email
+        //@bhavesh - 26022026 - password history check  
+        $passwordData = [
+            'user_id' => $user->user_id,
+            'password' => $newPassword,
+            'oldPassword' => $user->password
+        ];
+        $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+        if($isPasswordUsed == false){
+            $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        //@bhavesh - 26022026 - password history check end
+
+        // Update password securely
         $this->db->where('email', $user->email)->update('users', [
             'password'              => $newPassword,
             'password_updated_at'   => date('Y-m-d H:i:s'),
