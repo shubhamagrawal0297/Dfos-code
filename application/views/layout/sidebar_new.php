@@ -1159,11 +1159,12 @@ if($module_id){
                                             }
                                         </style>
                                         <?php foreach ($form_report_list as $rk => $rv) : 
-                                            // @Nilesh@03032026##report access on selected users only
-                                            $report_users = !empty($rv->user_ids) ? explode(",",$rv->user_ids) : "";
-                                            if(empty($report_users) || in_array($user_id,$report_users)){
-
-                                            ?>
+                                            // @Nilesh@03032026##report access on selected users only if any user assign then
+                                            $report_users = array();
+                                            if($user_role != 2){
+                                                $report_users = !empty($rv->user_ids) ? explode(",",$rv->user_ids) : array();
+                                            }
+                                            if(empty($report_users) || in_array($user_id,$report_users)) { ?>
                                             <?php if ($rv->report_type == 'task_open_report' || $rv->report_type == 'task_closed_report' || $rv->report_type == 'mtbf_report' || $rv->report_type == 'checksheet_audit_report' || $rv->report_type == 'nc_open_report' || $rv->report_type == 'nc_closed_report' || $rv->report_type == 'q_a_report') { ?>
                                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
                                                     <a href="<?= site_url(); ?><?= $rv->report_url; ?>&rid=<?= $rv->id; ?>" class="m-menu__link ">

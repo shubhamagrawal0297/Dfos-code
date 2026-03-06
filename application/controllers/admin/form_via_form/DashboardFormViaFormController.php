@@ -341,7 +341,25 @@ class DashboardFormViaFormController extends CI_Controller
     }
     public function dashboardFormviaformList()
     {
+       
         $form_type = $this->input->get('type');
+
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"task_closed_report");
+        if(isset($form_type) && $form_type == 'open_nc'){
+            $arg['report_type'] = 'task_open_report';
+        }
+        if(isset($form_type) && $form_type == 'mtbf'){
+            $arg['report_type'] = 'mtbf_report';
+        }
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
+
         $audit_user_id = $this->input->get('user_id');
         $monthYear = $this->input->get('monthYear');
         $department_id = $this->input->get('department_id');
