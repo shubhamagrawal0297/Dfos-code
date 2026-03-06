@@ -70,6 +70,11 @@ class FormViaFormGuiNewController extends CI_Controller
             );
         }
 
+        $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ".$this->module_id)->row();
+        $moduleDepartment = $moduleDepartment->module_department;
+
+        $this->data['moduleDepartment'] = $moduleDepartment;
+       
         if (isset($selected_theme) && $selected_theme == 2) {
             $this->load->view('form_via_form/gui/form_via_form_flow_new', $this->data);
         } else {

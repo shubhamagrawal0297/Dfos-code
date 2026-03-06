@@ -34,16 +34,6 @@
 	.dataTables_filter {
 		margin-bottom: 5px !important;
 	}
-
-	/* input[type="radio"] + label {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: #ccc;
-    border: 1px solid #999;
-    cursor: pointer;
-    border-radius: 5px;
-} */
-
 	input[type="radio"]:checked+label {
 		/* background-color: #bbb; Change background color when checked */
 		border: 2px solid #000;
@@ -92,32 +82,18 @@
 	.modal-header .close {
 		cursor: pointer;
 	}
-    /* .m-aside-menu .m-menu__nav .m-menu__item > .m-menu__heading, .m-aside-menu .m-menu__nav .m-menu__item > .m-menu__link {
-    display: table;
-    table-layout: fixed;
-    width: 100%;
-    padding: 0px 0px 52px 0px !important;
-    text-decoration: none;
-    position: relative;
-    outline: none;
     
-    height: 84px !important;
-} */
-table{
-  /* table-layout: fixed; */
-  display: block;
-    overflow: auto;
-}
-/* //@mitesh@11022026#AnswerRemarkColumn - Changed the sequence from 2 to 3, 3 to 4 and 4 to 5 */
-table#sample_1 th:nth-child(3) {         
-padding-right: 237.8625px !important; 
-}
-table#sample_1 th:nth-child(4) {         
-padding-right: 237.8625px !important; 
-}
-table#sample_1 th:nth-child(5) {         
-padding-right: 142.8625px !important; 
-}
+	#sample_1 tbody td{
+		font-size: 14px;
+	}
+	.rowCheckbox, .selectAllCheckbox {
+		transform: scale(1.5);
+		margin: 5px;
+	}
+	thead, table.dataTable thead tr>.dtfc-fixed-left {
+		background-color: #1e3f9d !important;
+		color: #fff;
+	}
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
@@ -173,7 +149,7 @@ padding-right: 142.8625px !important;
 				</div> -->
 			<!-- </div> -->
 			<?php //$this->load->view("layout/flash_messages"); //@kiran@27062024 ?>
-			<div id="tabular-view">
+			<div id="tabular-view" class="table-responsive">
 				<?php
 				if($_SERVER['HTTP_HOST'] == HERO_URL)
 				{
@@ -194,10 +170,11 @@ padding-right: 142.8625px !important;
 			<!-- <div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:block;' ?>"> -->
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post">
-				<table id="sample_1" class="table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+				<table id="sample_1" class="table table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 					<thead>
 						<tr>
-							<th></th>
+							<th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
+							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
 							<?php
 							//@mitesh@11022026#AnswerRemarkColumn
 							if($_SERVER['HTTP_HOST'] == HERO_URL)
@@ -207,18 +184,14 @@ padding-right: 142.8625px !important;
 								<?php
 							}
 							?>
-							
-							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
-							
-							<?php if ($data->answer !== '') { ?>
+							<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 								<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
 							<?php } ?>
 							
 							<!-- @mitesh@10022026#AnswerRemarkColumn -->
-							<?php if ($data->answer_remark !== '') { ?>
-								<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
-							<?php } ?>
-                            
+							
+							<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
+							
 							<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
 								<th><?= $dynamic_labels->submitted_by_list ?></th>
 							<?php } ?>
@@ -268,6 +241,23 @@ padding-right: 142.8625px !important;
 							$query = $this->db->get();
                             $auditDetails1 = $query->result(); 
 							$numRows = $query->num_rows();
+
+							// @Maulik@17062024 add status field and color based on task_status
+							$statusText = '';
+							$backgroundColor = '';
+
+							if ($data->process_cate_auditcolor != "") {
+								$backgroundColor = $data->process_cate_auditcolor;
+							} else {
+								if ($data->task_status == 1) {
+									$statusText = 'Pending';
+									$backgroundColor = '#ffc107';
+								} elseif ($data->task_status == 2) {
+									$statusText = 'Completed';
+									$backgroundColor = '#90ee90';
+								}
+							}
+
 							?>
 							<tr style="<?php 
 										if ($data->process_cate_auditcolor != "") {
@@ -276,48 +266,47 @@ padding-right: 142.8625px !important;
 											if ($data->task_status == 1) {
 												echo "background-color: #ffc107;";
 											} elseif ($data->task_status == 2) {
-												echo "background-color: #28a745;";
+												echo "background-color: #90ee90;";
 											}
 										}
 									?>color:black;">
 									<!--@gunjan@24062024-Checkbox for multiple select-->
-									<td>
+									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 									<?php //if($data->task_status == 2 && $data->is_remark_checked == 1 && $data->fvf_nc_approvers == 1) { ?> 
 									<?php if($data->show_checkbox == 1) { ?>
-									<input type="checkbox" name="approveAudit[]" id="approveAudit<?=$i?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
+									<input type="checkbox" class="rowCheckbox" name="approveAudit[]" id="approveAudit<?=$i?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
 								<?php } ?>
                                     <input type="hidden" name="userId" value="<?php echo $data->user_id; ?>">
 										<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
 									</td>
 								
-							<?php
-							if($_SERVER['HTTP_HOST'] == HERO_URL)
-							{
-								$sectionName = $data->fvf_section_name;
-								$sectionName = explode("-", $sectionName);
-								$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
-								?>
-								<td><?=is_numeric($processNo)?$processNo:'-';?></td>
-								<?php
-							}
-							?>
-								<td>
+								<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 								<?= $data->question_name ?>
 								</td>
 								<!-- @uditprajapati@13062024-Add answer column in table 
 								 //@kiran@06092025 - column mismatch issue resolved -->
-                                <?php if ($data->answer !== '') { ?>
+                                <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 								<td>
-									<?= $data->answer ?>
+									<?= $data->answer ?? '' ?>
 								</td>
 								<?php } ?>
 
+								<?php
+								if($_SERVER['HTTP_HOST'] == HERO_URL)
+								{
+									$sectionName = $data->fvf_section_name;
+									$sectionName = explode("-", $sectionName);
+									$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
+									?>
+									<td><?=is_numeric($processNo)?$processNo:'-';?></td>
+									<?php
+								}
+								?>
+
 								<!-- @mitesh@10022026-#AnswerRemarkColumn -->
-								<?php if ($data->answer_remark !== '') { ?>
 								<td>
-									<?= $data->answer_remark; ?>
+									<?= $data->answer_remark ?? ''; ?>
 								</td>
-								<?php } ?>
 							
                                 
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -332,21 +321,6 @@ padding-right: 142.8625px !important;
 									<td><?= (new DateTime($data->audit_date))->format('d F Y \a\t h:i a') ?></td>
 								<?php } ?>
 								<?php
-								// @Maulik@17062024 add status field and color based on task_status
-									$statusText = '';
-									$backgroundColor = '';
-
-									if ($data->process_cate_auditcolor != "") {
-										$backgroundColor = $data->process_cate_auditcolor;
-									} else {
-										if ($data->task_status == 1) {
-											$statusText = 'Pending';
-											$backgroundColor = '#ffc107';
-										} elseif ($data->task_status == 2) {
-											$statusText = 'Completed';
-											$backgroundColor = '#28a745';
-										}
-									}
 									//@gunjan@04072024-Staus background color as per nc_appropver_status column
 									if($data->is_remark_checked==1)
 									{
@@ -357,7 +331,7 @@ padding-right: 142.8625px !important;
 									else
 									{
 										$sentForApprovalStatus = 'Closed';
-										$sentForApprovalStatusbackgroundColor = '#28a745';
+										$sentForApprovalStatusbackgroundColor = '#90ee90';
 									}
 									// elseif($data->is_remark_checked==3)
 									// {
@@ -374,7 +348,7 @@ padding-right: 142.8625px !important;
 									if($data->nc_approve_status==1)
 									{
 										$approveStatus = 'Approved';
-										$approveStatusbackgroundColor = '#28a745';
+										$approveStatusbackgroundColor = '#90ee90';
 									}
 									elseif($data->nc_approve_status==2)
 									{
@@ -437,13 +411,51 @@ padding-right: 142.8625px !important;
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
+<!-- DataTables -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<!-- FixedColumns -->
+<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
+<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
 <script>
-//$('#approveAudit').on('click', function(e) {
-function checkBox()
-{
-	$('#approvalButton').show();
-    $('#rejectButton').show();
-}
+	//$('#approveAudit').on('click', function(e) {
+	function checkBox()
+	{
+		//@bhavesh-25022026 Code modificaation for showing approval button
+		var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+		var getCheckedBoxes = $(visibleRows)
+			.find('input.rowCheckbox')
+			.filter(':checked').length;
+
+		var visibleCheckboxes = $(visibleRows)
+									.find('input.rowCheckbox')
+									.length;
+		
+		if (visibleCheckboxes === 0) {
+			$('#selectAll').hide();
+		} else {
+			$('#selectAll').show();
+		}
+		
+		if (getCheckedBoxes === 0) {
+			$('#approvalButton').hide();
+			$('#rejectButton').hide();
+		} else {
+			$('#approvalButton').show();
+			$('#rejectButton').show();
+		}
+
+		var total = $('input.rowCheckbox', visibleRows).length;
+		var checked = $('input.rowCheckbox:checked', visibleRows).length;
+
+		$('#selectAll').prop('checked', total > 0 && total === checked);
+		//@bhavesh-25022026 End Code modificaation for showing approval button
+
+		// $('#approvalButton').show();
+		// $('#rejectButton').show();
+	}
 	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
 
 	function searchFilter() {
@@ -523,6 +535,11 @@ function checkBox()
 
 <!-- @Maulik@12062024 - Tabular view -->
 <script>
+	//@bhavesh-24022026 Select all option provide to approve audit
+	$('#selectAll').click(function() {
+		$('.rowCheckbox').prop('checked', this.checked);
+		checkBox();
+	});
 	$(document).ready(function() {
 		var url = new URL(window.location.href);
 		var screenParam = url.searchParams.get('screen');
@@ -570,13 +587,44 @@ function checkBox()
 			});
 		});
 
-		var dataTable = $('#sample_1').DataTable({
+		//@bhavesh-24022026 Table column freeze and redesign
+		var table = $('#sample_1').DataTable({
 			order: [],
 			dom: 'lBfrtip',
-			buttons: [],
-			pageLength: 10,
+			pageLength: 100,
 			lengthChange: false,
 			ordering: false,
+			scrollX: true,
+			scrollY: 400,
+			scrollCollapse: true,
+			autoWidth: false,
+			fixedColumns: {
+				left: 2
+			},
+			columnDefs: [
+				{ 
+					//width: "200px", 
+					targets: [1,2],
+					createdCell: function (td) {
+						$(td).css({
+							"min-width": "200px",
+							"max-width": "200px",
+							"width": "200px"
+						});
+					}
+				}
+			]
 		});
+
+		table.columns.adjust();
+
+		// Run on load
+		checkBox();
+
+		// Run on pagination / search / filter
+		table.on('draw', function () {
+			checkBox();
+		});
+		//@bhavesh-24022026 End Table column freeze and redesign
 	});
 </script>

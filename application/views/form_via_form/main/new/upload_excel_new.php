@@ -106,9 +106,6 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
-                                
-                                <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download> -->
-                                <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" > -->
                                 <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success" >
                                     Report
                                 </a> 
@@ -172,162 +169,216 @@ if ($mainform_data->is_secondary == 1) {
     ?>
         <?php
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-        if($isScpUser || 1)
+        if($isScpUser)
         {
         ?>
-        <!-- pqcs 1 show-->
-        <div class="row" style="padding-top: 19px;display:block">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <!--@gunjan@15062024-PQCS2 excel file upload --> 
-                    <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
-                    <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <input type="hidden" name="file_type" value="PQCS1">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS2 Excel Upload">PQCS1</label>
-                                <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                            </div>
-                            <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success" onclick>
-                                    Upload
-                                </button>
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a> 
-                            </div>
-                            <div id="progress" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
-                        </div>
-                    </form>
-                    
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
-                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS2 Excel Upload">PQCS1</label><br>
-                                <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success" >
-                                    Report
-                                </a>
-                                <?php
-                                    $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
-                                    if (file_exists($file_path)) {
-                                        $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
-                                        ?>
-                                        <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
-                                        <?php
-                                    }
-                                ?>
-                            </div>
-                        </div>
-                    </div>
-                    <!--@end-->
-                </div>
-            </div>
-        </div>
-
-        <!-- pqcs 2 show-->
-        <div class="row" style="padding-top: 19px;display:block">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
-                    <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <input type="hidden" name="file_type" value="PQCS2">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS Excel Upload">PQCS2</label>
-                                <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                            </div>
-                            <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button>
-                                <!-- <a href="<?= site_url(); ?>sample_csv/PQCS-Excel-Format.xlsx" class="btn btn-secondary" download> -->
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a>
-                            </div>
-                            <div id="progressPqcs2" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
-                        </div>
-                    </form>
-                    
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS2 Excel Upload">PQCS2</label><br>
-                                <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download> -->
-                                <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" > -->
-                                <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success" >
-                                    Report
-                                </a>
-                                <?php 
-                                    $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
-                                    if (file_exists($file2_path)) {
-                                        $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                                        echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
-                                    }
-                                ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <?php
-        if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
-        <div class="row" style="padding-top: 19px;display:block">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <!-- <label for="">Combined Report</label><br> -->
-                                <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success" >
-                                   Combined Report
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php } ?>
-
-        <div class="row" style="padding-top: 19px;display:block">
-           <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <?php
-                            if(!$form_data->pqcs_confirmation){
-                            ?>
-                            <form action="<?= site_url('admin/form_via_form/main/pqcs/confirmation'); ?>" method="post">
+            <!-- pqcs 1 show-->
+            <div class="row" style="padding-top: 19px;display:block">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <!--@gunjan@15062024-PQCS2 excel file upload --> 
+                        <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
+                        <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <input type="hidden" name="file_type" value="PQCS1">
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                 <div class="form-group m-form__group col-md-7">
-                                    <label for="">Confirmation</label><br>
-                                    <input type="hidden" name="fvf_main_form_id"  value="<?=$fvf_main_form_id?>">
-                                    <input type="checkbox" name="pqcs_confirmation" id="" value="1" required>
-                                    <input type="submit" name="submit" value="Confirm">
+                                    <label for="PQCS2 Excel Upload">PQCS1</label>
+                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
                                 </div>
-                            </form>
-                            <?php
-                            }
-                            else
-                            {
-                                ?>
+                                <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
+                                    <button type="Submit" class="btn btn-success" onclick>
+                                        Upload
+                                    </button>
+                                    <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
+                                        Sample File
+                                    </a> 
+                                </div>
+                                <div id="progress" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
+                            </div>
+                        </form>
+                        
+                        <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
+                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                 <div class="form-group m-form__group col-md-7">
-                                    <b>PQCS is confirmed</b>
+                                    <label for="PQCS2 Excel Upload">PQCS1</label><br>
+                                    <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success pqcs1_report" >
+                                        Report
+                                    </a>
+                                    <?php
+                                        $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
+                                        if (file_exists($file_path)) {
+                                            $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
+                                            ?>
+                                            <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
+                                            <?php
+                                        }
+                                    ?>
                                 </div>
-                                <?php
-                            }
-                            ?>
+                            </div>
+                        </div>
+                        <!--@end-->
+                    </div>
+                </div>
+            </div>
+
+            <!-- pqcs 2 show-->
+            <div class="row" style="padding-top: 19px;display:block">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                    <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
+                        <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <input type="hidden" name="file_type" value="PQCS2">
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                                <div class="form-group m-form__group col-md-7">
+                                    <label for="PQCS Excel Upload">PQCS2</label>
+                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                                </div>
+                                <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
+                                    <button type="Submit" class="btn btn-success">
+                                        Upload
+                                    </button>
+                                    <!-- <a href="<?= site_url(); ?>sample_csv/PQCS-Excel-Format.xlsx" class="btn btn-secondary" download> -->
+                                    <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
+                                        Sample File
+                                    </a>
+                                </div>
+                                <div id="progressPqcs2" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
+                            </div>
+                        </form>
+                        
+                        <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
+                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                                <div class="form-group m-form__group col-md-7">
+                                    <label for="PQCS2 Excel Upload">PQCS2</label><br>
+                                    <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success pqcs2_report" >
+                                        Report
+                                    </a>
+                                    <?php 
+                                        $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
+                                        if (file_exists($file2_path)) {
+                                            $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
+                                            echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
+                                        }
+                                    ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <?php
+            if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
+            <div class="row" style="padding-top: 19px;display:block">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                                <div class="form-group m-form__group col-md-7">
+                                    <!-- <label for="">Combined Report</label><br> -->
+                                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success" >
+                                    Combined Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php } ?>
+
+            <div class="row pqcs_confirmation" style="padding-top: 19px;display:none">
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
+                            <div class="m-portlet__body row"> 
+                                <?php
+                                if(!$form_data->pqcs_confirmation){
+                                ?>
+                                <form id="pqcsForm" action="<?= site_url('admin/form_via_form/main/pqcs/confirmation'); ?>" method="post">
+        
+                                    <div class="mb-3 col-md-7">
+                                        
+                                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
+
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                type="checkbox"
+                                                id="pqcs_confirmation"
+                                                name="pqcs_confirmation"
+                                                value="1"
+                                                required>
+                                            <label class="form-check-label" for="pqcs_confirmation">
+                                                Confirmation
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary mt-3">
+                                        Confirm
+                                    </button>
+                                </form>
+
+                                <?php
+                                }
+                                else
+                                {
+                                    ?>
+                                    <div class="form-group m-form__group">
+                                        <i class="fa fa-check-circle me-2 text-success"></i>
+                                        <strong>PQCS is confirmed</strong>
+                                    </div>
+                                    <?php
+                                }
+                                ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php
+            if($form_data->pqcs_confirmation)
+            {
+            ?>
+            <div class="row" style="padding-top: 19px;">
+            <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;"> 
+                            <div class="m-portlet__body row"> 
+                                <div class="form-group m-form__group">
+                                    <i class="fa fa-check-circle me-2 text-success"></i>
+                                    <strong>PQCS is confirmed</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php
+            }
+            else
+            {
+                ?>
+                <div class="row verification_messsage" style="padding-top: 19px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                    <div class="col-md-12">
+                            <div class="m-portlet m-portlet--tab bg-white">
+                                <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;"> 
+                                    <div class="m-portlet__body row"> 
+                                        <div class="form-group m-form__group">
+                                            <i class="fa fa-check me-2 text-success"></i>
+                                            <strong>Check and verify both the reports, then you will have option to confirm this PQCS</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php
+            }
+            ?>
         
         <?php
         }
@@ -483,38 +534,84 @@ if ($mainform_data->is_secondary == 1) {
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#upload_form').on('submit', function(e) {
-                e.preventDefault();
-                var formData = new FormData(this);
-                $('#progress').show();
-                $.ajax({
-                    xhr: function() {
-                        var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progress", function(evt) {
-                            if (evt.lengthComputable) {
-                                var percentComplete = evt.loaded / evt.total * 100;
-                                $('#progress').css('width', percentComplete + '%');
-                                $('#progress').html(percentComplete.toFixed(0) + '%');
-                            }
-                        }, false);
-                        return xhr;
-                    },
-                    url: '<?php echo site_url().'admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS'; ?>',
-                    type: 'POST',
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success:function(data) {
-                       window.location.href = data;
-                        //alert(data); // Show any response from the server
-                    }
-                });
+<script>
+    $(document).ready(function() {
+        $('#upload_form').on('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            $('#progress').show();
+            $.ajax({
+                xhr: function() {
+                    var xhr = new window.XMLHttpRequest();
+                    xhr.upload.addEventListener("progress", function(evt) {
+                        if (evt.lengthComputable) {
+                            var percentComplete = evt.loaded / evt.total * 100;
+                            $('#progress').css('width', percentComplete + '%');
+                            $('#progress').html(percentComplete.toFixed(0) + '%');
+                        }
+                    }, false);
+                    return xhr;
+                },
+                url: '<?php echo site_url().'admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS'; ?>',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success:function(data) {
+                    window.location.href = data;
+                    //alert(data); // Show any response from the server
+                }
             });
         });
-    </script>
 
+        $('#pqcsForm').on('submit', function (e) {
+            e.preventDefault(); // Stop normal form submit
+
+            var form = this;
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to confirm? This action can't be undone.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, Confirm',
+                cancelButtonText: 'Cancel'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    form.submit(); // Submit form if user clicks Yes
+                }
+            });
+
+        });
+
+    });
+
+    let pqcs1ReportClicked = false;
+    let pqcs2ReportClicked = false;
+    $(".pqcs1_report").click(function(){
+        pqcs1ReportClicked = true;
+        showPQCSConfirmationCheckbox();
+    });
+    $(".pqcs2_report").click(function(){
+        pqcs2ReportClicked = true;
+        showPQCSConfirmationCheckbox();
+    });
+
+    function showPQCSConfirmationCheckbox()
+    {
+        if(pqcs1ReportClicked && pqcs2ReportClicked)
+        {
+            $(".pqcs_confirmation").show();
+            $(".verification_messsage").hide();
+        }
+        else
+        {
+            $(".pqcs_confirmation").hide();
+        }
+    }
+</script>
 <script>
         $(document).ready(function() {
             $('#pqcs2').on('submit', function(e) {
@@ -539,15 +636,27 @@ if ($mainform_data->is_secondary == 1) {
                     processData: false,
                     contentType: false,
                     success:function(data) {
-                    <?php
-                    if($staticReports['pqcs_combined_report'])
-                    {
-                    ?>
-                        window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
-                    <?php
-                    }
-                    ?>
-                    window.location.href = data;
+                        data = JSON.parse(data);
+                        if(data.status)
+                        {
+                            <?php
+                            if($staticReports['pqcs_combined_report'])
+                            {
+                            ?>
+                               //window.open('<?=$staticReports['pqcs_combined_report'];?>','_blank');
+                            <?php
+                            }
+                            ?>
+                        }
+                        
+                        Swal.fire({
+                            title: data.status?'Success':'Error',
+                            text: data.message,
+                            icon: data.status?'success':'error',
+                        }).then(() => {
+                            //window.location.href = data.url;
+                            window.location.reload();
+                        }); 
                     }
                 });
             });

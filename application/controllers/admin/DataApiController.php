@@ -1545,7 +1545,7 @@ PHP;
 
         endforeach;
         
-        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+        $this->load->view("module/module_new/data_api_builder", ["api_files" => $api_files, "edit_data" => $editData ]);
     }
 
     public function botExternalAPI()
@@ -2261,8 +2261,8 @@ PHP;
     // @mitesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
-
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+        
         $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
         
         $this->load->view("module/module_new/query_builder", $data);
@@ -2302,7 +2302,7 @@ PHP;
 
     public function generateQuery()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
 
         if ($this->input->is_ajax_request()) {
 
@@ -2704,7 +2704,7 @@ PHP;
 
     public function runQuery()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
 
         $this->ci =& get_instance();
         $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
@@ -2835,6 +2835,7 @@ PHP;
         if(in_array($filename, array('ems', 'filter', 'iot'))) {
             $this->UrlAccessModel->canAcessSettings([2,7]); 
         }
+        
 
         // 1. Check if user is logged in
         // Adjust 'is_logged_in' to whatever key you use in your session

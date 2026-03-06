@@ -88,6 +88,17 @@
 	.modal-header .close {
 		cursor: pointer;
 	}
+	#sample_1 tbody td{
+		font-size: 14px;
+	}
+	.rowCheckbox, .selectAllCheckbox {
+		transform: scale(1.5);
+		margin: 5px;
+	}
+	thead, table.dataTable thead tr>.dtfc-fixed-left {
+		background-color: #1e3f9d !important;
+		color: #fff;
+	}
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
@@ -156,13 +167,13 @@
 			</div>
 			<?php //$this->load->view("layout/flash_messages"); //@kiran@27062024 
 			?>
-			<div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:none;' ?>">
+			<div id="tabular-view" class="table-responsive" style="<?= ($screen === 'tabular_view') ? '' : 'display:none;' ?>">
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditApprove" method="post">
-					<table id="sample_1" class=" table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+					<table id="sample_1" class="table table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 						<thead>
 							<tr>
-								<th></th>
+								<th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
 								<!-- @gunjan@23072024 - fetch dynamic SKU and Resource name headers  -->
 								<!-- <?php if ($data->resource_name !== NULL && $data->resource_name !== '') { ?>
 								<th><?= $data->resource_label ?></th>
@@ -178,7 +189,7 @@
 								<?php } ?>
 								<!--@end -->
 								<th><?= $dynamic_labels->app_question ?></th>
-								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
+								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
 									<th><?= $dynamic_labels->app_answer ?></th>
 								<?php } ?>
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -206,6 +217,23 @@
 								// $approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$data->answer_id))[0] ?? "";
 								// $NcApproverData = $this->Sitefunction->fetchData("form_via_form_nc_approvers",array("fvf_main_ans_id"=>$data->answer_id))[0] ?? "";
 								//@end 
+
+								// @Maulik@17062024 add status field and color based on task_status
+									$statusText = '';
+									$backgroundColor = '';
+
+									if ($data->process_cate_auditcolor != "") {
+										$backgroundColor = $data->process_cate_auditcolor;
+									} else {
+										if ($data->task_status == 1) {
+											$statusText = 'Pending';
+											$backgroundColor = '#ffc107';
+										} elseif ($data->task_status == 2) {
+											$statusText = 'Completed';
+											$backgroundColor = '#90ee90';
+										}
+									}
+
 							?>
 								<tr style="<?php
 											if ($data->process_cate_auditcolor != "") {
@@ -214,16 +242,16 @@
 												if ($data->task_status == 1) {
 													echo "background-color: #ffc107;";
 												} elseif ($data->task_status == 2) {
-													echo "background-color: #28a745;";
+													echo "background-color: #90ee90;";
 												}
 											}
 											?>color:black;">
 									<!--@gunjan@24062024-Checkbox for multiple select-->
-									<td>
+									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 										<?php //if($data->task_status == 2 && $data->is_remark_checked == 0 && $data->fvf_nc_approvers != 0) { 
 										?>
 										<?php if ($data->show_checkbox == 1) { ?>
-											<input type="checkbox" name="approveAudit[]" id="approveAudit<?= $i ?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
+											<input type="checkbox" name="approveAudit[]" class="rowCheckbox" id="approveAudit<?= $i ?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
 										<?php } ?>
 										<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
 									</td>
@@ -233,7 +261,7 @@
 									<?php if ($data->sku_name !== NULL && $data->sku_name !== '') { ?>
 										<td><?= $data->sku_name ?></td>
 									<?php } ?>
-									<td>
+									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 										<?php
 										$redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-detail?audit_id=' . $data->audit_id . '&nc_id=' . $data->answer_id . '&screen=' . ($screen === "tabular_view" ? 'tabular_view' : 'nc-audit-list-detail');
 										if (isset($data->is_closureform_pending) && $data->is_closureform_pending == 1) //@mitesh@24062024-redirect to closure form question listing page
@@ -242,12 +270,12 @@
 											$redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id . '&screen=' . ($screen === "tabular_view" ? 'tabular_view' : 'nc-audit-list-detail')."&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
 										}
 										?>
-										<a href="<?= $redirectUrl; ?>" style="color:#283da7;"><?= $data->question_name ?></a>
+										<a href="<?= $redirectUrl; ?>"><?= $data->question_name ?></a>
 									</td>
 									
 									<!-- @uditprajapati@13062024-Add answer column in table -->
-									<?php if($data->answer) {?>
-									<td>
+									<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
+									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 									<?= $data->answer ?>
 									</td>
 									<?php } ?>
@@ -264,21 +292,7 @@
 										<td><?= (new DateTime($data->audit_date))->format('d F Y \a\t h:i a') ?></td>
 									<?php } ?>
 									<?php
-									// @Maulik@17062024 add status field and color based on task_status
-									$statusText = '';
-									$backgroundColor = '';
-
-									if ($data->process_cate_auditcolor != "") {
-										$backgroundColor = $data->process_cate_auditcolor;
-									} else {
-										if ($data->task_status == 1) {
-											$statusText = 'Pending';
-											$backgroundColor = '#ffc107';
-										} elseif ($data->task_status == 2) {
-											$statusText = 'Completed';
-											$backgroundColor = '#28a745';
-										}
-									}
+									
 									//@gunjan@28062024-Staus background color as per is_remark_checked column
 									if ($data->is_remark_checked == 1) {
 										$sentForApprovalStatus = 'Sent for approval';
@@ -292,14 +306,14 @@
 										$sentForApprovalStatusbackgroundColor = '#ffc107';
 									} else {
 										$sentForApprovalStatus = 'Closed';
-										$sentForApprovalStatusbackgroundColor = '#28a745';
+										$sentForApprovalStatusbackgroundColor = '#90ee90';
 									}
 									//@end
 
 									//@gunjan@15072024-Staus background color as per nc_approve_status column
 									if ($data->nc_approve_status == 1) {
 										$approveStatus = 'Approved';
-										$approveStatusbackgroundColor = '#28a745';
+										$approveStatusbackgroundColor = '#90ee90';
 									} elseif ($data->nc_approve_status == 2) {
 										$approveStatus = 'Reject';
 										$approveStatusbackgroundColor = '#f4516c';
@@ -331,7 +345,6 @@
 									<td style="background-color: <?= $approveStatusbackgroundColor; ?>; color: black;">
 										<?= $approveStatus; ?>
 									</td>
-
 									<!-- @end -->
 								</tr>
 							<?php $i++;
@@ -353,10 +366,45 @@
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
+<!-- DataTables -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<!-- FixedColumns -->
+<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
+<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
 <script>
 	//$('#approveAudit').on('click', function(e) {
 	function checkBox() {
-		$('#approvalButton').show();
+		//@bhavesh-25022026 Code modificaation for showing approval button
+		var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+		var getCheckedBoxes = $(visibleRows)
+			.find('input.rowCheckbox')
+			.filter(':checked').length;
+
+		var visibleCheckboxes = $(visibleRows)
+									.find('input.rowCheckbox')
+									.length;
+		
+		if (visibleCheckboxes === 0) {
+			$('#selectAll').hide();
+		} else {
+			$('#selectAll').show();
+		}
+		
+		if (getCheckedBoxes === 0) {
+			$('#approvalButton').hide();
+		} else {
+			$('#approvalButton').show();
+		}
+
+		var total = $('input.rowCheckbox', visibleRows).length;
+		var checked = $('input.rowCheckbox:checked', visibleRows).length;
+
+		$('#selectAll').prop('checked', total > 0 && total === checked);
+		//@bhavesh-25022026 End Code modificaation for showing approval button
+		// $('#approvalButton').show();
 	}
 	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
 
@@ -445,6 +493,12 @@
 
 <!-- @Maulik@12062024 - Tabular view -->
 <script>
+	//@bhavesh-22022026 Select all option provide to approve audit
+	$('#selectAll').click(function() {
+		$('.rowCheckbox').prop('checked', this.checked);
+		checkBox();
+		
+	});
 	$(document).ready(function() {
 		var url = new URL(window.location.href);
 		var screenParam = url.searchParams.get('screen');
@@ -492,13 +546,44 @@
 			});
 		});
 
-		var dataTable = $('#sample_1').DataTable({
+		//@bhavesh-22022026 Table column freeze and redesign
+		var table = $('#sample_1').DataTable({
 			order: [],
 			dom: 'lBfrtip',
-			buttons: [],
-			pageLength: 10,
+			pageLength: 100,
 			lengthChange: false,
 			ordering: false,
+			scrollX: true,
+			scrollY: 400,
+			scrollCollapse: true,
+			autoWidth: false,
+			fixedColumns: {
+				left: 2
+			},
+			columnDefs: [
+				{ 
+					//width: "200px", 
+					targets: [1,2],
+					createdCell: function (td) {
+						$(td).css({
+							"min-width": "200px",
+							"max-width": "200px",
+							"width": "200px"
+						});
+					}
+				}
+			]
 		});
+
+		table.columns.adjust();
+
+		// Run on load
+		checkBox();
+
+		// Run on pagination / search / filter
+		table.on('draw', function () {
+			checkBox();
+		});
+		//@bhavesh-22022026 End Table column freeze and redesign
 	});
 </script>
