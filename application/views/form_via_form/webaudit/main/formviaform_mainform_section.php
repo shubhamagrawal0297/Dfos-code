@@ -77,7 +77,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			</div>
 			<?php
 			foreach ($sectionlist as $key => $value) {
-				$url = site_url() . 'admin/web/formviaform/main/formfields/' . $value->fvf_main_form_id . "?fvf_section_id=" . $value->fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id."&is_draft_audit=1";
+				$url = site_url() . 'admin/web/formviaform/main/formfields/' . $value->fvf_main_form_id . "?fvf_section_id=" . $value->fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id;
 				if ($form_unique_number) {
 					$url .= "&form_unique_number=" . $form_unique_number;
 				}
@@ -87,6 +87,13 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 				if ($fvf_schedule_id): //@kiran@25012024
 					$url .= "&fvf_schedule_id=" . $fvf_schedule_id;
 				endif;
+				
+				//@kiran@02032026
+				if($fvf_main_audit_id){
+					$url .= "&is_draft_audit=1";
+				}
+				//end@kiran@02032026
+				
 				//vipin@11Apr2024
 				if (!empty($redirect)):
 					$url .= "&redirect=" . $redirect;

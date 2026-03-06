@@ -269,7 +269,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $answersArray = false;
             $auditData = null;
             if ($isDraftClone && $fvf_main_audit_id):
-                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id,user_id");
+                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id,user_id,is_not_audited"); //@mitesh@24022026#NotAuditedButton - is_not_audited column added in selection
             endif;
             if ($fvf_main_audit_id):
                 //@mitesh@11062025#ScheduleIdInDraft = fvf_schedule_id column added below
@@ -1001,6 +1001,9 @@ class FormQuestionNewControllerApi extends REST_Controller
     function getAuditCloneData($answerData)
     {
         $answerData->is_na = $answerData->is_na ? "1" : "0";
+
+        //@mitesh@24022026#NotAuditedButton
+        $answerData->is_not_audited = $answerData->is_not_audited ? "1" : "0";
         
         // $answerData->answer_attachment_url = "";
         // if ($answerData->fvf_main_field_type == "Attachment") {
@@ -1188,8 +1191,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     endif;
                     //End
 
-                    //Check any draft question exists for this section
-                    if ($section->section_audit_status_new == 1):
+                    //Check any draft question exists for this section //@kiran@27022026 - Bug:- The all sections have been submitted but audit is visible under my draft tab. Audit id- 206592 - Check is there any is_draft_answer = 1 in audit
+                    if ($section->section_audit_status_new == 1 || $section->section_audit_status_new == 2): 
                         $this->db->select('fvf_main_ans_id')
                             ->from('form_via_form_main_audit_answers')
                             ->where('fvf_main_audit_id', $fvf_main_audit_id)
@@ -1203,7 +1206,6 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $section->section_audit_status = "Draft";
                         endif;
                     endif;
-
                 endif;
 
                 //@kiran@10042025#sectionAnswerReferenceRequired - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API

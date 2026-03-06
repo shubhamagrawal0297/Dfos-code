@@ -1355,6 +1355,9 @@ class ComputerVisionController extends CI_Controller
 
     public function booleanList()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         if (!empty($_GET['list_id'])) {
             $list_id = $_GET['list_id'];
             $alarm_id = $_GET['alarm_id'];
@@ -1384,6 +1387,9 @@ class ComputerVisionController extends CI_Controller
 
     public function counterList()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         if (!empty($_GET['list_id'])) {
             $list_id = $_GET['list_id'];
             $alarm_id = $_GET['alarm_id'];
@@ -1408,6 +1414,9 @@ class ComputerVisionController extends CI_Controller
 
     public function temperatureList()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         if (!empty($_GET['list_id'])) {
             $list_id = $_GET['list_id'];
             $alarm_id = $_GET['alarm_id'];
@@ -1434,7 +1443,9 @@ class ComputerVisionController extends CI_Controller
 
     public function booleanInserts()
     {
-
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $url = $_SERVER['HTTP_REFERER'];
         $admin_login_user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $tag_id = $this->input->post("tag_id");
@@ -1531,6 +1542,9 @@ class ComputerVisionController extends CI_Controller
 
     public function counterInserts()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $url = $_SERVER['HTTP_REFERER'];
         $tag_id = $this->input->post("tag_id");
         $counter_type = $this->input->post("counter_type");
@@ -1615,6 +1629,9 @@ class ComputerVisionController extends CI_Controller
 
     public function analogInserts()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         // echo "<pre>";print_r($this->input->post());exit();
         $url = $_SERVER['HTTP_REFERER'];
         $tag_id = $this->input->post("tag_id");
@@ -1701,6 +1718,9 @@ class ComputerVisionController extends CI_Controller
     }
     public function booleanDelete()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $id = $this->uri->segment(4);
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         if ($id != '') {
@@ -1713,6 +1733,9 @@ class ComputerVisionController extends CI_Controller
 
     public function analogDelete()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $id = $this->uri->segment(4);
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         if ($id != '') {
@@ -1725,6 +1748,9 @@ class ComputerVisionController extends CI_Controller
 
     public function counterDelete()
     {
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $id = $this->uri->segment(4);
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         if ($id != '') {

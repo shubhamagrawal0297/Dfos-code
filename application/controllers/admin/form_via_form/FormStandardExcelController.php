@@ -290,6 +290,7 @@ class FormStandardExcelController extends CI_Controller {
             'api_parameters' => ['default' => ''],
             'drilldown_exclude_same_option' => ['default' => 0],
             'drilldown_api' => ['default' => ''],
+            'is_not_audited' => ['default' => 0], //@mitesh@02032026#NotAuditedButton
         ];
         
         // Extract values for each column
@@ -477,6 +478,7 @@ class FormStandardExcelController extends CI_Controller {
             "is_nc_flag" => $rowData['is_NC'] ? 1 : 0,
             "is_targetdate_required" => $rowData['is_target_date'] ? 1 : 0,
             "is_na" => $rowData['Is_na'] ? 1 : 0,
+            "is_not_audited" => $rowData['is_not_audited'] ? 1 : 0,//@mitesh@02032026#NotAuditedButton
             "is_option_shuffle" => $rowData['is_option_shuffle'] ? 1 : 0,
             "is_submit_onselect" => $rowData['is_submit_onselect'] ? 1 : 0,
             "is_countermeasure_required" => $rowData['is_countermeasure_required'] ? 1 : 0,
