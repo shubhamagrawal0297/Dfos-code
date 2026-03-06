@@ -36,8 +36,8 @@ class AlarmController extends CI_Controller {
         $userList = $this->AlarmModel->getUserListAlarm($array_arg);
         $resource_list = $this->LocationModel->getResourceListCompanyWise($array_arg);
         $array_arg['resource_id'] = $resource_id;
-        // $array_arg['fromdate'] = $fromdate;
-        // $array_arg['todate'] = $todate;
+        $array_arg['fromdate'] = $fromdate;
+        $array_arg['todate'] = $todate;
         $data['alarm_list'] = $this->AlarmModel->listAlarmNew($array_arg);
         // $data['alarm_list'] = $this->AlarmModel->alarmListNew($this->module_id,$this->company_id,$resource_id);
          // echo $this->db->last_query();
@@ -117,6 +117,9 @@ class AlarmController extends CI_Controller {
     }
     
     public function alarm_delete($id){
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("alarms","alarm_id",$id,$deleteUp);
@@ -466,18 +469,69 @@ class AlarmController extends CI_Controller {
             $todate = date('Y-m-d');
             $post = array("fromdate"=>$fromdate,"todate"=>$todate);
             // echo "<pre>";print_r($post);exit();
-            $data['result'] = $this->AlarmModel->triggerListMailDataFilter($this->module_id,$this->company_id,$alarm_id,$post);
+            // $data['result'] = $this->AlarmModel->triggerListMailDataFilter($this->module_id,$this->company_id,$alarm_id,$post);
             $data['alarmData'] = $this->Sitefunction->getIdWiseData("alarms","alarm_id",$alarm_id);
-
-            // echo "<pre>";print_r($alarmData);exit();
-            // echo $this->db->last_query();exit();
-			// $url = site_url('api/v1/trigger/list?module_id='.$this->module_id.'&alarm_id='.$alarm_id);
-			// $apiData  = $this->curl->simple_get($url);
-			// $data['result'] = json_decode($apiData);
             $data['alarm_id'] = $alarm_id;
-			$this->load->view('alarm/alarm_list_new',$data);
+            // echo "<pre>";print_r($data);exit();
+			// $this->load->view('alarm/alarm_list_new',$data);
+            $this->load->view('alarm/alarm_trigger_list',$data);
 		}
 	}
+
+    // @Nilesh@24022026@query optimization alarm trigger list 
+    public function alarmTriggerListing(){
+        $postData = $this->input->post();
+        $fromdate = $postData['fromdate'];
+        $todate = $postData['todate'];
+        $alarm_id = $postData['alarm_id'];
+        ## Read value
+        $draw = $postData['draw'];
+        $start = $postData['start'];
+        $rowperpage = $postData['length']; // Rows display per page
+        $searchValue = $postData['search']['value']; // Search value
+
+        $columnIndex = $postData['order'][0]['column']; // Column index
+        $columnDir = $postData['order'][0]['dir'];      // 'asc' or 'desc'
+        $columnName = $postData['columns'][$columnIndex]['data']; // Column name from JS
+
+        // echo"<pre>"; print_r($postData['columns'][$columnIndex]);exit;
+
+        if(!empty($fromdate) && !empty($todate)){
+            $fromdate = date('Y-m-d',strtotime($fromdate));
+            $todate = date('Y-m-d',strtotime($todate));
+        }else{
+            $fromdate = date('Y-m-d',strtotime('-6 day'));
+            $todate = date('Y-m-d');
+        }
+    
+		$arg_total = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "alarm_id"=>$alarm_id, "is_total"=>1,"fromdate"=>$fromdate, "todate"=>$todate);
+		$totalRecords = $this->AlarmModel->alaramTriggerListFilterData($arg_total);
+		
+		$arg = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "alarm_id"=>$alarm_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"columnName"=>$columnName,"order_type"=>$columnDir);
+
+        // print_r($arg);exit;
+		$records = $this->AlarmModel->alaramTriggerListFilterData($arg);
+        // echo $this->db->last_query();exit;
+			
+        $arg['is_limit'] = 0;
+        $arg['is_total'] = 1;
+        $totalRecordsWithFilter = $this->AlarmModel->alaramTriggerListFilterData($arg);
+
+        // echo"<pre>";print_r($records);exit;
+			
+        $response = array(
+            "draw" => intval($draw),
+            "iTotalRecords" => (int)$totalRecords,
+            "iTotalDisplayRecords" => (int)$totalRecordsWithFilter,
+            "aaData" => !empty($records) ? $records : array() // Ensure it's an array
+        );
+
+        // Add header to tell the browser it is JSON
+        header('Content-Type: application/json');
+        echo json_encode($response);
+        exit;
+    }
+    // end
 
 	/**************************End Ankit Code*************************************/
 

@@ -2028,13 +2028,27 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg","svg","webp");
+        $arr_val['image'] = array("png", "jpg", "jpeg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
         $arr_val['excel'] = array("xlsx", "xls","XLSX","XLS"); //@mitesh@27012026#question_excel
-        $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
-        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg","webp");
+        $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v");
+        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v","PNG","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
+
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack) // 1️⃣ Block double extension
+        $dangerousExtensions = ['php','php3','php4','php5','phtml','exe','js','sh','bat'];
+        $nameParts = explode('.', strtolower($fileName));
+        if (count($nameParts) > 2) {
+            foreach ($nameParts as $part) {
+                if (in_array($part, $dangerousExtensions, true)) {
+                    echo "Invalid file extension: .$file_extension for type $fileType";
+                    die();
+                    return false;
+                }
+            }
+        }
+
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
         } else {
@@ -2578,5 +2592,74 @@ class SiteFunction extends CI_Model
         }
     }
     //end@kiran@11022026#tableviewuisession
+
+    //@bhavesh-26022026#user_password_history
+    public function verifyPasswordHistory($data)
+    {
+        $user = $this->db->get_where('users', ['user_id' => $data['user_id']])->row();
+        $password = $data['password'];
+        
+        //Verifying against password history
+        $this->db->select('*');
+        $this->db->from('user_password_history');
+        $this->db->where('user_id', $data['user_id']);
+        $this->db->order_by('id', 'desc');
+        $this->db->limit(5);
+        //$this->db->where('password', $data['password']);
+        $query = $this->db->get();
+        $history = $query->result();
+
+        if(!empty($history))
+        {
+            foreach($history as $key => $value)
+            {
+                if($value->password == $password)
+                {
+                    return false;
+                }
+            }
+        } else {
+            // If already user register than store thas previous password in history
+            $insertData = [
+                'user_id' => $data['user_id'],
+                'password' => $data['oldPassword'],
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            $this->db->insert('user_password_history', $insertData);
+        }
+
+        //Store current password into password history table
+        $insertData = [
+            'user_id' => $data['user_id'],
+            'password' => $password,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->db->insert('user_password_history', $insertData);
+
+        //Keep only last 5 password history
+        $this->db->select('*');
+        $this->db->from('user_password_history');
+        $this->db->where('user_id', $data['user_id']);
+        $this->db->order_by('id', 'desc');
+        //$this->db->limit(5);
+        $query = $this->db->get();
+        $history = $query->result();
+
+        if(!empty($history))
+        {
+            foreach($history as $key => $value)
+            {
+                if($key >= 5)
+                {
+                    $this->db->where('id', $value->id)->delete('user_password_history');
+                }
+            }
+        }
+
+        return true;
+    }
+    //@bhavesh-26022026#user_password_history
 
 }

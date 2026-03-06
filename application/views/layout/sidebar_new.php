@@ -351,7 +351,7 @@ if($module_id){
                                             <img class="" src="<?= site_url()?>assets/image_used/status.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">BOT API</span>
+                                        <span class="m-menu__link-text">BOT Configuration</span>
                                     </a>
                                 </li>
                                 <!-- end@maulik -->
@@ -435,12 +435,12 @@ if($module_id){
                                 ?>
                                 <!-- @bhavesh22092025 - data api and external bot api -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
+                                    <a href="<?= site_url('admin/data_api_builder'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
                                             <img class="" src="<?= site_url()?>assets/image_used/more-square.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">Data API</span>
+                                        <span class="m-menu__link-text">Data API Builder</span>
                                     </a>
                                 </li>
                                 <?php
@@ -449,12 +449,12 @@ if($module_id){
                                 {
                                 ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
+                                    <a href="<?= site_url('admin/bot_api_builder'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
                                             <img class="" src="<?= site_url()?>assets/image_used/sound.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">External BOT API</span>
+                                        <span class="m-menu__link-text">BOT API Builder</span>
                                     </a>
                                 </li>
                                 <!-- @bhavesh22092025 End  -->
@@ -910,7 +910,7 @@ if($module_id){
             $isModuleAdmin = $this->User->checkModuleAdmin(); #used for form_via_form
             //End
 
-            // @Maulik-14-03-2024 add DIY Reports Dynamic label
+            // @Maulik-14-03-2024 add Reports Dynamic label
             $DIYReportsDynamicName = $this->Sitefunction->dynamicLabelAdmin(  #used for form_via_form
                 array(
                     'labelKey' => 'diy_report_menu',
@@ -918,7 +918,7 @@ if($module_id){
                     'company_id' => $company_id,
                 )
             );
-            $DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "DIY Reports"; #used for form_via_form
+            $DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "Reports"; #used for form_via_form
 
             $workflowDynamicName = $this->Sitefunction->dynamicLabelWithDisplay( #used for form_via_form
                 array(

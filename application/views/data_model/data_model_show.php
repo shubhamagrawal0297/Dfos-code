@@ -70,7 +70,9 @@ $this->load->view("layout/header");
                         <?=$data_model_label_data->label_name;?>
                     </h3>
                 </div>
+
                 <a href="<?=site_url('admin/data/model/lineup/');?><?=$data_model_id?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
+                <button class="btn btn-white hidden btn-export" title="Export File?" rel="<?=$data_model_id;?>" data-rel="row" style="float: right; background-color: rgb(248, 250, 252) !important; margin-top: 14px; width: 100px;" >Export</button>&nbsp;&nbsp;
             </div>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>
@@ -95,9 +97,9 @@ $this->load->view("layout/header");
                                 <tr data-row-id="<?=$row->id?>"> <td>
                                         <!-- <i class="fa fa-pencil action-icon editRow" title="Edit"></i> -->
                                         <!-- <i class="fa fa-save action-icon saveRow" title="Save" style="display:none;"></i> -->
-
+                                        <?php //if(isset($assigned_users) && !empty($assigned_users) && in_array($this->user_id, explode(',', $assigned_users))):?>
                                         <a href="javascript:void(0)"class="action-icon editRow" title="Edit" ><img src="<?=site_url()?>assets/image_used/edit.svg" width="16px"></a>
-
+                                        <?php //endif;?>
                                         <a href="javascript:void(0)" class="mr-2 action-icon saveRow" style="display:none;" title="Save" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>
 
                                         <!-- <i class="fa fa-close action-icon deleteRow" title="Delete" data-id="<?=$row->id?>" data-rel="checkboxOptionTable"></i> -->
@@ -109,7 +111,7 @@ $this->load->view("layout/header");
                                         <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
                                             <?php $columnname = $value->data_tag_column; ?>
                                             <!-- Check if the column is editable -->
-                                            <?php if($value->editable == 1) :?>
+                                            <?php if($value->editable == 1 && !empty($value->assign_users) && in_array($this->user_id, explode(',', $value->assign_users))  ) :?>
                                                 <td>
                                                     <span class="cell-display"><?= htmlspecialchars($row->$columnname); ?></span>
                                                     <input type="text" class="form-control cell-edit" style="display:none;" data-column="<?=$columnname?>" value="<?= htmlspecialchars($row->$columnname); ?>">
@@ -188,7 +190,7 @@ $this->load->view("layout/header");
         "paging": false,
         "ordering": false,
         "info": false,
-        "searching": false
+        "searching": false,
     });
 
     var total_count = "<?=count($row_list) ?? 0;?>";
@@ -246,6 +248,13 @@ $this->load->view("layout/header");
             columns: {}
         };
 
+        // @bhavesh-02032026 if no option then return
+        if($row.find('.cell-edit').length == 0){
+            $row.find('.editRow').show();
+            $row.find('.saveRow').hide();
+            return;
+        }
+        // @bhavesh-02032026 if no option then return ebd
         // Collect data from all inputs in this row
         $row.find('.cell-edit').each(function() {
             var $input = $(this);
@@ -379,6 +388,31 @@ $this->load->view("layout/header");
 	        }
 	    });
 	});
+
+    // @bhavesh-20022026 - Export data
+    $(document).on("click", ".btn-export", function(){
+        var data_model_id = $(this).attr("rel");
+        $.ajax({
+            type: 'get',
+            url: site_url+'admin/data_model/DataModelController/exportDataModelData',
+            data:{data_model_id:data_model_id},   
+            success:function(data){
+                var respons = JSON.parse(data);
+                var filename = respons.name;
+                var fileurl = respons.file;
+                // console.log(respons.file);
+                // window.open(respons.file,'_blank',filename);
+
+                var downloadLink = document.createElement("a");
+                downloadLink.href = fileurl;
+                downloadLink.download = filename;
+
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+            }
+        });
+    });
 </script>
 
 

@@ -14,6 +14,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		border-left: 9px solid blue;
 	}
 
+	.Draft{
+		border-left: 8px solid #64C9FA;
+	}
+
 	.Completed {
 		border-left: 9px solid green;
 	}
@@ -83,6 +87,13 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 				if ($fvf_schedule_id): //@kiran@25012024
 					$url .= "&fvf_schedule_id=" . $fvf_schedule_id;
 				endif;
+				
+				//@kiran@02032026
+				if($fvf_main_audit_id){
+					$url .= "&is_draft_audit=1";
+				}
+				//end@kiran@02032026
+				
 				//vipin@11Apr2024
 				if (!empty($redirect)):
 					$url .= "&redirect=" . $redirect;

@@ -229,13 +229,29 @@
             url: site_url + "admin/web/formviaform/tempimage/upload?is_open_url=<?= $is_open_url ?>",
             type: "POST",
             data: data,
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
             processData: false,
             contentType: false,
             success: function(res) {
+                if(!res)
+                {   
+                    showFileUploadError();
+                    return;
+                }
                 var data = JSON.parse(res);
-                if ($.trim(data)) {} else {
+                if ($.trim(data)) {
+
+                } else {
                     showFileUploadError();
                 }
+            },
+            error: function() {
+                showFileUploadError();
             }
         });
     }
@@ -458,6 +474,12 @@
             data: data,
             processData: false,
             contentType: false,
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
             success: function(res) {
                 try {
                     var data = JSON.parse(res);
@@ -559,8 +581,12 @@
                         $(imgPreviewDiv + questionSelector).attr("src", "").hide(); //Clear Uploaded image via file select previews
                     }
                 } catch (error) {
+                    showFileUploadError();
                     console.log('An error occurred:', error);
                 }
+            },
+            error: function() {
+                showFileUploadError();
             }
         });
     }
@@ -674,6 +700,10 @@
             contentType: false,
             beforeSend: function() {
                 previousAttachment = $("#preview_attachment_" + questionSelector).attr('href');
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
             },
             success: function(res) {
                 var data = JSON.parse(res);
@@ -710,7 +740,18 @@
                     $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url);
                 } else {
                     showFileUploadError();
+                    //@kiran@03032026#newvapt2026
+                    let fileInput = $("#answer_attachment_file_" + questionSelector);
+                    fileInput.val(""); // clear selected file
+                    //end@kiran@03032026#newvapt2026
                 }
+            },
+            error: function() {
+                showFileUploadError();
+                //@kiran@03032026#newvapt2026
+                let fileInput = $("#answer_attachment_file_" + questionSelector);
+                fileInput.val(""); // clear selected file
+                //end@kiran@03032026#newvapt2026
             }
         });
     }
@@ -727,6 +768,12 @@
             data: data,
             processData: false,
             contentType: false,
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
             success: function(res) {
                 var data = JSON.parse(res);
                 if ($.trim(data)) {
@@ -738,6 +785,9 @@
                 } else {
                     showFileUploadError();
                 }
+            },
+            error: function() {
+                showFileUploadError();
             }
         });
     }
@@ -878,6 +928,12 @@
                     type: "POST",
                     data: postData,
                     dataType: 'json',
+                    beforeSend: function() {
+                        $("#loading_ajax").show();
+                    },
+                    complete: function() {
+                        $("#loading_ajax").hide();
+                    },
                     success: function(res) {
 
                         if (callFrom == "realtime_ans_attachment") { //For Real Time Attachment (Without Save as Draft or Submit)
@@ -929,6 +985,9 @@
                             }
                             //}
                         }
+                    },
+                    error: function() {
+                        showFileUploadError();
                     }
                 });
             }

@@ -462,8 +462,19 @@ class DataModelController extends CI_Controller
         $data['data_model_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
 
         $data['modules_assigned'] = !empty($data['data_model_data']->module_id) ? $data['data_model_data']->module_id : "";
-
-        // echo "<pre>";print_r($data['modules_assigned']);exit;
+        $data['users_assigned'] = !empty($data['data_model_data']->assign_users) ? $data['data_model_data']->assign_users : "";
+        if($data["data_model_data"]->module_id) {
+            $module_users = $this->db->select("user_id, CONCAT(firstname, ' ', lastname) as name ", false)
+                                ->from('users')
+                                ->where("CONCAT(',', '{$data['modules_assigned']}', ',') REGEXP CONCAT(',(', REPLACE(user_modules, ',', '|'), '),')")
+                                ->where('deleted_at', '0000-00-00 00:00:00')
+                                ->where_not_in('user_role', [1, 2]);
+        
+            // Execute and return results
+            $userData = $this->db->get()->result();
+            $data['users'] = $userData;
+        }
+        // echo "<pre>";print_r($data);exit;
 
         $this->load->view("data_model/data_model_map", $data);
     }
@@ -473,12 +484,19 @@ class DataModelController extends CI_Controller
     public function dataModelMap(){
         $data_model_id = $this->input->post('data_model_id');
         $modules = $this->input->post('modules');
+        $users = $this->input->post('userss');
+        
         if($data_model_id > 0 && !empty($modules)){
-            
-            $update_arr = array(
-                "module_id" => implode(",",$modules),
-                "updated_at" => CURRENT_DATETIME
-            );
+            if(!empty($modules)){
+                $update_arr['module_id'] = implode(",",$modules);
+            }
+
+            if(!empty($users)) {
+                $update_arr['assign_users'] = implode(',', $users);
+            }
+
+            $update_arr['updated_at'] = CURRENT_DATETIME;
+
             $this->SitefunctionIot->updateData("data_model", "data_model_id", $data_model_id, $update_arr);
             $this->session->set_flashdata('success', 'Update Successfully.');
         }
@@ -681,7 +699,7 @@ class DataModelController extends CI_Controller
         // Fetch columns list as before
         $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
 
-        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable')
+        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable,assign_users')
             ->from('data_model_tags')
             ->where('data_model_id',$data_model_id)
             ->where('disp_status',1)
@@ -702,6 +720,8 @@ class DataModelController extends CI_Controller
         $pagination_links = $this->pagination->create_links();
 
         $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+        $data_model = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $assigned_users = $data_model->assign_users;
 
         $this->load->view('data_model/data_model_show', [
             'row_list' => $row_list,
@@ -709,7 +729,8 @@ class DataModelController extends CI_Controller
             'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
-            'data_model_label_data' => $data_model_label_data
+            'data_model_label_data' => $data_model_label_data,
+            'assigned_users' => $assigned_users ?? ''
         ]);
 
     }
@@ -962,7 +983,7 @@ class DataModelController extends CI_Controller
                 $data_array[] = $data_object;
             }
         }
-
+        
         if (!empty($data_array) && count($data_array) > 0) {
             $this->db->insert_batch($tablename, $data_array);
             $response = array(
@@ -1260,4 +1281,127 @@ class DataModelController extends CI_Controller
         $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_array);
         echo json_encode("Status Update Successfully");
     }
+
+    public function exportDataModelData()
+    {
+        $data_model_id = $this->input->get("data_model_id");
+        if (!$data_model_id) {
+            return "";
+        }
+
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
+        $tablename = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($tablename)) {
+            return false;
+        }
+
+        $columns = $this->db->list_fields($tablename);
+
+        $tags_column = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at" => "0000-00-00 00:00:00"),"data_tag_id","ASC");
+        $object = new Spreadsheet();
+        $object->setActiveSheetIndex(0);
+
+        $columnIndex = 1;
+        foreach ($tags_column as $field) {
+            if (in_array($field->data_tag_column, $columns)) {
+                $columnLetter = Coordinate::stringFromColumnIndex($columnIndex); // Convert numeric index to column letter
+                $object->getActiveSheet()->setCellValue($columnLetter . '1', $field->data_tag_column);
+                // $object->getActiveSheet()->setCellValue($columnLetter . '2', $field->data_tag_column);
+                $columnIndex++;
+            }
+        }
+
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')
+                            ->limit($limit, $offset)
+                            ->order_by('id','ASC')
+                            ->get($tablename)
+                            ->result();
+
+        $rowIndex = 2; // Start writing data from the second row
+        if(!empty($row_list)){
+            foreach($row_list as $key => $row) {
+                $columnIndex = 1;
+                foreach ($tags_column as $field) {
+                    if (in_array($field->data_tag_column, $columns)) {
+                        $columnLetter = Coordinate::stringFromColumnIndex($columnIndex); // Convert numeric index to column letter
+                        $columnName = $field->data_tag_column;
+                        
+                        $object->getActiveSheet()->setCellValue($columnLetter . $rowIndex, $row->$columnName);
+                        $columnIndex++;
+                    }
+                }
+                $rowIndex++;
+            }
+        }
+
+        $object_writer = IOFactory::createWriter($object, 'Xls'); // Use 'Xls' for compatibility
+        ob_start();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="export_data_model.xls"');
+        $object_writer->save('php://output');
+        $xlsData = ob_get_contents();
+        ob_end_clean();
+
+        $response = [
+            'op' => 'ok',
+            'name' => 'export_column_reference.xls',
+            'file' => "data:application/vnd.ms-excel;base64," . base64_encode($xlsData)
+        ];
+
+        die(json_encode($response));
+        return true;
+    }
+    //@bhavesh-02032026 assign user for editing data
+    public function assignUserView()
+    {
+         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
+        // end
+        $tag_id = $this->input->get("tag_id");
+        if (!$tag_id) {
+            return "";
+        }
+        $data['tag_id'] = $tag_id;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        $dataModelTag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$tag_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $data['data_model_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$dataModelTag->data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $data['modules_assigned'] = !empty($data['data_model_data']->module_id) ? $data['data_model_data']->module_id : "";
+        $data['users_assigned'] = !empty($dataModelTag->assign_users) ? $dataModelTag->assign_users : "";
+        if($data["data_model_data"]->module_id) {
+            $module_users = $this->db->select("user_id, CONCAT(firstname, ' ', lastname) as name ", false)
+                                ->from('users')
+                                ->where("CONCAT(',', '{$data['modules_assigned']}', ',') REGEXP CONCAT(',(', REPLACE(user_modules, ',', '|'), '),')")
+                                ->where('deleted_at', '0000-00-00 00:00:00')
+                                ->where_not_in('user_role', [1, 2]);
+        
+            // Execute and return results
+            $userData = $this->db->get()->result();
+            $data['users'] = $userData;
+        }
+        // echo "<pre>";print_r($data);exit;
+
+        $this->load->view("data_model/data_model_user_map", $data);
+    }
+
+    public function dataModelUserMapStore(){
+        $data_tag_id = $this->input->post('tag_id');
+        $users = $this->input->post('userss');
+        
+        if($data_tag_id > 0){
+            if(!empty($users)) {
+                $update_arr['assign_users'] = implode(',', $users);
+            }
+
+            $update_arr['updated_at'] = CURRENT_DATETIME;
+
+            $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $data_tag_id, $update_arr);
+            $this->session->set_flashdata('success', 'Update Successfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER'],"refresh");
+    }
+    //@bhavesh-02032026 assign user for editing data end
 }

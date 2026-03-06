@@ -1,5 +1,5 @@
 <?php $dylabels = $this->Sitefunction->getDynamicLables(); ?>
-           <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
+           <table id="sample_1" class="table-bordered display hidden" style="width:100%">
                 <thead>
 					<tr>
 						<th width="25%">Controls</th>
@@ -44,29 +44,35 @@
 				</tbody>
 			</table>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/modernizr.custom.js"></script>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/cbpFWTabs.js"></script>
 <script type="text/javascript">
   $('#sample_1').dataTable({
-    dom: 'Bfrtip',
-    order: [],
-    "drawCallback": function( settings ) {
-          $(".user_status_change").bootstrapSwitch();
-      },
-    buttons: [
-            {extend: 'excel', text: 'Export to Excel'}  //'excel'
+        dom: 'fBrtlip',
+        order: [],
+        scrollX: true,
+        buttons: [
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
         ],
+        "language": {
+            "search": "",  // removes the "Search:" label
+            "searchPlaceholder": "Search", // keeps only placeholder
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         aoColumnDefs: [
-      {
-        bSortable: false,
-        aTargets: [ -1 ]
-      },
-      {
-        bSortable: false,
-        aTargets: [ -2 ]
-      }
-    ]
+            {
+                bSortable: false,
+                aTargets: [ 0 ]
+            }
+        ]
   });
   $(document).on('click', '.resetFilter', function(){
 	 

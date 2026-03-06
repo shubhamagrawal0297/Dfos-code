@@ -31,14 +31,14 @@
             <div class="col-md-12">
                 <div class="form-group">
                     <label class="form-label">Site Filter</label>
-                    <select class="form-control select2" id="site_id_map" style="width: 100%;" <?= !$user_data->site_id ? 'disabled' : ''; ?>>
+                    <select class="form-control select2" id="site_id_map" style="width: 100%;" multiple <?= !$user_data->site_id ? 'disabled' : ''; ?>>
                         <?php
                         if ($user_data->site_id) :
                             $assigned_sites_ex = explode(',', $assigned_data->sites_assigned) ?? array();
                             foreach ($sites as $key => $value) :
-                                if($value->site_id != $user_data->site_id){
+                                /*if($value->site_id != $user_data->site_id){
                                     continue; //@kiran@28012026 - Only show the site where user is assigned
-                                }
+                                }*/
                         ?>
                                 <option value="<?= $value->site_id; ?>" <?= in_array($value->site_id, $assigned_sites_ex) ? 'selected' : ''; ?>><?= $value->site_name; ?></option>
                         <?php
@@ -51,9 +51,9 @@
         </div>
     </div>
     
-    <div class="col-12 pl-0 pr-0">
-        <div class="">
-            <table class="table table-bordered table-responsive" id="plantlisttable">
+    <div class="col-12 pl-2 pr-2">
+        <div class="table-responsive">
+            <table class="table" id="plantlisttable">
                 <thead>
                     <tr>
                         <!-- <th style="width:35%;">Plants</th>
@@ -68,9 +68,11 @@
                 </thead>
                 <tbody>
                     <?php
+                    $i_count = 0;
                     foreach ($user_plants as $userplant) :
                         $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $userplant->plant_id), "plant_id,plant_name")[0] ?? "";
                         $area_list = $this->User->departmentList_plant_wise($userplant->plant_id);
+                        $i_count++;
                     ?>
                         <tr>
                             <td>
@@ -91,6 +93,12 @@
                                         <option value="<?= $area->department_id; ?>" <?=(is_array($selected_area) && in_array($area->department_id, $selected_area)) ? 'selected' : ''; ?>><?= $area->department_name; ?></option>
                                     <?php endforeach; ?>
                                 </select>
+                                <div class="m-checkbox-inline mt-1">
+                                    <label class="m-checkbox m-checkbox--brand">
+                                        <input type="checkbox" id="checkAllArea_<?= $i_count; ?>" name="checkAllArea_<?= $i_count; ?>">Select All
+                                        <span></span>
+                                    </label>
+                                </div>
                             </td>
                             <td>
                                 <select class="form-control line_ids" name="line_ids[]" multiple>
@@ -101,6 +109,12 @@
                                         <option value="<?= $line->line_id; ?>" <?=(is_array($selected_line) && in_array($line->line_id, $selected_line)) ? 'selected' : ''; ?>><?= $line->line_name; ?></option>
                                     <?php endforeach; ?>
                                 </select>
+                                <div class="m-checkbox-inline mt-1">
+                                    <label class="m-checkbox m-checkbox--brand">
+                                        <input type="checkbox" id="checkAllLine_<?= $i_count; ?>" name="checkAllLine_<?= $i_count; ?>">Select All
+                                        <span></span>
+                                    </label>
+                                </div>
                             </td>
 
                             <td><i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?= $userplant->id; ?>" data-id2="<?= $userplant->plant_id; ?>">×</i></td>
@@ -117,10 +131,22 @@
                         <td>
                             <select class=" form-control area_ids" name="area_ids[]" id="area_id1" multiple>
                             </select>
+                            <div class="m-checkbox-inline mt-1">
+                                <label class="m-checkbox m-checkbox--brand">
+                                    <input type="checkbox" id="checkAllArea_<?= $i_count + 1; ?>" name="checkAllArea_<?= $i_count + 1; ?>">Select All
+                                    <span></span>
+                                </label>
+                            </div>
                         </td>
                         <td>
                             <select class="form-control line_ids" name="line_ids[]" id="line_id1" multiple>
                             </select>
+                            <div class="m-checkbox-inline mt-1">
+                                <label class="m-checkbox m-checkbox--brand">
+                                    <input type="checkbox" id="checkAllLine_<?= $i_count + 1; ?>" name="checkAllLine_<?= $i_count + 1; ?>">Select All
+                                    <span></span>
+                                </label>
+                            </div>
                         </td>
                         <td>
                             <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" id="1">×</i>
@@ -288,9 +314,9 @@
             dataType: "json",
             success: function(data) {
                 select_line_1.empty();
-                select_line_1.append("<option value=''></option>");
+                // select_line_1.append("<option value=''></option>");
                 $select_line.empty();
-                $select_line.append("<option value=''></option>");
+                // $select_line.append("<option value=''></option>");
                 $.each(data, function(key, value) {
                     $select_line.append("<option value=\"" + value.department_id + "\" >" + value.department_name + "</option>");
                 });
@@ -315,7 +341,7 @@
             dataType: "json",
             success: function(data) {
                 $select_line.empty();
-                $select_line.append("<option value=''></option>");
+                // $select_line.append("<option value=''></option>");
                 $.each(data, function(key, value) {
                     $select_line.append("<option value=\"" + value.line_id + "\" >" + value.line_name + "</option>");
                 });
@@ -340,9 +366,21 @@
         $(`<td>
             <select class="form-control area_ids" name="area_ids[]" id="area_id${q_countar}" multiple >
             </select>
+             <div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllArea_${q_countar}" name="checkAllArea_${q_countar}">Select All
+							<span></span>
+						</label>
+					</div>
         </td><td>
             <select class="form-control line_ids" name="line_ids[]" id="line_id${q_countar}"  multiple >
             </select>
+            <div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllLine_${q_countar}" name="checkAllLine_${q_countar}">Select All
+							<span></span>
+						</label>
+					</div>
         </td>`).insertAfter($(clonedRow).find("td:eq(0)"));
         $(clonedRow).find('.plant_ids').val('0').trigger('change');
         console.log(clonedRow);
@@ -376,6 +414,32 @@
         //     dropdownParent: $("#maparea")
         // });
         //.next(".select2-container").css("max-width", "250px");;;
-        $(".select2-search__field").css("width", "100px");;
+        $(".select2-search__field").css("width", "100px");
+
+        // Add this inside your $(".addNewRow").click function:
+        $(clonedRow).find('input[type="checkbox"]').prop('checked', false); 
+        $(clonedRow).find('select').val(null).trigger('change'); // Clear any inherited selections
+    });
+
+    $(document).on('change', '[id^="checkAllArea_"], [id^="checkAllLine_"]', function() {
+        // 1. Determine if this is a "Plant" or "Area" checkbox
+        const isArea = this.id.includes('Area');
+        
+        // 2. Find the closest table row (tr)
+        const $row = $(this).closest('tr');
+        
+        // 3. Find the corresponding select2 dropdown in the same row
+        const $select = isArea ? $row.find('.area_ids') : $row.find('.line_ids');
+        
+        if ($(this).is(':checked')) {
+            // Select all options
+            $select.find('option').prop('selected', true);
+        } else {
+            // Deselect all options
+            $select.find('option').prop('selected', false);
+        }
+        
+        // 4. Trigger the 'change' event so Select2 updates visually
+        $select.trigger('change');
     });
 </script>

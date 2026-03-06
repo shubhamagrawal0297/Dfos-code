@@ -369,9 +369,9 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 
                                 <?php $path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id  . '/module-images/' . $edit_data->module_image; //die;
                                 if (!file_exists($path)) {
-                                    $module_image = site_url() . "assets/image_used/module_icons/" . $edit_data->module_image;
+                                    $module_image = site_url() . "assets/image_used/module_icons/" . $edit_data->module_image . '?v=1';
                                 } else {
-                                    $module_image = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/' . $edit_data->module_image;
+                                    $module_image = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/' . $edit_data->module_image . '?v=1';
                                 }
 
                                 $thumbnailImage = site_url('assets/image_used/module_control/Frame.png'); //@mitesh@10072025#ModuleThumbImage

@@ -2260,6 +2260,7 @@ class FormViaFormWebController extends CI_Controller
         $answer_remark = $this->input->post("answer_remark");
         $is_nc_marked = $this->input->post("is_nc_marked");
         $is_na = $this->input->post("is_na");
+        $is_not_audited = $this->input->post("is_not_audited"); //@mitesh@24022026#NotAuditedButton
         $task_responsibility_id = $this->input->post("task_responsibility_id");
         $task_responsibility_id_workflow = $this->input->post('task_responsibility_id_workflow');
         $task_target_date = $this->input->post("task_target_date");
@@ -2275,7 +2276,7 @@ class FormViaFormWebController extends CI_Controller
         //add fvf_main_field_option_id #vipin@16Jan2024
         $fvf_main_field_option_id = $this->input->post("fvf_main_field_option_id");
 
-        if (!$fvf_main_ans_id || (!$answer && $answer != 0)) {
+        if (!$fvf_main_ans_id || (!$answer && $answer != 0 && ($is_na == 0 && $is_not_audited == 0))) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -2350,6 +2351,7 @@ class FormViaFormWebController extends CI_Controller
             "task_responsibility_id" => $task_responsibility_id,
             "is_nc_marked" => $is_nc_marked,
             "is_na" => $is_na,
+            "is_not_audited" => $is_not_audited,//@mitesh@24022026#NotAuditedButton
             "task_target_date" => $task_target_date,
             'answer_remark' => $answer_remark,
             "answer_image" => $answer_image,

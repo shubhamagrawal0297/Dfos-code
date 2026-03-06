@@ -63,8 +63,9 @@ class UserLoginController extends CI_Controller
             die();
         } else {
             //@kiran@23092024#usersessionlogout
-            if ($this->input->get('returnMsg')):
-                $this->session->set_flashdata('error', $this->input->get('returnMsg'));
+            $returnMsg = strip_tags($this->input->get('returnMsg'));
+            if ($returnMsg):
+                $this->session->set_flashdata('error', $returnMsg);
             endif;
             //end
             $this->load->view('login/login');
@@ -1108,6 +1109,19 @@ class UserLoginController extends CI_Controller
             );
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        //@bhavesh - 26022026 - password history check  
+        $passwordData = [
+            'user_id' => $user->user_id,
+            'password' => $newPassword,
+            'oldPassword' => $user->password
+        ];
+        $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+        if($isPasswordUsed == false){
+            $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        //@bhavesh - 26022026 - password history check end
 
         // Update password securely
         $this->db->where('user_id', $user->user_id)->update('users', [

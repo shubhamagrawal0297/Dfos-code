@@ -2356,7 +2356,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </span>
-                                                                                                        &nbsp; Remark A&nbsp;&nbsp;&nbsp;
+                                                                                                        &nbsp; Remark &nbsp;&nbsp;&nbsp;
                                                                                                     </div>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -2384,6 +2384,16 @@ if (!$isQuestionCreationAvailable):
                                                                                                             </label>
                                                                                                         </span>
                                                                                                         &nbsp; NA &nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <!-- //@mitesh@24022026#NotAuditedButton -->
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_not_audited[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_not_audited == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        <span class="ml-2">Not Audited</span>
                                                                                                     </div>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -2529,6 +2539,20 @@ if (!$isQuestionCreationAvailable):
                                                                                                 <div class="form-group">
                                                                                                     <label class="form-label"> NC Label </label>
                                                                                                     <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc[<?= $qvalue->question_id ?>]" placeholder="Enter NC Label">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- //@mitesh@19022026#NaLabelDynamic -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> NA Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_na_name : 'NA'; ?>" name="question_na[<?= $qvalue->question_id ?>]" placeholder="Enter NA Label">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- //@mitesh@24022026#NotAuditedButton -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Not Audited Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_not_audited_name : 'Not Audited'; ?>" name="question_not_audited[<?= $qvalue->question_id ?>]" placeholder="Enter Not Audited Label">
                                                                                                 </div>
                                                                                             </div>
                                                                                             <!-- @shraddha@15062024 - add new field Number Value --->
@@ -6600,6 +6624,20 @@ if (!$isQuestionCreationAvailable):
                                                                                 <input class="form-control m-input" type="text" value="NC" name="question_nc" placeholder="Enter NC Label">
                                                                             </div>
                                                                         </div>
+                                                                        <!-- //@mitesh@19022026#NaLabelDynamic -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> NA Label </label>
+                                                                                <input class="form-control m-input" type="text" value="NA" name="question_na" placeholder="Enter NA Label">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- //@mitesh@24022026#NotAuditedButton -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Not Audited Label </label>
+                                                                                <input class="form-control m-input" type="text" value="Not Audited" name="question_not_audited" placeholder="Enter Not Audited Label">
+                                                                            </div>
+                                                                        </div>
                                                                         <!-- @shraddha@15062024 - add new field Number Value --->
                                                                         <div class="col-md-6">
                                                                             <div class="form-group">
@@ -8690,6 +8728,7 @@ if (!$isQuestionCreationAvailable):
 
         answerTypes.find('.questionInformationPopup').find('input[name="is_question_nc"]').attr('name', 'is_question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="is_na"]').attr('name', 'is_na[' + newEle + ']');
+        answerTypes.find('.questionInformationPopup').find('input[name="is_not_audited"]').attr('name', 'is_not_audited[' + newEle + ']'); //@mitesh@24022026#NotAuditedButton
         answerTypes.find('.questionInformationPopup').find('input[name="is_question_improvement"]').attr('name', 'is_question_improvement[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="is_question_rnc"]').attr('name', 'is_question_rnc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="is_task_completion_image_required"]').attr('name', 'is_task_completion_image_required[' + newEle + ']');
