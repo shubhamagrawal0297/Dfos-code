@@ -332,23 +332,19 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                                     <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
                                                 </strong>
                                             </label>
+                                            <?php
+                                                // @mitesh@02032026#SectionWiseNA
+                                                if($value_sec->is_section_na == 1)
+                                                {
+                                                    ?>
+                                                    <button type="button" class="btn btn-sm section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><?=$value_sec->section_na_label??'Section Not Applicable'?></button>    
+                                                    <?php
+                                                }
+                                                ?>
                                         </div>
                                     <?php endif; ?>
                                     <!-- /.Section Name Div -->
 
-                                    <?php
-                                    // @mitesh@02032026#SectionWiseNA
-                                    if($value_sec->is_section_na == 1)
-                                    {
-                                        ?>
-                                        <div class="row ">
-                                            <div class="col-md-12">
-                                                <button type="button" class="btn btn-primary section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><?=$value_sec->section_na_label??'Section Not Applicable'?></button>
-                                            </div>
-                                        </div>
-                                        <?php
-                                    }
-                                    ?>
                                     <input type="hidden" name="fvf_section_name[<?= $value_sec->fvf_section_id; ?>]"
                                         value="<?= $value_sec->fvf_section_name; ?>">
                                     <input type="hidden" name="fvf_section_id[<?= $value_sec->fvf_section_id; ?>]"
@@ -3972,7 +3968,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     $(".section-" + fvf_section_id).find(".is_na_hidden").val(0);
                     $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
 
-                    $(".section_na_"+fvf_section_id).removeAttr("is-na-marked").css('background-color','');
+                    $(".section_na_"+fvf_section_id).removeAttr("is-na-marked").css('background-color','').css('color','#000');
                 }
             });
         }
@@ -3996,7 +3992,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     $(".section-" + fvf_section_id).find(".error, [id^='radio-button-error']").text("");
                     $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
 
-                    $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css('background-color','#f00a1d');
+                    $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css('background-color','#f00a1d').css('color','#fff');
                 }
             });   
         }

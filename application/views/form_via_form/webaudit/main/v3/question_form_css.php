@@ -573,8 +573,8 @@
 
     /* @mitesh@02032026#SectionWiseNA */
     .section_na_btn{
-        margin-right: 31px;
-        margin-top: 11px;
-        float:right;
+        margin-right: 2px;
+        height: 26px;
+        float:inline-end;
     }
 </style>
