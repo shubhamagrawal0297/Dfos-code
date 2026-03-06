@@ -32,7 +32,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 	$isModuleAdmin = $this->User->checkModuleAdmin();
 	//End
 
-	// @Maulik-14-03-2024 add DIY Reports Dynamic label
+	// @Maulik-14-03-2024 add Reports Dynamic label
 	$DIYReportsDynamicName = $this->Sitefunction->dynamicLabelAdmin(
 		array(
 			'labelKey' => 'diy_report_menu',
@@ -41,7 +41,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		)
 	);
 
-	$DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "DIY Reports";
+	$DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "Reports";
 
 	$digitalTwinDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 		array(
@@ -875,7 +875,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="DIY reports" class="m-menu__link-icon m-menu__link-icon-img">
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="reports" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										HPI
 									</span>

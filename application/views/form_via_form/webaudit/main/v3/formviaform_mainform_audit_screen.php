@@ -672,6 +672,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $.ajax({
             url: site_url + "admin/web/formviaform/get_question",
             type: "POST",
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
@@ -1171,6 +1177,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $(this).css("pointer-events", "all"); // Allow pointer event - i.e allow input //@mitesh@26052025
             });
 
+            //@mitesh@24022026#NotAuditedButton
+            $(".NotAuditedMarked_" + questionSelector).css('pointer-events', 'all');
+
             // $('#dropdownAnswerType_' + questionSelector).prop('disabled', false);
             // $('#drillDownAnswertype_' + questionSelector).prop('disabled', false);
             $('.dropdown_' + questionSelector).prop('disabled', false); //All dropdown has same class so no need to specify each select input class here
@@ -1228,6 +1237,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             $(".icon_flag_" + questionSelector).removeClass('active-icon').removeClass('active-icon-green'); //UnMark all flags 
 
+            //@mitesh@24022026#NotAuditedButton
+            $(".NotAuditedMarked_" + questionSelector).removeClass('active-icon').removeClass('active-icon-green').css('pointer-events', 'none'); //UnMark all flags 
+
             //Bind Workflow Hidden Values with ''
             bindWorkFlowHiddenValues(ansopdiv, questionSelector, false);
             $(".hidden_flag_" + questionSelector).val(''); //Remove the values of hidden flag (i.e NC, RNC, Improvement)
@@ -1269,6 +1281,163 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     rangeslidervalue();
                 }
             }
+            $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
+            $(".number_input_field_" + question_id + "_" + cloneId).val("");
+        }
+    }
+
+    //@mitesh@24022026#NotAuditedButton
+    function isNotAuditedMarked(thiselement, question_id, question_type = '', cloneId = '0',questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
+        let notAuditedValueSelector = $('#is_not_audited_id_' + questionSelector);
+        let not_audited_value = notAuditedValueSelector.val();
+        let ansopdiv = $(".answer_extra_options_" + questionSelector);
+
+        //@mitesh@10022026#HideErrorLabelWhenClickOnNA
+        let questionType = $(".question_"+questionSelector).attr('type');
+        if(questionType == "text" || questionType == "email")
+        {
+            // find nearest question div and hide all error labels inside it
+            $(thiselement)
+                .closest('.question-div')
+                .find('label.error')
+                .hide();
+
+            // also remove error class from inputs
+            $(thiselement)
+                .closest('.question-div')
+                .find('.error')
+                .removeClass('error');
+        }
+        else if(questionType == "radio")
+        {
+            $("#radio-button-error"+questionSelector).hide();
+        }
+        //end@mitesh@10022026#HideErrorLabelWhenClickOnNA
+
+        if (not_audited_value != 0) {
+            notAuditedValueSelector.val(0);
+            $(".NotAuditedMarked_" + questionSelector).removeClass("active-icon");
+
+            $(".question_div_" + questionSelector).css("background", "none").css("pointer-events", "all");
+
+            $(".question_div_" + questionSelector).find("[data-custom-validation]").each(function() {
+                $(this).attr("required", true); // add the 'required' attribute
+                $(this).removeAttr("data-custom-validation"); // remove custom validation attribute
+                $(this).css("pointer-events", "all"); // Allow pointer event - i.e allow input //@mitesh@26052025
+            });
+
+            $(".NAMarked_" + questionSelector).css('pointer-events', 'all');
+
+            // $('#dropdownAnswerType_' + questionSelector).prop('disabled', false);
+            // $('#drillDownAnswertype_' + questionSelector).prop('disabled', false);
+            $('.dropdown_' + questionSelector).prop('disabled', false); //All dropdown has same class so no need to specify each select input class here
+
+            $("#answer_file_ma_"+questionSelector).attr("required",true);//@mitesh@24112025#NA_In_MultipleImageAnswerType
+            
+            // let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
+            // hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+            hideShowRemark(false, question_id, cloneId, questionCounter, 'NotAuditedMarked',0); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+        } else {
+
+            notAuditedValueSelector.val(1);
+            $(".NotAuditedMarked_" + questionSelector).addClass("active-icon");
+            $(".question_" + questionSelector).val(""); //Add this common class to each input,textarea so that its value will be blank on click of NA
+            $(".cameraImagePreview_" + questionSelector).html(""); //Clear Camera image previews
+            $(".imagepreviewdiv_" + questionSelector).attr("src", "").hide(); //Clear Uploaded image via file select previews
+            $(".view_attachment_" + questionSelector).hide(); //Hide answer attachment if uploaded previously
+            $("#preview_attachment_" + questionSelector).attr("href", "").hide();
+            closeCamera(question_id, cloneId, 'MultipleImage'); //Close the camera if its open
+            closeCamera(question_id, cloneId, 'image_attachment'); //Close the camera if its open
+
+            //@mitesh@24112025#NA_In_MultipleImageAnswerType
+            $(".imagepreviewdiv_ma_"+questionSelector).html("");
+            $(".attachment_preview_"+questionSelector).html("");
+            $("#answer_file_ma_"+questionSelector).val("").attr("data-multi_imageupload_limit",parseInt($("#answer_file_ma_"+questionSelector).attr("data-max_upload_limit")));
+            //end@mitesh@24112025#NA_In_MultipleImageAnswerType
+
+            /*Disable all other options */
+            $(".question_div_" + questionSelector).css("background", "whitesmoke").css("pointer-events", "none");
+            $(".question_div_" + questionSelector + ' .infoIcon').css("pointer-events", "all"); //Even after clicked on NA user can still get question info upon clicking on it
+
+            // Clear Dropdown Values
+            // $('#dropdownAnswerType_' + questionSelector).prop('disabled', true);
+            // $('#dropdownAnswerType_' + questionSelector).val('').trigger('change');
+            // $('#drillDownAnswertype_' + questionSelector).prop('disabled', true);
+            // $('#drillDownAnswertype_' + questionSelector).val('').trigger('change');
+
+            $(".dropdown_" + questionSelector).prop('disabled', true); //All dropdown has same class so no need to specify each select input class here
+            $(".dropdown_" + questionSelector).val('').trigger('change'); //All dropdown has same class so no need to specify each select input class here
+
+            //Clear External API response html
+            $(".external_apidata_" + questionSelector).html("");
+
+            $(".question_div_" + questionSelector).find("[required]").each(function() {
+                $(this).removeAttr("required"); // remove the 'required' attribute
+                $(this).attr("data-custom-validation", "true"); // add a custom validation attribute to identify that from which input required has been removed so its easy to add required again
+                $(this).css("pointer-events", "none"); // DisAllow pointer event - i.e do not allow input //@mitesh@26052025
+            });
+
+            if (question_type) {
+                //@mitesh@28062024 - on click of NA clear the drill down selected value and options
+                getDrillDownSelect("3", question_id, question_type.toLowerCase(), null, cloneId, questionCounter);
+            }
+
+            $(thiselement).css('pointer-events', 'all'); //So that NA button can clickable in question div
+            $(".question_info_" + questionSelector).css('pointer-events', 'all'); //So that Question Info button can clickable in question div
+
+            $(".icon_flag_" + questionSelector).removeClass('active-icon').removeClass('active-icon-green'); //UnMark all flags 
+            $(".NAMarked_" + questionSelector).removeClass('active-icon').removeClass('active-icon-green').css('pointer-events', 'none'); //UnMark all flags
+
+            //Bind Workflow Hidden Values with ''
+            bindWorkFlowHiddenValues(ansopdiv, questionSelector, false);
+            $(".hidden_flag_" + questionSelector).val(''); //Remove the values of hidden flag (i.e NC, RNC, Improvement)
+            $("#nc_marked_div_" + questionSelector).hide();
+            $("#nc_marked_div_" + questionSelector).find('input, textarea').val('');
+            $("#nc_marked_div_" + questionSelector).find('select').val('').trigger('change'); //To make select value empty and remove select2 selected option
+            $("#answer_remark_div_" + questionSelector).hide();
+            //clearRemark(question_id, cloneId); //Clear the remark if any
+
+            //Uncheck checkboxes
+            $('.chk_que_' + questionSelector + ',.radioid_' + questionSelector).prop("checked", false);
+
+            //Clear Number input
+            $(".add_more_" + questionSelector + "_1").remove(); //Remove all other number input expect first input
+            $(".number_input_" + questionSelector + "_0").val(""); //First input value set as blank
+
+            //Remove applied style if any
+            $('.radio_view_button_' + questionSelector).removeAttr('style'); //Clear the radio background if any
+            $('#select2-dropdownAnswerType_' + questionSelector + '-container').removeAttr('style');
+            $("#numberidv_" + questionSelector).attr('style', 'border-color:lightgray !important');
+
+            //Range Slider
+            // if ($("#vrange_slider_" + questionSelector).length) {
+            //     var minval = $('#vrange_slider_' + questionSelector).data('slider').min;
+            //     $('#vrange_slider_' + questionSelector).slider('setValue', minval);
+            //     $('#vrange_slider_' + questionSelector).removeClass('slide_changed');
+            //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
+            //     rangeslidervalue();
+            // }
+            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
+            if ($("#vrange_slider_" + questionSelector).length) {
+                var sliderElem = $('#vrange_slider_' + questionSelector);
+                var sliderData = sliderElem.data('slider');
+                if (sliderData && typeof sliderData.min !== 'undefined') {
+                    var minval = sliderData.min;
+                    sliderElem.slider('setValue', minval);
+                    sliderElem.removeClass('slide_changed');
+                    sliderElem.trigger('slideStart');
+                    rangeslidervalue();
+                }
+            }
+
+            $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
+            $("#fvf_main_field_option_value_"+questionSelector).val('');//Clear the checkbox option values if any set in hidden
+            $("#fvf_main_field_option_id_"+questionSelector).val('');//Clear the checkbox option id if any set in hidden
+
+            $(".number_input_field_" + question_id + "_" + cloneId).val("");
+            let remarkCheck = true;
+            hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, 'NotAuditedMarked',1);
         }
     }
 
@@ -1493,6 +1662,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $section.find('.icon-flag.na-icon.active-icon')
                 .css("pointer-events", "none")
                 .trigger("click");
+            
+            //@mitesh@24022026#NotAuditedButton
+            $section.find('.icon-flag.not-audited-icon.active-icon')
+                .css("pointer-events", "none")
+                .trigger("click");
 
             // Hide validation errors
             $section.find('label.error').hide();
@@ -1593,10 +1767,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             const hasNAActiveIcon = $section.find("span.icon-flag.na-icon.active-icon").length > 0;
 
+            //@mitesh@24022026#NotAuditedButton
+            const hasNotAuditedActiveIcon = $section.find("span.icon-flag.not-audited-icon.active-icon").length > 0;
+
             // Restore inputs with data-custom-validation
             $section.find("[data-custom-validation]").each(function() {
 
-                if (hasNAActiveIcon) {
+                //@mitesh@24022026#NotAuditedButton - hasNotAuditedActiveIcon added in OR condition
+                if (hasNAActiveIcon || hasNotAuditedActiveIcon) {
                     return;
                 }
                 $(this).removeAttr("data-custom-validation")
@@ -1613,6 +1791,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             // Allow NA buttons clickable
             $section.find(".icon-flag.na-icon").css("pointer-events", "all");
+            
+            // Allow Not Audited buttons clickable - @mitesh@24022026#NotAuditedButton
+            $section.find(".icon-flag.not-audited-icon").css("pointer-events", "all");
 
             // Remove disabled class
             $section.removeClass("disabledbutton");
@@ -2105,7 +2286,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var remarkDiv = $('#answer_remark_div_' + questionSelector);
         var remarkField = $('#answer_remark_field_' + questionSelector);
         var answerRemarkFlag = $('.answer_remark_add_' + questionSelector);
-
+        
+        //@mitesh@24022026#NotAuditedButton
+        if(remarkMandatory == 1){
+            remarkDiv.css('pointer-events', 'all');
+        }
         if (remarkCheck == 1) {
             answerRemarkFlag.addClass('active-icon');
             remarkDiv.css('display', 'block');
@@ -3080,13 +3265,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                 var uniqueArray = [...new Set(allRadioIds)];
                 var is_na = 0;
+                var is_not_audited = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
                     var firstErrorElement = null; //@mitesh@10022026#ScrollToTopIfError
 
                     for (var i = 0; i < uniqueArray.length; i++) {
                         $('#radio-button-error' + uniqueArray[i]).hide();
                         is_na = $('#is_na_id_' + uniqueArray[i]).val();
-                        if (is_na == 0) {
+                        is_not_audited = $('#is_not_audited_id_' + uniqueArray[i]).val();
+                        if (is_na == 0 && is_not_audited == 0) {
                             var radioGroupChecked = $('.radioid_' + uniqueArray[i] + ':checked').length > 0;
                             if (!radioGroupChecked) {
                                 var errorEl = $('#radio-button-error' + uniqueArray[i]); //@mitesh@10022026#ScrollToTopIfError
@@ -3437,6 +3624,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $.ajax({
             url: site_url + "admin/web/formviaform/main/form/repeat-question",
             type: "POST",
+            beforeSend: function() {
+              $("#loading_ajax").show();  
+            },
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
@@ -3474,6 +3664,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     calculateTotalScore();
                     markFormAsChanged();
                 }
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
             }
         });
     }

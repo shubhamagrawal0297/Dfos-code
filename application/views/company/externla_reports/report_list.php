@@ -35,7 +35,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                     <div class="col-md-4">
                                         <div class="form-group">
                                             <label for="url" class="form-label">
-                                                Select Module (Map only for DIY Reports)
+                                                Select Module (Map only for Reports)
                                             </label>
                                             <select class="form-control module_names" style="width: 100%" name="module_id">
                                                 <option value="">No Module</option>
@@ -104,7 +104,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div class="table-responsive">
                 <div class="col-md-4 pl-0 hidden filter-div" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: 20px; z-index: 1;">
                     <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
-                        <!-- <label for="url" class="form-label"> Select Module (Map only for DIY Reports) </label> -->
+                        <!-- <label for="url" class="form-label"> Select Module (Map only for Reports) </label> -->
                         <select class="form-control module_list" style="width: 100%" name="module_name">
                             <option value="">No Module</option>
                             <?php foreach ($modules_data as $key => $value) { ?>

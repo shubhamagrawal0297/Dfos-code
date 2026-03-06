@@ -910,7 +910,7 @@ if($module_id){
             $isModuleAdmin = $this->User->checkModuleAdmin(); #used for form_via_form
             //End
 
-            // @Maulik-14-03-2024 add DIY Reports Dynamic label
+            // @Maulik-14-03-2024 add Reports Dynamic label
             $DIYReportsDynamicName = $this->Sitefunction->dynamicLabelAdmin(  #used for form_via_form
                 array(
                     'labelKey' => 'diy_report_menu',
@@ -918,7 +918,7 @@ if($module_id){
                     'company_id' => $company_id,
                 )
             );
-            $DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "DIY Reports"; #used for form_via_form
+            $DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "Reports"; #used for form_via_form
 
             $workflowDynamicName = $this->Sitefunction->dynamicLabelWithDisplay( #used for form_via_form
                 array(

@@ -740,10 +740,18 @@
                     $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url);
                 } else {
                     showFileUploadError();
+                    //@kiran@03032026#newvapt2026
+                    let fileInput = $("#answer_attachment_file_" + questionSelector);
+                    fileInput.val(""); // clear selected file
+                    //end@kiran@03032026#newvapt2026
                 }
             },
             error: function() {
                 showFileUploadError();
+                //@kiran@03032026#newvapt2026
+                let fileInput = $("#answer_attachment_file_" + questionSelector);
+                fileInput.val(""); // clear selected file
+                //end@kiran@03032026#newvapt2026
             }
         });
     }

@@ -1400,8 +1400,21 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
+        /*
+            @mitesh@24022026#NotAuditedButton -- 
+            Added main form field data - 
+            to check if NA and Not Audited etc flags are enabled or not, 
+            based on this in edit audit i need to show buttons
+        */
+        $mainformfield_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields",['fvf_main_field_id'=>$answer_data->fvf_main_field_id]);
+        $answer_data->main_form_fields = $mainformfield_data;
+        //end@mitesh@24022026#NotAuditedButton
+
         //@kiran@26-6-2023
         $answer_data->is_na_ans = $answer_data->is_na_ans ? "1" : "0";
+        
+        //@mitesh@24022026#NotAuditedButton
+        $answer_data->is_not_audited_ans = $answer_data->is_not_audited_ans ? "1" : "0";
 
         //@kiran@29-6-23
         $answer_data->answer_multiple_image_url = "";
@@ -1482,6 +1495,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
 
         //@kiran@26-6-23
         $is_na = trim($this->input->post("is_na"));
+        
+        //@mitesh@24022026#NotAuditedButton
+        $is_not_audited = trim($this->input->post("is_not_audited"));
 
         //@kiran@18-08-2023
         $workflow_type = trim($this->input->post("workflow_type"));
@@ -1534,6 +1550,16 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM // If DateTime and seconds not present, add :00
+        if (
+            $answer_data->fvf_main_field_type == 'DateTime' &&
+            !empty($answer) &&
+            strlen($answer) == 16
+        ) {
+            $answer .= ':00';
+        }
+        //End
         
         $update_ans = array("answer"=>$answer);
 
@@ -1551,6 +1577,17 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $update_ans['is_na'] = $is_na ? 'NA' : null;
             if($is_na == 1):
                 $update_ans['answer'] = "";
+                $update_ans['is_not_audited'] = null;//@mitesh@24022026#NotAuditedButton
+                $update_ans['answer_remark'] = ""; //@mitesh@24022026#NotAuditedButton
+            endif;
+        endif;
+        
+        //@mitesh@24022026#NotAuditedButton
+        if($is_not_audited !== ''):
+            $update_ans['is_not_audited'] = $is_not_audited ? 'Not Audited' : null;
+            if($is_not_audited == 1):
+                $update_ans['answer'] = "";
+                $update_ans['is_na'] = null;
             endif;
         endif;
         
@@ -1635,7 +1672,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //end
 
         //@kiran@03062025#EditAuditNcButton - Remove NC marking in NA and NC task responsibility
-        if($is_na !=='' && $is_na == 1){
+        if(($is_na !=='' && $is_na == 1) || ($is_not_audited !== '' && $is_not_audited == 1)){ //@mitesh@24022026#NotAuditedButton - Or condition added for Not audited
             $update_ans['is_nc_marked'] = 0;
             $update_ans['nc_remark'] = "";
             $update_ans['fvf_main_field_option_id'] = 0;
