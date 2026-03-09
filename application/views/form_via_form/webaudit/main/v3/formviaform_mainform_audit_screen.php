@@ -337,7 +337,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                                 if($value_sec->is_section_na == 1)
                                                 {
                                                     ?>
-                                                    <button type="button" class="btn btn-sm section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><?=$value_sec->section_na_label??'Section Not Applicable'?></button>    
+                                                    <button type="button" class="btn btn-sm section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><?=$value_sec->section_na_label??'Mark All NA'?></button>    
                                                     <?php
                                                 }
                                                 ?>
@@ -3953,7 +3953,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         {
             swal.fire({
                 title: 'Are you sure?',
-                text: 'You want to unmark all NA enabled question',
+                text: 'You want to unmark all NA',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
@@ -3984,7 +3984,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         {
             swal.fire({
                 title: 'Are you sure?',
-                text: 'You want to mark all NA enabled question to NA',
+                text: 'You want to mark all applicable checkpoints in this section as NA?',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
