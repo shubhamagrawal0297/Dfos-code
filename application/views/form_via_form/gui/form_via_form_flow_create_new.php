@@ -3603,8 +3603,17 @@
                     $('#node-<?=$nvalue->node2?>').find('color').addClass('greenColor');
 
                     //Add question button
-                    var questionAddHTMLSecondary = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$nvalue->typeID;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Secondary Form Questions</a>';
-                    $('#node-<?=$nvalue->node2?>').find('.model-body').append(questionAddHTMLSecondary);
+                    // var questionAddHTMLSecondary = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$nvalue->typeID;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Secondary Form Questions</a>';
+                    // $('#node-<?=$nvalue->node2?>').find('.model-body').append(questionAddHTMLSecondary);
+
+                    //@kiran@05032026#multiplenodesecondaryform - Validate is form already exists form same node2 connector
+                    var questionAddHTMLSecondary = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$nvalue->typeID;?>" class="btn btn-success secondaryformid<?=$nvalue->typeID;?>" title="Add Question" style="margin-top: 15px;" >Add Secondary Form Questions</a>';
+                    var nodeSelector = '#node-<?=$nvalue->node2?>';
+                    if($(nodeSelector).find('.secondaryformid<?=$nvalue->typeID;?>').length === 0){
+                        $(nodeSelector).find('.model-body').append(questionAddHTMLSecondary);
+                    }
+                    //end@kiran@05032026
+
                     <?php 
                 }
 

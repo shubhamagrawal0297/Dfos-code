@@ -577,4 +577,23 @@
         height: 26px;
         float:inline-end;
     }
+    /* @mitesh@09032026#CheckboxUiIssueFixing */
+    .checkbox-cls{
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .checkbox-cls input[type="checkbox"]{
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        margin-top: 4px;
+    }
+
+    .checkbox-cls span{
+        display: block;
+        line-height: 1.4;
+    }
 </style>

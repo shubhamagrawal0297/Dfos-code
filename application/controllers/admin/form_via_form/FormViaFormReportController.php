@@ -48,6 +48,16 @@ class FormViaFormReportController extends CI_Controller
 
     public function reportAuditList()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"audit_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
+
         // $fromdate = date("Y-m-d", strtotime("-60 days"));
         // $todate = date("Y-m-d");
         // $data['audit_list'] = $this->FormViaFormReportModel->getReportAuditList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"plant_id"=>$this->plant_id,"fromdate"=>$fromdate,"todate"=>$todate));
@@ -323,6 +333,19 @@ class FormViaFormReportController extends CI_Controller
     public function reportformlist()
     {
         $type = $this->input->get('type');
+
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"form_report");
+        if(isset($type) && $type == 'checksheetaudit'){
+            $arg['report_type'] = 'checksheet_audit_report';
+        }
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $this->data['type'] = $type;
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $this->data['formlist'] = $this->FormViaFormReportModel->detailedReportFormlist($array_arg);
@@ -1348,6 +1371,15 @@ class FormViaFormReportController extends CI_Controller
     /* CLD report */
     public function cldDetailedReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"cld_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $form_id = 787;
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
 
@@ -1391,6 +1423,15 @@ class FormViaFormReportController extends CI_Controller
     /*MIS report*/
     public function MISDetailedReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"mis_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $todate = date("Y-m-d");
         $fromdate = date("Y-m-d", strtotime("-15 day"));
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
@@ -1478,6 +1519,15 @@ class FormViaFormReportController extends CI_Controller
 
     public function machineReportAuditList()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"machine_audit_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $data['audit_list'] = $this->FormViaFormReportModel->getMachineReportAuditList(array("company_id" => $this->company_id, "module_id" => $this->module_id));
         $this->load->view('form_via_form/report/machineaudit/machinereport_audit_list', $data);
     }
@@ -1800,6 +1850,16 @@ class FormViaFormReportController extends CI_Controller
     public function checksheetAuditList()
     {
         $report_type = $this->input->get('type');
+
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"q_a_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $todate = date("Y-m-d");
         $fromdate = date("Y-m-d", strtotime("-15 day"));
         $data['audit_list'] = $this->FormViaFormReportModel->getReportChecksheetAuditList(array("company_id" => $this->company_id, "module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate));
@@ -1822,9 +1882,19 @@ class FormViaFormReportController extends CI_Controller
     }
     public function reportSupplierAuditList()
     {
+        $report_type = $this->input->get("type");
+
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"parameter_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $todate = date("Y-m-d");
         $fromdate = date("Y-m-d", strtotime("-15 day"));
-        $report_type = $this->input->get("type");
         $data['audit_list'] = $this->FormViaFormReportModel->getReportChecksheetAuditList(array("company_id" => $this->company_id, "module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate));
         // echo "<pre>"; print_r($data['audit_list']);exit();
         $data['report_type'] = $report_type;
@@ -1997,6 +2067,15 @@ class FormViaFormReportController extends CI_Controller
     }
     public function ncSummaryReport()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"nc_summary_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         // get filter parameter 
         $form_id = $this->input->get('fvf_main_form_id');
         $fromdate = $this->input->get('fromdate');
@@ -2061,6 +2140,23 @@ class FormViaFormReportController extends CI_Controller
     public function ncReportList()
     {
         $report_type = $this->input->get('type');
+
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"nc_report");
+        if(isset($report_type) && $report_type == 'nc_open'){
+            $arg['report_type'] = 'nc_open_report';
+        }
+        if(isset($report_type) && $report_type == 'nc_close'){
+            $arg['report_type'] = 'nc_closed_report';
+        }
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
+
         $todate = date("Y-m-d");
         $fromdate = date("Y-m-d", strtotime("-7 day"));
 
@@ -2839,6 +2935,15 @@ class FormViaFormReportController extends CI_Controller
     /* Scheduling Report */
     public function schedulingReport()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"scheduling_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $array_arg = array("module_id" => $this->module_id, "company_id" => $this->company_id);
         $schedulinglist = $this->FormViaFormReportModel->schedulingReportList($array_arg);
         $this->data['schedulinglist'] = $schedulinglist;
@@ -2849,6 +2954,15 @@ class FormViaFormReportController extends CI_Controller
     /* MTTR Report */
     public function mttrReport()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"mttr_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $filterYear = date("Y");
         $filterMonth = date("m");
         $array_arg = array("module_id" => $this->module_id, "company_id" => $this->company_id, "filterYear" => $filterYear, "filterMonth" => $filterMonth);
@@ -2874,6 +2988,16 @@ class FormViaFormReportController extends CI_Controller
     /* Section Performance */
     public function sectionPerformanceReport()
     {
+
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"section_performance_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
 
         $array_arg = array("module_id" => $this->module_id);
         $this->data['forms'] = $this->FormViaFormReportModel->getAuditedForms($array_arg);
@@ -2911,6 +3035,15 @@ class FormViaFormReportController extends CI_Controller
     /* Summary Report */
     public function summaryreportReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"summary_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $fromdate = "";
         $todate = "";
         $array_arg = array("module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate);
@@ -2939,6 +3072,15 @@ class FormViaFormReportController extends CI_Controller
     /* Scoring report */
     public function scoringReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"scoring_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
         $array_arg = array("module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate);
@@ -2966,6 +3108,15 @@ class FormViaFormReportController extends CI_Controller
     /* Scheduling Status report*/
     public function schedulingStatusReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"schedulingStatus_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $filterYear = date("Y");
         $filterMonth = date("m");
         $array_arg = array("module_id" => $this->module_id, "company_id" => $this->company_id, "filterYear" => $filterYear, "filterMonth" => $filterMonth);
@@ -3008,6 +3159,15 @@ class FormViaFormReportController extends CI_Controller
     /* Closure Report */
     public function closureTimeFormReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"closuretimeform_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
 
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
@@ -3070,6 +3230,15 @@ class FormViaFormReportController extends CI_Controller
     }
     public function closureTimeTaskReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"closuretimetask_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
 
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
@@ -3136,6 +3305,16 @@ class FormViaFormReportController extends CI_Controller
     public function mtbfAdvanced()
     {
 
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"mtbf_advanced_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
+
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
 
@@ -3193,6 +3372,15 @@ class FormViaFormReportController extends CI_Controller
     /* Schedule maintenance report */
     public function scheduleMaintenanceReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"maintenance_schedule_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $year = date("Y");
         $month = date("m");
 
@@ -3282,6 +3470,15 @@ class FormViaFormReportController extends CI_Controller
     public function scheduleWeeklyCleaningReport()
     {
 
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"schedule_weekly_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $year = date("Y");
         $current_week = $this->weekNumber(date("Y-m-d"));
         $weekdates = $this->getStartAndEndDate($current_week, $year);
@@ -3343,6 +3540,15 @@ class FormViaFormReportController extends CI_Controller
     /* PM schedule report */
     public function pmScheduleReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"pm_schedule_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
         $this->data['plants'] = $this->FormViaFormReportModel->pmSchedulePlantList(array("company_id" => $this->company_id, "module_id" => $this->module_id, "user_role" => $this->user_role, "user_id" => $this->user_id));
@@ -3610,6 +3816,15 @@ class FormViaFormReportController extends CI_Controller
     /* Process Report */
     public function processReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"material_process_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $arg = array("module_id" => $this->module_id, "company_id" => $this->company_id, "user_id" => $this->user_id);
         $this->data['records'] = $this->FormViaFormReportModel->processReport($arg);
         $this->load->view('form_via_form/report/process_stock_report/process_report', $this->data);
@@ -3624,6 +3839,15 @@ class FormViaFormReportController extends CI_Controller
     }
     public function materialReworkReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"material_rework_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $arg = array("module_id" => $this->module_id, "company_id" => $this->company_id, "user_id" => $this->user_id);
         $this->data['records'] = $this->FormViaFormReportModel->materialReworkReport($arg);
         $this->load->view('form_via_form/report/process_stock_report/material_rework_report', $this->data);
@@ -3638,6 +3862,15 @@ class FormViaFormReportController extends CI_Controller
     }
     public function materialReworkTotalReport()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"material_rework_total_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $arg = array("module_id" => $this->module_id, "company_id" => $this->company_id, "user_id" => $this->user_id);
         $this->data['records'] = $this->FormViaFormReportModel->materialReworkTotalReport($arg);
         $this->load->view('form_via_form/report/process_stock_report/material_rework_total_report', $this->data);
@@ -3647,6 +3880,15 @@ class FormViaFormReportController extends CI_Controller
     /* Energy consumption report */
     public function energyConsumption()
     {
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"energy_consumption_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $array_arg = array("module_id" => $this->module_id);
         $this->data['forms'] = $this->FormViaFormReportModel->getAuditedForms($array_arg);
         $this->data['fvf_main_form_id'] = $this->data['forms'][0]->fvf_main_form_id ?? 0;
@@ -3702,6 +3944,15 @@ class FormViaFormReportController extends CI_Controller
 
     public function combineChecksheetAuditList()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"combine_checksheet_audit_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $data['fromdate'] = date("m/d/Y", strtotime("-30 day"));
         $data['todate'] = date("m/d/Y");
         $this->load->view('form_via_form/report/checksheetreport/combine_checksheet_audit_list', $data);
@@ -3884,6 +4135,15 @@ class FormViaFormReportController extends CI_Controller
     //@kiran@28082024#labauditreport - Feature - Supplier Audit report to be mde for Lab Audit
     public function reportLabAuditList()
     {
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"lab_audit_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $todate = date("Y-m-d");
         $fromdate = date("Y-m-d", strtotime("-15 day"));
         $report_type = $this->input->get("type");

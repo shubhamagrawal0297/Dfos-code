@@ -79,7 +79,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
     table.dataTable.no-footer { border-bottom: none !important;}
     #editor {
         width: 100%;
-        height: 500px;
+        height: 900px;
         border: 1px solid #ddd;
         font-size: 14px;
     }
@@ -106,7 +106,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                     </h3>
                 </div>
                 <div class="button-div float-right">
-                    <a href="<?= site_url('query/view_file/manex'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Manex Doc</strong></a>
+                    <!-- <a href="<?= site_url('query/view_file/manex'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Manex Doc</strong></a> -->
                 </div>
             </div>
         </div>
@@ -179,7 +179,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
                         </div>
                     </div>
                     <div class="row ">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
                                 <div id="editor"><?= isset($edit_data) ? $edit_data->code : ''; ?></div>
