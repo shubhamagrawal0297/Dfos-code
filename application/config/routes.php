@@ -4000,7 +4000,7 @@ $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
 //@mitesh@19022026#PQCSConfirmation
 $route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/FormViaFormMainQuestionController/pqcsConfirmation";
 
-//@mitesh@06032026#PQCSConfirmation
+//@mitesh@06032026#GenerateMasterForms
 $route['admin/pqcs/generate-master-forms'] = "admin/form_via_form/PqcsController/generateMasterForms";
 
 ?>
