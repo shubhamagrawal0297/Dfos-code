@@ -2415,8 +2415,8 @@ PHP;
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffix ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
                             user_id                                   AS user_id".($suffix ?? '').",
-                            user_name                                 AS user_name".($suffix ?? '').",
-                            ". ($genericSelect ? $genericSelect.', ' : '') ."
+                            user_name                                 AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                            ". ($genericSelect ? ($cond ? $genericSelect.', ' : $genericSelect) : '') ."
                             ".$cond."
                         FROM fvf_combined 
                         WHERE main_form_id = ".$mainFormId." 
@@ -2483,8 +2483,8 @@ PHP;
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
                             user_id                                   AS user_id".($suffixSecondary ?? '').",
-                            user_name                                 AS user_name".($suffixSecondary ?? '').",
-                            ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                            user_name                                 AS user_name".($suffixSecondary ?? '').(empty($condSecondary) && empty($genericSecondarySelect) ? '' : ', ')."
+                            ". ($genericSecondarySelect ? ($condSecondary ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                             ".$condSecondary."
                         FROM fvf_combined 
                         WHERE main_form_id = ".$secId." 
@@ -2586,8 +2586,8 @@ PHP;
                                 ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
                                 ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
-                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').",
-                                ". ($genericSelect ? $genericSelect.', ' : '') ."
+                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                                ". ($genericSelect ? (empty($cond) ? $genericSelect : $genericSelect.', ') : '') ."
                                 ".$cond."
                                 FROM `fvf_combined`
                                 WHERE main_form_id = ".$mainFormId." AND deleted_at='0000-00-00 00:00:00'
@@ -2651,8 +2651,8 @@ PHP;
                                 ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
                                 ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
-                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
-                                ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.(empty($secondaryCond) && empty($genericSecondarySelect) ? '' : ', ')."
+                                ". ($genericSecondarySelect ? ($secondaryCond ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                                 ".$secondaryCond."
                                 FROM `fvf_combined` 
                                 WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'
