@@ -24,6 +24,16 @@ class FormEsgController extends CI_Controller {
     }
     
     public function compliedReport(){
+
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"esg_complied_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         
         $active_type = $this->input->get('type') ?? 1;
 
@@ -152,7 +162,17 @@ class FormEsgController extends CI_Controller {
 
     // @Nilesh @29/02/2024 amber esg compiled report new 
     public function esgCompliedReportAmber(){
-        
+
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"esg_complied_report_amber");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
+
         $active_type = $this->input->get('type') ?? 1;
         $data = [];
 

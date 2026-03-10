@@ -101,6 +101,14 @@ $icon_base_url = site_url('assets/image_used/');
                 </a>
             <?php endif;?>
             <?php } ?>
+        <?php else: ?>
+            <!-- //@kiran@06032026 -->
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="return deleteQuestion('<?=$field_id;?>')" >
+                    <i class="la la-trash"></i>
+                </button>
+            </div>
+            <!-- end@kiran -->
         <?php endif;?>
     </td>
 </tr>
