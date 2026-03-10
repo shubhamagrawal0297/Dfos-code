@@ -2415,8 +2415,8 @@ PHP;
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffix ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
                             user_id                                   AS user_id".($suffix ?? '').",
-                            user_name                                 AS user_name".($suffix ?? '').",
-                            ". ($genericSelect ? $genericSelect.', ' : '') ."
+                            user_name                                 AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                            ". ($genericSelect ? ($cond ? $genericSelect.', ' : $genericSelect) : '') ."
                             ".$cond."
                         FROM fvf_combined 
                         WHERE main_form_id = ".$mainFormId." 
@@ -2438,7 +2438,8 @@ PHP;
                         $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Get questions for the secondary form
-                        $questionListSecondary = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        //$questionListSecondary = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        $questionListSecondary = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         
                         if(empty($questionListSecondary)){
                             echo json_encode([
@@ -2483,8 +2484,8 @@ PHP;
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
                             user_id                                   AS user_id".($suffixSecondary ?? '').",
-                            user_name                                 AS user_name".($suffixSecondary ?? '').",
-                            ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                            user_name                                 AS user_name".($suffixSecondary ?? '').(empty($condSecondary) && empty($genericSecondarySelect) ? '' : ', ')."
+                            ". ($genericSecondarySelect ? ($condSecondary ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                             ".$condSecondary."
                         FROM fvf_combined 
                         WHERE main_form_id = ".$secId." 
@@ -2586,8 +2587,8 @@ PHP;
                                 ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
                                 ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
-                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').",
-                                ". ($genericSelect ? $genericSelect.', ' : '') ."
+                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                                ". ($genericSelect ? (empty($cond) ? $genericSelect : $genericSelect.', ') : '') ."
                                 ".$cond."
                                 FROM `fvf_combined`
                                 WHERE main_form_id = ".$mainFormId." AND deleted_at='0000-00-00 00:00:00'
@@ -2610,9 +2611,11 @@ PHP;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Get questions for the secondary form
                         if($identify_by == 'universal_tag'){ // If identify_by is universal_tag, fetch universal_tag_question as well
-                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                            //$secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                            $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name, universal_tag_id as universal_tag_question FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and universal_tag_id != "" and deleted_at = "0000-00-00 00:00:00" ')->result();
                         } else {
-                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                            //$secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                            $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         }
 
                         $genericSecondarySelect = '';
@@ -2651,8 +2654,8 @@ PHP;
                                 ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
                                 ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
                                 ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
-                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.",
-                                ". ($genericSecondarySelect ? $genericSecondarySelect.', ' : '') ."
+                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.(empty($secondaryCond) && empty($genericSecondarySelect) ? '' : ', ')."
+                                ". ($genericSecondarySelect ? ($secondaryCond ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                                 ".$secondaryCond."
                                 FROM `fvf_combined` 
                                 WHERE main_form_id = ".$secId." AND deleted_at='0000-00-00 00:00:00'

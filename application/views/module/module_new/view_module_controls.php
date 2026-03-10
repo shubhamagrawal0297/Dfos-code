@@ -1145,6 +1145,11 @@ $this->load->view("layout/header");
                     //     dropdownParent: $('#fvf_report-model')
                     // });
                     $('#fvf_report-model').modal('toggle');
+                    $('.user_ids').select2({
+                        placeholder: "Select Users",
+                        width: '100%', // Forces it to take the full cell width
+                        dropdownParent: $('#fvf_report-model') // Fixes the z-index/visibility issue
+                    });
                 }
             });
         }
