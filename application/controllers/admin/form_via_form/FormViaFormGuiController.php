@@ -877,8 +877,28 @@ class FormViaFormGuiController extends CI_Controller
                         $insert_data['is_total_score'] = 0;
                         $insert_data['created_at'] = CURRENT_DATETIME;
 
+                        //@kiran@05032026#multiplenodesecondaryform - Validate is form already exists form same node2 connector 
+                        $this->db->select('node1,node2,fvf_node_connector_id,nodeName,typeID');
+                        $this->db->group_start();
+                        $this->db->where('node2',$nodeID);
+                        $this->db->group_end();
+                        $this->db->where('nodeName','secondary_form');
+                        $this->db->where('typeName',$insert_data['fvf_main_form_name']);
+                        $this->db->where('typeID >', 0);
+                        $this->db->where('fvf_main_form_id',$inserted_id);
+                        $this->db->from('form_via_form_node_connector');
+                        $this->db->limit(1);
+                        $query = $this->db->get();
+                        $already = $query->result();
+                        if($already){
+                            $secondaryFormId = $already[0]->typeID;
+                        }else{
+                            $secondaryFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
+                        }
+                        //end@kiran@05032026
+
                         //create a duplicate entry of main form with relevant changes of secondary form. 
-                        $secondaryFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
+                        //$secondaryFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
                         // #DisableSecondaryChecks - @maulik@25072024 - Disable checks for secondary form that are enabled in main form
                         if($secondaryFormId){
                             $data_array = array(
@@ -1012,6 +1032,7 @@ class FormViaFormGuiController extends CI_Controller
                         $leftSecondaryFormID = $getLeftSecondaryFormIDConnector->typeID ?? null;
                         $leftNodeId = $leftSecondaryFormID;
                         $leftNodeType = 'secondary_form';
+                        
                     } else {
                         $getElsePreviewFormID = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $outputNodeID));
                         if ($getElsePreviewFormID->left_node_type == 'secondary_form') {
@@ -1044,8 +1065,13 @@ class FormViaFormGuiController extends CI_Controller
 
                     $this->db->where('fvf_main_form_id', $inserted_id);
                     $this->db->where('node2', $nodeID);
+                    //@kiran@05032026#multiplenodesecondaryform - Validate is form already exists form same node2 connector
+                    if($leftNodeType == 'secondary_form'){
+                        $this->db->where('nodeName', 'secondary_form');
+                        $this->db->where('node1',$outputNodeID);
+                    }
+                    //end@kiran@05032026#multiplenodesecondaryform
                     $this->db->update('form_via_form_node_connector', $updateConnectors);
-                    //
 
                     if ($_POST['node'][$nodeID] == 'notify') {
                         $this->db->where('fvf_main_form_id', $inserted_id);

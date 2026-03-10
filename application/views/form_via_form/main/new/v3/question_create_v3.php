@@ -531,6 +531,35 @@ $(document).ready(function() {
 
 <script>
     function deleteQuestion(question_id_delete) {
+        
+        //@kiran@06032026
+        var is_new = question_id_delete.toString().includes('new');
+        if (is_new) {
+            var question_name = $('#row_' + question_id_delete).find('.question-text').val();
+            if (question_name) {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    html: "<b>Do you really want to delete this Question?</b>",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonText: 'Yes',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $('#row_' + question_id_delete).remove();
+                        updateTableFooter();
+                    }
+                });
+            } else {
+                $('#row_' + question_id_delete).remove();
+                updateTableFooter();
+            }
+            return;
+        }
+        //end@kiran@06032026
+
         Swal.fire({
             title: 'Are you sure?',
             html: "<b>Do you really want to delete this Question?</b>",
