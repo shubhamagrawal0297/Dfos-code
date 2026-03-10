@@ -1107,5 +1107,63 @@ class SitefunctionIot extends CI_Model
         $result = $this->db->get();
         return $result->num_rows() > 0 ? $result->result() : array();
     }
+
+    // @Nilesh@05032026##- get module  or company base system report with user access 
+    public function get_system_report($arg){
+        $this->db->select("
+            mt.id, 
+            mt.report_name, 
+            mt.report_type, 
+            mt.report_url, 
+            mt.module_type, 
+            rp.user_ids, 
+            rp.module_id, 
+            rp.company_id,
+            COALESCE(rp.report_name, mt.report_name) AS display_report_name
+        ", FALSE); // FALSE prevents escaping of the COALESCE function
+
+        $this->db->from('tbl_iot_report_list AS mt');
+
+        // Joining the tables
+        $this->db->join('tbl_iot_report_label AS rp', 'rp.report_id = mt.id');
+
+        // Adding the WHERE conditions
+        $this->db->where('mt.module_type', $arg['module_type']);
+        $this->db->where('mt.report_version', 0);
+        $this->db->where('mt.report_status', '1');
+        $this->db->where('rp.company_id', $arg['company_id']);
+        $this->db->where('rp.module_id', $arg['module_id']);
+        $this->db->where('mt.report_type',$arg['report_type']);
+        $this->db->where("mt.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("mt.deleted_at","0000-00-00 00:00:00");
+
+        $query = $this->db->get();
+        $row = $query->row(); // Returns NULL if no record exists
+
+        if (!$row) {
+            return false;
+        }
+
+        // Role 2 (Admin/SuperUser) gets full access immediately
+        if (isset($arg['user_role']) && $arg['user_role'] == 2) {
+            return $row;
+        }
+
+        // Access Control Logic
+        if (!empty($row->user_ids)) {
+            $allowed_users = explode(",", $row->user_ids);
+            
+            // Check if current user_id exists in the allowed list
+            if (in_array($arg['user_id'], $allowed_users)) {
+                return $row;
+            }
+        } else {
+            // If user_ids is empty/null, decide your default:
+            // Return $row if "No users defined" means "Everyone has access"
+            return $row; 
+        }
+
+        return false;
+    }
 } 
 ?>
