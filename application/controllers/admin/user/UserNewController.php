@@ -150,19 +150,6 @@ class UserNewController extends CI_Controller
             redirect("/admin/user/change-password");
             exit;
         }
-        
-        //@bhavesh - 26022026 - password history check
-        $passwordData = [
-            'user_id' => $user_id,
-            'password' => $new_password,
-            'oldPassword' => $old_password
-        ];
-        $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
-        if($isPasswordUsed == false){
-            $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-        //@bhavesh - 26022026 - password history check end
 
         // Password policy validation
         $validation = validate_password($new_password);
@@ -200,6 +187,20 @@ class UserNewController extends CI_Controller
             redirect("/admin/user/change-password");
             exit;
         }
+
+        //@bhavesh - 26022026 - password history check
+        $passwordData = [
+            'user_id' => $user_id,
+            'password' => $newPasswordEncrypt,
+            'oldPassword' => $old_password_encrypt
+        ];
+        $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+        if($isPasswordUsed == false){
+            $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
+            redirect("/admin/user/change-password");
+            exit;
+        }
+        //@bhavesh - 26022026 - password history check end
 
         $array_update = [
             'password' => $newPasswordEncrypt,
