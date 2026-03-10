@@ -47,14 +47,6 @@ if(!empty($group_id) )
         margin-bottom: 15px;
     }
 
-    table.dataTable thead th,
-    table.dataTable thead td {
-        padding: 10px 18px;
-        border-bottom: 1px solid #111;
-        background: #1e3e9e;
-        color: #fff;
-    }
-
     .AuditView>p {
         font-size: 13px;
     }
@@ -73,10 +65,7 @@ if(!empty($group_id) )
         border-radius: 0.25rem;
         transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
     }
-    /* @maulik@28062024 - overlapping text issue in audit report*/
-    #sample_1 tbody td {
-        word-break: break-all;
-    }
+   
 
     /* @maulik@20092024 ##swal */
     .swal2-icon.swal2-warning {
@@ -90,6 +79,31 @@ if(!empty($group_id) )
         text-align: center;
         width: 400px !important;
         color:black
+    }
+    #sample_1 th:nth-child(5) {
+        min-width: 250px;
+    }
+    #sample_1 th:nth-child(1),
+    #sample_1 th:nth-child(2),
+    #sample_1 th:nth-child(6),
+    #sample_1 th:nth-child(9) {
+        min-width: 30px !important;
+        text-align: center !important;
+    }
+
+    #sample_1 th:nth-child(3){
+        min-width: 150px;
+    }
+
+    #sample_1 th:nth-child(4) {
+        min-width: 200px;
+    }
+
+    /* #sample_1 th:nth-child(6), */
+    #sample_1 th:nth-child(7),
+    /* #sample_1 th:nth-child(9), */
+    #sample_1 th:nth-child(10) {
+        min-width: 100px;
     }
 </style>
 <!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/datatable/jquery.dataTables.min.js"></script> -->
@@ -111,22 +125,23 @@ if(!empty($group_id) )
             </div>
             <!-- @shraddha@27052024- multi delete -->
             <?php if($isAuditDeleteAvailable){?>
-            <div>
+            <!-- <div>
                 <button class="btn btn-primary" id="DelAuditBtn" onclick="deleteMultipleRecords()" name="Delete Audits" style="margin-bottom: 5px;">Delete Audits</button>
-            </div>
+            </div> -->
             <?php } ?> <!-- End -->
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
                         <!-- //@shraddha@27052024- multi delete -->
                         <th><input type="checkbox" id="select_all" value=""/></th>
-                        <th><?= $id_clm->columnName; ?></th>
+                        <th style="text-align: center;" ><?= $id_clm->columnName; ?></th>
                         <th><?= $audit_date_clm->columnName; ?></th>
                         <th><?= $proxy_date_clm->columnName; ?></th>
                         <th><?= $main_form_name_clm->columnName; ?></th>
                         <th><?= $remark_clm->columnName; ?></th>
                         <th><?= $qr_code_clm->columnName; ?></th>
                         <th><?= $audited_by_clm->columnName; ?></th>
+                        <th>Status</th>
                         <th style="text-align: center;">Action</th><!-- @maulik @20112024 ##userpersona -->
                     </tr>
                 </thead>
@@ -152,11 +167,11 @@ if(!empty($group_id) )
 
                 </div>
             </div>
-            <div class="modal-footer">
+            <!-- <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     Close
                 </button>
-            </div>
+            </div> -->
         </div>
     </div>
 </div>
@@ -184,8 +199,74 @@ if(!empty($group_id) )
         </div>
     </div>
 </div>
-<?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
+
+<div class="modal fade" id="auditDateeditModel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Audit Date Change : <span id="audit_id_span"></span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="<?= site_url(); ?>admin/formviaform/report/edit-audit-date" method="post">
+                    <input type="hidden" name="fvf_main_audit_id" id="edit_audit_audit_id" value="${detail.fvf_main_audit_id}">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p><strong>Audit Date : </strong> <span id="audit_date_span"></span></p>
+                                <div class="form-group m-form__group">
+                                    <label class="form-label">Audit Date</label>
+                                    <input type="text" name="audit_date" id="audit_date_val" class="form-control audit_date_cls" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p><strong>Proxy Date : </strong> <span id="proxy_date_span"></span></p>
+                                <div class="form-group m-form__group">
+                                    <label class="form-label">Proxy Date</label>
+                                    <input type="text" name="proxy_date" id="proxy_date_val" class="form-control audit_date_cls" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
+<?php $this->load->view("layout/DatatableJsCss");?>
+<style>
+    .dataTables_filter input {
+        background: url("<?=site_url();?>assets/image_used/Search.svg") no-repeat 10px center;
+        padding-left: 35px; /* space for icon */
+        width: 250px;
+    }
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    .custom-excel-btn{
+		background: rgb(30, 62, 158) !important;
+    	color: white !important;
+	}
+</style>
 <script type="text/javascript">
 var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
     $("#sample_1").on("click", ".consumption_btn", function() {
@@ -305,19 +386,34 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
         $('#sample_1').DataTable().destroy();
         var table = $('#sample_1').dataTable({
             order: [],
-            dom: 'lBfrtip',
+            dom: 'fBrtlip',
+            // dom: '<"d-flex justify-content-between align-items-center mb-2"Bf>rtlip',
             scrollX: true,
             buttons: [
-                'excel'
+                //'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel'
+                },
             ],
-            scrollCollapse: true,
-            scrollY: '50vh',
-            scrollX: '50vh',
-            pageLength: 20,
+            "language": {
+                "search": "",  // removes the "Search:" label
+                "searchPlaceholder": "Search", // keeps only placeholder
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
+            },
             "drawCallback": function(settings) {
                 $(".audit_date_cls").datepicker();
             },
             "lengthMenu": [10, 50, 100, 200, 500, 1000, 2000],
+            initComplete: function() {
+                <?php if ($isAuditDeleteAvailable) : ?>
+                    $("div.dt-buttons").append(
+                    '<button class="btn btn-primary" id="DelAuditBtn" onclick="deleteMultipleRecords()" name="Delete Audits" style="margin-bottom: 5px;">Delete Audits</button>'
+                );
+                <?php endif; ?>
+            },
             "bSort": false,
             'processing': true,
             'serverSide': true,
@@ -396,6 +492,18 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                 },
                 {
                     data: "",
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        if(detail.is_draft_save == 1){
+                            html_action += `<a href="javascript:void(0)" class="btn btn-status expired-color" title="Draft">Draft</a>`;
+                        }else{
+                            html_action += `<a href="javascript:void(0)" class="btn btn-status active-color" title="Completed">Completed</a>`;
+                        }
+                        return html_action;
+                    },
+                },
+                {
+                    data: "",
                     visible: isAuditDeleteAvailable,// @maulik @20112024 ##userpersona
                     render: function(data, type, detail, meta) {
                         let html_action = '';
@@ -405,68 +513,95 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         let proxy_date1 = moment(detail.proxy_date).format('MM/DD/YYYY');
                         
                         // @maulik @20112024 ##userpersona
+                        // if (isAuditDeleteAvailable) {
+                        //     html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" style="display: inline;">
+                        //         <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                        //         <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
+                        //         <a href="javascript:void(0);" onclick="confirmDelete(${detail.fvf_main_audit_id})">
+                        //             <i class="fa fa-trash-o deleteIcon"></i>
+                        //         </a>
+                        //     </form>`;
+                        // }
+
+                        // if (user_role == 2 || !isAuditDeleteAvailable) {
+                            // html_action += `
+                            //     <a data-toggle="modal" data-target="#auditDateedit${detail.fvf_main_audit_id}" style="cursor: pointer;">
+                            //         <i class="fa fa-edit deleteIcon"></i>
+                            //     </a>
+                            //     <div class="modal fade" id="auditDateedit${detail.fvf_main_audit_id}" tabindex="-1" role="dialog" aria-hidden="true">
+                            //         <div class="modal-dialog" role="document">
+                            //             <div class="modal-content">
+                            //                 <div class="modal-header">
+                            //                     <h5 class="modal-title">Audit Date Change : ${detail.fvf_main_audit_id}</h5>
+                            //                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            //                         <span aria-hidden="true">&times;</span>
+                            //                     </button>
+                            //                 </div>
+                            //                 <div class="modal-body">
+                            //                     <form action="${site_url}admin/formviaform/report/edit-audit-date" method="post">
+                            //                         <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
+                            //                         <div class="row">
+                            //                             <div class="col-md-12">
+                            //                                 <p><strong>Audit Date : </strong> ${created_at}</p>
+                            //                                 <div class="form-group m-form__group">
+                            //                                     <label class="form-label">Audit Date</label>
+                            //                                     <input type="text" name="audit_date" class="form-control audit_date_cls" value="${created_at1}">
+                            //                                 </div>
+                            //                             </div>
+                            //                         </div>
+                            //                         <div class="row">
+                            //                             <div class="col-md-12">
+                            //                                 <p><strong>Proxy Date : </strong> ${proxy_date}</p>
+                            //                                 <div class="form-group m-form__group">
+                            //                                     <label class="form-label">Proxy Date</label>
+                            //                                     <input type="text" name="proxy_date" class="form-control audit_date_cls" value="${proxy_date1}">
+                            //                                 </div>
+                            //                             </div>
+                            //                         </div>
+                            //                         <div class="row">
+                            //                             <div class="col-12">
+                            //                                 <button type="submit" class="btn btn-success">Update</button>
+                            //                             </div>
+                            //                         </div>
+                            //                     </form>
+                            //                 </div>
+                            //             </div>
+                            //         </div>
+                            //     </div>`;
+                        // }
+
+                        // #@mitesh@15102025#BotRetrigger
+                        // html_action+=`<a title="Bot Retrigger" target="_blank" style="cursor: pointer;" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"> <img src="<?=site_url('assets/image_used/robot.png')?>" width="22" style="margin-left:6px;margin-bottom:11px">`;
+                        // end
+                        // return html_action;
+
                         if (isAuditDeleteAvailable) {
-                            html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" style="display: inline;">
+
+                            html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" class="dropdown-item" >
                                 <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
                                 <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
-                                <a href="javascript:void(0);" onclick="confirmDelete(${detail.fvf_main_audit_id})">
-                                    <i class="fa fa-trash-o deleteIcon"></i>
+                                <a href="javascript:void(0);" style="color: #575962;text-decoration: none;" onclick="confirmDelete(${detail.fvf_main_audit_id})">
+                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete
                                 </a>
                             </form>`;
                         }
 
                         if (user_role == 2 || !isAuditDeleteAvailable) {
-                            html_action += `
-                                <a data-toggle="modal" data-target="#auditDateedit${detail.fvf_main_audit_id}" style="cursor: pointer;">
-                                    <i class="fa fa-edit deleteIcon"></i>
-                                </a>
-                                <div class="modal fade" id="auditDateedit${detail.fvf_main_audit_id}" tabindex="-1" role="dialog" aria-hidden="true">
-                                    <div class="modal-dialog" role="document">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Audit Date Change : ${detail.fvf_main_audit_id}</h5>
-                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                    <span aria-hidden="true">&times;</span>
-                                                </button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <form action="${site_url}admin/formviaform/report/edit-audit-date" method="post">
-                                                    <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <p><strong>Audit Date : </strong> ${created_at}</p>
-                                                            <div class="form-group m-form__group">
-                                                                <label class="form-label">Audit Date</label>
-                                                                <input type="text" name="audit_date" class="form-control audit_date_cls" value="${created_at1}">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <p><strong>Proxy Date : </strong> ${proxy_date}</p>
-                                                            <div class="form-group m-form__group">
-                                                                <label class="form-label">Proxy Date</label>
-                                                                <input type="text" name="proxy_date" class="form-control audit_date_cls" value="${proxy_date1}">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <button type="submit" class="btn btn-success">Update</button>
-                                                        </div>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>`;
+                            html_action += `<a class="dropdown-item editUserBtn" rel="${detail.fvf_main_audit_id}" data-id="${created_at}" data-id1="${created_at1}" data-id2="${proxy_date}" data-id3="${proxy_date1}"  href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
                         }
 
-                        // #@mitesh@15102025#BotRetrigger
-                        html_action+=`<a title="Bot Retrigger" target="_blank" style="cursor: pointer;" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}">
-                        <img src="<?=site_url('assets/image_used/robot.png')?>" width="22" style="margin-left:6px;margin-bottom:11px">`;
-                        // end
-                        return html_action;
+                        html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"><img src="<?= site_url(); ?>assets/image_used/robot.png?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Bot Retrigger </a>`;
+
+                        return '\
+                            <div class="dropdown">\
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                </a>\
+                                <div class="dropdown-menu dropdown-menu-right">\
+                                    ' + html_action + '\
+                                </div>\
+                            </div>\
+                        ';
                     },
                 },
             ],
@@ -545,6 +680,25 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
             }
         });
     }
+
+    // @Nilesh@10032026Edit audit date model show/hide
+    $(document).on("click", ".editUserBtn", function(e) {
+        e.preventDefault();
+        var fvf_main_audit_id = $(this).attr("rel");
+        let createdAt = $(this).data('id');
+        let proxyDate = $(this).data('id2');
+
+        let createdAt_val = $(this).data('id1');
+        let proxyDate_val = $(this).data('id2');
+
+        $("#edit_audit_audit_id").val(fvf_main_audit_id);
+        $("#audit_id_span").text(fvf_main_audit_id);
+        $("#audit_date_span").text(createdAt);
+        $("#audit_date_val").val(createdAt_val);
+        $("#proxy_date_span").text(proxyDate);
+        $("#proxy_date_val").val(proxyDate_val);
+        $('#auditDateeditModel').modal('toggle');
+    });
 
 </script>
 <!-- End making Pagination and Proxy date Edit/Show :changes by vipin@14Apr2023 -->
