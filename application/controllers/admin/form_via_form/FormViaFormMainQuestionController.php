@@ -9825,7 +9825,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $whereInString = '"' . implode('","', $materials) . '"';
 
-        $parts = explode('-', $this->module_name);
+        $parts = explode(' - ', $this->module_name);
         $number = trim($parts[0]);
 
         $query = "SELECT COUNT(DISTINCT p.material) AS is_valid FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material IN ($whereInString) AND p.status = 1 AND p.deleted_at IS NULL";
