@@ -1550,6 +1550,16 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM // If DateTime and seconds not present, add :00
+        if (
+            $answer_data->fvf_main_field_type == 'DateTime' &&
+            !empty($answer) &&
+            strlen($answer) == 16
+        ) {
+            $answer .= ':00';
+        }
+        //End
         
         $update_ans = array("answer"=>$answer);
 

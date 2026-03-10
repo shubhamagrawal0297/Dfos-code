@@ -196,6 +196,9 @@ $this->load->view("layout/header");
                                     <div class="dropdown-menu dropdown-menu-right">
                                         <a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$data_model_id;?>?tag_id=<?=$value->data_tag_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                         <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+										<!-- //@bhavesh-02032026 assign user for editing data -->
+										<a class="dropdown-item mapUser" rel="<?=$value->data_tag_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Assign User"> Assign User </a>
+										<!-- //@bhavesh-02032026 assign user for editing data end -->
                                     </div>
                                 </div>
                             </td>
@@ -207,6 +210,26 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 </div>	
+<!-- //@bhavesh-02032026 assign user for editing data -->
+<div class="modal fade" id="map-machinemodel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    User Assign
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="machine-mapassigndiv">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- //@bhavesh-02032026 assign user for editing data end -->
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
@@ -557,5 +580,22 @@ $this->load->view("layout/header");
 			}
 		});
 	});
+
+	//@bhavesh-02032026 assign user for editing data
+	$(document).on("click", ".mapUser", function () {
+        var tag_id = $(this).attr("rel");
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/data_model/DataModelController/assignUserView',
+            data: {
+                tag_id: tag_id
+            },
+            success: function (data) {
+                $(".machine-mapassigndiv").html(data);
+                $('#map-machinemodel').modal('toggle');
+            }
+        });
+    });
+	//@bhavesh-02032026 assign user for editing data end
 </script>
 

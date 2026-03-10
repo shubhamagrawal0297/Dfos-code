@@ -1159,6 +1159,9 @@ $this->load->view("layout/header");
         $.ajax({
             type: 'get',
             url: site_url + 'admin/form_via_form/workflowStatus',
+            beforeSend: function () {
+              $("#loading_ajax").show();
+            },
             data: {
                 status: status,
                 fvf_main_form_id: fvf_main_form_id
@@ -1166,6 +1169,9 @@ $this->load->view("layout/header");
             success: function (response) {
                 console.log(response);
                 location.reload();
+            },
+            complete: function () {
+                $("#loading_ajax").hide();
             }
         });
     }

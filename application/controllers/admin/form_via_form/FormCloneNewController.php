@@ -19,7 +19,13 @@ class FormCloneNewController extends CI_Controller {
 
     public function __construct(){
         parent::__construct();
-        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
+
+        //@mitesh@09032026#GenerateMasterForms
+        $internalRequest = false;
+        if(isset($_POST['request_from']) && $_POST['request_from'] == 'internal'){
+            $internalRequest = true;
+        }
+        if (!$internalRequest && !isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
             redirect("login",'refresh');
             die();
         }
@@ -27,12 +33,24 @@ class FormCloneNewController extends CI_Controller {
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        //@mitesh@09032026#GenerateMasterForms
+        if($internalRequest)
+        {
+            $this->module_id = $this->input->post('module_id');
+            $this->company_id = $this->input->post('company_id');
+        }
     }
 
     public function cloneFormNew(){
-
-        //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess();
+        //@mitesh@09032026#GenerateMasterForms
+        $internalRequest = $this->input->post('request_from');
+        $cloneStatus = false;
+        if($internalRequest!='internal')
+        {
+            //@kiran@26112024#brokenaccesscontrol
+            $this->UrlAccessModel->validateModuleAccess();
+        }
 
         $fvf_main_form_id = $this->input->post('form_id');
         $selectType = $this->input->post('select_option');
@@ -47,6 +65,9 @@ class FormCloneNewController extends CI_Controller {
 
         $clone_assigned_users = $this->input->post('clone_assigned_users');
 
+        //@mitesh@09032026#GenerateMasterForms
+        $checksheet_name = $this->input->post('checksheet_name');
+        
         if(!$fvf_main_form_id || !$moduleID || !$cloneType){
             $this->session->set_flashdata('error', 'Invalid request');
             redirect($_SERVER['HTTP_REFERER'],'refresh');  
@@ -89,6 +110,12 @@ class FormCloneNewController extends CI_Controller {
             $formData->cloneType = $cloneType;
             $formData->selectType = $selectType;
             $formData->clone_assigned_users = $clone_assigned_users;
+
+            //@mitesh@09032026#GenerateMasterForms
+            if($checksheet_name)
+            {
+                $formData->checksheet_name = $checksheet_name;
+            }
             
             //Clone main-form-data
             $mainFormID = $this->CloneFormData($formData,null); 
@@ -129,13 +156,29 @@ class FormCloneNewController extends CI_Controller {
 
             $this->session->set_flashdata('success', 'Cloned successfully.');
 
+            //@mitesh@09032026#GenerateMasterForms
+            $cloneStatus = true;
+
         } catch (Exception $e) {
             $this->db->trans_rollback();
             log_message('error', "Clone Transaction Failed: " . $e->getMessage());
             $this->session->set_flashdata('error', 'Cloning failed. Error - '.$e->getMessage());
         }
 
-        redirect($_SERVER['HTTP_REFERER'],'refresh');
+        //@mitesh@09032026#GenerateMasterForms
+        if($internalRequest == 'internal')
+        {
+            $response = [
+                'status'=>$cloneStatus
+            ];
+
+            echo json_encode($response);
+            die;
+        }
+        else
+        {
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
     }
 
     public function getUsersList() {
@@ -186,7 +229,13 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['workflow_approve_status'] = 3;//Cloned From library
             }
 
-            $formInsert['fvf_main_form_name'] =  $formData->linked_main_form ? $formInsert['fvf_main_form_name'] : $formInsert['fvf_main_form_name'] .'-Copy';
+            //@mitesh@09032026#GenerateMasterForms
+            $mainFormName = $formData->linked_main_form ? $formInsert['fvf_main_form_name'] : $formInsert['fvf_main_form_name'] .'-Copy';
+            if($formData->checksheet_name)
+            {
+                $mainFormName = $formData->checksheet_name;
+            }
+            $formInsert['fvf_main_form_name'] =  $mainFormName;
             $formInsert['module_id'] = $formData->moduleID;
             $formInsert['created_at'] =  CURRENT_DATETIME;
             $formInsert['updated_at'] =  CURRENT_DATETIME;

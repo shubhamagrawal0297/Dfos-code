@@ -659,6 +659,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $.ajax({
             url: site_url + "admin/web/formviaform/get_question",
             type: "POST",
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
@@ -1263,6 +1269,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 }
             }
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
+            $(".number_input_field_" + question_id + "_" + cloneId).val("");
         }
     }
 
@@ -1415,6 +1422,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#fvf_main_field_option_value_"+questionSelector).val('');//Clear the checkbox option values if any set in hidden
             $("#fvf_main_field_option_id_"+questionSelector).val('');//Clear the checkbox option id if any set in hidden
 
+            $(".number_input_field_" + question_id + "_" + cloneId).val("");
             let remarkCheck = true;
             hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, 'NotAuditedMarked',1);
         }
@@ -3244,13 +3252,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                 var uniqueArray = [...new Set(allRadioIds)];
                 var is_na = 0;
+                var is_not_audited = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
                     var firstErrorElement = null; //@mitesh@10022026#ScrollToTopIfError
 
                     for (var i = 0; i < uniqueArray.length; i++) {
                         $('#radio-button-error' + uniqueArray[i]).hide();
                         is_na = $('#is_na_id_' + uniqueArray[i]).val();
-                        if (is_na == 0) {
+                        is_not_audited = $('#is_not_audited_id_' + uniqueArray[i]).val();
+                        if (is_na == 0 && is_not_audited == 0) {
                             var radioGroupChecked = $('.radioid_' + uniqueArray[i] + ':checked').length > 0;
                             if (!radioGroupChecked) {
                                 var errorEl = $('#radio-button-error' + uniqueArray[i]); //@mitesh@10022026#ScrollToTopIfError
@@ -3601,6 +3611,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $.ajax({
             url: site_url + "admin/web/formviaform/main/form/repeat-question",
             type: "POST",
+            beforeSend: function() {
+              $("#loading_ajax").show();  
+            },
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
@@ -3638,6 +3651,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     calculateTotalScore();
                     markFormAsChanged();
                 }
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
             }
         });
     }

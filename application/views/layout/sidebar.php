@@ -32,7 +32,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 	$isModuleAdmin = $this->User->checkModuleAdmin();
 	//End
 
-	// @Maulik-14-03-2024 add DIY Reports Dynamic label
+	// @Maulik-14-03-2024 add Reports Dynamic label
 	$DIYReportsDynamicName = $this->Sitefunction->dynamicLabelAdmin(
 		array(
 			'labelKey' => 'diy_report_menu',
@@ -41,7 +41,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		)
 	);
 
-	$DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "DIY Reports";
+	$DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "Reports";
 
 	$digitalTwinDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 		array(
@@ -875,7 +875,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="DIY reports" class="m-menu__link-icon m-menu__link-icon-img">
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="reports" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										HPI
 									</span>
@@ -2677,6 +2677,11 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 			<?php elseif ($selected_module == "things_connect_performance") : ?>
 				<?php
+
+				//@Nilesh@27022026#userAdminModule
+				$isModuleAdmin = $this->User->checkModuleAdmin(); #used for things_connect_performance
+				//End
+
 				$module_data_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"));
 				$external_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"))[0] ?? "";
 				if (!empty($external_url)) {
@@ -2756,7 +2761,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 				
 
-				<?php if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
+				<?php // if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
+				<?php if($isModuleAdmin) : ?>
 					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/process/flow/view" class="m-menu__link ">
 							<img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg" alt="Workflow" class="m-menu__link-icon m-menu__link-icon-img">

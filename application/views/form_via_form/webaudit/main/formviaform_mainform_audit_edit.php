@@ -425,7 +425,14 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         >
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "DateTime") { ?>
+                <?php 
+                    if ($audit_data->fvf_main_field_type == "DateTime") { 
+                        //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM
+                        if($audit_data->answer){
+                            $audit_data->answer = date('Y-m-d H:i', strtotime($audit_data->answer));
+                        }
+                        //end@kiran
+                ?>
                     <input type="text" name="answer" id="dateTimeQues" value="<?php echo $audit_data->answer; ?>"
                         class="form-control m_datetimepicker_datetime dateTimeQues" required readonly>
                 <?php } ?>
@@ -1115,7 +1122,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
     $(".m_datetimepicker_datetime").datetimepicker({
         autoclose: true,
-        format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
+        format: 'yyyy-mm-dd hh:ii', //@kiran@31052024
     });
 
     //Date Only #@mitesh@16042025#DateInput=DatePicker
@@ -1154,8 +1161,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             showMeridian: false,
             minuteStep: 1,
             todayHighlight: true,
-            secondStep: 1, 
-            showSeconds: true, 
+            //secondStep: 1, //@kiran@26022026#secondsselectionhide - commented
+            showSeconds: false, //@kiran@26022026#secondsselectionhide - set false 
             autoclose: true
         };
         
@@ -1171,7 +1178,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             setTimeout(function() {
                 $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
                 $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
-                $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
+                //$('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);//@kiran@26022026#secondsselectionhide - commented
             }, 10);
         });
 
@@ -2729,9 +2736,9 @@ if ($audit_data->is_nc_marked){
                 // Reinitialize with 24-hour format
                 $timeInput.timepicker({
                     showMeridian: false, // Force 24-hour format
-                    showSeconds: true,
+                    showSeconds: false, //@kiran@26022026#secondsselectionhide - set false 
                     minuteStep: 1,
-                    secondStep: 1,
+                    //secondStep: 1, //@kiran@26022026#secondsselectionhide - commented
                     autoclose: true
                 }).timepicker('setTime', formattedTime);
             }

@@ -45,7 +45,7 @@ class DataApiController extends CI_Controller
         }
 
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@16012026#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
         $data['list'] = $this->db->query('select * from dataAPi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') order by id desc')->result();
@@ -320,8 +320,26 @@ class DataApiController extends CI_Controller
     //This method will save the API code to a file wrapped in a boilerplate template
     public function DataAPIStore()
     {
+        $canAccessThis = true;
+        if($this->user_role != 2)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_data_api) && $specialAccess->can_access_data_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
+
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@16012026#brokenaccesscontrol
         // Retrieve form data
 
         // Redirect to appropriate page
@@ -1251,7 +1269,7 @@ class {$className}
             
             // Get token and user_id from headers
             $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
-            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
+            $this->user_id = $this->ci->input->get_request_header('X-User-Id', TRUE);
 
             {$debugStatus}
         } 
@@ -1556,7 +1574,7 @@ PHP;
         }
 
         $userRole = $this->user_role;
-        $this->UrlAccessModel->canAcessSettings($userRole,$notclearsession=1); //@bhavesh@25092025#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page
+        $this->UrlAccessModel->canAcessSettings($userRole,$notclearsession=1); //@bhavesh@25092026#brokenaccesscontrol //@kiran@13012026#viewbotbuttonflowy - Stop session clear for this page
         $editFile = $this->input->get("file");
 
         //$data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result(); // line commented @kiran@16012026#viewbotbuttonflowy

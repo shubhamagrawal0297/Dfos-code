@@ -276,6 +276,10 @@ class ChecksheetController extends CI_Controller {
     public function create_process_flow_view()
     {
 
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+
         // @Nilesh@25082025##-get theme type(newUi/OldUI) from the user login 
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
@@ -305,6 +309,9 @@ class ChecksheetController extends CI_Controller {
     }
     public function process_flow_create_new()
     {   
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $checksheet_id = $this->input->get("checksheet_id");
         $process_flow_type = $this->input->get('type');
         $data['process_flow_type'] = $process_flow_type;
@@ -579,6 +586,9 @@ class ChecksheetController extends CI_Controller {
 
     #@nilesh@23122025# clone checksheet store
     public function cloneChecksheet(){
+        //@Nilesh@27022026#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        // end
         $postData = $this->input->post();
         $checksheet_id = $postData['checksheet_id'] ?? null;
         $select_option = $postData['select_option'] ?? null;
