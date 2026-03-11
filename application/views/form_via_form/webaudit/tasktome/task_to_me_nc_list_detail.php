@@ -102,6 +102,10 @@
 					if (!$backUrl) {
 						$backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list';
 					}
+					else
+					{
+						$backUrl = site_url().'admin/web/formviaform/tasktome/nc-audit-list';
+					}
 					?>
 					<a type="button" class="btn btn-secondary" href="<?= $backUrl ?>">Back</a>
 				</div>
