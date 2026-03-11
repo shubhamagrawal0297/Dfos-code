@@ -4,9 +4,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Migration_Add_more_columns_to_pqcs_validation_table extends CI_Migration {
 
     public function up() {
-        if (!$this->db->field_exists('part_no', 'pqcs_vendor_material_validation')) {
+        if (!$this->db->field_exists('part_name', 'pqcs_vendor_material_validation')) {
             $fields = array(
-                'part_no' => array(
+                'part_name' => array(
                     'type' => 'TEXT',       // Column type
                     'null' => TRUE,            // Allow NULL
                     'default' => NULL,         // Optional: Default value
@@ -15,9 +15,9 @@ class Migration_Add_more_columns_to_pqcs_validation_table extends CI_Migration {
                 )
             );
             $this->dbforge->add_column('pqcs_vendor_material_validation', $fields);
-            echo "Column 'part_no' added to 'pqcs_vendor_material_validation' table.\n";
+            echo "Column 'part_name' added to 'pqcs_vendor_material_validation' table.\n";
         }else{
-            echo "Column 'part_no' already exists in 'pqcs_vendor_material_validation'.\n";
+            echo "Column 'part_name' already exists in 'pqcs_vendor_material_validation'.\n";
         }
 
         if (!$this->db->field_exists('is_workflow_created', 'pqcs_vendor_material_validation')) {
@@ -27,13 +27,13 @@ class Migration_Add_more_columns_to_pqcs_validation_table extends CI_Migration {
                     'null' => TRUE,            // Allow NULL
                     'default' => 0,         // Optional: Default value
                     'comment' => '0 = Not Created, 1 = Created', // Column comment
-                    'after' => 'part_no', // Column comment
+                    'after' => 'part_name', // Column comment
                 )
             );
             $this->dbforge->add_column('pqcs_vendor_material_validation', $fields);
             echo "Column 'is_workflow_created' added to 'pqcs_vendor_material_validation' table.\n";
         }else{
-            echo "Column 'part_no' already exists in 'pqcs_vendor_material_validation'.\n";
+            echo "Column 'is_workflow_created' already exists in 'pqcs_vendor_material_validation'.\n";
         }
     }
 
