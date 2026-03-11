@@ -63,6 +63,12 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 		display: inline-block;
 		max-width: 100%;
 	}
+
+	#sample_1 > thead{
+		color: #2C2D33 !important;
+		border-bottom: 1px solid #E1E2E9 !important;
+		background-color: #fff !important;
+	}
 </style>
 
 <div class="m-content">

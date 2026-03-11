@@ -105,6 +105,9 @@ if(!empty($group_id) )
     #sample_1 th:nth-child(10) {
         min-width: 100px;
     }
+    .btn-status{
+        width: 100px !important;
+    }
 </style>
 <!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/datatable/jquery.dataTables.min.js"></script> -->
 <!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/moment.min.js"></script> -->
@@ -133,7 +136,7 @@ if(!empty($group_id) )
                 <thead>
                     <tr>
                         <!-- //@shraddha@27052024- multi delete -->
-                        <th><input type="checkbox" id="select_all" value=""/></th>
+                        <th><input type="checkbox" id="select_all" value="" style="    width: 17px;height: 17px;vertical-align: top;" /></th>
                         <th style="text-align: center;" ><?= $id_clm->columnName; ?></th>
                         <th><?= $audit_date_clm->columnName; ?></th>
                         <th><?= $proxy_date_clm->columnName; ?></th>
@@ -476,6 +479,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                 },
                 {
                     data: "",
+                    className: 'text-center',
                     render: function(data, type, detail, meta) {
                         let html_action = '';
                         if (detail.auditQRcode != '') {
@@ -488,10 +492,12 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                     },
                 },
                 {
+                    className: 'text-center',
                     data: 'audited_by'
                 },
                 {
                     data: "",
+                    className: 'text-center',
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if(detail.is_draft_save == 1){
@@ -504,6 +510,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                 },
                 {
                     data: "",
+                    className: 'text-center',
                     visible: isAuditDeleteAvailable,// @maulik @20112024 ##userpersona
                     render: function(data, type, detail, meta) {
                         let html_action = '';
