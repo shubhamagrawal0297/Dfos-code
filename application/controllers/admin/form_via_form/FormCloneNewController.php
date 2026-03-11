@@ -111,6 +111,12 @@ class FormCloneNewController extends CI_Controller {
             $formData->selectType = $selectType;
             $formData->clone_assigned_users = $clone_assigned_users;
 
+            //@mitesh@10032026#GenerateMasterForms
+            if($internalRequest == 'internal')
+            {
+                $formData->is_internally_created = 1;
+            }
+
             //@mitesh@09032026#GenerateMasterForms
             if($checksheet_name)
             {
@@ -241,6 +247,9 @@ class FormCloneNewController extends CI_Controller {
             $formInsert['updated_at'] =  CURRENT_DATETIME;
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
+            if(isset($formData->is_internally_created)){
+                $formInsert['is_internally_created'] = $formData->is_internally_created;
+            }
             
             /**
              * @kiran@24092025 - Requirement for Hero
