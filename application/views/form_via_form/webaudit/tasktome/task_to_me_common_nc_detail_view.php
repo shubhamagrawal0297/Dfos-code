@@ -214,7 +214,7 @@
                             <?php if ($value->is_task_release_btn) : ?>
                                 <div class="col-md-12">
                                     <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/release">
-                                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                                         <div class="row col-md-12 mb-4 mt-4">
                                             <button type="Submit" name="btn_release" class="btn btn-primary col-md-4">NC Release</button>
@@ -229,7 +229,7 @@
                             ?>
                                 <div class="col-md-12">
                                     <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/accept" enctype="multipart/form-data">
-                                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                                         <input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
                                         <input type="hidden" name="form_type" value="main_form">
@@ -374,7 +374,7 @@
 
         <?php if ($value->is_task_release_btn) : ?>
             <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/release">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                 <div class="col-md-12 mb-4 mt-4">
                     <button type="Submit" name="btn_release" class="btn btn-primary col-md-4">NC Release</button>
@@ -385,7 +385,7 @@
         <?php if ($value->is_task_accept_btn) : ?>
             <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/accept" enctype="multipart/form-data">
 
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                 <input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
@@ -400,7 +400,7 @@
             <hr>
             <form method="post" action="<?= site_url(); ?>admin/web/formviaform/task/insert" enctype="multipart/form-data">
 
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                 <input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">

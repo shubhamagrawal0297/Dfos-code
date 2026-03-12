@@ -38,7 +38,7 @@ $this->load->view("layout/header");
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-login__form m-form" action="<?=site_url('admin/material/MaterialSKUController/planProductionStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					<input type="hidden" name="location_id" value="<?=$location_id;?>">
 					<input type="hidden" name="plan_production_type" value="quantity" >
 					<div class="m-portlet__body">
@@ -147,7 +147,7 @@ $this->load->view("layout/header");
                                 </div> 
                             <?php } ?>
                             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/material/sku/material/production/upload" id="InsertReport" enctype="multipart/form-data">
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <div class="m-portlet__body">
                                     <div class="col-12 row">
                                         <div class="col-md-5"> 

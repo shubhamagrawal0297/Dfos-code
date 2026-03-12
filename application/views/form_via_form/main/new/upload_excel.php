@@ -91,7 +91,7 @@ if ($mainform_data->is_secondary == 1) {
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab">
                         <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                 <div class="form-group m-form__group col-md-7">
@@ -127,7 +127,7 @@ if ($mainform_data->is_secondary == 1) {
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab">
                         <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                 <div class="form-group m-form__group col-md-7">
@@ -156,7 +156,7 @@ if ($mainform_data->is_secondary == 1) {
                             <!--@gunjan@17102024-NDP PQCS excel file upload --> 
                             <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                     <div class="form-group m-form__group col-md-7">
@@ -202,7 +202,7 @@ if ($mainform_data->is_secondary == 1) {
                         <div class="m-portlet m-portlet--tab">
                         <form id="npdpqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                     <div class="form-group m-form__group col-md-7">
@@ -253,7 +253,7 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="col-md-12">
                         <div class="m-portlet m-portlet--tab">
                             <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                     <div class="form-group m-form__group col-md-7">
@@ -285,7 +285,7 @@ if ($mainform_data->is_secondary == 1) {
                             <!--@gunjan@15062024-PQCS2 excel file upload --> 
                             <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <input type="hidden" name="file_type" value="PQCS1">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
@@ -344,7 +344,7 @@ if ($mainform_data->is_secondary == 1) {
                         <div class="m-portlet m-portlet--tab">
                         <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <input type="hidden" name="file_type" value="PQCS2">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
@@ -398,7 +398,7 @@ if ($mainform_data->is_secondary == 1) {
                             <!--@gunjan@17102024-NDP PQCS excel file upload --> 
                             <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                     <div class="form-group m-form__group col-md-7">
@@ -449,7 +449,7 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="col-md-12">
                         <div class="m-portlet m-portlet--tab">
                             <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                     <div class="form-group m-form__group col-md-7">
@@ -483,7 +483,7 @@ if ($mainform_data->is_secondary == 1) {
                             <!--@gunjan@15062024-PQCS2 excel file upload --> 
                             <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                     <div class="form-group m-form__group col-md-7">
@@ -529,7 +529,7 @@ if ($mainform_data->is_secondary == 1) {
                         <div class="m-portlet m-portlet--tab">
                         <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                     <div class="form-group m-form__group col-md-7">
@@ -575,7 +575,7 @@ if ($mainform_data->is_secondary == 1) {
                         
                         <div class="m-portlet m-portlet--tab">
                             <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
 
                                 <div class="m-portlet__body">

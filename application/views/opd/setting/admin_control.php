@@ -317,7 +317,7 @@ $this->load->view("layout/header");
                         </div>
                         <?php $this->load->view("layout/flash_messages"); ?>
                         <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url();?>/admin/opd/OPDDashboardController/addMadicine">
-                          <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                          <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                             <input type="hidden" name="medicine_id" value="<?=(!empty($medicines_edit) ? $medicines_edit->medicine_id : '');?>">
                             <div class="m-portlet__body">
@@ -435,7 +435,7 @@ $this->load->view("layout/header");
                                       <div class="modal-dialog" role="document">
                                         <div class="modal-content">
                                           <form action="<?=site_url('admin/opd/OPDDashboardController/stockUpdate')?>" method="post" >
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="stock_type" value="minus" >
                                             <input type="hidden" name="medicine_id" value="<?=$value->medicine_id;?>" >
                                             <div class="modal-header">
@@ -463,7 +463,7 @@ $this->load->view("layout/header");
                                       <div class="modal-dialog" role="document">
                                         <div class="modal-content">
                                           <form action="<?=site_url('admin/opd/OPDDashboardController/stockUpdate')?>" method="post" >
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="stock_type" value="add" >
                                             <input type="hidden" name="medicine_id" value="<?=$value->medicine_id;?>" >
                                             <div class="modal-header">
@@ -523,7 +523,7 @@ $this->load->view("layout/header");
                         </div>
                         <?php $this->load->view("layout/flash_messages"); ?>
                         <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url();?>/admin/opd/OPDDashboardController/addDoctor">
-                          <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                          <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                             <input type="hidden" name="doctor_id" value="<?=(!empty($doctor_edit) ? $doctor_edit->doctor_id : '');?>" >
                             <div class="m-portlet__body">
@@ -609,7 +609,7 @@ $this->load->view("layout/header");
                             </div>
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/opd/OPDDashboardController/addSicknessTag')?>"> 
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />      
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">      
                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                             <input type="hidden" name="tag_id" value="<?=(!empty($tag_edit) ? $tag_edit->tag_id : '');?>" >        
                                 <div class="m-portlet__body">
@@ -701,7 +701,7 @@ $this->load->view("layout/header");
                             </div>
                             <?php $this->load->view("layout/flash_messages"); ?>
                              <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/alarms/bot/BOTController/addBOT');?>">
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <?php if(isset($bot_id)) { ?>
                                     <input type="hidden" name="bot_id" value="<?=$bot_id;?>">
                                 <?php } ?>                      

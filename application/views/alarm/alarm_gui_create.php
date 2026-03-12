@@ -100,7 +100,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                <div class="table-responsive">
                   <form id="createFlow" action="<?= site_url()?>admin/alarm/create/gui/store" method="post" />
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     
                     <input type="hidden" name="alarm_workflow_thumb" id="alarm_workflow_thumb" value="">
 

@@ -50,7 +50,7 @@ $this->load->view("layout/header");
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
 				<input type="hidden" name="total_npa" id="total_npa" value="0">
 				<input type="hidden" name="plan_production_type" value="quantity" >

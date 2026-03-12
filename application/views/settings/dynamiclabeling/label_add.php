@@ -23,7 +23,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" id="dyna_lab_form" method="post" action="<?=site_url();?>admin/dynamiclabeling/store" enctype="multipart/form-data">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     
                     <input type="hidden" name="id" value="<?=isset($id) ? $id : "";?>">
 

@@ -44,7 +44,7 @@ $this->load->view("layout/header");
 
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/devicesadd/insert">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($device_id)) { ?>
                         <input type="hidden" name="device_id" value="<?=$device_id;?>">

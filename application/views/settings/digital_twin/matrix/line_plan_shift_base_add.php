@@ -58,7 +58,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="line_id" value="<?=$line_id;?>">
 				<input type="hidden" name="plan_production_type" value="shift">
 				<input type="hidden" name="total_npa" id="npaCount_1" value="0">

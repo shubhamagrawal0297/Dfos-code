@@ -104,7 +104,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             <div class="col-md-12">
                                 <form action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post">
                                     <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
-                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                     <div class="form-group">
                                         <label>Remark</label>
                                         <textarea class="form-control" name="schedule_user_remark" id="schedule_user_remark_id" placeholder="Remark"></textarea>

@@ -48,7 +48,7 @@ $this->load->view("layout/header");
                         <?php $this->load->view("layout/flash_messages"); ?>
                         <form class="m-form m-form--fit m-form--label-align-right" id="ifBlockForm" method="post" action="<?= site_url(); ?>admin/formviaform/process-categorization/question-level-store">
 
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                             <input type="hidden" name="form_id" value="<?= $form_id ?>">
 

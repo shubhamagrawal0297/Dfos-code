@@ -92,7 +92,7 @@ $login_logo = $logo_data['login_logo'];print_r($res);
 											// Pass $encryptedPayload to your HTML or AJAX request
 									?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/loginAction" method="post" id="otp-form" novalidate>
-                                        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="email"  id="userEmail" value="<?=$otp_userData->email?>" />
                                         <!-- <input type="text" name="dataValue"  id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars(json_encode($encryptedPayload)) : ''; ?>" /> -->
 										<input type="hidden" name="dataValue"  id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars($encryptedPayload) : ''; ?>" />
