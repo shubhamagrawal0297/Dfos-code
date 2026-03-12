@@ -47,12 +47,12 @@ class TicketController extends CI_Controller
     public function addServiceTicket()
     {
         $insert_data['user_id'] = $this->user_id;
-        $insert_data['module_id'] = $this->input->post('module_id');
-        $insert_data['service_subject'] = $this->input->post('subject');
+        $insert_data['module_id'] = $this->input->post('module_id') ? strip_tags($this->input->post('module_id')) : '';
+        $insert_data['service_subject'] = $this->input->post('subject') ? strip_tags($this->input->post('subject')) : '';
         $insert_data['service_type'] = 'self';
-        $insert_data['user_name'] = $this->input->post('name');
-        $insert_data['service_remark'] = $this->input->post('description');
-        $insert_data['contact_number'] = $this->input->post('contact_number');
+        $insert_data['user_name'] = $this->input->post('name') ? strip_tags($this->input->post('name')) : '';
+        $insert_data['service_remark'] = $this->input->post('description') ? strip_tags($this->input->post('description')) : '';
+        $insert_data['contact_number'] = $this->input->post('contact_number') ? strip_tags($this->input->post('contact_number')) : '';
 
         if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
             $this->session->set_flashdata('error', 'Please fill all required fields.');
@@ -61,14 +61,34 @@ class TicketController extends CI_Controller
         }
 
         // Process multiple images
+        // $imagesArray = [];
+        // if (isset($_FILES["service_images"]) && is_array($_FILES["service_images"]["tmp_name"])) {
+        //     foreach ($_FILES["service_images"]["tmp_name"] as $index => $tmpName) {
+        //         if ($_FILES["service_images"]["error"][$index] == UPLOAD_ERR_OK) {
+        //             $imagesArray["service_images[$index]"] = new CURLFile($tmpName, $_FILES["service_images"]["type"][$index], $_FILES["service_images"]["name"][$index]);
+        //         }
+        //     }
+        // }
+
+        //@kiran@25022026#newvapt2026 - Application is vulnerable to Stored XSS via SVG Upload ## added mime type check for security
         $imagesArray = [];
+        $allowed_types = ['image/jpeg', 'image/png', 'image/webp'];
         if (isset($_FILES["service_images"]) && is_array($_FILES["service_images"]["tmp_name"])) {
             foreach ($_FILES["service_images"]["tmp_name"] as $index => $tmpName) {
                 if ($_FILES["service_images"]["error"][$index] == UPLOAD_ERR_OK) {
-                    $imagesArray["service_images[$index]"] = new CURLFile($tmpName, $_FILES["service_images"]["type"][$index], $_FILES["service_images"]["name"][$index]);
+                    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                    $mime = finfo_file($finfo, $tmpName);
+                    finfo_close($finfo);
+                    if (!in_array($mime, $allowed_types)) {
+                        continue; // skip unsafe file
+                    }
+                    $imagesArray["service_images[$index]"] =
+                        new CURLFile($tmpName, $mime, basename($_FILES["service_images"]["name"][$index]));
                 }
             }
         }
+        //end@kiran@25022026#newvapt2026
+
 
         // Add images array to insert data
         $insert_data = array_merge($insert_data, $imagesArray);

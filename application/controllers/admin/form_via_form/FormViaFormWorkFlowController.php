@@ -454,6 +454,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $next_connector_id = $this->input->get("next_connector_id");
         $subform_id = "";
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         #@mitesh@06112025#FilterUserWithModuleAssignedUsers - Get all user which has this module assigned
         $this->db->select("GROUP_CONCAT(user_id) AS user_ids");
         $this->db->from('users');
@@ -578,6 +581,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
                 
         $id = $this->input->post("id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
 
         $option_id = $option_id_number ? $option_id_number : $option_id;
 
@@ -803,6 +809,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
         if(!$left_form_data){
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($form_id);
 
         $process_type = $process_type ? $process_type : 1;//1 Categorization , 2 termination
 

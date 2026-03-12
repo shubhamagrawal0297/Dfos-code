@@ -379,6 +379,9 @@ class FormViaFormGuiNewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['module_id'] = $this->module_id;
         $this->data['reference_form_id'] = $this->input->get('reference_form_id');//@kiran@19062024
