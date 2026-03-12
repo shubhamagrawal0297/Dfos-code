@@ -584,7 +584,7 @@ $this->load->view("layout/header");
                                                                 <div class="col-md-12">
                                                                     <div class="form-group">
                                                                         <label class="form-label" style="float: left;">Change Schedule Remark</label>
-                                                                        <textarea class="form-control" name="remark" rows="3"><?= $value->change_sch_remark; ?></textarea>
+                                                                        <textarea class="form-control" name="remark" rows="3" required></textarea>
                                                                     </div>
                                                                 </div>
                                                             </div>
