@@ -527,6 +527,78 @@ $this->load->view("layout/header");
                                     </div>
                                     <!-- end -->
 
+                                    <!-- @bhavesh11032026 - Change schedule -->
+                                    <div class="modal fade" id="scheduleChange<?= $value->fvf_schedule_id; ?>" tabindex="-1"
+                                        role="dialog" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">
+                                                        Schedule Change
+                                                    </h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">
+                                                            &times;
+                                                        </span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body pt-0">
+                                                    
+                                                    <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/form_via_form/FormViaFormScheduleController/changeScheduleStore">
+                                                        <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
+                                                        <div class="m-portlet__body">
+                                                            <div class="row mt-2">
+                                                                <?php
+                                                                $today = date('Y-m-d');
+                                                                $tomorrow = date('Y-m-d', strtotime('+1 day'));
+                                                                $minDate = date('Y-m-d', strtotime($value->fvf_schedule_startdate));
+                                                                $maxDate = date('Y-m-d', strtotime($value->fvf_schedule_enddate));
+
+                                                                // Determine the actual min date for selection
+                                                                // If minDate is smaller than tomorrow, use tomorrow as min
+                                                                // Otherwise use minDate, even if minDate is smaller than tomorrow
+                                                                // Also use minDate if user role is 2
+                                                                $actualMinDate = $this->user_role == 2 ? $minDate : (($minDate < $tomorrow) ? $tomorrow : $minDate);
+
+                                                                // Also set a default value (optional - you can leave it empty)
+                                                                $defaultValue = ''; // Start with empty
+                                                                // If you want to preselect a date, uncomment below:
+                                                                // $defaultValue = ($actualMinDate <= $maxDate) ? $actualMinDate : '';
+                                                                ?>
+                                                                
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" style="float: left;">End Date</label>
+                                                                        <input type="date" class="form-control" name="changeEndDate" 
+                                                                        value="<?= $defaultValue; ?>" 
+                                                                        min="<?= $actualMinDate; ?>" 
+                                                                        max="<?= $maxDate; ?>" 
+                                                                        onchange="validateDate(this)"
+                                                                        onkeyup="this.value=''" 
+                                                                        onkeydown="return false;" 
+                                                                        required>
+                                                                        <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="m-portlet__foot m-portlet__foot--fit">
+                                                            <div class="m-form__actions">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <button type="submit" class="btn btn-success">Submit</button>
+                                                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- End @bhavesh11032026 -->
+
                                     <div class="dropdown">
 										<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                 			<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
@@ -537,6 +609,8 @@ $this->load->view("layout/header");
 											<a class="dropdown-item editSapBtn" href="<?= site_url(); ?>admin/formviaform/schedule/list/<?= $fvf_main_form_id; ?>?id=<?= $value->fvf_schedule_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
 
 											<a class="dropdown-item" href="<?= site_url(); ?>admin/formviaform/schedule/delete/<?= $value->fvf_schedule_id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+
+                                            <a class="dropdown-item changeSchedule" href="javascript:void(0)" data-toggle="modal" data-target="#scheduleChange<?= $value->fvf_schedule_id; ?>" ><img src="<?=site_url();?>assets/image_used/edit.svg?&gt;" alt="Change schedule"> Change schedule </a>
 						  				</div>
 									</div>
 
@@ -973,4 +1047,18 @@ $this->load->view("layout/header");
 
     // Attach the keyup event listener to the textarea
     textarea.addEventListener('keyup', handleJsonValidation);
+
+    //@bhavesh11032026 - Function to validate the date range
+    function validateDate(input) {
+        let min = new Date(input.min);
+        let max = new Date(input.max);
+        let selectedDate = new Date(input.value);
+        
+        // Reset to empty if invalid
+        if (selectedDate < min || selectedDate > max) {
+            input.value = '';
+            alert('Please select a date within the allowed range');
+        }
+    }
+    //@bhavesh11032026 - End
 </script>
