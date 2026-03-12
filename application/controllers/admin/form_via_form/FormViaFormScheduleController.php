@@ -1680,13 +1680,18 @@ class FormViaFormScheduleController extends CI_Controller
 
         $changeEndDate = $this->input->post('changeEndDate');
         $fvf_schedule_id = $this->input->post('fvf_schedule_id');
+        $schedule_remark = $this->input->post('remark');
 
         if (!$fvf_schedule_id || !$changeEndDate) {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
         $update_data = array(
-            "fvf_schedule_enddate" => $changeEndDate
+            "fvf_schedule_enddate" => $changeEndDate,
+            "change_sch_remark" => $schedule_remark ?? '',
+            "change_sch_by" => $this->user_id,
+            "change_sch_date" => CURRENT_DATETIME,
+            "updated_at" => CURRENT_DATETIME  
         );
         
         $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id, $update_data);

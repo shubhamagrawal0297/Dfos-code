@@ -547,25 +547,24 @@ $this->load->view("layout/header");
                                                     <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/form_via_form/FormViaFormScheduleController/changeScheduleStore">
                                                         <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
                                                         <div class="m-portlet__body">
+                                                            <?php
+                                                            $today = date('Y-m-d');
+                                                            $tomorrow = date('Y-m-d', strtotime('+1 day'));
+                                                            $minDate = date('Y-m-d', strtotime($value->fvf_schedule_startdate));
+                                                            $maxDate = date('Y-m-d', strtotime($value->fvf_schedule_enddate));
+
+                                                            // Determine the actual min date for selection
+                                                            // If minDate is smaller than tomorrow, use tomorrow as min
+                                                            // Otherwise use minDate, even if minDate is smaller than tomorrow
+                                                            // Also use minDate if user role is 2
+                                                            $actualMinDate = $this->user_role == 2 ? $minDate : (($minDate < $tomorrow) ? $tomorrow : $minDate);
+
+                                                            // Also set a default value (optional - you can leave it empty)
+                                                            $defaultValue = ''; // Start with empty
+                                                            // If you want to preselect a date, uncomment below:
+                                                            // $defaultValue = ($actualMinDate <= $maxDate) ? $actualMinDate : '';
+                                                            ?>
                                                             <div class="row mt-2">
-                                                                <?php
-                                                                $today = date('Y-m-d');
-                                                                $tomorrow = date('Y-m-d', strtotime('+1 day'));
-                                                                $minDate = date('Y-m-d', strtotime($value->fvf_schedule_startdate));
-                                                                $maxDate = date('Y-m-d', strtotime($value->fvf_schedule_enddate));
-
-                                                                // Determine the actual min date for selection
-                                                                // If minDate is smaller than tomorrow, use tomorrow as min
-                                                                // Otherwise use minDate, even if minDate is smaller than tomorrow
-                                                                // Also use minDate if user role is 2
-                                                                $actualMinDate = $this->user_role == 2 ? $minDate : (($minDate < $tomorrow) ? $tomorrow : $minDate);
-
-                                                                // Also set a default value (optional - you can leave it empty)
-                                                                $defaultValue = ''; // Start with empty
-                                                                // If you want to preselect a date, uncomment below:
-                                                                // $defaultValue = ($actualMinDate <= $maxDate) ? $actualMinDate : '';
-                                                                ?>
-                                                                
                                                                 <div class="col-md-6">
                                                                     <div class="form-group">
                                                                         <label class="form-label" style="float: left;">End Date</label>
@@ -578,6 +577,14 @@ $this->load->view("layout/header");
                                                                         onkeydown="return false;" 
                                                                         required>
                                                                         <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                    </div>
+                                                                </div>
+                                                            </div>  
+                                                            <div class="row mt-2">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" style="float: left;">Change Schedule Remark</label>
+                                                                        <textarea class="form-control" name="remark" rows="3"><?= $value->change_sch_remark; ?></textarea>
                                                                     </div>
                                                                 </div>
                                                             </div>
