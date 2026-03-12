@@ -24,6 +24,7 @@ class FormViaFormScheduleController extends CI_Controller
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
         //   error_reporting(-1);
         //  ini_set('display_errors', 1);
@@ -1671,4 +1672,98 @@ class FormViaFormScheduleController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     /*End*/
+    //@bhavesh@11032026 ## change schedule end date
+    public function changeScheduleStore()
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $changeEndDate = $this->input->post('changeEndDate');
+        $fvf_schedule_id = $this->input->post('fvf_schedule_id');
+        $schedule_remark = $this->input->post('remark');
+
+        if (!$fvf_schedule_id || !$changeEndDate) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $update_data = array(
+            "fvf_schedule_enddate" => $changeEndDate,
+            "change_sch_remark" => $schedule_remark ?? '',
+            "change_sch_by" => $this->user_id,
+            "change_sch_date" => CURRENT_DATETIME,
+            "updated_at" => CURRENT_DATETIME  
+        );
+        
+        $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id, $update_data);
+        
+        $this->deleteScheduleIntervals(array(
+                                        "fvf_schedule_id" => $fvf_schedule_id,
+                                        "changeEndDate" => $changeEndDate
+                                    ));
+        
+        $this->session->set_flashdata('success', 'Schedule deleted successfully');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    //@bhavesh@12032026 ## delete schedule intervals
+    public function deleteScheduleIntervals($args)
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $fvf_schedule_id = $args['fvf_schedule_id'];
+        //fetch the schedule frequency 
+        $schedule = $this->Sitefunction->getIdWiseData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id);
+        if(empty($schedule)){
+            return false;
+        }
+
+        $schedule_frequency = $schedule->fvf_schedule_frequency;
+        $schedule_user = explode(",", $schedule->fvf_schedule_users);
+        $changeEndDate = $args['changeEndDate'];
+
+        if (!$fvf_schedule_id) {
+            return false;
+        }
+
+        //Now delete all intervals of this schedule which are greater than changeEndDate
+        $this->db->where("fvf_schedule_id", $fvf_schedule_id);
+        if($schedule_frequency == 'Weekly' || $schedule_frequency == 'Monthly' || $schedule_frequency == 'Custom'){
+            $this->db->where("startdate > '" . $changeEndDate . "'");
+        } else {
+            $this->db->where("enddate > '" . $changeEndDate . "'");
+        }
+        $this->db->delete("form_via_form_schedule_intervals");
+        //$this->db->last_query();
+
+        //select the last entry of this schedule and then update the enddate as changeEndDate
+        if(!empty($schedule_user)){
+            $update_data = array();
+            // fetch last entry for each user
+            foreach($schedule_user as $user_id){
+                $this->db->select("*");
+                $this->db->from("form_via_form_schedule_intervals");
+                $this->db->where("fvf_schedule_id", $fvf_schedule_id);
+                $this->db->where("user_id", $user_id);
+                $this->db->order_by("id", "DESC");
+                $this->db->limit(1);
+                $last_entry = $this->db->get()->row();
+                // @bhavesh@12032026 ## if last entry is not found then do not update
+                if ($last_entry) {
+                    $update_data[] = array(
+                        "id" => $last_entry->id,
+                        "enddate" => $changeEndDate
+                    );
+                }
+            }
+            // @bhavesh@12032026 ## update batch data
+            if(!empty($update_data)){
+                $this->db->update_batch("form_via_form_schedule_intervals", $update_data, "id");
+            }
+
+            return true;
+        }
+
+        return false;
+    }
 }
