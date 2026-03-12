@@ -384,9 +384,9 @@ class DataModelController extends CI_Controller
 
                         $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $data_tag_column . "' ");
                         if ($rCheck->num_rows() > 0) {
-                            $this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN " . $data_tag_column . "  " . $size . " ");
+                            //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $data_tag_column . "`  " . $size . " ");
                         } else {
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN " . $data_tag_column . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $data_tag_column . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
                         }
                     }
 
