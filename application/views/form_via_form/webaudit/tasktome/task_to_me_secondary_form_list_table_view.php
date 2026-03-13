@@ -211,7 +211,17 @@
 					// start@mitesh@28042025#filter_btn_ttm
 					makeFilterBtnActive();
 					// end@mitesh@28042025#filter_btn_ttm
-					
+					if(!$('.activity_list_data').length)
+					{
+						/*
+							@mitesh@12032026
+							when there is no record initially,
+						 	there is empty task_to_me_secondary_form_data_table_view.php this view file 
+						 	so reload it once and will get this page and then bind the dynamic data to it
+						*/
+
+						window.location.reload();
+					}
 					$('.activity_list_data').append(data.view);
 					$('.loadMore').attr('rel',data.offset);
 					if(!data.is_more_data)
@@ -233,7 +243,7 @@
 				}
 				else
 				{
-					$(".secondary_form_list").hide();
+					$(".secondary_form_list").show();
 				}
 				$('#exampleModal').modal('hide');
 			}
