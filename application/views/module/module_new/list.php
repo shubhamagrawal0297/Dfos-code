@@ -506,8 +506,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             <?php endif; ?>
 
                                             <form action="<?= site_url('admin/module/new/delete'); ?>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete?');">
-                                                
-                                                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                 <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($value->module_id) ?>">
 
                                                 <button type="submit" class="btn action_btn" title="Delete" style="background: none; border: none; cursor: pointer;">
