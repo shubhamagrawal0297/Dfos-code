@@ -473,6 +473,7 @@ $this->load->view("layout/header");
                                                 </div>
                                                 <div class="modal-body pt-0">
                                                     <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/store">
+                                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                         <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
                                                         <div class="row mt-2">
                                                             <div class="col-md-6">

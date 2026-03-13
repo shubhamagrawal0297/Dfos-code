@@ -638,6 +638,7 @@ if($module_id){
                     </a>
                 </li>
                 <form id="clientRedirectPredcoForm" method="POST" target="_blank" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>
@@ -659,6 +660,7 @@ if($module_id){
                     </a>
                 </li>
                 <form id="clientRedirectDfosChat" method="get" target="_blank" action="<?=$chatUrl;?>" style="display: none;">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>

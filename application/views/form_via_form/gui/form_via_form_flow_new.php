@@ -529,6 +529,7 @@ $this->load->view("layout/header");
 <div class="modal hide fade" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
     <div class="modal-dialog modal-md">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <div class="modal-content modal-content-560width">
                 <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
                     <h3 class="modal-title" style="word-break: break-word;">
@@ -666,6 +667,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" id="form_name_edit">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="form_id">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -712,6 +714,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" id="form_remark_edit">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <div class="m-portlet__body">
                         <div class="row">
                             <div class="col-md-12">

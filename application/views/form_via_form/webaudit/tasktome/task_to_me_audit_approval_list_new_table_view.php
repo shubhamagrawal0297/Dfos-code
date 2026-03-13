@@ -162,6 +162,7 @@
   	<div class="modal-dialog modal-lg" role="document">
     	<div class="modal-content">
 			<form id="bulkAuditApprovalForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<div class="modal-header">
 					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit Approval</h5>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -188,6 +189,7 @@
   	<div class="modal-dialog modal-lg" role="document">
     	<div class="modal-content">
 			<form id="bulkAuditRejectForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<div class="modal-header">
 					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit Reject</h5>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">

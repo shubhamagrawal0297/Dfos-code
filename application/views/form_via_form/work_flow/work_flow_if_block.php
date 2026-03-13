@@ -457,6 +457,7 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="select-users" id="select_user_<?=$id;?>" style="display: none;" >
                                                 <form id="form_<?=$id;?>" action="<?=site_url();?>admin/formviaform/workflow/ifblock/save_user" method="post">
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                     <input type="hidden" name="ifb_id" value="<?=$val->id?>">
                                                     <select class="form-control m-select2 select_user" name="if_block_users[]" style="width: 100% !important;" multiple>
                                                         <option value="">---Select Users---</option>

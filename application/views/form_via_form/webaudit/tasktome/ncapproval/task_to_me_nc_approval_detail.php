@@ -36,6 +36,7 @@ $this->load->view("layout/header");
         <div class="m-portlet__body">
             <div class="col-md-12">
                 <form action="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-approval-store" method="Post">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_audit_id" value="<?= $audit_id; ?>">
                     <div class="row">
                         <div class="col-md-12">

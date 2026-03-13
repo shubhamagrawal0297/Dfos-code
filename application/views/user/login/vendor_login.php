@@ -109,6 +109,7 @@
 										</div>
 									</div>
 									<form class="m-login__form m-form" action="" id="forgotpassForm">
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										<div class="form-group">
 											<input class="form-control m-input" type="text" placeholder="Email" name="email" id="m_email" autocomplete="off" required="">
 										</div>

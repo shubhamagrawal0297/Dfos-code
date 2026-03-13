@@ -66,7 +66,7 @@ $login_logo = $logo_data['login_logo'];
 
 
 					<form class="m-login__form m-form" class="m-login__form m-form" action="<?= site_url(); ?>user/reset/mandatorypassword_store" method="post" id="resetPassform">
-						<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+						<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 						<input type="hidden" name="user_id" value="<?= $user_id; ?>">
 						<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
 							<div class="relative w-full">

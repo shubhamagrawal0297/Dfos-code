@@ -96,6 +96,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                 if ($ncDetailsFirstObject && $ncDetailsFirstObject->task_status == 2 && $approvalData->is_remark_checked == 0) {
             ?>
                     <form action="<?= site_url('admin/web/formviaform/auditApprove'); ?>" method="post">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="approveAudit[]" id="approveAudit"
                             value="<?php echo $ncDetailsFirstObject->fvf_main_ans_id; ?>">
                         <input type="submit" value="Send for approval" id="approvalButton" class="btn btn-primary text-white">
@@ -115,7 +116,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
                     <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="backbtn"
                         value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
                     <input type="hidden" name="reference_answer_id" value="<?= $rererenceAnswerId ?>">

@@ -58,6 +58,7 @@ $this->load->view("layout/header");
         <?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
             <form method="post" action="<?=site_url('admin/data_model/DataModelController/updateTableData');?>" >
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="data_model_id" value="<?=$data_model_id?>">
                 <div class="m-portlet__body" style="padding-top: 0 !important;">
                     <div class="table-responsive">

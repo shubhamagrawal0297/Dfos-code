@@ -14,6 +14,7 @@
                 </button>
             </div>
             <form method="post" action="<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/approve_nc">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="fvf_main_ans_id" value="<?=base64_encode($answerData->fvf_main_ans_id);?>">
                 <input type="hidden" name="fvf_main_audit_id" value="<?=base64_encode($answerData->fvf_main_audit_id);?>">
                 <input type="hidden" name="apr_type" value="<?=base64_encode($apr_type);?>">

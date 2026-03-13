@@ -74,6 +74,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-4">
