@@ -157,11 +157,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $this->user_role         = $params['user_role'] ?? null;
         $linked_mainaudit_id     = $params['linked_mainaudit_id'] ?? null;
 
-        // Get Authorization if user exists
-        if (!empty($this->user_id)) {
-            $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
-        }
-
         // Store session
         $this->session->set_userdata('audit_open_url', $openURL);
 
@@ -176,11 +171,30 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 ["fvf_main_audit_id" => $linked_mainaudit_id],
                 "user_id"
             );
-            if ($auditUser && !empty($auditUser->user_id)) {
-                $this->user_id = $auditUser->user_id;
-                $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+            if (!$auditUser) {
+                return;
+            }
+            $userLogin = $this->Sitefunction->fetchDataSingleRow(
+                "users",
+                ["user_id" => $auditUser->user_id],
+                "user_id,company_id,email,user_role,Authorization"
+            );
+            if ($userLogin) {
+                $this->user_id = $userLogin->user_id;
+                $this->user_role = $userLogin->user_role;
+                $this->company_id = $userLogin->company_id;
+                $this->Authorization = $userLogin->Authorization;
+                if(empty($this->Authorization)){
+                    $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+                }
             }
         } else {
+
+            // Get Authorization if user exists
+            if (!empty($this->user_id)) {
+                $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+            }
+            
             //@kiran@11082025 - User should be company admin for Open URL account
             $conditionCheck = [
                 "user_role"  => 2,
