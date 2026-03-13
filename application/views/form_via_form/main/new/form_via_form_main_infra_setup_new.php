@@ -522,13 +522,12 @@ $this->load->view("layout/header");
 <!-- #proxyDate@maulik10072024 - add option for month and date in proxy date -->
 <script type="text/javascript">
     $("#is_fvf_main_proxydate").change(function(){
-        // $(".proxy_options").toggle();
         if ($(this).prop('checked')) {
-            $(this).closest('.form-group').find('.proxy_options').show(); //@Maulik@11062024 - show value and alphanumeric radio buttons
-            $(this).closest('.form-group').find('.proxy_options input[type=radio]:first').prop("checked", true); //@Maulik@11062024 - mark checked default
+            $('.proxy_options').show();
+            $('.proxy_options input[type=radio]:first').prop("checked", true);
         } else {
-            $(this).closest('.form-group').find('.proxy_options').hide();
+            $('.proxy_options').hide();
         }
-    })
+    });
 </script>
 <!-- end#proxyDate@maulik -->
