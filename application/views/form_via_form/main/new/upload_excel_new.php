@@ -36,11 +36,9 @@ if ($mainform_data->is_secondary == 1) {
         margin-bottom: 0px!important;
     }
 </style>
-
+<?php $this->load->view("layout/flash_messages"); ?>
 <div class="m-content">
-    <?php $this->load->view("layout/flash_messages"); ?>
-    <h4 style="text-align: center;color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?><div>
-    </h4>
+    <h4 style="text-align: center;color: darkblue;"><?= $form_data->fvf_main_form_name; ?></h4>
     <!-- <a href="<?= site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a> -->
     <!-- @maulik@23092024- ##backURL -->
     <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
@@ -344,7 +342,7 @@ if ($mainform_data->is_secondary == 1) {
             {
             ?>
             <div class="row" style="padding-top: 19px;">
-            <div class="col-md-12">
+                <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab bg-white">
                         <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;"> 
                             <div class="m-portlet__body row"> 
@@ -352,6 +350,65 @@ if ($mainform_data->is_secondary == 1) {
                                     <i class="fa fa-check-circle me-2 text-success"></i>
                                     <strong>PQCS is confirmed</strong>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <div class="" style="padding: 0px 0px 21px 4%;"> 
+                            <div class=""> 
+                                <form action="<?=site_url('admin/pqcs/save-linkage')?>" method="post" id="pqcs_linkage_form">
+                                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
+                                    <div class="form-group">
+                                        <label for="">Link PQCS</label>
+                                        <select name="link_pqcs[]" id="link_pqcs" class="form-control select2" style="width: 100%;" multiple>
+                                            <?php foreach($link_pqcs as $lp){ 
+                                                $label = $lp->fvf_main_form_name;
+                                                $requiredEndBracked = false;
+                                                if($lp->pqcs1_uploaded && $lp->pqcs2_uploaded)
+                                                {
+                                                    $requiredEndBracked = true;
+                                                    $label .= " (PQCS 1 & 2 uploaded";
+                                                }
+                                                else if($lp->pqcs1_uploaded)
+                                                {
+                                                    $requiredEndBracked = true;
+                                                    $label .= " (Only PQCS 1 uploaded";
+                                                }
+                                                else if($lp->pqcs2_uploaded)
+                                                {
+                                                    $label .= " (Only PQCS 2 uploaded";
+                                                }
+                                                
+                                                if($lp->workflow_approve_status == 9 && $lp->pqcs_linked_with)
+                                                {
+                                                    $label .= " | PQCS is Linked with ".$lp->pqcs_linked_with." - ".$lp->pqcs_linked_form_name.")";
+                                                }
+                                                else
+                                                {
+                                                    if($requiredEndBracked)
+                                                    {
+                                                        $label .= ")";
+                                                    }
+                                                }
+                                                ?>
+                                                <option 
+                                                    <?= in_array($lp->fvf_main_form_id, $linkedPqcs) ? "selected" : ""; ?> 
+                                                    value="<?= $lp->fvf_main_form_id; ?>"
+                                                    data-pqcs1="<?= $lp->pqcs1_uploaded ?>"
+                                                    data-pqcs2="<?= $lp->pqcs2_uploaded ?>"
+                                                    data-linked="<?= ($lp->workflow_approve_status == 9 && $lp->pqcs_linked_with) ? 1 : 0 ?>"
+                                                    >
+                                                    <?= $label; ?>
+                                                </option>
+                                            <?php } ?>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <button class="btn btn-primary">Save Linkage</button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -379,6 +436,8 @@ if ($mainform_data->is_secondary == 1) {
                 <?php
             }
             ?>
+
+
         
         <?php
         }
@@ -583,6 +642,63 @@ if ($mainform_data->is_secondary == 1) {
                     form.submit(); // Submit form if user clicks Yes
                 }
             });
+
+        });
+
+        if($("#link_pqcs").length)
+        {
+            $("#link_pqcs").select2({
+                placeholder:' Select PQCS',
+                allowClear: true
+            });
+        }
+
+        $('form#pqcs_linkage_form').on('submit', function(e){
+            var showAlert = false;
+            var message = new Set();
+
+            $('#link_pqcs option:selected').each(function(){
+
+                var pqcs1 = $(this).data('pqcs1');
+                var pqcs2 = $(this).data('pqcs2');
+                var linked = $(this).data('linked');
+
+                if(pqcs1 && pqcs2){
+                    message.add("PQCS 1 & PQCS 2 already uploaded form(s)");
+                    showAlert = true;
+                }
+                else if(pqcs1){
+                    message.add("Only PQCS 1 uploaded form");
+                    showAlert = true;
+                }
+                else if(pqcs2){
+                    message.add("Only PQCS 2 uploaded form");
+                    showAlert = true;
+                }
+
+                if(linked){
+                    message.add("Already linked PQCS form(s)");
+                    showAlert = true;
+                }
+
+            });
+
+            if(showAlert){
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    html: "<p>You have seleced following types of forms<br>"+Array.from(message).join("<br>") + "</p><br><br>Do you want to continue?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Submit',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if(result.isConfirmed){
+                        $('form')[0].submit();
+                    }
+                });
+            }
 
         });
 

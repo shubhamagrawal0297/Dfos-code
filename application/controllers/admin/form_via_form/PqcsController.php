@@ -229,4 +229,28 @@ class PqcsController extends CI_Controller
             die;
         }
     }
+
+    public function saveLinkage()
+    {
+        $formId = $this->input->post('fvf_main_form_id');
+        $pqcsIds = $this->input->post('link_pqcs');
+
+        $status = 'error';
+        $message = 'Please select PQCS to be link';
+        if($formId && $pqcsIds)
+        {
+            $pqcsIds = implode(',', $pqcsIds);
+            
+            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 3,pqcs_linked_with = NULL WHERE pqcs_linked_with = $formId";
+            $this->db->query($query);
+
+            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 9,pqcs_linked_with = $formId WHERE fvf_main_form_id IN ($pqcsIds)";
+            $this->db->query($query);
+            
+            $status = 'success';
+            $message = 'PQCS linked successfully';
+        }
+        $this->session->set_flashdata($status, $message);
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 }

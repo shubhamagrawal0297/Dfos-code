@@ -4002,6 +4002,7 @@ $route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/Form
 
 //@mitesh@06032026#GenerateMasterForms
 $route['admin/pqcs/generate-master-forms'] = "admin/form_via_form/PqcsController/generateMasterForms";
+$route['admin/pqcs/save-linkage'] = "admin/form_via_form/PqcsController/saveLinkage";
 
 ?>
 

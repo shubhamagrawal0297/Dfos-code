@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Migration_Add_more_columns_to_forms_table extends CI_Migration {
 
     public function up() {
-        if (!$this->db->field_exists('part_name', 'form_via_form_main_forms')) {
+        if (!$this->db->field_exists('is_internally_created', 'form_via_form_main_forms')) {
             $fields = array(
                 'is_internally_created' => array(
                     'type' => 'TINYINT',       // Column type
@@ -16,7 +16,7 @@ class Migration_Add_more_columns_to_forms_table extends CI_Migration {
             $this->dbforge->add_column('form_via_form_main_forms', $fields);
             echo "Column 'is_internally_created' added to 'form_via_form_main_forms' table.\n";
         }else{
-            echo "Column 'part_name' already exists in 'form_via_form_main_forms'.\n";
+            echo "Column 'form_via_form_main_forms' already exists in 'form_via_form_main_forms'.\n";
         }
     }
 

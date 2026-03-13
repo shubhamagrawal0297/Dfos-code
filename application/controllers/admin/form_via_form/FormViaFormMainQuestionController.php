@@ -5459,11 +5459,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {
         //@gunjan@24062024-Get linked form id and check if audit is done against linked form or not
-        $form_via_form_main_form = $this->db->query("SELECT *  FROM form_via_form_main_forms WHERE fvf_main_form_id =$formId ")->result();
+        $form_via_form_main_form = $this->db->query("SELECT *  FROM form_via_form_main_forms WHERE fvf_main_form_id =$formId ")->row();
 
-        $is_informationform = $form_via_form_main_form[0]->is_informationform; 
-        $module_id = $form_via_form_main_form[0]->module_id;
-        $company_id = $form_via_form_main_form[0]->company_id;
+        $is_informationform = $form_via_form_main_form->is_informationform; 
+        $module_id = $form_via_form_main_form->module_id;
+        $company_id = $form_via_form_main_form->company_id;
 
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
@@ -5494,7 +5494,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             'modDept' => $modDept,
             'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
             'department' => $this->department,
-            'form_data'=>$form_via_form_main_form[0]
+            'form_data'=>$form_via_form_main_form
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
@@ -5528,6 +5528,64 @@ class FormViaFormMainQuestionController extends CI_Controller
             if(!empty($getScpUser) && $getScpUser->scp2_user_id == $this->user_id)
             {
                 $data['isScp2User'] = true;
+            }
+
+            if($data['isScpUser'] && $form_via_form_main_form->pqcs_confirmation)
+            {
+                $data['linkedPqcs'] = []; 
+                $linkedPqcs = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_id) as fvf_main_form_id FROM form_via_form_main_forms f WHERE f.pqcs_linked_with = $formId;")->row();
+                if($linkedPqcs)
+                {
+                    $linkedPqcs = explode(',',$linkedPqcs->fvf_main_form_id);
+                    if($linkedPqcs)
+                    {
+                        $data['linkedPqcs'] = $linkedPqcs;
+                    }
+                }
+                //1=Accepted,2=Rejected,7=Master File,8=Hidden
+                $query = "SELECT 
+                    f.fvf_main_form_id,
+                    f.fvf_main_form_name,
+                    f.workflow_approve_status,
+                    f.pqcs_linked_with,
+                    CASE 
+                        WHEN f.workflow_approve_status = 9 THEN lf.fvf_main_form_name
+                        ELSE NULL
+                    END AS pqcs_linked_form_name,
+
+                    EXISTS(
+                        SELECT 1 
+                        FROM form_via_form_main_fields mf 
+                        WHERE mf.fvf_main_form_id = f.fvf_main_form_id
+                        AND mf.deleted_at = '0000-00-00 00:00:00'
+                    ) AS pqcs2_uploaded,
+
+                    EXISTS(
+                        SELECT 1
+                        FROM form_via_form_main_forms pqcs1
+                        JOIN form_via_form_main_audits a 
+                            ON a.fvf_main_form_id = pqcs1.fvf_main_form_id
+                        WHERE pqcs1.linked_main_form = f.fvf_main_form_id
+                        AND pqcs1.is_informationform = 1
+                    ) AS pqcs1_uploaded
+
+                FROM form_via_form_main_forms f
+                LEFT JOIN form_via_form_main_forms lf 
+                    ON lf.fvf_main_form_id = f.pqcs_linked_with
+
+                WHERE f.workflow_approve_status NOT IN (1,2,7,8)
+                AND f.deleted_at = '0000-00-00 00:00:00'
+                AND f.fvf_main_form_id != $formId
+                AND (f.parent_form_id IS NULL OR f.parent_form_id = 0)
+                AND f.module_id = {$this->module_id}
+
+                ORDER BY f.fvf_main_form_id DESC";
+
+                $data['link_pqcs'] = $this->db->query($query)->result();
+                // echo "<pre>";
+                // print_r($data['link_pqcs']);
+                // print_r($linkedPqcs);
+                // die;
             }
         }
 
