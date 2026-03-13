@@ -54,7 +54,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         endif;
     }
 
-    function startOpenURLsession($openURL = null)
+    function startOpenURLsession_13032026($openURL = null)
     {
         if (empty($openURL)) :
             $openURL = $this->uri->segment($this->uri->total_segments());
@@ -117,6 +117,102 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
             return ['fvf_main_form_id' => $fvf_main_form_id];
         endif;
+    }
+
+    //@kiran@13032026#secondaryformopenurl - Secondary form should also access via open url
+    function startOpenURLsession($openURL = null)
+    {
+        if (empty($openURL)) {
+            $openURL = $this->uri->segment($this->uri->total_segments());
+        }
+
+        if (empty($openURL)) {
+            return;
+        }
+
+        // Decode URL
+        $decodedURL = base64_decode(str_replace('_', '/', $openURL));
+        $urlParts   = explode('?', $decodedURL);
+
+        if (empty($urlParts)) {
+            return;
+        }
+
+        $fvf_main_form_id = $urlParts[0];
+        $queryString      = $urlParts[1] ?? '';
+
+        // Convert query string to array
+        parse_str($queryString, $params);
+
+        $open_data = [
+            'fvf_main_form_id' => $fvf_main_form_id,
+            'openURL'          => $openURL,
+            'is_open_url'      => 1
+        ];
+
+        // Assign values safely
+        $this->user_id           = $params['user_id'] ?? null;
+        $this->module_id         = $params['module_id'] ?? null;
+        $this->company_id        = $params['company_id'] ?? null;
+        $this->user_role         = $params['user_role'] ?? null;
+        $linked_mainaudit_id     = $params['linked_mainaudit_id'] ?? null;
+
+        // Get Authorization if user exists
+        if (!empty($this->user_id)) {
+            $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+        }
+
+        // Store session
+        $this->session->set_userdata('audit_open_url', $openURL);
+
+        /**
+         * Secondary form open URL allow
+         * NEW LOGIC
+         * If linked_mainaudit_id exists then get user from audit
+         */
+        if (!empty($linked_mainaudit_id)) {
+            $auditUser = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_audits",
+                ["fvf_main_audit_id" => $linked_mainaudit_id],
+                "user_id"
+            );
+            if ($auditUser && !empty($auditUser->user_id)) {
+                $this->user_id = $auditUser->user_id;
+                $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+            }
+        } else {
+            //@kiran@11082025 - User should be company admin for Open URL account
+            $conditionCheck = [
+                "user_role"  => 2,
+                "deleted_at" => "0000-00-00 00:00:00"
+            ];
+            if (!empty($this->company_id)) {
+                $conditionCheck['company_id'] = $this->company_id;
+            }
+            $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
+                "users",
+                $conditionCheck,
+                "user_id,company_id,email,user_role,Authorization"
+            );
+            if ($companyAdmin) {
+                if (empty($companyAdmin->Authorization)) {
+                    // Save Token
+                    $tokenArg = [
+                        "user_id"   => $companyAdmin->user_id,
+                        "email"     => $companyAdmin->email,
+                        "timestamp" => now()
+                    ];
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    $companyAdmin->Authorization = $token;
+                }
+                $this->user_id       = $companyAdmin->user_id;
+                $this->user_role     = $companyAdmin->user_role;
+                $this->Authorization = $companyAdmin->Authorization;
+            }
+            //@kiran end
+        }
+
+        return ['fvf_main_form_id' => $fvf_main_form_id, "linked_mainaudit_id" => $linked_mainaudit_id];
     }
 
     public function formViaFormMainList()
@@ -481,6 +577,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $nc_id = $this->input->get("nc_id");
         // add linked_mainaudit_id for secondary form #vipin@15may2023
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
+
+        //@kiran@13032026#secondaryformopenurl - Secondary form should also access via open url
+        if (!empty($openData['linked_mainaudit_id'])) {
+            $linked_mainaudit_id = $openData['linked_mainaudit_id'];
+        }
+        //end@kiran
 
         //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
         $botref_schedule_id = $this->input->get("botref_schedule_id");
