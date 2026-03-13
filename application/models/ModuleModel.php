@@ -1731,6 +1731,7 @@ Class ModuleModel extends CI_Model
             endif;
         }
 
+        //@mitesh@13032026
         if($_SERVER['HTTP_HOST'] == HERO_URL)
         {
             if($userDepartment == "HMCL")
@@ -1739,7 +1740,12 @@ Class ModuleModel extends CI_Model
             }
             else if($userDepartment == "SCP")
             {
-                $url = site_url().'admin/formviaform/gui/flow';
+                $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id" => $module_data->module_id]);
+                if ($isModuleAdmin) {
+                    $url = site_url() . "admin/formviaform/gui/flow";
+                } else {
+                    $url = site_url() . "admin/web/formviaform/main/formlist";
+                }
             }
         }
 
