@@ -67,8 +67,10 @@ class DataModelController extends CI_Controller
 
                 if($this->db->table_exists($tbl_name) && $tbl_col_name != ''){
                     if ($data_type == 'float') {
-                        $d_length = !empty($d_length) ? $d_length : 4;
-                        $size = 'FLOAT(10,' . $d_length . ')';
+                        $d_length = !empty($d_length) ? $d_length : 10;
+                        // precision should be 5
+                        $precision = 5;
+                        $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                     } else if ($data_type == 'int') {
                         $d_length = !empty($d_length) ? $d_length : '11';
                         if ($d_length <= 3) {
