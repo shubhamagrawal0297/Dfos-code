@@ -410,8 +410,8 @@ $this->load->view("layout/header");
                 $uploadExcelTitle = "Upload Excel";
                 $hideColumns = false;
                 if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2){ // PQCS
-                    $uploadExcelTitle = "Upload Excel";
-                    $hideColumns = false;
+                    $uploadExcelTitle = "Upload PQCS";
+                    $hideColumns = true;
                 }
                 ?>
                 <div class="m-portlet__body">
