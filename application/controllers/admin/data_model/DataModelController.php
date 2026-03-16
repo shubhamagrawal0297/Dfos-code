@@ -67,9 +67,9 @@ class DataModelController extends CI_Controller
 
                 if($this->db->table_exists($tbl_name) && $tbl_col_name != ''){
                     if ($data_type == 'float') {
-                        $d_length = !empty($d_length) ? $d_length : 10;
+                        $d_length = !empty($d_length) ? ($d_length < 10 ? 10 : $d_length) : 10;
                         // precision should be 5
-                        $precision = 5;
+                        $precision = 10;
                         $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                     } else if ($data_type == 'int') {
                         $d_length = !empty($d_length) ? $d_length : '11';
@@ -355,9 +355,9 @@ class DataModelController extends CI_Controller
                     $size = "";
                     if($this->db->table_exists($tbl_name) && $data_tag_column != ''){
                         if ($data_type == 'float') {
-                            $d_length = !empty($d_length) ? $d_length : 10;
+                            $d_length = !empty($d_length) ? ($d_length < 10 ? 10 : $d_length) : 10;
                             // precision should be 5
-                            $precision = 5;
+                            $precision = 10;
                             $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                         } else if ($data_type == 'int') {
                             $d_length = !empty($d_length) ? $d_length : '11';
