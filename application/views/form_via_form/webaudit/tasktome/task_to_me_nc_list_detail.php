@@ -102,6 +102,10 @@
 					if (!$backUrl) {
 						$backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list';
 					}
+					else
+					{
+						$backUrl = site_url().'admin/web/formviaform/tasktome/nc-audit-list';
+					}
 					?>
 					<a type="button" class="btn btn-secondary" href="<?= $backUrl ?>">Back</a>
 				</div>
@@ -123,7 +127,7 @@
 							if(in_array($modDept, [2]))
 							{
 								?>
-								<a style="" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+								<a style="" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
 								<?php
 							}
 						}

@@ -38,6 +38,8 @@
 
 			$todate = date('Y-m-d'); //defulat current date
 
+			// echo $this->module_id;exit;
+
 			$shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc"); //Shift A data
         	$shiftstarttime = !empty($shiftStart->start_time) ? $todate.' '.$shiftStart->start_time : '';
 			$checkToday = strtotime(CURRENT_DATETIME);
@@ -56,14 +58,26 @@
 				$this->data['manpower_planning_id'] = $this->data['active_shift_data']->id ?? 0;
 			}
 
+			// @Nilesh@11032026## get man power user basis on module changes
 			// get quality incharge
-			$this->data['quality_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Quality Incharge","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
+			$arg_array = array("company_id" => $this->company_id, "module_id" => $this->module_id, "user_designation" => "Quality Incharge");
+			$this->data['quality_incharge'] = $this->ManPowerModel->getManPowerUser($arg_array);
+			
+			// $this->data['quality_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Quality Incharge","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
 
+			// @Nilesh@11032026## get line shift incharge basis on module changes
 			// get line shift incharge 
-			$this->data['shift_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Supervisor","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
+			$arg_array['user_designation'] = 'Supervisor';
+			$this->data['shift_incharge'] = $this->ManPowerModel->getManPowerUser($arg_array);
+			// $this->data['shift_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Supervisor","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
 
+			// @Nilesh@11032026## get machine operator incharge basis on module changes
 			// get machine operator incharge 
-			$this->data['machine_operators'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Operator","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
+			$arg_array['user_designation'] = 'Operator';
+			$this->data['machine_operators'] = $this->ManPowerModel->getManPowerUser($arg_array);
+			// $this->data['machine_operators'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Operator","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
+
+			// echo "<pre>";print_r($this->data);exit;
 
 			// get module id wise line list 
 			$this->data['line_list'] = $this->ManPowerModel->get_lines($this->module_id);
