@@ -227,8 +227,8 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
 
     //@kiran@16032026#secondaryformopenurl - Secondary form should also access via open url
     public function openUrlFormFieldsNew($fvf_main_form_id){
-        $aid = strip_tags($this->input->get('aid'));
-        if(!$fvf_main_form_id || !$aid){
+        $id = strip_tags($this->input->get('id'));
+        if(!$fvf_main_form_id || !$id){
             return false;
         }
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id,"deleted_at"=>0),"fvf_main_form_id,module_id");
@@ -236,7 +236,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
             return false;
         }
         $baseformurl = null;
-        $baseformurl = $formData->fvf_main_form_id."?module_id=".$formData->module_id."&linked_mainaudit_id=".$aid;
+        $baseformurl = $formData->fvf_main_form_id."?module_id=".$formData->module_id."&linked_mainaudit_id=".$id;
         $baseformurl = base64_encode($baseformurl);
         $url = site_url().'admin/web/formviaform/main/formfields/'.$baseformurl.'?is_open_url=1';
         redirect($url);
