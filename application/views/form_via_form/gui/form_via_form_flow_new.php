@@ -406,6 +406,14 @@ $this->load->view("layout/header");
 					</div>
 				</div> -->
                 <?php $this->load->view("layout/flash_messages"); ?>
+                <?php
+                $uploadExcelTitle = "Upload Excel";
+                $hideColumns = false;
+                if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2){ // PQCS
+                    $uploadExcelTitle = "Upload Excel";
+                    $hideColumns = false;
+                }
+                ?>
                 <div class="m-portlet__body">
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
@@ -419,7 +427,7 @@ $this->load->view("layout/header");
                                 <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
                                 <th>Secondary-Forms</th>
                                 <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
-                                <th>Upload Excel</th> <!--@pravesh@12062024 - Upload excel -->
+                                <th><?=$uploadExcelTitle?></th> <!--@pravesh@12062024 - Upload excel -->
                                 <th>Assigned Users</th>
                                 <th>Approvers</th>
                                 <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
@@ -1520,11 +1528,12 @@ $this->load->view("layout/header");
                             // return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>';
                             // return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
 
-                            return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" >Upload Excel</a>' : '';
+                            return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" ><?= $uploadExcelTitle ?></a>' : '';
                         }
                         else{
                             return "<a href='javascript:void(0)' style='color:#ffffff;background-color:#519C66; border-color: #519C66;' class='btn font-weight-bold'>Linked With PQCS ID - "+row.pqcs_linked_with+"</a>";
                         }
+                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" ><?= $uploadExcelTitle ?></a>' : '';
                     }
                 },
                 // {
@@ -1537,6 +1546,7 @@ $this->load->view("layout/header");
                 // },
                 // Assigned Users
                 {
+                    visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'assigned_users',
                     render: function(data, type, row) {
                         return renderContent(data, 'assigned_users');
@@ -1546,6 +1556,7 @@ $this->load->view("layout/header");
                 },
                 // Approvers
                 {
+                    visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'approvers_users',
                     render: function(data, type, row) {
                         return renderContent(data, 'approvers_users');

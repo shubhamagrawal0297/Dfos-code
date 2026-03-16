@@ -67,8 +67,10 @@ class DataModelController extends CI_Controller
 
                 if($this->db->table_exists($tbl_name) && $tbl_col_name != ''){
                     if ($data_type == 'float') {
-                        $d_length = !empty($d_length) ? $d_length : 4;
-                        $size = 'FLOAT(10,' . $d_length . ')';
+                        $d_length = !empty($d_length) ? ($d_length < 10 ? 10 : $d_length) : 10;
+                        // precision should be 5
+                        $precision = 10;
+                        $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                     } else if ($data_type == 'int') {
                         $d_length = !empty($d_length) ? $d_length : '11';
                         if ($d_length <= 3) {
@@ -99,13 +101,13 @@ class DataModelController extends CI_Controller
                     if(!empty($id[$key]) && $id[$key] > 0){
                         $old_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$id[$key],"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
                         // For existing columns, we modify them
-                        $this->db->query("ALTER TABLE $tbl_name CHANGE COLUMN " . $old_name->data_tag_column . " " . $tbl_col_name . "  " . $size . " ");
+                        $this->db->query("ALTER TABLE $tbl_name CHANGE COLUMN  `" . $old_name->data_tag_column . "`  `" . $tbl_col_name . "`  " . $size . " ");
                     } else {
                         $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $tbl_col_name . "' ");
                         if ($rCheck->num_rows() > 0) {
-                            $this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN " . $tbl_col_name . "  " . $size . " ");
+                            //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $tbl_col_name . "`  " . $size . " ");
                         } else {
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN " . $tbl_col_name . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
                         }
                     }
                     
@@ -353,8 +355,10 @@ class DataModelController extends CI_Controller
                     $size = "";
                     if($this->db->table_exists($tbl_name) && $data_tag_column != ''){
                         if ($data_type == 'float') {
-                            $d_length = !empty($d_length) ? $d_length : 4;
-                            $size = 'FLOAT(10,' . $d_length . ')';
+                            $d_length = !empty($d_length) ? ($d_length < 10 ? 10 : $d_length) : 10;
+                            // precision should be 5
+                            $precision = 10;
+                            $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                         } else if ($data_type == 'int') {
                             $d_length = !empty($d_length) ? $d_length : '11';
                             if ($d_length <= 3) {
@@ -384,9 +388,9 @@ class DataModelController extends CI_Controller
 
                         $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $data_tag_column . "' ");
                         if ($rCheck->num_rows() > 0) {
-                            $this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN " . $data_tag_column . "  " . $size . " ");
+                            //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $data_tag_column . "`  " . $size . " ");
                         } else {
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN " . $data_tag_column . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $data_tag_column . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
                         }
                     }
 

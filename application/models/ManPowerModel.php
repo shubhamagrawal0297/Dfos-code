@@ -72,4 +72,27 @@ Class ManPowerModel extends CI_Model
         return $this->db->query("SELECT l.location_id,l.location_name,ln.line_id,ln.line_name,l.company_id  FROM locations AS l JOIN machine_maps AS mp ON mp.location_id = l.location_id JOIN ".$databaseName.".lines AS ln ON ln.line_id = mp.line_id WHERE l.deleted_at = '0000-00-00 00:00:00' AND mp.module_id = ".$module_id." AND l.location_status = '1' AND l.compatibility_status = '1' AND l.planning_required_status = 1 GROUP BY l.location_id ORDER BY l.location_id")->result() ?? "";
     }
 
+    // @Nilesh@11032026##- get user base on designation role for man power
+    public function getManPowerUser($arg){
+        // Check if required keys exist to prevent errors
+        if (!isset($arg['company_id']) || !isset($arg['user_designation'])) {
+            return array();
+        }
+        $this->db->select("u.user_id,CONCAT(u.firstname,' ',u.lastname) AS username,user_modules");
+        $this->db->from("users AS u");
+        $this->db->where("u.company_id",$arg['company_id']);
+        $this->db->where("u.user_status",0);
+        $this->db->where("u.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("u.user_designation",$arg['user_designation']);
+
+        // Adding the FIND_IN_SET condition
+        // We pass FALSE as the second parameter to prevent CI from escaping the string incorrectly
+        $this->db->where("FIND_IN_SET('".$arg['module_id']."', u.user_modules) !=", 0);
+
+        $result = $this->db->get();
+        return $result->num_rows() > 0 ? $result->result() : array();
+
+    }
+    // end
+
 }

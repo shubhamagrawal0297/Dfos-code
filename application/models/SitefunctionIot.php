@@ -1110,6 +1110,9 @@ class SitefunctionIot extends CI_Model
 
     // @Nilesh@05032026##- get module  or company base system report with user access 
     public function get_system_report($arg){
+
+        return true; //@kiran@13032026 - Functionality removed related to report access
+
         $this->db->select("
             mt.id, 
             mt.report_name, 
