@@ -4000,5 +4000,7 @@ $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
 //@mitesh@12022026
 $route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worker/ManageScheduleJobWorker/processMissedSchedules"; //@mitesh@13022026
 
+// @Nilesh@16032026#-machine order preview module base
+$route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
 ?>
 
