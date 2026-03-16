@@ -4000,5 +4000,8 @@ $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
 //@mitesh@12022026
 $route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worker/ManageScheduleJobWorker/processMissedSchedules"; //@mitesh@13022026
 
+//@kiran@16032026#secondaryformopenurl - Secondary form should also access via open url
+$route['openurl-web-form/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewController/openUrlFormFieldsNew/$1";
+
 ?>
 
