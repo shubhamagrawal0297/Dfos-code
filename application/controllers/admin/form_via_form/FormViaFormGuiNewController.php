@@ -269,7 +269,8 @@ class FormViaFormGuiNewController extends CI_Controller
                 "clone_remark" => $value->clone_remark, //@pravesh@29052024 - For clone remark
                 "upload_excel" => true, //@pravesh@12062024 - Upload excel
                 "is_schedule_node_connected" => $isScheduleNodeConnected ? true : false, // // @Maulik@17062024 - check if schedule node is connected
-                "is_sendtomaster" => $value->is_sendtomaster // @Maulik@18122024 -##issendtomaster
+                "is_sendtomaster" => $value->is_sendtomaster, // @Maulik@18122024 -##issendtomaster
+                "pqcs_linked_with" => $value->pqcs_linked_with //@mitesh@14042025#PQCSLinkage
             );
 
             //@kiran@23052024#informationForm

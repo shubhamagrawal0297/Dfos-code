@@ -3,6 +3,7 @@ if (!defined('BASEPATH'))
     exit('No direct script access allowed');
 
 //@mitesh@06032026#PQCSConfirmation
+//@mitesh@14042025#PQCSLinkage
 
 class PqcsController extends CI_Controller
 {
@@ -239,18 +240,30 @@ class PqcsController extends CI_Controller
         $message = 'Please select PQCS to be link';
         if($formId && $pqcsIds)
         {
+            foreach($pqcsIds as $pid)
+            {
+                //Update previous workflow status
+                $status = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = $pid")->row();
+                if($status->workflow_approve_status != 13)
+                {
+                    $query = "UPDATE form_via_form_main_forms set previous_workflow_status = $status->workflow_approve_status WHERE fvf_main_form_id = $pid";
+                    $this->db->query($query);
+                }
+            }
             $pqcsIds = implode(',', $pqcsIds);
             
-            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 3,pqcs_linked_with = NULL WHERE pqcs_linked_with = $formId";
+            //Revert to the previous status (In case any one form is removed from list)
+            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = previous_workflow_status,pqcs_linked_with = NULL WHERE pqcs_linked_with = $formId";
             $this->db->query($query);
 
-            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 9,pqcs_linked_with = $formId WHERE fvf_main_form_id IN ($pqcsIds)";
+            //set new status
+            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 13,pqcs_linked_with = $formId WHERE fvf_main_form_id IN ($pqcsIds)";
             $this->db->query($query);
             
             $status = 'success';
             $message = 'PQCS linked successfully';
         }
         $this->session->set_flashdata($status, $message);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect(site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId);
     }
 }

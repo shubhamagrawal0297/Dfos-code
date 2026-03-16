@@ -1378,7 +1378,9 @@ $this->load->view("layout/header");
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
 
-                            return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>';
+                            return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>'; 
+                        } else if (data == 13) { //@mitesh@14042025#PQCSLinkage
+                            return '<button type="button" id="" rel="" class="btn btn-status linked-color">Linked</button>';
                         } 
                         else {
                             
@@ -1476,7 +1478,7 @@ $this->load->view("layout/header");
                 {
                     data: 'information_form_name',
                     render: function(data, type, row) {
-                        if (data) {
+                        if (data && row.workflow_approve_status !=13) {
                             let bg_color = "#FFF2E2";
                             let ft_color = "#EB8200";
                             let icon = "document-icon.svg";
@@ -1508,14 +1510,21 @@ $this->load->view("layout/header");
                 {
                     data: 'upload_excel',
                     render: function(data, type, row) {
-                        // console.log('row',row)
-                        fvf_main_form_id = row.fvf_main_form_id;
-                        // @maulik@06092024- ##master file conditional checks
-                        workflow_approve_status = row.workflow_approve_status;
-                        // return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>';
-                        // return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
+                        //@mitesh@14042025#PQCSLinkage
+                        if(row.workflow_approve_status !=13)
+                        {
+                            // console.log('row',row)
+                            fvf_main_form_id = row.fvf_main_form_id;
+                            // @maulik@06092024- ##master file conditional checks
+                            workflow_approve_status = row.workflow_approve_status;
+                            // return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>';
+                            // return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
 
-                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" >Upload Excel</a>' : '';
+                            return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" >Upload Excel</a>' : '';
+                        }
+                        else{
+                            return "<a href='javascript:void(0)' style='color:#ffffff;background-color:#519C66; border-color: #519C66;' class='btn font-weight-bold'>Linked With PQCS ID - "+row.pqcs_linked_with+"</a>";
+                        }
                     }
                 },
                 // {

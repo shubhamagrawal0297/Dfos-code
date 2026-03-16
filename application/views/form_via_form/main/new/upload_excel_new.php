@@ -354,6 +354,7 @@ if ($mainform_data->is_secondary == 1) {
                         </div>
                     </div>
                 </div>
+                <!-- //@mitesh@14042025#PQCSLinkage -->
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab bg-white">
                         <div class="" style="padding: 0px 0px 21px 4%;"> 
@@ -381,7 +382,7 @@ if ($mainform_data->is_secondary == 1) {
                                                     $label .= " (Only PQCS 2 uploaded";
                                                 }
                                                 
-                                                if($lp->workflow_approve_status == 9 && $lp->pqcs_linked_with)
+                                                if($lp->workflow_approve_status == 13 && $lp->pqcs_linked_with)
                                                 {
                                                     $label .= " | PQCS is Linked with ".$lp->pqcs_linked_with." - ".$lp->pqcs_linked_form_name.")";
                                                 }
@@ -398,7 +399,7 @@ if ($mainform_data->is_secondary == 1) {
                                                     value="<?= $lp->fvf_main_form_id; ?>"
                                                     data-pqcs1="<?= $lp->pqcs1_uploaded ?>"
                                                     data-pqcs2="<?= $lp->pqcs2_uploaded ?>"
-                                                    data-linked="<?= ($lp->workflow_approve_status == 9 && $lp->pqcs_linked_with) ? 1 : 0 ?>"
+                                                    data-linked="<?= ($lp->workflow_approve_status == 13 && $lp->pqcs_linked_with) ? 1 : 0 ?>"
                                                     >
                                                     <?= $label; ?>
                                                 </option>
@@ -409,6 +410,18 @@ if ($mainform_data->is_secondary == 1) {
                                         <button class="btn btn-primary">Save Linkage</button>
                                     </div>
                                 </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- //@mitesh@14042025#PQCSLinkage -->
+                <div class="col-md-12">
+                    <div class="m-portlet m-portlet--tab bg-white">
+                        <div class="" style="padding: 0px 0px 21px 4%;"> 
+                            <div class=""> 
+                                <div class="form-group">
+                                    <a href="<?= base_url('form_via_form/main/new/upload_excel_new/'.$fvf_main_form_id); ?>" class="btn btn-primary">Sent for acceptance</a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -623,6 +636,7 @@ if ($mainform_data->is_secondary == 1) {
             });
         });
 
+        //@mitesh@14042025#PQCSLinkage
         $('#pqcsForm').on('submit', function (e) {
             e.preventDefault(); // Stop normal form submit
 
@@ -645,6 +659,7 @@ if ($mainform_data->is_secondary == 1) {
 
         });
 
+        //@mitesh@14042025#PQCSLinkage
         if($("#link_pqcs").length)
         {
             $("#link_pqcs").select2({
@@ -653,7 +668,14 @@ if ($mainform_data->is_secondary == 1) {
             });
         }
 
+        //@mitesh@14042025#PQCSLinkage
+        var allowSubmit = false;
         $('form#pqcs_linkage_form').on('submit', function(e){
+            
+            if(allowSubmit){
+                return true;
+            }
+
             var showAlert = false;
             var message = new Set();
 
@@ -695,7 +717,8 @@ if ($mainform_data->is_secondary == 1) {
                     cancelButtonText: 'Cancel'
                 }).then((result) => {
                     if(result.isConfirmed){
-                        $('form')[0].submit();
+                        allowSubmit = true;
+                        $('form#pqcs_linkage_form').submit();
                     }
                 });
             }

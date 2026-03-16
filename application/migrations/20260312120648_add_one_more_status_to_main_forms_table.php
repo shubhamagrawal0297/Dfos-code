@@ -1,12 +1,12 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-
+//@mitesh@14042025#PQCSLinkage
 class Migration_Add_one_more_status_to_main_forms_table extends CI_Migration {
 
     public function up() {
         // Add your migration logic here
         $this->db->query("ALTER TABLE `form_via_form_main_forms`
-            CHANGE COLUMN `workflow_approve_status` `workflow_approve_status` INT NULL DEFAULT '0' COMMENT 'Pending - 0 , Approved - 1 , Rejected - 2 , Draft  - 3 , Sent for Approval - 4, Pending at Approver 1 - 5, Pending at Approver 2 - 6, Master File - 7, Hidden - 8, Linked - 9' AFTER `is_approval_required`;
+            CHANGE COLUMN `workflow_approve_status` `workflow_approve_status` INT NULL DEFAULT '0' COMMENT 'Pending - 0 , Approved - 1 , Rejected - 2 , Draft  - 3 , Sent for Approval - 4, Pending at Approver 1 - 5, Pending at Approver 2 - 6, Master File - 7, Hidden - 8, NPD Master - 9, NPD Draft - 10, NPD QAV - 11, Cloned From Library - 12, Linked - 13' AFTER `is_approval_required`;
         ");
 
         if (!$this->db->field_exists('pqcs_linked_with', 'form_via_form_main_forms')) {
