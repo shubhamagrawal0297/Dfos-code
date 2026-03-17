@@ -608,7 +608,7 @@ Class LocationModel extends CI_Model
         if(empty($arg['status']) || $arg['status'] == ''){
             $this->db->group_by("l.location_id");
         }
-        $this->db->order_by('l.location_id', 'DESC');
+        $this->db->order_by('(CASE WHEN (l.order_sequence = 0 OR l.order_sequence IS NULL) THEN l.location_id ELSE l.order_sequence END)', 'ASC');
         $res = $this->db->get();
 
         // echo $this->db->last_query();exit;
