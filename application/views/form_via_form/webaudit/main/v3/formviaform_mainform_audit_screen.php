@@ -200,7 +200,8 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                                 'main_form' => $main_form->main_form,
                                                 'secondary_forms' => $main_form->secondary_forms,
                                                 'dynamic_labels' => $dynamic_labels,
-                                                'call_from' => 'audit_screen'
+                                                'call_from' => 'audit_screen',
+                                                'linkedPQCSForms' => $linkedPQCSForms //@mitesh17032026#PQCSLinkage
                                             ]); ?>
                                             <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                                         </div>

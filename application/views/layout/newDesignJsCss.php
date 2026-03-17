@@ -284,7 +284,7 @@
         background-color: rgb(240, 11, 68) !important;
         color: #ffffff;
     }
-    /* //@mitesh@14042025#PQCSLinkage */
+    /* //@mitesh@16032026#PQCSLinkage */
     .linked-color {
         background-color: #1e5c8f !important;
         color: #ffffff;

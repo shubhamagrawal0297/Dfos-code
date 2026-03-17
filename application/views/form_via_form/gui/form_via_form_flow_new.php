@@ -1387,7 +1387,7 @@ $this->load->view("layout/header");
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
 
                             return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>'; 
-                        } else if (data == 13) { //@mitesh@14042025#PQCSLinkage
+                        } else if (data == 13) { //@mitesh@16032026#PQCSLinkage
                             return '<button type="button" id="" rel="" class="btn btn-status linked-color">Linked</button>';
                         } 
                         else {
@@ -1518,7 +1518,7 @@ $this->load->view("layout/header");
                 {
                     data: 'upload_excel',
                     render: function(data, type, row) {
-                        //@mitesh@14042025#PQCSLinkage
+                        //@mitesh@16032026#PQCSLinkage
                         if(row.workflow_approve_status !=13)
                         {
                             // console.log('row',row)

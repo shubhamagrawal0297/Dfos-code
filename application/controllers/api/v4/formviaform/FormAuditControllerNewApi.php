@@ -65,6 +65,20 @@ class FormAuditControllerNewApi extends REST_Controller
                 "linked_mainaudit_id" => ""
             );
 
+            //@mitesh17032026#PQCSLinkage - Get PQCS Linked form details
+            if($_SERVER['HTTP_HOST'] == HERO_URL)
+            {
+                $selectedPqcsId = $this->db->query("SELECT a.fvf_main_field_option_id FROM form_via_form_main_audit_answers a WHERE a.fvf_main_audit_id={$fvf_main_audit_id} AND a.fvf_main_field_name='PQCS'")->row();
+                if($selectedPqcsId)
+                {
+                    $linkedPQCSForms = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_name SEPARATOR ', ') AS linked_pqcs_forms FROM form_via_form_main_forms f WHERE f.pqcs_linked_with={$selectedPqcsId->fvf_main_field_option_id}")->row();
+                    if($linkedPQCSForms && $linkedPQCSForms->linked_pqcs_forms)
+                    {
+                        $mainAuditDetail->linked_pqcs_forms = $linkedPQCSForms->linked_pqcs_forms;
+                    }
+                }
+            }
+
             //@gunjan@09102024 - get color against question
             $this->load->model('v3/Form_audit_model');
             $getQuestionColor = $this->Form_audit_model->getQuestionColor($fvf_main_audit_id);

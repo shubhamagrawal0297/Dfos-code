@@ -222,7 +222,7 @@ if ($mainform_data->is_secondary == 1) {
             </div>
 
             <!-- pqcs 2 show-->
-            <div class="row" style="padding-top: 19px;display:block">
+            <div class="row" style="padding-top: 19px;display:<?php if($auditCount>0) { echo "block";} else{ echo "none"; } ?>">
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab bg-white">
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
@@ -354,7 +354,7 @@ if ($mainform_data->is_secondary == 1) {
                         </div>
                     </div>
                 </div>
-                <!-- //@mitesh@14042025#PQCSLinkage -->
+                <!-- //@mitesh@16032026#PQCSLinkage -->
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab bg-white">
                         <div class="" style="padding: 0px 0px 21px 4%;"> 
@@ -414,18 +414,20 @@ if ($mainform_data->is_secondary == 1) {
                         </div>
                     </div>
                 </div>
-                <!-- //@mitesh@14042025#PQCSLinkage -->
+                <!-- //@mitesh@16032026#PQCSLinkage -->
+                <?php if($sentForAcceptance){ ?>
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab bg-white">
                         <div class="" style="padding: 0px 0px 21px 4%;"> 
                             <div class=""> 
                                 <div class="form-group">
-                                    <a href="<?= base_url('form_via_form/main/new/upload_excel_new/'.$fvf_main_form_id); ?>" class="btn btn-primary">Sent for acceptance</a>
+                                    <a target="_blank" href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="btn btn-primary"><?=$sentForAcceptance->title?></a>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                <?php } ?>
             </div>
             <?php
             }
@@ -636,7 +638,7 @@ if ($mainform_data->is_secondary == 1) {
             });
         });
 
-        //@mitesh@14042025#PQCSLinkage
+        //@mitesh@16032026#PQCSLinkage
         $('#pqcsForm').on('submit', function (e) {
             e.preventDefault(); // Stop normal form submit
 
@@ -659,7 +661,7 @@ if ($mainform_data->is_secondary == 1) {
 
         });
 
-        //@mitesh@14042025#PQCSLinkage
+        //@mitesh@16032026#PQCSLinkage
         if($("#link_pqcs").length)
         {
             $("#link_pqcs").select2({
@@ -668,7 +670,7 @@ if ($mainform_data->is_secondary == 1) {
             });
         }
 
-        //@mitesh@14042025#PQCSLinkage
+        //@mitesh@16032026#PQCSLinkage
         var allowSubmit = false;
         $('form#pqcs_linkage_form').on('submit', function(e){
             

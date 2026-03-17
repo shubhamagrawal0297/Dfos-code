@@ -5460,7 +5460,24 @@ class FormViaFormMainQuestionController extends CI_Controller
         // {
         //@gunjan@24062024-Get linked form id and check if audit is done against linked form or not
         $form_via_form_main_form = $this->db->query("SELECT *  FROM form_via_form_main_forms WHERE fvf_main_form_id =$formId ")->row();
+        
+        //@mitesh17032026#PQCSLinkage
+        if($form_via_form_main_form->module_id != $this->module_id)
+        {
+            if($this->selected_theme == 2)
+            {
+                $redirectionUrl = 'admin/dashboard/new?clear=1';
+            }
+            else
+            {
+                $redirectionUrl = 'admin/dashboard?clear=1';
+            }
 
+            redirect(site_url($redirectionUrl));
+
+            //$url = site_url('admin/module/dashboard/selection').'?module_id='.$form_via_form_main_form->module_id;
+            //redirect($url);
+        }
         $is_informationform = $form_via_form_main_form->is_informationform; 
         $module_id = $form_via_form_main_form->module_id;
         $company_id = $form_via_form_main_form->company_id;
@@ -5476,7 +5493,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $assignPQCS = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->result();
         $modDept = $assignPQCS[0]->module_department;
         // @maulik@06092024 - hide standard excel upload div in hero url
-        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->result();
+        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
         $user = "Select department from users where user_id = ".$this->user_id;
         $user = $this->db->query($user)->row();
@@ -5492,7 +5509,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             'mainFormAuditCount' => $getMainFormAuditCount,
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
-            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status,
+            'workflowApproveStatus' => $workflowApproveStatus->workflow_approve_status,
             'department' => $this->department,
             'form_data'=>$form_via_form_main_form
         ];
@@ -5586,6 +5603,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // print_r($data['link_pqcs']);
                 // print_r($linkedPqcs);
                 // die;
+
+                if($workflowApproveStatus->workflow_approve_status != 4)
+                {
+                    $data['sentForAcceptance'] = $this->Sitefunction->fetchDataSingleRow(
+                        "modules_url",
+                        "module_id = " . $this->module_id . " AND FIND_IN_SET(4, is_button_location) > 0 AND title='Send for Acceptance'"
+                    );
+                }
             }
         }
 
@@ -10025,13 +10050,47 @@ ORDER BY f1.module_id ASC";
 
     public function pqcsConfirmation()
     {
+        $status = false;
+        $message = 'Generate name details are not found! Please check and try again';
+        
         $formId = $this->input->post('fvf_main_form_id');
         $confirmation = $this->input->post('pqcs_confirmation');
 
-        $this->db->where('fvf_main_form_id',$formId);
-        $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
+        //Call Generate Name API here - //@mitesh17032026#PQCSLinkage
+        $generateNameUrl = $this->Sitefunction->fetchDataSingleRow(
+                "modules_url",
+                "module_id = " . $this->module_id . " AND FIND_IN_SET(4, is_button_location) > 0 AND title='Generate Name'"
+            );
+        
+        if($generateNameUrl && $generateNameUrl->url)
+        {
+            // ini_set('display_errors', 1);
+            $url = $generateNameUrl->url;
+            $url = str_replace('{module_id}', $this->module_id, $url);
+            $url .= (strpos($url, '?') !== false ? '&' : '?') . 'form_id=' . $formId;
 
-        $this->session->set_flashdata('success', 'PQCS confirmation has been completed successfully.');
+            $ch = curl_init();
+
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_VERBOSE, true);
+
+            $response = curl_exec($ch);
+           
+            $curl_error = curl_error($ch);
+            curl_close($ch);
+            if ($curl_error) {
+                $message = "There is issue with Generate name (".$curl_error.")";
+            } else {
+                $status = true;
+                $this->db->where('fvf_main_form_id',$formId);
+                $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
+                
+                $message = "PQCS confirmation has been completed successfull along with generate name.";
+            }
+        }
+
+        $this->session->set_flashdata($status?'success':'error', $message);
         $url = site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId;
         redirect($url);
     }

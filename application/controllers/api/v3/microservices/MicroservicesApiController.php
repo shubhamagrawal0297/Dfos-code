@@ -282,13 +282,25 @@ class MicroservicesApiController extends REST_Controller
     {
         ini_set('display_errors', 1);
         $moduleId = $_GET['module_id']; //Get module Id
+
+        $formId = $_GET['form_id']; //Get form Id //@mitesh17032026#PQCSLinkage
+
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
         $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
         // Get information forms of module
+
+        //@mitesh17032026#PQCSLinkage
+        $whereCondition = "f.module_id = '" . $moduleId . "' and f.is_informationform='1' ";
+        if($formId)
+        {
+            $whereCondition.= " and f.linked_main_form = $formId ";
+        }
+       
         $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '" . $moduleId . "' and f.is_informationform='1' 
+        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE  $whereCondition   
         and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
+        
         if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
             if ($form_ids) {
@@ -320,7 +332,12 @@ class MicroservicesApiController extends REST_Controller
                         // Fetch data to check if form name already exists
                         $checkFormName = $this->Sitefunction->fetchData(
                             "form_via_form_main_forms",
-                            array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
+                            array(
+                                "fvf_main_form_name" => $formName, 
+                                "clone_reference_id" => 0,//@mitesh@17032026#PQCSLinkage - reset clone_reference_id to 0 
+                                "module_id" => $moduleId, 
+                                "deleted_at" => "0000-00-00 00:00:00"
+                            ), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
                             "fvf_main_form_name"
                         );
 

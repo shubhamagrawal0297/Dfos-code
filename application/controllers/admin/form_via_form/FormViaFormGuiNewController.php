@@ -270,7 +270,7 @@ class FormViaFormGuiNewController extends CI_Controller
                 "upload_excel" => true, //@pravesh@12062024 - Upload excel
                 "is_schedule_node_connected" => $isScheduleNodeConnected ? true : false, // // @Maulik@17062024 - check if schedule node is connected
                 "is_sendtomaster" => $value->is_sendtomaster, // @Maulik@18122024 -##issendtomaster
-                "pqcs_linked_with" => $value->pqcs_linked_with //@mitesh@14042025#PQCSLinkage
+                "pqcs_linked_with" => $value->pqcs_linked_with //@mitesh@16032026#PQCSLinkage
             );
 
             //@kiran@23052024#informationForm

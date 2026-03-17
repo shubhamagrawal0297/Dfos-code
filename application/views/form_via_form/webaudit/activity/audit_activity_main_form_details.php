@@ -101,6 +101,12 @@ if (!empty($main_form)) {
                     <br>
                 <?php }
                 ?>
+                <?php 
+                //@mitesh17032026#PQCSLinkage
+                if (isset($main_form->lastAuditData->linked_pqcs_forms) && $main_form->lastAuditData->linked_pqcs_forms) { ?>
+                    <strong><?= 'Linked PQCS ' ?></strong> <?= $main_form->lastAuditData->linked_pqcs_forms ?>
+                    <br>
+                <?php } ?>
             </span>
             <?php
             if ($main_form->activity_tabstatus_code) {
