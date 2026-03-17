@@ -227,6 +227,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
 
     //@kiran@16032026#secondaryformopenurl - Secondary form should also access via open url
     public function openUrlFormFieldsNew($fvf_main_form_id){
+        $this->session->unset_userdata('is_open_audit');
         $id = strip_tags($this->input->get('id'));
         if(!$fvf_main_form_id || !$id){
             return false;
