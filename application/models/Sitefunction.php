@@ -483,7 +483,11 @@ class SiteFunction extends CI_Model
         $tablename = 'table_' . $table;
         $this->db->select('*');
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
-        $res_login = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -499,7 +503,11 @@ class SiteFunction extends CI_Model
         if ($fieldname2 != null && $id2 != null) {
             $this->db->where($fieldname2, $id2);
         }
-        $res = $this->db->get($this->$tablename)->row();
+        if(property_exists($this, $tablename)){
+            $res = $this->db->get($this->$tablename)->row();
+        }else{
+            $res = $this->db->get($table)->row();
+        }
         return $res;
     }
 
@@ -509,7 +517,11 @@ class SiteFunction extends CI_Model
         $this->db->where($fieldname, $id);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->select('*');
-        $res_login = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -542,7 +554,7 @@ class SiteFunction extends CI_Model
 
     function tableFieldList($table_name = "")
     {
-
+        
         if ($this->db->table_exists($table_name)) {
             $fields = $this->db->list_fields($table_name);
             return $fields;
@@ -556,7 +568,14 @@ class SiteFunction extends CI_Model
         $this->db->where($fieldname, $id);
         $this->db->where("deleted_at !=", "0000-00-00 00:00:00");
         $this->db->select('*');
-        $res_login = $this->db->get($this->$tablename);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $res_login = $this->db->get($this->$tablename);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -583,7 +602,14 @@ class SiteFunction extends CI_Model
 
         $tablename = 'table_' . $table;
         $this->db->set($data);
-        $this->db->insert($this->$tablename, $data);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $this->db->insert($this->$tablename, $data);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $this->db->insert($table, $data);
+        }
         return $this->db->insert_id();
     }
 
@@ -606,7 +632,15 @@ class SiteFunction extends CI_Model
 
         $tablename = 'table_' . $table;
         $this->db->where($id_field_name, $id);
-        $this->db->update($this->$tablename, $data);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $this->db->update($this->$tablename, $data);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $this->db->update($table, $data);
+        }
+        //$this->db->update($this->$tablename, $data);
         return true;
     }
 
@@ -614,7 +648,15 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table;
         $this->db->where($id_field_name, $id);
-        return $this->db->delete($this->$tablename);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            return $this->db->delete($this->$tablename);
+        } else {
+            // Use the tablename directly for dynamic tables
+            return $this->db->delete($table);
+        }
+        //return $this->db->delete($this->$tablename);
     }
 
     //@mitesh@14072025
@@ -625,8 +667,15 @@ class SiteFunction extends CI_Model
         $updateData = [
             'deleted_at'=>date("Y-m-d H:i:s")
         ];
-
-        $this->db->update($this->$tablename,$updateData);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $this->db->update($this->$tablename, $updateData);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $this->db->update($table, $updateData);
+        }
+        //$this->db->update($this->$tablename,$updateData);
 
         return $this->db->affected_rows();
     }
@@ -635,7 +684,15 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table;
         $this->db->where($fieldname, $id);
-        $res = $this->db->get($this->$tablename)->row();
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $res = $this->db->get($this->$tablename)->row();
+        } else {
+            // Use the tablename directly for dynamic tables
+            $res = $this->db->get($table)->row();
+        }
+        //$res = $this->db->get($this->$tablename)->row();
         return $res;
     }
 
@@ -647,7 +704,15 @@ class SiteFunction extends CI_Model
             $this->db->where($fieldname2 . "!=", $id2);
         }
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
-        $res = $this->db->get($this->$tablename)->row();
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $res = $this->db->get($this->$tablename)->row();
+        } else {
+            // Use the tablename directly for dynamic tables
+            $res = $this->db->get($table)->row();
+        }
+        //$res = $this->db->get($this->$tablename)->row();
         return $res;
     }
 
@@ -663,7 +728,11 @@ class SiteFunction extends CI_Model
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $company_id);
         $this->db->where("site_id", $site_id);
-        $res = $this->db->get($this->$tablename)->row();
+        if (property_exists($this, $tablename)) {
+            $res = $this->db->get($this->$tablename)->row();
+        } else {
+            $res = $this->db->get($table)->row();
+        }
         return $res;
     }
 
@@ -953,7 +1022,11 @@ class SiteFunction extends CI_Model
         if ($fields) {
             $this->db->select($fields);
         }
-        $result = $this->db->get_where($this->$tablename, $data);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $data);
+        }else{
+            $result = $this->db->get_where($table, $data);
+        }
         //echo $this->db->last_query();die();
         return $result->result();
     }
@@ -967,8 +1040,12 @@ class SiteFunction extends CI_Model
         if ($orderByKey && $orderByValue) {
             $this->db->order_by($orderByKey, $orderByValue);
         }
-
-        $result = $this->db->get_where($this->$tablename, $data);
+        
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $data);
+        }else{
+            $result = $this->db->get_where($table, $data);
+        }
         // echo $this->db->last_query();die();
         return $result->result();
     }
@@ -996,7 +1073,11 @@ class SiteFunction extends CI_Model
     public function getTableRowCount($table, $where)
     {
         $tablename = 'table_' . $table;
-        $result = $this->db->get_where($this->$tablename, $where);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $where);
+        }else{
+            $result = $this->db->get_where($table, $where);
+        }
         return $result->num_rows();
     }
 
@@ -1010,7 +1091,11 @@ class SiteFunction extends CI_Model
             $this->db->or_where("FIND_IN_SET('$recordId',$findInSetColumn) > 0");
         }
         $this->db->group_end();
-        $result = $this->db->get_where($this->$tablename, $where);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $where);
+        }else{
+            $result = $this->db->get_where($table, $where);
+        }
         return $result->num_rows();
     }
 
@@ -1024,7 +1109,11 @@ class SiteFunction extends CI_Model
             $this->db->select($fields);
         }
         $this->db->where_in($data['field'], $data['value']);
-        $result = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get($this->$tablename);
+        }else{
+            $result = $this->db->get($table);
+        }
         return $result->result();
     }
 
@@ -1039,7 +1128,11 @@ class SiteFunction extends CI_Model
             $findInSetColumn = $findInSet['column'];
             $this->db->where("FIND_IN_SET('$findInSetID',$findInSetColumn) > 0");
         }
-        $result = $this->db->get_where($this->$tablename, $data);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $data);
+        }else{
+            $result = $this->db->get_where($table, $data);
+        }
         if ($result->num_rows() > 0) {
             return $result->row();
         } else {
@@ -1690,7 +1783,11 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table;
         $this->db->select('*');
-        $res_login = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -1701,7 +1798,11 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table_name;
         $this->db->select($data);
-        $this->db->from($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $this->db->from($this->$tablename);
+        }else{
+            $this->db->from($table_name);
+        }
         $this->db->where($column_name, $column_value);
         // $this->db->where("deleted_at","0000-00-00 00:00:00");
         if (!empty($condition_array)) {
@@ -1732,8 +1833,11 @@ class SiteFunction extends CI_Model
             $this->db->where($where);
             $this->db->limit(10);
         }
-        $res_login = $this->db->get($this->$tablename);
-
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
