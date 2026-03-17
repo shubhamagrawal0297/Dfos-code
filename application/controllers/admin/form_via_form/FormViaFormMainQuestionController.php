@@ -6399,6 +6399,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //start@mitesh@18082025#PQCS_Create_Checksheet - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
                 //Get all the question which fvf_main_question_specification_fifth (Question Specification 5th) contains "CTQ/CTP"
 
+                /* Code commented on 16-03-2026 - It will prevent dynamic checksheet generation part
                 //CTQ
                 $questions = $this->db->query($this->getCtpCtqQuery($fvf_main_form_id,'CTQ'))->result_array();
                 $this->createCheckSheetCTPCTQ($fvf_main_form_id, $questions, 'CTQ');
@@ -6417,6 +6418,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $update_qr = array("is_pqcs_processed" => 1);
                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_qr);
+                */
                 
                 // Commit transaction
                 $this->db->trans_complete();
@@ -9362,6 +9364,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     function bulk_run_legacy_data()
     {
+        echo "<h3>Unauthorized Access</h3>";
+        die;
+
         if (empty($this->module_id)) {
             echo "Module ID is missing";
             die;

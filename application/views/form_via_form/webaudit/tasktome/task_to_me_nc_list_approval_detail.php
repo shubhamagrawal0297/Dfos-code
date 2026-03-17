@@ -184,7 +184,7 @@ padding-right: 142.8625px !important;
 						if(in_array($modDept, [2]))
 						{
 							?>
-							<a style="float: right;margin-bottom: 25px;" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+							<a style="float: right;margin-bottom: 25px;" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
 							<?php
 						}
 					}

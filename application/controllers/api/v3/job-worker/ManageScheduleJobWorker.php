@@ -253,4 +253,44 @@ class ManageScheduleJobWorker extends REST_Controller {
 
         echo "<br>Done";
     }
+
+    function getMissedSchedules()
+    {
+        //@mitesh@17022026#CustomQueryTable
+        $query = $this->Sitefunction->fetchDataSingleRow('custom_query',['id'=>2])->query_string;
+        $query = $this->db->query($query);
+        return $query->result_array();
+    }
+
+    public function processMissedSchedules_get()
+    {
+        try {
+            set_time_limit(0);
+            ini_set('memory_limit', '-1');
+
+            $missedSchedules = $this->getMissedSchedules();
+
+            if (empty($missedSchedules)) {
+                log_message('info', 'No missed schedules found');
+                echo "No missed schedules found";
+                die;
+            }
+
+            $batchSize = 50;
+            $chunks = array_chunk($missedSchedules, $batchSize);
+
+            foreach ($chunks as $chunk) {
+                $scheduleId = array_column($chunk, 'schedule_id');
+                $this->process_schedules($scheduleId);
+            }
+
+            log_message('info', 'All missed schedules processed successfully');
+            echo "All missed schedules are processed";
+            die;
+        } catch (Throwable $e) {
+            log_message('error', 'FVF_Schedule_Combined Error: ' . $e->getMessage());
+            echo "Error: " . $e->getMessage();
+            die;
+        }
+    }
 }

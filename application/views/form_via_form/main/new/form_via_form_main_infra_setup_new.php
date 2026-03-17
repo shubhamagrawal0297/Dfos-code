@@ -154,32 +154,36 @@ $this->load->view("layout/header");
 
                         <!-- #proxyDate@maulik10072024 - add option for month and date in proxy date -->
                         <div class="col-md-12 mt-3">
-                            <div class="form-group">
-                                <!-- <label class="form-label"> Proxy Date </label> -->
-                                <label class="m-checkbox m-checkbox--brand">
-                                    <input type="checkbox" value="1" class="checkbox" id="is_fvf_main_proxydate" name="is_fvf_main_proxydate" <?=($mainform_data->is_fvf_main_proxydate != 0) ? "checked": ''; ?>>
-                                    Enable Proxy Date
-                                    <span></span>
-                                </label>
-                                <input class="form-control m-input" type="text" name="fvf_main_proxydate_question" value="<?=$mainform_data->fvf_main_proxydate_question;?>" placeholder="Proxy Date Question">
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group mb-0">
-                                <div class="m-radio-inline proxy_options mt-2 ml-4" id="proxy_options" name="proxy_options" style="<?php if ($mainform_data->is_fvf_main_proxydate == 0) {echo 'display:none;';} ?> float:left">
-                                    <label class="m-radio">
-                                        <input type="radio" name="is_enable_proxy" id="is_enable_month" value="1" <?=($mainform_data->is_fvf_main_proxydate == 1) ? "checked": ''; ?> >
-                                        Enable Month
-                                        <span></span>
-                                    </label>
-                                    <label class="m-radio">
-                                        <input type="radio" name="is_enable_proxy" id="is_enable_date" value="2" <?=($mainform_data->is_fvf_main_proxydate == 2) ? "checked": ''; ?>>
-                                        Enable Date
+                            <div class="col-md-12 row">
+                                <div class="col-md-6 pl-0">
+                                    <label class="m-checkbox m-checkbox--brand">
+                                        <input type="checkbox" value="1" class="checkbox" id="is_fvf_main_proxydate" name="is_fvf_main_proxydate" <?=($mainform_data->is_fvf_main_proxydate != 0) ? "checked": ''; ?>>
+                                        Enable Proxy Date
                                         <span></span>
                                     </label>
                                 </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-0">
+                                        <div class="m-radio-inline proxy_options mt-2 ml-4" id="proxy_options" name="proxy_options" style="<?php if ($mainform_data->is_fvf_main_proxydate == 0) {echo 'display:none;';} ?> float:left">
+                                            <label class="m-radio">
+                                                <input type="radio" name="is_enable_proxy" id="is_enable_month" value="1" <?=($mainform_data->is_fvf_main_proxydate == 1) ? "checked": ''; ?> >
+                                                Enable Month
+                                                <span></span>
+                                            </label>
+                                            <label class="m-radio">
+                                                <input type="radio" name="is_enable_proxy" id="is_enable_date" value="2" <?=($mainform_data->is_fvf_main_proxydate == 2) ? "checked": ''; ?>>
+                                                Enable Date
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <input class="form-control m-input" type="text" name="fvf_main_proxydate_question" value="<?=$mainform_data->fvf_main_proxydate_question;?>" placeholder="Proxy Date Question">
                             </div>
                         </div>
+                        
                         <!-- end#proxyDate@maulik -->               
                         <div class="col-md-3 mt-3">
                             <div class="form-group">
@@ -522,13 +526,12 @@ $this->load->view("layout/header");
 <!-- #proxyDate@maulik10072024 - add option for month and date in proxy date -->
 <script type="text/javascript">
     $("#is_fvf_main_proxydate").change(function(){
-        // $(".proxy_options").toggle();
         if ($(this).prop('checked')) {
-            $(this).closest('.form-group').find('.proxy_options').show(); //@Maulik@11062024 - show value and alphanumeric radio buttons
-            $(this).closest('.form-group').find('.proxy_options input[type=radio]:first').prop("checked", true); //@Maulik@11062024 - mark checked default
+            $('.proxy_options').show();
+            $('.proxy_options input[type=radio]:first').prop("checked", true);
         } else {
-            $(this).closest('.form-group').find('.proxy_options').hide();
+            $('.proxy_options').hide();
         }
-    })
+    });
 </script>
 <!-- end#proxyDate@maulik -->
