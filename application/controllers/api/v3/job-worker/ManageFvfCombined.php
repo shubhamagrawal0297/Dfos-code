@@ -144,9 +144,24 @@ class ManageFvfCombined extends REST_Controller {
                     //echo "multiple options: {$q_option_id}\n";
                     log_message('info', "FVF_Combined: multiple options: {$q_option_id}");
                     $options_list = $this->get_options_data_multiple($q_option_id);
-                    foreach ($options_list as $opt) {
-                        $merged = array_merge($row, $opt);
-                        $data_to_insert[] = $merged;
+
+                    //@mitesh@17032026#FvfCombinedCheckboxAnsType-Option id should be passed in comma seperated only, instead of creating seperate row in fvf_combined
+                    if($row['question_type'] == 'Checkbox'){
+                        $optionIds = '';
+                        foreach ($options_list as $opt) {
+                            $optionIds .= $opt['question_option_id'].',';
+                        }
+                        $optionIds = rtrim($optionIds, ',');
+                        $row['question_option_id'] = $optionIds;
+                        $row['answer_option_value'] = $optionIds;
+                        $data_to_insert[] = $row;
+                    }
+                    else
+                    {
+                        foreach ($options_list as $opt) {
+                            $merged = array_merge($row, $opt);
+                            $data_to_insert[] = $merged;
+                        }
                     }
                 } else {
                     try {
