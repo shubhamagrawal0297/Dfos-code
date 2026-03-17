@@ -26,13 +26,14 @@
             </div>
             <div class="m-portlet__body">
                 <div class="m-portlet__body">
+                    <p style="font-size: 12px;color: #000;" ><b>Note</b> : You can reorder the machine sequence in the list using drag and drop, and the updated order will be reflected on the Production Planning screen of the Machine Manager</p>
                     <div class="section-list-container sortable-sections">
                         <table id="sections" class="table">
                             <?php foreach ($resource_list as $key => $value) : ?>
                                 <div class="section-name">
                                     <a href="javascript:void(0);">
                                         <li class="section" id="<?= $value->location_id; ?>" data-section-id="<?= $value->location_id ?>" data-main-form-id="<?= $value->module_id ?>" sort="<?= $value->order_sequence ? $value->order_sequence : $value->location_id; ?>">
-                                            <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" width="30px;" />
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg"  />
                                             <strong><?= $value->location_name ?></strong>
                                         </li>
                                     </a>
@@ -60,8 +61,8 @@
 <?php $this->load->view("layout/newDesignJsCss");?>
 <style>
     .section-list-container .section-name, .section-list-container .questions-name{
-        padding: 6px 10px;
-        margin-bottom: 6px;
+        /* padding: 6px 10px; */
+        /* margin-bottom: 6px; */
     }
 </style>
 
