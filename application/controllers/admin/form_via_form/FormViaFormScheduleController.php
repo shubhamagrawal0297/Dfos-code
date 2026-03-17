@@ -1744,7 +1744,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $this->db->select("*");
                 $this->db->from("form_via_form_schedule_intervals");
                 $this->db->where("fvf_schedule_id", $fvf_schedule_id);
-                $this->db->where("user_id", $user_id);
+                $this->db->where("FIND_IN_SET($user_id, user_id)");
                 $this->db->order_by("id", "DESC");
                 $this->db->limit(1);
                 $last_entry = $this->db->get()->row();

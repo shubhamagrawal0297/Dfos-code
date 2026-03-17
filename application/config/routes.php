@@ -4002,5 +4002,8 @@ $route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worke
 
 // @Nilesh@16032026#-machine order preview module base
 $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
+//@kiran@16032026#secondaryformopenurl - Secondary form should also access via open url
+$route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewController/openUrlFormFieldsNew/$1";
+
 ?>
 
