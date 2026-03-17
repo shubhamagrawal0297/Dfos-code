@@ -238,6 +238,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
         $baseformurl = null;
         $baseformurl = $formData->fvf_main_form_id."?module_id=".$formData->module_id."&linked_mainaudit_id=".$id;
         $baseformurl = base64_encode($baseformurl);
+        $baseformurl = str_replace("/", "_", $baseformurl);//Base64 encode url contains / so replace with _
         $url = site_url().'admin/web/formviaform/main/formfields/'.$baseformurl.'?is_open_url=1';
         redirect($url);
     }
