@@ -106,8 +106,9 @@
             'is_clone_call' => isset($is_clone_icon) ? $is_clone_icon : false,
             'is_audit_edit' => isset($is_audit_edit) ? $is_audit_edit : 0,
             'show_save_as_draft' => isset($show_save_as_draft) ? $show_save_as_draft : false,
-            'question_count' => $question_count
+            'question_count' => $question_count,
             // Add any other variables used in the question loop
+            'department_list' => $departments
         ];
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_question_item', $question_data);
         //end@kiran
@@ -153,3 +154,32 @@
     ?>
 </script>
 <!-- /.Section Question Div -->
+
+<!-- @bhavesh@16032026 @departmentwise @nc - always define this function regardless of isNotAudited flag -->
+<script>
+    function getTaskUsersByDepartment(element) {
+        var questionId = element.getAttribute('question_id');
+        var selectedDepartment = element.value;
+        // Parse uniqueSectionCount and uniqueQuestionCount from element id
+        // id format: select_task_department_id_{questionId}_{uniqueSectionCount}_{uniqueQuestionCount}
+        var idParts = element.id.split('_');
+        var uniqueSectionCount = idParts[idParts.length - 2];
+        var uniqueQuestionCount = idParts[idParts.length - 1];
+        var taskResponsibilitySelect = document.getElementById('select_task_responsibility_id_' + questionId + '_' + uniqueSectionCount + '_' + uniqueQuestionCount);
+        if (!taskResponsibilitySelect) return;
+        taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>--- Select ---</option>';
+        if (selectedDepartment) {
+            // responsibility_list is a flat array of user objects, each with a 'department' property
+            var allUsers = <?= json_encode($responsibility_list); ?>;
+            var filteredUsers = allUsers.filter(function(user) {
+                return user.department == (selectedDepartment == 'NA' ? '' : selectedDepartment);
+            });
+            filteredUsers.forEach(function(user) {
+                var optionElement = document.createElement('option');
+                optionElement.value = user.user_id;
+                optionElement.textContent = user.name;
+                taskResponsibilitySelect.appendChild(optionElement);
+            });
+        }
+    }
+</script>

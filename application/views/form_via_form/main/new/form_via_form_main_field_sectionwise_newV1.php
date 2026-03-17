@@ -2370,12 +2370,23 @@ if (!$isQuestionCreationAvailable):
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                             <label class="round-switch">
-                                                                                                                <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
+                                                                                                                <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?> class="is_nc_flag">
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </span>
                                                                                                         &nbsp; NC &nbsp;&nbsp;&nbsp;
                                                                                                     </div>
+                                                                                                    <span class="department_wise_nc col-md-3 border" <?= (isset($qvalue) && $qvalue->is_nc_flag == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                                                                        <div class="">
+                                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                                <label class="round-switch">
+                                                                                                                    <input type="checkbox" name="is_department_wise_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_department_wise_nc == 1) ? "checked" : ''; ?>>
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </span>
+                                                                                                            &nbsp; Department Wise NC &nbsp;&nbsp;&nbsp;
+                                                                                                        </div>
+                                                                                                    </span>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                             <label class="round-switch">
@@ -6438,12 +6449,23 @@ if (!$isQuestionCreationAvailable):
                                                                                 <div class="col-md-3 border">
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                         <label class="round-switch">
-                                                                                            <input type="checkbox" name="is_question_nc" value="1">
+                                                                                            <input type="checkbox" name="is_question_nc" value="1" class="is_nc_flag">
                                                                                             <span></span>
                                                                                         </label>
                                                                                     </span>
                                                                                     &nbsp; NC &nbsp;&nbsp;&nbsp;
                                                                                 </div>
+                                                                                <span class="department_wise_nc col-md-3 border" style="display: none">
+                                                                                    <div class="">
+                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                            <label class="round-switch">
+                                                                                                <input type="checkbox" name="is_department_wise_nc" value="1">
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </span>
+                                                                                        &nbsp; Department Wise NC &nbsp;&nbsp;&nbsp;
+                                                                                    </div>
+                                                                                </span>
 
 
                                                                                 <div class="col-md-3 border">
@@ -9235,6 +9257,16 @@ if (!$isQuestionCreationAvailable):
         } else {
             $(this).parents('.modalBodyContent').find('.externalViewOptions').hide();
             $(this).parents('.modalBodyContent').find('.externalViewOptions').find('input').prop('checked', false);
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').hide();
+        }
+    });
+    $(document).on('click', '.is_nc_flag', function() {
+        if ($(this).prop('checked')) {
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').show();
+            // $(this).parents('.modalBodyContent').find('.externalViewOptions').css('display','block');
+        } else {
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').hide();
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').find('input').prop('checked', false);
         }
     });
 </script>

@@ -1126,6 +1126,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'drilldown_api' => $postData['drilldown_api'] ?? NULL,
                 'drilldown_relational_qn_id' => $postData['drilldown_relational_qn_id'] ?? NULL,
                 'is_nc_flag' => isset($postData['is_question_nc']) ? 1 : 0,
+                'is_department_wise_nc' => isset($postData['is_department_wise_nc']) ? 1 : 0,   //@bhavesh@17032026 - Department Wise NC
                 'is_nc_hold' => isset($postData['is_nc_hold']) ? 1 : 0,
                 'is_answer_remark' => isset($postData['is_question_remark']) ? 1 : 0,
                 'is_answer_remark_required' => isset($postData['is_answer_remark_required']) ? 1 : 0,

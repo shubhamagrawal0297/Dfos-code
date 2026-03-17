@@ -1786,6 +1786,32 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                         <!-- Normal Div (Without Action Node) -->
                         <div class="action-div-normal">
+                            <!-- @bhavesh@16032026 @departmentwise @nc -->
+                            <?php if($value->is_department_wise_nc == 1) { ?>
+                            <div class="mb-3" id="task_dept_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                                <label class="form-label">Department</label>
+                                <select
+                                    name="task_department_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
+                                    class="required_input form-control ncdept_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
+                                    question_id="<?= $value->fvf_main_field_id; ?>"
+                                    id="select_task_department_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-department-wise-nc="<?= $value->is_department_wise_nc ?>"
+                                    required>
+                                    <option value="" selected disabled>--- Select ---</option>
+                                    <?php
+                                    foreach ($department_list as $keyRes => $dept) {
+                                    ?>
+                                        <option
+                                            value="<?= $dept; ?>"
+                                            <?= $dept == $taskResponsibleId ? 'selected' : '' ?>>
+                                            <?= $dept; ?>
+                                        </option>
+                                    <?php
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+                            <?php } ?>
                             <div class="mb-3" id="task_res_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                                 <label class="form-label">Task Responsibility</label>
                                 <select
@@ -1797,14 +1823,16 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     required>
                                     <option value="" selected disabled>--- Select ---</option>
                                     <?php
-                                    foreach ($responsibility_list as $keyRes => $value_res) {
-                                    ?>
-                                        <option
-                                            value="<?= $value_res->user_id; ?>"
-                                            <?= $value_res->user_id == $taskResponsibleId ? 'selected' : '' ?>>
-                                            <?= $value_res->name; ?>
-                                        </option>
-                                    <?php
+                                    if($value->is_department_wise_nc == 0) {
+                                        foreach ($responsibility_list as $keyRes => $value_res) {
+                                        ?>
+                                            <option
+                                                value="<?= $value_res->user_id; ?>"
+                                                <?= $value_res->user_id == $taskResponsibleId ? 'selected' : '' ?>>
+                                                <?= $value_res->name; ?>
+                                            </option>
+                                        <?php
+                                        }
                                     }
                                     ?>
                                 </select>
@@ -2058,6 +2086,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             }
         }, 200); // Delay to ensure DOM is ready (increase if needed)
     });
+
 </script>
 <?php endif; ?>
 <!-- end@mitesh@24022026#NotAuditedButton -->
