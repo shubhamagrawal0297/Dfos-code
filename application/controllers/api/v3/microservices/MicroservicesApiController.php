@@ -320,7 +320,12 @@ class MicroservicesApiController extends REST_Controller
                         // Fetch data to check if form name already exists
                         $checkFormName = $this->Sitefunction->fetchData(
                             "form_via_form_main_forms",
-                            array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
+                            array(
+                                "fvf_main_form_name" => $formName,
+                                "clone_reference_id" => 0,//@mitesh@17032026#PQCSLinkage - It should not check for clonned form 
+                                "module_id" => $moduleId,
+                                "deleted_at" => "0000-00-00 00:00:00"
+                            ), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
                             "fvf_main_form_name"
                         );
 
