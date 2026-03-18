@@ -1778,6 +1778,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //@kiran@04022026
 
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
 
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
