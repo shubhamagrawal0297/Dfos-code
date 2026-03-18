@@ -596,6 +596,11 @@
         .hide-on-mobile {
             display: none !important;
         }
+
+        .btn-custom-dg{
+            line-height: 1.25 !important;
+            padding: 0.75rem 2rem !important;
+        }
     }
     /* end */
 </style>
