@@ -1656,6 +1656,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             //end@kiran@04022026
 
             "is_not_audited",//@mitesh@02032026#NotAuditedButton
+            "is_department_wise_nc",//@bhavesh@18032026#DepartmentWiseNC
+            "is_multi_nc_user_selection",//@bhavesh@18032026#MultiNCUserSelection
         );
 
 
