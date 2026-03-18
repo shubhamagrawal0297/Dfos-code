@@ -1787,7 +1787,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <!-- Normal Div (Without Action Node) -->
                         <div class="action-div-normal">
                             <!-- @bhavesh@16032026 @departmentwise @nc -->
-                            <?php if($value->is_department_wise_nc == 1) { ?>
+                            <?php if($value->is_department_wise_nc == 1 && $value->is_nc_flag == 1) { ?>
                             <div class="mb-3" id="task_dept_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                                 <label class="form-label">Department</label>
                                 <select
@@ -1795,7 +1795,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     class="required_input form-control ncdept_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
                                     question_id="<?= $value->fvf_main_field_id; ?>"
                                     id="select_task_department_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                    style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-department-wise-nc="<?= $value->is_department_wise_nc ?>"
+                                    style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-multi-user-nc="<?= $value->is_multi_nc_user_selection ?>"
                                     required>
                                     <option value="" selected disabled>--- Select ---</option>
                                     <?php
@@ -1815,14 +1815,22 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             <div class="mb-3" id="task_res_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                                 <label class="form-label">Task Responsibility</label>
                                 <select
-                                    name="task_responsibility_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
+                                    <?php if($value->is_multi_nc_user_selection == 1) { ?> 
+                                        name="task_responsibility_multi_user[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>][]"    
+                                    <?php } else { ?>
+                                        name="task_responsibility_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"    
+                                    <?php } ?>
                                     class="required_input form-control ncusers_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
                                     question_id="<?= $value->fvf_main_field_id; ?>"
                                     id="select_task_responsibility_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                    style="width: 100%;"
+                                    style="width: 100%;" <?= $value->is_multi_nc_user_selection == 1 ? 'multiple' : ''; ?>
                                     required>
-                                    <option value="" selected disabled>--- Select ---</option>
-                                    <?php
+                                    <?php if($value->is_multi_nc_user_selection == 1) { ?>
+                                        <option value="0">All</option> <?php 
+                                    } else { ?>
+                                        <option value="" selected disabled>--- Select ---</option> <?php 
+                                    } 
+
                                     if($value->is_department_wise_nc == 0) {
                                         foreach ($responsibility_list as $keyRes => $value_res) {
                                         ?>

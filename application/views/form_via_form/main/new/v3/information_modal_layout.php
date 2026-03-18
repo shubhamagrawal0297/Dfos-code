@@ -345,6 +345,18 @@
                                                                 &nbsp; Department Wise NC &nbsp;&nbsp;&nbsp;
                                                             </div>
                                                         </span>
+                                                        <!-- @bhavesh@18032026 - Multi User For NC -->
+                                                        <span class="department_wise_nc col-md-3 border" <?= (isset($qvalue) && $qvalue->is_nc_flag == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                            <div class="">
+                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                    <label class="round-switch">
+                                                                        <input type="checkbox" name="is_multi_nc_user_selection" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_multi_nc_user_selection == 1) ? "checked" : ''; ?>>
+                                                                        <span></span>
+                                                                    </label>
+                                                                </span>
+                                                                &nbsp; Multiple NC User Selection &nbsp;&nbsp;&nbsp;
+                                                            </div>
+                                                        </span>
                                                         <!-- @bhavesh@17032026 - End Department Wise NC -->
                                                         <div class="col-md-3 border">
                                                             <span class="m-switch m-switch--outline m-switch--warning">

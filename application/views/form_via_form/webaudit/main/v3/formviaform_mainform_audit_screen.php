@@ -578,7 +578,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select Value ---",
+            placeholder: "Select Value",
             width:'style'
         });
     <?php

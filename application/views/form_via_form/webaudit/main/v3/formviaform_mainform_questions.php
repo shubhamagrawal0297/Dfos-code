@@ -167,7 +167,19 @@
         var uniqueQuestionCount = idParts[idParts.length - 1];
         var taskResponsibilitySelect = document.getElementById('select_task_responsibility_id_' + questionId + '_' + uniqueSectionCount + '_' + uniqueQuestionCount);
         if (!taskResponsibilitySelect) return;
-        taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>--- Select ---</option>';
+        //taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>--- Select ---</option>';
+        // if multi nc user selection is enabled then add multiple attribute
+        if (element.getAttribute('data-multi-user-nc') == 1) {
+            taskResponsibilitySelect.setAttribute('multiple', 'multiple');
+            taskResponsibilitySelect.innerHTML = '<option value="0">All</option>';
+        } else {
+            taskResponsibilitySelect.removeAttribute('multiple');
+            taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>--- Select ---</option>';
+        }
+
+        // Clear Select2's internal selection state so tags/input visually resets
+        $(taskResponsibilitySelect).val(null).trigger('change');
+
         if (selectedDepartment) {
             // responsibility_list is a flat array of user objects, each with a 'department' property
             var allUsers = <?= json_encode($responsibility_list); ?>;
@@ -181,5 +193,57 @@
                 taskResponsibilitySelect.appendChild(optionElement);
             });
         }
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+        $(document).on('change', 'select[name^="task_responsibility_multi_user"]', function() {
+            // Guard: skip if we triggered this ourselves to avoid infinite loop
+            if (this._selectingAll) return;
+
+            var vals = $(this).val() || [];
+            // val() returns array for multi-select, string for single — normalise
+            if (!Array.isArray(vals)) vals = [vals];
+
+            //replace text from this id value select_task_responsibility_id should be replace with workflow_userids
+            var id = this.getAttribute('id');
+            var workflowId = id.replace('select_task_responsibility_id', 'workflow_userids');
+            var workflowType = id.replace('select_task_responsibility_id', 'workflow_type');
+            // now want to pass comma separated value of allUserValues to workflow_userids
+            var workflowUserIds = vals.join(',');
+            $("#" + workflowId).val(workflowUserIds);
+            $("#" + workflowType).val('1');
+
+            if (vals.indexOf('0') !== -1) {
+                selectAllUsers(this);
+            }
+        });
+    });
+
+    function selectAllUsers(element) {
+        // Collect all real user values (exclude the "All" placeholder value "0")
+        var allUserValues = [];
+        for (var i = 0; i < element.options.length; i++) {
+            if (element.options[i].value !== '0') {
+                allUserValues.push(element.options[i].value);
+            }
+        }
+        // Use Select2's API to update value + sync its visible tags
+        // Guard flag prevents our change handler from re-entering
+        element._selectingAll = true;
+        $(element).val(allUserValues).trigger('change');
+        element._selectingAll = false;
+        console.log(element.getAttribute('id'));
+        $("#" + element.getAttribute('id')).trigger("change");
+
+        //replace text from this id value select_task_responsibility_id should be replace with workflow_userids
+        var id = element.getAttribute('id');
+        var workflowId = id.replace('select_task_responsibility_id', 'workflow_userids');
+        var workflowType = id.replace('select_task_responsibility_id', 'workflow_type');
+        // now want to pass comma separated value of allUserValues to workflow_userids
+        var workflowUserIds = allUserValues.join(',');
+        $("#" + workflowId).val(workflowUserIds);
+        $("#" + workflowType).val('1');
+        $("#" + workflowId).trigger("change");
     }
 </script>

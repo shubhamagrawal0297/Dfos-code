@@ -2452,6 +2452,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $is_question_remark = $this->input->post("is_question_remark");
         $is_question_nc = $this->input->post("is_question_nc");
         $is_department_wise_nc = $this->input->post("is_department_wise_nc"); //@bhavesh@17032026#departmentWiseNc
+        $is_multi_nc_user_selection = $this->input->post("is_multi_nc_user_selection"); //@bhavesh@17032026#departmentWiseNc
         $is_question_improvement = $this->input->post("is_question_improvement");
         $is_question_rnc = $this->input->post("is_question_rnc");
         $is_task_completion_image_required = $this->input->post("is_task_completion_image_required");
@@ -2763,6 +2764,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_answer_remark" => $is_question_remark[$qkey] ? $is_question_remark[$qkey] : 0,
                 "is_nc_flag" => $is_question_nc[$qkey] ? $is_question_nc[$qkey] : 0,
                 "is_department_wise_nc" => $is_department_wise_nc[$qkey] ? $is_department_wise_nc[$qkey] : 0, //@bhavesh@17032026#departmentWiseNc  
+                "is_multi_nc_user_selection" => $is_multi_nc_user_selection[$qkey] ? $is_multi_nc_user_selection[$qkey] : 0, //@bhavesh@17032026#departmentWiseNc  
                 "is_improvement" => $is_question_improvement[$qkey] ? $is_question_improvement[$qkey] : 0,
                 "is_rnc" => $is_question_rnc[$qkey] ? $is_question_rnc[$qkey] : 0,
                 "is_task_completion_image_required" => $is_task_completion_image_required[$qkey] ? $is_task_completion_image_required[$qkey] : 0,
