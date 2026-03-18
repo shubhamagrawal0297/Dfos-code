@@ -425,8 +425,9 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 <div class="m-form__actions">
                                     <div class="row">
                                         <div class="col-md-12 col-sm-12">
-                                            
-                                            <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary " id="btnPreview" >Preview</button>
+                                            <?php if(!$is_open_url) { ?>
+                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary " id="btnPreview" >Preview</button>
+                                            <?php } ?>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
@@ -456,8 +457,10 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
 
                                             ?>
 
-                                            <a href="<?= $back_url; ?>"
-                                                class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
+                                            <?php if(!$is_open_url) { ?>
+                                                <a href="<?= $back_url; ?>"
+                                                    class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
+                                            <?php } ?>
 
                                             <?php
                                             if ($show_clear_btn) {

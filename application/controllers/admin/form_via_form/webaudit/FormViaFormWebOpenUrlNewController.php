@@ -227,6 +227,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
 
     //@kiran@16032026#secondaryformopenurl - Secondary form should also access via open url
     public function openUrlFormFieldsNew($fvf_main_form_id){
+        $this->session->unset_userdata('is_open_audit');
         $id = strip_tags($this->input->get('id'));
         if(!$fvf_main_form_id || !$id){
             return false;
@@ -238,6 +239,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
         $baseformurl = null;
         $baseformurl = $formData->fvf_main_form_id."?module_id=".$formData->module_id."&linked_mainaudit_id=".$id;
         $baseformurl = base64_encode($baseformurl);
+        $baseformurl = str_replace("/", "_", $baseformurl);//Base64 encode url contains / so replace with _
         $url = site_url().'admin/web/formviaform/main/formfields/'.$baseformurl.'?is_open_url=1';
         redirect($url);
     }
