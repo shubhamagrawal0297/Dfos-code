@@ -590,4 +590,12 @@
         display: block;
         line-height: 1.4;
     }
+    /* @Nilesh@18032026##- hide buttons in mobile view screen */
+    /* Typically, 768px is the cutoff for tablets/phones */
+    @media (max-width: 768px) {
+        .hide-on-mobile {
+            display: none !important;
+        }
+    }
+    /* end */
 </style>
