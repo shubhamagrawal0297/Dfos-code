@@ -803,11 +803,26 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <?php } ?>
                     </select>
                 </div>
+                <div class="responsbility-div-normal mt-3" style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked && $audit_data->is_department_wise_nc == 1) ? 'block' : 'none'; ?>">
+                    <label>Department</label>
+                    <select class="form-control DepartmentSelect" name="task_department_id" onchange="getTaskUsersByDepartment(this)" data-multi-nc-user-selection="<?= $audit_data->main_form_fields->is_multi_nc_user_selection; ?>">
+                        <option value="">--- Select Department ---</option>
+                        <?php foreach ($departments as $key_op => $value_op) { ?>
+                            <option value="<?= $value_op; ?>"
+                                <?= $audit_data->task_department_id == $value_op ? ' selected="selected"' : ''; ?>>
+                                <?= $value_op; ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
                 <div class="responsbility-div-normal mt-3"
                     style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked) ? 'block' : 'none'; ?>">
                     <label>Responsbility User</label>
-                    <select class="form-control UserSelect" name="task_responsibility_id">
-                        <option value="">--- Select Responsbility ---</option>
+                    <select class="form-control UserSelect" name="<?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'task_responsibility_multi_user[]' : 'task_responsibility_id'; ?>" <?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'multiple' : ''; ?>>
+                        <?php if($audit_data->main_form_fields->is_multi_nc_user_selection == 1) { ?>
+                            <option value="0">All</option> <?php 
+                        } else { ?>
+                            <option value="">--- Select Responsbility ---</option>
+                        <?php } ?>
                         <?php foreach ($apidata_responsbility as $key_op => $value_op) { ?>
                             <option value="<?= $value_op->user_id; ?>"
                                 <?= $audit_data->task_responsibility_id == $value_op->user_id ? ' selected="selected"' : ''; ?>>
@@ -1118,6 +1133,10 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
     $(".UserSelect").select2({
         placeholder: "Select Responsbility User"
+    });
+
+    $(".DepartmentSelect").select2({
+        placeholder: "Select Department"
     });
 
     $(".m_datetimepicker_datetime").datetimepicker({
@@ -2171,6 +2190,9 @@ if ($audit_data->is_nc_marked){
             $('select[name="task_responsibility_id"]').attr("required", false).val("").trigger("change");
             checkNCworkflow(question_id, "","D");
         }
+
+        $('select[name="task_responsibility_multi_user[]"]').val('');
+        $('select[name="task_responsibility_multi_user[]"]').trigger('change');
     }
 
     function getAnswerValue() {
@@ -2749,6 +2771,61 @@ if ($audit_data->is_nc_marked){
     });
 </script>
 <!-- @mitesh@04072024 -->
+
+<script>
+    function getTaskUsersByDepartment(element) {
+        var department = $(element).val();
+        var isMultiNcUserSelection = $(element).data('multi-nc-user-selection');
+        var allUsers = <?= json_encode($apidata_responsbility) ?>;
+        if (!allUsers) {
+            allUsers = [];
+        }
+        var users = allUsers.filter(function(user) {
+            return user.department == (department == 'NA' ? '' : department);
+        });
+        var options = '<option value="">--- Select Responsbility ---</option>';
+        if(isMultiNcUserSelection == 1) {
+            options += '<option value="0">All</option>';
+        }
+        $.each(users, function(index, user) {
+            options += '<option value="' + user.user_id + '">' + user.name + '</option>';
+        });
+        $(".UserSelect").html(options);
+
+        $('select[name="task_responsibility_multi_user[]"]').val('');
+        $('select[name="task_responsibility_multi_user[]"]').trigger('change');
+    }
+    // select all option for multi select dropdown
+    $(document).on('change', '.UserSelect', function() {
+        if (this._selectingAll) return;
+        var vals = $(this).val() || [];
+        var selectedUsers = $(this).val();
+        if (vals.indexOf('0') !== -1) {
+            var allUserValues = [];
+            $(this).find('option').each(function() {
+                if (this.value !== '0' && this.value !== "") {
+                    allUserValues.push(this.value);
+                }
+            });
+            this._selectingAll = true;
+            $(this).val(allUserValues).trigger('change');
+            this._selectingAll = false;
+            selectedUsers = allUserValues;
+        }
+        var isMultiNcUserSelection = $('[name="task_department_id"]').data('multi-nc-user-selection');
+        console.log(isMultiNcUserSelection);
+        // update workflow_userids with this selected users
+        var workflow_userids = selectedUsers;
+        console.log(workflow_userids.join(','));
+        if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
+            $('#workflow_userids').val(workflow_userids.join(','));
+            $('#workflow_type').val(1);
+        } else {
+            $('#workflow_userids').val('');
+        }
+    });
+</script>
+
 <?php
 #@mitesh@05022024
 $this->load->view('form_via_form/webaudit/main/v3/common_jscode');

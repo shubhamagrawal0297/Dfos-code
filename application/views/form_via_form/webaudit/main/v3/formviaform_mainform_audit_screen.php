@@ -943,6 +943,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         let ncButtonSelector = '.ncmarked_' + questionSelector;
 
+        $('#select_task_department_id_'+questionSelector).val('');
+        $('#select_task_department_id_'+questionSelector).trigger('change');
+        $('#select_task_responsibility_id_'+questionSelector).val('');
+        $('#select_task_responsibility_id_'+questionSelector).trigger('change');
+
         //Set-color and nc-marked
         if (setNCbuttonActive) {
             //setNCbuttonActive will be true when is_not_ok flag is 1. so in that case Nc will applied
