@@ -2555,6 +2555,13 @@ if (!$isQuestionCreationAvailable):
                                                                                                     <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_not_audited_name : 'Not Audited'; ?>" name="question_not_audited[<?= $qvalue->question_id ?>]" placeholder="Enter Not Audited Label">
                                                                                                 </div>
                                                                                             </div>
+                                                                                            <!-- //@Nilesh@19032026#RNC audit Button -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> RNC Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_rnc_name : 'RNC'; ?>" name="question_rnc[<?= $qvalue->question_id ?>]" placeholder="Enter RNC Label">
+                                                                                                </div>
+                                                                                            </div>
                                                                                             <!-- @shraddha@15062024 - add new field Number Value --->
                                                                                             <div class="col-md-6">
                                                                                                 <div class="form-group">
@@ -6638,6 +6645,13 @@ if (!$isQuestionCreationAvailable):
                                                                                 <input class="form-control m-input" type="text" value="Not Audited" name="question_not_audited" placeholder="Enter Not Audited Label">
                                                                             </div>
                                                                         </div>
+                                                                        <!-- //@Nilesh@19032026#RNC audit Button -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> RNC Label </label>
+                                                                                <input class="form-control m-input" type="text" value="RNC" name="question_rnc" placeholder="Enter RNC Label">
+                                                                            </div>
+                                                                        </div>
                                                                         <!-- @shraddha@15062024 - add new field Number Value --->
                                                                         <div class="col-md-6">
                                                                             <div class="form-group">
@@ -8680,6 +8694,11 @@ if (!$isQuestionCreationAvailable):
         //end@kiran
 
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
+
+        // @Nilesh@19032026##NRC Question added
+        answerTypes.find('.questionInformationPopup').find('input[name="question_rnc"]').attr('name', 'question_rnc[' + newEle + ']');
+        // end@Nilesh
+
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
         answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
