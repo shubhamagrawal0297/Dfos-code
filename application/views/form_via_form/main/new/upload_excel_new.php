@@ -365,33 +365,30 @@ if ($mainform_data->is_secondary == 1) {
                                         <label for="">Link PQCS</label>
                                         <select name="link_pqcs[]" id="link_pqcs" class="form-control select2" style="width: 100%;" multiple>
                                             <?php foreach($link_pqcs as $lp){ 
-                                                $label = $lp->fvf_main_form_name;
-                                                $requiredEndBracked = false;
+                                                $label = $lp->fvf_main_form_id.' - '.$lp->fvf_main_form_name;
+                                                $subLabel = '';
                                                 if($lp->pqcs1_uploaded && $lp->pqcs2_uploaded)
                                                 {
-                                                    $requiredEndBracked = true;
-                                                    $label .= " (PQCS 1 & 2 uploaded";
+                                                    $subLabel .= "PQCS 1 & 2 uploaded";
                                                 }
                                                 else if($lp->pqcs1_uploaded)
                                                 {
-                                                    $requiredEndBracked = true;
-                                                    $label .= " (Only PQCS 1 uploaded";
+                                                    $subLabel .= "Only PQCS 1 uploaded";
                                                 }
                                                 else if($lp->pqcs2_uploaded)
                                                 {
-                                                    $label .= " (Only PQCS 2 uploaded";
+                                                    $subLabel .= "Only PQCS 2 uploaded";
                                                 }
                                                 
                                                 if($lp->workflow_approve_status == 13 && $lp->pqcs_linked_with)
                                                 {
-                                                    $label .= " | PQCS is Linked with ".$lp->pqcs_linked_with." - ".$lp->pqcs_linked_form_name.")";
+                                                    $subLabel .= $subLabel ? " | " : "";
+                                                    $subLabel .= "PQCS is Linked with ".$lp->pqcs_linked_with." - ".$lp->pqcs_linked_form_name;
                                                 }
-                                                else
+                                                
+                                                if($subLabel)
                                                 {
-                                                    if($requiredEndBracked)
-                                                    {
-                                                        $label .= ")";
-                                                    }
+                                                    $label .= " (".$subLabel.")";
                                                 }
                                                 ?>
                                                 <option 
@@ -421,7 +418,7 @@ if ($mainform_data->is_secondary == 1) {
                         <div class="" style="padding: 0px 0px 21px 4%;"> 
                             <div class=""> 
                                 <div class="form-group">
-                                    <a target="_blank" href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="btn btn-primary"><?=$sentForAcceptance->title?></a>
+                                    <a href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="btn btn-primary"><?=$sentForAcceptance->title?></a>
                                 </div>
                             </div>
                         </div>
@@ -615,6 +612,12 @@ if ($mainform_data->is_secondary == 1) {
             var formData = new FormData(this);
             $('#progress').show();
             $.ajax({
+                beforeSend: function() {
+                  $("#loading_ajax").show();  
+                },
+                complete: function() {
+                  $("#loading_ajax").hide();  
+                },
                 xhr: function() {
                     var xhr = new window.XMLHttpRequest();
                     xhr.upload.addEventListener("progress", function(evt) {

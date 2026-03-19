@@ -283,7 +283,7 @@ class MicroservicesApiController extends REST_Controller
         ini_set('display_errors', 1);
         $moduleId = $_GET['module_id']; //Get module Id
 
-        $formId = $_GET['form_id']; //Get form Id //@mitesh17032026#PQCSLinkage
+        $formId = isset($_GET['form_id'])?$_GET['form_id']:false; //Get form Id //@mitesh17032026#PQCSLinkage
 
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
@@ -306,7 +306,7 @@ class MicroservicesApiController extends REST_Controller
             if ($form_ids) {
                 $formIds = implode(',', $form_ids); // implode form ids
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
-                $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
+                $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '_') AS new_form_name,qn.fvf_main_form_id
                                             FROM form_via_form_main_audit_answers ans
                                             JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
                                             WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
@@ -323,10 +323,10 @@ class MicroservicesApiController extends REST_Controller
 
                     if ($answerData && $answerData->new_form_name) {
                         //Concate audit answsers with module first 6 letters and with static P letter in statrting.
-                        $formName = 'P-' . $moduleName . '-' . $answerData->new_form_name;
+                        $formName = 'P_' . $moduleName . '_' . $answerData->new_form_name; //@mitesh@18032026#PQCSLinkage
 
                         //@gunjan@18122024 - Remove special characters from $formName
-                        $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
+                        $formName = preg_replace('/[^A-Za-z0-9\-_]/', '', $formName); //@mitesh@18032026#PQCSLinkage - eeps letters, numbers, and dashes and underscore
 
                         //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                         // Fetch data to check if form name already exists
@@ -334,7 +334,7 @@ class MicroservicesApiController extends REST_Controller
                             "form_via_form_main_forms",
                             array(
                                 "fvf_main_form_name" => $formName, 
-                                "clone_reference_id" => 0,//@mitesh@17032026#PQCSLinkage - reset clone_reference_id to 0 
+                                "clone_reference_id" => 0,//@mitesh@17032026#PQCSLinkage - It should not check for clonned form 
                                 "module_id" => $moduleId, 
                                 "deleted_at" => "0000-00-00 00:00:00"
                             ), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy

@@ -34,7 +34,12 @@ class PqcsController extends CI_Controller
 
     public function generateMasterForms()
     {
-        $allData = $this->Sitefunction->fetchData("pqcs_vendor_material_validation", array("deleted_at" => null,'is_workflow_created' => 0,'scp_vendor' => '112233'));
+        $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 AND scp_vendor = '100431'")->result();
+        // $allData = $this->Sitefunction->fetchData("pqcs_vendor_material_validation", array("deleted_at" => null,'is_workflow_created' => 0,'scp_vendor' => '100431'));
+
+        // echo "<pre>";
+        // print_r($allData);
+        // die;
         if($allData)
         {
             foreach($allData as $checksheet)
@@ -68,7 +73,7 @@ class PqcsController extends CI_Controller
                             $remark = "Auto Generated PQCS Form";
                             $clone_assigned_users = "";
                             
-                            $checkSheetName = "P - $vendorCode-$material-$partNo";
+                            $checkSheetName = "P_".$vendorCode."_".$material."_".$partNo;
                             $isExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_name"=>$checkSheetName,"module_id" => $this->module_id, "deleted_at" => '0000-00-00 00:00:00'));
                             if($isExist)
                             {
@@ -97,7 +102,7 @@ class PqcsController extends CI_Controller
                             curl_setopt($ch, CURLOPT_POST, true);
                             curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
                             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                            curl_setopt($ch, CURLOPT_VERBOSE, true);
+                            curl_setopt($ch, CURLOPT_VERBOSE, false);
 
                             $response = curl_exec($ch);
                             $curl_error = curl_error($ch);

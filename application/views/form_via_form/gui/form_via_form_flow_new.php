@@ -1531,7 +1531,7 @@ $this->load->view("layout/header");
                             return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" ><?= $uploadExcelTitle ?></a>' : '';
                         }
                         else{
-                            return "<a href='javascript:void(0)' style='color:#ffffff;background-color:#519C66; border-color: #519C66;' class='btn font-weight-bold'>Linked With PQCS ID - "+row.pqcs_linked_with+"</a>";
+                            return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + row.pqcs_linked_with + '?redirect=<?= urlencode($current_url); ?>" style="color:#ffffff;background-color:#519C66; border-color: #519C66;" class="btn font-weight-bold">Linked With PQCS ID - '+row.pqcs_linked_with+'</a>';
                         }
                         return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" ><?= $uploadExcelTitle ?></a>' : '';
                     }

@@ -5550,7 +5550,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             if($data['isScpUser'] && $form_via_form_main_form->pqcs_confirmation)
             {
                 $data['linkedPqcs'] = []; 
-                $linkedPqcs = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_id) as fvf_main_form_id FROM form_via_form_main_forms f WHERE f.pqcs_linked_with = $formId;")->row();
+                $linkedPqcs = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_id) as fvf_main_form_id 
+                                            FROM form_via_form_main_forms f 
+                                            WHERE f.pqcs_linked_with = $formId
+                                            AND f.clone_reference_id = 0
+                                            ;
+                                        ")->row();
                 if($linkedPqcs)
                 {
                     $linkedPqcs = explode(',',$linkedPqcs->fvf_main_form_id);
@@ -5566,7 +5571,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     f.workflow_approve_status,
                     f.pqcs_linked_with,
                     CASE 
-                        WHEN f.workflow_approve_status = 9 THEN lf.fvf_main_form_name
+                        WHEN f.workflow_approve_status = 13 THEN lf.fvf_main_form_name
                         ELSE NULL
                     END AS pqcs_linked_form_name,
 
