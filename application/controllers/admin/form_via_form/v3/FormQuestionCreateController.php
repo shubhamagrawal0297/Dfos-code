@@ -403,8 +403,13 @@ class FormQuestionCreateController extends CI_Controller {
                 $question_id, 
                 $deleteUp
             );
+
             
             if ($result) {
+                
+                // Also delete from if blocks
+                $this->Sitefunction->updateData("form_via_form_if_blocks", "question_id", $question_id, $deleteUp);
+                
                 # ActivityLog
                 $logData = [
                     "action" => "delete",
