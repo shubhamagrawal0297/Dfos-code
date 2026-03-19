@@ -333,9 +333,9 @@ class MicroservicesApiController extends REST_Controller
                         $checkFormName = $this->Sitefunction->fetchData(
                             "form_via_form_main_forms",
                             array(
-                                "fvf_main_form_name" => $formName, 
+                                "fvf_main_form_name" => $formName,
                                 "clone_reference_id" => 0,//@mitesh@17032026#PQCSLinkage - It should not check for clonned form 
-                                "module_id" => $moduleId, 
+                                "module_id" => $moduleId,
                                 "deleted_at" => "0000-00-00 00:00:00"
                             ), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
                             "fvf_main_form_name"

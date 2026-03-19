@@ -5655,4 +5655,31 @@ class ModuleController extends CI_Controller
 
         redirect($_SERVER['HTTP_REFERER']);
     }
+
+    // @Nilesh@16032026##- resource order preview view function
+    public function resourceOrderPreview($module_id){
+        $this->data['module_id'] = $module_id;
+
+        $this->data['module_data'] = $this->SitefunctionIot->get_data_by_id("modules","module_id",$module_id,"module_id,module_name",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+       
+        $this->data['resource_list'] = $this->SitefunctionIot->get_machine_order_base($module_id,$this->company_id);
+
+        // echo $this->db->last_query();exit;
+        // echo "<pre>";print_r($this->data);exit;
+
+        $this->load->view('module/module_new/module_resource_order_view', $this->data);
+    }
+
+    // @Nilesh@16032026##- machine order preview submit/store
+    public function changeResourceOrderSequence(){
+        $section = array_filter(is_array($_POST['section']) ? $_POST['section'] : []);
+        $s = 1;
+        foreach ($section as $k => $v) {
+            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
+            $sql = $this->db->query("UPDATE locations SET order_sequence=" . $v['sort'] . " WHERE location_id=" . $v['section']);
+        }
+    }
+
+    // end Nilesh
+
 }

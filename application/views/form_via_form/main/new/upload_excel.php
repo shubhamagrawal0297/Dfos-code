@@ -21,7 +21,7 @@ if ($mainform_data->is_secondary == 1) {
     /* @gunjan@25062024-css added to fix sidebar menus */
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link > .m-menu__link-text {
         display: block;
-        /* margin-top: -1.25rem; @maulik@06012025 ## commented because of mismatching issue with workflow listing screen */ 
+        /* margin-top: -1.25rem; @maulik@06012025 ## commented because of mismatching issue with workflow listing screen */
         text-align: center;
         font-weight: 400;
     }
@@ -47,9 +47,9 @@ if ($mainform_data->is_secondary == 1) {
                     <h3 class="m-portlet__head-text">Bulk Upload</h3>
                 </div>
                 <div class="action-switch">
-					<!-- <a href="<?= site_url('admin/model/add'); ?>" class="btn btn-secondary">Back</a> -->
+                                        <!-- <a href="<?= site_url('admin/model/add'); ?>" class="btn btn-secondary">Back</a> -->
                     <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
-				</div>
+                                </div>
             </div>
         </div>
 		<div class="m-portlet__body" style="padding-top: 20px">
@@ -86,7 +86,7 @@ if ($mainform_data->is_secondary == 1) {
             ?>
             <!--  create section -->
             <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == HERO_URL && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
-            
+
             <?php
             if($is_informationform == 0 && false)
             {
@@ -108,7 +108,7 @@ if ($mainform_data->is_secondary == 1) {
                                     </button>
                                     <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
                                         Sample File
-                                    </a>  
+                                    </a>
                                 </div>
                                 <!-- @maulik@20092024 - add note -->
                                 <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
@@ -127,42 +127,17 @@ if ($mainform_data->is_secondary == 1) {
             {
             ?>
 
-            <div class="row" style="padding-top: 19px;display:block">
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab">
-                        <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
-                                <div class="form-group m-form__group col-md-7">
-                                    <label for="Standard Excel Upload">Standard Excel Upload 1</label>
-                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
-                                </div>
-                                <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
-                                    <button type="Submit" class="btn btn-success">
-                                        Upload
-                                    </button>
-                                    <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
-                                        Sample File
-                                    </a>  
-                                </div>
-                                <!-- @maulik@20092024 - add note -->
-                                <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+
             <!-- ndp pqcs show-->
             <div class="row" style="padding-top: 19px;display:block;">
                     <div class="col-md-12">
                         <div class="m-portlet m-portlet--tab">
-                            <!--@gunjan@17102024-NDP PQCS excel file upload --> 
+                            <!--@gunjan@17102024-NDP PQCS excel file upload -->
                             <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                                <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                                <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                     <div class="form-group m-form__group col-md-7">
                                         <label for="NDP PQCS Excel Upload">NPD PQCS1</label>
                                         <input class="form-control" type="file" value="" name="ndp_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
@@ -174,26 +149,26 @@ if ($mainform_data->is_secondary == 1) {
                                         <!-- <a href="https://devn.dfos.co/app/sample_csv/PQCS.xlsx" class="btn btn-secondary" download> -->
                                         <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
                                             Sample File
-                                        </a> 
+                                        </a>
                                     </div>
                                     <div id="progressPqcsNdp" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
                                 </div>
                             </form>
-                            
-                            <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+
+                            <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                     <div class="form-group m-form__group col-md-7">
                                         <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
-                                        
+
                                         <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download> -->
                                         <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" > -->
                                         <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success" >
                                             Report
-                                        </a> 
+                                        </a>
                                     </div>
                                 </div>
                             </div>
-                        
+
 
                             <!--@end-->
                         </div>
@@ -208,7 +183,7 @@ if ($mainform_data->is_secondary == 1) {
                             <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                                <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                                <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                     <div class="form-group m-form__group col-md-7">
                                         <label for="PQCS Excel Upload">NPD PQCS2</label>
                                         <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
@@ -225,16 +200,16 @@ if ($mainform_data->is_secondary == 1) {
                                     <div id="progressPqcs2npd" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
                                 </div>
                             </form>
-                            
-                            <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+
+                            <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" >
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
                                     <div class="form-group m-form__group col-md-7">
                                         <label for="PQCS2 Excel Upload">NPD PQCS2</label><br>
                                         <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download> -->
                                         <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" > -->
                                         <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success" >
                                             Report
-                                        </a> 
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -447,7 +422,7 @@ if ($mainform_data->is_secondary == 1) {
                                         </button>
                                         <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
                                             Sample File
-                                        </a>  
+                                        </a>
                                     </div>
                                     <!-- @maulik@20092024 - add note -->
                                     <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
@@ -469,7 +444,7 @@ if ($mainform_data->is_secondary == 1) {
                 ?>
                 <div class="row" style="display:block">
                     <div class="col-md-12">
-                        
+
                         <div class="m-portlet m-portlet--tab">
                             <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
                                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -657,4 +632,4 @@ if ($mainform_data->is_secondary == 1) {
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
- 
+

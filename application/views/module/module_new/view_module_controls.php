@@ -396,8 +396,9 @@ $this->load->view("layout/header");
                                 <!-- not form_via_form -->
                                 <?php if ($module_data->module_type !== 'form_via_form') : ?>
                                     <div class="col-md-2 controls_btn">
-                                        <a class="btn modulelocationbtn" rel="<?= $module_id ?>" title="Resource Settings"><img src="<?= $base_url ?>assets/image_used/module_control/setting.png" style="height: 40px; width: 40px;" alt="no img" />
-                                            <h5 class="pt-2">Resource Setting</h5>
+                                        <!-- class "modulelocationbtn" @Nilesh@13032026 hidden popup model -->
+                                        <a class="btn " href="<?=site_url();?>admin/module/resource/order/preview/<?= $module_id ?>" rel="<?= $module_id ?>" title="Resource Settings"><img src="<?= $base_url ?>assets/image_used/module_control/setting.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Resource Order Preview</h5>
                                         </a>
                                     </div>
                                 <?php endif; ?>
