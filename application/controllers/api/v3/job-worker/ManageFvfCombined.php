@@ -147,11 +147,7 @@ class ManageFvfCombined extends REST_Controller {
 
                     //@mitesh@17032026#FvfCombinedCheckboxAnsType-Option id should be passed in comma seperated only, instead of creating seperate row in fvf_combined
                     if($row['question_type'] == 'Checkbox'){
-                        $optionIds = '';
-                        foreach ($options_list as $opt) {
-                            $optionIds .= $opt['question_option_id'].',';
-                        }
-                        $optionIds = rtrim($optionIds, ',');
+                        $optionIds = implode(',', array_column($options_list, 'question_option_id'));
                         $row['question_option_id'] = $optionIds;
                         $row['answer_option_value'] = $optionIds;
                         $data_to_insert[] = $row;
