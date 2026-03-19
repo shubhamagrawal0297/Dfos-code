@@ -25,6 +25,10 @@ $this->load->view("layout/header");
 	.hidden{
         visibility:hidden;
     }
+	.deletedColumn {
+		background-color: #f4516c !important;
+		color: #fff;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -104,7 +108,7 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body table-responsive">
 			<table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
-					<thead>
+				<thead>
 					<tr>
 						<th>Sr. No.</th>
                         <th>Data Model Name</th>
@@ -135,72 +139,83 @@ $this->load->view("layout/header");
 								}
 							?>
                         <tr>
-                            <td><?=($key + 1);?></td>
-                            <td><?=!empty($data_model) ? $data_model->data_model_name : '';?></td>
-                            <td><?=$value->data_tag_name ?? '';?></td>
-                            <td><?=$value->data_tag_column ?? '';?></td>
-                            <td><?=$value->data_tag_data_type ?? '';?></td>
-                            <td><?=$value->data_tag_length ?? '';?></td>
-							<td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=($key + 1);?></td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=!empty($data_model) ? $data_model->data_model_name : '';?></td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_name ?? '';?></td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_column ?? '';?></td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_data_type ?? '';?></td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_length ?? '';?></td>
+							<td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>">
+								<?php if($value->deleted_at == '0000-00-00 00:00:00') : ?>
 								<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
                                         <input type="checkbox" class="index_status" name="index_status" rel="<?=$value->data_tag_column; ?>" <?=$index_status == 1 ? 'checked' : '';?> >
                                         <span></span>
                                     </label>
                                 </span>
-
+								<?php endif; ?>
 							</td>
-							<td>
+							<td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>">
+								<?php if($value->deleted_at == '0000-00-00 00:00:00') : ?>
 								<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
                                         <input type="checkbox" class="disp_status" name="disp_status" rel="<?=$value->data_tag_id; ?>" <?=$value->disp_status == 1 ? 'checked' : '';?> >
                                         <span></span>
                                     </label>
                                 </span>
+								<?php endif; ?>
 							</td>
-							<td>
+							<td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>">
 								<div class="form-group">
+									<?php if($value->deleted_at == '0000-00-00 00:00:00') : ?>
 									<div class="m-checkbox-list">
 										<label class="m-checkbox m-checkbox--brand">
 											<input type="checkbox" value="1" name="is_unique" class="is_unique" rel="<?=$value->data_tag_id; ?>" <?=$value->is_unique == 1 ? 'checked' : '';?> >
 											<span style="margin-top: -10px;"></span>
 										</label>
 									</div>
+									<?php endif; ?>
 								</div>
 							</td>
-							<td>
+							<td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>">
 								<div class="form-group">
+									<?php if($value->deleted_at == '0000-00-00 00:00:00') : ?>
 									<div class="m-checkbox-list">
 										<label class="m-checkbox m-checkbox--brand">
 											<input type="checkbox" value="1" name="qr_string" class="qr_string" rel="<?=$value->data_tag_id; ?>" <?=$value->qr_string == 1 ? 'checked' : '';?> >
 											<span style="margin-top: -10px;"></span>
 										</label>
 									</div>
+									<?php endif; ?>
 								</div>
 							</td>
-							<td>
+							<td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>">
 								<div class="form-group">
+									<?php if($value->deleted_at == '0000-00-00 00:00:00') : ?>
 									<div class="m-checkbox-list">
 										<label class="m-checkbox m-checkbox--brand">
 											<input type="checkbox" value="1" name="editable" class="editable" rel="<?=$value->data_tag_id; ?>" <?=$value->editable == 1 ? 'checked' : '';?> >
 											<span style="margin-top: -10px;"></span>
 										</label>
 									</div>
+								<?php endif; ?>
 								</div>
 							</td>
-                            <td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>">
+								<?php if($value->deleted_at == '0000-00-00 00:00:00') : ?>
                                 <div class="dropdown">
                                     <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                         <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-right">
-                                        <a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$data_model_id;?>?tag_id=<?=$value->data_tag_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                        <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <a title="Edit" class="dropdown-item" href="javascript:void(0)" onclick="showSweetAlertForEdit('<?= site_url();?>admin/data/model/tags/add/<?=$data_model_id;?>?tag_id=<?=$value->data_tag_id; ?>')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <a title="Delete" class="dropdown-item" href="javascript:void(0)" onclick="showSweetAlert('<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 										<!-- //@bhavesh-02032026 assign user for editing data -->
 										<a class="dropdown-item mapUser" rel="<?=$value->data_tag_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Assign User"> Assign User </a>
 										<!-- //@bhavesh-02032026 assign user for editing data end -->
                                     </div>
                                 </div>
+								<?php endif; ?>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -363,13 +378,33 @@ $this->load->view("layout/header");
 	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
+			//Sweet alert dialog
+			Swal.fire({
+				title: "Are you sure to delete?",
+				text: "You won't be able to revert this!",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#DD6B55",
+				confirmButtonText: "Yes, delete it!",
+				cancelButtonText: "No, cancel!",
+				closeOnConfirm: false,
+				closeOnCancel: false
+			}).then((result) => {
+				if (result.isConfirmed) {
+					$(this).parent().parent().remove();
+					delete_mould(id);
+				} else {
+					return false;
+				}
+			});
+
+			/*var confirm_action = confirm("Are you sure to delete!");
 			if (confirm_action == true) {
 				$(this).parent().parent().remove();
 				delete_mould(id);
 			} else {
 				return false;
-			}
+			}*/
 		} else {
 			$(this).parent().parent().remove();
 		}
@@ -597,5 +632,21 @@ $this->load->view("layout/header");
         });
     });
 	//@bhavesh-02032026 assign user for editing data end
+
+	function showSweetAlertForEdit(url) {
+		Swal.fire({
+			title: 'Are you sure?',
+			text: "Data could be lost if you change data type",
+			//icon: 'warning',
+			showCancelButton: true,
+			confirmButtonText: 'Yes, edit it!',
+			cancelButtonText: 'No, cancel!',
+			allowOutsideClick: false, // This prevents closing the modal on outside click
+		}).then((result) => {
+			if (result.isConfirmed) {
+				window.location.href = url;
+			}
+		});
+	}
 </script>
 

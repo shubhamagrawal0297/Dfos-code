@@ -712,7 +712,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         // start@Mitesh05052025#FeatureAuditEdit
-        $data['show_clear_btn'] = true;
+        $data['show_clear_btn'] = $is_open_url ? false : true;
         if($is_audit_edit == 1)
         {
             $data['show_save_as_draft'] = false;//To Hide save as draft btn in case of audit edit
