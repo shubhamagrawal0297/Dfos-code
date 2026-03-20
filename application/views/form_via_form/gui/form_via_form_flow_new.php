@@ -1452,6 +1452,10 @@ $this->load->view("layout/header");
 
                         if (row.secondary_forms > 0) {
                             html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+
+                            html += `<a href="<?= site_url(); ?>admin/formviaform/secondary/form/list/${fvf_main_form_id}" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+
+
                         }
                         return html;
                     }

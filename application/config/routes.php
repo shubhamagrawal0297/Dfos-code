@@ -4005,5 +4005,7 @@ $route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewCont
 
 // @Nilesh@16032026#-machine order preview module base
 $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
+//@Nilesh@20032026#secondaryFormListView
+$route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
 ?>
 

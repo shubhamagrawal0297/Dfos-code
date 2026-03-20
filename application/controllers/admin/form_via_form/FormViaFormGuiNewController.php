@@ -371,7 +371,7 @@ class FormViaFormGuiNewController extends CI_Controller
                     "is_secondary" => 1,
                     "deleted_at" => "0000-00-00 00:00:00"
                 ],
-                "fvf_main_form_id, fvf_main_form_name, fvf_main_form_status"
+                "fvf_main_form_id, fvf_main_form_name, fvf_main_form_status,assigned_users,approver_users,created_at"
             );
         }
     }
@@ -551,4 +551,13 @@ class FormViaFormGuiNewController extends CI_Controller
         // $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);
     }
     /*end*/
+
+    // @Nilesh@20032026##-secondary-form list view
+    public function secondaryFormList($fvf_main_form_id){
+        $this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
+        $this->data['fvf_main_form_id'] = $fvf_main_form_id;
+        $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
+        // echo "<pre>";print_r($this->data);exit;
+        $this->load->view("form_via_form/gui/form_via_form_secondary_form_list", $this->data);
+    }
 }
