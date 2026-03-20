@@ -73,6 +73,7 @@ class BoldReportController extends CI_Controller{
             if(is_array($parts) && in_array('site2',$parts)){
                 $data['reportServerBaseUrl'] = $site2BaseUrl;
                 $data['secretCode'] = $secretCode_site2;//@kiran@24062025#boldreportsite2
+                $data['reportServerBaseUrlViewer'] = $site2BaseUrl; //@kiran@20032026 - Bold report site2 report loading issue resolved
             }
             //end
         endif;
