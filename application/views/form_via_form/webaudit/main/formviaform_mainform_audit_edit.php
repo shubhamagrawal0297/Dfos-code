@@ -803,7 +803,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <?php } ?>
                     </select>
                 </div>
-                <div class="responsbility-div-normal mt-3" style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked && $audit_data->is_department_wise_nc == 1) ? 'block' : 'none'; ?>">
+                <div class="department-div-normal mt-3" style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked && $audit_data->main_form_fields->is_department_wise_nc == 1) ? 'block' : 'none'; ?>" data-is-department-wise-nc="<?= $audit_data->main_form_fields->is_department_wise_nc; ?>">
                     <label>Department</label>
                     <select class="form-control DepartmentSelect" name="task_department_id" onchange="getTaskUsersByDepartment(this)" data-multi-nc-user-selection="<?= $audit_data->main_form_fields->is_multi_nc_user_selection; ?>">
                         <option value="">--- Select Department ---</option>
@@ -2167,6 +2167,9 @@ if ($audit_data->is_nc_marked){
             $('.responsbility-div-workflow').hide();
             $('select[name="task_responsibility_id_workflow"]').attr("required", false);
             $('.responsbility-div-normal').show();
+            if($('.department-div-normal').data('is-department-wise-nc') == 1){
+                $('.department-div-normal').show();
+            }
             $('select[name="task_responsibility_id"]').attr("required", true);
             $('#workflow_userids' + question_id).val('');
             $('#workflow_type' + question_id).val('');
@@ -2187,6 +2190,7 @@ if ($audit_data->is_nc_marked){
         } else {
             $("#is_nc_marked").val(0);
             $('.responsbility-div-normal').hide();
+            $('.department-div-normal').hide();
             $('select[name="task_responsibility_id"]').attr("required", false).val("").trigger("change");
             checkNCworkflow(question_id, "","D");
         }
