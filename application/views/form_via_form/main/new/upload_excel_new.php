@@ -179,6 +179,7 @@ if ($mainform_data->is_secondary == 1) {
                         <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
                             <input type="hidden" name="file_type" value="PQCS1">
                             <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                 <div class="form-group m-form__group col-md-7">
@@ -198,7 +199,7 @@ if ($mainform_data->is_secondary == 1) {
                         </form>
                         
                         <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
+                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                 <div class="form-group m-form__group col-md-7">
                                     <label for="PQCS2 Excel Upload">PQCS1</label><br>
                                     <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success pqcs1_report" >
@@ -213,6 +214,14 @@ if ($mainform_data->is_secondary == 1) {
                                             <?php
                                         }
                                     ?>
+                                    <?php
+                                    if(!$processFlowDiagramUploaded)
+                                    {
+                                        ?>
+                                        <a href="<?=$pqcs1_url?>" class="btn btn-warning">PQCS 1 - Upload Process Flow Diagram</a>
+                                        <?php
+                                    }
+                                    ?>
                                 </div>
                             </div>
                         </div>
@@ -222,13 +231,14 @@ if ($mainform_data->is_secondary == 1) {
             </div>
 
             <!-- pqcs 2 show-->
-            <div class="row" style="padding-top: 19px;display:<?php if($auditCount>0) { echo "block";} else{ echo "none"; } ?>">
+            <div class="row" style="padding-top: 19px;display:<?php if($auditCount>0 && $processFlowDiagramUploaded) { echo "block";} else{ echo "none"; } ?>">
                 <div class="col-md-12">
                     <div class="m-portlet m-portlet--tab bg-white">
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                         <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
                             <input type="hidden" name="file_type" value="PQCS2">
                             <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                                 <div class="form-group m-form__group col-md-7">
@@ -438,7 +448,7 @@ if ($mainform_data->is_secondary == 1) {
                                     <div class="m-portlet__body row"> 
                                         <div class="form-group m-form__group">
                                             <i class="fa fa-check me-2 text-success"></i>
-                                            <strong>Check and verify both the reports, then you will have option to confirm this PQCS</strong>
+                                            <strong>Review PQCS 1 & PQCS 2 reports, and then select the checkbox to confirm the PQCS</strong>
                                         </div>
                                     </div>
                                 </div>
@@ -448,9 +458,6 @@ if ($mainform_data->is_secondary == 1) {
                 <?php
             }
             ?>
-
-
-        
         <?php
         }
         else
@@ -635,8 +642,33 @@ if ($mainform_data->is_secondary == 1) {
                 processData: false,
                 contentType: false,
                 success:function(data) {
-                    window.location.href = data;
+                    //window.location.href = data;
                     //alert(data); // Show any response from the server
+                    data = JSON.parse(data);
+                    Swal.fire({
+                        title: data.status?'Success':'Error',
+                        text: data.message,
+                        icon: data.status?'success':'error',
+                    }).then(() => {
+                        if(data.status)
+                        {
+                            window.location.href = data.url;
+                        }
+                        else
+                        {
+                            window.location.reload();
+                        }
+                    });
+                },
+                error: function()
+                {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Something went wrong! Please try again',
+                        icon: 'error',
+                    }).then(() => {
+                        window.location.reload();
+                    });
                 }
             });
         });
