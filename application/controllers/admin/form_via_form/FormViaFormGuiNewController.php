@@ -431,19 +431,16 @@ class FormViaFormGuiNewController extends CI_Controller
         }
     }
 
-    // @maulik@17102024 - ##workflowassignusers
+    // @Nilesh@20032026## - workflowassignusers
     public function getFormAssignedUsers()
     {
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
-
         // Fetch form data
         $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
-
         // Convert the assigned_users string to an array of user IDs
         $assignedUserIds = explode(",", $formData->assigned_users);
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $userList = $this->User->getUserlistResponsiblity($array_arg);
-        // echo '<pre>';print_r($usersData);exit;
         // Fetch assigned user details using the array of user IDs
         $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
 
@@ -453,8 +450,6 @@ class FormViaFormGuiNewController extends CI_Controller
         $data['active_users'] = $assignedUserIds;  // Store active user IDs to mark them as selected in the dropdown
         $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
 
-        // echo '<pre>';print_r($data);exit;
-        // $this->load->view('form_via_form/gui/form_via_form_assigned_users', $data);
         $this->load->view('form_via_form/gui/form_user_model', $data);
     }
 
@@ -472,6 +467,7 @@ class FormViaFormGuiNewController extends CI_Controller
         $this->session->set_flashdata('success', 'User Added Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
+    // end
 
     // @Maulik@18122024 -##issendtomaster
     public function sendToMaster()
