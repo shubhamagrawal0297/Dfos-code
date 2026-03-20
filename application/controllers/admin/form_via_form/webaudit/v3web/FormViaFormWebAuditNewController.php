@@ -461,6 +461,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $encode_url = '';
         $redirect_url = '';
 
+        // echo $this->Authorization;exit;
+
         $alarm_id = $this->input->get("alarm_id"); //@Nilesh@180425## alarm id for back-button
 
         // openurl vipin@01Nov2023
