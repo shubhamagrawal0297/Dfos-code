@@ -5619,12 +5619,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
         }
 
+        $this->load->view('form_via_form/main/new/upload_excel_new', $data);
         //@bhavesh@01092025 - New design for section questions
-        if($this->selected_theme == 2){
-            $this->load->view('form_via_form/main/new/upload_excel_new', $data);
-        } else {
-            $this->load->view('form_via_form/main/new/upload_excel', $data);
-        }
+        // if($this->selected_theme == 2){
+        //     $this->load->view('form_via_form/main/new/upload_excel_new', $data);
+        // } else {
+        //     $this->load->view('form_via_form/main/new/upload_excel', $data);
+        // }
         
         // }
         // else
@@ -5984,6 +5985,38 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $generalSectionName = "General Details";
                 $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+
+                //Add Api answer type question first
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = "Api";
+                $data->qvalue = 'Select Part Number';
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec3 = "";
+                $data->queSpec4 = "";
+                $data->mainFieldInfo1 = "";
+                $data->mainFieldInfo2 = "";
+                $data->mainFieldInfo3 = "";
+                $data->mainFieldInfo4 = "";
+                $data->mainFieldInfo5 = "";
+                $data->criticalPointMapping = 0;
+                $data->is_na = 0;
+                $data->is_answer_remark = 0;
+                $data->image_attachment = 0;
+                $data->show_external_view_flag = 0;
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = '';
+                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                $data->is_question_json = $this->getQuestionJson($data);
+                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260319_115147').'?form_id='.$fvf_main_form_id;
+                $data->api_param_name = 'form';
+                $data->api_view_type = 1;
+                $this->insertQuestion($data);
+                //end api answer type question
 
                 $generalSectionQuestion = $this->getGeneralSectionQuestion();
                 foreach ($generalSectionQuestion as $question) {
@@ -7945,8 +7978,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_dynamic_completion_date" => 0,
             "is_autofill_answer" => 0,
             "is_value" => NULL,
-            "api_url" => NULL,
-            "api_param_name" => NULL,
+            "api_url" => isset($data->api_url)?$data->api_url:NULL,
+            "api_param_name" => isset($data->api_param_name)?$data->api_param_name:NULL,
             "api_parameters" => '',
             "fvf_max_question_number" => '',
             "is_displayIn_QR" => NULL,
@@ -7973,7 +8006,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_number_value" => $data->is_number_value, //Change-23May,
             "number_value_label" => isset($data->number_value_label) ? $data->number_value_label : '', //Change as per FRD 302000 @mitesh@05092024
             "is_info_display_view" => $data->is_info_display_view, //Change-23May
-            "api_view_type" => '',
+            "api_view_type" => isset($data->api_view_type)?$data->api_view_type:NULL,
             "number_min_range" => NULL,
             "number_max_range" => NULL,
             "is_remark_outrange" => 0,

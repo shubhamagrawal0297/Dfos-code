@@ -4003,6 +4003,7 @@ $route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/Form
 //@mitesh@06032026#GenerateMasterForms
 $route['admin/pqcs/generate-master-forms'] = "admin/form_via_form/PqcsController/generateMasterForms";
 $route['admin/pqcs/save-linkage'] = "admin/form_via_form/PqcsController/saveLinkage";
+$route['api/v3/pqcs/get-linked-forms'] = "admin/form_via_form/PqcsController/getLinkedForms";
 //@mitesh@12022026
 $route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worker/ManageScheduleJobWorker/processMissedSchedules"; //@mitesh@13022026
 

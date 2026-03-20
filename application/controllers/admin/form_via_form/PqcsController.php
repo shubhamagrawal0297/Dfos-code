@@ -271,4 +271,9 @@ class PqcsController extends CI_Controller
         $this->session->set_flashdata($status, $message);
         redirect(site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId);
     }
+
+    public function getLinkedForms($formId)
+    {
+        echo $formId;die;
+    }
 }

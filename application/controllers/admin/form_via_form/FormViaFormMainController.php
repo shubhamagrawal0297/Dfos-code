@@ -1324,6 +1324,24 @@ class FormViaFormMainController extends CI_Controller
 
         $this->db->trans_start(); # Start Transaction
 
+        //@mitesh@20032026#When Delete Verison its linked PQCS should be revert to the previous one
+        if($_SERVER['HTTP_HOST'] == HERO_URL)
+        {
+            $this->db->query("UPDATE form_via_form_main_forms 
+                SET pqcs_linked_with = (
+                    SELECT t.fvf_main_form_id 
+                    FROM (
+                        SELECT fvf_main_form_id 
+                        FROM form_via_form_main_forms 
+                        WHERE clone_reference_id = {$id} 
+                        ORDER BY fvf_main_form_id DESC 
+                        LIMIT 1
+                    ) AS t
+                ) 
+                WHERE pqcs_linked_with = {$id}
+            ");
+        }
+
         # Activity Log
         $logData = [
             "action" => "delete",
