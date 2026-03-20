@@ -509,7 +509,7 @@ $this->load->view("layout/header");
 </div>
 
 <!-- @maulik@17102024 - ##workflowassignusers -->
-<!-- <div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -529,8 +529,8 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-</div> -->
-<!-- end -->
+</div> 
+
 
 <!-- Clone checksheet modal -->
 <!-- @pravesh@29052024 - Version Control in Workflow Listing -->
@@ -1516,9 +1516,26 @@ $this->load->view("layout/header");
                     visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'assigned_users',
                     render: function(data, type, row) {
-                        return renderContent(data, 'assigned_users');
-                        // @maulik@17102024 - ##workflow_assign_users
-                        // return '<a href="javascript:void(0)" class="btn btn-primary users_mainform_model" rel = "' + fvf_main_form_id + '" title = "Add Users">Add User</a>';
+
+                        let fvf_main_form_id = row.fvf_main_form_id;
+                        var isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
+
+                        let users_list = renderContent(data, 'assigned_users');
+
+                        let editData = `<a href="javascript:void(0)" class="users_mainform_model" rel = "` + fvf_main_form_id + `" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+
+                        if(isEditIconAvailable){
+                            return `
+                                <div class="d-flex">
+                                    <div class="editIcon">${editData}</div>
+                                    <div class="d-flex1">
+                                        ${users_list ? users_list : ''} 
+                                    </div>
+                                </div>
+                            `;
+                        }else{
+                            return users_list;
+                        }
                     }
                 },
                 // Approvers
@@ -2111,7 +2128,7 @@ $this->load->view("layout/header");
 <!-- end@maulik@041020224 -->
 
 <!-- @maulik@17102024 - ##workflowassignusers -->
-<!-- <script type="text/javascript">
+<script type="text/javascript">
 $(document).on("click", '.users_mainform_model', function(){
     var fvf_main_form_id = $(this).attr("rel");
     if (fvf_main_form_id) {
@@ -2122,14 +2139,14 @@ $(document).on("click", '.users_mainform_model', function(){
                 fvf_main_form_id: fvf_main_form_id,
             },
             success: function(response) {
-                console.log('resp',response)
+                // console.log('resp',response)
                 $(".users_mainform_model_div").html(response);
                 $('#users_mainform_model').modal('toggle');
             },
         });
     }
 });
-</script> -->
+</script>
 <!-- end -->
 
 <!-- // @maulik@07112024 - ## add view more and view less feature in main form name -->

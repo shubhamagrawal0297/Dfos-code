@@ -3642,7 +3642,7 @@ $route['admin/wip/traceablility-assembly-line/data/transfer'] = 'admin/settings/
 // end
 
 // @maulik@17102024 - ##workflowassignusers
-// $route['admin/formviaform/assigned-users/store'] = 'admin/form_via_form/FormViaFormGuiNewController/updateAssignedUser';
+$route['admin/formviaform/assigned-users/store'] = 'admin/form_via_form/FormViaFormGuiNewController/updateAssignedUser';
 
 
 // @maulik@22102024 - ##multiple delete ifblock conditions

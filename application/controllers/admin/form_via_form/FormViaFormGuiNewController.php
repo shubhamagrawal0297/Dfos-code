@@ -432,45 +432,46 @@ class FormViaFormGuiNewController extends CI_Controller
     }
 
     // @maulik@17102024 - ##workflowassignusers
-    // public function getFormAssignedUsers()
-    // {
-    //     $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+    public function getFormAssignedUsers()
+    {
+        $fvf_main_form_id = $this->input->get("fvf_main_form_id");
 
-    //     // Fetch form data
-    //     $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
+        // Fetch form data
+        $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
 
-    //     // Convert the assigned_users string to an array of user IDs
-    //     $assignedUserIds = explode(",", $formData->assigned_users);
-    //     $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
-    //     $userList = $this->User->getUserlistResponsiblity($array_arg);
-    //     // echo '<pre>';print_r($usersData);exit;
-    //     // Fetch assigned user details using the array of user IDs
-    //     $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
+        // Convert the assigned_users string to an array of user IDs
+        $assignedUserIds = explode(",", $formData->assigned_users);
+        $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+        $userList = $this->User->getUserlistResponsiblity($array_arg);
+        // echo '<pre>';print_r($usersData);exit;
+        // Fetch assigned user details using the array of user IDs
+        $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
 
-    //     // Pass data to the view
-    //     $data['fvf_main_form_id'] = $fvf_main_form_id;
-    //     $data['assignedUsers'] = $assignedUsers;
-    //     $data['active_users'] = $assignedUserIds;  // Store active user IDs to mark them as selected in the dropdown
-    //     $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
+        // Pass data to the view
+        $data['fvf_main_form_id'] = $fvf_main_form_id;
+        $data['assignedUsers'] = $assignedUsers;
+        $data['active_users'] = $assignedUserIds;  // Store active user IDs to mark them as selected in the dropdown
+        $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
 
-    //     // echo '<pre>';print_r($data);exit;
-    //     $this->load->view('form_via_form/gui/form_via_form_assigned_users', $data);
-    // }
+        // echo '<pre>';print_r($data);exit;
+        // $this->load->view('form_via_form/gui/form_via_form_assigned_users', $data);
+        $this->load->view('form_via_form/gui/form_user_model', $data);
+    }
 
-    // public function updateAssignedUser()
-    // {
-    //     $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+    public function updateAssignedUser()
+    {
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
-    //     $assigned_users_list_arr = $this->input->post("assigned_users_list");
+        $assigned_users_list_arr = $this->input->post("assigned_users_list");
 
-    //     $assignedUsers = implode(',', $assigned_users_list_arr);
-    //     $update_data = array(
-    //         'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
-    //     );
-    //     $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
-    //     $this->session->set_flashdata('success', 'User Added Successfully.');
-    //     redirect($_SERVER['HTTP_REFERER']);
-    // }
+        $assignedUsers = implode(',', $assigned_users_list_arr);
+        $update_data = array(
+            'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
+        );
+        $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
+        $this->session->set_flashdata('success', 'User Added Successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 
     // @Maulik@18122024 -##issendtomaster
     public function sendToMaster()
