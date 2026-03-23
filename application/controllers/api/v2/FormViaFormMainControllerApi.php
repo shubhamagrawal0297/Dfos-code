@@ -1391,8 +1391,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
-        
-
+    
         $answer_data = $this->FormViaFormMainModel->getAnswerDataEditView(array("fvf_main_ans_id"=>$fvf_main_ans_id));
         if(!$answer_data){
             $status = "error";
@@ -1502,6 +1501,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@mitesh@24022026#NotAuditedButton
         $is_not_audited = trim($this->input->post("is_not_audited"));
 
+        // @Nilesh@23032026#RNC button
+        $is_rnc = trim($this->input->post("is_rnc"));
+
         //@kiran@18-08-2023
         $workflow_type = trim($this->input->post("workflow_type"));
         $workflow_userids = trim($this->input->post("workflow_userids"));
@@ -1593,6 +1595,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $update_ans['is_na'] = null;
             endif;
         endif;
+
+        // @Nilesh@23032026##RNC
+        if($is_rnc !== ''){
+            $update_ans['is_rnc'] = $is_rnc ? 1 : null;
+        }
         
         if($is_value || $is_value == 0):
             $update_ans['is_value'] = $is_value;
