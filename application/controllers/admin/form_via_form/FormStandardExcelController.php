@@ -477,7 +477,6 @@ class FormStandardExcelController extends CI_Controller {
             "is_answer_remark" => $rowData['is_remark'] ? 1 : 0,
             "is_number_value" => $rowData['is_number_value'] ?? 0,
             "is_nc_flag" => $rowData['is_NC'] ? 1 : 0,
-            "is_department_wise_nc" => $rowData['is_department_wise_nc'] ? 1 : 0, //@bhavesh@17032026 - Department Wise NC
             "is_targetdate_required" => $rowData['is_target_date'] ? 1 : 0,
             "is_na" => $rowData['Is_na'] ? 1 : 0,
             "is_not_audited" => $rowData['is_not_audited'] ? 1 : 0,//@mitesh@02032026#NotAuditedButton
@@ -530,7 +529,11 @@ class FormStandardExcelController extends CI_Controller {
             "number_value_label" => $rowData['number_value_label'],
             "is_info_display_view" => $rowData['is_info_display_view'],
             "is_outrange_nc_enabled" => $rowData['is_outrange_nc_enabled'] ?? 0,
-            "created_at" => CURRENT_DATETIME
+            "created_at" => CURRENT_DATETIME,
+            //@bhavesh@17032026 - Department Wise NC
+            "is_department_wise_nc" => $rowData['is_department_wise_nc'] ?? 0,
+            "is_multi_nc_user_selection" => $rowData['is_multi_nc_user_selection'] ?? 0,
+            //@bhavesh@23032026 - End Department Wise N
         );
         
         // Handle number range setting
