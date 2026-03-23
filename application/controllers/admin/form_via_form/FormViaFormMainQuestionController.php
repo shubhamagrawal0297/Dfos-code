@@ -5949,8 +5949,24 @@ class FormViaFormMainQuestionController extends CI_Controller
                     //break; // Exit the loop if column K value is blank
                 }
 
+                $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
+                if($isMerged)
+                {
+                    break;
+                }
+
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
+
+                    $isMerged = array_key_exists('A'.$row1.':'.$highestColumn.$row1, $worksheet->getMergeCells());
+                    if($isMerged)
+                    {
+                        break;
+                    }
+                    // echo "<pre>";
+                    // print_r($worksheet->getMergeCells());
+                    // echo "IsMerged = ".($isMerged?'Yes':'No');exit;
+
                     // Get value of column I in the current row
                     $processName_value = $worksheet->getCell('C' . $row1)->getFormattedValue(); //get Process name values from column H
                     $serialNo_value = $worksheet->getCell('A' . $row1)->getFormattedValue(); //get sequence of process values from column H
@@ -5981,7 +5997,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
                     if (empty($serialNo_value) && empty($processName_value)) {
-                        break; // Exit the loop if column A and C value is blank
+                        // break; // Exit the loop if column A and C value is blank
+                        continue;
                     }
                     // Handle error: validation to check Sequence of process value
                     if (empty($serialNo_value)) {
@@ -5990,7 +6007,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
                     else if($serialNo_value && empty($machineName_value))
                     {
-                        $errorMessage = 'Error: Machine name is mandatory it cannot be blank at column B, in Row '.$row1;
+                        $errorMessage = 'Error: Machine name is mandatory it cannot be blank at column B, in Row '.$row1 . " & Is Merged = ".($isMerged?'Yes':'No')." & serialNo_value = ".$serialNo_value;
                         $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
 
