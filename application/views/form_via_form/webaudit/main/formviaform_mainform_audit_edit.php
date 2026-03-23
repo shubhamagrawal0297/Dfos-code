@@ -823,11 +823,14 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         } else { ?>
                             <option value="">--- Select Responsbility ---</option>
                         <?php } ?>
-                        <?php foreach ($apidata_responsbility as $key_op => $value_op) { ?>
+                        <?php 
+                        if($audit_data->main_form_fields->is_department_wise_nc != 1):
+                        foreach ($apidata_responsbility as $key_op => $value_op) { ?>
                             <option value="<?= $value_op->user_id; ?>"
                                 <?= $audit_data->task_responsibility_id == $value_op->user_id ? ' selected="selected"' : ''; ?>>
                                 <?= $value_op->name; ?></option>
-                        <?php } ?>
+                        <?php } 
+                        endif;?>
                     </select>
                 </div>
                 <?php //}  
@@ -2515,11 +2518,19 @@ if ($audit_data->is_nc_marked){
             if (!is_notok_flag || is_notok_flag === "" || is_notok_flag == 0) {
                 $('.responsbility-div-normal').hide();
                 $('select[name="task_responsibility_id"]').attr("required", false);
+                $('.department-div-normal').hide();
+                $('select[name="task_department_id"]').attr("required", false);
 
                 $('#is_nc_marked').val('0');
             } else {
                 $('.responsbility-div-normal').show();
                 $('select[name="task_responsibility_id"]').attr("required", true);
+                $(thiselement).closest('.question-ans-options').find('.department-div-normal').data('isDepartmentWiseNc') == 1 ? $(thiselement).closest('.question-ans-options').find('.department-div-normal').show() : $(thiselement).closest('.question-ans-options').find('.department-div-normal').hide();
+                $(thiselement).closest('.question-ans-options').find('.department-div-normal').data('isDepartmentWiseNc') == 1 ? $('select[name="task_department_id"]').attr("required", true) : $('select[name="task_department_id"]').attr("required", false);
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_id"]').val('');
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_id"]').trigger('change');
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_multi_user[]"]').val('');
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_multi_user[]"]').trigger('change');
 
                 $('#is_nc_marked').val('1');
             }
@@ -2817,10 +2828,10 @@ if ($audit_data->is_nc_marked){
             selectedUsers = allUserValues;
         }
         var isMultiNcUserSelection = $('[name="task_department_id"]').data('multi-nc-user-selection');
-        console.log(isMultiNcUserSelection);
+        //console.log(isMultiNcUserSelection);
         // update workflow_userids with this selected users
         var workflow_userids = selectedUsers;
-        console.log(workflow_userids.join(','));
+        //console.log(workflow_userids.join(','));
         if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
             $('#workflow_userids').val(workflow_userids.join(','));
             $('#workflow_type').val(1);
