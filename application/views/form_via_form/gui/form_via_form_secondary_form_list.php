@@ -4,6 +4,18 @@
     .hidden{
         visibility:hidden;
     }
+    /* #sample_1 tbody td, #sample_1 thead th {
+        max-width: 500px !important;
+        min-width: 100px !important;
+        white-space: normal;
+    } */
+
+    #sample_1 tbody td, #sample_1 thead th {
+        max-width: 400px;
+        text-align: left;
+    }
+    th:nth-child(3),td:nth-child(3){ min-width: 300px !important; max-width: 300px !important; }
+    th:nth-child(4),td:nth-child(4){ min-width: 300px !important; max-width: 300px !important; }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -33,20 +45,33 @@
                 </thead>
                 <tbody>
                     <?php foreach ($secondary_forms as $rowindex => $row) : ?>
+                        <?php 
+                            $assignedUsers = $this->User->getUsernamesFromIds($row->assigned_users); 
+                        ?>
                         <tr>
                             <td>
                                 <span><?=$row->fvf_main_form_id?></span>
                             </td>
                             <td>
                                 <div class="d-flex">
-                                    <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>" title="Section"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg"  width="16px" ></a>
+                                    <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/edit.svg"  width="16px" ></a>
                                 </div>
                             </td>
                             <td>
-                                <span><?=$row->fvf_main_form_name?></span>
+                                <div class="d-flex">
+                                    <div class="editIcon"><a href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a></div>
+                                    <div class="d-flex1 longContentColumn">
+                                        <?=$row->fvf_main_form_name?> 
+                                    </div>
+                                </div>
                             </td>
                             <td>
-                                <span><?=$row->assigned_users?></span>
+                                <div class="d-flex">
+                                    <div class="editIcon"><a href="javascript:void(0)" class="users_mainform_model" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a></div>
+                                    <div class="d-flex1">
+                                        <div data-column="assigned_users"><?=$assignedUsers?></div> 
+                                    </div>
+                                </div>
                             </td>
                             <td>
                                 <span class="m-switch m-switch--outline m-switch--warning">
@@ -65,15 +90,82 @@
     </div>
 </div>	
 
+<!-- @Nilesh@23032026 - ##workflowassignusers -->
+<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="exampleModalLabel">
+                    Assigned Users
+                </h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="users_mainform_model_div">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+<!-- end -->
+
+<!--@Nilesh@23032026 - Edit Form Name modal -->
+<div class="modal hide fade" role="dialog" aria-labelledby="edit_formName_modal" aria-hidden="true" id="edit_formName_modal">
+    <div class="modal-dialog modal-md">
+        <!-- <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy"> -->
+        <div class="modal-content modal-content-560width">
+            <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
+                <h3 class="modal-title">
+                    <span class="clonning_checksheet_name"></span>
+                </h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="form_name_edit">
+                    <input type="hidden" name="form_id">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="clone-text" for="remark">Form Name</label>
+                                <input type="text" class="form-control m-input" name="formName" id="formName">
+                                <input type="hidden" name="formId" id="formId">
+                                <div class="remark_error"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success continue1">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!--/ Edit Form Name modal -->
+
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <style type="text/css">
-	#sample_1 tbody td {
-	    max-width: 400px;
-	    white-space: nowrap;
-	}
     div.dt-buttons{
         right:0 !important;
     }
@@ -134,6 +226,58 @@
         });
     });
 
+    // @Nilesh@23032026##-workflowassignusers
+    $(document).on("click", '.users_mainform_model', function(){
+        var fvf_main_form_id = $(this).attr("rel");
+        if (fvf_main_form_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/form_via_form/FormViaFormGuiNewController/getFormAssignedUsers',
+                data: {
+                    fvf_main_form_id: fvf_main_form_id,
+                },
+                success: function(response) {
+                    // console.log('resp',response)
+                    $(".users_mainform_model_div").html(response);
+                    $('#users_mainform_model').modal('toggle');
+                },
+            });
+        }
+    });
+    // end
+    // @gunjan@09072024 - function for open popup to update form name
+    function openFormNameModal(formId, formName) {
+        $('#formName').val(decodeURIComponent(formName)); 
+        $('#formId').val(formId);
+        $("#edit_formName_modal").modal("show");
+    }
+
+    //@gunjan@09072024- Update form name with model
+    $(document).on('click', '.continue1', function() {
+        var fvf_main_form_id = $('#formId').val();
+        var newfname = $('#formName').val();
+        if (newfname !== '') {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/formviaform/gui/update-form-name',
+                data: {
+                    fn_id: fvf_main_form_id,
+                    new_form_name: newfname
+                },
+                success: function(response) {
+                    // $('#formName' + fvf_main_form_id).html(newfname);
+                    // $('.editIconval' + fvf_main_form_id).data('name', newfname);
+                    // location.reload();
+
+                },
+            });
+        } else {
+            alert('Failed to update');
+
+        }
+    });
+    //@end
 </script>
+
 
 
