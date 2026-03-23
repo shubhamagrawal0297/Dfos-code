@@ -223,22 +223,12 @@ class UserController extends REST_Controller
                     //@end
 
                     //@14112024encrypt email :
-                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                    $emailToEncrypt = $res->email;
-                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+                    $encryptedEmailPayload = $this->User->encryptEmailsendOtp($res->email);
                     $res->email_encrypted = $encryptedEmailPayload;
 
                     // Convert $otp_userData to JSON format
                     $dataToEncrypt = json_encode($res);
-                    //print_r($api_response->Root->email_encrypted);die;
-                    // Encrypt the data
-                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-
+                    $encryptedPayload = $this->User->encryptData($dataToEncrypt);
                     $res->dataValue = $encryptedPayload;
 
                     // Send OTP to user's email and redirect to OTP verification page
@@ -498,22 +488,12 @@ class UserController extends REST_Controller
                     //@end
 
                     //@14112024encrypt email :
-                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                    $emailToEncrypt = $res->email;
-                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+                    $encryptedEmailPayload = $this->User->encryptEmailsendOtp($res->email);
                     $res->email_encrypted = $encryptedEmailPayload;
 
                     // Convert $otp_userData to JSON format
                     $dataToEncrypt = json_encode($res);
-                    //print_r($api_response->Root->email_encrypted);die;
-                    // Encrypt the data
-                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-
+                    $encryptedPayload = $this->User->encryptData($dataToEncrypt);
                     $res->dataValue = $encryptedPayload;
 
                     // Send OTP to user's email and redirect to OTP verification page

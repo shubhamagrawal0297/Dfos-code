@@ -36,6 +36,9 @@ class QRLabelRedirectController extends CI_Controller
 
         $module_id = $module_id ? $module_id : (!empty($module_list) ? $module_list[0]->module_id : '');
         //End
+
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@23022026#newvapt2026
+        
         $data = [];
         
         $this->db->where('module_id', $module_id);

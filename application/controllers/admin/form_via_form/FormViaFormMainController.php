@@ -374,8 +374,14 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-
+        
         if ($id != '') {
+
+            $qnData = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $id), "fvf_main_form_id,fvf_main_field_name,fvf_main_field_type,fvf_main_field_id")[0] ?? "";
+
+            //@kiran@24022026#newvapt2026 - check workflow access
+            $this->UrlAccessModel->validateFormAccess($qnData->fvf_main_form_id);
+
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $delete_result = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $id, $deleteUp);
 
@@ -1107,6 +1113,9 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
 
         // add is_fvf_main_sku,fvf_main_skus #vipin@27june2023
         // add fvf_main_lines,is_fvf_main_line #vipin@08Aug2023

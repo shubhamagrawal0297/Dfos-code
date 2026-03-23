@@ -182,15 +182,12 @@ class OutlookLoginController extends CI_Controller {
                 );
                 redirect('user/reset/newpassword/'.$isPassExpiredData);
             }
-
+            
             //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
             if($login_data->enable_mfa == 1){
                 $otp_verification_url = site_url('user/verifyOtp');
-                $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
                 $dataToEncrypt = json_encode($login_data);
-                $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
+                $encryptedPayload = $this->User->encryptData($dataToEncrypt);
                 $this->session->set_flashdata('success', 'An OTP has been sent to your registered email ID');
                 $this->session->set_userdata('otp_userData', $encryptedPayload);
                 $this->session->set_userdata('otp_userEmail', $login_data->email_encrypted);
