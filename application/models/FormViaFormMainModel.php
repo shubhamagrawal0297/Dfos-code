@@ -1993,6 +1993,7 @@ Class FormViaFormMainModel extends CI_Model
         $data->show_external_view_flag = $question_data->show_external_view_flag;
         $data->image_attachment = $question_data->image_attachment;
         $data->is_na = $question_data->is_na ?? "0";
+        $data->is_not_audited = $question_data->is_not_audited ?? "0";
         $data->scoring_min_range = $question_data->scoring_min_range;
         $data->scoring_max_range = $question_data->scoring_max_range;
         $data->scoring_step_range = $question_data->scoring_step_range;
@@ -2120,6 +2121,7 @@ Class FormViaFormMainModel extends CI_Model
         
         //@kiran@17072023
         $answer_data->is_na = $answer_data->is_na ? "1" : "0";
+        $answer_data->is_not_audited = $answer_data->is_not_audited ? "1" : "0";
 
         $answer_data->answer_attachment_url = "";
         if($answer_data->fvf_main_field_type == "Attachment"){

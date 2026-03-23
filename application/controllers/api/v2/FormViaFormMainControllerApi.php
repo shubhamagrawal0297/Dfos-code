@@ -281,7 +281,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
 
         if(!$user_id  || !$_FILES['audit_temp_image'] || !$_FILES['audit_temp_image']['tmp_name']) {
             $status = 'incomplete';
-            $message = 'Please complete all fields.';
+            // $message = 'Please complete all fields.';
+            $message = 'Image upload failed. Please check your internet connection or try a again.'; //@kiran@20032026 - HUL nesa
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
