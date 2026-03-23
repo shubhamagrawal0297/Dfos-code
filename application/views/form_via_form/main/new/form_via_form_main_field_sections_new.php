@@ -189,7 +189,7 @@ if ($mainform_data->is_informationform == 1) {
         } 
         else
         {
-            if(isset($is_secondary) && $is_secondary == 1){
+            if(isset($is_secondary_status) && $is_secondary_status == 1){
                 $url_back = site_url().'admin/formviaform/secondary/form/list/'. $linked_main_form;
             }else{
                 $url_back = site_url().'admin/formviaform/gui/flow';
