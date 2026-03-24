@@ -1726,6 +1726,13 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 'style'); // @Maulik @22052024 remove selected color when NA is selected
             $('.responsbility-div-normal').hide();
             $('select[name="task_responsibility_id"]').attr("required", false);
+            $('.department-div-normal').hide();
+            $('select[name="task_department_id"]').attr("required", false);
+            $('#workflow_userids').val('');
+            $('#workflow_userids').attr("required", false);
+            $('#workflow_type').val('');
+            $('#workflow_type').attr("required", false);
+            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').hide();
 
             $(thiselement).parents().eq(2).find("select[name=task_responsibility_id]").val('').trigger('change');
             $("#AnswerRemarkDiv").hide();
@@ -1778,8 +1785,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             //end#M01
 
             /*Disable all other options */
-            $(thiselement).parents().eq(2).css("background", "whitesmoke");
-            $('#forNAButton').css("background", "whitesmoke");
+            //$(thiselement).parents().eq(2).css("background", "whitesmoke");
+            //$('#forNAButton').css("background", "whitesmoke");
 
             // $(thiselement).parents().eq(2).css("pointer-events", "none"); //@shraddha@14052024 - comment this line for enable NA option
             // $(thiselement).parents().eq(3).find("input").prop('required',false);
@@ -1951,8 +1958,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             //end#M01
 
             /*Disable all other options */
-            $(thiselement).parents().eq(2).css("background", "whitesmoke");
-            $('#forNAButton').css("background", "whitesmoke");
+            //$(thiselement).parents().eq(2).css("background", "whitesmoke");
+            //$('#forNAButton').css("background", "whitesmoke");
 
             // $(thiselement).parents().eq(2).css("pointer-events", "none"); //@shraddha@14052024 - comment this line for enable NA option
             // $(thiselement).parents().eq(3).find("input").prop('required',false);
@@ -1987,6 +1994,15 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             $(".na_button_" + answer_id).css('pointer-events', 'none');
             $(thiselement).css('pointer-events', 'all');
             /* end */
+
+            $('.department-div-normal').hide();
+            $('select[name="task_department_id"]').attr("required", false);
+            $('#workflow_userids').val('');
+            $('#workflow_userids').attr("required", false);
+            $('#workflow_type').val('');
+            $('#workflow_type').attr("required", false);
+            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').hide();
+            $('#AnswerRemarkDiv').hide();
 
             //show remark text field if Not audited is marked
             hideShowRemark(true,true);
@@ -2186,7 +2202,8 @@ if ($audit_data->is_nc_marked){
             }
             ?>
             $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
-            
+            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').show();
+            $('#AnswerRemarkDiv').show();
             $('#is_nc_marked').val(1);
             checkNCworkflow(question_id, 1,"A");
             
