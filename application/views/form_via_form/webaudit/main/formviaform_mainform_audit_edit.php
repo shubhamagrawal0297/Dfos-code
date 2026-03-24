@@ -748,7 +748,15 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                             onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')"><?=$audit_data->fvf_main_field_na_name?$audit_data->fvf_main_field_na_name:'NA'?>
                         </span>
                     <?php endif; ?>
-
+                    <?php if ($audit_data->is_rnc) { #MarkAsRNC ?>
+                            <input id="is_rnc_id" name="is_rnc" type="hidden" value="0">
+                            <span title="Mark as RNC" style="display: <?= $audit_data->is_rnc ? 'block' : 'none' ?>;"
+                                class="icon-flag RNCAuditMarked RNCMarked_<?= $audit_data->fvf_main_ans_id ?> icon_flag_<?= $audit_data->fvf_main_field_id; ?>"
+                                onclick="return isRNCMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">
+                                <?= $audit_data->fvf_main_field_rnc_name?$audit_data->fvf_main_field_rnc_name:'RNC'; ?>
+                            </span>
+                    <?php } #MarkAsRNC - End 
+                    ?>
                     <!-- @mitesh@24022026#NotAuditedButton -->
                     <?php
                     if ($audit_data->is_not_audited || ($mainFormFields && isset($mainFormFields->is_not_audited) && $mainFormFields->is_not_audited == 1)) : ?>
@@ -1988,6 +1996,18 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             $("#answerRemark").attr('disabled',true).attr('required',false);
         }
     }
+    // @Nilesh@23032026##RNCEditbutton
+     //#MarkAsRNC
+    function isRNCMarked(thiselement, answer_id) {
+        let rnc_value = $('#is_rnc_id').val();
+        if (rnc_value != 0) {
+            $('#is_rnc_id').val(0);
+            $(".RNCMarked_" + answer_id).removeClass("active-icon");
+        } else {
+            $('#is_rnc_id').val(1);
+            $(".RNCMarked_" + answer_id).addClass("active-icon");
+        }
+    }
 </script>
 <!-- End -->
 
@@ -2612,6 +2632,10 @@ if ($audit_data->is_nc_marked){
 </script>
 
 <script>
+    // @Nilesh@24032026#RNCButton
+    <?php if ($audit_data->is_rnc_ans == '1') { ?>
+        isRNCMarked($('.RNCAuditMarked'), '<?= $audit_data->fvf_main_ans_id ?>');
+    <?php } ?>
     <?php if ($audit_data->is_na_ans == '1') { ?>
         isNAMarked($('.NAMarked'), '<?= $audit_data->fvf_main_ans_id ?>');
     <?php } ?>
