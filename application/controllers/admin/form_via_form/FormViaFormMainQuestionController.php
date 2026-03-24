@@ -5950,17 +5950,21 @@ class FormViaFormMainQuestionController extends CI_Controller
                 }
 
                 $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
+                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
                 if($isMerged)
                 {
+                    //log_message('error',"Outer - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
                     break;
                 }
 
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
 
+                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':'.$highestColumn.$row1);
                     $isMerged = array_key_exists('A'.$row1.':'.$highestColumn.$row1, $worksheet->getMergeCells());
                     if($isMerged)
                     {
+                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':'.$highestColumn.$row1);
                         break;
                     }
                     // echo "<pre>";
@@ -5998,8 +6002,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
                     if (empty($serialNo_value) && empty($processName_value)) {
                         // break; // Exit the loop if column A and C value is blank
+                        //log_message("error",'Inner - Skipping for = '.'A'.$row1.':'.$highestColumn.$row1);
                         continue;
                     }
+                    
                     // Handle error: validation to check Sequence of process value
                     if (empty($serialNo_value)) {
                         $errorMessage = 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row '.$row1;
@@ -6680,9 +6686,20 @@ class FormViaFormMainQuestionController extends CI_Controller
                         //for ($row = 7; $row <= $highestRow; $row++) #For - QUALITY CHARACTERISTICS- Part 1
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                        
+                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
+                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        if($isMerged)
+                        {
+                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            break;
+                        }
+                        
                         $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getFormattedValue() ?? '');
                         if (!$processName) {
-                            break;
+                            // break;
+                            //log_message("error",'Data Insertion - Skipping for = '.'A'.$row.':'.$highestColumn.$row);
+                            continue;
                         }
 
                         $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getFormattedValue() ?? '');
@@ -6782,9 +6799,20 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // for ($row = 7; $row <= $highestRow; $row++) # For - CONTROL OF MANUFACTURING CONDITIONS
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                        
+                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
+                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        if($isMerged)
+                        {
+                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            break;
+                        }
+                        
                         $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getFormattedValue() ?? '');
                         if (!$processName) {
-                            break;
+                            // break;
+                            //log_message("error",'Data Insertion 2 - Skipping for = '.'A'.$row.':'.$highestColumn.$row);
+                            continue;
                         }
 
                         $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getFormattedValue() ?? '');
