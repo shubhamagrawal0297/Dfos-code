@@ -444,6 +444,16 @@ class FormViaFormGuiNewController extends CI_Controller
         // Fetch assigned user details using the array of user IDs
         $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
 
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+
         // Pass data to the view
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['assignedUsers'] = $assignedUsers;
@@ -557,7 +567,8 @@ class FormViaFormGuiNewController extends CI_Controller
         $this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
-        // echo "<pre>";print_r($this->data);exit;
+
+        echo "<pre>";print_r($this->data);exit;
         $this->load->view("form_via_form/gui/form_via_form_secondary_form_list", $this->data);
     }
 }

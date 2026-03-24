@@ -15,7 +15,7 @@
         text-align: left;
     }
     th:nth-child(3),td:nth-child(3){ min-width: 300px !important; max-width: 300px !important; }
-    th:nth-child(4),td:nth-child(4){ min-width: 300px !important; max-width: 300px !important; }
+    th:nth-child(2),td:nth-child(2){ min-width: 300px !important; max-width: 300px !important; }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -37,10 +37,10 @@
                 <thead>
                     <tr>
                         <th>Id</th>
-                        <th>Controls</th>
                         <th>Form Name</th>
                         <th>Assigned Users</th>
                         <th>Status</th>
+                        <th>Controls</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,26 +52,12 @@
                             <td>
                                 <span><?=$row->fvf_main_form_id?></span>
                             </td>
+                          
                             <td>
-                                <div class="d-flex">
-                                    <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/edit.svg"  width="16px" ></a>
-                                </div>
+                                <span><?=$row->fvf_main_form_name?> </span>
                             </td>
                             <td>
-                                <div class="d-flex">
-                                    <div class="editIcon"><a href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a></div>
-                                    <div class="d-flex1 longContentColumn">
-                                        <?=$row->fvf_main_form_name?> 
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex">
-                                    <div class="editIcon"><a href="javascript:void(0)" class="users_mainform_model" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a></div>
-                                    <div class="d-flex1">
-                                        <div data-column="assigned_users"><?=$assignedUsers?></div> 
-                                    </div>
-                                </div>
+                                <span><?=$assignedUsers?></span>
                             </td>
                             <td>
                                 <span class="m-switch m-switch--outline m-switch--warning">
@@ -80,6 +66,15 @@
                                         <span></span>
                                     </label>
                                 </span>
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <a class="mr-2" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" class="" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a>
+
+                                    <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/document-text-active.svg"  width="16px" ></a>
+
+                                    <a href="javascript:void(0)" class="users_mainform_model" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
