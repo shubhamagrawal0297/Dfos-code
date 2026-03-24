@@ -439,10 +439,14 @@ class FormViaFormGuiNewController extends CI_Controller
         $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
         // Convert the assigned_users string to an array of user IDs
         $assignedUserIds = explode(",", $formData->assigned_users);
-        $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
-        $userList = $this->User->getUserlistResponsiblity($array_arg);
+        // $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+        // $userList = $this->User->getUserlistResponsiblity($array_arg);
         // Fetch assigned user details using the array of user IDs
         $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
+
+        $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+        $user_list = $this->User->getUserlistResponsiblity($array_arg);
+        $data['user_list'] = $user_list;
 
         $arrayDepartment = $array_arg;
         $arrayDepartment['column'] = "department";
@@ -458,7 +462,7 @@ class FormViaFormGuiNewController extends CI_Controller
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['assignedUsers'] = $assignedUsers;
         $data['active_users'] = $assignedUserIds;  // Store active user IDs to mark them as selected in the dropdown
-        $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
+        // $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
 
         $this->load->view('form_via_form/gui/form_user_model', $data);
     }

@@ -16,14 +16,60 @@
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
     <div class="m-portlet__body">
         <div class="row">
+            <div class="form-group m-form__group col-md-3">
+                <label>User Group</label>
+                    <input type="text" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
+                    <input type="password" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
+                <input type="text" name="user_group[]" id="user_group" value="" class="form-control" />
+            </div>
+            <!-- //start@mitesh@26082025#FlowyUserNodeFilter -->
+            <div class="form-group m-form__group col-md-3">
+                <label>Designation</label>
+                <select name="user_designation[]" id="user_designation" class="form-control" multiple style="width: 100%;">
+                    <?php
+                    foreach ($user_designation as $key => $value) 
+                    {
+                    ?>
+                    <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                    <?php 
+                    } 
+                    ?>
+                </select>
+            </div>
+            <div class="form-group m-form__group col-md-3">
+                <label>Department</label>
+                <select name="user_department[]" id="user_department" class="form-control" multiple style="width: 100%;">
+                    <?php
+                    foreach ($user_department as $key => $value) 
+                    {
+                    ?>
+                    <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                    <?php 
+                    } 
+                    ?>
+                </select>
+            </div>
+            
+            <div class="form-group m-form__group col-md-3">
+                <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
+            </div>
+            
+            <div class="form-group m-form__group col-md-12">
+                <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+            </div>
+            <!-- //end@mitesh@26082025#FlowyUserNodeFilter -->
+            
+        </div>
+        <div class="row">
             <div class="col-md-12">
                 <label class="clone-text" for="remark">Users</label>
                 <select class="form-control m-select2 assigned_users_list" id="assigned_users_list" name="assigned_users_list[]" multiple style="width: 100%;">
                     <?php
-                    foreach ($userList as $key => $value) { 
+                    foreach ($user_list as $key => $value) { 
                         $selected = (is_array($active_users) && in_array($value->user_id, $active_users)) ? "selected" : "";
                     ?>
-                        <option value="<?= $value->user_id; ?>" <?= $selected; ?>><?= $value->name; ?></option>
+                        <!-- <option value="<?= $value->user_id; ?>" <?= $selected; ?>><?= $value->name; ?></option> -->
+                        <option value="<?=$value->user_id;?>" data-designation="<?=$value->user_designation?>" data-department="<?=$value->department?>" <?=$selected;?> ><?=$value->name;?></option>
                     <?php } ?>
                 </select>
                 <div class="fm_select_all_user mt-2 d-flex align-items-center">
