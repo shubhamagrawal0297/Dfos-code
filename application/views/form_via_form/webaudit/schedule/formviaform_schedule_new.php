@@ -322,10 +322,13 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
                     //end@kiran@03092025
 
+                    //@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule - Added checksheet name with linked details
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
                         <div class="col-md-6 mb-2">
-                            <strong>Checksheet Name : </strong><span>${value.form_name}</span>
+                            <strong>Checksheet Name : </strong><span>${value.form_name}
+                            ${(value.pqcs_linked_with && value.workflow_approve_status == 13) ? `<br><span class="badge badge-pill badge-warning">Linked With #${value.pqcs_linked_with} - ${value.linked_form_name}</span>` : ''}
+                            </span>
                         </div>
                         <div class="col-md-6 mb-2">
                             <strong>ReferenceID : </strong><span>#${value.fvf_schedule_id}</span>

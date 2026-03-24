@@ -34,7 +34,7 @@ class PqcsController extends CI_Controller
 
     public function generateMasterForms()
     {
-        $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 AND scp_vendor = '100431'")->result();
+        $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 AND scp_vendor = '101515' LIMIT 50")->result();
         // $allData = $this->Sitefunction->fetchData("pqcs_vendor_material_validation", array("deleted_at" => null,'is_workflow_created' => 0,'scp_vendor' => '100431'));
 
         // echo "<pre>";
