@@ -1944,9 +1944,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         // Get existing values
         var existingVal = $target.val();
-        var existingArr = existingVal
-            ? existingVal.split(',').map(v => v.trim())
-            : [];
+        if(isMultiple == 1)
+        {
+            var existingArr = existingVal
+                ? existingVal.split(',').map(v => v.trim())
+                : [];
+        }
+        else
+        {
+            var existingArr = [];
+        }
 
         // Collect selected option IDs
         $(thiselement).find('option:selected').each(function () {
