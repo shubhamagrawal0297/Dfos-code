@@ -185,6 +185,7 @@ class FormViaFormTaskControllerApi extends REST_Controller {
             "task_remark"=>$task_remark,
             "task_completion_date"=>$task_completion_date,
             "task_completion_image"=>$task_completion_image,
+            "task_responsibility_id"=>$user_id,
             "task_status"=>2,
             "task_submitted_date"=>CURRENT_DATETIME,
             "task_completion_at"=>CURRENT_DATETIME
