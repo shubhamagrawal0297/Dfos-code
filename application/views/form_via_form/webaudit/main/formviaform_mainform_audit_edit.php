@@ -1690,6 +1690,11 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             });
             $(".not_audited_button_" + answer_id).css('pointer-events', 'all'); //@mitesh@24022026#NotAuditedButton
         } else {
+
+            // @Nilesh@24032026##remove RNC if NA
+            select_element.find(".RNCAuditMarked").removeClass("active-icon");
+            select_element.find('#is_rnc').val(0);
+            
             select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
             select_element.find('#is_nc_marked').val(0);
             
@@ -1865,6 +1870,11 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             hideShowRemark(false,false);
             $(".icon-flag").css('pointer-events','all');
         } else {
+
+            // @Nilesh@24032026##remove RNC if Not Audited
+            select_element.find(".RNCAuditMarked").removeClass("active-icon");
+            select_element.find('#is_rnc').val(0);
+
             $(".icon-flag").not(select_element).css('pointer-events','none');
             select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
             select_element.find('#is_nc_marked').val(0);
@@ -2000,13 +2010,24 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
      //#MarkAsRNC
     function isRNCMarked(thiselement, answer_id) {
         let rnc_value = $('#is_rnc_id').val();
-        if (rnc_value != 0) {
+
+        var isNAMarked = $("#is_na_id").val();
+        var isNotAuditedMarked = $("#is_not_audited_id").val();
+
+        if(isNAMarked == 1 || isNotAuditedMarked == 1){
             $('#is_rnc_id').val(0);
             $(".RNCMarked_" + answer_id).removeClass("active-icon");
-        } else {
-            $('#is_rnc_id').val(1);
-            $(".RNCMarked_" + answer_id).addClass("active-icon");
+        }else{
+            if (rnc_value != 0) {
+                $('#is_rnc_id').val(0);
+                $(".RNCMarked_" + answer_id).removeClass("active-icon");
+            } else {
+                $('#is_rnc_id').val(1);
+                $(".RNCMarked_" + answer_id).addClass("active-icon");
+            }
         }
+
+        
     }
 </script>
 <!-- End -->
