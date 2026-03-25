@@ -214,58 +214,103 @@ class ServiceTicketApiController extends REST_Controller
             $techfiles = (object)array();
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
+
+        
         /*@kiran@12-6-2023 Send mail*/
         // @maulik@13012025 ## uncommented mail functionality when new tidket is raised
         // @maulik@05032025 ## changes in raise ticket mail content that send to support
         $company = $this->Sitefunction->fetchData('companies',array('company_id' => $decodedToken->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
         $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
-        
-        $subject = 'Service Ticket Raised - Action Required ('.$ticket_insert['service_ticket_no'].')';
+
+        // @Nilesh@25032026##Raised ticket mail content changes
+
         $base_url = site_url() . 'uploads/service_images/';
-        $message = "Hi,<br><br>";
-        $message .= "Please find the details of the raised ticket below:<br><br>";
+        $subject = "Service Ticket Logged | " .$ticket_insert['service_ticket_no']. " | Action Initiated";
+
+        $message = "Dear " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
+        $message .= "Thank you for reaching out to us.<br><br>";
+        $message .= "This is to inform you that a service ticket has been successfully logged in the Df-OS system.<br><br>";
+
+        $message .= "Our team has initiated the review, and a Customer Success Representative will be assigned shortly to take up the issue. Please find the ticket details below for your reference: <br><br>";
+        $message .= "<strong>Ticket ID:</strong> ".$ticket_insert['service_ticket_no']."<br><br>";
         $message .= "<strong>Company:</strong> " . ($company->company_name ?? 'N/A') . "<br><br>";
-        $message .= "<strong>Name:</strong> " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
+        $message .= "<strong>Raised By:</strong> " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
         $message .= "<strong>Contact Number:</strong> " . $decodedToken->mobile_number . "<br><br>";
         $message .= "<strong>Email ID:</strong> " . $decodedToken->email . "<br><br>";
         $message .= "<strong>Module:</strong> " . ($module && $module != 'other' ? $module->module_name : 'N/A') . "<br><br>";
-        $message .= "<strong>Description:</strong> " . nl2br($service_remark) . "<br><br>";
+        $message .= "<strong>Issue Description:</strong> " . nl2br($service_remark) . "<br><br>";
+        // $message .= "<strong>Attachments: </strong> <br><br>";
 
         // Add image section only if there are attached images
         if (!empty($service_images_text)) {
             $image_names = explode(',', $service_images_text); // Assuming names are comma-separated
         
-            $message .= "<strong>Images:</strong><br><br>";
-        
+            $message .= "<strong>Attachments:</strong><br><br>";
+            
             foreach ($image_names as $image_name) {
                 $image_url = $base_url . trim($image_name);
-                $message .= "<a href='" . $image_url . "' target='_blank' title='View Image' style='display:inline-block; margin-right:10px;'>
-                                <img src='" . $image_url . "' alt='Image' style='max-width:100px; margin-bottom:10px;'>
-                            </a><br>";
+                $message .= "<a href='" . $image_url . "' target='_blank' title='View Image' style='display:inline-block; margin-right:10px;'><img src='" . $image_url . "' alt='Image' style='max-width:100px; margin-bottom:10px;'></a><br>";
             }
         }
 
-        $message .= "<br>Please take the necessary action.<br><br>";
-        $message .= "Thanks & Regards,<br>Df-OS";
+        $message .= "For any additional information or clarification, please feel free to reply to this email.<br><br>";
+
+        $message .= "Regards<br><br>";
+        $message .= "<strong>Team Customer Success</strong> <br><br>";
         $email = 'support@dfos.ai';
-        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai']; //@Nilesh@03112025# email udpated to dfos.ai domain
-        // $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
-        //add attachment in mail #vipin@21Dec2023
-        $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
+        $cc = $decodedToken->email;
+        $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
-        // end@maulik
+
+
+        // end
         
-        //@kiran@27112025#showExpireOnModuleclick
-        if($module && $module->expiring_soon == 1){
-            $subject = "License Expired - Contact Admin (".$service_ticket_no.")";
-            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. This is to inform you that your license has expired. Support can be continued only after the renewal is completed. Please contact your administrator to renew the license at the earliest<br><br>Thanks,<br>Team DFOS';
-        }else{
-            $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team DFOS';
-        }
+        // $subject = 'Service Ticket Raised - Action Required ('.$ticket_insert['service_ticket_no'].')';
+        // $base_url = site_url() . 'uploads/service_images/';
+        // $message = "Hi,<br><br>";
+        // $message .= "Please find the details of the raised ticket below:<br><br>";
+        // $message .= "<strong>Company:</strong> " . ($company->company_name ?? 'N/A') . "<br><br>";
+        // $message .= "<strong>Name:</strong> " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
+        // $message .= "<strong>Contact Number:</strong> " . $decodedToken->mobile_number . "<br><br>";
+        // $message .= "<strong>Email ID:</strong> " . $decodedToken->email . "<br><br>";
+        // $message .= "<strong>Module:</strong> " . ($module && $module != 'other' ? $module->module_name : 'N/A') . "<br><br>";
+        // $message .= "<strong>Description:</strong> " . nl2br($service_remark) . "<br><br>";
+
+        // // Add image section only if there are attached images
+        // if (!empty($service_images_text)) {
+        //     $image_names = explode(',', $service_images_text); // Assuming names are comma-separated
+        
+        //     $message .= "<strong>Images:</strong><br><br>";
+        
+        //     foreach ($image_names as $image_name) {
+        //         $image_url = $base_url . trim($image_name);
+        //         $message .= "<a href='" . $image_url . "' target='_blank' title='View Image' style='display:inline-block; margin-right:10px;'>
+        //                         <img src='" . $image_url . "' alt='Image' style='max-width:100px; margin-bottom:10px;'>
+        //                     </a><br>";
+        //     }
+        // }
+
+        // $message .= "<br>Please take the necessary action.<br><br>";
+        // $message .= "Thanks & Regards,<br>Df-OS";
+        // $email = 'support@dfos.ai';
+        // $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai']; //@Nilesh@03112025# email udpated to dfos.ai domain
+        // // $cc = ['ritik.suppal@designx.in', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        // //add attachment in mail #vipin@21Dec2023
+        // $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
+        // $this->EmailModel->sendMailNew($arg_mail);
+        // // end@maulik
+        
+        // //@kiran@27112025#showExpireOnModuleclick
+        // if($module && $module->expiring_soon == 1){
+        //     $subject = "License Expired - Contact Admin (".$service_ticket_no.")";
+        //     $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. This is to inform you that your license has expired. Support can be continued only after the renewal is completed. Please contact your administrator to renew the license at the earliest<br><br>Thanks,<br>Team DFOS';
+        // }else{
+        //     $message_user = 'Hello '.$decodedToken->firstname.',<br><br>Thank you for reaching out to us. We are working on your issue (Ticket No-'.$service_ticket_no.') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team DFOS';
+        // }
         //end@kiran
 
-        $arg_mail = (object) array("email"=>$decodedToken->email,"subject"=>$subject,"message"=>$message_user);
-        $this->EmailModel->sendMailNew($arg_mail);
+        // $arg_mail = (object) array("email"=>$decodedToken->email,"subject"=>$subject,"message"=>$message_user);
+        // $this->EmailModel->sendMailNew($arg_mail);
         /* end*/
 
         $status = "success";
