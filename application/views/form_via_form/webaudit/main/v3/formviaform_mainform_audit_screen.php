@@ -581,7 +581,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select Value ---",
+            placeholder: "Select Value",
             width:'style'
         });
     <?php
@@ -945,6 +945,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let answer = getAnswerValue(qndiv); //To pass in ajax for action node check #ActionNodeCheck
 
         let ncButtonSelector = '.ncmarked_' + questionSelector;
+
+        $('#select_task_department_id_'+questionSelector).val('');
+        $('#select_task_department_id_'+questionSelector).trigger('change');
+        $('#select_task_responsibility_id_'+questionSelector).val('');
+        $('#select_task_responsibility_id_'+questionSelector).trigger('change');
 
         //Set-color and nc-marked
         if (setNCbuttonActive) {

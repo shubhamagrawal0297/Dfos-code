@@ -672,7 +672,7 @@ $audit_detail = $activity_details->audit_detail;
                 </button>
             </div>
             <div class="modal-body">
-                <div class="audit_edit_view<?= $other_data->fvf_main_audit_id; ?>">
+                <div class="audit_edit_view<?= $other_data->fvf_main_audit_id; ?>" style="display: inline-block;width: 100%;">
                 </div>
             </div>
         </div>
