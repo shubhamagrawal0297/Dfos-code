@@ -1559,7 +1559,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 title="Mark as RNC"
                                 class="icon-flag RNCMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 onclick="return isRNCMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')">
-                                RNC
+                                <?=$value->fvf_main_field_rnc_name?$value->fvf_main_field_rnc_name:'RNC'?>
                             </span>
                             <?php
                             if ($isRNC) {
