@@ -496,6 +496,14 @@
                                                             <input class="form-control m-input" type="text" value="<?= isset($qvalue->fvf_main_field_not_audited_name) ? $qvalue->fvf_main_field_not_audited_name : 'Not Audited'; ?>" name="question_not_audited" placeholder="Enter Not Audited Label">
                                                         </div>
                                                     </div>
+                                                    <!-- //@Nilesh@19032026#RNC audit Button -->
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label"> RNC Label </label>
+                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_rnc_name : 'RNC'; ?>" name="question_rnc" placeholder="Enter RNC Label">
+                                                        </div>
+                                                    </div>
+                                                    <!-- end@Nilesh -->
                                                     <!-- @shraddha@15062024 - add new field Number Value --->
                                                     <div class="col-md-3">
                                                         <div class="form-group">

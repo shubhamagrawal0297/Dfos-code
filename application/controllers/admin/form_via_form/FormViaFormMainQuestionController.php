@@ -119,6 +119,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
+        $question_rnc = $this->input->post("question_rnc"); //@Nilesh@19032026#RNC Audit Button label
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -301,6 +302,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
+                    "fvf_main_field_rnc_name" => $question_rnc[$key][$qkey], //@Nilesh@19032026#RNC Audit Button label
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -572,6 +574,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
+                    "fvf_main_field_rnc_name" => $question_rnc[$key][$qkey], //@Nilesh@19032026#RNC Audit Button label
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -2437,6 +2440,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
+        $question_rnc = $this->input->post("question_rnc");//@Nilesh@19032026#RNCAudit button Label
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -2731,6 +2735,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_field_nc_name" => $question_nc[$qkey],
                 "fvf_main_field_na_name" => $question_na[$qkey],//@mitesh@19022026#NaLabelDynamic
                 "fvf_main_field_not_audited_name" => $question_not_audited[$qkey],//@mitesh@24022026#NotAuditedButton
+                "fvf_main_field_rnc_name" => $question_rnc[$qkey], //@Nilesh@19032026#RNC Audit Button label
                 "fvf_main_field_mask_name" => $question_mask[$qkey],
 
                 "fvf_main_question_specification_first" => $question_specification1[$qkey] ? $question_specification1[$qkey] : '',

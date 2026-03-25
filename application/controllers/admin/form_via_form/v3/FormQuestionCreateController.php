@@ -1111,6 +1111,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'fvf_main_field_nc_name' => $postData['question_nc'] ?? NULL,
                 'fvf_main_field_na_name' => $postData['question_na'] ?? NULL,//@mitesh@19022026#NaLabelDynamic
                 'fvf_main_field_not_audited_name' => $postData['question_not_audited'] ?? NULL,//@mitesh@24022026#NotAuditedButton
+                'fvf_main_field_rnc_name' => $postData['question_rnc'] ?? NULL,//@Nilesh@19032026#RCN label Dynamic
                 'number_value_label' => $postData['number_value_label'] ?? NULL,
                 'answer_remark_label' => $postData['answer_remark_label'] ?? NULL,
                 'repeat_question_label' => $postData['repeat_question_label'] ?? NULL,
