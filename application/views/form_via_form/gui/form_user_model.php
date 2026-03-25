@@ -95,7 +95,7 @@
 <script>
    $(document).ready(function() {
     $('#user_designation, #user_department').select2({
-        placeholder: "Filter by...",
+        placeholder: "Select option",
         width: '100%'
     });
     // 1. Initialize your Select2
