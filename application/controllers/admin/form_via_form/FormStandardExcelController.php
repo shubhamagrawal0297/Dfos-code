@@ -292,6 +292,7 @@ class FormStandardExcelController extends CI_Controller {
             'drilldown_api' => ['default' => ''],
             'is_not_audited' => ['default' => 0], //@mitesh@02032026#NotAuditedButton
             'is_department_wise_nc' => ['default' => 0], //@bhavesh@17032026 - Department Wise NC
+            'is_multi_nc_user_selection' => ['default' => 0], //@bhavesh@23032026 - End Department Wise N
         ];
         
         // Extract values for each column
