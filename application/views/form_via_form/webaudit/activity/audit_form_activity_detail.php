@@ -659,7 +659,7 @@ $audit_detail = $activity_details->audit_detail;
 
 <div class="modal fade" id="auditEditModel<?= $other_data->fvf_main_audit_id; ?>" tabindex="-1" role="dialog"
     aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header" style="padding:20px;">
                 <h5 class="modal-title">

@@ -1501,7 +1501,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@mitesh@24022026#NotAuditedButton
         $is_not_audited = trim($this->input->post("is_not_audited"));
 
-        // @Nilesh@23032026#RNC button
+        // @Nilesh@24032026#RNCEditButton
         $is_rnc = trim($this->input->post("is_rnc"));
 
         //@kiran@18-08-2023
@@ -1596,9 +1596,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
             endif;
         endif;
 
-        // @Nilesh@23032026##RNC
+        // @Nilesh@24032026##RNCEditButton
         if($is_rnc !== ''){
-            $update_ans['is_rnc'] = $is_rnc ? 1 : null;
+            $update_ans['is_rnc'] = $is_rnc ? $is_rnc : 0;
         }
         
         if($is_value || $is_value == 0):

@@ -1978,6 +1978,7 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->join("form_via_form_main_audits fa","fa.fvf_main_audit_id = ans.fvf_main_audit_id");
         $this->db->join("form_via_form_main_fields fd","fd.fvf_main_field_id = ans.fvf_main_field_id");
         $this->db->where("ans.fvf_main_ans_id",$arg['fvf_main_ans_id']);
+        
         $this->db->limit(1);
         $res = $this->db->get();
 
