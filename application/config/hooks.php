@@ -51,3 +51,19 @@ $hook['post_controller_constructor'][] = array(
 //     'filename' => 'SessionFixationHook.php',
 //     'filepath' => 'hooks',
 // );
+
+
+//@bhavesh@25032026#newvapt2026 - Enable in hooks.php
+// $hook['display_override'][] = array(
+//     'class'    => 'GlobalRedirectSecurity',
+//     'function' => 'process',
+//     'filename' => 'GlobalRedirectSecurity.php',
+//     'filepath' => 'hooks'
+// );
+
+$hook['post_controller_constructor'][] = array(
+    'class'    => 'GlobalRedirectSecurity',
+    'function' => 'process',
+    'filename' => 'GlobalRedirectSecurity.php',
+    'filepath' => 'hooks'
+);
