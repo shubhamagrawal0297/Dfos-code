@@ -37,6 +37,12 @@
         display: none;
     }
 
+    .modal-body {
+        max-height: calc(84vh);
+        overflow-y: scroll;
+        overflow-x: hidden;
+    }
+
     /* #forNAButton{
     padding:15px;
 } */
