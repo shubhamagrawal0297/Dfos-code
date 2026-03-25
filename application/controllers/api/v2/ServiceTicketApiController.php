@@ -242,14 +242,20 @@ class ServiceTicketApiController extends REST_Controller
         // $message .= "<strong>Attachments: </strong> <br><br>";
 
         // Add image section only if there are attached images
+        $attachment = "";
         if (!empty($service_images_text)) {
             $image_names = explode(',', $service_images_text); // Assuming names are comma-separated
-        
+            $upload_path = FCPATH . 'uploads/service_images/';
             $message .= "<strong>Attachments:</strong><br><br>";
             
             foreach ($image_names as $image_name) {
                 $image_url = $base_url . trim($image_name);
                 $message .= "<a href='" . $image_url . "' target='_blank' title='View Image' style='display:inline-block; margin-right:10px;'><img src='" . $image_url . "' alt='Image' style='max-width:100px; margin-bottom:10px;'></a><br>";
+
+                $full_path = $upload_path . trim($image_name);
+                if (file_exists($full_path)) {
+                    $attachment = $full_path;
+                }
             }
         }
 
@@ -259,7 +265,7 @@ class ServiceTicketApiController extends REST_Controller
         $message .= "<strong>Team Customer Success</strong> <br><br>";
         $email = 'support@dfos.ai';
         $cc = $decodedToken->email;
-        $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"cc"=>$cc);
+        $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
 
 
