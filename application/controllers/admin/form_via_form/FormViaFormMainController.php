@@ -377,17 +377,25 @@ class FormViaFormMainController extends CI_Controller
 
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
-            $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $id, $deleteUp);
-            #ActivityLog-start
-            $logData = [
-                "action" => "delete",
-                "table_name" => "form_via_form_main_fields",
-                "table_id" => $id,
-                "log_type" => 'fvf_question_delete',
-                "existing_entry" => null
-            ];
-            $this->ActivityLogModel->log_activity($logData);
-            #ActivityLog-end
+            $delete_result = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $id, $deleteUp);
+
+            if($delete_result){
+
+                //Also delete if-blocks
+                $this->Sitefunction->updateData("form_via_form_if_blocks", "question_id", $id, $deleteUp);
+
+                #ActivityLog-start
+                $logData = [
+                    "action" => "delete",
+                    "table_name" => "form_via_form_main_fields",
+                    "table_id" => $id,
+                    "log_type" => 'fvf_question_delete',
+                    "existing_entry" => 'IF Blocks also deleted'
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+            }
+
 
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
