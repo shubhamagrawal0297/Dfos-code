@@ -1217,6 +1217,12 @@ $this->load->view("layout/header");
                         // }
                         // }
 
+                        // @Nilesh@25032025##USERModel
+                        if(isEditIconAvailable){
+                            html += '<a href="javascript:void(0)" class="mr-2 users_mainform_model" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" rel = "' + fvf_main_form_id + '" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/Manage.svg"  width="16px" ></a>';
+                        }
+
+
                         html += '</div>';
 
                         return html;
@@ -1524,22 +1530,9 @@ $this->load->view("layout/header");
                         let fvf_main_form_id = row.fvf_main_form_id;
                         var isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
 
-                        let users_list = renderContent(data, 'assigned_users');
+                        return  renderContent(data, 'assigned_users');
 
-                        let editData = `<a href="javascript:void(0)" class="users_mainform_model" rel = "` + fvf_main_form_id + `" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
-
-                        if(isEditIconAvailable){
-                            return `
-                                <div class="d-flex">
-                                    <div class="editIcon">${editData}</div>
-                                    <div class="d-flex1">
-                                        ${users_list ? users_list : ''} 
-                                    </div>
-                                </div>
-                            `;
-                        }else{
-                            return users_list;
-                        }
+                        // return users_list;
                     }
                 },
                 // Approvers

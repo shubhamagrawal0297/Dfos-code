@@ -473,12 +473,16 @@ class FormViaFormGuiNewController extends CI_Controller
 
         $assigned_users_list_arr = $this->input->post("assigned_users_list");
 
-        $assignedUsers = implode(',', $assigned_users_list_arr);
-        $update_data = array(
-            'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
-        );
-        $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
-        $this->session->set_flashdata('success', 'User Added Successfully.');
+        if(!empty($assigned_users_list_arr)){
+            $assignedUsers = implode(',', $assigned_users_list_arr);
+            $update_data = array(
+                'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
+            );
+            $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
+            $this->session->set_flashdata('success', 'User Added Successfully.');
+        }else{
+            $this->session->set_flashdata('error', 'Please select at least one user.');
+        }
         redirect($_SERVER['HTTP_REFERER']);
     }
     // end

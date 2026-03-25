@@ -88,9 +88,9 @@
                             </td>
                             <td>
                                 <div class="d-flex">
-                                    <a class="mr-2 users_mainform_model" href="javascript:void(0)" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="20px"></a>
+                                    <a class="mr-2 users_mainform_model" href="javascript:void(0)" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="16px"></a>
 
-                                    <a class="mr-2" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/pen_gray.png" width="20px"></a>
+                                    <a class="mr-2" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a>
 
                                     <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/icon-eye-view5.png"  width="20px" ></a>
 
@@ -279,6 +279,7 @@
                     fvf_main_form_id: fvf_main_form_id,
                 },
                 success: function(response) {
+                    
                     // console.log('resp',response)
                     $(".users_mainform_model_div").html(response);
                     $('#users_mainform_model').modal('toggle');

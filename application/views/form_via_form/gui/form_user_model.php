@@ -48,11 +48,11 @@
             </div>
             
             <div class="form-group m-form__group col-md-3 pt-3">
-                <button type="button" class="btn btn-primary filter_user mt-4">Apply Filter</button>
+                <button type="button" class="btn btn-success filter_user mt-4">Apply Filter</button>
             </div>
             
             <div class="form-group m-form__group col-md-12">
-                <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you Submit.</span>
             </div>
             <!-- //end@mitesh@26082025#FlowyUserNodeFilter -->
             
@@ -94,10 +94,16 @@
 
 <script>
    $(document).ready(function() {
+    $('#user_designation, #user_department').select2({
+        placeholder: "Filter by...",
+        width: '100%'
+    });
     // 1. Initialize your Select2
     var $select = $('#assigned_users_list').select2({
         width: '100%'
     });
+
+    var $select = $('#assigned_users_list');
 
     // 2. Define the "Select All" logic
     $(document).on('change', '.checked_user', function() {
@@ -122,127 +128,55 @@
 });
 
     $(document).ready(function() {
-    $('.filter_user').on('click', function() {
-        var selectedDesignations = $('#user_designation').val() || [];
-        var selectedDepartments = $('#user_department').val() || [];
-        var $userList = $('#assigned_users_list');
-
-        // 1. Get currently selected values that match the NEW filter
-        var validSelected = [];
-
-        $('#assigned_users_list option').each(function() {
-            var $option = $(this);
-            var department = $option.data('department');
-            var designation = $option.data('designation');
-
-            // Logic: Does this option match the filters?
-            var matchDept = (selectedDepartments.length === 0 || selectedDepartments.includes(department));
-            var matchDesig = (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
-            var shouldShow = matchDept && matchDesig;
-
-            if (shouldShow) {
-                // Keep it visible and enabled
-                $option.prop('disabled', false).show();
-                
-                // If it was already selected by the user, keep it in the "selected" array
-                if ($option.is(':selected')) {
-                    validSelected.push($option.val());
-                }
-            } else {
-                // Completely disable and hide
-                $option.prop('disabled', true).hide();
-                $option.prop('selected', false); 
-            }
-        });
-
-        // 2. Set the value to only include valid, visible selections
-        $userList.val(validSelected);
-
-        // 3. RE-INITIALIZE Select2 
-        // Destroying and re-init forces Select2 to pick up the 'disabled' and 'hidden' properties
-        $userList.select2('destroy');
-        $userList.select2({
-            placeholder: "Select User",
-            width: '100%',
-            // This is the key: it tells Select2 not to show disabled options in the results
-            escapeMarkup: function(markup) { return markup; } 
-        });
-
-        // Trigger change to refresh UI
-        $userList.trigger('change');
-    });
-});
-
-    $(document).ready(function() {
-        $('.filter_user1222').on('click', function() {
-            // 1. Get selected values from the filter dropdowns (returns arrays)
+        $('.filter_user').on('click', function() {
             var selectedDesignations = $('#user_designation').val() || [];
             var selectedDepartments = $('#user_department').val() || [];
-            var $selectedUserId = $('#assigned_users_list');
+            var $userList = $('#assigned_users_list');
+
+            // 1. Get currently selected values that match the NEW filter
             var validSelected = [];
 
-            // 2. Loop through each option in the User List
             $('#assigned_users_list option').each(function() {
-
                 var $option = $(this);
                 var department = $option.data('department');
                 var designation = $option.data('designation');
 
-                 // Check if any department/designation is selected
-                var shouldShow = 
-                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
-                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
-                
-                if (shouldShow && $option.is(':selected')) {
-                    validSelected.push($option.val()); // keep it selected
+                // Logic: Does this option match the filters?
+                var matchDept = (selectedDepartments.length === 0 || selectedDepartments.includes(department));
+                var matchDesig = (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                var shouldShow = matchDept && matchDesig;
+
+                if (shouldShow) {
+                    // Keep it visible and enabled
+                    $option.prop('disabled', false).show();
+                    
+                    // If it was already selected by the user, keep it in the "selected" array
+                    if ($option.is(':selected')) {
+                        validSelected.push($option.val());
+                    }
+                } else {
+                    // Completely disable and hide
+                    $option.prop('disabled', true).hide();
+                    $option.prop('selected', false); 
                 }
-
-                $option.toggle(shouldShow).prop('disabled', !shouldShow);
-
             });
 
-            $selectedUserId.val(validSelected);
+            // 2. Set the value to only include valid, visible selections
+            $userList.val(validSelected);
 
-            // Reinitialize Select2 after updating options
-            $selectedUserId.select2('destroy').select2({
-                placeholder: "Select User"
+            // 3. RE-INITIALIZE Select2 
+            // Destroying and re-init forces Select2 to pick up the 'disabled' and 'hidden' properties
+            $userList.select2('destroy');
+            $userList.select2({
+                placeholder: "Select User",
+                width: '100%',
+                // This is the key: it tells Select2 not to show disabled options in the results
+                escapeMarkup: function(markup) { return markup; } 
             });
 
+            // Trigger change to refresh UI
+            $userList.trigger('change');
         });
     });
 
-      $(".demo").click(function() {
-            var dataId = $(this).attr("data-id");
-            var $userModel = $("#model_user_" + dataId);
-            var $selectedUserId = $userModel.find('#assigned_users_list');
-            var selectedDepartments = $userModel.find('#user_department').val();
-            var selectedDesignations = $userModel.find('#user_designation').val();
-
-            var validSelected = [];
-
-            // Show all options by default
-            $selectedUserId.find('option').each(function() {
-                var $option = $(this);
-                var department = $option.data('department');
-                var designation = $option.data('designation');
-
-                // Check if any department/designation is selected
-                var shouldShow = 
-                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
-                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
-                
-                if (shouldShow && $option.is(':selected')) {
-                    validSelected.push($option.val()); // keep it selected
-                }
-
-                $option.toggle(shouldShow).prop('disabled', !shouldShow);
-            });
-
-            $selectedUserId.val(validSelected);
-
-            // Reinitialize Select2 after updating options
-            $selectedUserId.select2('destroy').select2({
-                placeholder: "Select User"
-            });
-        });
 </script>
