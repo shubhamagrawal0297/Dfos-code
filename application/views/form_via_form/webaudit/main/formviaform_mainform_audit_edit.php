@@ -37,6 +37,12 @@
         display: none;
     }
 
+    .modal-body {
+        max-height: calc(84vh);
+        overflow-y: scroll;
+        overflow-x: hidden;
+    }
+
     /* #forNAButton{
     padding:15px;
 } */
@@ -811,16 +817,34 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <?php } ?>
                     </select>
                 </div>
+                <div class="department-div-normal mt-3" style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked && $audit_data->main_form_fields->is_department_wise_nc == 1) ? 'block' : 'none'; ?>" data-is-department-wise-nc="<?= $audit_data->main_form_fields->is_department_wise_nc; ?>">
+                    <label>Department</label>
+                    <select class="form-control DepartmentSelect" name="task_department_id" onchange="getTaskUsersByDepartment(this)" data-multi-nc-user-selection="<?= $audit_data->main_form_fields->is_multi_nc_user_selection; ?>">
+                        <option value="">--- Select Department ---</option>
+                        <?php foreach ($departments as $key_op => $value_op) { ?>
+                            <option value="<?= $value_op; ?>"
+                                <?= $audit_data->task_department_id == $value_op ? ' selected="selected"' : ''; ?>>
+                                <?= $value_op; ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
                 <div class="responsbility-div-normal mt-3"
                     style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked) ? 'block' : 'none'; ?>">
                     <label>Responsbility User</label>
-                    <select class="form-control UserSelect" name="task_responsibility_id">
-                        <option value="">--- Select Responsbility ---</option>
-                        <?php foreach ($apidata_responsbility as $key_op => $value_op) { ?>
+                    <select class="form-control UserSelect" name="<?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'task_responsibility_multi_user[]' : 'task_responsibility_id'; ?>" <?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'multiple' : ''; ?>>
+                        <?php if($audit_data->main_form_fields->is_multi_nc_user_selection == 1) { ?>
+                            <option value="0">All</option> <?php 
+                        } else { ?>
+                            <option value="">--- Select Responsbility ---</option>
+                        <?php } ?>
+                        <?php 
+                        if($audit_data->main_form_fields->is_department_wise_nc != 1):
+                        foreach ($apidata_responsbility as $key_op => $value_op) { ?>
                             <option value="<?= $value_op->user_id; ?>"
                                 <?= $audit_data->task_responsibility_id == $value_op->user_id ? ' selected="selected"' : ''; ?>>
                                 <?= $value_op->name; ?></option>
-                        <?php } ?>
+                        <?php } 
+                        endif;?>
                     </select>
                 </div>
                 <?php //}  
@@ -1126,6 +1150,10 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
     $(".UserSelect").select2({
         placeholder: "Select Responsbility User"
+    });
+
+    $(".DepartmentSelect").select2({
+        placeholder: "Select Department"
     });
 
     $(".m_datetimepicker_datetime").datetimepicker({
@@ -1717,6 +1745,13 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 'style'); // @Maulik @22052024 remove selected color when NA is selected
             $('.responsbility-div-normal').hide();
             $('select[name="task_responsibility_id"]').attr("required", false);
+            $('.department-div-normal').hide();
+            $('select[name="task_department_id"]').attr("required", false);
+            $('#workflow_userids').val('');
+            $('#workflow_userids').attr("required", false);
+            $('#workflow_type').val('');
+            $('#workflow_type').attr("required", false);
+            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').hide();
 
             $(thiselement).parents().eq(2).find("select[name=task_responsibility_id]").val('').trigger('change');
             $("#AnswerRemarkDiv").hide();
@@ -1769,8 +1804,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             //end#M01
 
             /*Disable all other options */
-            $(thiselement).parents().eq(2).css("background", "whitesmoke");
-            $('#forNAButton').css("background", "whitesmoke");
+            //$(thiselement).parents().eq(2).css("background", "whitesmoke");
+            //$('#forNAButton').css("background", "whitesmoke");
 
             // $(thiselement).parents().eq(2).css("pointer-events", "none"); //@shraddha@14052024 - comment this line for enable NA option
             // $(thiselement).parents().eq(3).find("input").prop('required',false);
@@ -1947,8 +1982,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             //end#M01
 
             /*Disable all other options */
-            $(thiselement).parents().eq(2).css("background", "whitesmoke");
-            $('#forNAButton').css("background", "whitesmoke");
+            //$(thiselement).parents().eq(2).css("background", "whitesmoke");
+            //$('#forNAButton').css("background", "whitesmoke");
 
             // $(thiselement).parents().eq(2).css("pointer-events", "none"); //@shraddha@14052024 - comment this line for enable NA option
             // $(thiselement).parents().eq(3).find("input").prop('required',false);
@@ -1983,6 +2018,15 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             $(".na_button_" + answer_id).css('pointer-events', 'none');
             $(thiselement).css('pointer-events', 'all');
             /* end */
+
+            $('.department-div-normal').hide();
+            $('select[name="task_department_id"]').attr("required", false);
+            $('#workflow_userids').val('');
+            $('#workflow_userids').attr("required", false);
+            $('#workflow_type').val('');
+            $('#workflow_type').attr("required", false);
+            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').hide();
+            $('#AnswerRemarkDiv').hide();
 
             //show remark text field if Not audited is marked
             hideShowRemark(true,true);
@@ -2189,6 +2233,9 @@ if ($audit_data->is_nc_marked){
             $('.responsbility-div-workflow').hide();
             $('select[name="task_responsibility_id_workflow"]').attr("required", false);
             $('.responsbility-div-normal').show();
+            if($('.department-div-normal').data('is-department-wise-nc') == 1){
+                $('.department-div-normal').show();
+            }
             $('select[name="task_responsibility_id"]').attr("required", true);
             $('#workflow_userids' + question_id).val('');
             $('#workflow_type' + question_id).val('');
@@ -2202,16 +2249,21 @@ if ($audit_data->is_nc_marked){
             }
             ?>
             $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
-            
+            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').show();
+            $('#AnswerRemarkDiv').show();
             $('#is_nc_marked').val(1);
             checkNCworkflow(question_id, 1,"A");
             
         } else {
             $("#is_nc_marked").val(0);
             $('.responsbility-div-normal').hide();
+            $('.department-div-normal').hide();
             $('select[name="task_responsibility_id"]').attr("required", false).val("").trigger("change");
             checkNCworkflow(question_id, "","D");
         }
+
+        $('select[name="task_responsibility_multi_user[]"]').val('');
+        $('select[name="task_responsibility_multi_user[]"]').trigger('change');
     }
 
     function getAnswerValue() {
@@ -2530,11 +2582,19 @@ if ($audit_data->is_nc_marked){
             if (!is_notok_flag || is_notok_flag === "" || is_notok_flag == 0) {
                 $('.responsbility-div-normal').hide();
                 $('select[name="task_responsibility_id"]').attr("required", false);
+                $('.department-div-normal').hide();
+                $('select[name="task_department_id"]').attr("required", false);
 
                 $('#is_nc_marked').val('0');
             } else {
                 $('.responsbility-div-normal').show();
                 $('select[name="task_responsibility_id"]').attr("required", true);
+                $(thiselement).closest('.question-ans-options').find('.department-div-normal').data('isDepartmentWiseNc') == 1 ? $(thiselement).closest('.question-ans-options').find('.department-div-normal').show() : $(thiselement).closest('.question-ans-options').find('.department-div-normal').hide();
+                $(thiselement).closest('.question-ans-options').find('.department-div-normal').data('isDepartmentWiseNc') == 1 ? $('select[name="task_department_id"]').attr("required", true) : $('select[name="task_department_id"]').attr("required", false);
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_id"]').val('');
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_id"]').trigger('change');
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_multi_user[]"]').val('');
+                $(thiselement).closest('.question-ans-options').find('select[name="task_responsibility_multi_user[]"]').trigger('change');
 
                 $('#is_nc_marked').val('1');
             }
@@ -2794,6 +2854,61 @@ if ($audit_data->is_nc_marked){
     });
 </script>
 <!-- @mitesh@04072024 -->
+
+<script>
+    function getTaskUsersByDepartment(element) {
+        var department = $(element).val();
+        var isMultiNcUserSelection = $(element).data('multi-nc-user-selection');
+        var allUsers = <?= json_encode($apidata_responsbility) ?>;
+        if (!allUsers) {
+            allUsers = [];
+        }
+        var users = allUsers.filter(function(user) {
+            return user.department == (department == 'NA' ? '' : department);
+        });
+        var options = '<option value="">--- Select Responsbility ---</option>';
+        if(isMultiNcUserSelection == 1) {
+            options += '<option value="0">All</option>';
+        }
+        $.each(users, function(index, user) {
+            options += '<option value="' + user.user_id + '">' + user.name + '</option>';
+        });
+        $(".UserSelect").html(options);
+
+        $('select[name="task_responsibility_multi_user[]"]').val('');
+        $('select[name="task_responsibility_multi_user[]"]').trigger('change');
+    }
+    // select all option for multi select dropdown
+    $(document).on('change', '.UserSelect', function() {
+        if (this._selectingAll) return;
+        var vals = $(this).val() || [];
+        var selectedUsers = $(this).val();
+        if (vals.indexOf('0') !== -1) {
+            var allUserValues = [];
+            $(this).find('option').each(function() {
+                if (this.value !== '0' && this.value !== "") {
+                    allUserValues.push(this.value);
+                }
+            });
+            this._selectingAll = true;
+            $(this).val(allUserValues).trigger('change');
+            this._selectingAll = false;
+            selectedUsers = allUserValues;
+        }
+        var isMultiNcUserSelection = $('[name="task_department_id"]').data('multi-nc-user-selection');
+        //console.log(isMultiNcUserSelection);
+        // update workflow_userids with this selected users
+        var workflow_userids = selectedUsers;
+        //console.log(workflow_userids.join(','));
+        if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
+            $('#workflow_userids').val(workflow_userids.join(','));
+            $('#workflow_type').val(1);
+        } else {
+            $('#workflow_userids').val('');
+        }
+    });
+</script>
+
 <?php
 #@mitesh@05022024
 $this->load->view('form_via_form/webaudit/main/v3/common_jscode');
