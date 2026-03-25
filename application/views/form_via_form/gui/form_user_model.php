@@ -10,20 +10,17 @@
     font-size: 14px;
     line-height: 1;
 }
+/* This hides any disabled options from the Select2 dropdown result list */
+.select2-results__option[aria-disabled=true] {
+    display: none !important;
+}
 </style>
 <form action="<?= site_url('admin/formviaform/assigned-users/store'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
     <div class="m-portlet__body">
         <div class="row">
-            <div class="form-group m-form__group col-md-3">
-                <label>User Group</label>
-                    <input type="text" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
-                    <input type="password" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
-                <input type="text" name="user_group[]" id="user_group" value="" class="form-control" />
-            </div>
-            <!-- //start@mitesh@26082025#FlowyUserNodeFilter -->
-            <div class="form-group m-form__group col-md-3">
+            <div class="form-group m-form__group col-md-5">
                 <label>Designation</label>
                 <select name="user_designation[]" id="user_designation" class="form-control" multiple style="width: 100%;">
                     <?php
@@ -36,7 +33,7 @@
                     ?>
                 </select>
             </div>
-            <div class="form-group m-form__group col-md-3">
+            <div class="form-group m-form__group col-md-4">
                 <label>Department</label>
                 <select name="user_department[]" id="user_department" class="form-control" multiple style="width: 100%;">
                     <?php
@@ -50,8 +47,8 @@
                 </select>
             </div>
             
-            <div class="form-group m-form__group col-md-3">
-                <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
+            <div class="form-group m-form__group col-md-3 pt-3">
+                <button type="button" class="btn btn-primary filter_user mt-4">Apply Filter</button>
             </div>
             
             <div class="form-group m-form__group col-md-12">
@@ -106,9 +103,11 @@
     $(document).on('change', '.checked_user', function() {
         if ($(this).is(':checked')) {
             // Select all options
-            $select.find('option').prop('selected', true);
+            // $select.find('option').prop('selected', true);
+            $select.find('option:enabled').prop('selected', true);
         } else {
             // Unselect all options
+            // $select.find('option').prop('selected', false);
             $select.find('option').prop('selected', false);
         }
         // CRITICAL: Trigger change so Select2 updates the UI tags
@@ -121,4 +120,129 @@
         $('.checked_user').prop('checked', false);
     });
 });
+
+    $(document).ready(function() {
+    $('.filter_user').on('click', function() {
+        var selectedDesignations = $('#user_designation').val() || [];
+        var selectedDepartments = $('#user_department').val() || [];
+        var $userList = $('#assigned_users_list');
+
+        // 1. Get currently selected values that match the NEW filter
+        var validSelected = [];
+
+        $('#assigned_users_list option').each(function() {
+            var $option = $(this);
+            var department = $option.data('department');
+            var designation = $option.data('designation');
+
+            // Logic: Does this option match the filters?
+            var matchDept = (selectedDepartments.length === 0 || selectedDepartments.includes(department));
+            var matchDesig = (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+            var shouldShow = matchDept && matchDesig;
+
+            if (shouldShow) {
+                // Keep it visible and enabled
+                $option.prop('disabled', false).show();
+                
+                // If it was already selected by the user, keep it in the "selected" array
+                if ($option.is(':selected')) {
+                    validSelected.push($option.val());
+                }
+            } else {
+                // Completely disable and hide
+                $option.prop('disabled', true).hide();
+                $option.prop('selected', false); 
+            }
+        });
+
+        // 2. Set the value to only include valid, visible selections
+        $userList.val(validSelected);
+
+        // 3. RE-INITIALIZE Select2 
+        // Destroying and re-init forces Select2 to pick up the 'disabled' and 'hidden' properties
+        $userList.select2('destroy');
+        $userList.select2({
+            placeholder: "Select User",
+            width: '100%',
+            // This is the key: it tells Select2 not to show disabled options in the results
+            escapeMarkup: function(markup) { return markup; } 
+        });
+
+        // Trigger change to refresh UI
+        $userList.trigger('change');
+    });
+});
+
+    $(document).ready(function() {
+        $('.filter_user1222').on('click', function() {
+            // 1. Get selected values from the filter dropdowns (returns arrays)
+            var selectedDesignations = $('#user_designation').val() || [];
+            var selectedDepartments = $('#user_department').val() || [];
+            var $selectedUserId = $('#assigned_users_list');
+            var validSelected = [];
+
+            // 2. Loop through each option in the User List
+            $('#assigned_users_list option').each(function() {
+
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                 // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+
+            });
+
+            $selectedUserId.val(validSelected);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+
+        });
+    });
+
+      $(".demo").click(function() {
+            var dataId = $(this).attr("data-id");
+            var $userModel = $("#model_user_" + dataId);
+            var $selectedUserId = $userModel.find('#assigned_users_list');
+            var selectedDepartments = $userModel.find('#user_department').val();
+            var selectedDesignations = $userModel.find('#user_designation').val();
+
+            var validSelected = [];
+
+            // Show all options by default
+            $selectedUserId.find('option').each(function() {
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+            });
+
+            $selectedUserId.val(validSelected);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+        });
 </script>

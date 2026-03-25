@@ -14,8 +14,8 @@
         max-width: 400px;
         text-align: left;
     }
-    th:nth-child(3),td:nth-child(3){ min-width: 300px !important; max-width: 300px !important; }
-    th:nth-child(2),td:nth-child(2){ min-width: 300px !important; max-width: 300px !important; }
+    th:nth-child(3),td:nth-child(3){ min-width: 350px !important; max-width: 350px !important; }
+    th:nth-child(2),td:nth-child(2){ min-width: 350px !important; max-width: 350px !important; }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -57,7 +57,26 @@
                                 <span><?=$row->fvf_main_form_name?> </span>
                             </td>
                             <td>
-                                <span><?=$assignedUsers?></span>
+                                <?php 
+                                    $maxLength = 50;
+                                    $data = $assignedUsers; // Your string of users
+
+                                    if ($data != null && strlen($data) > $maxLength) {
+                                        $truncated = substr($data, 0, $maxLength);
+                                        ?>
+                                        <div class="user-content-wrapper">
+                                            <span class="truncated"><?= $truncated; ?>...</span>
+                                            <span class="complete" style="display:none;"><?= $data; ?></span>
+                                            <div style="margin-top:3px;">
+                                                <a href="javascript:void(0);" class="show-more" style="color: #5867dd; font-weight: 500;">View More...</a>
+                                            </div>
+                                        </div>
+                                        <?php
+                                    } else {
+                                        echo "<span>" . ($data ?? "") . "</span>";
+                                    }
+                                ?>
+                                <!-- <span><?=$assignedUsers?></span> -->
                             </td>
                             <td>
                                 <span class="m-switch m-switch--outline m-switch--warning">
@@ -69,11 +88,12 @@
                             </td>
                             <td>
                                 <div class="d-flex">
-                                    <a class="mr-2" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" class="" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a>
+                                    <a class="mr-2 users_mainform_model" href="javascript:void(0)" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="20px"></a>
 
-                                    <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/document-text-active.svg"  width="16px" ></a>
+                                    <a class="mr-2" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/pen_gray.png" width="20px"></a>
 
-                                    <a href="javascript:void(0)" class="users_mainform_model" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a>
+                                    <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/icon-eye-view5.png"  width="20px" ></a>
+
                                 </div>
                             </td>
                         </tr>
@@ -177,6 +197,12 @@
         fixedHeader: true,
         order: [],
         dom: 'fBrtlip',
+        "columnDefs": [
+            {
+                "targets": [0,3,4],      // Targets the 4th column (index 3)
+                "orderable": false   // Disables the sorting functionality
+            }
+        ],
         //scrollX: true,
         buttons: [
             //'excel'
@@ -198,6 +224,27 @@
             
         },
         "lengthMenu": [10, 50, 100, 200, 500],
+    });
+
+    $(document).ready(function() {
+        // Use delegation so it works even if rows are loaded via AJAX/DataTables
+        $(document).on('click', '.show-more', function(e) {
+            e.preventDefault();
+            
+            var $wrapper = $(this).closest('.user-content-wrapper');
+            var $truncated = $wrapper.find('.truncated');
+            var $complete = $wrapper.find('.complete');
+            
+            if ($complete.is(':visible')) {
+                $complete.hide();
+                $truncated.show();
+                $(this).text('View More...');
+            } else {
+                $complete.show();
+                $truncated.hide();
+                $(this).text('View Less');
+            }
+        });
     });
     
     $(document).on('change', '.secondary_form_status', function(e) {

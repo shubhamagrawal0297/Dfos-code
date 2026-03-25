@@ -572,7 +572,7 @@ class FormViaFormGuiNewController extends CI_Controller
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
 
-        echo "<pre>";print_r($this->data);exit;
+        // echo "<pre>";print_r($this->data);exit;
         $this->load->view("form_via_form/gui/form_via_form_secondary_form_list", $this->data);
     }
 }
