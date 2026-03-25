@@ -290,7 +290,8 @@
     }
 
     //@gunjan@09072024- Update form name with model
-    $(document).on('click', '.continue1', function() {
+    $(document).on('click', '.continue1', function(e) {
+        e.preventDefault();
         var fvf_main_form_id = $('#formId').val();
         var newfname = $('#formName').val();
         if (newfname !== '') {
@@ -302,16 +303,14 @@
                     new_form_name: newfname
                 },
                 success: function(response) {
-                    // $('#formName' + fvf_main_form_id).html(newfname);
-                    // $('.editIconval' + fvf_main_form_id).data('name', newfname);
-                    location.reload();
-
+                // 2. Now that the DB is updated, reload the page
+                location.reload();
                 },
+                error: function() {
+                    alert("Something went wrong. Please try again.");
+                }
             });
-        } else {
-            alert('Failed to update');
-
-        }
+        } 
     });
     //@end
 </script>
