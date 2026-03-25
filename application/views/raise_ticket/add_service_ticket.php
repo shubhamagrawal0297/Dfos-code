@@ -209,6 +209,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>USERNAME</th>
                         <th>IMAGE</th>
                         <th>STATUS</th>
+                        <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
                         <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>RAISED ON</th>
@@ -420,6 +421,7 @@ $this->load->view("layout/image_preview");
                         return html_action;
                     },
                 },
+                { data: 'issue_related_to'},
                 { data: 'closed_remark'},
                 { 
                     data: null, title: 'CLOSURE ATTACHMENT',
