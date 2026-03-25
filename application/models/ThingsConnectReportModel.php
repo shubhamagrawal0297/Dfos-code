@@ -901,7 +901,7 @@ Class ThingsConnectReportModel extends CI_Model
     }
     #end
 
-       #@Nilesh@01122025#optimize downtime onchange report query 
+    #@Nilesh@25032026#optimize downtime onchange report query 
     public function on_change_report_data($arg){
         if(!$this->db->table_exists($arg['tablename'])){
             return false;
@@ -920,8 +920,7 @@ Class ThingsConnectReportModel extends CI_Model
         if($arg['shift']){
             $shift_filter = "AND p.shift = '".$arg['shift']."'";
         }
-
-        $sql = "WITH dtagg AS (SELECT GROUP_CONCAT(DISTINCT dm.rejection_id) AS rejection_id,dm.resource_id,dm.model_id,dm.shift_hours_start,dm.shift_hours_end,DATE(dm.rejection_date) AS rej_date,GROUP_CONCAT(DISTINCT rm.reason) AS reasons_list,SUM(CASE WHEN rm.planned_reason = 1 THEN dm.downtime_minutes ELSE 0 END) AS planned_downtime,SUM(CASE WHEN rm.planned_reason = 0 THEN dm.downtime_minutes ELSE 0 END) AS unplanned_downtime,GROUP_CONCAT(DISTINCT stm.master_name) AS station_master,GROUP_CONCAT(DISTINCT dm.remark) AS remark FROM tbl_hourly_downtime_reason dm LEFT JOIN tbl_reason_master rm ON rm.id = dm.rejection_id LEFT JOIN tbl_station_master stm ON stm.id = dm.station_master_id WHERE dm.deleted_at = '0000-00-00 00:00:00' GROUP BY dm.resource_id,dm.model_id,dm.shift_hours_start,dm.shift_hours_end,dm.rejection_date) SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time,p.machine_id,p.machine_name,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN LEAST(60, ROUND(SUM(p.uptime) / 60))ELSE 0 END AS uptime,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE CASE WHEN ROUND(SUM(p.downtime)) <= 0 THEN 0 ELSE ROUND(SUM(p.downtime)) END END ELSE 0 END AS downtime,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END)ELSE 0 END AS available_minutes,(CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS hour_minutes,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.npa))ELSE 0 END AS npa,p.starttime_working,p.endtime_working,p.model_id,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan(',(CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END), ')')END AS model_name,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN 1 ELSE 0 END AS plan_status,COALESCE(dtagg.rejection_id, '') AS rejection_id,COALESCE(dtagg.reasons_list, '') AS reasons_list,COALESCE(dtagg.planned_downtime, 0) AS planned_downtime,COALESCE(dtagg.unplanned_downtime, 0) AS unplanned_downtime,COALESCE(dtagg.station_master, '') AS station_master,COALESCE(dtagg.remark, '') AS remark FROM ".$arg['tablename']." AS p LEFT JOIN dtagg ON dtagg.resource_id = p.machine_id AND dtagg.model_id = p.model_id AND dtagg.shift_hours_start = TIME(p.starttime_working) AND dtagg.shift_hours_end = TIME(p.endtime_working) AND dtagg.rej_date = p.shift_date WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND p.machine_id IN (" .$resource_ids . ") " . $shift_filter . " " . $searchvalue . " GROUP BY p.starttime_working, p.machine_id, p.model_id HAVING hour_minutes > 0 ORDER BY report_date_time ASC ".$limit;
+        $sql = "WITH downtime_combined AS (SELECT dm.resource_id,dm.model_id,dm.shift_hours_start,dm.shift_hours_end,DATE(dm.rejection_date) AS rej_date,GROUP_CONCAT(DISTINCT rm.reason) AS reasons_list,SUM(CASE WHEN rm.planned_reason = 1 THEN dm.downtime_minutes ELSE 0 END) AS planned_downtime,SUM(CASE WHEN rm.planned_reason = 0 THEN dm.downtime_minutes ELSE 0 END) AS unplanned_downtime,GROUP_CONCAT(DISTINCT stm.master_name) AS station_master,GROUP_CONCAT(DISTINCT dm.remark) AS remark,SUM(CASE WHEN dm.rejection_id = 123456 THEN dm.downtime_minutes ELSE 0 END) AS pd_123456,SUM(CASE WHEN dm.rejection_id = 123457 THEN dm.downtime_minutes ELSE 0 END) AS pd_123457,SUM(CASE WHEN dm.rejection_id = 123458 THEN dm.downtime_minutes ELSE 0 END) AS pd_123458,SUM(CASE WHEN dm.rejection_id = 123459 THEN dm.downtime_minutes ELSE 0 END) AS pd_123459 FROM tbl_hourly_downtime_reason dm LEFT JOIN tbl_reason_master rm ON rm.id = dm.rejection_id LEFT JOIN tbl_station_master stm ON stm.id = dm.station_master_id WHERE dm.deleted_at = '0000-00-00 00:00:00' AND dm.resource_id IN (" .$resource_ids . ") AND dm.rejection_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' GROUP BY 1, 2, 3, 4, 5) SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN LEAST(60, ROUND(SUM(p.uptime) / 60))ELSE 0 END AS uptime,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE CASE WHEN ROUND(SUM(p.downtime)) <= 0 THEN 0 ELSE ROUND(SUM(p.downtime)) END END ELSE 0 END AS downtime,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END)ELSE 0 END AS available_minutes,(CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS hour_minutes,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.npa)) ELSE 0 END AS npa,p.starttime_working,p.endtime_working,p.model_id,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan(', (CASE WHEN ROUND(SUM(p.uptime) / 60) > 60 THEN 60 ELSE ROUND(SUM(p.uptime) / 60) END) + (CASE WHEN ROUND(SUM(p.uptime) / 60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END), ')') END AS model_name,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN 1 ELSE 0 END AS plan_status,COALESCE(dc.reasons_list, '') AS reasons_list,COALESCE(dc.planned_downtime, 0) AS planned_downtime,COALESCE(dc.unplanned_downtime, 0) AS unplanned_downtime,COALESCE(dc.station_master, '') AS station_master,COALESCE(dc.remark, '') AS remark,COALESCE(dc.pd_123456, 0) AS pd_123456,COALESCE(dc.pd_123457, 0) AS pd_123457,COALESCE(dc.pd_123458, 0) AS pd_123458,COALESCE(dc.pd_123459, 0) AS pd_123459 FROM ".$arg['tablename']." AS p LEFT JOIN downtime_combined dc ON dc.resource_id = p.machine_id AND dc.model_id = p.model_id AND dc.shift_hours_start = TIME(p.starttime_working) AND dc.shift_hours_end = TIME(p.endtime_working) AND dc.rej_date = p.shift_date WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND p.machine_id IN (" .$resource_ids . ") " . $shift_filter . " " . $searchvalue . " GROUP BY p.starttime_working, p.machine_id, p.model_id HAVING hour_minutes > 0 ORDER BY p.report_date, p.report_time ASC ".$limit;
 
         $res = $this->db->query($sql);
         
@@ -941,31 +940,17 @@ Class ThingsConnectReportModel extends CI_Model
                 $row->uptime = $row->available_minutes;
             }
 
-            if(!empty($row->rejection_id)){
-                $static_reasons = [];
-                $rejection_array = explode(",",$row->rejection_id);
-                if(in_array(123456,$rejection_array)){
-                    $static_reasons[] = "Planned Downtime,";
-                    $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$row->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123456,"DATE(rejection_date)"=>$row->shift_date,"shift_hours_start"=>$row->shift_hour_start,"shift_hours_end"=>$row->shift_hour_end, "model_id" => $row->model_id),"","","","row")->downtime_minutes ?? 0;
-                    $row->planned_downtime = $row->planned_downtime + $static_downtime_count;
-                }
-                if(in_array(123457,$rejection_array)){
-                    $static_reasons[] = "Preventive Maintenance,";
-                    $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$row->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123457,"DATE(rejection_date)"=>$row->shift_date,"shift_hours_start"=>$row->shift_hour_start,"shift_hours_end"=>$row->shift_hour_end, "model_id" => $row->model_id),"","","","row")->downtime_minutes ?? 0;
-                    $row->planned_downtime = $row->planned_downtime + $static_downtime_count;
-                }
-                if(in_array(123458,$rejection_array)){
-                    $static_reasons[] = "Tool Preventive Maintenance,";
-                    $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$row->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123458,"DATE(rejection_date)"=>$row->shift_date,"shift_hours_start"=>$row->shift_hour_start,"shift_hours_end"=>$row->shift_hour_end, "model_id" => $row->model_id),"","","","row")->downtime_minutes ?? 0;
-                    $row->planned_downtime = $row->planned_downtime + $static_downtime_count;
-                }
-                if(in_array(123459,$rejection_array)){
-                    $static_reasons[] = "Other Downtime No Plan,";
-                    $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$row->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123459,"DATE(rejection_date)"=>$row->shift_date,"shift_hours_start"=>$row->shift_hour_start,"shift_hours_end"=>$row->shift_hour_end, "model_id" => $row->model_id),"","","","row")->downtime_minutes ?? 0;
-                    $row->planned_downtime = $row->planned_downtime + $static_downtime_count;
-                }
-                $row->reasons_list = trim(($row->reasons_list ? $row->reasons_list . ', ' : '') . implode(', ', $static_reasons), ', ');
-            }
+          // sum static PD values into planned_downtime (matches previous behaviour)
+            $row->planned_downtime = round($row->planned_downtime) + round($row->pd_123456) + round($row->pd_123457) + round($row->pd_123458) + round($row->pd_123459);
+
+            // append static reasons to reasons_list
+            $static_reasons = [];
+            if (!empty($row->pd_123456)) $static_reasons[] = 'Planned Downtime';
+            if (!empty($row->pd_123457)) $static_reasons[] = 'Preventive Maintenance';
+            if (!empty($row->pd_123458)) $static_reasons[] = 'Tool Preventive Maintenance';
+            if (!empty($row->pd_123459)) $static_reasons[] = 'Other Downtime No Plan';
+
+            $row->reasons_list = trim(($row->reasons_list ? $row->reasons_list . ', ' : '') . implode(', ', $static_reasons), ', ');
             $row->mark_as_no_plan = "";
             // keep original fields expected by caller
             $result[$key] = $row;
