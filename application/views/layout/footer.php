@@ -96,7 +96,7 @@
 
 	//@bhavesh@19032026#newvapt2026 - CSRF token for ajax requests
 	// Robust Universal CSRF Token Injection
-	/*(function() {
+	(function() {
 		var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
 		var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
 		
@@ -168,7 +168,7 @@
 			// This is just a placeholder to ensure XHR starts being tracked
 			return originalSend.apply(this, arguments);
 		};
-	})();*/
+	})();
 	//@bhavesh@19032026#newvapt2026 - End
 </script>
 
