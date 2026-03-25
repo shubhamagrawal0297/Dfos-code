@@ -191,26 +191,20 @@
     });
 
     $('#sample_1').DataTable({
+        ordering: false,
         scrollX: true,       // horizontal scroll
         scrollCollapse: true,
         paging: true,
         fixedHeader: true,
-        order: [],
         dom: 'fBrtlip',
-        "columnDefs": [
-            {
-                "targets": [0,3,4],      // Targets the 4th column (index 3)
-                "orderable": false   // Disables the sorting functionality
-            }
-        ],
         //scrollX: true,
         buttons: [
-            //'excel'
-            {
-                extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel',
-            }
+            // //'excel'
+            // {
+            //     extend: 'excelHtml5',
+            //     text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+            //     titleAttr: 'Excel',
+            // }
         ],
         "language": {
             "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
@@ -310,7 +304,7 @@
                 success: function(response) {
                     // $('#formName' + fvf_main_form_id).html(newfname);
                     // $('.editIconval' + fvf_main_form_id).data('name', newfname);
-                    // location.reload();
+                    location.reload();
 
                 },
             });
