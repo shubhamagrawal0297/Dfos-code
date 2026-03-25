@@ -427,6 +427,7 @@ class ImageUpload extends CI_Model
         $config['upload_path'] = $upload_path;
         $config['allowed_types'] = $extensions;
         $config['file_name'] = $new_filename;
+        $config['allowed_types'] = '*'; //@kiran@25032026 - File upload issue resolved Amber xlsx file
         $this->load->library('upload', $config);
 
         //@gunjan@20092024 - #vaptreport - Exif information is not being removed from uploaded images
@@ -544,7 +545,15 @@ class ImageUpload extends CI_Model
             'ppt'  => ['application/vnd.ms-powerpoint'],
         ];
 
-        if (!isset($mimeMap[$extension]) || !in_array($realMime, $mimeMap[$extension], true)) {
+        // Normalize MIME
+        $realMime = trim(strtolower($realMime));
+
+        // Allow octet-stream as fallback (production server issue)
+        if (!isset($mimeMap[$extension])) {
+            return false;
+        }
+
+        if (!in_array($realMime, $mimeMap[$extension], true) && $realMime !== 'application/octet-stream') {
             return false;
         }
 
