@@ -216,6 +216,7 @@ Class Form_task_model extends CI_Model {
         //@kiran@03072025#feature_answer_remark_label - answer_remark added
 
         $status_check = "";
+        $status_check_user = '';
         /*
         #newapichanges@mitesh
         if(!$arg->filter_status || $arg->filter_status == 1)://Pending
@@ -228,6 +229,7 @@ Class Form_task_model extends CI_Model {
         if(!$arg->filter_json) #Default - When there is no filter applied
         {
             $status_check = " AND ans.task_status != 2";
+            $status_check_user = " AND (ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET({$arg->user_id}, ans.workflow_userids))";
         }
 
         $arg->offset = $arg->offset !== '' ? $arg->offset : 0;
@@ -275,13 +277,20 @@ Class Form_task_model extends CI_Model {
         f.module_id = {$arg->module_id}
         AND ans.is_nc_marked = 1
         AND a.is_draft_save = 0
-        AND (ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET({$arg->user_id}, ans.workflow_userids))
-        {$status_check}
+        
+        {$status_check} {$status_check_user}
         AND ans.deleted_at = '0000-00-00 00:00:00'
         AND f.deleted_at = '0000-00-00 00:00:00'
         AND a.deleted_at = '0000-00-00 00:00:00'
         ";
 
+        // @bhavesh@24032026#tasktome-nc-list-all-nc-list
+        // remove this condition for show all NC list as per requirement 
+        // In case of pending state - NC should be visible to every assigned user 
+        // in case of closed state - NC should be visible to that user only  which has closed it also it should not be visible in other's completed filter.
+        // removed this line and added condition in mainFormQuery function
+        // AND (ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET({$arg->user_id}, ans.workflow_userids))
+        
         //@mitesh@02052024#auditncadvancedfilter
         unset($arg->filter_json->resource_name);#Remove resource name filter for Tasktome-NC list
         $sql .= $this->mainFormQuery($arg);#newapichanges@mitesh
@@ -471,9 +480,13 @@ Class Form_task_model extends CI_Model {
             $status_check = "";
             if(!$filter_json_ex->filter_status || $filter_json_ex->filter_status == 1)://Pending
                 $status_check = " AND ans.task_status != 2";
+                // @bhavesh@24032026#tasktome-nc-list-all-nc-list
+                $status_check .= " AND (ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET({$arg->user_id}, ans.workflow_userids))";
             endif;
             if($filter_json_ex->filter_status == 2)://Completed
                 $status_check = " AND ans.task_status = 2";
+                // @bhavesh@24032026#tasktome-nc-list-all-nc-list
+                $status_check .= " AND (ans.task_responsibility_id = {$arg->user_id})";
             endif;
             
             $applyOr = false;
@@ -1092,7 +1105,30 @@ Class Form_task_model extends CI_Model {
         //$this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids) OR FIND_IN_SET('".$arg->user_id."',ans.nc_secondary_users))");//@kiran@10072025 - line commented
         //End@kiran@30072024#ncsecondaryclosure
         //@kiran@10072025 - 389908 - After giving closures on the nc raised on a secondary form, the card is not visible in task to me (nc audit approval) for approval.
-        $this->db->where("(
+       /* $this->db->where("(
+            ans.task_responsibility_id = {$arg->user_id} 
+            OR FIND_IN_SET('{$arg->user_id}', ans.workflow_userids) 
+            OR FIND_IN_SET('{$arg->user_id}', ans.nc_secondary_users)
+            OR alink.task_responsibility_id = {$arg->user_id}
+            OR FIND_IN_SET('{$arg->user_id}', alink.workflow_userids)
+            OR FIND_IN_SET('{$arg->user_id}', alink.nc_secondary_users)
+        )");*/
+        //end@kiran@10072025
+
+        //@bhavesh@24032026#taskfilter - previous line commented and replace with below code
+        // condition for show all NC list as per requirement 
+        // In case of pending state - NC should be visible to every assigned user 
+        // in case of closed state - NC should be visible to that user only  which has closed it also it should not be visible in other's completed filter.
+
+        if($arg->filter_status == 2) {
+            $this->db->where("(
+                ans.task_responsibility_id = {$arg->user_id} 
+                OR FIND_IN_SET('{$arg->user_id}', ans.nc_secondary_users)
+                OR alink.task_responsibility_id = {$arg->user_id}
+                OR FIND_IN_SET('{$arg->user_id}', alink.nc_secondary_users)
+            )");
+        } else {
+            $this->db->where("(
             ans.task_responsibility_id = {$arg->user_id} 
             OR FIND_IN_SET('{$arg->user_id}', ans.workflow_userids) 
             OR FIND_IN_SET('{$arg->user_id}', ans.nc_secondary_users)
@@ -1100,7 +1136,7 @@ Class Form_task_model extends CI_Model {
             OR FIND_IN_SET('{$arg->user_id}', alink.workflow_userids)
             OR FIND_IN_SET('{$arg->user_id}', alink.nc_secondary_users)
         )");
-        //end@kiran@10072025
+        }
 
         //@kiran@30072024#ncsecondaryclosure !=4 condition added for no need to check filter in case of all filter (4)
         if($arg->filter_status && $arg->filter_status != 4) {

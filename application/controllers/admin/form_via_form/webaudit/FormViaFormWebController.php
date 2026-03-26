@@ -2220,9 +2220,31 @@ class FormViaFormWebController extends CI_Controller
         if ($fvf_main_ans_id) {
             $url  = site_url() . "api/v2/formviaform/mainform/answer-data-view?user_id=" . $this->user_id . "&fvf_main_ans_id=" . $fvf_main_ans_id;
             $audit_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            // echo "<pre>"; print_r($audit_data);exit;
             $data['audit_data'] = $audit_data;
             $url_responsbility  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $fvf_main_form_id;
             $data['apidata_responsbility'] = $this->Sitefunction->callAPI("GET", $url_responsbility, "", $this->Authorization);
+            //@bhavesh@16032026 - department from responsibilty list
+            // Extract all departments
+            $departments = array_column($data['apidata_responsbility'], 'department');
+
+            // Replace empty values with "NA"
+            $departments = array_map(function($dept) {
+                return empty($dept) ? 'NA' : $dept;
+            }, $departments);
+
+            // Get unique departments
+            $departments = array_unique($departments);
+
+            // Reindex the array
+            $departments = array_values($departments);
+
+            // Optional: Sort alphabetically
+            sort($departments);
+
+            // Now you can use this in your view for dropdown
+            $data['departments'] = $departments;
+            //@bhavesh@16032026 - End
             $workflow_data = false;
             if ($audit_data->is_nc_marked) :
                 //add fvf_main_field_option_id #vipin@16Jan2024
@@ -2261,6 +2283,10 @@ class FormViaFormWebController extends CI_Controller
         $is_nc_marked = $this->input->post("is_nc_marked");
         $is_na = $this->input->post("is_na");
         $is_not_audited = $this->input->post("is_not_audited"); //@mitesh@24022026#NotAuditedButton
+        $is_rnc = $this->input->post("is_rnc"); //@Nilesh@24032026#RNC
+
+        // echo $is_rnc;exit;
+
         $task_responsibility_id = $this->input->post("task_responsibility_id");
         $task_responsibility_id_workflow = $this->input->post('task_responsibility_id_workflow');
         $task_target_date = $this->input->post("task_target_date");
@@ -2352,6 +2378,7 @@ class FormViaFormWebController extends CI_Controller
             "is_nc_marked" => $is_nc_marked,
             "is_na" => $is_na,
             "is_not_audited" => $is_not_audited,//@mitesh@24022026#NotAuditedButton
+            "is_rnc" => $is_rnc,
             "task_target_date" => $task_target_date,
             'answer_remark' => $answer_remark,
             "answer_image" => $answer_image,
@@ -2363,7 +2390,6 @@ class FormViaFormWebController extends CI_Controller
             "option_question_answer" => $hidden_ans_array ? json_encode($hidden_ans_array) : '', //@mitesh@04072024=Save hide question while edit audit
             "answer_number_value" => $answer_number_value_data //@mitesh@04072024=Save Answer Number Values
         );
-
         $url = site_url() . "api/v2/formviaform/mainform/answer-data-store";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
 

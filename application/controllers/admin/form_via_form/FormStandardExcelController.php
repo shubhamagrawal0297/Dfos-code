@@ -291,6 +291,8 @@ class FormStandardExcelController extends CI_Controller {
             'drilldown_exclude_same_option' => ['default' => 0],
             'drilldown_api' => ['default' => ''],
             'is_not_audited' => ['default' => 0], //@mitesh@02032026#NotAuditedButton
+            'is_department_wise_nc' => ['default' => 0], //@bhavesh@17032026 - Department Wise NC
+            'is_multi_nc_user_selection' => ['default' => 0], //@bhavesh@23032026 - End Department Wise N
         ];
         
         // Extract values for each column
@@ -528,7 +530,11 @@ class FormStandardExcelController extends CI_Controller {
             "number_value_label" => $rowData['number_value_label'],
             "is_info_display_view" => $rowData['is_info_display_view'],
             "is_outrange_nc_enabled" => $rowData['is_outrange_nc_enabled'] ?? 0,
-            "created_at" => CURRENT_DATETIME
+            "created_at" => CURRENT_DATETIME,
+            //@bhavesh@17032026 - Department Wise NC
+            "is_department_wise_nc" => $rowData['is_department_wise_nc'] ?? 0,
+            "is_multi_nc_user_selection" => $rowData['is_multi_nc_user_selection'] ?? 0,
+            //@bhavesh@23032026 - End Department Wise N
         );
         
         // Handle number range setting

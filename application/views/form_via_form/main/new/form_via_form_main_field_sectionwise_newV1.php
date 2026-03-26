@@ -2370,12 +2370,34 @@ if (!$isQuestionCreationAvailable):
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                             <label class="round-switch">
-                                                                                                                <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
+                                                                                                                <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?> class="is_nc_flag">
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </span>
                                                                                                         &nbsp; NC &nbsp;&nbsp;&nbsp;
                                                                                                     </div>
+                                                                                                    <span class="department_wise_nc col-md-3 border" <?= (isset($qvalue) && $qvalue->is_nc_flag == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                                                                        <div class="">
+                                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                                <label class="round-switch">
+                                                                                                                    <input type="checkbox" name="is_department_wise_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_department_wise_nc == 1) ? "checked" : ''; ?>>
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </span>
+                                                                                                            &nbsp; Department Filter &nbsp;&nbsp;&nbsp;
+                                                                                                        </div>
+                                                                                                    </span>
+                                                                                                    <span class="department_wise_nc col-md-3 border" <?= (isset($qvalue) && $qvalue->is_nc_flag == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>    
+                                                                                                        <div class="">
+                                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                                <label class="round-switch">
+                                                                                                                    <input type="checkbox" name="is_multi_nc_user_selection[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_multi_nc_user_selection == 1) ? "checked" : ''; ?>>
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </span>
+                                                                                                            &nbsp; Multiple NC User Selection &nbsp;&nbsp;&nbsp;
+                                                                                                        </div>
+                                                                                                    </span>
                                                                                                     <div class="col-md-3 border">
                                                                                                         <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                             <label class="round-switch">
@@ -2553,6 +2575,13 @@ if (!$isQuestionCreationAvailable):
                                                                                                 <div class="form-group">
                                                                                                     <label class="form-label"> Not Audited Label </label>
                                                                                                     <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_not_audited_name : 'Not Audited'; ?>" name="question_not_audited[<?= $qvalue->question_id ?>]" placeholder="Enter Not Audited Label">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- //@Nilesh@19032026#RNC audit Button -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> RNC Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_rnc_name : 'RNC'; ?>" name="question_rnc[<?= $qvalue->question_id ?>]" placeholder="Enter RNC Label">
                                                                                                 </div>
                                                                                             </div>
                                                                                             <!-- @shraddha@15062024 - add new field Number Value --->
@@ -6438,13 +6467,34 @@ if (!$isQuestionCreationAvailable):
                                                                                 <div class="col-md-3 border">
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                         <label class="round-switch">
-                                                                                            <input type="checkbox" name="is_question_nc" value="1">
+                                                                                            <input type="checkbox" name="is_question_nc" value="1" class="is_nc_flag">
                                                                                             <span></span>
                                                                                         </label>
                                                                                     </span>
                                                                                     &nbsp; NC &nbsp;&nbsp;&nbsp;
                                                                                 </div>
-
+                                                                                <span class="department_wise_nc col-md-3 border" style="display: none">
+                                                                                    <div class="">
+                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                            <label class="round-switch">
+                                                                                                <input type="checkbox" name="is_department_wise_nc" value="1">
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </span>
+                                                                                        &nbsp; Department Wise NC &nbsp;&nbsp;&nbsp;
+                                                                                    </div>
+                                                                                </span>
+                                                                                <span class="department_wise_nc col-md-3 border" style="display: none">
+                                                                                    <div class="">
+                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                            <label class="round-switch">
+                                                                                                <input type="checkbox" name="is_multi_nc_user_selection" value="1">
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </span>
+                                                                                        &nbsp; Multiple NC User Selection &nbsp;&nbsp;&nbsp;
+                                                                                    </div>
+                                                                                </span>
 
                                                                                 <div class="col-md-3 border">
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
@@ -6636,6 +6686,13 @@ if (!$isQuestionCreationAvailable):
                                                                             <div class="form-group">
                                                                                 <label class="form-label"> Not Audited Label </label>
                                                                                 <input class="form-control m-input" type="text" value="Not Audited" name="question_not_audited" placeholder="Enter Not Audited Label">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- //@Nilesh@19032026#RNC audit Button -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> RNC Label </label>
+                                                                                <input class="form-control m-input" type="text" value="RNC" name="question_rnc" placeholder="Enter RNC Label">
                                                                             </div>
                                                                         </div>
                                                                         <!-- @shraddha@15062024 - add new field Number Value --->
@@ -8680,6 +8737,11 @@ if (!$isQuestionCreationAvailable):
         //end@kiran
 
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
+
+        // @Nilesh@19032026##NRC Question added
+        answerTypes.find('.questionInformationPopup').find('input[name="question_rnc"]').attr('name', 'question_rnc[' + newEle + ']');
+        // end@Nilesh
+
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
         answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
@@ -9235,6 +9297,16 @@ if (!$isQuestionCreationAvailable):
         } else {
             $(this).parents('.modalBodyContent').find('.externalViewOptions').hide();
             $(this).parents('.modalBodyContent').find('.externalViewOptions').find('input').prop('checked', false);
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').hide();
+        }
+    });
+    $(document).on('click', '.is_nc_flag', function() {
+        if ($(this).prop('checked')) {
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').show();
+            // $(this).parents('.modalBodyContent').find('.externalViewOptions').css('display','block');
+        } else {
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').hide();
+            $(this).parents('.modalBodyContent').find('.department_wise_nc').find('input').prop('checked', false);
         }
     });
 </script>

@@ -582,7 +582,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select Value ---",
+            placeholder: "Select Value",
             width:'style'
         });
     <?php
@@ -946,6 +946,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let answer = getAnswerValue(qndiv); //To pass in ajax for action node check #ActionNodeCheck
 
         let ncButtonSelector = '.ncmarked_' + questionSelector;
+
+        $('#select_task_department_id_'+questionSelector).val('');
+        $('#select_task_department_id_'+questionSelector).trigger('change');
+        $('#select_task_responsibility_id_'+questionSelector).val('');
+        $('#select_task_responsibility_id_'+questionSelector).trigger('change');
 
         //Set-color and nc-marked
         if (setNCbuttonActive) {
@@ -1945,9 +1950,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         // Get existing values
         var existingVal = $target.val();
-        var existingArr = existingVal
-            ? existingVal.split(',').map(v => v.trim())
-            : [];
+        if(isMultiple == 1)
+        {
+            var existingArr = existingVal
+                ? existingVal.split(',').map(v => v.trim())
+                : [];
+        }
+        else
+        {
+            var existingArr = [];
+        }
 
         // Collect selected option IDs
         $(thiselement).find('option:selected').each(function () {

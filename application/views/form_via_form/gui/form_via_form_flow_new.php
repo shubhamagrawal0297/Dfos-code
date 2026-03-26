@@ -509,7 +509,7 @@ $this->load->view("layout/header");
 </div>
 
 <!-- @maulik@17102024 - ##workflowassignusers -->
-<!-- <div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -529,8 +529,8 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-</div> -->
-<!-- end -->
+</div> 
+
 
 <!-- Clone checksheet modal -->
 <!-- @pravesh@29052024 - Version Control in Workflow Listing -->
@@ -1236,6 +1236,12 @@ $this->load->view("layout/header");
                         // }
                         // }
 
+                        // @Nilesh@25032025##USERModel
+                        if(isEditIconAvailable){
+                            html += '<a href="javascript:void(0)" class="mr-2 users_mainform_model" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" rel = "' + fvf_main_form_id + '" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/Manage.svg"  width="16px" ></a>';
+                        }
+
+
                         html += '</div>';
 
                         return html;
@@ -1476,7 +1482,11 @@ $this->load->view("layout/header");
                         let html = '';
 
                         if (row.secondary_forms > 0) {
-                            html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+                            // html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+
+                            // @Nilesh@23032026##secondary form list open in new ui 
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/secondary/form/list/' + fvf_main_form_id + '" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+
                         }
                         return html;
                     }
@@ -1549,9 +1559,13 @@ $this->load->view("layout/header");
                     visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'assigned_users',
                     render: function(data, type, row) {
-                        return renderContent(data, 'assigned_users');
-                        // @maulik@17102024 - ##workflow_assign_users
-                        // return '<a href="javascript:void(0)" class="btn btn-primary users_mainform_model" rel = "' + fvf_main_form_id + '" title = "Add Users">Add User</a>';
+
+                        let fvf_main_form_id = row.fvf_main_form_id;
+                        var isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
+
+                        return  renderContent(data, 'assigned_users');
+
+                        // return users_list;
                     }
                 },
                 // Approvers
@@ -2143,8 +2157,8 @@ $this->load->view("layout/header");
 </script>
 <!-- end@maulik@041020224 -->
 
-<!-- @maulik@17102024 - ##workflowassignusers -->
-<!-- <script type="text/javascript">
+<!-- @Nilesh@20032026##-workflowassignusers -->
+<script type="text/javascript">
 $(document).on("click", '.users_mainform_model', function(){
     var fvf_main_form_id = $(this).attr("rel");
     if (fvf_main_form_id) {
@@ -2155,14 +2169,14 @@ $(document).on("click", '.users_mainform_model', function(){
                 fvf_main_form_id: fvf_main_form_id,
             },
             success: function(response) {
-                console.log('resp',response)
+                // console.log('resp',response)
                 $(".users_mainform_model_div").html(response);
                 $('#users_mainform_model').modal('toggle');
             },
         });
     }
 });
-</script> -->
+</script>
 <!-- end -->
 
 <!-- // @maulik@07112024 - ## add view more and view less feature in main form name -->

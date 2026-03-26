@@ -955,7 +955,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->on_change_report_data($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -972,12 +972,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg);
+            $records = $this->ThingsConnectReportModel->on_change_report_data($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onChangeDowntimeReport_Optimize($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->on_change_report_data($arg);
             
             // Prepare response
             echo json_encode([
