@@ -330,4 +330,99 @@ class TicketController extends CI_Controller
 
         echo json_encode($response);
     }
+
+    function checkImageMetadata($imagePath) {
+        //$this->ImageUpload->addExifToImage($imagePath);
+
+        if (!file_exists($imagePath)) {
+            echo "File not found: " . $imagePath . "\n";
+            return;
+        }
+        
+        echo "Checking metadata for: " . basename($imagePath) . "\n";
+        echo "----------------------------------------\n";
+        
+        // Get file size
+        $fileSize = filesize($imagePath);
+        echo "File Size: " . round($fileSize / 1024, 2) . " KB\n";
+        
+        // Get image info
+        $imageInfo = getimagesize($imagePath);
+        if ($imageInfo) {
+            echo "Image Type: " . $imageInfo['mime'] . "\n";
+            echo "Dimensions: " . $imageInfo[0] . " x " . $imageInfo[1] . "\n";
+        }
+        
+        // Check for EXIF data
+        if (function_exists('exif_read_data')) {
+            $exif = @exif_read_data($imagePath);
+            
+            if ($exif === false) {
+                echo "EXIF Data: None found\n";
+            } else {
+                echo "\nEXIF Data Found:\n";
+                
+                // Common EXIF tags to check
+                $importantTags = [
+                    'Make' => 'Camera Make',
+                    'Model' => 'Camera Model',
+                    'DateTime' => 'Date/Time Taken',
+                    'GPSLatitude' => 'GPS Latitude',
+                    'GPSLongitude' => 'GPS Longitude',
+                    'GPSLatitudeRef' => 'GPS Latitude Reference',
+                    'GPSLongitudeRef' => 'GPS Longitude Reference',
+                    'Software' => 'Software Used',
+                    'Artist' => 'Artist/Creator',
+                    'Copyright' => 'Copyright Information',
+                    'ExposureTime' => 'Exposure Time',
+                    'ISOSpeedRatings' => 'ISO Speed',
+                    'FocalLength' => 'Focal Length',
+                    'Flash' => 'Flash Used'
+                ];
+                
+                $hasData = false;
+                foreach ($importantTags as $tag => $label) {
+                    if (isset($exif[$tag]) && !empty($exif[$tag])) {
+                        echo "  $label: ";
+                        if (is_array($exif[$tag])) {
+                            print_r($exif[$tag]);
+                        } else {
+                            echo $exif[$tag];
+                        }
+                        echo "\n";
+                        $hasData = true;
+                    }
+                }
+                
+                if (!$hasData) {
+                    echo "  No sensitive metadata found\n";
+                }
+                
+                // Show all EXIF data for debugging
+                echo "\nAll EXIF Tags:\n";
+                foreach ($exif as $key => $value) {
+                    if (!is_array($value)) {
+                        echo "  $key: $value\n";
+                    }
+                }
+            }
+        } else {
+            echo "EXIF extension not enabled in PHP\n";
+        }
+        
+        // Check for other metadata (IPTC, XMP)
+        if (function_exists('iptcparse')) {
+            getimagesize($imagePath, $info);
+            if (isset($info['APP13'])) {
+                $iptc = iptcparse($info['APP13']);
+                if ($iptc) {
+                    echo "\nIPTC Data Found:\n";
+                    foreach ($iptc as $key => $value) {
+                        echo "  " . implode(', ', $value) . "\n";
+                    }
+                }
+            }
+        }
+    }
+
 }

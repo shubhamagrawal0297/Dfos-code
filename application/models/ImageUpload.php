@@ -55,6 +55,9 @@ class ImageUpload extends CI_Model
 
         // Attempt to move the uploaded file
         if (move_uploaded_file($tmp, $movefilename)) {
+            // Strip EXIF data from images (CI3 compatible)
+            // $this->stripExifData($movefilename, $fileType);
+            
             return $imagename; // Return the uploaded file's name on success
         }
 
@@ -667,5 +670,195 @@ class ImageUpload extends CI_Model
         }
     }
     // end
+
+
+    /**
+     * Strip EXIF data from uploaded images (CI3 compatible)
+     */
+    private function stripExifData($filepath, $fileType) {
+        // Only strip EXIF for image files
+        $imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        
+        if (!in_array(strtolower($fileType), $imageTypes)) {
+            return true;
+        }
+        
+        if (!file_exists($filepath)) {
+            return false;
+        }
+        
+        // Method 1: Using Imagick (Recommended for CI3)
+        if (extension_loaded('imagick')) {
+            return $this->stripExifWithImagick($filepath);
+        }
+        
+        // Method 2: Using GD (Fallback for CI3)
+        if (extension_loaded('gd')) {
+            return $this->stripExifWithGD($filepath, $fileType);
+        }
+        
+        // Log that EXIF stripping wasn't possible (CI3 logging)
+        log_message('error', 'No EXIF stripping method available for: ' . $filepath);
+        
+        return false;
+    }
+    
+    /**
+     * Strip EXIF using Imagick
+     */
+    private function stripExifWithImagick($filepath) {
+        try {
+            $imagick = new Imagick($filepath);
+            
+            // Strip all metadata including EXIF
+            $imagick->stripImage();
+            
+            // Preserve image quality
+            $imagick->setImageCompressionQuality(90);
+            
+            // Save the stripped image
+            $imagick->writeImage($filepath);
+            $imagick->clear();
+            $imagick->destroy();
+            
+            log_message('info', 'EXIF data stripped using Imagick: ' . $filepath);
+            return true;
+            
+        } catch (Exception $e) {
+            log_message('error', 'Imagick EXIF strip failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Strip EXIF using GD (Creates new image without metadata)
+     */
+    private function stripExifWithGD($filepath, $fileType) {
+        try {
+            // Create a temporary file
+            $tempPath = $filepath . '.tmp';
+            
+            // Load image based on type
+            switch (strtolower($fileType)) {
+                case 'jpg':
+                case 'jpeg':
+                    $image = imagecreatefromjpeg($filepath);
+                    if ($image) {
+                        imagejpeg($image, $tempPath, 90);
+                        imagedestroy($image);
+                    }
+                    break;
+                    
+                case 'png':
+                    $image = imagecreatefrompng($filepath);
+                    if ($image) {
+                        // Preserve transparency for PNG
+                        imagealphablending($image, true);
+                        imagesavealpha($image, true);
+                        imagepng($image, $tempPath, 9);
+                        imagedestroy($image);
+                    }
+                    break;
+                    
+                case 'gif':
+                    $image = imagecreatefromgif($filepath);
+                    if ($image) {
+                        imagegif($image, $tempPath);
+                        imagedestroy($image);
+                    }
+                    break;
+                    
+                case 'webp':
+                    if (function_exists('imagecreatefromwebp')) {
+                        $image = imagecreatefromwebp($filepath);
+                        if ($image) {
+                            imagewebp($image, $tempPath, 90);
+                            imagedestroy($image);
+                        }
+                    }
+                    break;
+                    
+                default:
+                    return false;
+            }
+            
+            // Replace original with stripped version
+            if (file_exists($tempPath)) {
+                unlink($filepath);
+                rename($tempPath, $filepath);
+                log_message('info', 'EXIF data stripped using GD: ' . $filepath);
+                return true;
+            }
+            
+            return false;
+            
+        } catch (Exception $e) {
+            log_message('error', 'GD EXIF strip failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Check if image contains GPS data (CI3 compatible)
+     */
+    public function hasGpsData($filepath) {
+        if (!function_exists('exif_read_data')) {
+            return false;
+        }
+        
+        $exif = @exif_read_data($filepath);
+        if ($exif === false) {
+            return false;
+        }
+        
+        return (isset($exif['GPSLatitude']) || isset($exif['GPSLongitude']) || 
+                isset($exif['GPSLatitudeRef']) || isset($exif['GPSLongitudeRef']));
+    }
+
+
+    /**
+     * Add EXIF metadata to any image using exiftool
+     */
+    function addExifToImage($inputImage, $outputImage = null) {
+        if (!$outputImage) {
+            $outputImage = 'modified_' . basename($inputImage);
+        }
+        
+        // Copy the image
+        copy($inputImage, $outputImage);
+        
+        // Check if exiftool is installed
+        if (!shell_exec('which exiftool')) {
+            die("exiftool not installed. Install with: sudo apt-get install exiftool");
+        }
+        
+        // Add EXIF data
+        $cmd = "exiftool -overwrite_original " .
+            "-Make='Test Camera' " .
+            "-Model='Test Model X100' " .
+            "-Artist='Test Photographer' " .
+            "-Copyright='© 2026 Test Company' " .
+            "-DateTimeOriginal='" . date('Y:m:d H:i:s') . "' " .
+            "-GPSLatitude='37.7749' " .
+            "-GPSLatitudeRef='N' " .
+            "-GPSLongitude='122.4194' " .
+            "-GPSLongitudeRef='W' " .
+            "-ISO='800' " .
+            "-ExposureTime='1/250' " .
+            "-FNumber='8' " .
+            "-FocalLength='105' " .
+            "-Comment='Test image with GPS and camera metadata' " .
+            escapeshellarg($outputImage);
+        
+        exec($cmd, $output, $returnCode);
+        
+        if ($returnCode === 0) {
+            echo "✓ EXIF data added to: $outputImage\n";
+            return $outputImage;
+        } else {
+            echo "❌ Failed to add EXIF data\n";
+            return false;
+        }
+    }
 
 }

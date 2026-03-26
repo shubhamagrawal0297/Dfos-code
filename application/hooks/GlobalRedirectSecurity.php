@@ -21,8 +21,43 @@ class GlobalRedirectSecurity {
         // Set security headers
         $this->set_security_headers();
         
-        // Add JavaScript protection
-        $this->add_js_protection();
+        // Check if this is a JSON response
+        if ($this->is_json_response()) {
+            // Add JavaScript protection
+            $this->add_js_protection();
+        }
+        
+    }
+
+    /**
+     * Check if response type is JSON
+     */
+    private function is_json_response() {
+        // Check if content type header is set to JSON
+        $headers = headers_list();
+        foreach ($headers as $header) {
+            if (stripos($header, 'Content-Type: application/json') !== false) {
+                return true;
+            }
+        }
+        
+        // Check output buffer if available
+        if (function_exists('get_instance')) {
+            $output = $this->CI->output->get_output();
+            if (!empty($output)) {
+                $trimmed = trim($output);
+                // Check if output starts with JSON format
+                if (in_array(substr($trimmed, 0, 1), ['{', '['])) {
+                    // Try to decode JSON to confirm
+                    json_decode($trimmed);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        return true;
+                    }
+                }
+            }
+        }
+        
+        return false;
     }
     
     private function clean_all_redirects() {
