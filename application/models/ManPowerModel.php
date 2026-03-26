@@ -69,9 +69,10 @@ Class ManPowerModel extends CI_Model
     // @Nilesh@07022025 machine list from line wise 
     public function lineMachine($module_id){
         $databaseName = $this->db->database;
-        return $this->db->query("SELECT l.location_id,l.location_name,ln.line_id,ln.line_name,l.company_id  FROM locations AS l JOIN machine_maps AS mp ON mp.location_id = l.location_id JOIN ".$databaseName.".lines AS ln ON ln.line_id = mp.line_id WHERE l.deleted_at = '0000-00-00 00:00:00' AND mp.module_id = ".$module_id." AND l.location_status = '1' AND l.compatibility_status = '1' AND l.planning_required_status = 1 GROUP BY l.location_id ORDER BY l.location_id")->result() ?? "";
-    }
 
+        // @Nilesh@26032026##-machine list order wise updated. l.order_sequence
+        return $this->db->query("SELECT l.location_id,l.location_name,l.order_sequence,ln.line_id,ln.line_name,l.company_id  FROM locations AS l JOIN machine_maps AS mp ON mp.location_id = l.location_id JOIN ".$databaseName.".lines AS ln ON ln.line_id = mp.line_id WHERE l.deleted_at = '0000-00-00 00:00:00' AND mp.module_id = ".$module_id." AND l.location_status = '1' AND l.compatibility_status = '1' AND l.planning_required_status = 1 GROUP BY l.location_id ORDER BY (CASE WHEN (l.order_sequence = 0 OR l.order_sequence IS NULL) THEN l.location_id ELSE l.order_sequence END) ASC")->result() ?? "";
+    }
     // @Nilesh@11032026##- get user base on designation role for man power
     public function getManPowerUser($arg){
         // Check if required keys exist to prevent errors
