@@ -1082,11 +1082,7 @@ CODE;
             if($requested_method == 'POST') {
                 $methodFunction .= '
                 function sqlVariableProcessor($query) {
-                    if(!empty($varArr)) {
-                        foreach($varArr as $var) {
-                            $query = str_replace("\'\'", "\'", $query);
-                        }
-                    }
+                    $query = str_replace("\'\'", "\'", $query);
                     return $query;
                 }
                 ';
