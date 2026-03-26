@@ -227,42 +227,126 @@ class ServiceTicketApiController extends REST_Controller
         $base_url = site_url() . 'uploads/service_images/';
         $subject = "Service Ticket Logged | " .$ticket_insert['service_ticket_no']. " | Action Initiated";
 
-        $message = "Dear " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
-        $message .= "Thank you for reaching out to us.<br><br>";
-        $message .= "This is to inform you that a service ticket has been successfully logged in the Df-OS system.<br><br>";
+        // --- Styling and Header ---
+        $message = "<div style='background-color: #f4f7f6; padding: 30px; font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>
+            <div style='max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; box-shadow: 0 4px 6px rgba(0,0,0,0.05);'>
+        
+            <div style='background-color: #1a73e8; padding: 20px; text-align: center;'>
+                <h2 style='color: #ffffff; margin: 0; font-size: 20px;'>Ticket Confirmation</h2>
+            </div>
+            <div style='padding: 30px;'>
+                <p style='font-size: 16px;'>Dear <strong>" . $decodedToken->firstname . " " . $decodedToken->lastname . "</strong>,</p>
+                <p>Thank you for reaching out to us.</p>
 
-        $message .= "Our team has initiated the review, and a Customer Success Representative will be assigned shortly to take up the issue. Please find the ticket details below for your reference: <br><br>";
-        $message .= "<strong>Ticket ID:</strong> ".$ticket_insert['service_ticket_no']."<br><br>";
-        $message .= "<strong>Company:</strong> " . ($company->company_name ?? 'N/A') . "<br><br>";
-        $message .= "<strong>Raised By:</strong> " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
-        $message .= "<strong>Contact Number:</strong> " . $decodedToken->mobile_number . "<br><br>";
-        $message .= "<strong>Email ID:</strong> " . $decodedToken->email . "<br><br>";
-        $message .= "<strong>Module:</strong> " . ($module && $module != 'other' ? $module->module_name : 'N/A') . "<br><br>";
-        $message .= "<strong>Issue Description:</strong> " . nl2br($service_remark) . "<br><br>";
-        // $message .= "<strong>Attachments: </strong> <br><br>";
+                <p>This is to inform you that a service ticket has been successfully logged in the Df-OS system.</p>
 
-        // Add image section only if there are attached images
-        $attachment = "";
-        if (!empty($service_images_text)) {
-            $image_names = explode(',', $service_images_text); // Assuming names are comma-separated
-            $upload_path = FCPATH . 'uploads/service_images/';
-            $message .= "<strong>Attachments:</strong><br><br>";
-            
-            foreach ($image_names as $image_name) {
-                $image_url = $base_url . trim($image_name);
-                $message .= "<a href='" . $image_url . "' target='_blank' title='View Image' style='display:inline-block; margin-right:10px;'><img src='" . $image_url . "' alt='Image' style='max-width:100px; margin-bottom:10px;'></a><br>";
+                <p>Our team has initiated the review, and a Customer Success Representative will be assigned shortly to take up the issue. Please find the ticket details below for your reference:</p>
+                
+                <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>
 
-                $full_path = $upload_path . trim($image_name);
-                if (file_exists($full_path)) {
-                    $attachment = $full_path;
+                <table style='width: 100%; border-collapse: collapse;'>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777; width: 140px;'>Ticket ID:</td>
+                        <td style='padding: 8px 0; font-weight: bold; color: #1a73e8;'>" . $ticket_insert['service_ticket_no'] . "</td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777;'>Company:</td>
+                        <td style='padding: 8px 0;'>" . ($company->company_name ?? 'N/A') . "</td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777;'>Raised By:</td>
+                        <td style='padding: 8px 0;'>" . ($decodedToken->firstname . " " . $decodedToken->lastname) . "</td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777;'>Contact Number:</td>
+                        <td style='padding: 8px 0;'>" . ($decodedToken->mobile_number) . "</td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777;'>Email ID:</td>
+                        <td style='padding: 8px 0;'>" . ($decodedToken->email) . "</td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777;'>Module:</td>
+                        <td style='padding: 8px 0;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px 0; color: #777; vertical-align: top;'>Issue Description:</td>
+                        <td style='padding: 8px 0;'>" . nl2br($service_remark) . "</td>
+                    </tr>
+                </table>
+                <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>";
+
+                $attachment = "";
+                // --- Attachments Section ---
+                if (!empty($service_images_text)) {
+                    $upload_path = FCPATH . 'uploads/service_images/';
+                    $image_names = explode(',', $service_images_text);
+                    $message .= "<p style='font-weight: bold; margin-bottom: 10px; font-size: 14px; color: #555;'>Attachments:</p>";
+                    $message .= "<div style='display: flex; flex-wrap: wrap;'>";
+                    
+                    foreach ($image_names as $image_name) {
+                        $image_url = $base_url . trim($image_name);
+                        $message .= "
+                        <a href='" . $image_url . "' target='_blank' style='margin-right: 10px; text-decoration: none;'>
+                            <img src='" . $image_url . "' style='width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;' alt='Attachment'>
+                        </a>";
+                        $full_path = $upload_path . trim($image_name);
+                        if (file_exists($full_path)) {
+                            $attachment = $full_path;
+                        }
+                    }
+                    $message .= "</div><br>";
                 }
-            }
-        }
+            // --- Footer ---
+        $message .= "<p style='font-size: 14px; color: #666;'>For any additional information or clarification, please feel free to reply to this email.</p>
+                    <div style='margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;'>
+                        <p style='margin: 0; font-size: 14px;'>Regards,</p>
+                        <p style='margin: 0; font-weight: bold; color: #1a73e8;'>Team Customer Success</p>
+                    </div>
+                </div>
+            </div>
+        </div>";
 
-        $message .= "For any additional information or clarification, please feel free to reply to this email.<br><br>";
+        // $message .= "For any additional information or clarification, please feel free to reply to this email.<br><br>";
 
-        $message .= "Regards<br><br>";
-        $message .= "<strong>Team Customer Success</strong> <br><br>";
+        // $message .= "Regards<br><br>";
+        // $message .= "<strong>Team Customer Success</strong> <br><br>";
+
+        // $message = "Dear " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
+        // $message .= "Thank you for reaching out to us.<br><br>";
+        // $message .= "This is to inform you that a service ticket has been successfully logged in the Df-OS system.<br><br>";
+
+        // $message .= "Our team has initiated the review, and a Customer Success Representative will be assigned shortly to take up the issue. Please find the ticket details below for your reference: <br><br>";
+        // $message .= "<strong>Ticket ID:</strong> ".$ticket_insert['service_ticket_no']."<br><br>";
+        // $message .= "<strong>Company:</strong> " . ($company->company_name ?? 'N/A') . "<br><br>";
+        // $message .= "<strong>Raised By:</strong> " . $decodedToken->firstname . " " . $decodedToken->lastname . "<br><br>";
+        // $message .= "<strong>Contact Number:</strong> " . $decodedToken->mobile_number . "<br><br>";
+        // $message .= "<strong>Email ID:</strong> " . $decodedToken->email . "<br><br>";
+        // $message .= "<strong>Module:</strong> " . ($module && $module != 'other' ? $module->module_name : 'N/A') . "<br><br>";
+        // $message .= "<strong>Issue Description:</strong> " . nl2br($service_remark) . "<br><br>";
+      
+        // $attachment = "";
+        // if (!empty($service_images_text)) {
+        //     $image_names = explode(',', $service_images_text); 
+        //     $upload_path = FCPATH . 'uploads/service_images/';
+        //     $message .= "<strong>Attachments:</strong><br><br>";
+            
+        //     foreach ($image_names as $image_name) {
+        //         $image_url = $base_url . trim($image_name);
+        //         $message .= "<a href='" . $image_url . "' target='_blank' title='View Image' style='display:inline-block; margin-right:10px;'><img src='" . $image_url . "' alt='Image' style='max-width:100px; margin-bottom:10px;'></a><br>";
+
+        //         $full_path = $upload_path . trim($image_name);
+        //         if (file_exists($full_path)) {
+        //             $attachment = $full_path;
+        //         }
+        //     }
+        // }
+
+        // $message .= "For any additional information or clarification, please feel free to reply to this email.<br><br>";
+
+        // $message .= "Regards<br><br>";
+        // $message .= "<strong>Team Customer Success</strong> <br><br>";
+
         $email = 'support@dfos.ai';
         $cc = $decodedToken->email;
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
