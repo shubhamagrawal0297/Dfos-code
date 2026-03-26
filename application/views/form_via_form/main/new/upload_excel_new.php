@@ -463,7 +463,7 @@ if ($mainform_data->is_secondary == 1) {
         else
         {
             ?>
-            <h5 style="text-align: center;font-weight: bold;color: #c91919ff;">Kindly upload PQCS by SCP L1 User</h5>
+            <h5 style="text-align: center;font-weight: bold;color: #c91919ff;">Kindly upload PQCS by <?php echo $scp_user_data->scp1_user_name; ?> (SCP L1)</h5>
 
             <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 

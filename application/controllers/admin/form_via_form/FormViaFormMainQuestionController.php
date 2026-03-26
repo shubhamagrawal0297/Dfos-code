@@ -5619,14 +5619,26 @@ class FormViaFormMainQuestionController extends CI_Controller
         
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
         if($_SERVER['HTTP_HOST'] == HERO_URL){
-            $getScpUser = $this->db->query("SELECT f.fvf_main_audit_id, MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id, 
-                                        MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id,
-                                        MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
+            echo $module_id;
+            $getScpUser = $this->db->query("SELECT 
+                                        t.fvf_main_audit_id,
+                                        t.module_id,
+                                        t.scp1_user_id,
+                                        CONCAT(u.firstname,' ',u.lastname) AS scp1_user_name,
+                                        t.scp2_user_id
+                                    FROM (
+                                        SELECT 
+                                            f.fvf_main_audit_id,
+                                            MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id,
+                                            MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id,
+                                            MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
                                         FROM form_via_form_main_audit_answers f 
-                                        WHERE f.fvf_main_form_id=75656
+                                        WHERE f.fvf_main_form_id = 75656
                                         GROUP BY f.fvf_main_audit_id
-                                        HAVING module_id = $module_id;"
-                                    )->row();
+                                    ) t
+                                    LEFT JOIN users u ON u.user_id = t.scp1_user_id
+                                    WHERE t.module_id = $module_id")->row();
+            $data['scp_user_data'] = $getScpUser;  
             if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
             {
                 $data['isScpUser'] = true;
