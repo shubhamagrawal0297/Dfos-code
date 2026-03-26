@@ -254,6 +254,31 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     </div>
                 <?php endif; ?>
                 <!-- end@maulik -->
+
+
+                <!-- @kiran@26032026 - FR - Dynamic Question Info. for Sec Forms - API -->
+                <?php if (!empty($value->dynamic_question_info)): 
+                    $dynamicQuestionInfo = json_decode($value->dynamic_question_info, true);
+                    if (!empty($dynamicQuestionInfo) && is_array($dynamicQuestionInfo)):
+                ?>
+                <div class="info-wrapper ml-3 mb-2 mt-0">
+                    <div class="dynamic-info">
+                        <?php foreach($dynamicQuestionInfo as $key => $infoValue): ?>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <strong><?= htmlspecialchars(ucfirst(str_replace("_", " ", $key))) ?>&nbsp;:&nbsp;</strong>
+                                </span>
+                                <span class="info-value">
+                                    <?= htmlspecialchars($infoValue) ?>
+                                </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <?php endif; 
+                endif; ?>
+                <!-- end@kiran -->
+                
             </div>
 
             <!-- Question Ans Option Div 1 -->
