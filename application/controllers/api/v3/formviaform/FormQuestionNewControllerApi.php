@@ -277,6 +277,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $form_unique_number = $auditData->form_unique_number; //@kiran@11072023 - Section wise audit Watermark pass form-unique-number
             endif;
 
+            //@kiran@26032026 - FR - Dynamic Question Info. for Sec Forms - API
+            $mainAuditData = null;
+            if($linked_mainaudit_id){
+                $mainAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", array("fvf_main_audit_id" => $linked_mainaudit_id), "fvf_main_audit_id,dynamic_question_info");
+            }
+            //end@kiran@26032026
+
             $data = [];
 
             //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
@@ -628,6 +635,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
 
                     $question->is_future_time = $question->is_future_time; //@bhavesh@06022026#FutureTimeSelection
+
+                    //@kiran@26032026 - FR - Dynamic Question Info. for Sec Forms - API
+                    $question->dynamic_question_info = null;
+                    if($question->is_info_display_view == 1 && $mainAuditData && $mainAuditData->dynamic_question_info){
+                        $question->dynamic_question_info = $mainAuditData->dynamic_question_info;
+                    }
+                    //end@kiran@26032026
                     
                     $questionArray[] = $question;
                 }
