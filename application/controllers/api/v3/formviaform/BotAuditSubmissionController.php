@@ -88,6 +88,7 @@ class BotAuditSubmissionController extends REST_Controller {
                             "is_secondary_audit" => $auditData->is_secondary_audit ?: 0,
                             "monthyear" => $requireYearMonth ?? null,
                             "section_repeat_id" => 0,
+                            "is_hide_question" => 1, //@kiran@26032026
                             "created_at" => CURRENT_DATETIME
                         ];
                     }
