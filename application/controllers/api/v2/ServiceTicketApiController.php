@@ -235,6 +235,9 @@ class ServiceTicketApiController extends REST_Controller
                 <h2 style='color: #ffffff; margin: 0; font-size: 20px;'>Ticket Confirmation</h2>
             </div>
             <div style='padding: 30px;'>
+                <div style='text-align: center; margin-bottom: 20px;'>
+                    <img src='" . site_url('assets/image_used/logo_name.png') . "' alt='Logo' style='max-height: 50px; width: auto;'>
+                </div>
                 <p style='font-size: 16px;'>Dear <strong>" . $decodedToken->firstname . " " . $decodedToken->lastname . "</strong>,</p>
                 <p>Thank you for reaching out to us.</p>
 
@@ -244,34 +247,34 @@ class ServiceTicketApiController extends REST_Controller
                 
                 <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>
 
-                <table style='width: 100%; border-collapse: collapse;'>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777; width: 140px;'>Ticket ID:</td>
-                        <td style='padding: 8px 0; font-weight: bold; color: #1a73e8;'>" . $ticket_insert['service_ticket_no'] . "</td>
+                <table style='width: 100%; border-collapse: collapse; border: 1px solid #DEDEDE;'>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;width: 140px;'>Ticket ID:</td>
+                        <td style='padding: 16px; font-weight: bold; color: #1a73e8;'>" . $ticket_insert['service_ticket_no'] . "</td>
                     </tr>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777;'>Company:</td>
-                        <td style='padding: 8px 0;'>" . ($company->company_name ?? 'N/A') . "</td>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Company:</td>
+                        <td style='padding: 16px;'>" . ($company->company_name ?? 'N/A') . "</td>
                     </tr>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777;'>Raised By:</td>
-                        <td style='padding: 8px 0;'>" . ($decodedToken->firstname . " " . $decodedToken->lastname) . "</td>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Raised By:</td>
+                        <td style='padding: 16px;'>" . ($decodedToken->firstname . " " . $decodedToken->lastname) . "</td>
                     </tr>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777;'>Contact Number:</td>
-                        <td style='padding: 8px 0;'>" . ($decodedToken->mobile_number) . "</td>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Contact Number:</td>
+                        <td style='padding: 16px;'>" . ($decodedToken->mobile_number) . "</td>
                     </tr>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777;'>Email ID:</td>
-                        <td style='padding: 8px 0;'>" . ($decodedToken->email) . "</td>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Email ID:</td>
+                        <td style='padding: 16px;'>" . ($decodedToken->email) . "</td>
                     </tr>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777;'>Module:</td>
-                        <td style='padding: 8px 0;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Module:</td>
+                        <td style='padding: 16px;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
                     </tr>
-                    <tr>
-                        <td style='padding: 8px 0; color: #777; vertical-align: top;'>Issue Description:</td>
-                        <td style='padding: 8px 0;'>" . nl2br($service_remark) . "</td>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Issue Description:</td>
+                        <td style='padding: 16px;'>" . nl2br($service_remark) . "</td>
                     </tr>
                 </table>
                 <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>";
@@ -298,7 +301,7 @@ class ServiceTicketApiController extends REST_Controller
                     $message .= "</div><br>";
                 }
             // --- Footer ---
-        $message .= "<p style='font-size: 14px; color: #666;'>For any additional information or clarification, please feel free to reply to this email.</p>
+        $message .= "<p style='font-size: 14px;'>For any additional information or clarification, please feel free to reply to this email.</p>
                     <div style='margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;'>
                         <p style='margin: 0; font-size: 14px;'>Regards,</p>
                         <p style='margin: 0; font-weight: bold; color: #1a73e8;'>Team Customer Success</p>
