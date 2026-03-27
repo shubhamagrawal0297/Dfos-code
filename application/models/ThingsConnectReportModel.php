@@ -408,6 +408,57 @@ Class ThingsConnectReportModel extends CI_Model
     }
     #end
 
+    #@Nilesh@27032026#optimize rejection report get data query  
+    public function rejection_report_data($arg){
+
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $resource_ids = implode(",", $arg['resource_id']);
+
+        $searchvalue = "";
+        if($arg['searchValue']){
+            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+        }
+        $limit = "";
+        if($arg['is_limit']){
+            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+        }
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+
+        // @Nilesh@290425##planning active or inactive filter apply
+        $planning_filter = "";
+        if(!empty($arg['planning_type']) && $arg['planning_type'] == 1){
+            $planning_filter = "AND p.plan_production > 0";
+        }
+        if(!empty($arg['planning_type']) && $arg['planning_type'] == 2){
+            $planning_filter = "AND (p.plan_production = 0 OR p.plan_production IS NULL)";
+        }
+        // end
+
+        $sql = "WITH rejection_data AS (SELECT dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time,SUM(dt.rejection_quantity) AS rejection_qty,SUM(dt.rejection_weight) AS rejection_weight,GROUP_CONCAT(DISTINCT rm.reason) AS rejection_reason,GROUP_CONCAT(DISTINCT sm.master_name) AS station_master,SUM(CASE WHEN dt.reason_id = 123456 THEN dt.rejection_quantity ELSE 0 END) AS rework_trial_qty,GROUP_CONCAT(DISTINCT dt.remark) AS remark FROM tbl_up_down_time_reason dt LEFT JOIN tbl_reason_master rm ON rm.id = dt.reason_id LEFT JOIN tbl_station_master sm ON sm.id = dt.station_master_id WHERE dt.deleted_at = '0000-00-00 00:00:00' AND dt.reason_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND dt.resource_id IN (".$resource_ids.") GROUP BY dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time) SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' END AS model_name,p.machine_id,p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN p.countbool_id IN ('-1','-2','-3') THEN 0 WHEN p.active_multipler = 0 THEN ROUND(p.actual_production) ELSE ROUND(p.actual_production)END) AS actual_production,p.starttime_working,p.endtime_working,COALESCE(r.rejection_qty, 0) AS rejection_qty,COALESCE(r.rejection_weight, 0) AS rejection_weight,COALESCE(r.rejection_reason, '') AS rejection_reason,COALESCE(r.station_master, '') AS station_master,COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty,COALESCE(r.remark, '') AS remark FROM ".$arg['tablename']." p LEFT JOIN rejection_data r ON r.resource_id = p.machine_id AND r.model_id = p.model_id AND r.reason_date = p.shift_date AND r.start_time = TIME(p.starttime_working) AND r.end_time = TIME(p.endtime_working) WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter." ".$planning_filter." AND p.machine_id IN (".$resource_ids.") GROUP BY p.starttime_working,p.machine_id, p.model_id ORDER BY p.starttime_working ASC ".$limit;
+
+
+        $res = $this->db->query($sql);
+       
+        // echo $this->db->last_query();exit;
+        
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+        return $result;
+       
+    }
+    #end
+
     // @Nilesh@10022025##-machine oee data date wise  
     public function machineoee_data($machine_id,$fromdate,$module_id)
     {
@@ -1056,7 +1107,48 @@ Class ThingsConnectReportModel extends CI_Model
 
         $sql = "WITH main_data AS (SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' END AS model_name,p.machine_id,p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN p.countbool_id IN ('-1','-2','-3') THEN 0 WHEN p.active_multipler = 0 THEN ROUND(p.actual_production) ELSE ROUND(p.actual_production)END) AS actual_production,p.starttime_working,p.endtime_working FROM ".$arg['tablename']." p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter."  AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working,p.machine_id,p.model_id),rejection_data AS (SELECT dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time,SUM(dt.rejection_quantity) AS rejection_qty,SUM(dt.rejection_weight) AS rejection_weight,GROUP_CONCAT(DISTINCT rm.reason) AS rejection_reason,GROUP_CONCAT(DISTINCT sm.master_name) AS station_master,SUM(CASE WHEN dt.reason_id = 123456 THEN dt.rejection_quantity ELSE 0 END) AS rework_trial_qty,GROUP_CONCAT(DISTINCT dt.remark) AS remark FROM tbl_up_down_time_reason dt LEFT JOIN tbl_reason_master rm ON rm.id = dt.reason_id LEFT JOIN tbl_station_master sm ON sm.id = dt.station_master_id WHERE dt.deleted_at = '0000-00-00 00:00:00' GROUP BY dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time) SELECT m.*,COALESCE(r.rejection_qty, 0) AS rejection_qty,COALESCE(r.rejection_weight, 0) AS rejection_weight,COALESCE(r.rejection_reason, '') AS rejection_reason,COALESCE(r.station_master, '') AS station_master,COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty,COALESCE(r.remark, '') AS remark FROM main_data m LEFT JOIN rejection_data r ON r.resource_id = m.machine_id AND r.model_id = m.model_id AND r.reason_date = m.shift_date AND r.start_time = TIME(m.starttime_working) AND r.end_time = TIME(m.endtime_working) ORDER BY m.starttime_working ASC  ".$limit;
 
+
         // AND p.plan_production > 0 //@Nilesh@190325
+        $res = $this->db->query($sql);
+
+        // echo $this->db->last_query();exit;
+       
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+        
+        return $result;
+    }
+    #end
+
+    #@Nilesh@27032026#optimize onchange rejetion report data query  
+    public function onchange_rejection_data($arg){
+
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $resource_ids = implode(",", $arg['resource_id']);
+
+        $searchvalue = "";
+        if($arg['searchValue']){
+            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+        }
+        $limit = "";
+        if($arg['is_limit']){
+            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+        }
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+
+        $sql = "WITH rejection_data AS (SELECT dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time,SUM(dt.rejection_quantity) AS rejection_qty,SUM(dt.rejection_weight) AS rejection_weight,GROUP_CONCAT(DISTINCT rm.reason) AS rejection_reason,GROUP_CONCAT(DISTINCT sm.master_name) AS station_master,SUM(CASE WHEN dt.reason_id = 123456 THEN dt.rejection_quantity ELSE 0 END) AS rework_trial_qty,GROUP_CONCAT(DISTINCT dt.remark) AS remark FROM tbl_up_down_time_reason dt LEFT JOIN tbl_reason_master rm ON rm.id = dt.reason_id LEFT JOIN tbl_station_master sm ON sm.id = dt.station_master_id WHERE dt.deleted_at = '0000-00-00 00:00:00' AND dt.reason_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND (dt.resource_id IN(".$resource_ids.")) GROUP BY dt.resource_id,dt.model_id,dt.reason_date,dt.start_time,dt.end_time) SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' END AS model_name,p.machine_id,p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN p.countbool_id IN ('-1','-2','-3') THEN 0 WHEN p.active_multipler = 0 THEN ROUND(p.actual_production) ELSE ROUND(p.actual_production)END) AS actual_production,p.starttime_working,p.endtime_working,COALESCE(r.rejection_qty, 0) AS rejection_qty,COALESCE(r.rejection_weight, 0) AS rejection_weight,COALESCE(r.rejection_reason, '') AS rejection_reason,COALESCE(r.station_master, '') AS station_master,COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty,COALESCE(r.remark, '') AS remark FROM ".$arg['tablename']." p LEFT JOIN rejection_data r ON r.resource_id = p.machine_id AND r.model_id = p.model_id AND r.reason_date = p.shift_date AND r.start_time = TIME(p.starttime_working) AND r.end_time = TIME(p.endtime_working) WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."'  ".$searchvalue." ".$shift_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working,p.machine_id,p.model_id ORDER BY p.starttime_working ASC ".$limit;
+
         $res = $this->db->query($sql);
 
         // echo $this->db->last_query();exit;
