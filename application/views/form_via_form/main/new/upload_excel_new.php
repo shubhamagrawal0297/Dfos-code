@@ -372,7 +372,7 @@ if ($mainform_data->is_secondary == 1) {
                                 <form action="<?=site_url('admin/pqcs/save-linkage')?>" method="post" id="pqcs_linkage_form">
                                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
                                     <div class="form-group">
-                                        <label for="">Link PQCS</label>
+                                        <label for="">Link PQCS (Select the form where the part number is similar and the PQCS1 and PQCS2 Excel files are the same)</label>
                                         <select name="link_pqcs[]" id="link_pqcs" class="form-control select2" style="width: 100%;" multiple>
                                             <?php foreach($link_pqcs as $lp){ 
                                                 $label = $lp->fvf_main_form_id.' - '.$lp->fvf_main_form_name;
@@ -463,7 +463,7 @@ if ($mainform_data->is_secondary == 1) {
         else
         {
             ?>
-            <h5 style="text-align: center;font-weight: bold;color: #c91919ff;">Kindly upload PQCS by <?php echo $scp_user_data->scp1_user_name; ?> (SCP L1)</h5>
+            <h5 style="text-align: center;font-weight: bold;color: #c91919ff;">Kindly upload PQCS by <?=$scp_user_data->scp1_email?> (SCP L1)</h5>
 
             <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
                 <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 

@@ -122,7 +122,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
-        $question_rnc = $this->input->post("question_rnc"); //@Nilesh@19032026#RNC Audit Button label
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -305,7 +304,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
-                    "fvf_main_field_rnc_name" => $question_rnc[$key][$qkey], //@Nilesh@19032026#RNC Audit Button label
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -577,7 +575,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
-                    "fvf_main_field_rnc_name" => $question_rnc[$key][$qkey], //@Nilesh@19032026#RNC Audit Button label
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -1350,8 +1347,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
-        // @Nilesh@23032026#check form type is secondary form
-        $is_secondary_status = $this->input->get('is_secondary');
         // @maulik@18102024 - get linked_main_form,is_informationform column
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_secondary,workflow_approve_status,linked_main_form,is_informationform")[0] ?? "";
 
@@ -1369,15 +1364,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform1->assigned_users);
         //@end
 
-        
-
-        $data['is_secondary_status'] = $is_secondary_status; //@Nilesh@23032026##- secondary form view type pass
-        $data['linked_main_form'] = $mainform->linked_main_form ?? 0; //@Nilesh@23032026##-linked main form id 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['mainform_data'] = $mainform;
-
         $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", array("module_id" => $this->module_id, "deleted_at" => "0000-00-00 00:00:00", "flowdata !=" => ""), "fvf_main_form_id,fvf_main_form_name") ?? array();
         $data['forms'] = $forms;
+        //print_r($data);
+
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
 
         //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
@@ -1388,7 +1380,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         ));
         $data['allowQuestionCreation'] = $allowQuestionCreation;
         //end@kiran@20022026
-         
+
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){
             $this->load->view('form_via_form/main/new/form_via_form_main_field_sections_new', $data);
@@ -1667,8 +1659,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             //end@kiran@04022026
 
             "is_not_audited",//@mitesh@02032026#NotAuditedButton
-            "is_department_wise_nc",//@bhavesh@18032026#DepartmentWiseNC
-            "is_multi_nc_user_selection",//@bhavesh@18032026#MultiNCUserSelection
         );
 
 
@@ -1789,8 +1779,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //@kiran@04022026
 
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
 
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -2452,7 +2440,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
-        $question_rnc = $this->input->post("question_rnc");//@Nilesh@19032026#RNCAudit button Label
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -2467,8 +2454,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $is_question_remark = $this->input->post("is_question_remark");
         $is_question_nc = $this->input->post("is_question_nc");
-        $is_department_wise_nc = $this->input->post("is_department_wise_nc"); //@bhavesh@17032026#departmentWiseNc
-        $is_multi_nc_user_selection = $this->input->post("is_multi_nc_user_selection"); //@bhavesh@17032026#departmentWiseNc
         $is_question_improvement = $this->input->post("is_question_improvement");
         $is_question_rnc = $this->input->post("is_question_rnc");
         $is_task_completion_image_required = $this->input->post("is_task_completion_image_required");
@@ -2749,7 +2734,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_field_nc_name" => $question_nc[$qkey],
                 "fvf_main_field_na_name" => $question_na[$qkey],//@mitesh@19022026#NaLabelDynamic
                 "fvf_main_field_not_audited_name" => $question_not_audited[$qkey],//@mitesh@24022026#NotAuditedButton
-                "fvf_main_field_rnc_name" => $question_rnc[$qkey], //@Nilesh@19032026#RNC Audit Button label
                 "fvf_main_field_mask_name" => $question_mask[$qkey],
 
                 "fvf_main_question_specification_first" => $question_specification1[$qkey] ? $question_specification1[$qkey] : '',
@@ -2780,8 +2764,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "question_user" => $question_user[$qkey] ? implode(',', $question_user[$qkey]) : '',
                 "is_answer_remark" => $is_question_remark[$qkey] ? $is_question_remark[$qkey] : 0,
                 "is_nc_flag" => $is_question_nc[$qkey] ? $is_question_nc[$qkey] : 0,
-                "is_department_wise_nc" => $is_department_wise_nc[$qkey] ? $is_department_wise_nc[$qkey] : 0, //@bhavesh@17032026#departmentWiseNc  
-                "is_multi_nc_user_selection" => $is_multi_nc_user_selection[$qkey] ? $is_multi_nc_user_selection[$qkey] : 0, //@bhavesh@17032026#departmentWiseNc  
                 "is_improvement" => $is_question_improvement[$qkey] ? $is_question_improvement[$qkey] : 0,
                 "is_rnc" => $is_question_rnc[$qkey] ? $is_question_rnc[$qkey] : 0,
                 "is_task_completion_image_required" => $is_task_completion_image_required[$qkey] ? $is_task_completion_image_required[$qkey] : 0,
@@ -5642,6 +5624,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                         t.fvf_main_audit_id,
                                         t.module_id,
                                         t.scp1_user_id,
+                                        u.email as scp1_email,
                                         CONCAT(u.firstname,' ',u.lastname) AS scp1_user_name,
                                         t.scp2_user_id
                                     FROM (
@@ -6265,6 +6248,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->is_improvement = 0;
                     $data->is_number_value = 0;
                     $data->is_rnc = 1; //@mitesh@25022026
+                    $data->fvf_main_field_rnc_name = "Repeated NC";
                     $data->is_info_display_view = '';
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
@@ -6776,6 +6760,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
                         $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
                         $data->is_rnc = 1;
+                        $data->fvf_main_field_rnc_name = "Repeated NC";
                         $data->is_info_display_view = 1;
 
                         if ($question_1) {
@@ -6883,6 +6868,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
                         $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
                         $data->is_rnc = 1;
+                        $data->fvf_main_field_rnc_name = "Repeated NC";
                         $data->is_info_display_view = 1;
 
                         if ($question_2) {
@@ -8176,6 +8162,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_nc_flag" => 0,
             "is_improvement" => $data->is_improvement, //change-23may
             "is_rnc" => $data->is_rnc, //change-23may
+            "fvf_main_field_rnc_name" => isset($data->fvf_main_field_rnc_name)?$data->fvf_main_field_rnc_name:'RNC', //@mitesh@26032026
             "is_task_completion_image_required" => 0,
             "is_dynamic_completion_date" => 0,
             "is_autofill_answer" => 0,
