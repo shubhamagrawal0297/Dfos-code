@@ -55,8 +55,8 @@ class ImageUpload extends CI_Model
 
         // Attempt to move the uploaded file
         if (move_uploaded_file($tmp, $movefilename)) {
-            // Strip EXIF data from images (CI3 compatible)
-            // $this->stripExifData($movefilename, $fileType);
+            // @bhavesh@27032026#newvapt2026 - Strip EXIF data from images.
+            $this->stripExifData($movefilename, $fileType);
             
             return $imagename; // Return the uploaded file's name on success
         }
@@ -437,6 +437,11 @@ class ImageUpload extends CI_Model
             $data = $this->upload->data();
             $uploaded_file = $upload_path . $data['file_name'];
             
+            // @bhavesh@27032026#newvapt2026 - Strip EXIF data after upload
+            $fileType = ltrim($data['file_ext'], '.'); // Remove the dot from .jpg
+            $this->stripExifData($uploaded_file, $fileType);
+            // @bhavesh@27032026#newvapt2026 - End
+            
             //@kiran@19062025 - Code commented related to image re-save exif remove
             // Check if the uploaded file is an image and remove EXIF data
             // $image_types = ['jpeg', 'jpg', 'png', 'gif'];
@@ -672,6 +677,7 @@ class ImageUpload extends CI_Model
     // end
 
 
+    // @bhavesh@27032026#newvapt2026 - Strip EXIF data from images.
     /**
      * Strip EXIF data from uploaded images (CI3 compatible)
      */
@@ -815,50 +821,6 @@ class ImageUpload extends CI_Model
                 isset($exif['GPSLatitudeRef']) || isset($exif['GPSLongitudeRef']));
     }
 
-
-    /**
-     * Add EXIF metadata to any image using exiftool
-     */
-    function addExifToImage($inputImage, $outputImage = null) {
-        if (!$outputImage) {
-            $outputImage = 'modified_' . basename($inputImage);
-        }
-        
-        // Copy the image
-        copy($inputImage, $outputImage);
-        
-        // Check if exiftool is installed
-        if (!shell_exec('which exiftool')) {
-            die("exiftool not installed. Install with: sudo apt-get install exiftool");
-        }
-        
-        // Add EXIF data
-        $cmd = "exiftool -overwrite_original " .
-            "-Make='Test Camera' " .
-            "-Model='Test Model X100' " .
-            "-Artist='Test Photographer' " .
-            "-Copyright='© 2026 Test Company' " .
-            "-DateTimeOriginal='" . date('Y:m:d H:i:s') . "' " .
-            "-GPSLatitude='37.7749' " .
-            "-GPSLatitudeRef='N' " .
-            "-GPSLongitude='122.4194' " .
-            "-GPSLongitudeRef='W' " .
-            "-ISO='800' " .
-            "-ExposureTime='1/250' " .
-            "-FNumber='8' " .
-            "-FocalLength='105' " .
-            "-Comment='Test image with GPS and camera metadata' " .
-            escapeshellarg($outputImage);
-        
-        exec($cmd, $output, $returnCode);
-        
-        if ($returnCode === 0) {
-            echo "✓ EXIF data added to: $outputImage\n";
-            return $outputImage;
-        } else {
-            echo "❌ Failed to add EXIF data\n";
-            return false;
-        }
-    }
+    //@bhavesh@27032026#newvapt2026 - End
 
 }
