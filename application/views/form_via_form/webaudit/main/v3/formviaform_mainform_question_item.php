@@ -477,7 +477,10 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-questionid="<?= $value->fvf_main_field_id; ?>"
                         data-question-sequence=""
                         data-fieldtype='dropdown'
-                        class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        class="required_input form-control <?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        data-sectionkey="<?= $uniqueSectionCount ?>"
+                        data-question-id="<?= $value->fvf_main_field_id; ?>"
+                        data-question-type="<?= $value->fvf_main_field_type ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
