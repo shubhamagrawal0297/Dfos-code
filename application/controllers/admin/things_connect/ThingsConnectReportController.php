@@ -668,15 +668,15 @@
 
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
-			$totalRecords = $this->ThingsConnectReportModel->rejectionReportData_optimize($arg_total);
+			$totalRecords = $this->ThingsConnectReportModel->rejection_report_data($arg_total);
 		
 			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
 
-			$records = $this->ThingsConnectReportModel->rejectionReportData_optimize($arg);
+			$records = $this->ThingsConnectReportModel->rejection_report_data($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
 			$arg['is_total'] = 1;
-			$totalRecordsWithFilter = $this->ThingsConnectReportModel->rejectionReportData_optimize($arg);
+			$totalRecordsWithFilter = $this->ThingsConnectReportModel->rejection_report_data($arg);
 			
 			$response = array(
 				"draw" => intval($draw),
@@ -1070,7 +1070,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onchageRejectionReportData_optimize($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->onchange_rejection_data($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -1087,12 +1087,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onchageRejectionReportData_optimize($arg);
+            $records = $this->ThingsConnectReportModel->onchange_rejection_data($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onchageRejectionReportData_optimize($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onchange_rejection_data($arg);
             
             // Prepare response
             echo json_encode([
