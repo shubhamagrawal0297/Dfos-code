@@ -97,7 +97,6 @@ class DataModelController extends CI_Controller
                         $d_length = !empty($d_length) ? $d_length : '255';
                         $size = 'VARCHAR(' . $d_length . ')';
                     }
-
                     if(!empty($id[$key]) && $id[$key] > 0){
                         $old_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$id[$key],"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
                         // For existing columns, we modify them
@@ -107,6 +106,7 @@ class DataModelController extends CI_Controller
                         if ($rCheck->num_rows() > 0) {
                             //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $tbl_col_name . "`  " . $size . " ");
                         } else {
+                            //echo "ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ";die;
                             $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
                         }
                     }
@@ -734,7 +734,11 @@ class DataModelController extends CI_Controller
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data,
-            'assigned_users' => $assigned_users ?? ''
+            'assigned_users' => $assigned_users ?? '',
+            'unique_column' => $unique_column,
+            'column_value' => $unique_id,
+            'limit' => $limit,
+            'offset' => $offset
         ]);
 
     }
@@ -1289,6 +1293,7 @@ class DataModelController extends CI_Controller
     public function exportDataModelData()
     {
         $data_model_id = $this->input->get("data_model_id");
+        $unique_value = $this->input->get("unique_value");
         if (!$data_model_id) {
             return "";
         }
@@ -1301,6 +1306,10 @@ class DataModelController extends CI_Controller
         if (!$this->db->table_exists($tablename)) {
             return false;
         }
+
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
 
         $columns = $this->db->list_fields($tablename);
 
@@ -1318,12 +1327,12 @@ class DataModelController extends CI_Controller
             }
         }
 
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_value)->where('deleted_at','0000-00-00 00:00:00')
                             ->limit($limit, $offset)
                             ->order_by('id','ASC')
                             ->get($tablename)
                             ->result();
-
+        //echo $this->db->last_query();exit;
         $rowIndex = 2; // Start writing data from the second row
         if(!empty($row_list)){
             foreach($row_list as $key => $row) {

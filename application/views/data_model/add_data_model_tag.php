@@ -26,8 +26,7 @@ $this->load->view("layout/header");
         visibility:hidden;
     }
 	.deletedColumn {
-		background-color: #f4516c !important;
-		color: #fff;
+		color: #f4516c;
 	}
 </style>
 <div class="m-content">
@@ -77,6 +76,8 @@ $this->load->view("layout/header");
 										<option value="float" <?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'float' ? 'selected' : '');?> >Float</option>
 										<option value="varchar" <?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'varchar' ? 'selected' : '');?> >Varchar</option>
 										<option value="text"<?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'text' ? 'selected' : '');?> >Text</option>
+										<option value="date"<?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'date' ? 'selected' : '');?> >Date</option>
+										<option value="date_time"<?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'date_time' ? 'selected' : '');?> >DateTime</option>
 									</select>
 								</td>
 								<td>
@@ -372,7 +373,7 @@ $this->load->view("layout/header");
     var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td><input type="hidden" value=""><input class="form-control m-input" type="text" value="" id="data_tag_name" name="data_tag_name[]" required ></td><td><input class="form-control m-input" type="text" value="" id="data_tag_column" name="data_tag_column[]" required pattern="^[a-zA-Z_][a-zA-Z0-9_]*$" ></td><td><select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required ><option value="">---Data Type---</option><option value="int" >Integer</option><option value="float" >Float</option><option value="varchar" >Varchar</option><option value="text" >Text</option></select></td><td><input class="form-control m-input" type="number" value="" id="data_tag_length" name="data_tag_length[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td><input type="hidden" value=""><input class="form-control m-input" type="text" value="" id="data_tag_name" name="data_tag_name[]" required ></td><td><input class="form-control m-input" type="text" value="" id="data_tag_column" name="data_tag_column[]" required pattern="^[a-zA-Z_][a-zA-Z0-9_]*$" ></td><td><select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required ><option value="">---Data Type---</option><option value="int" >Integer</option><option value="float" >Float</option><option value="varchar" >Varchar</option><option value="text" >Text</option><option value="date" >Date</option><option value="date_time" >DateTime</option></select></td><td><input class="form-control m-input" type="number" value="" id="data_tag_length" name="data_tag_length[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#sample_2").append(rowHtml);
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {

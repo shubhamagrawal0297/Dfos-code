@@ -756,7 +756,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     "Api",
                     "Number",
                     "Date",
-                    "DateTime"
+                    "DateTime",
+                    "Dropdown"
                 ],
                 "is_api_validation"=>$formData->is_api_validation, //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
             );

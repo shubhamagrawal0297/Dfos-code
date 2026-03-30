@@ -653,6 +653,9 @@ class DataApiController extends CI_Controller
             $querySections = "
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
+            if(\$method == 'POST') {
+                \$query = \$this->sqlVariableProcessor(\$trimmedQuery);
+            }
             \$queryResult = \$this->db->query(\$query);
             
             // Check for database errors
@@ -1076,6 +1079,15 @@ class DataApiController extends CI_Controller
 
 CODE;
 
+            if($requested_method == 'POST') {
+                $methodFunction .= '
+                function sqlVariableProcessor($query) {
+                    $query = str_replace("\'\'", "\'", $query);
+                    return $query;
+                }
+                ';
+            }
+
         }
 
         $postSection = '';
@@ -1388,7 +1400,7 @@ PHP;
         $arguments   = $this->input->post("argument_key");
         $arguments_code = '';
         $arguments_check_code = '';
-
+        
         if(!in_array($requested_method, array('INSERT'))){
             if (!empty($arguments) && is_array($arguments)) {
                 foreach ($arguments as $arg) {
@@ -1400,11 +1412,66 @@ PHP;
             }
             
             // Prepare argument handling code if needed --- IGNORE ---
-            if (!empty($arguments_code)) {
+            /*if (!empty($arguments_code)) {
                 if(!in_array($requested_method, array('QR'))){
                     foreach ($arguments as $arg) {
                         if (!empty($arg)) {
                             $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                            $arguments_check_code .= 'if(is_array($' . $arg . ')){
+                                                            if(count($' . $arg . ') == 0) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                                                            $arguments_check_code .= '$' . $arg . ' = implode(",", $' . $arg . ');' . "\n";
+                                                            $arguments_check_code .= '$answer = $' . $arg . ';'. "\n";
+                                                            $arguments_check_code .= '"// Clean and quote the values
+                                                                                        $clean_values = array_map(function($val) {
+                                                                                            return "'" . strtolower(trim("'.$val.'")) . "'";
+                                                                                        }, $answer);
+                                                                                        
+                                                                                        $arg = implode(',', $clean_values);"'."\n";
+                                                            
+                                                            
+                                                            $arguments_check_code .= '}' . "/n";
+                        }
+                    }
+                }
+            }*/
+
+
+            if (!empty($arguments_code)) {
+                if(!in_array($requested_method, array('QR'))){
+                    $arguments_check_code .= '$varArr = [];' . "\n";
+                    foreach ($arguments as $arg) {
+                        if (!empty($arg)) {
+                            // Check if argument is empty
+                            $arguments_check_code .= 'if (empty($' . $arg . ')) { ' . "\n";
+                            $arguments_check_code .= '    http_response_code(400); ' . "\n";
+                            $arguments_check_code .= '    echo json_encode([' . "\n";
+                            $arguments_check_code .= '        \'status\' => \'error\', ' . "\n";
+                            $arguments_check_code .= '        \'message\' => "Argument \'' . $arg . '\' cannot be empty.", ' . "\n";
+                            $arguments_check_code .= '        \'data\' => [\'records\' => []] ' . "\n";
+                            $arguments_check_code .= '    ]); ' . "\n";
+                            $arguments_check_code .= '    die; ' . "\n";
+                            $arguments_check_code .= '} ' . "\n";
+                            
+                            // Check if argument is array
+                            $arguments_check_code .= 'if(is_array($' . $arg . ')){' . "\n";
+                            $arguments_check_code .= '    if(count($' . $arg . ') == 0) { ' . "\n";
+                            $arguments_check_code .= '        http_response_code(400); ' . "\n";
+                            $arguments_check_code .= '        echo json_encode([' . "\n";
+                            $arguments_check_code .= '            \'status\' => \'error\', ' . "\n";
+                            $arguments_check_code .= '            \'message\' => "Argument \'' . $arg . '\' cannot be empty.", ' . "\n";
+                            $arguments_check_code .= '            \'data\' => [\'records\' => []] ' . "\n";
+                            $arguments_check_code .= '        ]); ' . "\n";
+                            $arguments_check_code .= '        die; ' . "\n";
+                            $arguments_check_code .= '    }' . "\n";
+                            $arguments_check_code .= '    $varArr[] = $' . $arg . ';' . "\n";
+                            //$arguments_check_code .= '    $' . $arg . ' = implode(",", $' . $arg . ');' . "\n";
+                            //$arguments_check_code .= '    $answer = $' . $arg . ';' . "\n";
+                            $arguments_check_code .= '    // Clean and quote the values' . "\n";
+                            $arguments_check_code .= '    $clean_values = array_map(function($val) {' . "\n";
+                            $arguments_check_code .= '        return "' . "'" . '" . strtolower(trim($val)) . "' . "'" . '";' . "\n";
+                            $arguments_check_code .= '    }, $' . $arg . ');' . "\n";
+                            $arguments_check_code .= '    $' . $arg . ' = implode(",", $clean_values);' . "\n";
+                            $arguments_check_code .= '}' . "\n";
                         }
                     }
                 }
