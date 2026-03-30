@@ -52,7 +52,7 @@ $this->load->view("layout/header");
 				<!--begin::Form-->
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user-new/change-password-store" id="changePasswordForm" novalidate enctype="multipart/form-data">
 
-					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 
 					<div class="m-portlet__body">
 						<div class="row col-md-12" style="margin-top: 20px;">

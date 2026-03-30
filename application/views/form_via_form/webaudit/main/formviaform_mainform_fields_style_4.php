@@ -334,7 +334,7 @@ if ($is_open_url) {
 
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="<?= site_url(); ?>admin/web/formviaform/main/auditform/store">
 
-					<input type="hidden" id="csrf_token_id" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+					<input type="hidden" id="csrf_token_id" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					
 					<input type="hidden" name="backbtn" value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
                     <input type="hidden" name="reference_answer_id" value="<?= (isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : '' ?>">

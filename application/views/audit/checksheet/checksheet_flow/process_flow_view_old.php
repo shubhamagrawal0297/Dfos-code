@@ -515,6 +515,7 @@ $remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 <div class="modal fade" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal"  >
     <div class="modal-dialog" style="max-width: 800px;">
         <form action="<?= site_url('admin/audit/ChecksheetController/cloneChecksheet'); ?>" method="post" id="versionCopy">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             <div class="modal-content">
                 <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
                     <h3 class="modal-title" style="word-break: break-word;">

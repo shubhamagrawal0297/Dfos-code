@@ -39,7 +39,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/server-domain/store" method="post" id="domainForm">
-
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />            
                     <!-- <div class="m-portlet__body">
                         <div class="row col-md-12 mt-3">
 							<div class="col-md-6">
@@ -120,6 +120,7 @@ $this->load->view("layout/header");
 
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/server-domain/mapDomains" method="post" id="domainForm">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <div class="m-portlet__body">
                         <div class="row col-md-12 mt-3">
 							<div class="col-md-6">

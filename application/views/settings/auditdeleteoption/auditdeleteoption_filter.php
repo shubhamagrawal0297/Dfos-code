@@ -29,7 +29,7 @@
 			<td><?=$value->audited_by;?></td>
 			<td>
 				<form action="<?= site_url('admin/formviaform/report/audit/delete'); ?>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete?');">
-				<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<input type="hidden" name="fvf_main_audit_id" value="<?=$value->fvf_main_audit_id?>">
 					<button type="submit" style="background: none; border: none; cursor: pointer;">
 						<i class="fa fa-trash-o deleteIcon"></i>

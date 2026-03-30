@@ -514,7 +514,7 @@ if (!$isQuestionCreationAvailable):
                         </div>
                     </div>
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <input type="hidden" name="section_id" value="<?= $section_data->fvf_section_id; ?>">
                     

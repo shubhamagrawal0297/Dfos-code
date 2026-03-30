@@ -233,6 +233,7 @@ if(!empty($mainFormList) && count($mainFormList) == 1){
                                                 <div class="col-md-12 row">
                                                     <div class="col-md-6">
                                                         <form style="display: inline-flex;" method="get">
+                                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                             <input type="hidden" name="view_type" value="iframeview">
                                                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                                                             <input type='text' class="form-control" id="m_daterangepicker_1" name="daterange" value="<?=(isset($daterange) ? $daterange : '');?>" readonly placeholder="Select date range" style="background-color: #D3D3D3;color: #000;" />
@@ -247,6 +248,7 @@ if(!empty($mainFormList) && count($mainFormList) == 1){
                                                     </div>
                                                     <div class="col-md-6" style="text-align:right;">
                                                         <form style="display: inline-flex;" method="get">
+                                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                             <input type="hidden" name="view_type" value="iframeview">
                                                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                                                        

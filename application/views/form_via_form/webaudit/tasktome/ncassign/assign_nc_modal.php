@@ -14,6 +14,7 @@
                 </button>
             </div>
             <form method="post" action="<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/assign_nc">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="fvf_main_ans_id" value="<?=base64_encode($answerData->fvf_main_ans_id);?>">
                 <div class="modal-body">
                     <div class="form-group row">

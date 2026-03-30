@@ -167,7 +167,7 @@
 */?>
 
 <form method="post" action="<?=site_url();?>admin/user/mapuser/store" id="submit_map" novalidate>
-	<input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	<input type="hidden" name="user_id" value="<?=$user_data->user_id;?>">
 
     <div class="m-portlet__body">

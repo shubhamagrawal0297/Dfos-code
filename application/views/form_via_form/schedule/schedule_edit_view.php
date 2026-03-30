@@ -5,7 +5,7 @@
 </style>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/schedule/store" id="schedule_edit_form">
 
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
     <input type="hidden" name="id" value="<?=$edit_data->fvf_schedule_id;?>">
     <input type="hidden" name="is_ajax_edit" value="1">

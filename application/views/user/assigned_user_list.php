@@ -25,7 +25,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <form name="form2" id="form2" method="post" action="<?=site_url();?>admin/assigned/user/update">
-                        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                         <input type="hidden" name="tablename" parsley-trigger="change" required id="tablename" value="signup_temp" form="form2">
                     </form>
 

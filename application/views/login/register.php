@@ -61,7 +61,7 @@ $login_logo = $logo_data['login_logo'];
 
                     
                     <form class="m-login__form m-form" action="<?= site_url(); ?>admin/user/register" method="post" id="registerForm" novalidate>
-                        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 
                         <div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
                             <div>

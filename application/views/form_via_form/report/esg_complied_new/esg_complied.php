@@ -102,6 +102,7 @@
         </div>
         <div class="modal-body">
             <form method="get" action="<?=site_url();?>admin/formviaform/report/freshSync" id="freshSyncForm">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<input type="hidden" name="form_id" value="<?=$forms[0]->fvf_main_form_id;?>" />
 				<div class="row">
 					<div class="form-group col-md-12">

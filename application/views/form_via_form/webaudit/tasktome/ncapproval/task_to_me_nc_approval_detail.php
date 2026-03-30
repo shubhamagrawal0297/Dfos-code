@@ -36,6 +36,7 @@ $this->load->view("layout/header");
         <div class="m-portlet__body">
             <div class="col-md-12">
                 <form action="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-approval-store" method="Post">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_audit_id" value="<?= $audit_id; ?>">
                     <div class="row">
                         <div class="col-md-12">
@@ -121,7 +122,7 @@ $this->load->view("layout/header");
                                 <?php if ($nc_detail->is_nc_apr_btn) : ?>
                                     <hr>
                                     <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/nc-approve">
-                                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="fvf_main_ans_id" value="<?= $nc_detail->fvf_main_ans_id; ?>">
                                         <div class="row">
                                             <div class="col-md-12">

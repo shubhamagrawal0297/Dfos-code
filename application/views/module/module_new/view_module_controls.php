@@ -265,7 +265,7 @@ $this->load->view("layout/header");
                                 <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
                                     <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
-                                        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
                                             <img src="<?= $base_url ?>assets/image_used/module_control/trash.png" style="height: 40px; width: 40px;" alt="Delete Icon" />

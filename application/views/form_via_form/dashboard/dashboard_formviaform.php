@@ -313,7 +313,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                         <div class="col-md-6" style="text-align:right;">
                                                             <form style="display: inline-flex;" method="get">
                                                                 <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <select class="form-control m-input" name="year" style="width:44%;background-color: #D3D3D3;color: #000;">
                                                                     <option value="">Select Year</option>
                                                                     <?php

@@ -163,6 +163,7 @@
 			<div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:none;' ?>">
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditApprove" method="post">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<table id="sample_1" class=" table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 						<thead>
 							<tr>

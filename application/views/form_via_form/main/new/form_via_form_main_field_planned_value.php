@@ -34,7 +34,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="reportColumns col-md-12 mt-3">
                         <form method="post" action="<?=site_url();?>admin/formviaform/main/field/planned-value-store">
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="question_id" value="<?=$question_data->fvf_main_field_id;?>">
                             <style type="text/css">.table th{font-weight: bold;}</style>
                             <table class="table table-bordered" style="width:100%">
