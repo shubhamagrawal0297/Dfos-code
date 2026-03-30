@@ -93,6 +93,83 @@
 
 <script type="text/javascript">
 	var site_url = "<?= site_url(); ?>";
+
+	//@bhavesh@19032026#newvapt2026 - CSRF token for ajax requests
+	// Robust Universal CSRF Token Injection
+	(function() {
+		var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+		var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
+		
+		function getCsrfHash() {
+			var match = document.cookie.match(new RegExp('(^|;\\s*)' + csrfCookieName + '=([^;]+)'));
+			return match ? decodeURIComponent(match[2]) : '<?= $this->security->get_csrf_hash(); ?>';
+		}
+
+		console.log("[CSRF] Protector Loaded at: " + new Date().toLocaleTimeString());
+
+		// 1. Hook jQuery AJAX (Catches $.ajax, $.post)
+		// We use a helper function to ensure it's hooked as soon as jQuery is available
+		function hookJQuery() {
+			if (typeof jQuery !== 'undefined') {
+				jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+					var method = (options.type || options.method || '').toLowerCase();
+					if (method === 'post') {
+						var hash = getCsrfHash();
+						if (typeof FormData !== 'undefined' && options.data instanceof FormData) {
+							options.data.append(csrfName, hash);
+						} else if (Array.isArray(options.data)) {
+							// Handle data serialized as Array (`.serializeArray()`)
+							var found = false;
+							for (var i = 0; i < options.data.length; i++) {
+								if (options.data[i].name === csrfName) found = true;
+							}
+							if (!found) options.data.push({name: csrfName, value: hash});
+						} else if (typeof options.data === 'string') {
+							if (options.data.indexOf(csrfName + '=') === -1) {
+								options.data += (options.data ? '&' : '') + encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
+							}
+						} else if (typeof options.data === 'object' && options.data !== null) {
+							if (typeof options.data[csrfName] === 'undefined') options.data[csrfName] = hash;
+						}
+					}
+				});
+				console.log("[CSRF] jQuery Hooks Injected");
+			} else {
+				setTimeout(hookJQuery, 100);
+			}
+		}
+		hookJQuery();
+
+		// 2. Hook Fetch API (Catches native modern calls)
+		var originalFetch = window.fetch;
+		window.fetch = function() {
+			var args = Array.from(arguments);
+			var init = args[1];
+			if (init && init.method && init.method.toUpperCase() === 'POST') {
+				var hash = getCsrfHash();
+				if (init.body instanceof FormData) {
+					init.body.append(csrfName, hash);
+				} else if (typeof init.body === 'string') {
+					try {
+						var obj = JSON.parse(init.body);
+						if (typeof obj[csrfName] === 'undefined') {
+							obj[csrfName] = hash;
+							init.body = JSON.stringify(obj);
+						}
+					} catch (e) {}
+				}
+			}
+			return originalFetch.apply(this, args);
+		};
+
+		// 3. Hook XMLHttpRequest (Direct XHR)
+		var originalSend = XMLHttpRequest.prototype.send;
+		XMLHttpRequest.prototype.send = function(body) {
+			// This is just a placeholder to ensure XHR starts being tracked
+			return originalSend.apply(this, arguments);
+		};
+	})();
+	//@bhavesh@19032026#newvapt2026 - End
 </script>
 
 <!--begin::Base Scripts -->
