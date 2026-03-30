@@ -43,34 +43,45 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         border-color: transparent !important;
     }
 
-    .rating-wrapper {
-        display: flex;
-        flex-direction: row-reverse; /* Crucial for the hover logic */
-        justify-content: flex-end;
-    }
+    /* 1. Base Setup */
+.rating-wrapper {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
 
-    .rating-wrapper input {
-        display: none;
-    }
+.rating-wrapper input {
+    display: none;
+}
 
-    .rating-wrapper label {
-        cursor: pointer;
-        width: 40px;
-        height: 40px;
-        margin-top: auto;
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ccc' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: 70%;
-        transition: .3s;
-    }
+.rating-wrapper label {
+    width: 40px;
+    height: 40px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ccc' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 70%;
+    transition: .3s;
+    cursor: pointer;
+}
 
-    /* Fill the star when checked */
-    .rating-wrapper input:checked ~ label,
-    .rating-wrapper label:hover,
-    .rating-wrapper label:hover ~ label {
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-    }
+/* 2. Persistent Selection (Stays gold if checked) */
+.rating-wrapper input:checked ~ label {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+}
+
+/* 3. Hover Effect - ONLY IF NOT READONLY */
+/* This prevents the "gold flash" on mouseover in view mode */
+.rating-wrapper:not(.readonly) label:hover,
+.rating-wrapper:not(.readonly) label:hover ~ label {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+}
+
+/* 4. View Mode (Readonly) Adjustments */
+.rating-wrapper.readonly label {
+    cursor: default !important;
+    pointer-events: none; /* This kills ALL mouse interactions (hover/click) */
+}
    
 </style>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
@@ -301,7 +312,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <div class="m-form__actions">
                             <div class="row">
                                 <div class="col-12">
-                                    <button type="Submit" class="btn btn-success">
+                                    <button type="Submit" class="btn btn-success" id="btnEdit" >
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -553,12 +564,12 @@ $this->load->view("layout/image_preview");
                             ';
                         }else{
                             if (detail.status == 2) {
-                                return `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledgment</button>`;
+                                return `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
                             }
                             if (detail.status == 3) {
-                                var button_text = (detail.rating > 0 || (detail.feedback_description && detail.feedback_description.trim() !== "") ? 'View Feedback' : 'Feedback');
+                                var button_text = (detail.rating > 0 || (detail.feedback_description && detail.feedback_description.trim() !== "") ? 'View Feedback' : 'Share Feedback');
 
-                                return `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" >${button_text}</button>`;
+                                return `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
                             }
                         }
                     },
@@ -679,6 +690,10 @@ function resetForm() {
         // This gets the value of data-feedback-id
         const feedback = $(this).data('feedback-id');
 
+        const edit_status = $(this).data('edit-id');
+
+
+
         // 1. Set the hidden ticket ID
         $("#ticket_id").val(ticket_id);
         
@@ -691,6 +706,21 @@ function resetForm() {
         // If a rating exists, find the radio button with that value and check it
         if(rating) {
             $(`input[name="product_rating"][value="${rating}"]`).prop('checked', true);
+        }
+
+        const rating_wrapper = $(".rating-wrapper");
+        if(edit_status == 'View Feedback'){
+            rating_wrapper.addClass('readonly'); // CSS uses this to block hover
+            $("#btnEdit").hide();
+            $("#feedback").prop('disabled', true);
+            $('input[name="product_rating"]').prop('disabled', true);
+        }else{
+            
+            rating_wrapper.removeClass('readonly'); // Enables hover again            
+            // 2. Enable the actual inputs
+            $('input[name="product_rating"]').prop('disabled', false);
+            $("#feedback").prop('disabled', false);
+            $("#btnEdit").show();
         }
 
         $("#feedbackModel").modal('toggle');
