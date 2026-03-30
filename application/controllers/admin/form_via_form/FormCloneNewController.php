@@ -403,9 +403,17 @@ class FormCloneNewController extends CI_Controller {
                     ->order_by('fvf_main_form_id', 'desc')
                     ->get()
                     ->row();
+
+                // echo "<pre>";
+                // print_r($versionData);
+                
                 //$formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
-                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 2;//@mitesh@09022026#WorflowVersioning 
+                // $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 2;//@mitesh@09022026#WorflowVersioning 
+                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 1;//@mitesh@09022026#WorflowVersioning 
                 $formInsert['clone_reference_id'] = 0;
+
+                // print_r($formInsert);
+                // die;
             }
 
             //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
