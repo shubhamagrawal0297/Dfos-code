@@ -103,7 +103,6 @@ $login_logo = $logo_data['login_logo'];
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="otp-form" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" name="email" id="userEmail" value="<?= $otp_userEmail ?>" />
-					<!-- <input type="text" name="email" id="userEmail" value="<?= htmlspecialchars($otp_userEmail); ?>" /> -->
 					<input type="hidden" name="dataValue" id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars($otp_userData) : ''; ?>" />
 					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
 						<div class="relative md:w-4/5 mx-auto">
@@ -187,144 +186,152 @@ $login_logo = $logo_data['login_logo'];
 	$('.alert-success').delay(5000).fadeOut(500);
 	$('.alert-danger').delay(5000).fadeOut(500);
 </script>
-<!-- end -->
 
+<!-- @kiran@27022026#newvapt2026 #verifyotp -->
 <script>
-	document.addEventListener("DOMContentLoaded", function() {
-		const inputs = document.querySelectorAll('.otp-input-container .otp');
+document.addEventListener("DOMContentLoaded", function () {
 
-		if (inputs) {
-			inputs.forEach((input) => {
-				// Allow only numeric values
-				input.addEventListener('keyup', function(e) {
-					if (!/^\d*$/.test(input.value)) {
-						input.value = ''; // Clear the value if it's not numeric
-					}
+    const inputs = document.querySelectorAll('.otp-input-container .otp');
 
-					// Move to next field when a digit is entered
-					const nextInput = input.getAttribute('data-next');
-					if (nextInput && input.value.length === 1) {
-						document.getElementById(nextInput).focus();
-					}
-				});
+    /* ================= OTP INPUT LOGIC ================= */
 
-				input.addEventListener('keydown', function(e) {
-					// Handle backspace event to move to previous field if current field is empty
-					if (e.key === "Backspace" && input.value.length === 0) {
-						const prevInput = input.getAttribute('data-previous');
-						if (prevInput) {
-							document.getElementById(prevInput).focus();
-						}
-					}
-				});
-			});
-		} else {
-			console.error('OTP input elements not found');
-		}
+    if (inputs.length > 0) {
+        inputs.forEach((input) => {
 
-		// Get OTP from all fields
-		function getOtp() {
-			let otp = '';
-			document.querySelectorAll('.otp-input-container .otp').forEach(function(input) {
-				otp += input.value;
-			});
-			return otp;
-		}
+            // Allow only numbers & move to next
+            input.addEventListener('keyup', function (e) {
 
-		// Submit OTP on form submit
-		document.getElementById('otp-form').addEventListener('submit', function(e) {
-			e.preventDefault(); // Prevent default form submission
-			const otp = getOtp();
-			console.log('OTP entered:', otp);
+                if (!/^\d*$/.test(input.value)) {
+                    input.value = '';
+                }
 
-			// Now send the OTP value via an AJAX request or proceed with form submission
-			var userEmail = $('#userEmail').val();
-			var dataValue = document.getElementById('dataValue').value;
-			//var dataValue = JSON.parse(dataValue);
-			//var dataValue = 1;
+                const nextInput = input.getAttribute('data-next');
+                if (nextInput && input.value.length === 1) {
+                    document.getElementById(nextInput).focus();
+                }
+            });
 
-			if (!otp || !userEmail) {
-				$(".error-msg").text('Please enter OTP');
+            // Move to previous on backspace
+            input.addEventListener('keydown', function (e) {
+                if (e.key === "Backspace" && input.value.length === 0) {
+                    const prevInput = input.getAttribute('data-previous');
+                    if (prevInput) {
+                        document.getElementById(prevInput).focus();
+                    }
+                }
+            });
+        });
+    }
 
-				setTimeout(function() {
-					$(".error-msg").text(''); // Clear the message after 3 seconds
-				}, 3000);
-				return;
-			}
-			//alert(otp);
-			$.ajax({
-				type: 'POST',
-				url: '<?= site_url(); ?>api/v4/verify_otp',
-				data: {
-					otp: otp,
-					userEmail: userEmail,
-					dataValue: dataValue,
-					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
-				},
-				success: function(response) {
+    function getOtp() {
+        let otp = '';
+        document.querySelectorAll('.otp-input-container .otp').forEach(function (input) {
+            otp += input.value;
+        });
+        return otp;
+    }
 
-					if (response.status == 'error') {
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
-						$('.otp-input-container .otp').val('');
-					} else { //console.log('Response:', response.redirect_url);
-						//window.location.href = '<?= site_url(); ?>admin/dashboard'; // Redirect on success
-						window.location.href = response.redirect_url;
-					}
-				},
-				error: function(xhr, status, error) {
-					//console.log('AJAX Error:', status, error);
-					$("#responseDiv").show();
-					$("#responseDiv").html("An error occurred while verifying the OTP. Please try again.");
-					$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
-					$('.otp-input-container .otp').val('');
-				}
-			});
-		});
+    function showMessage(message, type = 'danger') {
+        $("#responseDiv").show();
+        $("#responseDiv").html(message);
+        $("#responseDiv")
+            .removeClass('alert-success alert-danger')
+            .addClass('alert-' + type);
+    }
 
-		// Resend OTP logic
-		document.getElementById('resendOtp').addEventListener('click', function() {
-			var userEmail = $('#userEmail').val(); // Get user email
-			//var encryptedEmail = $('#userEmail').val(); // Get encrypted email
-			// if (!userEmail) {
-			//     alert('Email is missing.');
-			//     return;
-			// }
+    function getErrorMessage(xhr, defaultMessage) {
+        if (xhr.responseJSON && xhr.responseJSON.message) {
+            return xhr.responseJSON.message;
+        }
+        return defaultMessage;
+    }
 
-			$.ajax({
-				type: 'POST',
-				url: '<?= site_url(); ?>api/v4/send_otp',
-				data: {
-					email_encrypted: userEmail,
-					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
-				},
-				success: function(response) {
-					console.log('Response:', response);
+    /* ================= VERIFY OTP ================= */
 
-					if (response.status === 'error') {
-						//alert(response.message); // Show error message
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
-					} else {
-						$(".otp-input-container .otp").val(""); //@mitesh@29102024
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-danger').addClass('alert-success');
-						//alert(response.message); // Show success message
-					}
-				},
-				error: function(xhr, status, error) {
-					$("#responseDiv").show();
-					$("#responseDiv").html("An error occurred while verifying the OTP. Please try again.");
-					$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
-					//console.log('AJAX Error:', status, error);
-					//alert('An error occurred while resending the OTP. Please try again.');
-				}
-			});
-		});
-	});
+    document.getElementById('otp-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const otp = getOtp();
+        var userEmail = $('#userEmail').val();
+        var dataValue = document.getElementById('dataValue').value;
+
+        if (!otp || !userEmail) {
+            $(".error-msg").text('Please enter OTP');
+            setTimeout(function () {
+                $(".error-msg").text('');
+            }, 3000);
+            return;
+        }
+
+        $("#loading_ajax").show();
+
+        $.ajax({
+            type: 'POST',
+            url: '<?= site_url(); ?>api/v4/verify_otp',
+            data: {
+                otp: otp,
+                userEmail: userEmail,
+                dataValue: dataValue,
+                is_web: 1,
+                csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
+            },
+            success: function (response) {
+
+                $("#loading_ajax").hide();
+
+                if (response.status === 'error') {
+                    showMessage(response.message, 'danger');
+                    $('.otp-input-container .otp').val('');
+                } else {
+                    window.location.href = response.redirect_url;
+                }
+            },
+            error: function (xhr) {
+
+                $("#loading_ajax").hide();
+
+                var message = getErrorMessage(xhr, "Something went wrong. Please try again.");
+                showMessage(message, 'danger');
+                $('.otp-input-container .otp').val('');
+            }
+        });
+    });
+
+    /* ================= RESEND OTP ================= */
+
+    document.getElementById('resendOtp').addEventListener('click', function () {
+
+        var userEmail = $('#userEmail').val();
+
+        $("#loading_ajax").show();
+
+        $.ajax({
+            type: 'POST',
+            url: '<?= site_url(); ?>api/v4/send_otp',
+            data: {
+                email_encrypted: userEmail,
+                csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
+            },
+            success: function (response) {
+
+                $("#loading_ajax").hide();
+
+                if (response.status === 'error') {
+                    showMessage(response.message, 'danger');
+                } else {
+                    $(".otp-input-container .otp").val('');
+                    showMessage(response.message, 'success');
+                }
+            },
+            error: function (xhr) {
+
+                $("#loading_ajax").hide();
+
+                var message = getErrorMessage(xhr, "An error occurred while resending the OTP. Please try again.");
+                showMessage(message, 'danger');
+            }
+        });
+    });
+
+});
 </script>
-<?php //die;
-?>

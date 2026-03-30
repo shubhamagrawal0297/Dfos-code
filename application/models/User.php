@@ -1319,6 +1319,12 @@ class User extends CI_Model
         #Check if referrer_url (Previous url before login page) was set or nor
         $referrer_url = $this->session->userdata('referrer_url');
 
+        //@kiran@27022026#newvapt2026 - OTP send & verify (VAPT Hardened)
+        if($login_data->is_mfa_login == 1){
+            return true;
+        }
+        //end@kiran
+
         //@kiran@10022026#impSecurityResetpassword
         if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
             redirect('admin/dashboard');
@@ -1671,6 +1677,13 @@ class User extends CI_Model
         $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
         $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
         return $encryptedEmailPayload;
+    }
+    function encryptData($dataToEncrypt){
+        $key = $this->getDataEncryptKey();
+        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+        $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+        $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
+        return $encryptedPayload;
     }
     function getDataEncryptKey(){
         return '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';

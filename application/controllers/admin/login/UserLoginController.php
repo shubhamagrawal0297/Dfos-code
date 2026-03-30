@@ -63,7 +63,7 @@ class UserLoginController extends CI_Controller
             die();
         } else {
             //@kiran@23092024#usersessionlogout
-            $returnMsg = strip_tags($this->input->get('returnMsg'));
+            $returnMsg = $this->input->get('returnMsg') ? strip_tags($this->input->get('returnMsg')) : '';
             if ($returnMsg):
                 $this->session->set_flashdata('error', $returnMsg);
             endif;
@@ -284,23 +284,12 @@ class UserLoginController extends CI_Controller
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
         // echo "<pre>";print_r($api_response);exit;
-
+        
         //@gunjan@14102024 - MFA feature
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
-
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			$iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-
-			// Convert $otp_userData to JSON format
-			$dataToEncrypt = json_encode($api_response->Root);
-            //print_r($api_response->Root->email_encrypted);die;
-			// Encrypt the data
-			$encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-			// Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-			$encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-            
+            $dataToEncrypt = json_encode($api_response->Root);
+            $encryptedPayload = $this->User->encryptData($dataToEncrypt);
             $api_response->Root->dataValue = $encryptedPayload;
 
             $this->session->set_flashdata('success', $api_response->message);
@@ -1084,10 +1073,10 @@ class UserLoginController extends CI_Controller
             $this->session->set_flashdata('error', $validation);
             redirect($_SERVER['HTTP_REFERER']);
         }
-
+        
         // Fetch valid token user
         $user = $this->db
-            ->select('user_id, password')
+            ->select('user_id, password, email')
             ->where('reset_token', $token)
             ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
             ->limit(1)
@@ -1124,7 +1113,7 @@ class UserLoginController extends CI_Controller
         //@bhavesh - 26022026 - password history check end
 
         // Update password securely
-        $this->db->where('user_id', $user->user_id)->update('users', [
+        $this->db->where('email', $user->email)->update('users', [
             'password'              => $newPassword,
             'password_updated_at'   => date('Y-m-d H:i:s'),
             'reset_token'           => NULL,
