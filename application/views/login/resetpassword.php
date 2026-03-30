@@ -85,6 +85,7 @@ $login_logo = $logo_data['login_logo'];
 								type="password"
 								name="password"
 								id="password"
+								autocomplete="off"
 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
 								placeholder="Enter New Password"
 								required />
@@ -108,6 +109,7 @@ $login_logo = $logo_data['login_logo'];
 								type="password"
 								name="confirmpassword"
 								id="confirmpassword"
+								autocomplete="off"
 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
 								placeholder="Confirm Password"
 								oninput="validatePassword()"

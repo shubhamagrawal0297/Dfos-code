@@ -85,6 +85,7 @@ $login_logo = $logo_data['login_logo'];
 								id="password"
 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
 								placeholder="Enter your Password"
+								autocomplete="off"
 								required />
 							<img
 								src="<?= site_url(); ?>assets/login/media/password.svg"
