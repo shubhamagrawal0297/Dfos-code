@@ -6084,11 +6084,58 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
                     */
 
+                    //if any value is partially filled in either of QUALITY CHARACTERISTICS or 
+                    // CONTROL OF MANUFACTURING CONDITIONS section then you will get the validation error - @mitesh@27032026
                     if((empty($controlItem_value) || empty($sepcified_value) || empty($inspected_by_value) || empty($inspected_method_value) || empty($inspection_frequency_value) || empty($data_from_value)) && (empty($controlItem_value2) || empty($sepcified_value2) || empty($inspected_by_value2) || empty($inspected_method_value2) || empty($inspection_frequency_value2) || empty($data_from_value2)))    
                     {
                         $errorMessage = 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row '.$row1;
                         $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
+                    
+                    $fields = [
+                        $controlItem_value,
+                        $sepcified_value,
+                        $inspected_by_value,
+                        $inspected_method_value,
+                        $inspection_frequency_value,
+                        $data_from_value
+                    ];
+
+                    $filledCount = 0;
+
+                    foreach ($fields as $field) {
+                        if (!empty($field)) {
+                            $filledCount++;
+                        }
+                    }
+
+                    if ($filledCount > 0 && $filledCount < count($fields)) {
+                        $errorMessage = 'Error: Please fill all the values of Quality Characteristics in row ' . $row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id, false, $errorMessage);
+                    }
+
+                    $fields = [
+                        $controlItem_value2,
+                        $sepcified_value2,
+                        $inspected_by_value2,
+                        $inspected_method_value2,
+                        $inspection_frequency_value2,
+                        $data_from_value2
+                    ];
+
+                    $filledCount = 0;
+
+                    foreach ($fields as $field) {
+                        if (!empty($field)) {
+                            $filledCount++;
+                        }
+                    }
+
+                    if ($filledCount > 0 && $filledCount < count($fields)) {
+                        $errorMessage = 'Error: Please fill all the values of Control of Manufacturing Conditions in row ' . $row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id, false, $errorMessage);
+                    }
+                    
                     //end@mitesh@05022026#PQCSCallValueValidation
                 }
             }
