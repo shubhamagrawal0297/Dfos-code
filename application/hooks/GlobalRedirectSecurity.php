@@ -79,6 +79,16 @@ class GlobalRedirectSecurity {
     }
     
     private function is_malicious($url) {
+        // If it's an array, check each value
+        if (is_array($url)) {
+            foreach ($url as $single_url) {
+                if ($this->is_malicious($single_url)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // Decode URL
         $url = urldecode($url);
         
