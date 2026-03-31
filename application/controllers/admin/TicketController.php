@@ -286,6 +286,7 @@ class TicketController extends CI_Controller
         // Call API for paginated data
         $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) . "&fromdate=".$fromdate."&todate=".$todate;
         $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        // echo "<pre>"; print_r($apiResponse);exit;
         if($apiResponse){
             $response = array(
                 "draw" => intval($draw),
@@ -309,5 +310,54 @@ class TicketController extends CI_Controller
         
 
         echo json_encode($response);
+    }
+
+    // @Nilesh@30032026##-update ticket status to Acknowledgment
+    public function updteticketStatus(){
+        $ticket_id = $this->input->get("ticket_id");
+        if($ticket_id){
+            $update_data = array("status" => 3);
+            $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+            // $this->session->set_flashdata('success', "Ticket Acknowledgment Successfully");
+            $this->session->set_flashdata('success', "Ticket Acknowledged Successfully");
+            // Send a success signal back to AJAX
+            echo json_encode(array(
+                'status' => 'success',
+                'redirect_url' => base_url('admin/raise/ticket')
+            ));
+        }else{
+            // Send an error signal back to AJAX
+            echo json_encode(array(
+                'status' => 'error',
+                'message' => 'Invalid Ticket ID'
+            ));
+            // $this->session->set_flashdata('error', "Error sending Acknowledgment");
+        }
+        exit();
+        // redirect('admin/raise/ticket');
+        
+    }
+
+    // @Nilesh@30032026##-store feedback & rating for raised ticket...
+    public function serviceTicketFeedbackStore(){
+        $rating = $this->input->post('product_rating'); // Will be 1, 2, 3, 4, or 5
+        $feedback   = $this->input->post('feedback');
+        $ticket_id    = $this->input->post('ticket_id');
+
+        if(empty($rating)) {
+            // Handle error: Rating is required
+            $this->session->set_flashdata('error', 'Please select a star rating.');
+            redirect('admin/raise/ticket');
+        }
+
+        $update_data = array(
+            'rating'    => $rating ?? 0,
+            'feedback_description'  => $feedback ?? "",
+            'feedback_date'=> CURRENT_DATETIME
+        );
+
+        $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+        $this->session->set_flashdata('success', 'Thank you for your feedback!');
+        redirect('admin/raise/ticket');
     }
 }
