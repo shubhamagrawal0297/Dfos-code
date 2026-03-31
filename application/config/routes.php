@@ -4007,5 +4007,8 @@ $route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewCont
 $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
 //@Nilesh@20032026#secondaryFormListView
 $route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
+// @Nilesh@31032026##raised-ticket-get-data-api
+$route['api/v2/service/ticket/data'] = 'api/v2/ServiceTicketApiController/serviceTicketsData';
+
 ?>
 
