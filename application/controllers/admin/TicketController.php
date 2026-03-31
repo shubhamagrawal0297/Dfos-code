@@ -286,6 +286,7 @@ class TicketController extends CI_Controller
         // Call API for paginated data
         $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) . "&fromdate=".$fromdate."&todate=".$todate;
         $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        // echo "<pre>"; print_r($apiResponse);exit;
         if($apiResponse){
             $response = array(
                 "draw" => intval($draw),
@@ -337,6 +338,7 @@ class TicketController extends CI_Controller
         
     }
 
+    // @Nilesh@30032026##-store feedback & rating for raised ticket...
     public function serviceTicketFeedbackStore(){
         $rating = $this->input->post('product_rating'); // Will be 1, 2, 3, 4, or 5
         $feedback   = $this->input->post('feedback');

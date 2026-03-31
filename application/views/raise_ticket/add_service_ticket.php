@@ -543,6 +543,12 @@ $this->load->view("layout/image_preview");
                     title: 'ACTION',
                     visible: "<?= $isActionAvailable ? true : false ?>",
                     render: function (data, type, detail, meta) {
+
+                        var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
+                        var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
+
+                        var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
+
                         var html_action = '';
                         if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
                             html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
@@ -563,14 +569,16 @@ $this->load->view("layout/image_preview");
                                 </div>\
                             ';
                         }else{
-                            if (detail.status == 2) {
+                            if (detail.status == 2 && show_rating == true) {
                                 return `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
                             }
-                            if (detail.status == 3) {
-                                var button_text = (detail.rating > 0 || (detail.feedback_description && detail.feedback_description.trim() !== "") ? 'View Feedback' : 'Share Feedback');
+                            if (detail.status == 3 && show_rating == true) {
+                                // var button_text = (detail.rating > 0 || (detail.feedback_description && detail.feedback_description.trim() !== "") ? 'View Feedback' : 'Share Feedback');
 
                                 return `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
                             }
+
+                            return '';
                         }
                     },
                 }
