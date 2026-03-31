@@ -254,6 +254,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>RAISED ON</th>
                         <th>CLOSED ON</th>
+                        <th>Feedback</th>
                         <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
                         <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>">ACTION</th>
                     </tr>
@@ -540,14 +541,35 @@ $this->load->view("layout/image_preview");
                 {
                     data:'',
                     class:'text-center',
-                    title: 'ACTION',
-                    visible: "<?= $isActionAvailable ? true : false ?>",
-                    render: function (data, type, detail, meta) {
+                    title: 'Feedback',
+                     render: function (data, type, detail, meta) {
 
                         var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
                         var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
 
                         var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
+
+                        var html_action = '';
+                       
+                        if (detail.status == 2 && show_rating == true) {
+                            html_action = `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
+                        }
+                        if (detail.status == 3 && show_rating == true) {
+
+                            html_action = `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
+                        }
+
+                        return html_action;
+                        
+                    },
+
+                },
+                {
+                    data:'',
+                    class:'text-center',
+                    title: 'ACTION',
+                    visible: "<?= $isActionAvailable ? true : false ?>",
+                    render: function (data, type, detail, meta) {
 
                         var html_action = '';
                         if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
@@ -569,15 +591,6 @@ $this->load->view("layout/image_preview");
                                 </div>\
                             ';
                         }else{
-                            if (detail.status == 2 && show_rating == true) {
-                                return `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
-                            }
-                            if (detail.status == 3 && show_rating == true) {
-                                // var button_text = (detail.rating > 0 || (detail.feedback_description && detail.feedback_description.trim() !== "") ? 'View Feedback' : 'Share Feedback');
-
-                                return `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
-                            }
-
                             return '';
                         }
                     },
