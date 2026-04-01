@@ -4014,5 +4014,9 @@ $route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewCont
 $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
 //@Nilesh@20032026#secondaryFormListView
 $route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
+
+// @Nilesh@30032026#service ticket feedback store
+$route['admin/raise/ticket/feedback'] = 'admin/TicketController/serviceTicketFeedbackStore';
+
 ?>
 
