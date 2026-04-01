@@ -2902,7 +2902,7 @@ if ($audit_data->is_nc_marked){
         //console.log(workflow_userids.join(','));
         if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
             $('#workflow_userids').val(workflow_userids.join(','));
-            $('#workflow_type').val(1);
+            $('#workflow_type').val(6); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
         } else {
             $('#workflow_userids').val('');
         }

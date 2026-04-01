@@ -212,7 +212,7 @@
             // now want to pass comma separated value of allUserValues to workflow_userids
             var workflowUserIds = vals.join(',');
             $("#" + workflowId).val(workflowUserIds);
-            $("#" + workflowType).val('1');
+            $("#" + workflowType).val('6'); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
 
             if (vals.indexOf('0') !== -1) {
                 selectAllUsers(this);
@@ -243,7 +243,7 @@
         // now want to pass comma separated value of allUserValues to workflow_userids
         var workflowUserIds = allUserValues.join(',');
         $("#" + workflowId).val(workflowUserIds);
-        $("#" + workflowType).val('1');
+        $("#" + workflowType).val('6'); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
         $("#" + workflowId).trigger("change");
     }
 </script>
