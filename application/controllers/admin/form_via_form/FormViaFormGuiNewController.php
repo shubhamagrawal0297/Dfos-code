@@ -589,34 +589,42 @@ class FormViaFormGuiNewController extends CI_Controller
         $form_name_id = $this->input->get("fn_id");
         $linked_main_form = $this->input->get('linked_main_form');
         $new_form_name = trim(strip_tags($this->input->get("new_form_name")));
-        $data = array('fvf_main_form_name' => $new_form_name);
-        $fieldname = 'fvf_main_form_id';
-
-        // Fetch data to check if form name already exists
-        $checkFormName = $this->Sitefunction->fetchData(
-            "form_via_form_main_forms",
-            array(
-                "fvf_main_form_name" => $new_form_name,
-                "module_id" => $this->module_id,
-                "fvf_main_form_id !=" => $form_name_id,
-                "linked_main_form" => $linked_main_form,
-                "deleted_at" => "0000-00-00 00:00:00" 
-            ),
-            "fvf_main_form_name"
-        );
-
-        // Count rows found
-        $rowCount = count($checkFormName);
-
-        // If no rows are found, proceed to update the form name
-        if ($rowCount == 0) {
+        if($new_form_name){
+            $data = array('fvf_main_form_name' => $new_form_name);
+            $fieldname = 'fvf_main_form_id';
             $this->FormViaFormMainModel->updateformnamevalue($fieldname, $form_name_id, $data, $formtable);
             $this->session->set_flashdata('success', "Form name updated successfully");
-            return;
-        } else {
-            $this->session->set_flashdata('error', "The workflow name already exists in the current Main Form!");
-            return;
-        }  
+        }else{
+            $this->session->set_flashdata('error', "Secondary Form name is required!");
+        }
+
+        return;
+
+        // Fetch data to check if form name already exists
+        // $checkFormName = $this->Sitefunction->fetchData(
+        //     "form_via_form_main_forms",
+        //     array(
+        //         "fvf_main_form_name" => $new_form_name,
+        //         "module_id" => $this->module_id,
+        //         "fvf_main_form_id !=" => $form_name_id,
+        //         "linked_main_form" => $linked_main_form,
+        //         "deleted_at" => "0000-00-00 00:00:00" 
+        //     ),
+        //     "fvf_main_form_name"
+        // );
+
+        // // Count rows found
+        // $rowCount = count($checkFormName);
+
+        // If no rows are found, proceed to update the form name
+        // if ($rowCount == 0) {
+        //     $this->FormViaFormMainModel->updateformnamevalue($fieldname, $form_name_id, $data, $formtable);
+        //     $this->session->set_flashdata('success', "Form name updated successfully");
+        //     return;
+        // } else {
+        //     $this->session->set_flashdata('error', "The workflow name already exists in the current Main Form!");
+        //     return;
+        // }  
     }
     // end
 }
