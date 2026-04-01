@@ -351,7 +351,8 @@ class ServiceTicketApiController extends REST_Controller
         // $message .= "<strong>Team Customer Success</strong> <br><br>";
 
         $email = $decodedToken->email;
-        $cc = 'support@dfos.ai';
+        // $cc = 'support@dfos.ai';
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
 
