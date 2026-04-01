@@ -433,22 +433,22 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                             <div class="m-portlet__foot m-portlet__foot--fit" style="margin-top: 2%;">
                                 <div class="m-form__actions">
                                     <div class="row">
-                                        <div class="col-md-12 col-sm-12">
-                                            
-                                            <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary " id="btnPreview" >Preview</button>
+                                        <div class="col-md-6 col-sm-12 pl-0 pr-0">
+                                            <?php if(!$is_open_url) { ?>
+                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button>
+                                            <?php } ?>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
-                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom"
+                                                <button type="button" class="btn m-btn--pill btn-custom-dg btn-lg m-btn m-btn--custom mb-2"
                                                     id="draftBtn">Save as Draft</button>
                                             <?php
                                             }
                                             ?>
-                                            <button type="Submit"
-                                                class="btn m-btn--pill btn-success btn-lg m-btn m-btn--custom"
-                                                id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
-
-                                            <span id="timer"></span>
+                                            <button type="Submit" class="btn m-btn--pill btn-custom-dg btn-success btn-lg m-btn m-btn--custom mb-2" id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+                                        </div>
+                                        <div class="col-md-6 col-sm-6">
+                                             <span id="timer"></span>
                                             <?php if ($is_secondary) {
                                                 $back_url = $previous_url;
                                             } else {
@@ -465,18 +465,21 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
 
                                             ?>
 
-                                            <a href="<?= $back_url; ?>"
-                                                class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
+                                            <?php if(!$is_open_url) { ?>
+                                                <a href="<?= $back_url; ?>"
+                                                    class="float-right btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent hide-on-mobile">Cancel</a>
+                                            <?php } ?>
 
                                             <?php
                                             if ($show_clear_btn) {
                                                 // @mitesh@05042025#FeatureAuditEdit - Make clear button conditional for audit edit part
                                             ?>
                                                 <a href="javascript:void(0)" onclick="clearForm()"
-                                                    class="btn float-right m-btn--pill btn-dark btn-lg m-btn m-btn--custom m-btn--label-accent">Clear</a>
+                                                    class="btn float-right m-btn--pill btn-dark btn-lg m-btn m-btn--custom m-btn--label-accent hide-on-mobile mb-2">Clear</a>
                                             <?php
                                             }
                                             ?>
+
                                         </div>
                                     </div>
                                 </div>
@@ -587,7 +590,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select Value ---",
+            placeholder: "Select Value",
             width:'style'
         });
     <?php
@@ -951,6 +954,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let answer = getAnswerValue(qndiv); //To pass in ajax for action node check #ActionNodeCheck
 
         let ncButtonSelector = '.ncmarked_' + questionSelector;
+
+        $('#select_task_department_id_'+questionSelector).val('');
+        $('#select_task_department_id_'+questionSelector).trigger('change');
+        $('#select_task_responsibility_id_'+questionSelector).val('');
+        $('#select_task_responsibility_id_'+questionSelector).trigger('change');
 
         //Set-color and nc-marked
         if (setNCbuttonActive) {
@@ -1950,9 +1958,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         // Get existing values
         var existingVal = $target.val();
-        var existingArr = existingVal
-            ? existingVal.split(',').map(v => v.trim())
-            : [];
+        if(isMultiple == 1)
+        {
+            var existingArr = existingVal
+                ? existingVal.split(',').map(v => v.trim())
+                : [];
+        }
+        else
+        {
+            var existingArr = [];
+        }
 
         // Collect selected option IDs
         $(thiselement).find('option:selected').each(function () {

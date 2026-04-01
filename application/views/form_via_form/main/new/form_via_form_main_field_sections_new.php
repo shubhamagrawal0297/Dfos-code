@@ -189,8 +189,13 @@ if ($mainform_data->is_informationform == 1) {
         } 
         else
         {
-            $url_back = site_url().'admin/formviaform/gui/flow';
-        } ?>
+            if(isset($is_secondary_status) && $is_secondary_status == 1){
+                $url_back = site_url().'admin/formviaform/secondary/form/list/'. $linked_main_form;
+            }else{
+                $url_back = site_url().'admin/formviaform/gui/flow';
+            }
+        } 
+        ?>
       
         <div class="col-12 col-md-4 order-1 order-md-2">
             <h5 style="text-align: center;color: #45464E;margin-bottom: 6px; word-break: break-all;margin-top: 10px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>

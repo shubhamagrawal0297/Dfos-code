@@ -144,8 +144,28 @@ class ManageFvfCombined extends REST_Controller {
                     //echo "multiple options: {$q_option_id}\n";
                     log_message('info', "FVF_Combined: multiple options: {$q_option_id}");
                     $options_list = $this->get_options_data_multiple($q_option_id);
+
+                    //@mitesh@17032026#FvfCombinedCheckboxAnsType-Option id should be passed in comma seperated only, instead of creating seperate row in fvf_combined
+                    /*
+                    //@mitesh@25032026 - Commented below lines of code
+                    if($row['question_type'] == 'Checkbox'){
+                        $optionIds = implode(',', array_column($options_list, 'question_option_id'));
+                        $row['question_option_id'] = $optionIds;
+                        $row['answer_option_value'] = $optionIds;
+                        $data_to_insert[] = $row;
+                    }
+                    else
+                    {
+                        foreach ($options_list as $opt) {
+                            $merged = array_merge($row, $opt);
+                            $data_to_insert[] = $merged;
+                        }
+                    }
+                    */
                     foreach ($options_list as $opt) {
                         $merged = array_merge($row, $opt);
+                        $merged['answer'] = $opt['opt_questionname'];//@mitesh@25032026#Answer should be same single and not in comma seperated and its value should be same as option id's value
+                        $merged['answer_option_value'] = $opt['question_option_id'];//@mitesh@25032026
                         $data_to_insert[] = $merged;
                     }
                 } else {
@@ -522,6 +542,8 @@ class ManageFvfCombined extends REST_Controller {
         ans.task_remark,
         ans.is_draft_answer,
         ans.created_at,
+        ans.is_na,
+        ans.is_rnc,
         CONCAT(u.firstname, ' ', u.lastname) AS user_name,
         CONCAT(u2.firstname, ' ', u2.lastname) AS task_responsibility_name,
         mf.global_tag_id as question_tag_id,

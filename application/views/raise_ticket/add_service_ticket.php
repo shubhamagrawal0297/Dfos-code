@@ -42,6 +42,46 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         background-color: #5670F1 !important;
         border-color: transparent !important;
     }
+
+    /* 1. Base Setup */
+.rating-wrapper {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.rating-wrapper input {
+    display: none;
+}
+
+.rating-wrapper label {
+    width: 40px;
+    height: 40px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ccc' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 70%;
+    transition: .3s;
+    cursor: pointer;
+}
+
+/* 2. Persistent Selection (Stays gold if checked) */
+.rating-wrapper input:checked ~ label {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+}
+
+/* 3. Hover Effect - ONLY IF NOT READONLY */
+/* This prevents the "gold flash" on mouseover in view mode */
+.rating-wrapper:not(.readonly) label:hover,
+.rating-wrapper:not(.readonly) label:hover ~ label {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+}
+
+/* 4. View Mode (Readonly) Adjustments */
+.rating-wrapper.readonly label {
+    cursor: default !important;
+    pointer-events: none; /* This kills ALL mouse interactions (hover/click) */
+}
    
 </style>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
@@ -206,13 +246,15 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <!-- <th>TYPE</th> -->
                         <th>MODULE</th>
                         <th>REMARK</th>
-                        <th>USERNAME</th>
+                        <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
                         <th>IMAGE</th>
                         <th>STATUS</th>
+                        <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
                         <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>RAISED ON</th>
                         <th>CLOSED ON</th>
+                        <th>Feedback</th>
                         <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
                         <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>">ACTION</th>
                     </tr>
@@ -225,6 +267,67 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         </div>
     </div>
 </div>
+<!-- @Nilesh@30032026##- feedback model form -->
+<div class="modal fade" id="feedbackModel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    FeedBack
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="<?=site_url('admin/raise/ticket/feedback');?>" id="submit_map" novalidate>
+                    <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="ticket_id" id="ticket_id" value="">
+
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label d-block">Rate your experience</label>
+                                    <div class="rating-wrapper">
+                                        <input type="radio" name="product_rating" id="star5" value="5"><label for="star5"></label>
+                                        <input type="radio" name="product_rating" id="star4" value="4"><label for="star4"></label>
+                                        <input type="radio" name="product_rating" id="star3" value="3"><label for="star3"></label>
+                                        <input type="radio" name="product_rating" id="star2" value="2"><label for="star2"></label>
+                                        <input type="radio" name="product_rating" id="star1" value="1"><label for="star1"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        Feedback 
+                                    </label>
+                                    <textarea class="form-control m-input" name="feedback" id="feedback" title="Feedback" ></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success" id="btnEdit" >
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+<!-- @Nilesh@end -->
 
 <?php $this->load->view("layout/footer");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
@@ -420,6 +523,7 @@ $this->load->view("layout/image_preview");
                         return html_action;
                     },
                 },
+                { data: 'issue_related_to'},
                 { data: 'closed_remark'},
                 { 
                     data: null, title: 'CLOSURE ATTACHMENT',
@@ -437,10 +541,36 @@ $this->load->view("layout/image_preview");
                 {
                     data:'',
                     class:'text-center',
+                    title: 'Feedback',
+                     render: function (data, type, detail, meta) {
+
+                        var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
+                        var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
+
+                        var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
+
+                        var html_action = '';
+                       
+                        if (detail.status == 2 && show_rating == true) {
+                            html_action = `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
+                        }
+                        if (detail.status == 3 && show_rating == true) {
+
+                            html_action = `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
+                        }
+
+                        return html_action;
+                        
+                    },
+
+                },
+                {
+                    data:'',
+                    class:'text-center',
                     title: 'ACTION',
                     visible: "<?= $isActionAvailable ? true : false ?>",
                     render: function (data, type, detail, meta) {
-                        
+
                         var html_action = '';
                         if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
                             html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
@@ -449,16 +579,20 @@ $this->load->view("layout/image_preview");
                         if (detail.status == 1) {
                             html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
                         }
-                        return '\
-                            <div class="dropdown">\
-                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                                </a>\
-                                <div class="dropdown-menu dropdown-menu-right">\
-                                    '+html_action+'\
+                        if (detail.status == 1) {
+                            return '\
+                                <div class="dropdown">\
+                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                        <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                    </a>\
+                                    <div class="dropdown-menu dropdown-menu-right">\
+                                        '+html_action+'\
+                                    </div>\
                                 </div>\
-                            </div>\
-                        ';
+                            ';
+                        }else{
+                            return '';
+                        }
                     },
                 }
             ],
@@ -538,3 +672,78 @@ function resetForm() {
         };
     </script>
 <!-- end -->
+<script>
+
+    $(document).on('click', '.sendAcknowledgmentBtn', function() {
+        const ticket_id = $(this).attr('rel');
+
+        // Optional: Show modal, open form, or send AJAX
+        if (confirm(`Are you sure you want to Acknowledge?`)) {
+            $.ajax({
+                url: site_url + 'admin/TicketController/updteticketStatus', // Update to your actual endpoint
+                type: 'get',
+                data: {
+                    ticket_id: ticket_id
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.status === 'success') {
+                        // Redirect the browser to the URL provided by the controller
+                        window.location.href = response.redirect_url;
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                    alert('An error occurred while communicating with the server.');
+                }
+            });
+        }
+    });
+
+    $(document).on("click", ".sendFeedbackBtn", function(){
+        const ticket_id = $(this).attr('rel');
+
+        // This gets the value of data-rating-id
+        const rating = $(this).data('rating-id'); 
+    
+        // This gets the value of data-feedback-id
+        const feedback = $(this).data('feedback-id');
+
+        const edit_status = $(this).data('edit-id');
+
+
+
+        // 1. Set the hidden ticket ID
+        $("#ticket_id").val(ticket_id);
+        
+        // 2. Clear the textarea feedback
+        $("#feedback").val(feedback ? feedback : '');
+        
+        // 3. UNSELECT all star ratings (sets it to 0/unselected)
+        $('input[name="product_rating"]').prop('checked', false);
+
+        // If a rating exists, find the radio button with that value and check it
+        if(rating) {
+            $(`input[name="product_rating"][value="${rating}"]`).prop('checked', true);
+        }
+
+        const rating_wrapper = $(".rating-wrapper");
+        if(edit_status == 'View Feedback'){
+            rating_wrapper.addClass('readonly'); // CSS uses this to block hover
+            $("#btnEdit").hide();
+            $("#feedback").prop('disabled', true);
+            $('input[name="product_rating"]').prop('disabled', true);
+        }else{
+            
+            rating_wrapper.removeClass('readonly'); // Enables hover again            
+            // 2. Enable the actual inputs
+            $('input[name="product_rating"]').prop('disabled', false);
+            $("#feedback").prop('disabled', false);
+            $("#btnEdit").show();
+        }
+
+        $("#feedbackModel").modal('toggle');
+    });
+</script>

@@ -327,12 +327,37 @@
                                                         <div class="col-md-3 border">
                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                 <label class="round-switch">
-                                                                    <input type="checkbox" name="is_question_nc" value="1" <?= ($qvalue->show_external_view_flag == 1 && isset($qvalue->is_nc_flag) && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
+                                                                    <input type="checkbox" name="is_question_nc" value="1" <?= ($qvalue->show_external_view_flag == 1 && isset($qvalue->is_nc_flag) && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?> class="is_question_nc">
                                                                     <span></span>
                                                                 </label>
                                                             </span>
                                                             &nbsp; NC &nbsp;&nbsp;&nbsp;
                                                         </div>
+                                                        <!-- @bhavesh@17032026 - Department Wise NC -->
+                                                        <span class="department_wise_nc col-md-3 border" <?= (isset($qvalue) && $qvalue->is_nc_flag == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                            <div class="">
+                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                    <label class="round-switch">
+                                                                        <input type="checkbox" name="is_department_wise_nc" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_department_wise_nc == 1) ? "checked" : ''; ?>>
+                                                                        <span></span>
+                                                                    </label>
+                                                                </span>
+                                                                &nbsp; Department Wise NC &nbsp;&nbsp;&nbsp;
+                                                            </div>
+                                                        </span>
+                                                        <!-- @bhavesh@18032026 - Multi User For NC -->
+                                                        <span class="department_wise_nc col-md-3 border" <?= (isset($qvalue) && $qvalue->is_nc_flag == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                            <div class="">
+                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                    <label class="round-switch">
+                                                                        <input type="checkbox" name="is_multi_nc_user_selection" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_multi_nc_user_selection == 1) ? "checked" : ''; ?>>
+                                                                        <span></span>
+                                                                    </label>
+                                                                </span>
+                                                                &nbsp; Multiple NC User Selection &nbsp;&nbsp;&nbsp;
+                                                            </div>
+                                                        </span>
+                                                        <!-- @bhavesh@17032026 - End Department Wise NC -->
                                                         <div class="col-md-3 border">
                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                 <label class="round-switch">
@@ -496,6 +521,14 @@
                                                             <input class="form-control m-input" type="text" value="<?= isset($qvalue->fvf_main_field_not_audited_name) ? $qvalue->fvf_main_field_not_audited_name : 'Not Audited'; ?>" name="question_not_audited" placeholder="Enter Not Audited Label">
                                                         </div>
                                                     </div>
+                                                    <!-- //@Nilesh@19032026#RNC audit Button -->
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label"> RNC Label </label>
+                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_rnc_name : 'RNC'; ?>" name="question_rnc" placeholder="Enter RNC Label">
+                                                        </div>
+                                                    </div>
+                                                    <!-- end@Nilesh -->
                                                     <!-- @shraddha@15062024 - add new field Number Value --->
                                                     <div class="col-md-3">
                                                         <div class="form-group">
@@ -1015,6 +1048,7 @@ $(document).on('click', '.show_external_view_flag', function() {
         $('.externalViewOptions').hide();
         $('.externalViewOptions').find('input').prop('checked', false);
         $('.externalViewOptions').find('input').prop('disabled', true);
+        $('.department_wise_nc').hide();
     }
 });
 $(document).on('click', '.enableAttachment', function() {
@@ -1037,6 +1071,17 @@ $(document).on('click', '#image_attachment', function() {
         $('.mandatory_image').hide();
         $('.mandatory_image').find('input').prop('checked', false);
         $('.mandatory_image').find('input').prop('disabled', true);
+    }
+});
+
+$(document).on('click', '.is_question_nc', function() {
+    if ($(this).prop('checked')) {
+        $('.department_wise_nc').show();
+        $('.department_wise_nc').find('input').prop('disabled', false);
+    } else {
+        $('.department_wise_nc').hide();
+        $('.department_wise_nc').find('input').prop('checked', false);
+        $('.department_wise_nc').find('input').prop('disabled', true);
     }
 });
 

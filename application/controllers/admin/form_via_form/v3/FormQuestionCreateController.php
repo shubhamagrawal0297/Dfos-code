@@ -403,8 +403,13 @@ class FormQuestionCreateController extends CI_Controller {
                 $question_id, 
                 $deleteUp
             );
+
             
             if ($result) {
+                
+                // Also delete from if blocks
+                $this->Sitefunction->updateData("form_via_form_if_blocks", "question_id", $question_id, $deleteUp);
+                
                 # ActivityLog
                 $logData = [
                     "action" => "delete",
@@ -1106,6 +1111,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'fvf_main_field_nc_name' => $postData['question_nc'] ?? NULL,
                 'fvf_main_field_na_name' => $postData['question_na'] ?? NULL,//@mitesh@19022026#NaLabelDynamic
                 'fvf_main_field_not_audited_name' => $postData['question_not_audited'] ?? NULL,//@mitesh@24022026#NotAuditedButton
+                'fvf_main_field_rnc_name' => $postData['question_rnc'] ?? NULL,//@Nilesh@19032026#RCN label Dynamic
                 'number_value_label' => $postData['number_value_label'] ?? NULL,
                 'answer_remark_label' => $postData['answer_remark_label'] ?? NULL,
                 'repeat_question_label' => $postData['repeat_question_label'] ?? NULL,
@@ -1126,6 +1132,8 @@ class FormQuestionCreateController extends CI_Controller {
                 'drilldown_api' => $postData['drilldown_api'] ?? NULL,
                 'drilldown_relational_qn_id' => $postData['drilldown_relational_qn_id'] ?? NULL,
                 'is_nc_flag' => isset($postData['is_question_nc']) ? 1 : 0,
+                'is_department_wise_nc' => isset($postData['is_department_wise_nc']) ? 1 : 0,   //@bhavesh@17032026 - Department Wise NC
+                'is_multi_nc_user_selection' => isset($postData['is_multi_nc_user_selection']) ? 1 : 0,   //@bhavesh@18032026 - Multi User For NC
                 'is_nc_hold' => isset($postData['is_nc_hold']) ? 1 : 0,
                 'is_answer_remark' => isset($postData['is_question_remark']) ? 1 : 0,
                 'is_answer_remark_required' => isset($postData['is_answer_remark_required']) ? 1 : 0,

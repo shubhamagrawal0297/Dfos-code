@@ -71,6 +71,9 @@ class FormViaFormGuiNewController extends CI_Controller
             );
         }
 
+        $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = '" . $this->module_id . "'")->row();
+        $this->data['module_department'] = $moduleDepartment->module_department;
+
         if (isset($selected_theme) && $selected_theme == 2) {
             $this->load->view('form_via_form/gui/form_via_form_flow_new', $this->data);
         } else {
@@ -368,7 +371,7 @@ class FormViaFormGuiNewController extends CI_Controller
                     "is_secondary" => 1,
                     "deleted_at" => "0000-00-00 00:00:00"
                 ],
-                "fvf_main_form_id, fvf_main_form_name, fvf_main_form_status"
+                "fvf_main_form_id, fvf_main_form_name, fvf_main_form_status,assigned_users,approver_users,created_at"
             );
         }
     }
@@ -428,46 +431,61 @@ class FormViaFormGuiNewController extends CI_Controller
         }
     }
 
-    // @maulik@17102024 - ##workflowassignusers
-    // public function getFormAssignedUsers()
-    // {
-    //     $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+    // @Nilesh@20032026## - workflowassignusers
+    public function getFormAssignedUsers()
+    {
+        $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+        // Fetch form data
+        $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
+        // Convert the assigned_users string to an array of user IDs
+        $assignedUserIds = explode(",", $formData->assigned_users);
+        // $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+        // $userList = $this->User->getUserlistResponsiblity($array_arg);
+        // Fetch assigned user details using the array of user IDs
+        $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
 
-    //     // Fetch form data
-    //     $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
+        $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
+        $user_list = $this->User->getUserlistResponsiblity($array_arg);
+        $data['user_list'] = $user_list;
 
-    //     // Convert the assigned_users string to an array of user IDs
-    //     $assignedUserIds = explode(",", $formData->assigned_users);
-    //     $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
-    //     $userList = $this->User->getUserlistResponsiblity($array_arg);
-    //     // echo '<pre>';print_r($usersData);exit;
-    //     // Fetch assigned user details using the array of user IDs
-    //     $assignedUsers = $this->User->getUsernamesFromIds($formData->assigned_users);
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
 
-    //     // Pass data to the view
-    //     $data['fvf_main_form_id'] = $fvf_main_form_id;
-    //     $data['assignedUsers'] = $assignedUsers;
-    //     $data['active_users'] = $assignedUserIds;  // Store active user IDs to mark them as selected in the dropdown
-    //     $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
+        // Pass data to the view
+        $data['fvf_main_form_id'] = $fvf_main_form_id;
+        $data['assignedUsers'] = $assignedUsers;
+        $data['active_users'] = $assignedUserIds;  // Store active user IDs to mark them as selected in the dropdown
+        // $data['userList'] = $userList;  // Store active user IDs to mark them as selected in the dropdown
 
-    //     // echo '<pre>';print_r($data);exit;
-    //     $this->load->view('form_via_form/gui/form_via_form_assigned_users', $data);
-    // }
+        $this->load->view('form_via_form/gui/form_user_model', $data);
+    }
 
-    // public function updateAssignedUser()
-    // {
-    //     $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+    public function updateAssignedUser()
+    {
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
-    //     $assigned_users_list_arr = $this->input->post("assigned_users_list");
+        $assigned_users_list_arr = $this->input->post("assigned_users_list");
 
-    //     $assignedUsers = implode(',', $assigned_users_list_arr);
-    //     $update_data = array(
-    //         'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
-    //     );
-    //     $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
-    //     $this->session->set_flashdata('success', 'User Added Successfully.');
-    //     redirect($_SERVER['HTTP_REFERER']);
-    // }
+        if(!empty($assigned_users_list_arr)){
+            $assignedUsers = implode(',', $assigned_users_list_arr);
+            $update_data = array(
+                'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
+            );
+            $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
+            $this->session->set_flashdata('success', 'User Added Successfully.');
+        }else{
+            $this->session->set_flashdata('error', 'Please select at least one user.');
+        }
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+    // end
 
     // @Maulik@18122024 -##issendtomaster
     public function sendToMaster()
@@ -551,4 +569,14 @@ class FormViaFormGuiNewController extends CI_Controller
         // $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);
     }
     /*end*/
+
+    // @Nilesh@20032026##-secondary-form list view
+    public function secondaryFormList($fvf_main_form_id){
+        $this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
+        $this->data['fvf_main_form_id'] = $fvf_main_form_id;
+        $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
+
+        // echo "<pre>";print_r($this->data);exit;
+        $this->load->view("form_via_form/gui/form_via_form_secondary_form_list", $this->data);
+    }
 }

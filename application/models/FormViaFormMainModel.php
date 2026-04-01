@@ -1971,13 +1971,18 @@ Class FormViaFormMainModel extends CI_Model
     public function getAnswerDataEditView($arg){
         /*$this->db->select("fvf_main_ans_id,answer,fvf_main_field_type,fvf_main_field_name,fvf_main_field_id,is_value as answer_material_value,is_nc_marked,task_responsibility_id,task_target_date,task_status");*/
         #@mitesh@30052025#EditAuditNcButton - Added fd.fvf_main_field_nc_name to get NC label dynamic
-        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment,fd.fvf_main_field_nc_name, fd.is_future_time,fd.fvf_main_field_na_name,fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans"); //@mitesh@24022026#NotAuditedButton - fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans these two column added in selection
+        #@Nilesh@23032026#answer type rnc pass ans.is_rnc as is_rnc_ans
+
+        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,ans.is_rnc AS is_rnc_ans,fd.is_rnc,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment,fd.fvf_main_field_nc_name, fd.is_future_time,fd.fvf_main_field_na_name,COALESCE(NULLIF(fd.fvf_main_field_rnc_name, ''), 'RNC') as fvf_main_field_rnc_name,,fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans"); //@mitesh@24022026#NotAuditedButton - fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans these two column added in selection
         $this->db->from("form_via_form_main_audit_answers ans");
         $this->db->join("form_via_form_main_audits fa","fa.fvf_main_audit_id = ans.fvf_main_audit_id");
         $this->db->join("form_via_form_main_fields fd","fd.fvf_main_field_id = ans.fvf_main_field_id");
         $this->db->where("ans.fvf_main_ans_id",$arg['fvf_main_ans_id']);
+        
         $this->db->limit(1);
         $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
         
         if(!$res->num_rows() > 0){
             return false;
@@ -1993,6 +1998,7 @@ Class FormViaFormMainModel extends CI_Model
         $data->show_external_view_flag = $question_data->show_external_view_flag;
         $data->image_attachment = $question_data->image_attachment;
         $data->is_na = $question_data->is_na ?? "0";
+        $data->is_not_audited = $question_data->is_not_audited ?? "0";
         $data->scoring_min_range = $question_data->scoring_min_range;
         $data->scoring_max_range = $question_data->scoring_max_range;
         $data->scoring_step_range = $question_data->scoring_step_range;
@@ -2120,6 +2126,7 @@ Class FormViaFormMainModel extends CI_Model
         
         //@kiran@17072023
         $answer_data->is_na = $answer_data->is_na ? "1" : "0";
+        $answer_data->is_not_audited = $answer_data->is_not_audited ? "1" : "0";
 
         $answer_data->answer_attachment_url = "";
         if($answer_data->fvf_main_field_type == "Attachment"){

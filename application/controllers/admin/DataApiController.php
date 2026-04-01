@@ -653,6 +653,9 @@ class DataApiController extends CI_Controller
             $querySections = "
             \$query = \"{$code}\";
             \$trimmedQuery = ltrim(\$query);
+            if(\$method == 'POST') {
+                \$query = \$this->sqlVariableProcessor(\$trimmedQuery);
+            }
             \$queryResult = \$this->db->query(\$query);
             
             // Check for database errors
@@ -1076,6 +1079,15 @@ class DataApiController extends CI_Controller
 
 CODE;
 
+            if($requested_method == 'POST') {
+                $methodFunction .= '
+                function sqlVariableProcessor($query) {
+                    $query = str_replace("\'\'", "\'", $query);
+                    return $query;
+                }
+                ';
+            }
+
         }
 
         $postSection = '';
@@ -1388,7 +1400,7 @@ PHP;
         $arguments   = $this->input->post("argument_key");
         $arguments_code = '';
         $arguments_check_code = '';
-
+        
         if(!in_array($requested_method, array('INSERT'))){
             if (!empty($arguments) && is_array($arguments)) {
                 foreach ($arguments as $arg) {
@@ -1400,11 +1412,66 @@ PHP;
             }
             
             // Prepare argument handling code if needed --- IGNORE ---
-            if (!empty($arguments_code)) {
+            /*if (!empty($arguments_code)) {
                 if(!in_array($requested_method, array('QR'))){
                     foreach ($arguments as $arg) {
                         if (!empty($arg)) {
                             $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                            $arguments_check_code .= 'if(is_array($' . $arg . ')){
+                                                            if(count($' . $arg . ') == 0) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                                                            $arguments_check_code .= '$' . $arg . ' = implode(",", $' . $arg . ');' . "\n";
+                                                            $arguments_check_code .= '$answer = $' . $arg . ';'. "\n";
+                                                            $arguments_check_code .= '"// Clean and quote the values
+                                                                                        $clean_values = array_map(function($val) {
+                                                                                            return "'" . strtolower(trim("'.$val.'")) . "'";
+                                                                                        }, $answer);
+                                                                                        
+                                                                                        $arg = implode(',', $clean_values);"'."\n";
+                                                            
+                                                            
+                                                            $arguments_check_code .= '}' . "/n";
+                        }
+                    }
+                }
+            }*/
+
+
+            if (!empty($arguments_code)) {
+                if(!in_array($requested_method, array('QR'))){
+                    $arguments_check_code .= '$varArr = [];' . "\n";
+                    foreach ($arguments as $arg) {
+                        if (!empty($arg)) {
+                            // Check if argument is empty
+                            $arguments_check_code .= 'if (empty($' . $arg . ')) { ' . "\n";
+                            $arguments_check_code .= '    http_response_code(400); ' . "\n";
+                            $arguments_check_code .= '    echo json_encode([' . "\n";
+                            $arguments_check_code .= '        \'status\' => \'error\', ' . "\n";
+                            $arguments_check_code .= '        \'message\' => "Argument \'' . $arg . '\' cannot be empty.", ' . "\n";
+                            $arguments_check_code .= '        \'data\' => [\'records\' => []] ' . "\n";
+                            $arguments_check_code .= '    ]); ' . "\n";
+                            $arguments_check_code .= '    die; ' . "\n";
+                            $arguments_check_code .= '} ' . "\n";
+                            
+                            // Check if argument is array
+                            $arguments_check_code .= 'if(is_array($' . $arg . ')){' . "\n";
+                            $arguments_check_code .= '    if(count($' . $arg . ') == 0) { ' . "\n";
+                            $arguments_check_code .= '        http_response_code(400); ' . "\n";
+                            $arguments_check_code .= '        echo json_encode([' . "\n";
+                            $arguments_check_code .= '            \'status\' => \'error\', ' . "\n";
+                            $arguments_check_code .= '            \'message\' => "Argument \'' . $arg . '\' cannot be empty.", ' . "\n";
+                            $arguments_check_code .= '            \'data\' => [\'records\' => []] ' . "\n";
+                            $arguments_check_code .= '        ]); ' . "\n";
+                            $arguments_check_code .= '        die; ' . "\n";
+                            $arguments_check_code .= '    }' . "\n";
+                            $arguments_check_code .= '    $varArr[] = $' . $arg . ';' . "\n";
+                            //$arguments_check_code .= '    $' . $arg . ' = implode(",", $' . $arg . ');' . "\n";
+                            //$arguments_check_code .= '    $answer = $' . $arg . ';' . "\n";
+                            $arguments_check_code .= '    // Clean and quote the values' . "\n";
+                            $arguments_check_code .= '    $clean_values = array_map(function($val) {' . "\n";
+                            $arguments_check_code .= '        return "' . "'" . '" . strtolower(trim($val)) . "' . "'" . '";' . "\n";
+                            $arguments_check_code .= '    }, $' . $arg . ');' . "\n";
+                            $arguments_check_code .= '    $' . $arg . ' = implode(",", $clean_values);' . "\n";
+                            $arguments_check_code .= '}' . "\n";
                         }
                     }
                 }
@@ -1727,7 +1794,7 @@ PHP;
             "bot_type"    => $bot_type,
             "query"       => $code,
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
-            "company_id"     => $this->company_id ?? 0,    // replace with your session value
+            "company_id"  => $this->company_id ?? 0,    // replace with your session value
         );
         
         $path = "uploads/botApis";
@@ -1779,6 +1846,7 @@ PHP;
                     "date"           => date("Y_m_d"), // or pass from form
                     "description"    => $api_description ?? "",
                     "user_id"        => $this->user_id ?? 0,    // replace with your session value
+                    "company_id"     => $this->company_id ?? 0,    // replace with your session value   
                 ]
             ];
             
@@ -1798,6 +1866,8 @@ PHP;
             // API endpoint
             if($bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else if($bot_type == 'On Submission'){
+                $url = $burl . "api/v1/dags/dag_creator_process_on_submission_v1/dagRuns";
             } else if ($bot_type == 'Iot' || $bot_type == 'Ems'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
             } else {
@@ -1952,6 +2022,7 @@ PHP;
                     "date"           => date("Y_m_d"), // or pass from form
                     "description"    => $data->description ?? "",
                     "user_id"        => $this->user_id ?? 0,    // replace with your session value
+                    "company_id"     => $this->company_id ?? 0,    // replace with your session value
                 ]
             ];
             //echo '<pre>';print_r($payload);exit;
@@ -1971,6 +2042,8 @@ PHP;
             // API endpoint
             if($data->bot_type == 'Auto Run'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
+            } else if($data->bot_type == 'On Submission'){
+                $url = $burl . "api/v1/dags/dag_creator_process_on_submission_v1/dagRuns";
             } else if ($data->bot_type == 'Iot' || $data->bot_type == 'Ems'){
                 $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
             } else {
@@ -2438,7 +2511,8 @@ PHP;
                         $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Get questions for the secondary form
-                        $questionListSecondary = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        //$questionListSecondary = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                        $questionListSecondary = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         
                         if(empty($questionListSecondary)){
                             echo json_encode([
@@ -2610,9 +2684,11 @@ PHP;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Get questions for the secondary form
                         if($identify_by == 'universal_tag'){ // If identify_by is universal_tag, fetch universal_tag_question as well
-                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                            //$secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
+                            $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name, universal_tag_id as universal_tag_question FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and universal_tag_id != "" and deleted_at = "0000-00-00 00:00:00" ')->result();
                         } else {
-                            $secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                            //$secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
+                            $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         }
 
                         $genericSecondarySelect = '';

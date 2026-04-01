@@ -157,7 +157,7 @@ class SitefunctionIot extends CI_Model
             $where_in .= " AND la.compatibility_status = '1' ";
         }
         $res = $this->db->query("SELECT la.location_id,la.location_name,la.resource_photo,la.resource_qrcode,la.asset_current_location,la.compatibility_status,la.default_image_status,la.plc_table_name,la.batch_id,la.batch_status,la.planning_status,m.module_id, m.machine_order,m.machine_map_id,m.form_id,m.form_status FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." and la.location_status = '1' ".$where_in." and la.dashboard_status = '1' and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by m.machine_order asc ");
-        // echo $this->db->last_query();
+        echo $this->db->last_query();
         if ($res->num_rows() > 0)
         {
             return $res->result();
@@ -1110,6 +1110,9 @@ class SitefunctionIot extends CI_Model
 
     // @Nilesh@05032026##- get module  or company base system report with user access 
     public function get_system_report($arg){
+
+        return true; //@kiran@13032026 - Functionality removed related to report access
+
         $this->db->select("
             mt.id, 
             mt.report_name, 
@@ -1164,6 +1167,14 @@ class SitefunctionIot extends CI_Model
         }
 
         return false;
+    }
+
+    // @Nilesh@16032026##-get machine list module base or order sequence base
+    public function get_machine_order_base($module_id,$company_id){
+        $query = $this->db->query("SELECT la.location_id,la.company_id,m.module_id,la.location_name,la.compatibility_status,la.batch_status,la.order_sequence FROM machine_maps m LEFT JOIN locations AS la ON m.location_id = la.location_id WHERE m.module_id = ".$module_id." AND la.company_id = ".$company_id." AND la.location_status = '1' AND(la.compatibility_status = '1' || la.batch_compatible = '1') AND la.dashboard_status = '1' AND m.deleted_at = '0000-00-00 00:00:00' AND la.deleted_at = '0000-00-00 00:00:00' ORDER BY (CASE WHEN (la.order_sequence = 0 OR la.order_sequence IS NULL) THEN la.location_id ELSE la.order_sequence END) ASC");
+
+        return $query->num_rows() > 0 ? $query->result() : array();
+
     }
 } 
 ?>

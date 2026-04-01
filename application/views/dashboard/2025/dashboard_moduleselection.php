@@ -78,6 +78,16 @@ $this->load->view("layout/header");
     .grid-div{
         min-height: 175px;
     }
+
+
+    /*@Nilesh@18032026## hide insight tab Typically, 768px is the cutoff for tablets/phones */
+    @media (max-width: 768px) {
+        .hide-on-mobile {
+            display: none !important;
+        }
+    }
+    /* end */
+
 </style>
 <div class="m-content" style="padding: 0px 20px 20px 20px;">
     <div class="row">
@@ -139,12 +149,12 @@ $this->load->view("layout/header");
             <!-- Factory Insights -->
             <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[5px] py-[7px] lg:py-[15px]">
                 <div class="">
-                    <div class="flex items-center justify-between w-full">
+                    <div class="flex items-center justify-between w-full ">
                         <!-- LEFT: Insights -->
-                        <span class="font-semibold text-[#45464E] text-[12px] md:text-[14px] xl:text-[16px] mx-[5px] lg:mx-[10px] lg:mx-[15px]">Insights</span>
+                        <span class="font-semibold text-[#45464E] text-[12px] md:text-[14px] xl:text-[16px] mx-[5px] lg:mx-[10px] lg:mx-[15px] hide-on-mobile ">Insights</span>
 
                         <!-- RIGHT: Add Module button + Module Select dropdown -->
-                        <div class="col-4 pl-0 float-right mb-[0px] pr-[0px] d-flex gap-3 moduleSelectDiv">
+                        <div class="col-4 float-right mb-[0px] pr-[0px] d-flex gap-3 moduleSelectDiv">
                             <?php
                             $showAddModuleButton = false;
                             $selectModuleClass = "col-md-12";
@@ -311,7 +321,7 @@ $this->load->view("layout/header");
                 <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px] hrLine">
                     <hr class="border-[1px] border-solid border-[#E2E6EB]" />
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px]">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px] hide-on-mobile">
                     <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[5px]">
                         <img src="<?= site_url() ?>/assets/css/images/User.svg" alt="" />
                         <div class="">

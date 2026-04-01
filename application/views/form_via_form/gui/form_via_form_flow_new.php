@@ -406,6 +406,14 @@ $this->load->view("layout/header");
 					</div>
 				</div> -->
                 <?php $this->load->view("layout/flash_messages"); ?>
+                <?php
+                $uploadExcelTitle = "Upload Excel";
+                $hideColumns = false;
+                if($_SERVER['HTTP_HOST'] == HERO_URL && $module_department == 2){ // PQCS
+                    $uploadExcelTitle = "Upload Excel";
+                    $hideColumns = false;
+                }
+                ?>
                 <div class="m-portlet__body">
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
@@ -419,7 +427,7 @@ $this->load->view("layout/header");
                                 <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
                                 <th>Secondary-Forms</th>
                                 <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
-                                <th>Upload Excel</th> <!--@pravesh@12062024 - Upload excel -->
+                                <th><?=$uploadExcelTitle?></th> <!--@pravesh@12062024 - Upload excel -->
                                 <th>Assigned Users</th>
                                 <th>Approvers</th>
                                 <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
@@ -501,7 +509,7 @@ $this->load->view("layout/header");
 </div>
 
 <!-- @maulik@17102024 - ##workflowassignusers -->
-<!-- <div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -521,8 +529,8 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-</div> -->
-<!-- end -->
+</div> 
+
 
 <!-- Clone checksheet modal -->
 <!-- @pravesh@29052024 - Version Control in Workflow Listing -->
@@ -1209,6 +1217,12 @@ $this->load->view("layout/header");
                         // }
                         // }
 
+                        // @Nilesh@25032025##USERModel
+                        if(isEditIconAvailable){
+                            html += '<a href="javascript:void(0)" class="mr-2 users_mainform_model" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" rel = "' + fvf_main_form_id + '" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/Manage.svg"  width="16px" ></a>';
+                        }
+
+
                         html += '</div>';
 
                         return html;
@@ -1443,7 +1457,11 @@ $this->load->view("layout/header");
                         let html = '';
 
                         if (row.secondary_forms > 0) {
-                            html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+                            // html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+
+                            // @Nilesh@23032026##secondary form list open in new ui 
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/secondary/form/list/' + fvf_main_form_id + '" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
+
                         }
                         return html;
                     }
@@ -1492,7 +1510,7 @@ $this->load->view("layout/header");
                         // return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>';
                         // return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
 
-                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" >Upload Excel</a>' : '';
+                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" ><?= $uploadExcelTitle ?></a>' : '';
                     }
                 },
                 // {
@@ -1505,15 +1523,21 @@ $this->load->view("layout/header");
                 // },
                 // Assigned Users
                 {
+                    visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'assigned_users',
                     render: function(data, type, row) {
-                        return renderContent(data, 'assigned_users');
-                        // @maulik@17102024 - ##workflow_assign_users
-                        // return '<a href="javascript:void(0)" class="btn btn-primary users_mainform_model" rel = "' + fvf_main_form_id + '" title = "Add Users">Add User</a>';
+
+                        let fvf_main_form_id = row.fvf_main_form_id;
+                        var isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
+
+                        return  renderContent(data, 'assigned_users');
+
+                        // return users_list;
                     }
                 },
                 // Approvers
                 {
+                    visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'approvers_users',
                     render: function(data, type, row) {
                         return renderContent(data, 'approvers_users');
@@ -2100,8 +2124,8 @@ $this->load->view("layout/header");
 </script>
 <!-- end@maulik@041020224 -->
 
-<!-- @maulik@17102024 - ##workflowassignusers -->
-<!-- <script type="text/javascript">
+<!-- @Nilesh@20032026##-workflowassignusers -->
+<script type="text/javascript">
 $(document).on("click", '.users_mainform_model', function(){
     var fvf_main_form_id = $(this).attr("rel");
     if (fvf_main_form_id) {
@@ -2112,14 +2136,14 @@ $(document).on("click", '.users_mainform_model', function(){
                 fvf_main_form_id: fvf_main_form_id,
             },
             success: function(response) {
-                console.log('resp',response)
+                // console.log('resp',response)
                 $(".users_mainform_model_div").html(response);
                 $('#users_mainform_model').modal('toggle');
             },
         });
     }
 });
-</script> -->
+</script>
 <!-- end -->
 
 <!-- // @maulik@07112024 - ## add view more and view less feature in main form name -->

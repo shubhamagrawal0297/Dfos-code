@@ -33,7 +33,7 @@ class DataModelController extends CI_Controller
                 $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$tag_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
             }
             $this->data['data_model_id'] = $data_model_id;
-            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END","ASC");
+            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array(),"CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END","ASC");
             $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
 
             $this->data['active_twin'] = 'data_model';
@@ -67,8 +67,10 @@ class DataModelController extends CI_Controller
 
                 if($this->db->table_exists($tbl_name) && $tbl_col_name != ''){
                     if ($data_type == 'float') {
-                        $d_length = !empty($d_length) ? $d_length : 4;
-                        $size = 'FLOAT(10,' . $d_length . ')';
+                        $d_length = !empty($d_length) ? ($d_length < 10 ? 10 : $d_length) : 10;
+                        // precision should be 5
+                        $precision = 10;
+                        $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                     } else if ($data_type == 'int') {
                         $d_length = !empty($d_length) ? $d_length : '11';
                         if ($d_length <= 3) {
@@ -95,17 +97,17 @@ class DataModelController extends CI_Controller
                         $d_length = !empty($d_length) ? $d_length : '255';
                         $size = 'VARCHAR(' . $d_length . ')';
                     }
-
                     if(!empty($id[$key]) && $id[$key] > 0){
                         $old_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$id[$key],"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
                         // For existing columns, we modify them
-                        $this->db->query("ALTER TABLE $tbl_name CHANGE COLUMN " . $old_name->data_tag_column . " " . $tbl_col_name . "  " . $size . " ");
+                        $this->db->query("ALTER TABLE $tbl_name CHANGE COLUMN  `" . $old_name->data_tag_column . "`  `" . $tbl_col_name . "`  " . $size . " ");
                     } else {
                         $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $tbl_col_name . "' ");
                         if ($rCheck->num_rows() > 0) {
-                            $this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN " . $tbl_col_name . "  " . $size . " ");
+                            //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $tbl_col_name . "`  " . $size . " ");
                         } else {
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN " . $tbl_col_name . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            //echo "ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ";die;
+                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
                         }
                     }
                     
@@ -353,8 +355,10 @@ class DataModelController extends CI_Controller
                     $size = "";
                     if($this->db->table_exists($tbl_name) && $data_tag_column != ''){
                         if ($data_type == 'float') {
-                            $d_length = !empty($d_length) ? $d_length : 4;
-                            $size = 'FLOAT(10,' . $d_length . ')';
+                            $d_length = !empty($d_length) ? ($d_length < 10 ? 10 : $d_length) : 10;
+                            // precision should be 5
+                            $precision = 10;
+                            $size = 'FLOAT(' . $d_length . ', ' . $precision . ')';
                         } else if ($data_type == 'int') {
                             $d_length = !empty($d_length) ? $d_length : '11';
                             if ($d_length <= 3) {
@@ -384,9 +388,9 @@ class DataModelController extends CI_Controller
 
                         $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $data_tag_column . "' ");
                         if ($rCheck->num_rows() > 0) {
-                            $this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN " . $data_tag_column . "  " . $size . " ");
+                            //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $data_tag_column . "`  " . $size . " ");
                         } else {
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN " . $data_tag_column . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $data_tag_column . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
                         }
                     }
 
@@ -730,7 +734,11 @@ class DataModelController extends CI_Controller
             'pagination_links' => $pagination_links,
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data,
-            'assigned_users' => $assigned_users ?? ''
+            'assigned_users' => $assigned_users ?? '',
+            'unique_column' => $unique_column,
+            'column_value' => $unique_id,
+            'limit' => $limit,
+            'offset' => $offset
         ]);
 
     }
@@ -1285,6 +1293,7 @@ class DataModelController extends CI_Controller
     public function exportDataModelData()
     {
         $data_model_id = $this->input->get("data_model_id");
+        $unique_value = $this->input->get("unique_value");
         if (!$data_model_id) {
             return "";
         }
@@ -1297,6 +1306,10 @@ class DataModelController extends CI_Controller
         if (!$this->db->table_exists($tablename)) {
             return false;
         }
+
+        // Get unique column info for validation (if needed) @bhavesh@18122025
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
 
         $columns = $this->db->list_fields($tablename);
 
@@ -1314,12 +1327,12 @@ class DataModelController extends CI_Controller
             }
         }
 
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where($unique_column,$unique_value)->where('deleted_at','0000-00-00 00:00:00')
                             ->limit($limit, $offset)
                             ->order_by('id','ASC')
                             ->get($tablename)
                             ->result();
-
+        //echo $this->db->last_query();exit;
         $rowIndex = 2; // Start writing data from the second row
         if(!empty($row_list)){
             foreach($row_list as $key => $row) {

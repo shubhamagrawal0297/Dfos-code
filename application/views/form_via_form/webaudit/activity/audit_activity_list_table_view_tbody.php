@@ -1,6 +1,7 @@
 <!-- #@mitesh@07102025#ActivityScreenTableView -->
 <?php if(!empty($activity_list)): ?>
     <?php foreach($activity_list as $data): ?>
+        
         <tr style='<?=($data->process_cate_auditcolor != ""? "background-color:$data->process_cate_auditcolor;":"")?>'>
             <td>
                 <?php
@@ -46,9 +47,24 @@
                 <?php if($data->answer_json ){
                     ?>
                         <?php 
+                       
                         foreach($data->answer_json as $ans)
                         {
                             ?>
+                            
+                            <!-- @Nilesh@12032026##- question-answer added in tabular view in activity screen  -->
+                            <?php
+                                if($ans->fvf_main_field_type != "MultipleImage")
+                                {  
+                                ?>
+                                    <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
+                                    <?=nl2br($ans->answer)?><br>
+                                <?php
+                                }
+                              
+                            ?>
+                            <!-- @end@Nilesh -->
+
                             <?php
                             if($ans->fvf_main_field_type=="MultipleImage")
                             {   //@mitesh@10062025#Activity_List_Image_Preview

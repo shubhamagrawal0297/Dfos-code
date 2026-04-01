@@ -3642,7 +3642,7 @@ $route['admin/wip/traceablility-assembly-line/data/transfer'] = 'admin/settings/
 // end
 
 // @maulik@17102024 - ##workflowassignusers
-// $route['admin/formviaform/assigned-users/store'] = 'admin/form_via_form/FormViaFormGuiNewController/updateAssignedUser';
+$route['admin/formviaform/assigned-users/store'] = 'admin/form_via_form/FormViaFormGuiNewController/updateAssignedUser';
 
 
 // @maulik@22102024 - ##multiple delete ifblock conditions
@@ -3996,6 +3996,20 @@ $route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/Form
 
 // @Nilesh@19022026## access file if user login 
 $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
+
+//@mitesh@12022026
+$route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worker/ManageScheduleJobWorker/processMissedSchedules"; //@mitesh@13022026
+
+//@kiran@16032026#secondaryformopenurl - Secondary form should also access via open url
+$route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewController/openUrlFormFieldsNew/$1";
+
+// @Nilesh@16032026#-machine order preview module base
+$route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
+//@Nilesh@20032026#secondaryFormListView
+$route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
+
+// @Nilesh@30032026#service ticket feedback store
+$route['admin/raise/ticket/feedback'] = 'admin/TicketController/serviceTicketFeedbackStore';
 
 ?>
 

@@ -54,7 +54,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         endif;
     }
 
-    function startOpenURLsession($openURL = null)
+    function startOpenURLsession_13032026($openURL = null)
     {
         if (empty($openURL)) :
             $openURL = $this->uri->segment($this->uri->total_segments());
@@ -117,6 +117,116 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
             return ['fvf_main_form_id' => $fvf_main_form_id];
         endif;
+    }
+
+    //@kiran@13032026#secondaryformopenurl - Secondary form should also access via open url
+    function startOpenURLsession($openURL = null)
+    {
+        if (empty($openURL)) {
+            $openURL = $this->uri->segment($this->uri->total_segments());
+        }
+
+        if (empty($openURL)) {
+            return;
+        }
+
+        // Decode URL
+        $decodedURL = base64_decode(str_replace('_', '/', $openURL));
+        $urlParts   = explode('?', $decodedURL);
+
+        if (empty($urlParts)) {
+            return;
+        }
+
+        $fvf_main_form_id = $urlParts[0];
+        $queryString      = $urlParts[1] ?? '';
+
+        // Convert query string to array
+        parse_str($queryString, $params);
+
+        $open_data = [
+            'fvf_main_form_id' => $fvf_main_form_id,
+            'openURL'          => $openURL,
+            'is_open_url'      => 1
+        ];
+
+        // Assign values safely
+        $this->user_id           = $params['user_id'] ?? null;
+        $this->module_id         = $params['module_id'] ?? null;
+        $this->company_id        = $params['company_id'] ?? null;
+        $this->user_role         = $params['user_role'] ?? null;
+        $linked_mainaudit_id     = $params['linked_mainaudit_id'] ?? null;
+
+        // Store session
+        $this->session->set_userdata('audit_open_url', $openURL);
+
+        /**
+         * Secondary form open URL allow
+         * NEW LOGIC
+         * If linked_mainaudit_id exists then get user from audit
+         */
+        if (!empty($linked_mainaudit_id)) {
+            $auditUser = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_audits",
+                ["fvf_main_audit_id" => $linked_mainaudit_id],
+                "user_id"
+            );
+            if (!$auditUser) {
+                return;
+            }
+            $userLogin = $this->Sitefunction->fetchDataSingleRow(
+                "users",
+                ["user_id" => $auditUser->user_id],
+                "user_id,company_id,email,user_role,Authorization"
+            );
+            if ($userLogin) {
+                $this->user_id = $userLogin->user_id;
+                $this->user_role = $userLogin->user_role;
+                $this->company_id = $userLogin->company_id;
+                $this->Authorization = $userLogin->Authorization;
+                if(empty($this->Authorization)){
+                    $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+                }
+            }
+        } else {
+
+            // Get Authorization if user exists
+            if (!empty($this->user_id)) {
+                $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+            }
+            
+            //@kiran@11082025 - User should be company admin for Open URL account
+            $conditionCheck = [
+                "user_role"  => 2,
+                "deleted_at" => "0000-00-00 00:00:00"
+            ];
+            if (!empty($this->company_id)) {
+                $conditionCheck['company_id'] = $this->company_id;
+            }
+            $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
+                "users",
+                $conditionCheck,
+                "user_id,company_id,email,user_role,Authorization"
+            );
+            if ($companyAdmin) {
+                if (empty($companyAdmin->Authorization)) {
+                    // Save Token
+                    $tokenArg = [
+                        "user_id"   => $companyAdmin->user_id,
+                        "email"     => $companyAdmin->email,
+                        "timestamp" => now()
+                    ];
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    $companyAdmin->Authorization = $token;
+                }
+                $this->user_id       = $companyAdmin->user_id;
+                $this->user_role     = $companyAdmin->user_role;
+                $this->Authorization = $companyAdmin->Authorization;
+            }
+            //@kiran end
+        }
+
+        return ['fvf_main_form_id' => $fvf_main_form_id, "linked_mainaudit_id" => $linked_mainaudit_id];
     }
 
     public function formViaFormMainList()
@@ -351,6 +461,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $encode_url = '';
         $redirect_url = '';
 
+        // echo $this->Authorization;exit;
+
         $alarm_id = $this->input->get("alarm_id"); //@Nilesh@180425## alarm id for back-button
 
         // openurl vipin@01Nov2023
@@ -482,6 +594,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         // add linked_mainaudit_id for secondary form #vipin@15may2023
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
 
+        //@kiran@13032026#secondaryformopenurl - Secondary form should also access via open url
+        if (!empty($openData['linked_mainaudit_id'])) {
+            $linked_mainaudit_id = $openData['linked_mainaudit_id'];
+        }
+        //end@kiran
+
         //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
         $botref_schedule_id = $this->input->get("botref_schedule_id");
         $data['botref_schedule_id'] = $botref_schedule_id;
@@ -596,7 +714,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         // start@Mitesh05052025#FeatureAuditEdit
-        $data['show_clear_btn'] = true;
+        $data['show_clear_btn'] = $is_open_url ? false : true;
         if($is_audit_edit == 1)
         {
             $data['show_save_as_draft'] = false;//To Hide save as draft btn in case of audit edit
@@ -609,6 +727,28 @@ class FormViaFormWebAuditNewController extends CI_Controller
         {
             $fvf_schedule_id = $other_data->audit_data->fvf_schedule_id;
         }
+
+        //@bhavesh@16032026 - department from responsibilty list
+        // Extract all departments
+        $departments = array_column($apidata_responsbility, 'department');
+
+        // Replace empty values with "NA"
+        $departments = array_map(function($dept) {
+            return empty($dept) ? 'NA' : $dept;
+        }, $departments);
+
+        // Get unique departments
+        $departments = array_unique($departments);
+
+        // Reindex the array
+        $departments = array_values($departments);
+
+        // Optional: Sort alphabetically
+        sort($departments);
+
+        // Now you can use this in your view for dropdown
+        $data['departments'] = $departments;
+        //@bhavesh@16032026 - End
 
         $data['user_id'] = $this->user_id; //@mitesh@30072024 - To pass user_id in drilldown api
         $data['fvf_main_form_id'] = $fvf_main_form_id;
@@ -3876,6 +4016,25 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
                 $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
+                //@bhavesh@16032026 - department from responsibilty list
+                // Extract all departments
+                $departments = array_column($apidata_responsbility, 'department');
+
+                // Replace empty values with "NA"
+                $departments = array_map(function($dept) {
+                    return empty($dept) ? 'NA' : $dept;
+                }, $departments);
+
+                // Get unique departments
+                $departments = array_unique($departments);
+
+                // Reindex the array
+                $departments = array_values($departments);
+
+                // Optional: Sort alphabetically
+                sort($departments);
+                //@bhavesh@16032026 - End
+
                 $value_sec = $apiData->section_data[0];
                 $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_question_item", [
                     'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
@@ -3891,7 +4050,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'repeat_section_call' => 1, #@mitesh@30012025 - #TotalScroreRepeatSection
                     'question_count' => ($question_count."_1"),
                     'is_repeat_question' => 1,
-                    'api_question_selected_answers'=>$apiQuestionSelectedAnswers //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                    'api_question_selected_answers'=>$apiQuestionSelectedAnswers, //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                    'department_list' => $departments //@bhavesh@16032026 - department from responsibilty list
                 ], true);
 
                 $response = [

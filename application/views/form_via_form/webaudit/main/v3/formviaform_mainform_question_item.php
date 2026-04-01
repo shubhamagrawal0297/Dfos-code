@@ -477,7 +477,10 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-questionid="<?= $value->fvf_main_field_id; ?>"
                         data-question-sequence=""
                         data-fieldtype='dropdown'
-                        class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        class="required_input form-control <?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        data-sectionkey="<?= $uniqueSectionCount ?>"
+                        data-question-id="<?= $value->fvf_main_field_id; ?>"
+                        data-question-type="<?= $value->fvf_main_field_type ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
@@ -1559,7 +1562,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 title="Mark as RNC"
                                 class="icon-flag RNCMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 onclick="return isRNCMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')">
-                                RNC
+                                <?=$value->fvf_main_field_rnc_name?$value->fvf_main_field_rnc_name:'RNC'?>
                             </span>
                             <?php
                             if ($isRNC) {
@@ -1786,25 +1789,61 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                         <!-- Normal Div (Without Action Node) -->
                         <div class="action-div-normal">
-                            <div class="mb-3" id="task_res_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                                <label class="form-label">Task Responsibility</label>
+                            <!-- @bhavesh@16032026 @departmentwise @nc -->
+                            <?php if($value->is_department_wise_nc == 1 && $value->is_nc_flag == 1) { ?>
+                            <div class="mb-3" id="task_dept_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                                <label class="form-label">Department</label>
                                 <select
-                                    name="task_responsibility_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
-                                    class="required_input form-control ncusers_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
+                                    name="task_department_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
+                                    class="required_input form-control ncdept_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
                                     question_id="<?= $value->fvf_main_field_id; ?>"
-                                    id="select_task_responsibility_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                    style="width: 100%;"
+                                    id="select_task_department_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-multi-user-nc="<?= $value->is_multi_nc_user_selection ?>"
                                     required>
                                     <option value="" selected disabled>--- Select ---</option>
                                     <?php
-                                    foreach ($responsibility_list as $keyRes => $value_res) {
+                                    foreach ($department_list as $keyRes => $dept) {
                                     ?>
                                         <option
-                                            value="<?= $value_res->user_id; ?>"
-                                            <?= $value_res->user_id == $taskResponsibleId ? 'selected' : '' ?>>
-                                            <?= $value_res->name; ?>
+                                            value="<?= $dept; ?>"
+                                            <?= $dept == $taskResponsibleId ? 'selected' : '' ?>>
+                                            <?= $dept; ?>
                                         </option>
                                     <?php
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+                            <?php } ?>
+                            <div class="mb-3" id="task_res_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                                <label class="form-label">Task Responsibility</label>
+                                <select
+                                    <?php if($value->is_multi_nc_user_selection == 1) { ?> 
+                                        name="task_responsibility_multi_user[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>][]"    
+                                    <?php } else { ?>
+                                        name="task_responsibility_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"    
+                                    <?php } ?>
+                                    class="required_input form-control ncusers_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
+                                    question_id="<?= $value->fvf_main_field_id; ?>"
+                                    id="select_task_responsibility_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    style="width: 100%;" <?= $value->is_multi_nc_user_selection == 1 ? 'multiple' : ''; ?>
+                                    required>
+                                    <?php if($value->is_multi_nc_user_selection == 1) { ?>
+                                        <option value="0">All</option> <?php 
+                                    } else { ?>
+                                        <option value="" selected disabled>--- Select ---</option> <?php 
+                                    } 
+
+                                    if($value->is_department_wise_nc == 0) {
+                                        foreach ($responsibility_list as $keyRes => $value_res) {
+                                        ?>
+                                            <option
+                                                value="<?= $value_res->user_id; ?>"
+                                                <?= $value_res->user_id == $taskResponsibleId ? 'selected' : '' ?>>
+                                                <?= $value_res->name; ?>
+                                            </option>
+                                        <?php
+                                        }
                                     }
                                     ?>
                                 </select>
@@ -2058,6 +2097,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             }
         }, 200); // Delay to ensure DOM is ready (increase if needed)
     });
+
 </script>
 <?php endif; ?>
 <!-- end@mitesh@24022026#NotAuditedButton -->

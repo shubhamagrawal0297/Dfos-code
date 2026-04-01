@@ -395,7 +395,7 @@ $this->load->view("layout/header");
         $.ajax({
             type: 'get',
             url: site_url+'admin/data_model/DataModelController/exportDataModelData',
-            data:{data_model_id:data_model_id},   
+            data:{data_model_id:data_model_id,page:'<?=$offset?>',unique_value:'<?=$column_value?>'},   
             success:function(data){
                 var respons = JSON.parse(data);
                 var filename = respons.name;

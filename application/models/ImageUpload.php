@@ -427,6 +427,7 @@ class ImageUpload extends CI_Model
         $config['upload_path'] = $upload_path;
         $config['allowed_types'] = $extensions;
         $config['file_name'] = $new_filename;
+        $config['allowed_types'] = '*'; //@kiran@25032026 - File upload issue resolved Amber xlsx file
         $this->load->library('upload', $config);
 
         //@gunjan@20092024 - #vaptreport - Exif information is not being removed from uploaded images
@@ -537,14 +538,35 @@ class ImageUpload extends CI_Model
             'csv'  => ['text/plain', 'text/csv'],
             'txt'  => ['text/plain'],
             'json' => ['application/json', 'text/plain'],
-            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
-            'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
-            'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+            'docx' => [
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/zip',
+                'application/octet-stream'
+            ],
+            'xlsx' => [
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/zip',
+                'application/octet-stream'
+            ],
+            'pptx' => [
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'application/zip',
+                'application/octet-stream'
+            ],
             'xls'  => ['application/vnd.ms-excel'],
             'ppt'  => ['application/vnd.ms-powerpoint'],
         ];
 
-        if (!isset($mimeMap[$extension]) || !in_array($realMime, $mimeMap[$extension], true)) {
+        //@kiran@26032026 - Added mime map array and allowed multiple mime types (application/zip, application/octet-stream) for docx, xlsx, pptx
+
+        // Normalize MIME
+        $realMime = trim(strtolower($realMime));
+        if (!isset($mimeMap[$extension])) {
+            return false;
+        }
+        // Normalize allowed MIME list
+        $allowedMimes = array_map('strtolower', $mimeMap[$extension]);
+        if (!in_array($realMime, $allowedMimes, true)) {
             return false;
         }
 
