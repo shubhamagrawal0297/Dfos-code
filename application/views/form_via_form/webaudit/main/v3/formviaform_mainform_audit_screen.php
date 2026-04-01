@@ -304,7 +304,8 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 ) {
                                 ?>
                                     <!-- Section Div Start -->
-                                    <div class="section-div <?= $add_pt1_class ?>">
+                                     <!-- @mitesh@02032026#SectionWiseNA -- Added a class section-<?=$value_sec->fvf_section_id?> below-->
+                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>">
                                     <?php
                                 }
                                     ?>
@@ -332,10 +333,18 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                                     <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
                                                 </strong>
                                             </label>
+                                            <?php
+                                                // @mitesh@02032026#SectionWiseNA
+                                                if($value_sec->is_section_na == 1)
+                                                {
+                                                    ?>
+                                                    <button type="button" class="btn btn-sm section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><?=$value_sec->section_na_label??'Mark All NA'?></button>    
+                                                    <?php
+                                                }
+                                                ?>
                                         </div>
                                     <?php endif; ?>
                                     <!-- /.Section Name Div -->
-
 
                                     <input type="hidden" name="fvf_section_name[<?= $value_sec->fvf_section_id; ?>]"
                                         value="<?= $value_sec->fvf_section_name; ?>">
@@ -3950,6 +3959,77 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     });
 </script>
 <!-- @end@Nilesh -->
+
+<script>
+    // @mitesh@02032026#SectionWiseNA
+    function add_na_section(fvf_section_id)
+    {
+        let is_na_marked = $(".section_na_"+fvf_section_id).attr("is-na-marked");
+        if(is_na_marked)
+        {
+            swal.fire({
+                title: 'Are you sure?',
+                text: 'You want to unmark all NA',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    /*
+                    $(".section-" + fvf_section_id)
+                        .find("input, select, textarea, button, fieldset, i,span").not("input:hidden").not(".section_na_"+fvf_section_id)
+                        .prop("disabled", false).css('pointer-events','all').css('opacity','1').val("");
+
+                    $(".section-" + fvf_section_id).find(".is_na_hidden").val(0);
+                    $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
+                    */
+
+                    $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                        if($(this).hasClass('active-icon'))
+                        {
+                            $(this).trigger('click');
+                        }
+                    });
+                    $(".section_na_"+fvf_section_id).removeAttr("is-na-marked").css('background-color','').css('color','#000');
+                }
+            });
+        }
+        else
+        {
+            swal.fire({
+                title: 'Are you sure?',
+                text: 'You want to mark all applicable checkpoints in this section as NA?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    /*
+                    $(".section-" + fvf_section_id)
+                        .find("input, select, textarea, button, fieldset, i,span").not("input:hidden").not(".section_na_"+fvf_section_id)
+                        .prop("disabled", true).css('pointer-events','none').css('opacity','0.5').val("");
+
+                    $(".section-" + fvf_section_id).find(".is_na_hidden").val(1);
+                    $(".section-" + fvf_section_id).find(".error, [id^='radio-button-error']").text("");
+                    $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
+                    */
+                    $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                        if(!$(this).hasClass('active-icon'))
+                        {
+                            $(this).trigger('click');
+                        }
+                    });
+
+                    $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css('background-color','#f00a1d').css('color','#fff');
+                }
+            });   
+        }
+    }
+</script>
 
 <?php
 //JS code for setup infra

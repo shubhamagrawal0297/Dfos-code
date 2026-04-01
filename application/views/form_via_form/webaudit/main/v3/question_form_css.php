@@ -571,6 +571,12 @@
         margin-bottom: 4px;
     }
 
+    /* @mitesh@02032026#SectionWiseNA */
+    .section_na_btn{
+        margin-right: 2px;
+        height: 26px;
+        float:inline-end;
+    }
     /* @mitesh@09032026#CheckboxUiIssueFixing */
     .checkbox-cls{
         display: flex;
