@@ -17,52 +17,13 @@
 </style>
 <div class="m-content">
 <?php $this->load->view("layout/flash_messages"); ?>
-	<div class="m-portlet m-portlet--mobile">
+	<div class="m-portlet m-portlet--mobile" >
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
-				<div class="float-right mt-3">					
-					<a id="switchToTabularView" 
-						title="Switch to Tabular View"
-						href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2'); ?>" 
-						class="btn hidden btn-k-i-transperancy p-0">
-						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
-					</a>
-					
-					<!-- //@kiran@17022026#activityworkflowfilter -->
-					<?php
-					if($activity_type != 2)
-					{
-						$filterBtnClass = "filter-btn-selected";
-						$isPending = false;
-						$isCompleted = false;
-						$isAll = true;
-						if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
-						{
-							$isPending = false;
-							$isCompleted = true;
-							$isAll = false;
-						}
-						elseif(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
-						{
-							$isPending = true;
-							$isCompleted = false;
-							$isAll = false;
-						}
-					?>
-					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
-					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
-					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
-					<?php } ?>
-					<!-- end@kiran -->
-
-					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
-					<a href="<?=site_url().'admin/web/formviaform/main/auditedforms';?>" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
-					
-				</div>
+				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header_new",['activebtn'=>$activebtn,'table_view'=>false,'activity_type'=>$activity_type,'view_type'=>$view_type]); ?>
 			</div>
 		</div>
         <div class="m-portlet__body">
-        	<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false]); ?>
 			<div class="row nc_list">
 				<?php
 					$this->load->view('form_via_form/webaudit/activity/audit_activity_list_cards',[
@@ -78,70 +39,6 @@
         </div>
     </div>
 </div>
-
-<!-- Modal -->
-<!-- <div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  	<div class="modal-dialog modal-lg" role="document">
-    	<div class="modal-content">
-      	<div class="modal-header">
-        	<h5 class="modal-title" id="exampleModalLabel">Filter</h5>
-        	<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          		<span aria-hidden="true">&times;</span>
-        	</button>
-      	</div>
-      	<div class="modal-body">
-	  		<form id='filter'>
-
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">CheckSheet Name</label>
-					<div class="col-sm-9">
-						<input type="text" name="checksheet_name" class="form-control" placeholder="CheckSheet Name">
-					</div>
-				</div>
-
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Ticket No.</label>
-					<div class="col-sm-9">
-						<input type="text" name="ticket_no" class="form-control" placeholder="Ticket No.">
-					</div>
-				</div>
-
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Main Form Answer</label>
-					<div class="col-sm-9">
-						<input type="text" name="main_answer" class="form-control" placeholder="Main Form Answer">
-					</div>
-				</div>
-
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Auditor Name</label>
-					<div class="col-sm-9">
-						<input type="text" name="auditor_name" class="form-control" placeholder="Auditor Name">
-					</div>
-				</div>
-
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Resource Name</label>
-					<div class="col-sm-9">
-						<input type="text" name="resource_name" class="form-control" placeholder="Resource Name">
-					</div>
-				</div>
-
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Unique No</label>
-					<div class="col-sm-9">
-						<input type="text" name="unique_no" class="form-control" placeholder="Unique No">
-					</div>
-				</div>
-			</form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" onclick="searchFilter('<?=$activity_type?>')" class="btn btn-primary">Search</button>
-      </div>
-    </div>
-  </div>
-</div> -->
-
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>true]); ?>
 
@@ -290,22 +187,6 @@
 	<?php
 	}
 	?>
-</script>
-<script>
-	// #@mitesh@07102025#ActivityScreenTableView
-    // Check if the current URL has '?is_draft=1'
-    if (window.location.search.indexOf('is_draft=1') !== -1) {
-        // Get the existing href of the link
-        var url = document.getElementById('switchToTabularView').href;
-        
-        // If URL already has query parameters, append with '&is_draft=1'
-        // Otherwise, append with '?is_draft=1'
-        if (url.indexOf('?') !== -1) {
-            document.getElementById('switchToTabularView').href = url + '&is_draft=1';
-        } else {
-            document.getElementById('switchToTabularView').href = url + '?is_draft=1';
-        }
-    }
 </script>
 <!-- Added by @mitesh@24072024 -->
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script> 

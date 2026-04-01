@@ -101,7 +101,7 @@ class FormWebActivityController extends CI_Controller{
         // echo "<pre>";
         // print_r($data);
         // die;
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'view_type'=>'grid']);
     }
 
     #@mitesh@07102025#ActivityScreenTableView
@@ -130,7 +130,7 @@ class FormWebActivityController extends CI_Controller{
         // echo "<pre>";
         // print_r($data);
         // die;
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'view_type'=>'tabular']);
     }
     
     public function activityListFilter()
