@@ -74,17 +74,20 @@
 
 <div class="m-content">
 <?php $this->load->view("layout/flash_messages"); ?>
-	<div class="m-portlet m-portlet--mobile" >
+	
+	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
-				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header_new",['activebtn'=>$activebtn,'table_view'=>true,'activity_type'=>$activity_type,'view_type'=>$view_type]); ?>
-				<!-- <div class="float-right mt-3">					
+			
+				<div class="float-right mt-3">					
 					<a id="switchToTabularView" 
 						title="Switch to Normal View"
 						href="<?= site_url('admin/web/formviaform/main/auditedforms?is_uiSwitch=1'); ?>" 
 						class="btn hidden btn-k-i-transperancy p-0">
 						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
 					</a>	
+					
+					<!-- //@kiran@17022026#activityworkflowfilter -->
 					<?php
 					if($activity_type != 2)
 					{
@@ -109,16 +112,17 @@
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
 					<?php } ?>
+					<!-- end@kiran -->
 
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
-					<a href="<?=site_url().'admin/web/formviaform/main/auditedforms-table-view';?>" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a> 
+					<a href="<?=site_url().'admin/web/formviaform/main/auditedforms-table-view';?>" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
 
 				</div>
-				-->
 			</div>
 		</div>
         <div class="m-portlet__body">
-		 	<?php // $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>true]); ?>
+
+		 	<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>true]); ?>
 			<div class="row">
 				<?php
 					$this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view_data',[
