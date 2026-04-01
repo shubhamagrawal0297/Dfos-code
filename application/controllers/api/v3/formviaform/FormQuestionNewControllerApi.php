@@ -1060,7 +1060,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
         //@kiran@22-08-2023 New action-node workflow
         $workflow_data = null;
-        if ($answerData->workflow_type):
+        if ($answerData->workflow_type && $answerData->workflow_type != 6): //@kiran@01042026#multiuserResponsiblitykiran
             $workflow_data = (object)array(
                 "workflow_type" => (int)$answerData->workflow_type,
                 "workflow_ncform_id" => $answerData->workflow_ncform_id,
