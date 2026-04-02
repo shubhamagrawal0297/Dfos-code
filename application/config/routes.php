@@ -4011,6 +4011,8 @@ $route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/Fo
 $route['api/v2/service/ticket/data'] = 'api/v2/ServiceTicketApiController/serviceTicketsData';
 // @Nilesh@30032026#service ticket feedback store
 $route['admin/raise/ticket/feedback'] = 'admin/TicketController/serviceTicketFeedbackStore';
+// @Nilesh@02042026##qr-label dynamic redirection 
+$route['admin/qr/label/(:any)/(:num)'] = 'admin/module/QRLabelRedirectController/qrLabelIFrameeView/$1/$2';
 
 ?>
 
