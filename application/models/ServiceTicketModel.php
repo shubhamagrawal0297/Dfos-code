@@ -111,7 +111,7 @@ Class ServiceTicketModel extends CI_Model
 	public function getServiceTicketsApi($arg)
 	{
 		// echo '<pre>';print_r($arg);exit;
-		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
+		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to,st.user_id,st.rating,st.feedback_description");
 		$this->db->from("service_tickets st");
 		$this->db->join("users ur","ur.user_id = st.user_id"); //@kiran@20122024
 		// @maulik@11122024 ## pass logged in user role
@@ -161,6 +161,14 @@ Class ServiceTicketModel extends CI_Model
 		$data = array();
 		$current_time = time(); // @maulik@15102024 - ## check if ticket is 48 hours old or not.
 		foreach($result as $value):
+
+			// @Nilesh@30032026##show rating button if user raised ticket
+			$value->is_rating = 0;
+			if($value->user_id == $arg['user_id']){
+				$value->is_rating = 1;
+			}
+			// end@Nilesh
+
 			$value->raised_by = $arg['name'];
 			// @maulik@15102024 - ## Check if the ticket is pending and more than 48 hours old
 			$created_time = strtotime($value->created_at);
@@ -213,7 +221,7 @@ Class ServiceTicketModel extends CI_Model
             // $value->service_image = $value->service_image && file_exists($image_url) ? site_url().$image_url : "";
 			// old end
 
-            $value->status_name = $value->status == 1 ? "Pending" : ($value->status == 2 ? 'Completed' : "");
+            $value->status_name = $value->status == 1 ? "Pending" : (($value->status == 2 || $value->status == 3 || $value->status == 4) ? 'Completed' : "");
 
             $data[] = $value;
 
@@ -412,7 +420,7 @@ Class ServiceTicketModel extends CI_Model
 	public function getServiceTicketsApiData($arg)
 	{
 		// echo '<pre>';print_r($arg);exit;
-		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
+		$this->db->select("st.id,st.module_id,ur.company_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_id AS raised_by_user_id,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
 		$this->db->from("service_tickets st");
 		$this->db->join("users ur","ur.user_id = st.user_id"); 
 
@@ -456,6 +464,12 @@ Class ServiceTicketModel extends CI_Model
                 $module_data = $this->Sitefunction->fetchData("modules",array("module_id"=>$value->module_id),"module_name")[0] ?? "";
                 $value->module_name = $module_data->module_name ?? "";
             endif;
+
+			$value->company_name = '';
+			if($value->company_id){
+				$company_data = $this->Sitefunction->fetchData("companies",array("company_id"=>$value->company_id),"company_name")[0] ?? "";
+                $value->company_name = $company_data->company_name ?? "";
+			}
 
 			// Process service images
 			// show multiple images

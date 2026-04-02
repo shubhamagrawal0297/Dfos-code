@@ -4009,6 +4009,8 @@ $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleContr
 $route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
 // @Nilesh@31032026##raised-ticket-get-data-api
 $route['api/v2/service/ticket/data'] = 'api/v2/ServiceTicketApiController/serviceTicketsData';
+// @Nilesh@30032026#service ticket feedback store
+$route['admin/raise/ticket/feedback'] = 'admin/TicketController/serviceTicketFeedbackStore';
 
 ?>
 
