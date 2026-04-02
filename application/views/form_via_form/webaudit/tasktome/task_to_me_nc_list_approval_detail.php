@@ -370,8 +370,25 @@
 								<!--@gunjan@04072024-Add closure form answer as td-->
 								<?php $i=0;
 								for($k = 1; $k <= $questionNumRows; $k++) {
-									if($auditDetails1[$i]->answer!='') { $ans = $auditDetails1[$i]->answer; } else { $ans = ''; }?>
-										<td><?php echo $ans; ?></td>
+									$details = $auditDetails1[$i];
+									if($details->answer!='') 
+									{ 
+										$ans = $details->answer;
+										if($details->fvf_main_field_type == 'Attachment')
+										{
+											$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank">View '.$details->fvf_main_field_name.'</a>';
+										}
+									} 
+									else 
+									{ 
+										$ans = ''; 
+									}
+									?>
+										<td>
+											<?php
+											echo $ans; 
+											?>
+										</td>
 									<?php $i++; 
 								}
 								//echo $questionNumRows;echo "<pre>";print_r($auditDetails1);

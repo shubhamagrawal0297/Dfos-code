@@ -218,7 +218,7 @@ if ($mainform_data->is_secondary == 1) {
                                     if(!$processFlowDiagramUploaded)
                                     {
                                         ?>
-                                        <a href="<?=$pqcs1_url?>" class="btn btn-warning">PQCS 1 - Upload Process Flow Diagram</a>
+                                        <a href="<?=$pqcs1_url?>" class="btn btn-warning">Click here to upload Process Flow Diagram</a>
                                         <?php
                                     }
                                     ?>

@@ -34,7 +34,7 @@ class PqcsController extends CI_Controller
 
     public function generateMasterForms()
     {
-        $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 AND scp_vendor = '101515' LIMIT 50")->result();
+        $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 AND scp_vendor = '100431' LIMIT 50")->result();
         // $allData = $this->Sitefunction->fetchData("pqcs_vendor_material_validation", array("deleted_at" => null,'is_workflow_created' => 0,'scp_vendor' => '100431'));
 
         // echo "<pre>";
@@ -46,7 +46,7 @@ class PqcsController extends CI_Controller
             {
                 $vendorCode = $checksheet->scp_vendor;
                 $material = $checksheet->material;
-                $partNo = $checksheet->part_name;
+                $partName = $checksheet->part_name;
 
                 $moduleData = $this->db->query("SELECT * FROM modules WHERE module_name LIKE '$vendorCode - %' AND module_department = 2")->row();
                 
@@ -73,7 +73,7 @@ class PqcsController extends CI_Controller
                             $remark = "Auto Generated PQCS Form";
                             $clone_assigned_users = "";
                             
-                            $checkSheetName = "P_".$vendorCode."_".$material."_".$partNo;
+                            $checkSheetName = "P_".$vendorCode."_".$material."_".$partName;
                             $isExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_name"=>$checkSheetName,"module_id" => $this->module_id, "deleted_at" => '0000-00-00 00:00:00'));
                             if($isExist)
                             {
