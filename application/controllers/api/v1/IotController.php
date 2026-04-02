@@ -430,7 +430,7 @@ class IotController extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-		$off_limit = ($offset !== '' && $offset !== null) ? " LIMIT 10 OFFSET " . (int)$offset : "";
+		// $off_limit = ($offset !== '' && $offset !== null) ? " LIMIT 10 OFFSET " . (int)$offset : "";
 
 		// 1. IMPROVED QUERY: Joined alarm_closure and alarms to avoid queries in loop
 		$sql = "SELECT 
@@ -446,7 +446,9 @@ class IotController extends REST_Controller {
 				AND FIND_IN_SET(?, tg.user_id)
 				AND DATE(tg.created_at) BETWEEN ? AND ? 
 				GROUP BY tg.id 
-				ORDER BY tg.created_at DESC" . $off_limit;
+				ORDER BY tg.created_at DESC";
+
+				// @Nilesh@02042026##remove offset   . $off_limit
 
 		$res = $this->db->query($sql, [$alarm_id, $user_id, $from_date, $to_date]);
 		$alarm_notifications = $res->result();
@@ -511,15 +513,17 @@ class IotController extends REST_Controller {
 			$final_data[] = $row;
 		}
 
-		if($offset !== ''){
-			$offset = count($final_data) + (int)$offset;
-		}
+		// @Nilesh@02042026##remove offset
+		// if($offset !== ''){
+		// 	$offset = count($final_data) + (int)$offset;
+		// }
 
+		// 'offset'=>$offset,
 		
         $status = "success";
         $message = "Alarm trigger listed.";
         $techfiles = $final_data;
-        $this->response(array('status'=>$status,'message'=>$message,'offset'=>$offset,'Root'=>$techfiles), 200);
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
 	}
 	// end
 }
