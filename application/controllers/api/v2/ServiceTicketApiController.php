@@ -503,11 +503,12 @@ class ServiceTicketApiController extends REST_Controller
         $techfiles = (object)array($inserted_id);
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
+    // @Nilesh@02042026##return service ticket data 
     public function serviceTicketsData_get()
     {
         $user_id = trim($this->input->get("user_id"));
         $ticket_no = trim($this->input->get('ticket_no'));
-        $static_token = "N1D2PK1aJ25QBsTqk7kmEFREyUzhkuPgC48cbwO";
+        $static_token = $this->Sitefunction->getSecretApiKey();
 
         if (!$ticket_no) {
             $status = 'incomplete';
@@ -548,4 +549,5 @@ class ServiceTicketApiController extends REST_Controller
 
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
+    // end@Nilesh
 }
