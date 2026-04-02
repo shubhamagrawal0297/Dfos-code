@@ -1147,7 +1147,7 @@ $this->load->view("layout/header");
                         var isCloneAvailable = `<?= $isCloneAvailable ? true : false; ?>`;
                         <?php
                         //@mitesh@25022026
-                        if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2) #Here 2=PQCS Module department
+                        if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2 && $this->user_role == 5 || $this->user_role == 3) #Here 2=PQCS Module department
                         {
                             ?>
                             if(row.workflow_approve_status == 1 || row.workflow_approve_status == 2 || row.workflow_approve_status == 7)
@@ -2147,7 +2147,7 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     $(document).on('keypress', '[name="formName"]', function(e) {
         //var regex = new RegExp("^[a-zA-Z0-9- ]+$");//@kiran@17032025-line commented
-        var regex = new RegExp("^[a-zA-Z0-9- ,.!?();:#@^&*$]+$");//@kiran@17032025-Improvement - Full Stop ,Invert comma and other punctuation marks are not updated
+        var regex = new RegExp("^[a-zA-Z0-9_\\- ,.!?();:#@^&*$]+$");//@kiran@17032025-Improvement - Full Stop ,Invert comma and other punctuation marks are not updated
         var key = String.fromCharCode(e.which);
 
         if (!regex.test(key)) {

@@ -6219,9 +6219,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $data->mainFieldInfo5 = "";
                 $data->criticalPointMapping = 0;
                 $data->is_na = 0;
-                $data->is_answer_remark = 0;
+                $data->is_answer_remark = 1;//Enable Remark
                 $data->image_attachment = 0;
-                $data->show_external_view_flag = 0;
+                $data->show_external_view_flag = 1;
                 $data->is_improvement = 0;
                 $data->is_number_value = 0;
                 $data->is_rnc = 0;
@@ -10225,7 +10225,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
         else if(!$partNameMatched)
         {
-            $errorMessage = 'Part No does not exist in PQCS Name! Please check and try again';
+            $errorMessage = 'Part number does not exist in PQCS Name. Please check and try again';
             //$this->session->set_flashdata('error', $errorMessage);
             $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }
