@@ -946,9 +946,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         let ncButtonSelector = '.ncmarked_' + questionSelector;
 
-        $('#select_task_department_id_'+questionSelector).val('');
+        //@kiran@02042026#multiuserResponsiblitykiran
+        let departmentSelect = $('#select_task_department_id_'+questionSelector);
+        let currentDeptValue = departmentSelect.val();
+        if(currentDeptValue == ''){
+            $('#select_task_department_id_'+questionSelector).val('');
+            $('#select_task_responsibility_id_'+questionSelector).val('');
+        }
+        //@kiran@02042026
         $('#select_task_department_id_'+questionSelector).trigger('change');
-        $('#select_task_responsibility_id_'+questionSelector).val('');
         $('#select_task_responsibility_id_'+questionSelector).trigger('change');
 
         //Set-color and nc-marked

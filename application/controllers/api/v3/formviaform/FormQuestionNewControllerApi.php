@@ -425,6 +425,21 @@ class FormQuestionNewControllerApi extends REST_Controller
                                 $answerData->user_id = $user_id;
                             }
                             //end
+
+                            //@kiran@02042026#multiuserResponsiblitykiran
+                            $answerData->selected_department = null;
+                            if($question->is_department_wise_nc == 1 && $answerData->is_nc_marked == 1 && $answerData->workflow_userids && $answerData->workflow_type == 6){
+                                $user_selected_wf = explode(',',$answerData->workflow_userids);
+                                $this->db->select('department');
+                                $this->db->where_in('user_id', $user_selected_wf);
+                                $this->db->where('deleted_at', 0);
+                                $this->db->limit(1);
+                                $res = $this->db->get('users')->row();
+                                if($res){
+                                    $answerData->selected_department = $res->department ? $res->department : 'NA'; //NA if department not found
+                                }
+                            }
+                            //end@kiran@
                             
                             $question->answer_object = $this->getAuditCloneData($answerData);
 

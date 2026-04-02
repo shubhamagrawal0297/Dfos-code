@@ -1798,15 +1798,15 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     class="required_input form-control ncdept_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
                                     question_id="<?= $value->fvf_main_field_id; ?>"
                                     id="select_task_department_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                    style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-multi-user-nc="<?= $value->is_multi_nc_user_selection ?>"
+                                    style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-multi-user-nc="<?= $value->is_multi_nc_user_selection ?>" data-selected-userids="<?= $selected_workflow_userids ?>"
                                     required>
-                                    <option value="" selected disabled>--- Select ---</option>
+                                    <option value="" <?= $selected_department == '' ? 'selected' : '' ?> disabled>--- Select ---</option>
                                     <?php
                                     foreach ($department_list as $keyRes => $dept) {
                                     ?>
                                         <option
                                             value="<?= $dept; ?>"
-                                            <?= $dept == $taskResponsibleId ? 'selected' : '' ?>>
+                                            <?= $dept == $selected_department ? 'selected' : '' ?>>
                                             <?= $dept; ?>
                                         </option>
                                     <?php
