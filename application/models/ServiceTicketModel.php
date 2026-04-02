@@ -420,7 +420,7 @@ Class ServiceTicketModel extends CI_Model
 	public function getServiceTicketsApiData($arg)
 	{
 		// echo '<pre>';print_r($arg);exit;
-		$this->db->select("st.id,st.module_id,ur.company_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_id AS raised_by_user_id,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
+		$this->db->select("st.id,st.module_id,ur.company_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_id AS raised_by_user_id,ur.email AS raised_by_email,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
 		$this->db->from("service_tickets st");
 		$this->db->join("users ur","ur.user_id = st.user_id"); 
 
