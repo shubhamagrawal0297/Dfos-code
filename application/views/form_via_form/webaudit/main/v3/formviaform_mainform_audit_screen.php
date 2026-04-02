@@ -1595,8 +1595,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
 
         if (isNotOkFlag != 1) {
-            let setNCbuttonActive = false;
-            markAsNCchecked(thisNc, question_id, cloneId, questionCounter, false, "B", setNCbuttonActive);
+            //let setNCbuttonActive = false; //@kiran@02042026#multiuserResponsiblitykiran
+            //markAsNCchecked(thisNc, question_id, cloneId, questionCounter, false, "B", setNCbuttonActive); //@kiran@02042026#multiuserResponsiblitykiran
         }
 
         fetchApiDataHideQuestion(thiselement, question_id, cloneId, questionCounter); // auto fill answer #Pending-KT
