@@ -191,6 +191,8 @@ class ManageFvfCombined extends REST_Controller {
                 $company_id = $d['company_id'] ?? null;
                 $shift_data = $this->get_shift_data($company_id);
                 $created_at = $d['created_at'] ?? null;
+                $d['called_from'] = 'product';//@mitesh@03042026
+                $d['entry_date'] = date('Y-m-d H:i:s');//@mitesh@03042026
                 
                 if($created_at)
                 {
