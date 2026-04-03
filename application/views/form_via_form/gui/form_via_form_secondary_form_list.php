@@ -297,8 +297,9 @@
         if (newfname !== '') {
             $.ajax({
                 type: 'get',
-                url: site_url + 'admin/formviaform/gui/update-form-name',
+                url: site_url + 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormNameUpdate',
                 data: {
+                    linked_main_form: '<?= $linked_main_form; ?>',
                     fn_id: fvf_main_form_id,
                     new_form_name: newfname
                 },

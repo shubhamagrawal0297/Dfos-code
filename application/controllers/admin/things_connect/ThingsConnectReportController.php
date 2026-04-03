@@ -1530,7 +1530,7 @@
             $sheet->setTitle('On-change Rejection Report Data');
             
             // 1. Define Headers & Style them immediately
-            $headers = ['Date', 'Shift', 'Hour', 'Machine Name', 'Model/SKU', 'Production','Rejection Qty','Rejection Reasons(In Gram)','Rejection Weight','Station Master','Rework/Trial Qty','Remark'];
+            $headers = ['Date', 'Shift', 'Hour', 'Machine Name', 'Model/SKU', 'Production','Rejection Qty','Rejection Reasons','Rejection Weight','Station Master','Rework/Trial Qty','Remark'];
             $sheet->fromArray($headers, NULL, 'A1'); 
             
             // Make Header Bold and Centered
@@ -1613,7 +1613,8 @@
         }
 
         private function applyGroupMergeForRejection($sheet, $startRow, $endRow) {
-            $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F'];
+            $columnsToMerge = ['F'];
+            //@Nilesh@31032026 remove shift column merge//  'A', 'B','C', 'D', 'E', 
             foreach ($columnsToMerge as $col) {
                 $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
                 $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
