@@ -384,370 +384,378 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         $('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
     });
     //function ajaxTableLoad(is_filter=null){
-    var isStatusAvailable = `<?= $isStatusAvailable ? true : false; ?>`;
-    var isNotificationAvailable = `<?= $isNotificationAvailable ? true : false; ?>`;
+    
     //@gunjan@03122024 - emable mandatory change password
     // let isMandatoryChangePassword = `<?= $isMandatoryChangePassword ? true : false; ?>`;
     // @maulik @05112024 ##userpersona
-    let isMFAAvailable = `<?= $isMFAAvailable ? true : false; ?>`;
-    let is90DaysPasswordAvailable = `<?= $is90DaysPasswordAvailable ? true : false; ?>`;
-    $('#sample_1').DataTable().destroy();
-    var table = $('#sample_1').DataTable({
-        order: [],
-        dom: 'fBrtlip',
-        scrollX: true,
-        buttons: [
-            //'excel'
-            {
-                extend: 'excelHtml5',
-                text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel',
-                exportOptions: {
-                    //columns: ':lt(12)', // Export first 11 columns (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
-                    //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
-                    columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // Export all columns
-                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
-                    //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
-                    format: {
-                        body: function(data, row, column, node) {
-                            var table = $.fn.dataTable.Api('#sample_1');
-                            var rowData = table.row($(node).closest('tr')).data();
+   
+    $(document).ready(function() {
+        var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
+        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        let isMFAAvailable = `<?= $isMFAAvailable ? true : false; ?>`;
+        let is90DaysPasswordAvailable = `<?= $is90DaysPasswordAvailable ? true : false; ?>`;
+        var isStatusAvailable = `<?= $isStatusAvailable ? true : false; ?>`;
+        var isNotificationAvailable = `<?= $isNotificationAvailable ? true : false; ?>`;
 
-                            // Get the actual DOM node instead of HTML string
-                            var cellContent = $(node).text().trim();
+        $('#sample_1').DataTable().destroy();
+        var table = $('#sample_1').DataTable({
+            order: [],
+            dom: 'fBrtlip',
+            scrollX: true,
+            buttons: [
+                //'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        //columns: ':lt(12)', // Export first 11 columns (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                        //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                        columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // Export all columns
+                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                        //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
+                        format: {
+                            body: function(data, row, column, node) {
+                                var table = $.fn.dataTable.Api('#sample_1');
+                                var rowData = table.row($(node).closest('tr')).data();
 
-                            // Check switch state
-                            if (column === 10) {
-                                if (rowData && rowData.user_status == 0) {
-                                    return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                // Get the actual DOM node instead of HTML string
+                                var cellContent = $(node).text().trim();
+
+                                // Check switch state
+                                if (column === 10) {
+                                    if (rowData && rowData.user_status == 0) {
+                                        return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                    }
+                                    return cellContent + ' Disabled '; // Append 'Active' if switch is checked
                                 }
-                                return cellContent + ' Disabled '; // Append 'Active' if switch is checked
+                                return cellContent;
                             }
-                            return cellContent;
+                        }
+                    },
+                },
+            ],
+            "language": {
+                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
+            },
+            pageLength: 50,
+            initComplete: function() {
+                <?php if ($isAddButtonAvailable) : ?>
+                    $("div.dt-buttons").append(
+                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>'
+                );
+                <?php endif; ?>
+
+                <?php if ($isBulkUploadAvailable) : ?>
+                    $("div.dt-buttons").append(
+                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                    );
+                <?php endif; ?>
+            },
+            "drawCallback": function(settings) {
+                // $(".user_status_change").bootstrapSwitch();
+                /* $(".user_notification_email").bootstrapSwitch();
+                $(".user_notification_push").bootstrapSwitch();*/
+
+                //$(".mandatoryChangePassword_switch").bootstrapSwitch(); // @gunjan@29102024 ##mandatory change password
+                //$(".mfa_switch").bootstrapSwitch(); // @maulik@27092024 ##MFA
+                //$(".password_switch").bootstrapSwitch(); // @gunjan@29102024 ##MFA
+                //$(".enable_sso_switch").bootstrapSwitch(); //@kiran@25032025#ssoMultiEmail
+            },
+            "lengthMenu": [10, 50, 100, 200, 500],
+            "bSort": false,
+            'processing': true,
+            'serverSide': true,
+            "ordering": false,
+            'serverMethod': 'post',
+            'ajax': {
+                'url': site_url + 'admin/digital-twin-new/users-filter',
+                'data': function(data) {
+                    //@bhavesh@24032025 - passing module id for filter.
+                    var module_id = $('[name="module[]"]').val();
+                    data.module = module_id;
+                    data[csrf_name] = csrf_token;
+                }
+            },
+            'deferRender': true,
+            'columns': [{
+                    data: 'user_id'
+                },
+                {
+                    data: '',
+                    class: 'text-center',
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        let isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
+                        let isDeleteAvailable = `<?= $isDeleteAvailable ? true : false; ?>`;
+                        let isMappingAvailable = `<?= $isMappingAvailable ? true : false; ?>`;
+                        let isAssignSiteAvailable = `<?= $isAssignSiteAvailable ? true : false; ?>`;
+                        let isAssignPlantAvailable = `<?= $isAssignPlantAvailable ? true : false; ?>`;
+                        let showLogHistoryIcon = `<?= $showLogHistoryIcon ? true : false; ?>`;
+                        var deletemsg = "'Are you sure want to delete?'";
+
+                        if (isEditIconAvailable) {
+                            //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
+                            html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                        }
+                        if (isMappingAvailable) {
+                            //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+                            html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
+                        }
+                        if (showLogHistoryIcon) {
+                            //html_action +=  `<a target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
+                            html_action += `<a class="dropdown-item" target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
+                        }
+                        if (detail.user_qrcode && detail.user_qrcode_url) {
+                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                            //target="_blank" href="${detail.user_qrcode_url}"
+                            html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
+                        }
+                        if (isAssignSiteAvailable) {
+                            //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
+                            html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
+                        }
+                        if (isAssignPlantAvailable) {
+                            //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
+                            html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
+                        }
+                        if (isDeleteAvailable) {
+                            //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                        }
+
+                        return '\
+                            <div class="dropdown">\
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                </a>\
+                                <div class="dropdown-menu dropdown-menu-right">\
+                                    ' + html_action + '\
+                                </div>\
+                            </div>\
+                        ';
+                    },
+                },
+                //End Action Column
+                {
+                    data: 'name'
+                },
+                {
+                    data: 'email'
+                },
+                // @maulik@28102024 - ## seemore user module
+                {
+                    data: 'user_modules_name',
+                    render: function(data, type, row) {
+                        return renderContent(data, 'user_modules_name');
+                    }
+                },
+                // end
+                {
+                    data: 'user_role_name'
+                },
+                {
+                    data: 'user_type'
+                },
+                {
+                    data: 'department'
+                },
+                {
+                    data: 'user_designation'
+                }, // @maulik@13122024 ## add designation field
+                {
+                    data: 'role_type'
+                }, // @maulik@13122024 ## add role type field
+                { // @maulik@13122024 ## add doj field
+                    // data: 'date_of_joining' 
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        if (detail.date_of_joining != null) {
+                            return moment(detail.date_of_joining).format('DD/MM/YYYY');
+                        } else {
+                            return '';
                         }
                     }
                 },
-            },
-        ],
-        "language": {
-            "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-            "searchPlaceholder": "Search",
-            "lengthMenu": '_MENU_ items per page',
-            "info": '_START_ - _END_ of _TOTAL_ items',
-        },
-        pageLength: 50,
-        initComplete: function() {
-            <?php if ($isAddButtonAvailable) : ?>
-                $("div.dt-buttons").append(
-                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>'
-            );
-            <?php endif; ?>
-
-            <?php if ($isBulkUploadAvailable) : ?>
-                $("div.dt-buttons").append(
-                    '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
-                );
-            <?php endif; ?>
-        },
-        "drawCallback": function(settings) {
-            // $(".user_status_change").bootstrapSwitch();
-            /* $(".user_notification_email").bootstrapSwitch();
-             $(".user_notification_push").bootstrapSwitch();*/
-
-            //$(".mandatoryChangePassword_switch").bootstrapSwitch(); // @gunjan@29102024 ##mandatory change password
-            //$(".mfa_switch").bootstrapSwitch(); // @maulik@27092024 ##MFA
-            //$(".password_switch").bootstrapSwitch(); // @gunjan@29102024 ##MFA
-            //$(".enable_sso_switch").bootstrapSwitch(); //@kiran@25032025#ssoMultiEmail
-        },
-        "lengthMenu": [10, 50, 100, 200, 500],
-        "bSort": false,
-        'processing': true,
-        'serverSide': true,
-        "ordering": false,
-        'serverMethod': 'post',
-        'ajax': {
-            'url': site_url + 'admin/digital-twin-new/users-filter',
-            'data': function(data) {
-                //@bhavesh@24032025 - passing module id for filter.
-                var module_id = $('[name="module[]"]').val();
-                data.module = module_id;
-            }
-        },
-        'deferRender': true,
-        'columns': [{
-                data: 'user_id'
-            },
-            {
-                data: '',
-                class: 'text-center',
-                render: function(data, type, detail, meta) {
-                    var html_action = '';
-                    let isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
-                    let isDeleteAvailable = `<?= $isDeleteAvailable ? true : false; ?>`;
-                    let isMappingAvailable = `<?= $isMappingAvailable ? true : false; ?>`;
-                    let isAssignSiteAvailable = `<?= $isAssignSiteAvailable ? true : false; ?>`;
-                    let isAssignPlantAvailable = `<?= $isAssignPlantAvailable ? true : false; ?>`;
-                    let showLogHistoryIcon = `<?= $showLogHistoryIcon ? true : false; ?>`;
-                    var deletemsg = "'Are you sure want to delete?'";
-
-                    if (isEditIconAvailable) {
-                        //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
-                        html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
-                    }
-                    if (isMappingAvailable) {
-                        //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-                        html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
-                    }
-                    if (showLogHistoryIcon) {
-                        //html_action +=  `<a target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-                        html_action += `<a class="dropdown-item" target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
-                    }
-                    if (detail.user_qrcode && detail.user_qrcode_url) {
-                        //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
-                        //target="_blank" href="${detail.user_qrcode_url}"
-                        html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
-                    }
-                    if (isAssignSiteAvailable) {
-                        //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
-                        html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
-                    }
-                    if (isAssignPlantAvailable) {
-                        //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
-                        html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
-                    }
-                    if (isDeleteAvailable) {
-                        //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
-                    }
-
-                    return '\
-						<div class="dropdown">\
-							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                            </a>\
-						  	<div class="dropdown-menu dropdown-menu-right">\
-						    	' + html_action + '\
-						  	</div>\
-						</div>\
-                    ';
+                {
+                    data: 'employee_id'
                 },
-            },
-            //End Action Column
-            {
-                data: 'name'
-            },
-            {
-                data: 'email'
-            },
-            // @maulik@28102024 - ## seemore user module
-            {
-                data: 'user_modules_name',
-                render: function(data, type, row) {
-                    return renderContent(data, 'user_modules_name');
-                }
-            },
-            // end
-            {
-                data: 'user_role_name'
-            },
-            {
-                data: 'user_type'
-            },
-            {
-                data: 'department'
-            },
-            {
-                data: 'user_designation'
-            }, // @maulik@13122024 ## add designation field
-            {
-                data: 'role_type'
-            }, // @maulik@13122024 ## add role type field
-            { // @maulik@13122024 ## add doj field
-                // data: 'date_of_joining' 
-                data: '',
-                render: function(data, type, detail, meta) {
-                    if (detail.date_of_joining != null) {
-                        return moment(detail.date_of_joining).format('DD/MM/YYYY');
-                    } else {
-                        return '';
-                    }
-                }
-            },
-            {
-                data: 'employee_id'
-            },
-            {
-                data: '',
-                render: function(data, type, detail, meta) {
-                    var is_checkd = detail.user_status == 0 ? 'checked' : '';
-                    // @maulik @30082024 ##userpersona
-                    var disabledAttr = isStatusAvailable ? '' : 'disabled';
-                    var greyStyle = isStatusAvailable ? '' : 'style="background-color: lightgrey;"';
-                    // @maulik@23-09-2024 ##statustext - show status label
-                    var statusLabel = detail.user_status == 0 ? 'Active' : 'Disabled';
-                    // return `<input type="checkbox" value="${detail.user_status}" ${is_checkd} onclick="user_status_change(this);" id="user_status_change" style="width:18px;height:18px;" rel="${detail.user_id}" name="user_status_change">`;
-                    /*return `
-                        <div style='display:flex;' class="status-wrapper" rel="${detail.user_id}">
-                            <input type="checkbox" value="${detail.user_status}" ${is_checkd} 
-                            onclick="user_status_change(this);" id="user_status_change_${detail.user_id}" 
-                            style="width:18px;height:18px;" rel="${detail.user_id}" 
-                            name="user_status_change" ${disabledAttr} ${greyStyle}> 
-                            <label style='margin-left:5px;' id="statusLabel_${detail.user_id}">(${statusLabel})</label>
-                        </div>`;*/
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.user_status == 0 ? 'checked' : '';
+                        // @maulik @30082024 ##userpersona
+                        var disabledAttr = isStatusAvailable ? '' : 'disabled';
+                        var greyStyle = isStatusAvailable ? '' : 'style="background-color: lightgrey;"';
+                        // @maulik@23-09-2024 ##statustext - show status label
+                        var statusLabel = detail.user_status == 0 ? 'Active' : 'Disabled';
+                        // return `<input type="checkbox" value="${detail.user_status}" ${is_checkd} onclick="user_status_change(this);" id="user_status_change" style="width:18px;height:18px;" rel="${detail.user_id}" name="user_status_change">`;
+                        /*return `
+                            <div style='display:flex;' class="status-wrapper" rel="${detail.user_id}">
+                                <input type="checkbox" value="${detail.user_status}" ${is_checkd} 
+                                onclick="user_status_change(this);" id="user_status_change_${detail.user_id}" 
+                                style="width:18px;height:18px;" rel="${detail.user_id}" 
+                                name="user_status_change" ${disabledAttr} ${greyStyle}> 
+                                <label style='margin-left:5px;' id="statusLabel_${detail.user_id}">(${statusLabel})</label>
+                            </div>`;*/
 
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                        <label>
+                                            <input type="checkbox" class="user_status_change" name="user_status_change" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                            <span></span>
+                                        </label>
+                                    </span>`;
+                    },
+                },
+                {
+                    data: '',
+                    //class:'text-center',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.is_email_notification == 1 ? 'checked' : '';
+                        // @maulik @30082024 ##userpersona
+                        var disabledAttr = isNotificationAvailable ? '' : 'disabled';
+                        var greyStyle = isNotificationAvailable ? '' : 'style="background-color: lightgrey;"';
+                        //return `<input type="checkbox" value="${detail.is_email_notification}" ${is_checkd} onclick="user_notification_email(this);" id="user_notification_email" style="width:18px;height:18px;" rel="${detail.user_id}" name="user_notification_email" ${disabledAttr} ${greyStyle}>`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                        <label>
+                                            <input type="checkbox" class="user_notification_email" name="user_notification_email" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                            <span></span>
+                                        </label>
+                                    </span>`;
+
+                        /*return `<input data-switch="true" class="user_notification_email make-switch" rel="${detail.user_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
+                    },
+                },
+                {
+                    data: '',
+                    //class:'text-center',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.is_push_notification == 1 ? 'checked' : '';
+                        // @maulik @30082024 ##userpersona
+                        var disabledAttr = isNotificationAvailable ? '' : 'disabled';
+                        var greyStyle = isNotificationAvailable ? '' : 'style="background-color: lightgrey;"';
+                        //return `<input type="checkbox" value="${detail.is_push_notification}" ${is_checkd} onclick="user_notification_push(this);" id="user_notification_push" style="width:18px;height:18px;" rel="${detail.user_id}" name="user_notification_push" ${disabledAttr} ${greyStyle}>`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                        <label>
+                                            <input type="checkbox" class="user_notification_push" name="user_notification_push" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                            <span></span>
+                                        </label>
+                                    </span>`;
+
+                        /*return `<input data-switch="true" class="user_notification_push make-switch" rel="${detail.user_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
+                    },
+                },
+
+                // @gunjan @03122024 ##Mandatory Change Password
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.is_new_password == 1 ? 'checked' : '';
+                        // var disabledAttr = isMandatoryChangePassword ? '' : 'disabled';
+                        // var greyStyle = isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"';
+                        // return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
+                        //return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="user_status_change" name="user_status_change" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                        <input type="checkbox" class="mandatoryChangePassword_switch" name="" rel="${detail.user_id}" ${is_checkd}>
                                         <span></span>
                                     </label>
                                 </span>`;
+                    },
                 },
-            },
-            {
-                data: '',
-                //class:'text-center',
-                render: function(data, type, detail, meta) {
-                    var is_checkd = detail.is_email_notification == 1 ? 'checked' : '';
-                    // @maulik @30082024 ##userpersona
-                    var disabledAttr = isNotificationAvailable ? '' : 'disabled';
-                    var greyStyle = isNotificationAvailable ? '' : 'style="background-color: lightgrey;"';
-                    //return `<input type="checkbox" value="${detail.is_email_notification}" ${is_checkd} onclick="user_notification_email(this);" id="user_notification_email" style="width:18px;height:18px;" rel="${detail.user_id}" name="user_notification_email" ${disabledAttr} ${greyStyle}>`;
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
+
+                // @maulik @27092024 ##MFA
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.enable_mfa == 1 ? 'checked' : '';
+                        // @maulik @05112024 ##userpersona
+                        var disabledAttr = isMFAAvailable ? '' : 'disabled';
+                        var greyStyle = isMFAAvailable ? '' : 'style="background-color: lightgrey;"';
+                        // return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
+                        //return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle} style="width:96.5px">`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="user_notification_email" name="user_notification_email" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                        <input type="checkbox" class="mfa_switch" name="" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                        <span></span>
+                                    </label>
+                                </span>`;
+                    },
+                },
+
+                // @gunjan @27092024 ##90 days password policy
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.enable_password == 1 ? 'checked' : '';
+                        // @maulik @05112024 ##userpersona
+                        var disabledAttr = is90DaysPasswordAvailable ? '' : 'disabled';
+                        var greyStyle = is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"';
+                        //return `<input data-switch="true" class="password_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="password_switch" name="" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                        <span></span>
+                                    </label>
+                                </span>`;
+                    },
+                },
+
+                //@kiran@25032025#ssoMultiEmail
+                {
+                    data: '',
+                    //visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
+                    render: function(data, type, detail, meta) {
+                        // if(detail.user_role != "7"){//line commented @kiran@28042025-Improvement - Allow normal user SSO option : Admin
+                        //     return '';
+                        // }
+                        let is_checked = detail.enable_sso == 1 ? 'checked' : '';
+                        // return `
+                        //     <input data-switch="true" 
+                        //         class="enable_sso_switch make-switch" 
+                        //         type="checkbox" 
+                        //         data-on-text="Enable" 
+                        //         rel="${detail.user_id}" 
+                        //         data-off-text="Disable" 
+                        //         ${is_checked} 
+                        //         data-on-color="brand">
+                        // `;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="enable_sso_switch" name="" rel="${detail.user_id}" ${is_checked} >
                                         <span></span>
                                     </label>
                                 </span>`;
 
-                    /*return `<input data-switch="true" class="user_notification_email make-switch" rel="${detail.user_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
+                    },
                 },
-            },
-            {
-                data: '',
-                //class:'text-center',
-                render: function(data, type, detail, meta) {
-                    var is_checkd = detail.is_push_notification == 1 ? 'checked' : '';
-                    // @maulik @30082024 ##userpersona
-                    var disabledAttr = isNotificationAvailable ? '' : 'disabled';
-                    var greyStyle = isNotificationAvailable ? '' : 'style="background-color: lightgrey;"';
-                    //return `<input type="checkbox" value="${detail.is_push_notification}" ${is_checkd} onclick="user_notification_push(this);" id="user_notification_push" style="width:18px;height:18px;" rel="${detail.user_id}" name="user_notification_push" ${disabledAttr} ${greyStyle}>`;
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
-                                    <label>
-                                        <input type="checkbox" class="user_notification_push" name="user_notification_push" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
-                                        <span></span>
-                                    </label>
-                                </span>`;
-
-                    /*return `<input data-switch="true" class="user_notification_push make-switch" rel="${detail.user_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
-                },
-            },
-
-            // @gunjan @03122024 ##Mandatory Change Password
-            {
-                data: '',
-                render: function(data, type, detail, meta) {
-                    var is_checkd = detail.is_new_password == 1 ? 'checked' : '';
-                    // var disabledAttr = isMandatoryChangePassword ? '' : 'disabled';
-                    // var greyStyle = isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"';
-                    // return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
-                    //return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
-                                <label>
-                                    <input type="checkbox" class="mandatoryChangePassword_switch" name="" rel="${detail.user_id}" ${is_checkd}>
-                                    <span></span>
-                                </label>
-                            </span>`;
-                },
-            },
-
-            // @maulik @27092024 ##MFA
-            {
-                data: '',
-                render: function(data, type, detail, meta) {
-                    var is_checkd = detail.enable_mfa == 1 ? 'checked' : '';
-                    // @maulik @05112024 ##userpersona
-                    var disabledAttr = isMFAAvailable ? '' : 'disabled';
-                    var greyStyle = isMFAAvailable ? '' : 'style="background-color: lightgrey;"';
-                    // return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
-                    //return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle} style="width:96.5px">`;
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
-                                <label>
-                                    <input type="checkbox" class="mfa_switch" name="" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
-                                    <span></span>
-                                </label>
-                            </span>`;
-                },
-            },
-
-            // @gunjan @27092024 ##90 days password policy
-            {
-                data: '',
-                render: function(data, type, detail, meta) {
-                    var is_checkd = detail.enable_password == 1 ? 'checked' : '';
-                    // @maulik @05112024 ##userpersona
-                    var disabledAttr = is90DaysPasswordAvailable ? '' : 'disabled';
-                    var greyStyle = is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"';
-                    //return `<input data-switch="true" class="password_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
-                                <label>
-                                    <input type="checkbox" class="password_switch" name="" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
-                                    <span></span>
-                                </label>
-                            </span>`;
-                },
-            },
-
-            //@kiran@25032025#ssoMultiEmail
-            {
-                data: '',
-                //visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
-                render: function(data, type, detail, meta) {
-                    // if(detail.user_role != "7"){//line commented @kiran@28042025-Improvement - Allow normal user SSO option : Admin
-                    //     return '';
-                    // }
-                    let is_checked = detail.enable_sso == 1 ? 'checked' : '';
-                    // return `
-                    //     <input data-switch="true" 
-                    //         class="enable_sso_switch make-switch" 
-                    //         type="checkbox" 
-                    //         data-on-text="Enable" 
-                    //         rel="${detail.user_id}" 
-                    //         data-off-text="Disable" 
-                    //         ${is_checked} 
-                    //         data-on-color="brand">
-                    // `;
-                    return `<span class="m-switch m-switch--outline m-switch--warning">
-                                <label>
-                                    <input type="checkbox" class="enable_sso_switch" name="" rel="${detail.user_id}" ${is_checked} >
-                                    <span></span>
-                                </label>
-                            </span>`;
-
-                },
-            },
-            //End@kiran
-            {
-                data: '',
-                visible: <?= in_array($user_role, [2, 7]) ? 'true' : 'false'; ?>,
-                class: 'text-center',
-                render: function(data, type, detail, meta) {
-                    return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.user_id}" data-email="${detail.email}">Send Mail</button>`;
+                //End@kiran
+                {
+                    data: '',
+                    visible: <?= in_array($user_role, [2, 7]) ? 'true' : 'false'; ?>,
+                    class: 'text-center',
+                    render: function(data, type, detail, meta) {
+                        return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.user_id}" data-email="${detail.email}">Send Mail</button>`;
+                    }
                 }
-            }
-        ]
+            ]
+        });
+
+        // Remove sensitive columns based on role
+        <?php if ($user_role != 2): ?>
+            //unset($columns[3], $columns[4]);
+            table.column(16).visible(false);
+        <?php endif; ?>
+
+        //@bhavesh24032025 - module filter apply button.
+        $(document).on('click', '#btnFilterModule', function() {
+            table.draw();
+        });
+
     });
-
-    // Remove sensitive columns based on role
-    <?php if ($user_role != 2): ?>
-        //unset($columns[3], $columns[4]);
-        table.column(16).visible(false);
-    <?php endif; ?>
-
-    //@bhavesh24032025 - module filter apply button.
-    $(document).on('click', '#btnFilterModule', function() {
-        table.draw();
-    });
-
     
 
     $(document).on('click', '.sendMailBtn', function() {
