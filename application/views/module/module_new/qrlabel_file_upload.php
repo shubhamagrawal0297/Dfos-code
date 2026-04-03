@@ -14,6 +14,15 @@ $this->load->view("layout/header");
     div.dt-buttons{
         right: 0 !important;
     }
+    .copy-url-btn img {
+        width: 17px;
+        height: 17px;
+    }
+    .copy-url-btn{
+        border: .2px solid #E1E1E1;
+        padding: 3px;
+        background-color: #FAFBFF !important;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -33,16 +42,32 @@ $this->load->view("layout/header");
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 				<div class="m-portlet__body">
                     <div class="row">
-						<div class="col-md-6">
+						<div class="col-md-4">
 							<div class="form-group">
 								<label>FILE NAME</label>
-								<input type="text" name="qr_file_name" class="form-control" value="" />
+								<input type="text" name="qr_file_name" class="form-control" value="" required />
 							</div>
 						</div>
-						<div class="col-md-6">
+                        <div class="col-md-4">
+							<div class="form-group">
+								<label>QR Label Type</label>
+                                <select class="form-control m-input" name="qr_file_type" id="qr_file_type" >
+                                    <option value="file" selected >FILE</option>
+                                    <option value="url" >URL</option>
+                                </select>
+							</div>
+						</div>
+                        <div class="col-md-4 div-url" style="display:none;">
+							<div class="form-group">
+								<label>URL</label>
+								<input type="url" name="qr_label_url" id="qr_label_url" class="form-control" placeholder="https://example.com"  value="" />
+							</div>
+						</div>
+						<div class="col-md-4 div-file">
 							<div class="form-group">
 								<label>SELECT FILE</label>
-								<input type="file" name="qr_label_file" class="form-control" required="" value="" accept="image/*, application/pdf" />
+								<input type="file" name="qr_label_file" id="qr_label_file" class="form-control" value="" accept="image/*, application/pdf" required />
+                                <!-- required="" -->
 							</div>
 						</div>
 					</div>
@@ -69,6 +94,7 @@ $this->load->view("layout/header");
 						<th>Sr.No</th>
                         <th>File Name</th>
 						<th title="Field #3">Qr-Label File</th>
+                        <th title="Field #4">Qr-Label URL</th>
 						<th>CreatedAt</th>
 						<th>Action</th>
 					</tr>
@@ -112,6 +138,26 @@ $this->load->view("layout/header");
                                         <?php endif; ?>
                                            <button class="btn action_btn copyBtn ml-2"  title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"></button>
                                            <span class="copy-msg" style="display:none; color:#5670F1; margin-left:6px;">Copied!</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if($row->qr_label_url) : ?>
+                                        <?php 
+                                            $clean_name = url_title($row->qr_file_name, 'dash', TRUE); 
+                                            $full_url = site_url() . 'admin/qr/label/'. $clean_name . '/' . $row->qr_label_id;
+                                        ?>
+                                        <!-- <a href="<?=site_url();?>admin/qr/label/<?= $clean_name;?>/<?= $row->qr_label_id; ?>" class="btn " title="<?= $row->qr_file_name;?>" target="_blank" >
+                                            <img src="<?=site_url();?>assets/image_used/pngwing.com.png" width="20px" >
+                                        </a> -->
+
+                                        <button type="button" 
+                                            class="btn btn-sm btn-light copy-url-btn" 
+                                            data-url="<?= $full_url; ?>" 
+                                            title="Copy Link">
+                                        <img src="<?=site_url();?>assets/image_used/copy.svg" width="17px" ></button>
+
+                                        <span class="copy-msg-text" style="display:none; color:#5670F1; margin-left:6px;">Copied!</span>
+
                                     <?php endif; ?>
                                 </td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
@@ -217,4 +263,62 @@ $this->load->view("layout/header");
             });
         });
     });
+
+    // @Nilesh@02042026##show hide url/file div
+    $(document).ready(function() {
+        $('#qr_file_type').on('change', function() {
+            var selection = $(this).val();
+
+            if (selection === 'url') {
+                // Show URL, Hide File
+                $('.div-url').show();
+                $('.div-file').hide();
+
+                // Set Requirements
+                $('#qr_label_url').attr('required', true);
+                $('#qr_label_file').attr('required', false);
+            } else {
+                // Show File, Hide URL
+                $('.div-file').show();
+                $('.div-url').hide();
+
+                // Set Requirements
+                $('#qr_label_file').attr('required', true);
+                $('#qr_label_url').attr('required', false);
+            }
+        });
+    });
+
+    // @Nilesh@02042026##copy url 
+    $(document).on('click', '.copy-url-btn', function() {
+        var urlToCopy = $(this).data('url');
+        var $btn = $(this);
+
+        // Find the span immediately following this button
+        var $msg = $btn.next('.copy-msg-text');
+
+        // Use the modern Clipboard API
+        navigator.clipboard.writeText(urlToCopy).then(function() {
+            // SUCCESS: Show feedback
+            $msg.fadeIn(200); // Or use .show()
+
+            var originalHtml = $btn.html();
+           
+            const originalTitle = $btn.attr('title'); // Use .attr() instead of .title
+            $btn.attr('title', 'Copied!');
+
+            // Reset button after 2 seconds
+            setTimeout(function() {
+                $btn.html(originalHtml);
+                $msg.fadeOut(500); // Hide the span
+                $btn.attr('title', originalTitle);
+                $btn.addClass('btn-light').removeClass('btn-success');
+            }, 2000);
+
+        }).catch(function(err) {
+            // ERROR: Fallback
+            alert('Could not copy text: ', err);
+        });
+    });
+    // end@nilesh
 </script>
