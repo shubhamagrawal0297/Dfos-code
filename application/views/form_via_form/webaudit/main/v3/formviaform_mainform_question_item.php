@@ -1800,7 +1800,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     id="select_task_department_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                     style="width: 100%;" onchange="getTaskUsersByDepartment(this)" data-multi-user-nc="<?= $value->is_multi_nc_user_selection ?>" data-selected-userids="<?= $selected_workflow_userids ?>"
                                     required>
-                                    <option value="" <?= $selected_department == '' ? 'selected' : '' ?> disabled>--- Select ---</option>
+                                    <option value="" <?= $selected_department == '' ? 'selected' : '' ?> disabled>Select Department</option>
                                     <?php
                                     foreach ($department_list as $keyRes => $dept) {
                                     ?>
@@ -1831,7 +1831,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     <?php if($value->is_multi_nc_user_selection == 1) { ?>
                                         <option value="0">All</option> <?php 
                                     } else { ?>
-                                        <option value="" selected disabled>--- Select ---</option> <?php 
+                                        <option value="" selected disabled>Select Task Responsibility</option> <?php 
                                     } 
 
                                     if($value->is_department_wise_nc == 0) {

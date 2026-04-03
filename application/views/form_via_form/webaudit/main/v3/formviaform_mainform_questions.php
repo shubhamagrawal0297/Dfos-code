@@ -269,7 +269,7 @@
             taskResponsibilitySelect.innerHTML = '<option value="0">All</option>';
         } else {
             taskResponsibilitySelect.removeAttribute('multiple');
-            taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>--- Select ---</option>';
+            taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>Select Task Responsibility</option>';
         }
 
         if (selectedDepartment) {
@@ -297,7 +297,7 @@
         // Reinitialize Select2
         $(taskResponsibilitySelect).select2({
             width: '100%',
-            placeholder: '--- Select ---'
+            placeholder: 'Task Responsibility'
         });
         
         // Set the selected values after reinitialization
