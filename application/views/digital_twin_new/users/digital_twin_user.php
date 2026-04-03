@@ -390,6 +390,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     // @maulik @05112024 ##userpersona
    
     $(document).ready(function() {
+        var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         let isMFAAvailable = `<?= $isMFAAvailable ? true : false; ?>`;
         let is90DaysPasswordAvailable = `<?= $is90DaysPasswordAvailable ? true : false; ?>`;
@@ -473,10 +474,10 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             'ajax': {
                 'url': site_url + 'admin/digital-twin-new/users-filter',
                 'data': function(data) {
-                    data.csrf_token = csrf_token; //@Nilesh@03042026##passing csrf token to ajax call
                     //@bhavesh@24032025 - passing module id for filter.
                     var module_id = $('[name="module[]"]').val();
                     data.module = module_id;
+                    data[csrf_name] = csrf_token;
                 }
             },
             'deferRender': true,

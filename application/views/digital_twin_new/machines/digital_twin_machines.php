@@ -392,6 +392,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         allowClear: true
     });
     $(document).ready(function() {
+        var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $('.hidden').css('visibility', 'visible');
         var offset_start = 0;
@@ -493,7 +494,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     //@Nilesh@12/11/2025 - passing module id for filter.
                     var module_id = $('[name="module[]"]').val();
                     data.module = module_id;
-                    data.csrf_token = csrf_token; //@Nilesh@03042026##passing csrf token to ajax call
+                    data[csrf_name] = csrf_token; //@Nilesh@03042026##passing csrf token to ajax call
                 }
             },
             'deferRender': true,

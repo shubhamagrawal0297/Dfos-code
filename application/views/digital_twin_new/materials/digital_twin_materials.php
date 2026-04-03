@@ -173,10 +173,10 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
 $(document).ready(function(){
-    //ajaxTableLoad();
+    var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
+    var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
     $('.hidden').css('visibility', 'visible');
-});
-//function ajaxTableLoad(is_filter=null){
     $('#sample_1').DataTable().destroy();
     var table = $('#sample_1').dataTable({
         order: [],
@@ -220,6 +220,7 @@ $(document).ready(function(){
         'ajax': {
             'url':site_url+'admin/digital-twin-new/materials-filter',
             'data': function(data){
+                data[csrf_name] = csrf_token; //@Nilesh@03042026##passing csrf token to ajax call
             }
         },
         'columns': [
@@ -296,7 +297,7 @@ $(document).ready(function(){
             },
         ]
     });
-//}
+});
 
 /*$('#sample_1').on('switchChange.bootstrapSwitch', '.material_compatibility', function(e, state) {*/
 $(document).on('change', '.material_compatibility', function(e) { 
