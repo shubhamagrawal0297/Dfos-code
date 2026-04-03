@@ -1463,13 +1463,13 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     <input id="is_not_audited_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="is_not_audited[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?= $uniqueQuestionCount ?>]" type="hidden" value="0">
 
                     <!-- Action Node assigned NC Users Ids -->
-                    <input id="workflow_userids_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_userids[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="">
+                    <input id="workflow_userids_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_userids[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="<?=$is_draft_call == 1 ? $value->answer_object->workflow_userids : '';?>">
                     <!-- Action Node Selected Workflow Type  -->
-                    <input id="workflow_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_type[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="">
+                    <input id="workflow_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_type[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="<?=$is_draft_call == 1 ? $value->answer_object->workflow_type : '';?>">
                     <!-- Action Node Target Date if applied any  -->
-                    <input id="workflow_target_date_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_target_date[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="">
+                    <input id="workflow_target_date_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_target_date[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="<?=$is_draft_call == 1 ? $value->answer_object->workflow_target_date : '';?>">
                     <!-- Action Node NC form id if applied any  -->
-                    <input id="workflow_ncform_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_ncform_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="">
+                    <input id="workflow_ncform_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="workflow_ncform_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="<?=$is_draft_call == 1 ? $value->answer_object->workflow_ncform_id : '';?>">
 
                     <!-- Below Inputs are pending #Pending-->
                     <input id="is_nc_hold<?= $value->fvf_main_field_id; ?>" name="is_nc_hold[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" type="hidden" value="0">
@@ -1835,11 +1835,12 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     } 
 
                                     if($value->is_department_wise_nc == 0) {
+                                        $selected_workflow_userids_check = $taskResponsibleId ? [$taskResponsibleId] : explode(',', $selected_workflow_userids);
                                         foreach ($responsibility_list as $keyRes => $value_res) {
                                         ?>
                                             <option
                                                 value="<?= $value_res->user_id; ?>"
-                                                <?= $value_res->user_id == $taskResponsibleId ? 'selected' : '' ?>>
+                                                <?= in_array($value_res->user_id, $selected_workflow_userids_check) ? 'selected' : '' ?>>
                                                 <?= $value_res->name; ?>
                                             </option>
                                         <?php
