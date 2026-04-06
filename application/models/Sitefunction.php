@@ -2767,4 +2767,9 @@ class SiteFunction extends CI_Model
     }
     //@bhavesh-26022026#user_password_history
 
+    // @Nilesh@02042026##static secrete api key
+    function getSecretApiKey(){
+        return "N1D2PK1aJ25QBsTqk7kmEFREyUzhkuPgC48cbwO";
+    }
+
 }

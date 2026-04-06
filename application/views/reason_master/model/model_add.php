@@ -35,6 +35,16 @@ $this->load->view("layout/header");
 		cursor: not-allowed;
 	}
 
+	/* Targeting the ID specifically */
+	#sample_2 #rchader {
+		width: 350px !important; /* Adjust as needed */
+		min-width: 350px !important;
+	}
+	#sample_2 #mdskuth {
+		width: 350px !important; /* Adjust as needed */
+		min-width: 250px !important;
+	}
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -82,6 +92,12 @@ $this->load->view("layout/header");
 											<?php endforeach; ?>
 										<?php endif; ?>
 									</select>
+									<div class="m-checkbox-inline mb-2">
+										<label class="m-checkbox m-checkbox--state-primary">
+											<input type="checkbox" class="select-all-checkbox"> Select All
+											<span></span>
+										</label>
+									</div>
 								</td>
 								<td id="mdskuth">
 									<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" name="id[]">
@@ -239,205 +255,205 @@ $this->load->view("layout/header");
 	$(document).ready(function(){
     	ajaxTableLoad();
 	});
-base_url = '<?=site_url();?>';
-function ajaxTableLoad(is_filter=null){    
-	var offset_start = 0;
-	var page_limit = 50;
-	var pdf_url = base_url+"admin/model/qr/pdf?offset=0&limit=50";
-    $('#sample_1').dataTable({
-       	order: [],
-        dom: 'fBrtlip',
-        scrollX: true,
-        buttons: [
-            {
-                extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel',
-                exportOptions: {
-					columns: ':not(:first-child):not(:last-child)', // Skip first & last
-					format: {
-						body: function (data, row, column, node) {
-							// Force column 3 & 4 as text
-							// if (column === 3 || column === 4) {
-							// 	return '="' + $(data).text() + '"';  
-							// }
+	base_url = '<?=site_url();?>';
+	function ajaxTableLoad(is_filter=null){    
+		var offset_start = 0;
+		var page_limit = 50;
+		var pdf_url = base_url+"admin/model/qr/pdf?offset=0&limit=50";
+		$('#sample_1').dataTable({
+			order: [],
+			dom: 'fBrtlip',
+			scrollX: true,
+			buttons: [
+				{
+					extend: 'excelHtml5',
+					text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+					titleAttr: 'Excel',
+					exportOptions: {
+						columns: ':not(:first-child):not(:last-child)', // Skip first & last
+						format: {
+							body: function (data, row, column, node) {
+								// Force column 3 & 4 as text
+								// if (column === 3 || column === 4) {
+								// 	return '="' + $(data).text() + '"';  
+								// }
 
-							// If data looks like HTML → parse with jQuery
-							if (/<[a-z][\s\S]*>/i.test(data)) {
-								let $el = $('<div>' + data + '</div>'); // wrap safely
+								// If data looks like HTML → parse with jQuery
+								if (/<[a-z][\s\S]*>/i.test(data)) {
+									let $el = $('<div>' + data + '</div>'); // wrap safely
 
-								if ($el.find('img').length) {
-									return $el.find('img').attr('src'); // image URL
+									if ($el.find('img').length) {
+										return $el.find('img').attr('src'); // image URL
+									}
+									if ($el.find('a').length) {
+										return $el.find('a').attr('href'); // link URL
+									}
+
+									return $el.text();
 								}
-								if ($el.find('a').length) {
-									return $el.find('a').attr('href'); // link URL
-								}
 
-								return $el.text();
+								// If it's plain text, return as-is
+								return data;
 							}
-
-							// If it's plain text, return as-is
-							return data;
 						}
-					}
+					},
+
 				},
-
-            },
-        ],
-       "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-            "searchPlaceholder": "Search",
-            "lengthMenu": '_MENU_ items per page',
-            "info": '_START_ - _END_ of _TOTAL_ items',
-        },
-        pageLength: 50,
-		initComplete: function() {
-        //  Append the QR button once the table initializes
-			$("div.dt-buttons").append(
-				'<a href="javascript:void(0)" class="btn btn-white ml-2" rel="0" data-id="50" id="qrcode-btn">' +
-				'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
-			);
-
-			$("div.dt-buttons").append(
-				`<button type="button" class="btn btn-white btn-custom ml-2" id="btnDelete">
-					<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
-				</button>`
-			);
-
-		},
-
-		"drawCallback": function( settings ) {
-			// console.log("page lenght = "+settings.oAjaxData.length);
-			page_limit = settings.oAjaxData.length;
-			offset_start = settings.oAjaxData.start;
-			var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
-			if ($('#qrcode-btn').length) {
-				$('#qrcode-btn')
-					.attr('rel', offset_start)
-					.attr('data-id', page_limit);
-					// .attr('href', pdf_url);
-			} else {
-				console.warn('QR Code button not found in DOM');
-			}
-			// $("#qrcode-btn").attr("href", pdf_url);
-        },
-	   	// initComplete: function(){
-	    //   	$("div.dt-buttons").append('<a href="javascript:void(0)" class="btn btn-white" rel="' + offset_start + '" data-id="' + offset_start + '"  id="qrcode-btn" > <img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
-	   	// },       
-        "lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 ,1000,2000],
-        "bSort":false,
-        'processing': true,
-        'serverSide': true,
-        "ordering": false,
-        'serverMethod': 'post',
-        'ajax': {
-            // 'url':site_url+'admin/digital-twin-new/users-filter',
-            'url':site_url+'admin/reason_master/ReasonMasterController/reportModelFilter',
-            'data': function(data){
-                // data.mindate = $('#min').val(),
-                // data.maxdate = $('#max').val()
-            },
-
-        },
-        'deferRender': true,
-        'columns': [
-            // { data: 'sr_no'},
-			{
-				data: '',
-				render: function(data, type, detail, meta) {
-					var html_action = '';
-					if (detail.mould_id) {
-							html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" />`;
-					}
-					html_action += detail.sr_no;
-
-					html_action += `</div> `;
-
-					return html_action;
-				},
+			],
+		"language": {
+				"search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+				"searchPlaceholder": "Search",
+				"lengthMenu": '_MENU_ items per page',
+				"info": '_START_ - _END_ of _TOTAL_ items',
 			},
-			{ data: 'location_name'},
-			{ data: 'mould_id'},
-			{ data: 'mould_name'},
-            { 
-                data:'',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-					if(detail.model_qrcode != ''){
-						html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
-					}
-                    return html_action;
-                },
-            },
-			{ data: 'sap_code'},
-			{ 
-                data:'',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-					if(detail.sap_code_qrcode != ''){
-						html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
-					}else{
-						html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
-					}
-                    return html_action;
-                },
-            },
-            { data: 'no_of_cavities'},
-            { data: 'active_cavities'},
-			{ data: 'cavity_weight'},
-			{ data: 'energy_multipler'},
-			{ data: 'ideal_cycle_time'},
-			{ data: 'ict_frequency'},
-			{ 
-                data:'',
-                render: function (data, type, detail, meta) {
-					var is_checkd = detail.model_status == 1 ? 'checked' : '';
+			pageLength: 50,
+			initComplete: function() {
+			//  Append the QR button once the table initializes
+				$("div.dt-buttons").append(
+					'<a href="javascript:void(0)" class="btn btn-white ml-2" rel="0" data-id="50" id="qrcode-btn">' +
+					'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+				);
 
-					var status_text = detail.model_status == 1 ? 'Active' : 'Inactive';
+				$("div.dt-buttons").append(
+					`<button type="button" class="btn btn-white btn-custom ml-2" id="btnDelete">
+						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
+					</button>`
+				);
 
-					// return `<input type="checkbox" value="${detail.model_status}" ${is_checkd} onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="${detail.mould_id}" name="model_status">`;
+			},
 
-					return `<div class="d-flex"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span><span class="ml-2">${status_text}</span></div>`;
+			"drawCallback": function( settings ) {
+				// console.log("page lenght = "+settings.oAjaxData.length);
+				page_limit = settings.oAjaxData.length;
+				offset_start = settings.oAjaxData.start;
+				var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
+				if ($('#qrcode-btn').length) {
+					$('#qrcode-btn')
+						.attr('rel', offset_start)
+						.attr('data-id', page_limit);
+						// .attr('href', pdf_url);
+				} else {
+					console.warn('QR Code button not found in DOM');
+				}
+				// $("#qrcode-btn").attr("href", pdf_url);
+			},
+			// initComplete: function(){
+			//   	$("div.dt-buttons").append('<a href="javascript:void(0)" class="btn btn-white" rel="' + offset_start + '" data-id="' + offset_start + '"  id="qrcode-btn" > <img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
+			// },       
+			"lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 ,1000,2000],
+			"bSort":false,
+			'processing': true,
+			'serverSide': true,
+			"ordering": false,
+			'serverMethod': 'post',
+			'ajax': {
+				// 'url':site_url+'admin/digital-twin-new/users-filter',
+				'url':site_url+'admin/reason_master/ReasonMasterController/reportModelFilter',
+				'data': function(data){
+					// data.mindate = $('#min').val(),
+					// data.maxdate = $('#max').val()
+				},
 
-                },
-            },
-			{ 
-                data:'',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-					if(detail.model_image != ''){
-						html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
-					}
-                    return html_action;
-                },
-            },
-            {
-                data:'',
-				class:'text-center',
-				render: function (data, type, detail, meta) {
-                    var html_action = '';
-                    var deletemsg = "'Are you sure want to delete?'";
-                  
-					html_action +=  `<a class="dropdown-item editShiftBtn" href="${site_url}admin/model/add?mould_id=${detail.mould_id}" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
-                  
-                    html_action +=  `<a class="dropdown-item" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" onclick="return confirm(${deletemsg})" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
+			},
+			'deferRender': true,
+			'columns': [
+				// { data: 'sr_no'},
+				{
+					data: '',
+					render: function(data, type, detail, meta) {
+						var html_action = '';
+						if (detail.mould_id) {
+								html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" />`;
+						}
+						html_action += detail.sr_no;
 
-                    return '\
-						<div class="dropdown">\
-							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                            </a>\
-						  	<div class="dropdown-menu dropdown-menu-right">\
-						    	'+html_action+'\
-						  	</div>\
-						</div>\
-                    ';
-                },
+						html_action += `</div> `;
 
-            },
-        ]
-    });
-}
+						return html_action;
+					},
+				},
+				{ data: 'location_name'},
+				{ data: 'mould_id'},
+				{ data: 'mould_name'},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						if(detail.model_qrcode != ''){
+							html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
+						}
+						return html_action;
+					},
+				},
+				{ data: 'sap_code'},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						if(detail.sap_code_qrcode != ''){
+							html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
+						}else{
+							html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
+						}
+						return html_action;
+					},
+				},
+				{ data: 'no_of_cavities'},
+				{ data: 'active_cavities'},
+				{ data: 'cavity_weight'},
+				{ data: 'energy_multipler'},
+				{ data: 'ideal_cycle_time'},
+				{ data: 'ict_frequency'},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var is_checkd = detail.model_status == 1 ? 'checked' : '';
+
+						var status_text = detail.model_status == 1 ? 'Active' : 'Inactive';
+
+						// return `<input type="checkbox" value="${detail.model_status}" ${is_checkd} onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="${detail.mould_id}" name="model_status">`;
+
+						return `<div class="d-flex"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span><span class="ml-2">${status_text}</span></div>`;
+
+					},
+				},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						if(detail.model_image != ''){
+							html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
+						}
+						return html_action;
+					},
+				},
+				{
+					data:'',
+					class:'text-center',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						var deletemsg = "'Are you sure want to delete?'";
+					
+						html_action +=  `<a class="dropdown-item editShiftBtn" href="${site_url}admin/model/add?mould_id=${detail.mould_id}" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+					
+						html_action +=  `<a class="dropdown-item" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" onclick="return confirm(${deletemsg})" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
+
+						return '\
+							<div class="dropdown">\
+								<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+									<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+								</a>\
+								<div class="dropdown-menu dropdown-menu-right">\
+									'+html_action+'\
+								</div>\
+							</div>\
+						';
+					},
+
+				},
+			]
+		});
+	}
 
 	$(document).on("click", "#btnDelete", function(){
 		// Define what happens when the button is clicked
@@ -561,7 +577,7 @@ function ajaxTableLoad(is_filter=null){
 	var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td style="width:20%;"><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required ><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td style="width:20%;"><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required ><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select><div class="m-checkbox-inline mb-2"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" class="select-all-checkbox"> Select All<span></span></label></div></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#sample_2").append(rowHtml);
 		$(".resource_id").select2({
 			placeholder: "Select Resource"
@@ -652,6 +668,39 @@ function ajaxTableLoad(is_filter=null){
 		window.open(pdf_url);
 	});
 
+	$(document).ready(function() {
+    
+		// Handle the Check All functionality
+		$(document).on('change', '.select-all-checkbox', function() {
+			// Find the select element in the same table cell
+			var $select = $(this).closest('td').find('.resource_id');
+			
+			if ($(this).is(':checked')) {
+				// Select all options except the empty placeholder
+				$select.find('option').prop('selected', true);
+				$select.find('option[value=""]').prop('selected', false);
+			} else {
+				// Deselect all options
+				$select.find('option').prop('selected', false);
+			}
+			
+			// Trigger change for Select2 to refresh the UI
+			$select.trigger('change');
+		});
+
+		// Optional: Uncheck the "Select All" box if a user manually deselects an item
+		$(document).on('change', '.resource_id', function() {
+			var $td = $(this).closest('td');
+			var totalOptions = $(this).find('option[value!=""]').length;
+			var selectedOptions = $(this).val() ? $(this).val().length : 0;
+			
+			if (selectedOptions < totalOptions) {
+				$td.find('.select-all-checkbox').prop('checked', false);
+			} else if (selectedOptions === totalOptions && totalOptions > 0) {
+				$td.find('.select-all-checkbox').prop('checked', true);
+			}
+		});
+	});
 </script>
 
 

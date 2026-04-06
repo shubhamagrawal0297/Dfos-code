@@ -1217,6 +1217,13 @@ Class FormViaFormScheduleModel extends CI_Model
                 endif;
             endif;
 
+            if($scheduledata->fvf_schedule_frequency == 'daily' && $scheduledata->active_days){
+                $active_days_selection = explode(",", $scheduledata->active_days);
+                if(!in_array(date('N', strtotime($interval->interval_start_date)), $active_days_selection)){
+                    continue;
+                }
+            }
+
             $insert_array = array(
                 "fvf_schedule_id"=>$scheduledata->fvf_schedule_id,
                 "user_id"=>isset($scheduledata->user_id) ? $scheduledata->user_id : NULL,
