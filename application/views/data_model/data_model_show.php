@@ -206,6 +206,10 @@ $this->load->view("layout/header");
         row_html += '<a href="javascript:void(0)" class="mr-2 action-icon saveNewRow" title="Save New" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>'; // Special button for new rows
         row_html += '<i class="fa fa-close action-icon deleteRow" title="Delete" data-id="0"></i>';
         row_html += '</td>';
+        row_html += '<td>';
+        row_html += '<span class="cell-display" style="display:none;"></span>'; // Add empty span
+        row_html += '<input type="text" class="form-control cell-edit" style="display:block;" data-column="reference_audit_id" value="">'; // Show input
+        row_html += '</td>';
 
         // Add input fields for each column
         <?php foreach ($tags_list as $key => $value) : ?>
