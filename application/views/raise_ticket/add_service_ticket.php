@@ -13,6 +13,9 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     "screen_slug" => 'raise_ticket',
     "access_level_slug" => 'raise_ticket_action_column'
 ));
+
+$isClosedAvailable = in_array($user_role, [2, 5, 7]);
+
 ?>
 <?php $this->load->view("layout/header");?>
 <!-- END: Left Aside -->
@@ -256,7 +259,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>CLOSED ON</th>
                         <th>Feedback</th>
                         <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
-                        <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>">ACTION</th>
+                        <th class="action-column" >ACTION</th>
+                        <!-- @Nilesh@06042026##remove action column access all user hase access action column style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>" -->
                     </tr>
                 </thead>
                 <tbody>
@@ -573,15 +577,16 @@ $this->load->view("layout/image_preview");
                         data:'',
                         class:'text-center',
                         title: 'ACTION',
-                        visible: "<?= $isActionAvailable ? true : false ?>",
+                        // visible: "<?= $isActionAvailable ? true : false ?>",
                         render: function (data, type, detail, meta) {
+                            let isClosedAvailable = `<?= $isClosedAvailable ? true : false; ?>`;
                             var escalatemsg = "'Are you sure you want to escalate this ticket?'";
                             var html_action = '';
                             if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
                                 html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
                             }
 
-                            if (detail.status == 1) {
+                            if (detail.status == 1 && isClosedAvailable) {
                                 html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
                             }
                             if (detail.status == 1) {
