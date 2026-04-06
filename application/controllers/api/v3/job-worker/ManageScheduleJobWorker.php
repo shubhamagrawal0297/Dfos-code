@@ -17,12 +17,12 @@ class ManageScheduleJobWorker extends REST_Controller {
     {
         try {
             $this->process_schedules([$fvfScheduleId]);
-            log_message('info', "FVF_Combined: Success - Job with {$fvfScheduleId} executed successfully");
+            log_message('info', "FVF_Schedule_Combined: Success - Job with {$fvfScheduleId} executed successfully");
             echo true;
             die;
         } catch (Exception $e) {
             //echo "Error: " . $e->getMessage() . "\n";
-            log_message('info', "FVF_Combined: Error: " . $e->getMessage());
+            log_message('info', "FVF_Schedule_Combined: Error: " . $e->getMessage());
             echo false;
             die;
         }
@@ -30,42 +30,49 @@ class ManageScheduleJobWorker extends REST_Controller {
 
     protected function process_schedules(array $fvfScheduleIds)
     {
-        $i = 0;
-        while ($i < count($fvfScheduleIds)) {
-            $fvfScheduleId = (int)$fvfScheduleIds[$i];
+        $this->db->trans_begin(); // ✅ Start ONE global transaction
+        try {
+            $i = 0;
+            while ($i < count($fvfScheduleIds)) {
+                $fvfScheduleId = (int)$fvfScheduleIds[$i];
 
-            $this->delete_existing_data($fvfScheduleId);
+                $this->delete_existing_data($fvfScheduleId);
 
-            $schedule_data = $this->get_schedule_data($fvfScheduleId);
+                $schedule_data = $this->get_schedule_data($fvfScheduleId);
 
-            if (empty($schedule_data)) {
-                // echo "No audit data for audit_id {$audit_id}\n";
-                log_message('info', "FVF_Schedule_Combined: No schedule data for schedule_id {$fvfScheduleId}");
+                if (empty($schedule_data)) {
+                    // echo "No audit data for audit_id {$audit_id}\n";
+                    log_message('info', "FVF_Schedule_Combined: No schedule data for schedule_id {$fvfScheduleId}");
+                    $i++;
+                    continue;
+                }
+
+                $this->insert_fvf_schedule_combined_data($schedule_data);
+
                 $i++;
-                continue;
             }
-
-            $this->insert_fvf_schedule_combined_data($schedule_data);
-
-            $i++;
+            // ✅ Commit once everything is done
+            if ($this->db->trans_status() === FALSE) {
+                $this->db->trans_rollback();
+                log_message('error', 'FVF_Schedule_Combined: Transaction failed');
+            } else {
+                $this->db->trans_commit();
+            }
+        } catch (Exception $e) {
+            $this->db->trans_rollback();
+            log_message('error', 'FVF_Schedule_Combined Exception: ' . $e->getMessage());
         }
     }
 
     protected function delete_existing_data(int $fvfScheduleId)
     {
-        log_message('info', "FVF_Combined: Deleting data for schedule_id: {$fvfScheduleId} if exists");
+        log_message('info', "FVF_Schedule_Combined: Deleting data for schedule_id: {$fvfScheduleId} if exists");
         try {
             $fvfCombinedTable = "fvf_schedule_combined";
 
-            $this->db->trans_start();
             $this->db->where('fvf_schedule_id', $fvfScheduleId);
             $this->db->delete($fvfCombinedTable);
             $affected = $this->db->affected_rows();
-            $this->db->trans_complete();
-
-            if ($this->db->trans_status() === FALSE) {
-                throw new Exception('Failed to delete existing data');
-            }
 
             if ($affected === 0) {
                 log_message('info', "FVF_Schedule_Combined: No data found for schedule_id: {$fvfScheduleId}");

@@ -49,7 +49,7 @@
 
     /* Form specific styles */
     .settings-form-container {
-        max-height: 70vh;
+        max-height: 50vh;
         overflow-y: auto;
         padding-right: 5px;
     }
