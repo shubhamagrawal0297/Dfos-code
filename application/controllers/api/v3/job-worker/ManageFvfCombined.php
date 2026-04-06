@@ -63,210 +63,223 @@ class ManageFvfCombined extends REST_Controller {
 
     protected function process_audits(array $audit_ids)
     {
-        $i = 0;
-        while ($i < count($audit_ids)) {
-            $audit_id = (int)$audit_ids[$i];
+        $this->db->trans_begin(); // ✅ Start ONE global transaction
+        try {
+            $i = 0;
+            while ($i < count($audit_ids)) {
+                $audit_id = (int)$audit_ids[$i];
 
-            $this->delete_existing_data($audit_id);
+                $this->delete_existing_data($audit_id);
 
-            $module_id = $this->get_module_id($audit_id);
-            //echo ("Module ID for audit {$audit_id}: {$module_id}\n");
-            log_message('info', "FVF_Combined: Module ID for audit {$audit_id}: {$module_id}");
+                $module_id = $this->get_module_id($audit_id);
+                //echo ("Module ID for audit {$audit_id}: {$module_id}\n");
+                log_message('info', "FVF_Combined: Module ID for audit {$audit_id}: {$module_id}");
 
-            $audit_data = $this->get_audit_data($audit_id);
+                $audit_data = $this->get_audit_data($audit_id);
 
-            if (empty($audit_data)) {
-                // echo "No audit data for audit_id {$audit_id}\n";
-                log_message('info', "FVF_Combined: No audit data for audit_id {$audit_id}");
-                $i++;
-                continue;
-            }
-
-            $nc_audit_id = isset($audit_data[0]['nc_audit_id']) ? $audit_data[0]['nc_audit_id'] : null;
-            if (!empty($nc_audit_id)) {
-                //echo "appending nc: {$nc_audit_id}\n";
-                log_message('info',"FVF_Combined: appending nc: {$nc_audit_id}");
-                $audit_ids[] = (int)$nc_audit_id;
-            }
-
-            $data_to_insert = [];
-
-            foreach ($audit_data as $row) {
-                // unset($row['ans_workflow_id']);
-                // unset($row['answer_nc_approvers']);
-                // unset($row['answer_number_value']);
-                // unset($row['closureform_audit_id']);
-                // unset($row['fvf_main_ans_id']);
-                // unset($row['fvf_main_audit_id']);
-                // unset($row['fvf_main_field_id']);
-                // unset($row['fvf_main_field_name']);
-                // unset($row['fvf_main_field_option_id']);
-                // unset($row['fvf_main_field_type']);
-                // unset($row['fvf_main_form_id']);
-                // unset($row['fvf_section_id']);
-                // unset($row['fvf_section_name']);
-                // unset($row['imgup_flag']);
-                // unset($row['is_improvement']);
-                // unset($row['is_na']);
-                // unset($row['is_nc_hold']);
-                // unset($row['is_rnc']);
-                // unset($row['is_value']);
-                // unset($row['is_value_approved']);
-                // unset($row['is_value_approvedby']);
-                // unset($row['is_value_exit']);
-                // unset($row['location_id']);
-                // unset($row['location_latlong']);
-                // unset($row['marked_nc_type']);
-                // unset($row['monthyear']);
-                // unset($row['nc_secondary_users']);
-                // unset($row['open_url_status']);
-                // unset($row['question_repeat_id']);
-                // unset($row['reference_audit_id']);
-                // unset($row['task_accepted_date']);
-                // unset($row['task_assignedby_id']);
-                // unset($row['task_submitted_date']);
-                // unset($row['workflow_ncform_id']);
-                // unset($row['task_completion_date']);
-                // unset($row['workflow_type']);
-                // unset($row['created_date']);
-                $q_option_id = $row['question_option_id'] ?? null;
-
-                if (empty($q_option_id)) {
-                    // No option id -> fetch default
-                    $options_data = $this->get_options_data("");
-                    $merged = array_merge($row, $options_data);
-                    $data_to_insert[] = $merged;
+                if (empty($audit_data)) {
+                    // echo "No audit data for audit_id {$audit_id}\n";
+                    log_message('info', "FVF_Combined: No audit data for audit_id {$audit_id}");
+                    $i++;
                     continue;
                 }
 
-                // Try single option fetch; if multiple IDs detected (comma separated), use multiple fetch
-                if (strpos($q_option_id, ',') !== false) {
-                    //echo "multiple options: {$q_option_id}\n";
-                    log_message('info', "FVF_Combined: multiple options: {$q_option_id}");
-                    $options_list = $this->get_options_data_multiple($q_option_id);
+                $nc_audit_id = isset($audit_data[0]['nc_audit_id']) ? $audit_data[0]['nc_audit_id'] : null;
+                if (!empty($nc_audit_id)) {
+                    //echo "appending nc: {$nc_audit_id}\n";
+                    log_message('info',"FVF_Combined: appending nc: {$nc_audit_id}");
+                    $audit_ids[] = (int)$nc_audit_id;
+                }
 
-                    //@mitesh@17032026#FvfCombinedCheckboxAnsType-Option id should be passed in comma seperated only, instead of creating seperate row in fvf_combined
-                    /*
-                    //@mitesh@25032026 - Commented below lines of code
-                    if($row['question_type'] == 'Checkbox'){
-                        $optionIds = implode(',', array_column($options_list, 'question_option_id'));
-                        $row['question_option_id'] = $optionIds;
-                        $row['answer_option_value'] = $optionIds;
-                        $data_to_insert[] = $row;
+                $data_to_insert = [];
+
+                foreach ($audit_data as $row) {
+                    // unset($row['ans_workflow_id']);
+                    // unset($row['answer_nc_approvers']);
+                    // unset($row['answer_number_value']);
+                    // unset($row['closureform_audit_id']);
+                    // unset($row['fvf_main_ans_id']);
+                    // unset($row['fvf_main_audit_id']);
+                    // unset($row['fvf_main_field_id']);
+                    // unset($row['fvf_main_field_name']);
+                    // unset($row['fvf_main_field_option_id']);
+                    // unset($row['fvf_main_field_type']);
+                    // unset($row['fvf_main_form_id']);
+                    // unset($row['fvf_section_id']);
+                    // unset($row['fvf_section_name']);
+                    // unset($row['imgup_flag']);
+                    // unset($row['is_improvement']);
+                    // unset($row['is_na']);
+                    // unset($row['is_nc_hold']);
+                    // unset($row['is_rnc']);
+                    // unset($row['is_value']);
+                    // unset($row['is_value_approved']);
+                    // unset($row['is_value_approvedby']);
+                    // unset($row['is_value_exit']);
+                    // unset($row['location_id']);
+                    // unset($row['location_latlong']);
+                    // unset($row['marked_nc_type']);
+                    // unset($row['monthyear']);
+                    // unset($row['nc_secondary_users']);
+                    // unset($row['open_url_status']);
+                    // unset($row['question_repeat_id']);
+                    // unset($row['reference_audit_id']);
+                    // unset($row['task_accepted_date']);
+                    // unset($row['task_assignedby_id']);
+                    // unset($row['task_submitted_date']);
+                    // unset($row['workflow_ncform_id']);
+                    // unset($row['task_completion_date']);
+                    // unset($row['workflow_type']);
+                    // unset($row['created_date']);
+                    $q_option_id = $row['question_option_id'] ?? null;
+
+                    if (empty($q_option_id)) {
+                        // No option id -> fetch default
+                        $options_data = $this->get_options_data("");
+                        $merged = array_merge($row, $options_data);
+                        $data_to_insert[] = $merged;
+                        continue;
+                    }
+
+                    // Try single option fetch; if multiple IDs detected (comma separated), use multiple fetch
+                    if (strpos($q_option_id, ',') !== false) {
+                        //echo "multiple options: {$q_option_id}\n";
+                        log_message('info', "FVF_Combined: multiple options: {$q_option_id}");
+                        $options_list = $this->get_options_data_multiple($q_option_id);
+
+                        //@mitesh@17032026#FvfCombinedCheckboxAnsType-Option id should be passed in comma seperated only, instead of creating seperate row in fvf_combined
+                        /*
+                        //@mitesh@25032026 - Commented below lines of code
+                        if($row['question_type'] == 'Checkbox'){
+                            $optionIds = implode(',', array_column($options_list, 'question_option_id'));
+                            $row['question_option_id'] = $optionIds;
+                            $row['answer_option_value'] = $optionIds;
+                            $data_to_insert[] = $row;
+                        }
+                        else
+                        {
+                            foreach ($options_list as $opt) {
+                                $merged = array_merge($row, $opt);
+                                $data_to_insert[] = $merged;
+                            }
+                        }
+                        */
+                        foreach ($options_list as $opt) {
+                            $merged = array_merge($row, $opt);
+                            $merged['answer'] = $opt['opt_questionname'];//@mitesh@25032026#Answer should be same single and not in comma seperated and its value should be same as option id's value
+                            $merged['answer_option_value'] = $opt['question_option_id'];//@mitesh@25032026
+                            $data_to_insert[] = $merged;
+                        }
+                    } else {
+                        try {
+                            $options_data = $this->get_options_data($q_option_id);
+                            $merged = array_merge($row, $options_data);
+                            $data_to_insert[] = $merged;
+                        } catch (Exception $e) {
+                            // fallback to multiple
+                            //echo "Exception fetching option {$q_option_id}: {$e->getMessage()}\n";
+                            log_message('info', "FVF_Combined: Exception fetching option {$q_option_id}: {$e->getMessage()}");
+                            $options_list = $this->get_options_data_multiple($q_option_id);
+                            foreach ($options_list as $opt) {
+                                $merged = array_merge($row, $opt);
+                                $data_to_insert[] = $merged;
+                            }
+                        }
+                    }
+                }
+
+                // Merge shift data
+                foreach ($data_to_insert as &$d) {
+                    $company_id = $d['company_id'] ?? null;
+                    $shift_data = $this->get_shift_data($company_id);
+                    $created_at = $d['created_at'] ?? null;
+                    $d['called_from'] = 'product';//@mitesh@03042026
+                    $d['entry_date'] = date('Y-m-d H:i:s');//@mitesh@03042026
+                    
+                    if($created_at)
+                    {
+                        $convertedDate = date("Y-m-d",strtotime($created_at));
+                        $shift_list = $this->SitefunctionIot->get_shift_data($company_id,$convertedDate,CURRENT_DATETIME);
+                        if($shift_list)
+                        {
+                            $d['shift_id'] = $shift_list->shift_id;
+                            $d['shift_name'] = $shift_list->shift_name;
+                        }
                     }
                     else
                     {
-                        foreach ($options_list as $opt) {
-                            $merged = array_merge($row, $opt);
-                            $data_to_insert[] = $merged;
+                        $d['shift_id'] = null;
+                        $d['shift_name'] = null;
+                    }
+                    
+                    /*
+                    $matched_shift = null;
+                    // created_at may be string; try to parse
+                    $created_at = $d['created_at'] ?? null;
+                    $report_seconds = null;
+                    if (!empty($created_at)) {
+                        $t = strtotime($created_at);
+                        if ($t !== false) {
+                            $report_seconds = (int)date('H', $t) * 3600 + (int)date('i', $t) * 60 + (int)date('s', $t);
                         }
+                    }
+
+                    foreach ($shift_data as $shift) {
+
+                        $start = $this->time_to_seconds($shift['hour_start_time']);
+                        $end   = $this->time_to_seconds($shift['hour_end_time']);
+                        $t     = $report_seconds;
+
+                        // Shift crosses midnight
+                        if ($start > $end) {
+                            if ($t >= $start || $t <= $end) {
+                                $matched_shift = $shift;
+                                break;
+                            }
+                        }
+
+                        // Normal shift
+                        else {
+                            if ($t >= $start && $t <= $end) {
+                                $matched_shift = $shift;
+                                break;
+                            }
+                        }
+                    }
+
+
+                    if ($matched_shift) {
+                        $d['shift_id'] = $matched_shift['shift_id'];
+                        $d['shift_name'] = $matched_shift['shift_name'];
+                    } else {
+                        $d['shift_id'] = null;
+                        $d['shift_name'] = null;
                     }
                     */
-                    foreach ($options_list as $opt) {
-                        $merged = array_merge($row, $opt);
-                        $merged['answer'] = $opt['opt_questionname'];//@mitesh@25032026#Answer should be same single and not in comma seperated and its value should be same as option id's value
-                        $merged['answer_option_value'] = $opt['question_option_id'];//@mitesh@25032026
-                        $data_to_insert[] = $merged;
-                    }
-                } else {
-                    try {
-                        $options_data = $this->get_options_data($q_option_id);
-                        $merged = array_merge($row, $options_data);
-                        $data_to_insert[] = $merged;
-                    } catch (Exception $e) {
-                        // fallback to multiple
-                        //echo "Exception fetching option {$q_option_id}: {$e->getMessage()}\n";
-                        log_message('info', "FVF_Combined: Exception fetching option {$q_option_id}: {$e->getMessage()}");
-                        $options_list = $this->get_options_data_multiple($q_option_id);
-                        foreach ($options_list as $opt) {
-                            $merged = array_merge($row, $opt);
-                            $data_to_insert[] = $merged;
-                        }
-                    }
                 }
-            }
+                unset($d);
 
-            // Merge shift data
-            foreach ($data_to_insert as &$d) {
-                $company_id = $d['company_id'] ?? null;
-                $shift_data = $this->get_shift_data($company_id);
-                $created_at = $d['created_at'] ?? null;
-                $d['called_from'] = 'product';//@mitesh@03042026
-                $d['entry_date'] = date('Y-m-d H:i:s');//@mitesh@03042026
-                
-                if($created_at)
-                {
-                    $convertedDate = date("Y-m-d",strtotime($created_at));
-                    $shift_list = $this->SitefunctionIot->get_shift_data($company_id,$convertedDate,CURRENT_DATETIME);
-                    if($shift_list)
-                    {
-                        $d['shift_id'] = $shift_list->shift_id;
-                        $d['shift_name'] = $shift_list->shift_name;
-                    }
-                }
-                else
-                {
-                    $d['shift_id'] = null;
-                    $d['shift_name'] = null;
-                }
-                
+                // Debug print first few rows
                 /*
-                $matched_shift = null;
-                // created_at may be string; try to parse
-                $created_at = $d['created_at'] ?? null;
-                $report_seconds = null;
-                if (!empty($created_at)) {
-                    $t = strtotime($created_at);
-                    if ($t !== false) {
-                        $report_seconds = (int)date('H', $t) * 3600 + (int)date('i', $t) * 60 + (int)date('s', $t);
-                    }
-                }
-
-                foreach ($shift_data as $shift) {
-
-                    $start = $this->time_to_seconds($shift['hour_start_time']);
-                    $end   = $this->time_to_seconds($shift['hour_end_time']);
-                    $t     = $report_seconds;
-
-                    // Shift crosses midnight
-                    if ($start > $end) {
-                        if ($t >= $start || $t <= $end) {
-                            $matched_shift = $shift;
-                            break;
-                        }
-                    }
-
-                    // Normal shift
-                    else {
-                        if ($t >= $start && $t <= $end) {
-                            $matched_shift = $shift;
-                            break;
-                        }
-                    }
-                }
-
-
-                if ($matched_shift) {
-                    $d['shift_id'] = $matched_shift['shift_id'];
-                    $d['shift_name'] = $matched_shift['shift_name'];
-                } else {
-                    $d['shift_id'] = null;
-                    $d['shift_name'] = null;
+                foreach (array_slice($data_to_insert, 0, 5) as $r) {
+                    print_r($r);
                 }
                 */
+
+                $this->insert_fvf_combined_data($data_to_insert);
+
+                $i++;
             }
-            unset($d);
-
-            // Debug print first few rows
-            /*
-            foreach (array_slice($data_to_insert, 0, 5) as $r) {
-                print_r($r);
+            // ✅ Commit once everything is done
+            if ($this->db->trans_status() === FALSE) {
+                $this->db->trans_rollback();
+                log_message('error', 'FVF_Combined: Transaction failed');
+            } else {
+                $this->db->trans_commit();
             }
-            */
-
-            $this->insert_fvf_combined_data($data_to_insert);
-
-            $i++;
+        } catch (Exception $e) {
+            $this->db->trans_rollback();
+            log_message('error', 'FVF_Combined Exception: ' . $e->getMessage());
         }
     }
 
@@ -279,15 +292,9 @@ class ManageFvfCombined extends REST_Controller {
             // $fvfCombinedTable = "fvf_combined_product";
             $fvfCombinedTable = "fvf_combined";
 
-            $this->db->trans_start();
             $this->db->where('audit_id', $audit_id);
             $this->db->delete($fvfCombinedTable);
             $affected = $this->db->affected_rows();
-            $this->db->trans_complete();
-
-            if ($this->db->trans_status() === FALSE) {
-                throw new Exception('Failed to delete existing data');
-            }
 
             if ($affected === 0) {
                 //echo "No data found for audit_id: {$audit_id}\n";
@@ -663,13 +670,7 @@ class ManageFvfCombined extends REST_Controller {
         $batch_size = 500;
         $chunks = array_chunk($normalized, $batch_size);
         foreach ($chunks as $chunk) {
-            $this->db->trans_start();
             $this->db->insert_batch($fvfCombinedTable, $chunk);
-            $this->db->trans_complete();
-
-            if ($this->db->trans_status() === FALSE) {
-                throw new Exception('Insert batch failed');
-            }
             //echo "Inserted " . count($chunk) . " records successfully." . PHP_EOL;
             log_message('info', "FVF_Combined: Inserted " . count($chunk) . " records successfully.");
         }
