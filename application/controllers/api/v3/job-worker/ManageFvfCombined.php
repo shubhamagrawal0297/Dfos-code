@@ -49,6 +49,8 @@ class ManageFvfCombined extends REST_Controller {
             foreach ($chunks as $chunk) {
                 $auditIds = array_column($chunk, 'auditid1');
                 $this->process_audits($auditIds);
+
+                echo "Audit ID processed: " . $auditIds[0] . "<br>";
             }
 
             log_message('info', 'All missed audits processed successfully');
