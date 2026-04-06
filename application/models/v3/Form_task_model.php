@@ -150,7 +150,8 @@ Class Form_task_model extends CI_Model {
                 ans.answer_nc_approvers,
                 ans.closureform_audit_id,
                 ans.fvf_main_field_id as question_id,
-                a.process_cate_auditcolor
+                a.process_cate_auditcolor,
+                ans.rejection_remark
             FROM
                 form_via_form_main_audit_answers ans
            

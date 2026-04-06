@@ -261,6 +261,7 @@ class FormWebNcAuditApprovalController extends CI_Controller{
 
     public function formviaformApproveRejectAudit()
     {
+        $reject_remark = $this->input->post('reject_remark'); //@mitesh@06042026#RejectRemarkForNCAudit
         $ids = $this->input->post('approveAudit');
         $fvf_main_ans_id = implode(',', $ids);
         //print_r($fvf_main_ans_id);die;
@@ -279,7 +280,16 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             }
             $is_remark_checked = 2;
 
-            $post_data = array("fvf_main_ans_id"=>$fvf_main_ans_id,"nc_approve_status"=>$status,"nc_approver_remark"=>$nc_approver_remark,"user_id"=>$this->user_id,"sentForApproval"=>$sentForApproval,"is_remark_checked"=>$is_remark_checked);
+            $post_data = array(
+                "fvf_main_ans_id"=>$fvf_main_ans_id,
+                "nc_approve_status"=>$status,
+                "nc_approver_remark"=>$nc_approver_remark,
+                "user_id"=>$this->user_id,
+                "sentForApproval"=>$sentForApproval,
+                "is_remark_checked"=>$is_remark_checked,
+                "rejection_remark"=>$reject_remark //@mitesh@06042026#RejectRemarkForNCAudit
+            );
+
             $url  = site_url()."api/v2/formviaform/task/nc-approve-submit";
             $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
             if($api_response && $api_response->status == "error"){

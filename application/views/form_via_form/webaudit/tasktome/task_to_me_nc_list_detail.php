@@ -215,6 +215,7 @@
 						<tbody>
 							<?php $i = 1;
 							foreach ($nc_list as $data) : //echo "<pre>"; print_r($data);
+								$rejection_remark = ""; //@mitesh@06042026#RejectRemarkForNCAudit
 								//$approvers_array = explode(',', $data->fvf_nc_approvers);
 
 								//@gunjan@25062024-Add is_remak_checked column on basis of main ans id
@@ -333,6 +334,7 @@
 									{
 										$approveStatus = 'Reject';
 										$approveStatusbackgroundColor = '#f4516c';
+										$rejection_remark = $data->rejection_remark;//@mitesh@06042026#RejectRemarkForNCAudit
 									}
 									//@end
 									?>
@@ -348,6 +350,10 @@
 
 									<td style="background-color: <?= $approveStatusbackgroundColor; ?>; color: black;">
 										<?= $approveStatus; ?>
+										<?php if($rejection_remark != "") { //@mitesh@06042026#RejectRemarkForNCAudit ?>
+											<br>
+											<small>Remark : <?= $rejection_remark; ?></small>
+										<?php } ?>
 									</td>
 									<!-- @end -->
 								</tr>
