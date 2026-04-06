@@ -241,12 +241,12 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                     <tr>
                        
                         <th>TICKET NO </th>
-                        <th>NAME</th>
+                        <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
+                        <!-- <th>NAME</th> -->
                         <th>SUBJECT</th>
                         <!-- <th>TYPE</th> -->
                         <th>MODULE</th>
                         <th>REMARK</th>
-                        <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
                         <th>IMAGE</th>
                         <th>STATUS</th>
                         <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
@@ -484,11 +484,11 @@ $this->load->view("layout/image_preview");
             'deferRender': true,
             'columns': [
                 { data: 'service_ticket_no'},
-                { data: 'raised_by'},
+                { data: 'user_name'},
+                // { data: 'raised_by'},
                 { data: 'service_subject'},
                 { data: 'module_name'},
                 { data: 'service_remark'},
-                { data: 'user_name'},
                 { 
                     data: null, title: 'IMAGE',
                     render: function(data, type, detail, meta) {
@@ -570,10 +570,10 @@ $this->load->view("layout/image_preview");
                     title: 'ACTION',
                     visible: "<?= $isActionAvailable ? true : false ?>",
                     render: function (data, type, detail, meta) {
-
+                        var escalatemsg = "'Are you sure you want to escalate this ticket?'";
                         var html_action = '';
                         if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
                         }
 
                         if (detail.status == 1) {

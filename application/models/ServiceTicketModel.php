@@ -159,7 +159,7 @@ Class ServiceTicketModel extends CI_Model
 
 		$result = $res->result();
 		$data = array();
-		$current_time = time(); // @maulik@15102024 - ## check if ticket is 48 hours old or not.
+		
 		foreach($result as $value):
 
 			// @Nilesh@30032026##show rating button if user raised ticket
@@ -170,16 +170,16 @@ Class ServiceTicketModel extends CI_Model
 			// end@Nilesh
 
 			$value->raised_by = $arg['name'];
-			// @maulik@15102024 - ## Check if the ticket is pending and more than 48 hours old
+			// @Nilesh@06042026 - ## Check if the ticket is pending and more than 752 hours old
+			$current_time = strtotime(CURRENT_DATETIME); 
 			$created_time = strtotime($value->created_at);
 			$time_diff = ($current_time - $created_time) / 3600; // Calculate time difference in hours
-	
-			// Add 'is_escalation_show = 1' if ticket is created more than 48 hours ago and status is still pending and escation mail is not send
+			// Add 'is_escalation_show = 1' if ticket is created more than 72 hours ago and status is still pending and escation mail is not send
 			$value->is_escalation_show = 0;
-			if($value->status == 1 && $time_diff >= 48 && $value->is_escalation_send == 0) {
+			if($value->status == 1 && $time_diff >= 72 && $value->is_escalation_send == 0 && $value->user_id == $arg['user_id']) {
 				$value->is_escalation_show = 1;
 			}
-			// end @maulik
+			// end @nilesh
             if($value->closed_by):
                 $closed_user = $this->User->getUserdataFromId($value->closed_by);
                 $value->closed_by = $closed_user->name ?? "";

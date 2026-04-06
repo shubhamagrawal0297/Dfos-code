@@ -360,4 +360,11 @@ class TicketController extends CI_Controller
         $this->session->set_flashdata('success', 'Thank you for your feedback!');
         redirect('admin/raise/ticket');
     }
+
+    public function viewTemplete($ticket_id){
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        // echo $this->db->last_query();
+        // echo "<pre>"; print_r($ticket_details);exit;
+        $this->load->view('emailtemplate/escalation_email_view',['ticket_details'=>$ticket_details]);
+    }
 }

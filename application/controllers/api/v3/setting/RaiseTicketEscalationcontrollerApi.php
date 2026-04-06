@@ -69,16 +69,17 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
         ];
         
         // Load the email content from the view
-        $message = $this->load->view('emailtemplate/escalation_email_view', $email_data, TRUE);
+        // $message = $this->load->view('emailtemplate/escalation_email_view', $email_data, TRUE);
+        $message = $this->load->view('emailtemplate/escalation_email_view', ['ticket_details'=>$ticket_details], TRUE);
 
         // Send email to support team
         $email = 'support@designx.in';
-        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai']; //@maulik@15102024 - ##add cc mails
 
         // Prepare the email arguments
         $arg_mail = (object) [
             'email'     => $email,
-            'subject'   => "Pending Ticket Action Required",
+            'subject'   => "Escalation: Pending Ticket(s) Requiring Immediate Attention",
             'message'   => $message,
             'cc'        => $cc
         ];
