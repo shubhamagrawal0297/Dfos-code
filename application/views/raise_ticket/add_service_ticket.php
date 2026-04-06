@@ -436,168 +436,174 @@ $this->load->view("layout/image_preview");
     $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
     $('#todate').attr('value', end.format('MM/DD/YYYY'));
     
-    functionReportDrow();
+    $(document).ready(function() {
 
-    $('.applydatefilter').click(function(){
         functionReportDrow();
-    });
 
-    function functionReportDrow(){
-        $('#sample_1').DataTable().clear().destroy();
-        $('#sample_1').dataTable({
-            order: [],
-            dom: 'fBrtlip',
-            scrollX: true,
-            buttons: [
-                //'excel'
-                {
-                    extend: 'excelHtml5',
-                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                    titleAttr: 'Excel',
-                    exportOptions: {
-                        columns: ':lt(14)',  
-                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
-                    }
-                },
-            ],
-            "language": {
-                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-                "searchPlaceholder": "Search",
-                "lengthMenu": '_MENU_ items per page',
-                "info": '_START_ - _END_ of _TOTAL_ items',
-            },
-            pageLength: 10,
-            "lengthMenu": [ 10, 50 , 100 , 200 , 500 ],
-            "bSort":false,
-            'processing': true,
-            'serverSide': true,
-            "ordering": false,
-            'serverMethod': 'post',
-            'ajax': {
-                'url': site_url + 'admin/TicketController/listFilter',
-                'data': function(data) {
-                    data.fromdate = $('input[name=fromdate').val();
-                    data.todate = $('input[name=todate]').val();
-                },
+        $('.applydatefilter').click(function(){
+            functionReportDrow();
+        });
 
-            },
-            'deferRender': true,
-            'columns': [
-                { data: 'service_ticket_no'},
-                { data: 'user_name'},
-                // { data: 'raised_by'},
-                { data: 'service_subject'},
-                { data: 'module_name'},
-                { data: 'service_remark'},
-                { 
-                    data: null, title: 'IMAGE',
-                    render: function(data, type, detail, meta) {
-                        if (detail.service_image && Array.isArray(detail.service_image)) {
-                            // Generate HTML for each image
-                            return detail.service_image.map(url => 
-                                //@mitesh@02062025#RaiseTicketImagePreview
-                                `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
-                            ).join('');
+        function functionReportDrow(){
+            var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
+            var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+            $('#sample_1').DataTable().clear().destroy();
+            $('#sample_1').dataTable({
+                order: [],
+                dom: 'fBrtlip',
+                scrollX: true,
+                buttons: [
+                    //'excel'
+                    {
+                        extend: 'excelHtml5',
+                        text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                        titleAttr: 'Excel',
+                        exportOptions: {
+                            columns: ':lt(14)',  
+                            //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
                         }
-                        return ''; // Fallback if no images are available
                     },
-                    createdCell: function(td, cellData, rowData, row, col) {
-                        if (rowData.service_image && Array.isArray(rowData.service_image) && rowData.service_image.length > 0) {
-                            $(td).addClass('image-cell'); // Add the custom class only if images exist
-                        }
-                    }
-                    
+                ],
+                "language": {
+                    "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                    "searchPlaceholder": "Search",
+                    "lengthMenu": '_MENU_ items per page',
+                    "info": '_START_ - _END_ of _TOTAL_ items',
                 },
-                // { data: 'status_name'},
-                { 
-                    data: null, // title: 'CLOSURE ATTACHMENT',
-                    render: function(data, type, detail, meta) {
-                        var html_action = '';
-                        if(detail.status_name == 'Pending'){
-                            html_action += ``;
-                            html_action += `<button type="button" class="btn btn-status planned-color">Pending</button>`;
-                        }
-                        if(detail.status_name == 'Completed'){
-                            html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Closed</button>`;
-                        }
-                        return html_action;
-                    },
-                },
-                { data: 'issue_related_to'},
-                { data: 'closed_remark'},
-                { 
-                    data: null, title: 'CLOSURE ATTACHMENT',
-                    render: function(data, type, detail, meta) {
-                        if(detail.issue_attachment){
-                            //@mitesh@02062025#RaiseTicketImagePreview
-                            return `<img onclick="showDetails('${detail.issue_attachment}')"  src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
-                        }
-                        return '';
+                pageLength: 10,
+                "lengthMenu": [ 10, 50 , 100 , 200 , 500 ],
+                "bSort":false,
+                'processing': true,
+                'serverSide': true,
+                "ordering": false,
+                'serverMethod': 'post',
+                'ajax': {
+                    'url': site_url + 'admin/TicketController/listFilter',
+                    'data': function(data) {
+                        data.fromdate = $('input[name=fromdate').val();
+                        data.todate = $('input[name=todate]').val();
+                        data[csrf_name] = csrf_token;
                     },
 
                 },
-                { data: 'created_at'},
-                { data: 'closed_at'},
-                {
-                    data:'',
-                    class:'text-center',
-                    title: 'Feedback',
-                     render: function (data, type, detail, meta) {
-
-                        var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
-                        var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
-
-                        var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
-
-                        var html_action = '';
-                       
-                        if (detail.status == 2 && show_rating == true) {
-                            html_action = `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
+                'deferRender': true,
+                'columns': [
+                    { data: 'service_ticket_no'},
+                    { data: 'user_name'},
+                    // { data: 'raised_by'},
+                    { data: 'service_subject'},
+                    { data: 'module_name'},
+                    { data: 'service_remark'},
+                    { 
+                        data: null, title: 'IMAGE',
+                        render: function(data, type, detail, meta) {
+                            if (detail.service_image && Array.isArray(detail.service_image)) {
+                                // Generate HTML for each image
+                                return detail.service_image.map(url => 
+                                    //@mitesh@02062025#RaiseTicketImagePreview
+                                    `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
+                                ).join('');
+                            }
+                            return ''; // Fallback if no images are available
+                        },
+                        createdCell: function(td, cellData, rowData, row, col) {
+                            if (rowData.service_image && Array.isArray(rowData.service_image) && rowData.service_image.length > 0) {
+                                $(td).addClass('image-cell'); // Add the custom class only if images exist
+                            }
                         }
-                        if (detail.status == 3 && show_rating == true) {
-
-                            html_action = `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
-                        }
-
-                        return html_action;
                         
                     },
-
-                },
-                {
-                    data:'',
-                    class:'text-center',
-                    title: 'ACTION',
-                    visible: "<?= $isActionAvailable ? true : false ?>",
-                    render: function (data, type, detail, meta) {
-                        var escalatemsg = "'Are you sure you want to escalate this ticket?'";
-                        var html_action = '';
-                        if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
-                        }
-
-                        if (detail.status == 1) {
-                            html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
-                        }
-                        if (detail.status == 1) {
-                            return '\
-                                <div class="dropdown">\
-                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                        <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                                    </a>\
-                                    <div class="dropdown-menu dropdown-menu-right">\
-                                        '+html_action+'\
-                                    </div>\
-                                </div>\
-                            ';
-                        }else{
-                            return '';
-                        }
+                    // { data: 'status_name'},
+                    { 
+                        data: null, // title: 'CLOSURE ATTACHMENT',
+                        render: function(data, type, detail, meta) {
+                            var html_action = '';
+                            if(detail.status_name == 'Pending'){
+                                html_action += ``;
+                                html_action += `<button type="button" class="btn btn-status planned-color">Pending</button>`;
+                            }
+                            if(detail.status_name == 'Completed'){
+                                html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Closed</button>`;
+                            }
+                            return html_action;
+                        },
                     },
-                }
-            ],
-        });
-    }
+                    { data: 'issue_related_to'},
+                    { data: 'closed_remark'},
+                    { 
+                        data: null, title: 'CLOSURE ATTACHMENT',
+                        render: function(data, type, detail, meta) {
+                            if(detail.issue_attachment){
+                                //@mitesh@02062025#RaiseTicketImagePreview
+                                return `<img onclick="showDetails('${detail.issue_attachment}')"  src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
+                            }
+                            return '';
+                        },
+
+                    },
+                    { data: 'created_at'},
+                    { data: 'closed_at'},
+                    {
+                        data:'',
+                        class:'text-center',
+                        title: 'Feedback',
+                        render: function (data, type, detail, meta) {
+
+                            var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
+                            var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
+
+                            var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
+
+                            var html_action = '';
+                        
+                            if (detail.status == 2 && show_rating == true) {
+                                html_action = `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
+                            }
+                            if (detail.status == 3 && show_rating == true) {
+
+                                html_action = `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
+                            }
+
+                            return html_action;
+                            
+                        },
+
+                    },
+                    {
+                        data:'',
+                        class:'text-center',
+                        title: 'ACTION',
+                        visible: "<?= $isActionAvailable ? true : false ?>",
+                        render: function (data, type, detail, meta) {
+                            var escalatemsg = "'Are you sure you want to escalate this ticket?'";
+                            var html_action = '';
+                            if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
+                                html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
+                            }
+
+                            if (detail.status == 1) {
+                                html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
+                            }
+                            if (detail.status == 1) {
+                                return '\
+                                    <div class="dropdown">\
+                                        <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                        </a>\
+                                        <div class="dropdown-menu dropdown-menu-right">\
+                                            '+html_action+'\
+                                        </div>\
+                                    </div>\
+                                ';
+                            }else{
+                                return '';
+                            }
+                        },
+                    }
+                ],
+            });
+        }
+    });
 </script>
 <script>
 function resetForm() {
