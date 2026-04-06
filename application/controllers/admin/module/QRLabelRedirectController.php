@@ -128,30 +128,72 @@ class QRLabelRedirectController extends CI_Controller
 
     #@Nilesh@20112025# qrlable file upload and create url from uploaded file
     public function qrLabelFileUpload(){
-        // echo "hellooo.....";
         $this->db->where('company_id', $this->company_id);
-        $this->db->order_by('qr_label_id', 'asc');
+        $this->db->order_by('qr_label_id', 'DESC');
         $data['data_list'] = $this->db->get('qr_label_upload')->result();
         $data['active_report'] = 'qr-label';
         $this->load->view("module/module_new/qrlabel_file_upload",$data);
     }
     public function qrLabelStore(){
 
-        if(isset($_FILES['qr_label_file']) && $_FILES['qr_label_file'] !='' && $_FILES['qr_label_file']['name'] !='')
-        {
-            $qr_file_name = $this->input->post('qr_file_name');
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."/qr_label/";
-            $dataArray['qr_label_file'] = $this->ImageUpload->file_upload($upload_path,'qr_label_file');
-            $dataArray['company_id'] = $this->company_id;
-            $dataArray['qr_file_name'] = $qr_file_name ?? "";
-            $dataArray['created_at'] = CURRENT_DATETIME;
-            $dataArray['updated_at'] = CURRENT_DATETIME;
-            $this->SitefunctionIot->insertData("qr_label_upload",$dataArray);
-            $this->session->set_flashdata('success', 'Inserted succesfully.');
-        }else{
-            $this->session->set_flashdata('error', 'please complete all fields.');
+        $qr_label_url = $this->input->post('qr_label_url');
+        $qr_file_name = $this->input->post('qr_file_name');
+        $qr_file_type = $this->input->post('qr_file_type');
+
+        // 1. Check if a file was actually uploaded
+        $file_uploaded = (isset($_FILES['qr_label_file']) && $_FILES['qr_label_file']['name'] != '');
+
+        // 2. Check if a URL was provided
+        $url_provided = !empty(trim($qr_label_url));
+
+        // 3. Validation: If neither is provided, throw an error
+        if (!$file_uploaded && !$url_provided) {
+            $this->session->set_flashdata('error', 'Please provide either a QR Label File or a URL.');
+            redirect($_SERVER['HTTP_REFERER']); // Or return to view
         }
+
+        // 4. Proceed with Data Preparation
+        $dataArray = array(
+            'company_id'    => $this->company_id,
+            'qr_file_name'  => $qr_file_name ?? "",
+            'qr_label_url'  => $qr_label_url ?? "",
+            'qr_label_type' => $qr_file_type ?? "file",
+            'created_at'    => CURRENT_DATETIME,
+            'updated_at'    => CURRENT_DATETIME
+        );
+
+        // 5. Handle File Upload only if it exists
+        if ($file_uploaded) {
+            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "/qr_label/";
+            $uploaded_file_name = $this->ImageUpload->file_upload($upload_path, 'qr_label_file');
+            
+            if ($uploaded_file_name) {
+                $dataArray['qr_label_file'] = $uploaded_file_name;
+            }
+        }
+
+        // 6. Insert Data
+        $this->SitefunctionIot->insertData("qr_label_upload", $dataArray);
+        $this->session->set_flashdata('success', 'Information saved successfully.');
+
         redirect($_SERVER['HTTP_REFERER'],'refresh'); 
+
+        // if(isset($_FILES['qr_label_file']) && $_FILES['qr_label_file'] !='' && $_FILES['qr_label_file']['name'] !='')
+        // {
+            
+        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."/qr_label/";
+        //     $dataArray['qr_label_file'] = $this->ImageUpload->file_upload($upload_path,'qr_label_file');
+        //     $dataArray['company_id'] = $this->company_id;
+        //     $dataArray['qr_file_name'] = $qr_file_name ?? "";
+        //     $dataArray['qr_label_url'] = $qr_label_url ?? "";
+        //     $dataArray['created_at'] = CURRENT_DATETIME;
+        //     $dataArray['updated_at'] = CURRENT_DATETIME;
+        //     $this->SitefunctionIot->insertData("qr_label_upload",$dataArray);
+        //     $this->session->set_flashdata('success', 'Inserted succesfully.');
+        // }else{
+        //     $this->session->set_flashdata('error', 'please complete all fields.');
+        // }
+        
     }
 
     public function deleteQrLabelFile($id){
@@ -162,5 +204,11 @@ class QRLabelRedirectController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }
     #end
+    // @Nilesh@02042026##qr-label iframe view
+    public function qrLabelIFrameeView($qr_label,$qr_label_id){
+        $qr_label_data = $this->SitefunctionIot->get_data_by_id("qr_label_upload","qr_label_id",$qr_label_id,"*",array(),"","","","row");
+        $this->load->view("module/module_new/qrlabel_iframe",['qr_data'=>$qr_label_data]);
+    }
+    // end@Nilesh
 }
 ?>
