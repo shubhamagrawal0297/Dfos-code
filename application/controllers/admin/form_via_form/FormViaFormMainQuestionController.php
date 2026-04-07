@@ -6779,7 +6779,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
 
                         if ($currentProcessName != $processName) {
-                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id,false,"",true,"Mark section as NA");
                         }
 
                         $question_1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_1) . $row)->getFormattedValue() ?? '');
@@ -8136,7 +8136,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     //@end
 
-    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "")
+    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "", $isSectionNa = false, $sectionNaLabel= "")
     {
         $processName = trim($processName);
 
@@ -8160,6 +8160,11 @@ class FormViaFormMainQuestionController extends CI_Controller
             if($isRepeatSection){
                 $insertSection['is_repeat_section'] = 1;
                 $insertSection['is_repeat_label'] = $repeatSectionLabel;
+            }
+
+            if($isSectionNa){
+                $insertSection['is_section_na'] = 1;
+                $insertSection['section_na_label'] = $sectionNaLabel;
             }
 
             $sectionID = $this->Sitefunction->insertData(
