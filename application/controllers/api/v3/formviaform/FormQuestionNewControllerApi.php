@@ -277,6 +277,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $form_unique_number = $auditData->form_unique_number; //@kiran@11072023 - Section wise audit Watermark pass form-unique-number
             endif;
 
+            //@kiran@26032026 - FR - Dynamic Question Info. for Sec Forms - API
+            $mainAuditData = null;
+            if($linked_mainaudit_id){
+                $mainAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", array("fvf_main_audit_id" => $linked_mainaudit_id), "fvf_main_audit_id,dynamic_question_info");
+            }
+            //end@kiran@26032026
+
             $data = [];
 
             //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
@@ -425,6 +432,21 @@ class FormQuestionNewControllerApi extends REST_Controller
                                 $answerData->user_id = $user_id;
                             }
                             //end
+
+                            //@kiran@02042026#multiuserResponsiblitykiran
+                            $answerData->selected_department = null;
+                            if($question->is_department_wise_nc == 1 && $answerData->is_nc_marked == 1 && $answerData->workflow_userids && $answerData->workflow_type == 6){
+                                $user_selected_wf = explode(',',$answerData->workflow_userids);
+                                $this->db->select('department');
+                                $this->db->where_in('user_id', $user_selected_wf);
+                                $this->db->where('deleted_at', 0);
+                                $this->db->limit(1);
+                                $res = $this->db->get('users')->row();
+                                if($res){
+                                    $answerData->selected_department = $res->department ? $res->department : 'NA'; //NA if department not found
+                                }
+                            }
+                            //end@kiran@
                             
                             $question->answer_object = $this->getAuditCloneData($answerData);
 
@@ -628,6 +650,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
 
                     $question->is_future_time = $question->is_future_time; //@bhavesh@06022026#FutureTimeSelection
+
+                    //@kiran@26032026 - FR - Dynamic Question Info. for Sec Forms - API
+                    $question->dynamic_question_info = null;
+                    if($question->is_info_display_view == 1 && $mainAuditData && $mainAuditData->dynamic_question_info){
+                        $question->dynamic_question_info = $mainAuditData->dynamic_question_info;
+                    }
+                    //end@kiran@26032026
                     
                     $questionArray[] = $question;
                 }
@@ -1060,7 +1089,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
         //@kiran@22-08-2023 New action-node workflow
         $workflow_data = null;
-        if ($answerData->workflow_type):
+        if ($answerData->workflow_type && $answerData->workflow_type != 6): //@kiran@01042026#multiuserResponsiblitykiran
             $workflow_data = (object)array(
                 "workflow_type" => (int)$answerData->workflow_type,
                 "workflow_ncform_id" => $answerData->workflow_ncform_id,

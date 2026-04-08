@@ -2866,7 +2866,8 @@ if ($audit_data->is_nc_marked){
         var users = allUsers.filter(function(user) {
             return user.department == (department == 'NA' ? '' : department);
         });
-        var options = '<option value="">--- Select Responsbility ---</option>';
+        // var options = '<option value="" disabled>--- Select Responsbility ---</option>'; //@mitesh@07042026 - Line commnted and let initial value of option set as blank so it cannot get selected when user select only one value
+        var options = '';
         if(isMultiNcUserSelection == 1) {
             options += '<option value="0">All</option>';
         }
@@ -2902,7 +2903,7 @@ if ($audit_data->is_nc_marked){
         //console.log(workflow_userids.join(','));
         if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
             $('#workflow_userids').val(workflow_userids.join(','));
-            $('#workflow_type').val(1);
+            $('#workflow_type').val(6); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
         } else {
             $('#workflow_userids').val('');
         }

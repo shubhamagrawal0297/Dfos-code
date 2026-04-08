@@ -108,7 +108,9 @@
             'show_save_as_draft' => isset($show_save_as_draft) ? $show_save_as_draft : false,
             'question_count' => $question_count,
             // Add any other variables used in the question loop
-            'department_list' => $departments
+            'department_list' => $departments,
+            'selected_department' => isset($value->answer_object->selected_department) ? trim($value->answer_object->selected_department): "", //@kiran@02042026#multiuserResponsiblitykiran
+            'selected_workflow_userids' => isset($value->answer_object->workflow_userids) ? trim($value->answer_object->workflow_userids): "", //@kiran@02042026#multiuserResponsiblitykiran
         ];
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_question_item', $question_data);
         //end@kiran
@@ -157,7 +159,7 @@
 
 <!-- @bhavesh@16032026 @departmentwise @nc - always define this function regardless of isNotAudited flag -->
 <script>
-    function getTaskUsersByDepartment(element) {
+    /*function getTaskUsersByDepartment_02042026(element) {
         var questionId = element.getAttribute('question_id');
         var selectedDepartment = element.value;
         // Parse uniqueSectionCount and uniqueQuestionCount from element id
@@ -194,8 +196,6 @@
             });
         }
     }
-
-
     document.addEventListener('DOMContentLoaded', function() {
         $(document).on('change', 'select[name^="task_responsibility_multi_user"]', function() {
             // Guard: skip if we triggered this ourselves to avoid infinite loop
@@ -212,14 +212,13 @@
             // now want to pass comma separated value of allUserValues to workflow_userids
             var workflowUserIds = vals.join(',');
             $("#" + workflowId).val(workflowUserIds);
-            $("#" + workflowType).val('1');
+            $("#" + workflowType).val('6'); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
 
             if (vals.indexOf('0') !== -1) {
                 selectAllUsers(this);
             }
         });
     });
-
     function selectAllUsers(element) {
         // Collect all real user values (exclude the "All" placeholder value "0")
         var allUserValues = [];
@@ -243,7 +242,137 @@
         // now want to pass comma separated value of allUserValues to workflow_userids
         var workflowUserIds = allUserValues.join(',');
         $("#" + workflowId).val(workflowUserIds);
-        $("#" + workflowType).val('1');
+        $("#" + workflowType).val('6'); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
         $("#" + workflowId).trigger("change");
+    }*/
+
+    //@kiran@02042026#multiuserResponsiblitykiran
+    function getTaskUsersByDepartment(element) {
+        var questionId = element.getAttribute('question_id');
+        var selectedDepartment = element.value;
+        var idParts = element.id.split('_');
+        var uniqueSectionCount = idParts[idParts.length - 2];
+        var uniqueQuestionCount = idParts[idParts.length - 1];
+        var idValue = questionId + '_' + uniqueSectionCount + '_' + uniqueQuestionCount;
+        var taskResponsibilitySelect = document.getElementById('select_task_responsibility_id_' + idValue);
+        if (!taskResponsibilitySelect) return;
+        
+        // Store the selected user IDs from department select
+        var selectedUserIds = element.getAttribute('data-selected-userids');
+        if (selectedUserIds) {
+            selectedUserIds = selectedUserIds.split(',');
+        }
+        
+        // Clear and rebuild options
+        if (element.getAttribute('data-multi-user-nc') == 1) {
+            taskResponsibilitySelect.setAttribute('multiple', 'multiple');
+            taskResponsibilitySelect.innerHTML = '<option value="0">All</option>';
+        } else {
+            taskResponsibilitySelect.removeAttribute('multiple');
+            taskResponsibilitySelect.innerHTML = '<option value="" selected disabled>Select Task Responsibility</option>';
+        }
+
+        if (selectedDepartment) {
+            var allUsers = <?= json_encode($responsibility_list); ?>;
+            var filteredUsers = allUsers.filter(function(user) {
+                return user.department == (selectedDepartment == 'NA' ? '' : selectedDepartment);
+            });
+
+            filteredUsers.forEach(function(user) {
+                var optionElement = document.createElement('option');
+                optionElement.value = user.user_id;
+                optionElement.textContent = user.name;
+                if (selectedUserIds && selectedUserIds.indexOf(user.user_id.toString()) !== -1) {
+                    optionElement.selected = true;  
+                }
+                taskResponsibilitySelect.appendChild(optionElement);
+            });
+        }
+        
+        // Destroy and reinitialize Select2
+        if ($(taskResponsibilitySelect).hasClass('select2-hidden-accessible')) {
+            $(taskResponsibilitySelect).select2('destroy');
+        }
+        
+        // Reinitialize Select2
+        $(taskResponsibilitySelect).select2({
+            width: '100%',
+            placeholder: 'Task Responsibility'
+        });
+        
+        // Set the selected values after reinitialization
+        if (selectedDepartment && selectedUserIds && selectedUserIds.length > 0) {
+            var valuesToSelect = [];
+            for (var i = 0; i < taskResponsibilitySelect.options.length; i++) {
+                if (taskResponsibilitySelect.options[i].selected) {
+                    valuesToSelect.push(taskResponsibilitySelect.options[i].value);
+                }
+            }
+            $(taskResponsibilitySelect).val(valuesToSelect).trigger('change');
+        }
+
+        // Update workflow fields
+        if(selectedUserIds && selectedUserIds.length > 0){
+            var workflowUserIds = selectedUserIds.join(',');
+            $("#workflow_userids_" + idValue).val(workflowUserIds);
+            $("#workflow_type_" + idValue).val('6');
+        }
+        
     }
+    document.addEventListener('DOMContentLoaded', function() {
+        // Use event delegation for dynamically created elements
+        $(document).on('change', 'select[id^="select_task_responsibility_id_"]', function() {
+            // Guard: skip if we triggered this ourselves to avoid infinite loop
+            if (this._selectingAll) return;
+
+            var vals = $(this).val() || [];
+            // val() returns array for multi-select, string for single — normalise
+            if (!Array.isArray(vals)) vals = [vals];
+
+            // Get the base ID
+            var id = this.getAttribute('id');
+            
+            // Update workflow fields
+            var workflowId = id.replace('select_task_responsibility_id', 'workflow_userids');
+            var workflowType = id.replace('select_task_responsibility_id', 'workflow_type');
+            
+            // Pass comma separated value of all selected values to workflow_userids
+            var workflowUserIds = vals.join(',');
+            $("#" + workflowId).val(workflowUserIds);
+            $("#" + workflowType).val('6');
+            
+            // Handle "All" selection
+            if (vals.indexOf('0') !== -1) {
+                selectAllUsers(this);
+            }
+        });
+    });
+    function selectAllUsers(element) {
+        // Collect all real user values (exclude the "All" placeholder value "0")
+        var allUserValues = [];
+        for (var i = 0; i < element.options.length; i++) {
+            if (element.options[i].value !== '0') {
+                allUserValues.push(element.options[i].value);
+            }
+        }
+        
+        // Guard flag prevents our change handler from re-entering
+        element._selectingAll = true;
+        
+        // Use Select2 to set all values
+        $(element).val(allUserValues).trigger('change');
+        
+        element._selectingAll = false;
+        
+        // Update workflow fields
+        var id = element.getAttribute('id');
+        var workflowId = id.replace('select_task_responsibility_id', 'workflow_userids');
+        var workflowType = id.replace('select_task_responsibility_id', 'workflow_type');
+        var workflowUserIds = allUserValues.join(',');
+        
+        $("#" + workflowId).val(workflowUserIds);
+        $("#" + workflowType).val('6');
+    }
+    //end@kiran@02042026
+
 </script>
