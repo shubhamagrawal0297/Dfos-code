@@ -2892,7 +2892,7 @@ if ($audit_data->is_nc_marked){
                 }
             });
             this._selectingAll = true;
-            // $(this).val(allUserValues).trigger('change');//Commented by @mitesh@07042026
+            $(this).val(allUserValues).trigger('change');//Commented by @mitesh@07042026
             this._selectingAll = false;
             selectedUsers = allUserValues;
         }
