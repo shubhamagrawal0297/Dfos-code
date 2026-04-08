@@ -2249,8 +2249,6 @@ if ($audit_data->is_nc_marked){
             }
             ?>
             $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
-            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').show();
-            $('#AnswerRemarkDiv').show();
             $('#is_nc_marked').val(1);
             checkNCworkflow(question_id, 1,"A");
             
@@ -2908,6 +2906,14 @@ if ($audit_data->is_nc_marked){
                 $('#workflow_type').val(6); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
             } else {
                 $('#workflow_userids').val('');
+            }
+        }
+        else
+        {
+            let selectedElement = $(this).attr('name');
+            if(selectedElement == 'task_responsibility_id')
+            {
+                $("select[name=task_responsibility_id_workflow]").val("");
             }
         }
     });
