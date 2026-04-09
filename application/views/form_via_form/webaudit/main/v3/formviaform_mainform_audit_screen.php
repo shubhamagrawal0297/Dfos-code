@@ -437,6 +437,14 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                         <div class="col-md-6 col-sm-12 pl-0 pr-0">
                                             <?php if(!$is_open_url) { ?>
                                                 <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button>
+                                                <?php
+                                                if($main_form_data->is_section_wise_audit == 1 && $fvf_main_audit_id)
+                                                { //@mitesh@09042026#preview-all-sections
+                                                ?>
+                                                    <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-warning mb-2 hide-on-mobile btn-custom-dg" id="btnPreviewAll" >Preview All</button>
+                                                <?php 
+                                                } 
+                                                ?>
                                             <?php } ?>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
@@ -4057,6 +4065,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 </script>
+<!-- //@mitesh@09042026#preview-all-sections -->
+<script>
+    $(document).on('click', '#btnPreviewAll', function() {
+        let fvf_main_audit_id = "<?= $fvf_main_audit_id ?>";
+        let fvf_main_form_id = "<?= $fvf_main_form_id ?>";
+        $.ajax({
+            url: "<?= base_url('admin/web/formviaform/main/form/preview-all') ?>",
+            type: "POST",
+            data: { 
+                fvf_main_audit_id: fvf_main_audit_id,
+                fvf_main_form_id: fvf_main_form_id
+            },
+            success: function(response) {
+                response = JSON.parse(response);
+                if(response.status){
+                    $('#previewContent').html(response.view);
+                    $('#previewModal').modal('show');
+                }
+            }
+        });
+    });
+</script>
+<!-- //end@mitesh@09042026#preview-all-sections -->
 
 <?php
 //JS code for setup infra

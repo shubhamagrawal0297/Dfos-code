@@ -4020,6 +4020,8 @@ $route['api/v2/service/ticket/data'] = 'api/v2/ServiceTicketApiController/servic
 $route['admin/raise/ticket/feedback'] = 'admin/TicketController/serviceTicketFeedbackStore';
 // @Nilesh@02042026##qr-label dynamic redirection 
 $route['admin/qr/label/(:any)/(:num)'] = 'admin/module/QRLabelRedirectController/qrLabelIFrameeView/$1/$2';
-
+//@mitesh@09042026#preview-all-sections
+$route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/previewAllSections';
+//@end@mitesh@09042026#preview-all-sections
 ?>
 
