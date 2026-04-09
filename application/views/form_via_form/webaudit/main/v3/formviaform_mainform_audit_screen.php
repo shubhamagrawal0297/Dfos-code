@@ -3973,6 +3973,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let is_na_marked = $(".section_na_"+fvf_section_id).attr("is-na-marked");
         if(is_na_marked)
         {
+            $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if($(this).hasClass('active-icon'))
+                {
+                    $(this).trigger('click');
+                }
+            });
+            $(".section_na_"+fvf_section_id).removeAttr("is-na-marked").css('background-color','').css('color','#000');
+
+            /*
             swal.fire({
                 title: 'Are you sure?',
                 text: 'You want to unmark all NA',
@@ -3983,14 +3992,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 confirmButtonText: 'Yes!'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    /*
-                    $(".section-" + fvf_section_id)
-                        .find("input, select, textarea, button, fieldset, i,span").not("input:hidden").not(".section_na_"+fvf_section_id)
-                        .prop("disabled", false).css('pointer-events','all').css('opacity','1').val("");
+                    
+                    // $(".section-" + fvf_section_id)
+                    //     .find("input, select, textarea, button, fieldset, i,span").not("input:hidden").not(".section_na_"+fvf_section_id)
+                    //     .prop("disabled", false).css('pointer-events','all').css('opacity','1').val("");
 
-                    $(".section-" + fvf_section_id).find(".is_na_hidden").val(0);
-                    $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
-                    */
+                    // $(".section-" + fvf_section_id).find(".is_na_hidden").val(0);
+                    // $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
+                    
 
                     $(".section-" + fvf_section_id).find(".na-icon").each(function(){
                         if($(this).hasClass('active-icon'))
@@ -4001,9 +4010,20 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     $(".section_na_"+fvf_section_id).removeAttr("is-na-marked").css('background-color','').css('color','#000');
                 }
             });
+            */
         }
         else
         {
+            $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if(!$(this).hasClass('active-icon'))
+                {
+                    $(this).trigger('click');
+                }
+            });
+
+            $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css('background-color','#f00a1d').css('color','#fff');
+            
+            /*
             swal.fire({
                 title: 'Are you sure?',
                 text: 'You want to mark all applicable checkpoints in this section as NA?',
@@ -4014,15 +4034,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 confirmButtonText: 'Yes!'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    /*
-                    $(".section-" + fvf_section_id)
-                        .find("input, select, textarea, button, fieldset, i,span").not("input:hidden").not(".section_na_"+fvf_section_id)
-                        .prop("disabled", true).css('pointer-events','none').css('opacity','0.5').val("");
+                    
+                    // $(".section-" + fvf_section_id)
+                    //     .find("input, select, textarea, button, fieldset, i,span").not("input:hidden").not(".section_na_"+fvf_section_id)
+                    //     .prop("disabled", true).css('pointer-events','none').css('opacity','0.5').val("");
 
-                    $(".section-" + fvf_section_id).find(".is_na_hidden").val(1);
-                    $(".section-" + fvf_section_id).find(".error, [id^='radio-button-error']").text("");
-                    $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
-                    */
+                    // $(".section-" + fvf_section_id).find(".is_na_hidden").val(1);
+                    // $(".section-" + fvf_section_id).find(".error, [id^='radio-button-error']").text("");
+                    // $(".section-" + fvf_section_id).find(".na-icon").removeClass('active-icon');
+                    
                     $(".section-" + fvf_section_id).find(".na-icon").each(function(){
                         if(!$(this).hasClass('active-icon'))
                         {
@@ -4032,7 +4052,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css('background-color','#f00a1d').css('color','#fff');
                 }
-            });   
+            });  
+            */ 
         }
     }
 </script>

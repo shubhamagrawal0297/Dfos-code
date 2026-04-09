@@ -831,7 +831,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 <div class="responsbility-div-normal mt-3"
                     style="display:<?= (!$workflow_data->workflow_type && $audit_data->is_nc_marked) ? 'block' : 'none'; ?>">
                     <label>Responsbility User</label>
-                    <select class="form-control UserSelect" name="<?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'task_responsibility_multi_user[]' : 'task_responsibility_id'; ?>" <?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'multiple' : ''; ?>>
+                    <select data-is-multiple="<?=$audit_data->main_form_fields->is_multi_nc_user_selection; ?>" class="form-control UserSelect" name="<?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'task_responsibility_multi_user[]' : 'task_responsibility_id'; ?>" <?= $audit_data->main_form_fields->is_multi_nc_user_selection == 1 ? 'multiple' : ''; ?>>
                         <?php if($audit_data->main_form_fields->is_multi_nc_user_selection == 1) { ?>
                             <option value="0">All</option> <?php 
                         } else { ?>
@@ -2249,8 +2249,6 @@ if ($audit_data->is_nc_marked){
             }
             ?>
             $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
-            $('#AnswerNumberDiv<?= $audit_data->fvf_main_field_id ?>').show();
-            $('#AnswerRemarkDiv').show();
             $('#is_nc_marked').val(1);
             checkNCworkflow(question_id, 1,"A");
             
@@ -2881,31 +2879,42 @@ if ($audit_data->is_nc_marked){
     }
     // select all option for multi select dropdown
     $(document).on('change', '.UserSelect', function() {
-        if (this._selectingAll) return;
-        var vals = $(this).val() || [];
-        var selectedUsers = $(this).val();
-        if (vals.indexOf('0') !== -1) {
-            var allUserValues = [];
-            $(this).find('option').each(function() {
-                if (this.value !== '0' && this.value !== "") {
-                    allUserValues.push(this.value);
-                }
-            });
-            this._selectingAll = true;
-            $(this).val(allUserValues).trigger('change');
-            this._selectingAll = false;
-            selectedUsers = allUserValues;
+        var isMultiNcUserSelection = $(this).data('is-multiple');
+        if(isMultiNcUserSelection == 1) {
+            if (this._selectingAll) return;
+            var vals = $(this).val() || [];
+            var selectedUsers = $(this).val();
+            if (vals.indexOf('0') !== -1) {
+                var allUserValues = [];
+                $(this).find('option').each(function() {
+                    if (this.value !== '0' && this.value !== "") {
+                        allUserValues.push(this.value);
+                    }
+                });
+                this._selectingAll = true;
+                $(this).val(allUserValues).trigger('change');//Commented by @mitesh@07042026
+                this._selectingAll = false;
+                selectedUsers = allUserValues;
+            }
+            var isMultiNcUserSelection = $('[name="task_department_id"]').data('multi-nc-user-selection');
+            //console.log(isMultiNcUserSelection);
+            // update workflow_userids with this selected users
+            var workflow_userids = selectedUsers;
+            //console.log(workflow_userids.join(','));
+            if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
+                $('#workflow_userids').val(workflow_userids.join(','));
+                $('#workflow_type').val(6); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
+            } else {
+                $('#workflow_userids').val('');
+            }
         }
-        var isMultiNcUserSelection = $('[name="task_department_id"]').data('multi-nc-user-selection');
-        //console.log(isMultiNcUserSelection);
-        // update workflow_userids with this selected users
-        var workflow_userids = selectedUsers;
-        //console.log(workflow_userids.join(','));
-        if(isMultiNcUserSelection == 1 && workflow_userids.length >= 1) {
-            $('#workflow_userids').val(workflow_userids.join(','));
-            $('#workflow_type').val(6); //changed from 1 to 6 workflow type @kiran@01042026#multiuserResponsiblitykiran
-        } else {
-            $('#workflow_userids').val('');
+        else
+        {
+            let selectedElement = $(this).attr('name');
+            if(selectedElement == 'task_responsibility_id')
+            {
+                $("select[name=task_responsibility_id_workflow]").val("");
+            }
         }
     });
 </script>
