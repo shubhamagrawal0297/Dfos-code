@@ -285,11 +285,6 @@
 									</td>
 									<!-- @uditprajapati@13062024-Add answer column in table 
 									//@kiran@06092025 - column mismatch issue resolved -->
-									<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
-									<td>
-										<?= $data->answer ?? '' ?>
-									</td>
-									<?php } ?>
 
 									<?php
 									if($_SERVER['HTTP_HOST'] == HERO_URL)
@@ -302,6 +297,12 @@
 										<?php
 									}
 									?>
+
+									<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
+									<td>
+										<?= $data->answer ?? '' ?>
+									</td>
+									<?php } ?>
 
 									<!-- @mitesh@10022026-#AnswerRemarkColumn -->
 									<td>
@@ -621,7 +622,7 @@
 			columnDefs: [
 				{ 
 					//width: "200px", 
-					targets: [1,2],
+					targets: [1],
 					createdCell: function (td) {
 						$(td).css({
 							"min-width": "200px",
@@ -630,6 +631,19 @@
 						});
 					}
 				}
+				<?php if($_SERVER['HTTP_HOST'] != HERO_URL): ?>
+				,{ 
+					//width: "200px", 
+					targets: [2],
+					createdCell: function (td) {
+						$(td).css({
+							"min-width": "200px",
+							"max-width": "200px",
+							"width": "200px"
+						});
+					}
+				}
+				<?php endif; ?>
 			]
 		});
 
