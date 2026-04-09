@@ -204,23 +204,36 @@ class FormViaFormScheduleController extends CI_Controller
             //end@mitesh@22012026#ScheduleJobWorker
 
             if (!$scheduledata->is_allow_once):
-                $old_users = is_string($scheduledata->fvf_schedule_users) ? array_filter(explode(',', $scheduledata->fvf_schedule_users)) : [];
-                $add_array = array_diff($fvf_schedule_users_final, $old_users);
-                $add_array = array_filter($add_array);
-                $remove_array = array_diff($old_users, $fvf_schedule_users_final);
-                $remove_array = array_filter($remove_array);
-                if ($add_array):
-                    /*$scheduledata->add_array = $add_array;
-                    $date_intervals = $this->FormViaFormScheduleModel->findInsertFrequencyIntervals($scheduledata);*/
-                    //@kiran@15092023 - schedule new
-                    $scheduledata->fvf_schedule_users = implode(',', $add_array);
-                    $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
-                endif;
-                if ($remove_array):
-                    foreach ($remove_array as $key => $value):
-                        $this->db->query("DELETE FROM form_via_form_schedule_intervals WHERE fvf_schedule_id = '" . $id . "' AND user_id = " . $value . " ");
-                    endforeach;
-                endif;
+                //@bhavesh@31032026#schedule chnages for daily schedule if user change active days as skipping unactive days
+                $oldActiveDays = $scheduledata->active_days ? explode(',', $scheduledata->active_days) : [];
+                $newActiveDays = $active_days_selection ? explode(',', $active_days_selection) : [];
+                $removeActiveDays = array_diff($oldActiveDays, $newActiveDays);
+                $addActiveDays = array_diff($newActiveDays, $oldActiveDays);
+                if($removeActiveDays || $addActiveDays){
+                    $this->db->query("DELETE FROM form_via_form_schedule_intervals WHERE fvf_schedule_id = " . $id . " AND startdate >= CURDATE()");
+                    $scheduledata->fvf_schedule_users = implode(',', $fvf_schedule_users_final);
+                    $scheduledata->active_days = $active_days_selection;
+                    $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
+                } else {
+                    $old_users = is_string($scheduledata->fvf_schedule_users) ? array_filter(explode(',', $scheduledata->fvf_schedule_users)) : [];
+                    $add_array = array_diff($fvf_schedule_users_final, $old_users);
+                    $add_array = array_filter($add_array);
+                    $remove_array = array_diff($old_users, $fvf_schedule_users_final);
+                    $remove_array = array_filter($remove_array);
+                    if ($add_array):
+                        /*$scheduledata->add_array = $add_array;
+                        $date_intervals = $this->FormViaFormScheduleModel->findInsertFrequencyIntervals($scheduledata);*/
+                        //@kiran@15092023 - schedule new
+                        $scheduledata->fvf_schedule_users = implode(',', $add_array);
+                        $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
+                    endif;
+                    if ($remove_array):
+                        foreach ($remove_array as $key => $value):
+                            $this->db->query("DELETE FROM form_via_form_schedule_intervals WHERE fvf_schedule_id = '" . $id . "' AND user_id = " . $value . " ");
+                        endforeach;
+                    endif;
+                }
+                
             endif;
 
             //Add schedule for users on edit is allow once enable

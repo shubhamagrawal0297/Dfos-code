@@ -351,7 +351,8 @@ class ServiceTicketApiController extends REST_Controller
         // $message .= "<strong>Team Customer Success</strong> <br><br>";
 
         $email = $decodedToken->email;
-        $cc = 'support@dfos.ai';
+        // $cc = 'support@dfos.ai';
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
 
@@ -502,4 +503,51 @@ class ServiceTicketApiController extends REST_Controller
         $techfiles = (object)array($inserted_id);
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
+    // @Nilesh@02042026##return service ticket data 
+    public function serviceTicketsData_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $ticket_no = trim($this->input->get('ticket_no'));
+        $static_token = $this->Sitefunction->getSecretApiKey();
+
+        if (!$ticket_no) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $received_token = $headers['Authorization'] ?? "";
+        if ($received_token !== $static_token) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+        $arg_array = array("ticket_no" => $ticket_no);
+        $tickets = $this->ServiceTicketModel->getServiceTicketsApiData($arg_array);
+
+        if (count($tickets) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $tickets;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // end@Nilesh
 }

@@ -605,6 +605,11 @@ class MicroservicesApiController extends REST_Controller
                             return $carry;
                         });
 
+                        //@mitesh@07042026 - if answerData is not set then continue
+                        if (!$answerData || !isset($answerData->new_form_name)) {
+                            continue;
+                        }
+
                         // Step 1: Split the string into parts using the hyphen as delimiter
                         $parts = explode("-", $answerData->new_form_name);
 

@@ -728,27 +728,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $fvf_schedule_id = $other_data->audit_data->fvf_schedule_id;
         }
 
-        //@bhavesh@16032026 - department from responsibilty list
-        // Extract all departments
-        $departments = array_column($apidata_responsbility, 'department');
-
-        // Replace empty values with "NA"
-        $departments = array_map(function($dept) {
-            return empty($dept) ? 'NA' : $dept;
-        }, $departments);
-
-        // Get unique departments
-        $departments = array_unique($departments);
-
-        // Reindex the array
-        $departments = array_values($departments);
-
-        // Optional: Sort alphabetically
-        sort($departments);
-
-        // Now you can use this in your view for dropdown
+        //@kiran@16032026 - get department from responsibilty list
+        $departments = $this->getUserDepartments($apidata_responsbility);
         $data['departments'] = $departments;
-        //@bhavesh@16032026 - End
+        //@kiran@16032026 - End
 
         $data['user_id'] = $this->user_id; //@mitesh@30072024 - To pass user_id in drilldown api
         $data['fvf_main_form_id'] = $fvf_main_form_id;
@@ -3960,6 +3943,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
                 $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
+                //@kiran@16032026 - get department from responsibilty list
+                $departments = $this->getUserDepartments($apidata_responsbility);
+                //@kiran@16032026 - End
+
                 $value_sec = $apiData->section_data[0];
                 $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_questions", [
                     'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
@@ -3968,6 +3955,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'question_count' => 1,
                     'columnstyle' => $columnstyle,
                     'responsibility_list' => $apidata_responsbility,
+                    'departments' => $departments,
                     'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
                     'repeat_section_call' => 1 #@mitesh@30012025 - #TotalScroreRepeatSection
                 ], true);
@@ -4115,5 +4103,22 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return");
 
         echo json_encode($api_response);
+    }
+
+    function getUserDepartments($apidata_responsbility){
+        //@bhavesh@16032026 - department from responsibilty list
+        // Extract all departments
+        $departments = array_column($apidata_responsbility, 'department');
+        // Replace empty values with "NA"
+        $departments = array_map(function($dept) {
+            return empty($dept) ? 'NA' : $dept;
+        }, $departments);
+        // Get unique departments
+        $departments = array_unique($departments);
+        // Reindex the array
+        $departments = array_values($departments);
+        // Optional: Sort alphabetically
+        sort($departments);
+        return $departments;
     }
 }

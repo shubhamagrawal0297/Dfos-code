@@ -416,6 +416,91 @@ Class ServiceTicketModel extends CI_Model
 
 		return $data;
 	}
+
+	public function getServiceTicketsApiData($arg)
+	{
+		// echo '<pre>';print_r($arg);exit;
+		$this->db->select("st.id,st.module_id,ur.company_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_id AS raised_by_user_id,ur.email AS raised_by_email,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
+		$this->db->from("service_tickets st");
+		$this->db->join("users ur","ur.user_id = st.user_id"); 
+
+		$this->db->where("st.service_ticket_no",$arg['ticket_no']);
+		
+		// $this->db->where("ur.company_id", $arg['company_id']); 
+		$this->db->where("st.deleted_at",NULL);
+
+		//date-range filter parameter apply
+		if(!empty($arg['fromdate']) && !empty($arg['todate'])){
+			$this->db->where("DATE(st.created_at) BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."'");
+		}
+
+		$this->db->order_by("st.id","desc");
+		$res = $this->db->get();
+		if(!$res->num_rows() > 0){
+			return array();
+		}
+
+		$result = $res->result();
+		$data = array();
+		$current_time = time(); // @maulik@15102024 - ## check if ticket is 48 hours old or not.
+		foreach($result as $value):
+			// $value->raised_by = $arg['name'];
+			$created_time = strtotime($value->created_at);
+			$time_diff = ($current_time - $created_time) / 3600; // Calculate time difference in hours
+	
+			// Add 'is_escalation_show = 1' if ticket is created more than 48 hours ago and status is still pending and escation mail is not send
+			$value->is_escalation_show = 0;
+			if($value->status == 1 && $time_diff >= 48 && $value->is_escalation_send == 0) {
+				$value->is_escalation_show = 1;
+			}
+			// end
+            if($value->closed_by):
+                $closed_user = $this->User->getUserdataFromId($value->closed_by);
+                $value->closed_by = $closed_user->name ?? "";
+            endif;
+
+            $value->module_name = $value->module_id ? '' : 'Other';
+            if($value->module_id):
+                $module_data = $this->Sitefunction->fetchData("modules",array("module_id"=>$value->module_id),"module_name")[0] ?? "";
+                $value->module_name = $module_data->module_name ?? "";
+            endif;
+
+			$value->company_name = '';
+			if($value->company_id){
+				$company_data = $this->Sitefunction->fetchData("companies",array("company_id"=>$value->company_id),"company_name")[0] ?? "";
+                $value->company_name = $company_data->company_name ?? "";
+			}
+
+			// Process service images
+			// show multiple images
+			$image_urls = [];
+			if ($value->service_image) {
+				$images = explode(',', $value->service_image); // Split comma-separated image names
+				foreach ($images as $image_name) {
+					$image_url = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/" . trim($image_name);
+					if (file_exists($image_url)) {
+						$image_urls[] = site_url() . $image_url; // Add full URL if image exists
+					}
+				}
+			}
+			$value->service_image = $image_urls;
+			$issue_attach = null;
+			if ($value->issue_attachment) {
+				$attachment_url = IMAGES_UPLOAD_DISPLAY_PATH . "closure_attachment/" . trim($value->issue_attachment);
+				if (file_exists($attachment_url)) {
+					$issue_attach = site_url() . $attachment_url; // Add full URL if image exists
+				}
+			}
+			$value->issue_attachment = $issue_attach;
+            $value->status_name = $value->status == 1 ? "Pending" : 'Completed';
+
+            $data[] = $value;
+
+		endforeach;
+
+		return $data;
+		
+	}
 }
 
 ?>
