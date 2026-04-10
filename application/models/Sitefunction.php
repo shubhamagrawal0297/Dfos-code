@@ -2771,4 +2771,31 @@ class SiteFunction extends CI_Model
         return "N1D2PK1aJ25QBsTqk7kmEFREyUzhkuPgC48cbwO";
     }
 
+    //@mitesh@10042026#preview-all-sections
+    function get_total_sections($fvf_main_form_id)
+    {
+        $this->db->select('COUNT(fvf_section_id) as total_sections');
+        $this->db->from('form_via_form_main_fields');
+        $this->db->where('fvf_main_form_id', $fvf_main_form_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_by('fvf_section_id');
+        $query = $this->db->get();
+        $result = $query->result();
+        return count($result);
+    }
+
+    //@mitesh@10042026#preview-all-sections
+    function get_total_audited_sections($fvf_main_audit_id)
+    {
+        $this->db->select('COUNT(fvf_section_id) as total_audited_sections');
+        $this->db->from('form_via_form_main_audit_answers');
+        $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
+        $this->db->where('is_draft_answer', 0);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_by('fvf_section_id');
+        $query = $this->db->get();
+        $result = $query->result();
+        return count($result);
+    }
+
 }

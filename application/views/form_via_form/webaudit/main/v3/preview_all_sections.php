@@ -22,21 +22,75 @@
             <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
                 <span class="text-muted">
                     <?php
-                    if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer)
+                    if(isset($question->answer_object) && $question->answer_object)
                     {
-                        ?>
-                        <?=$question->answer_object->answer?>
-                        <?php
-                    }
-                    else
-                    {
-                        ?>
-                        <i>No answer provided</i>
-                        <?php
+                        if($question->answer_object->answer)
+                        {
+                            ?>
+                            <?=$question->answer_object->answer?>
+                            <?php
+                        }
+                        else if($question->answer_object->is_na == 1)
+                        {
+                            ?>
+                            NA
+                            <?php
+                        }
+                        else if($question->answer_object->is_not_audited == 1)
+                        {
+                            ?>
+                            Not Audited
+                            <?php
+                        }
+                        else
+                        {
+                            ?>
+                            <i>No answer provided</i>
+                            <?php
+                        }
                     }
                     ?>
                 </span>
             </div>
+            
+            <?php
+            if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_remark)
+            {
+            ?>
+            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
+                <span class="text-muted">      
+                    <?=$question->answer_remark_label??'Remark'?> : <?=$question->answer_object->answer_remark?>
+                </span>
+            </div>
+            <?php
+            }
+            ?>
+
+            <?php
+            if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_number_value)
+            {
+            ?>
+            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
+                <span class="text-muted">      
+                    <?=$question->number_value_label??'Number Value'?> : <?=$question->answer_object->answer_number_value?>
+                </span>
+            </div>
+            <?php
+            }
+            ?>
+
+            <?php
+            if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_image_url)
+            {
+            ?>
+            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
+                <span class="text-muted">        
+                    <img src="<?=$question->answer_object->answer_image_url?>" alt="" width="100" height="100">
+                </span>
+            </div>
+            <?php
+            }
+            ?>
             <?php
             }
             ?>
