@@ -4028,10 +4028,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if(response.status){
                     $('#previewContent').html(response.view);
                     let currentSectionId = "<?= $fvf_section_id_audit ?>";
-                    if($(`[data-preview-section-id="${currentSectionId}"]`).length == 0){    
-                        let currentSectionPreviewHtml = getPreviewHtml();
+                    let $existingSection = $(`.preview_section_${currentSectionId}`);
+                    let currentSectionPreviewHtml = getPreviewHtml();
+
+                    if ($existingSection.length) {
+                        $existingSection.replaceWith(currentSectionPreviewHtml);
+                    } else {
                         $('#previewContent').append(currentSectionPreviewHtml);
                     }
+
                     $('#previewModal').modal('show');
                 }
                 else
