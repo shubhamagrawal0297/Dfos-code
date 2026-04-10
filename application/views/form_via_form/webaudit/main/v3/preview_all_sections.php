@@ -1,4 +1,9 @@
 <!-- //@mitesh@09042026#preview-all-sections -->
+<style>
+    .preview-answer-wrapper {
+        min-height: 38px; border-color: #ebedf2 !important; background-color:#d6eded !important;
+    }
+</style>
 <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
     <?php
     $section_data = $apidata->section_data;
@@ -6,58 +11,70 @@
     {
         $question_data = $section->question_data;
     ?>
-    <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
+    <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
         <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
         <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
     </div>
     <div class="preview-section-body p-3 bg-light">
+        <?php
+        foreach($question_data as $question_no=>$question)
+        {
+        ?>
         <div class="preview-question-card mb-3 p-3 border rounded bg-white shadow-xs">
-            <?php
-            foreach($question_data as $question_no=>$question)
-            {
-            ?>
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="font-weight-bold text-dark"><?=$question_no+1?>: <?=$question->fvf_main_field_name?></span>
             </div>
-            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
-                <span class="text-muted">
-                    <?php
-                    if(isset($question->answer_object) && $question->answer_object)
-                    {
-                        if($question->answer_object->answer)
-                        {
-                            ?>
-                            <?=$question->answer_object->answer?>
-                            <?php
-                        }
-                        else if($question->answer_object->is_na == 1)
-                        {
-                            ?>
-                            NA
-                            <?php
-                        }
-                        else if($question->answer_object->is_not_audited == 1)
-                        {
-                            ?>
-                            Not Audited
-                            <?php
-                        }
-                        else
-                        {
-                            ?>
-                            <i>No answer provided</i>
-                            <?php
-                        }
-                    }
+           
+            <?php
+            if(isset($question->answer_object) && $question->answer_object)
+            {
+                if($question->answer_object->answer)
+                {
                     ?>
-                </span>
-            </div>
-            
+                    <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                        <span class="text-muted">
+                            <?=$question->answer_object->answer?>
+                        </span>
+                    </div>
+                    <?php
+                }
+                else if($question->answer_object->is_na == 1)
+                {
+                    ?>
+                    <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                        <span class="text-muted">
+                            NA
+                        </span>
+                    </div>
+                    <?php
+                }
+                else if($question->answer_object->is_not_audited == 1)
+                {
+                    ?>
+                    <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                        <span class="text-muted">
+                            Not Audited
+                        </span>
+                    </div>
+                    <?php
+                }
+                else
+                {
+                    ?>
+                    <div class="p-2 border rounded text-dark bg-white">
+                        <span class="text-muted">
+                            No answer provided
+                        </span>
+                    </div>
+                    <?php
+                }
+            }
+            ?>
             <?php
             if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_remark)
             {
             ?>
-            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
+            <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
                 <span class="text-muted">      
                     <?=$question->answer_remark_label??'Remark'?> : <?=$question->answer_object->answer_remark?>
                 </span>
@@ -70,7 +87,7 @@
             if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_number_value)
             {
             ?>
-            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
+            <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
                 <span class="text-muted">      
                     <?=$question->number_value_label??'Number Value'?> : <?=$question->answer_object->answer_number_value?>
                 </span>
@@ -83,18 +100,21 @@
             if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_image_url)
             {
             ?>
-            <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:#fcfcfc !important;">
+            <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
                 <span class="text-muted">        
-                    <img src="<?=$question->answer_object->answer_image_url?>" alt="" width="100" height="100">
+                    <div class="d-inline-block m-1 text-center">
+                        <img src="<?=$question->answer_object->answer_image_url?>" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                        <div style="font-size:10px;color:#007bff;">Image Attachment</div>
+                    </div>
                 </span>
             </div>
             <?php
             }
             ?>
-            <?php
-            }
-            ?>
         </div>
+        <?php
+        }
+        ?>
     </div>
     <?php
     }
