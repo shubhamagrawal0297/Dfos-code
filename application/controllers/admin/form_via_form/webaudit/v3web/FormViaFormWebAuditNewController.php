@@ -859,9 +859,28 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $data['page_screen'] = "task_to_me_secondary"; //@mitesh@29122025#ShowPlusIcon
         }
 
-        // echo "<pre>";
-        // print_r($data);
-        // die;
+        //@mitesh@10042026#preview-all-sections
+        $showPreviewAllButton = false;
+        
+        if($fvf_main_audit_id)
+        {
+            $showPreviewAllButton = true;
+            $showConfirmationOnLastSectionSubmit = false;
+
+            $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
+            $data['totalSections'] = $totalSections;
+            $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);
+            $data['totalAuditedSections'] = $totalAuditedSections;
+            if($totalSections == $totalAuditedSections+1)
+            {
+                $showConfirmationOnLastSectionSubmit = true;
+            }
+            $data['showConfirmationOnLastSectionSubmit'] = $showConfirmationOnLastSectionSubmit;
+        }
+        $data['showPreviewAllButton'] = $showPreviewAllButton;
+
+        //end@mitesh@10042026#preview-all-sections
+
         //...@mitesh@21062024-ttm_secondary_form_view
         set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
