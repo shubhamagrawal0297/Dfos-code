@@ -436,12 +436,12 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                     <div class="row">
                                         <div class="col-md-6 col-sm-12 pl-0 pr-0">
                                             <?php if(!$is_open_url) { ?>
-                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button>
+                                                <!-- <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button> -->
                                                 <?php
-                                                if($main_form_data->is_section_wise_audit == 1 && $fvf_main_audit_id && $showPreviewAllButton)
+                                                if($main_form_data->is_section_wise_audit == 1 && $showPreviewButton)
                                                 { //@mitesh@09042026#preview-all-sections
                                                 ?>
-                                                    <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-warning mb-2 hide-on-mobile btn-custom-dg" id="btnPreviewAll" >Preview All</button>
+                                                    <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreviewAll" >Preview</button>
                                                 <?php 
                                                 } 
                                                 ?>
@@ -3380,12 +3380,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // var duration = 10; // Duration in seconds
 
                         <?php
-                        if($showPreviewAllButton && $showConfirmationOnLastSectionSubmit)
+                        if($showPreviewButton && $showConfirmationOnLastSectionSubmit)
                         {
                             ?>
                             if(!isPreviewButtonClicked)
                             {
-                            swal.fire("Please click on the 'Preview All' button to view all section answers.");
+                            swal.fire("Please click on the 'Preview' button to view all section answers.");
                             return false;
                             }
                             else
@@ -3793,8 +3793,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 <!-- @Nilesh@02012026--button preview  -->
 <script>
     $(document).on("click", "#btnPreview", function(){
+        let previewHtml = getPreviewHtml();
+        $('#previewContent').html(previewHtml);
+        $('#previewModal').modal('show');
+    });
+
+    function getPreviewHtml()
+    {
         let previewHtml = '';
-    
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
             const sectionName = $(this).find('.section-name span').text().trim();
@@ -3903,7 +3909,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             attachmentHtml += `
                                 <div class="d-inline-block m-1 text-center">
                                     <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
-                                    <div style="font-size:10px;color:#007bff;">Saved Image</div>
+                                    <div style="font-size:10px;color:#007bff;">Image Attachment</div>
                                 </div>`;
                         }
                     });
@@ -3978,10 +3984,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     // Assign the final HTML to your value variable
                     if (attachmentHtml !== "") {
-                        value = `<div class="preview-attachments-wrapper">${attachmentHtml}</div>`;
+                        value += `<div class="preview-attachments-wrapper">${attachmentHtml}</div>`;
                     }
-
-                   
 
                     // Only add to preview if a label exists and it's not a hidden field
                     if (label && label !== "" && !$(this).parents('.d-none').length) {
@@ -4002,11 +4006,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 });
 
                 previewHtml += `</div></div>`;
-        });
-
-        $('#previewContent').html(previewHtml);
-        $('#previewModal').modal('show');
-    });
+        });  
+        
+        return previewHtml;
+    }
 </script>
 <!-- @end@Nilesh -->
 
@@ -4110,6 +4113,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let fvf_main_form_id = "<?= $fvf_main_form_id ?>";
         $.ajax({
             url: "<?= base_url('admin/web/formviaform/main/form/preview-all') ?>",
+            beforeSend: function(){
+              $("#loading_ajax").show();  
+            },
+            complete: function(){
+              $("#loading_ajax").hide();  
+            },
             type: "POST",
             data: { 
                 fvf_main_audit_id: fvf_main_audit_id,
@@ -4119,6 +4128,17 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 response = JSON.parse(response);
                 if(response.status){
                     $('#previewContent').html(response.view);
+                    let currentSectionId = "<?= $fvf_section_id_audit ?>";
+                    if($(`[data-preview-section-id="${currentSectionId}"]`).length == 0){    
+                        let currentSectionPreviewHtml = getPreviewHtml();
+                        $('#previewContent').append(currentSectionPreviewHtml);
+                    }
+                    $('#previewModal').modal('show');
+                }
+                else
+                {
+                    let currentSectionPreviewHtml = getPreviewHtml();
+                    $('#previewContent').html(currentSectionPreviewHtml);
                     $('#previewModal').modal('show');
                 }
             }

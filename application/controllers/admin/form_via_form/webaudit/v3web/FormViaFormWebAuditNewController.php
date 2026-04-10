@@ -860,11 +860,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         //@mitesh@10042026#preview-all-sections
-        $showPreviewAllButton = false;
+        $showPreviewButton = true;
         
         if($fvf_main_audit_id)
         {
-            $showPreviewAllButton = true;
             $showConfirmationOnLastSectionSubmit = false;
 
             $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
@@ -873,11 +872,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $data['totalAuditedSections'] = $totalAuditedSections;
             if($totalSections == $totalAuditedSections+1)
             {
-                $showConfirmationOnLastSectionSubmit = true;
+                $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->row();
+                $moduleDepartment = $moduleDepartment->module_department;
+                if($_SERVER['HTTP_HOST'] == HERO_URL && in_array($moduleDepartment, [2]))#2=PQCS Vendor in Hero
+                {
+                    $showConfirmationOnLastSectionSubmit = true;
+                }
             }
             $data['showConfirmationOnLastSectionSubmit'] = $showConfirmationOnLastSectionSubmit;
         }
-        $data['showPreviewAllButton'] = $showPreviewAllButton;
+        $data['showPreviewButton'] = $showPreviewButton;
 
         //end@mitesh@10042026#preview-all-sections
 
@@ -890,6 +894,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['alarm_id'] = $alarm_id;
         $data['token'] = $this->Authorization; 
         
+        // echo "<pre>";
+        // print_r($data);
+        // die;
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_audit_screen', $data);
     }
 
@@ -4154,14 +4161,22 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $alarm_id = '';
         $fvf_main_field_id_repeatqn = '';
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn";
-        $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-        $view = $this->load->view('form_via_form/webaudit/main/v3/preview_all_sections', ['apidata' => $apidata], true);
+        if($fvf_main_audit_id)
+        {
+            $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn";
+            $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            $view = $this->load->view('form_via_form/webaudit/main/v3/preview_all_sections', ['apidata' => $apidata], true);
+        }
+        else
+        {
+            $apidata = [];
+            $view = "";
+        }
 
         $response = [
             'apidata'=>$apidata,
-            'status'=>true,
-            'message'=>'All section preview',
+            'status'=>$view?true:false,
+            'message'=>$view?'All section preview':'No form found',
             'view'=>$view
         ];
         echo json_encode($response);
