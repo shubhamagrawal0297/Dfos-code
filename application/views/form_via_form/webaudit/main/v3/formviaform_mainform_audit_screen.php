@@ -438,7 +438,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             <?php if(!$is_open_url) { ?>
                                                 <!-- <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button> -->
                                                 <?php
-                                                if($main_form_data->is_section_wise_audit == 1 && $showPreviewButton)
+                                                if($showPreviewButton)
                                                 { //@mitesh@09042026#preview-all-sections
                                                 ?>
                                                     <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreviewAll" >Preview</button>
@@ -3909,7 +3909,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             attachmentHtml += `
                                 <div class="d-inline-block m-1 text-center">
                                     <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
-                                    <div style="font-size:10px;color:#007bff;">Image Attachment</div>
                                 </div>`;
                         }
                     });
@@ -3919,12 +3918,17 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     savedDocs.each(function() {
                         const href = $(this).attr('href');
                         if (href && href !== "#") {
-                            const fileName = href.split('/').pop();
-                            attachmentHtml += `
+                            let attachment = href.split(',');
+                            attachment.forEach((fileName, index) => {
+                                attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
                                     <i class="fa fa-file-excel-o text-primary mr-2"></i>
-                                    <small class="text-primary">Saved Doc:</small> <strong>${fileName}</strong>
+                                    <strong><a href="${fileName}" target="_blank">View Attachment</a></strong>
                                 </div>`;
+                                if(index < attachment.length - 1) {
+                                    attachmentHtml += `<br>`;
+                                }
+                            });
                         }
                     });
 
@@ -3938,7 +3942,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #28a745; background:#f4fff6;">
                                     <i class="fa fa-paperclip text-success mr-2"></i>
-                                    <small class="text-success">New Upload:</small> <strong>${fileNames}</strong>
+                                    <small class="text-success">Attachment:</small> <strong>${fileNames}</strong>
                                 </div>`;
                         }
                     });
@@ -3984,7 +3988,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     // Assign the final HTML to your value variable
                     if (attachmentHtml !== "") {
-                        value += `<div class="preview-attachments-wrapper">${attachmentHtml}</div>`;
+                        value += `<div class="preview-answer-wrapper">${attachmentHtml}</div>`;
                     }
 
                     // Only add to preview if a label exists and it's not a hidden field
@@ -4129,10 +4133,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if(response.status){
                     $('#previewContent').html(response.view);
                     let currentSectionId = "<?= $fvf_section_id_audit ?>";
-                    if($(`[data-preview-section-id="${currentSectionId}"]`).length == 0){    
-                        let currentSectionPreviewHtml = getPreviewHtml();
+                    let $existingSection = $(`.preview_section_${currentSectionId}`);
+                    let currentSectionPreviewHtml = getPreviewHtml();
+
+                    if ($existingSection.length) {
+                        $existingSection.replaceWith(currentSectionPreviewHtml);
+                    } else {
                         $('#previewContent').append(currentSectionPreviewHtml);
                     }
+
                     $('#previewModal').modal('show');
                 }
                 else
