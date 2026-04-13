@@ -133,6 +133,17 @@ class FormQuestionCreateController extends CI_Controller {
             $answer_options = $this->get_answer_options($field_id);
         }
 
+        // @kiran@07042026#ncformoptionwise - FR - To trigger different CAPA forms on the basis of option selected for a question. In case of NG selection, CAPA_1 to be triggered, and in case of OK-OPFI selection CAPA_2 to be selected.
+        $nc_forms = [];
+        if (in_array($answer_type, ['Radio', 'Dropdown'])) {
+            $this->load->model('FormViaFormMainModel');
+            $nc_forms = $this->FormViaFormMainModel->get_nc_forms([
+                "company_id" => $this->company_id,
+                "module_id" => $this->module_id
+            ]);
+        }
+        // end@kiran@07042026#ncformoptionwise
+
         //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "fvf_main_form_id,enable_conditional_sections");
         $allow_next_section_selection = $formData->enable_conditional_sections == 1 ? 1 : 0;
@@ -157,6 +168,7 @@ class FormQuestionCreateController extends CI_Controller {
             'answer_type' => $answer_type,
             'question_data' => $question_data,
             'answer_options' => $answer_options,
+            'nc_forms' => $nc_forms,
             'modal_title' => $answer_type,
             'formData' => $formData,
             'sections' => $sections,
@@ -624,6 +636,10 @@ class FormQuestionCreateController extends CI_Controller {
         //@kiran@20012026#conditionalsectionopen
         $next_section_ids = $this->input->post('next_section_id');
         $is_conditional_section_qn = $this->input->post('is_conditional_section_qn');
+
+        //@kiran@07042026#ncformoptionwise
+        $option_nc_form_ids = $this->input->post('option_nc_form_id');
+        //end@kiran@07042026#ncformoptionwise
         
         // Update main question field if it has viewtype (Radio specific)
         if ($answer_type === 'Radio') {
@@ -685,9 +701,12 @@ class FormQuestionCreateController extends CI_Controller {
                     'enable_color_code_flag' => isset($enable_color_code_flags[$option_id]) ? 1 : 0,
                     'is_color_flag' => isset($is_color_flags[$option_id]) ? $is_color_flags[$option_id] : '#000000',
                     'next_section_id' => $is_conditional_section_qn == 1 ? (isset($next_section_ids[$option_id]) ? $next_section_ids[$option_id] : null) : null,
+                    //@kiran@07042026#ncformoptionwise
+                    'option_nc_form_id' => isset($option_nc_form_ids[$option_id]) ? $option_nc_form_ids[$option_id] : null,
+                    //end@kiran@07042026#ncformoptionwise
                     'updated_at' => date('Y-m-d H:i:s')
                 ];
-                
+                                
                 // Handle existing image removal
                 if ($this->input->post('remove_existing_image['.$option_id.']')) {
                     $option_data['fvf_main_field_option_image'] = null;

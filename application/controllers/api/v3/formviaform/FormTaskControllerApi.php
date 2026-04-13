@@ -229,6 +229,13 @@ class FormTaskControllerApi extends REST_Controller {
 
                 //@kiran@24062024 - Add a check for whether the closure form is available
                 $audit->nc_form_id = $audit->workflow_ncform_id ? $audit->workflow_ncform_id : $audit->nc_form_id;
+
+                //@kiran@13042026#ncformoptionwise
+                if($audit->option_nc_form_id){
+                    $audit->nc_form_id = $audit->option_nc_form_id;
+                }
+                //End@kiran
+
                 $audit->is_closureform_pending = 0; //Completed or not available NC form 
                 if ($audit->nc_form_id):
                     $ncFormData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $audit->nc_form_id,"deleted_at"=>"0000-00-00 00:00:00"), "fvf_main_form_name,is_allow_multiple_audit")[0] ?? "";

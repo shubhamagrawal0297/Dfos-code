@@ -1391,6 +1391,22 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         }
                         //@mitesh@saveasdraft@08072024
 
+                        //@kiran@13042026#ncformoptionwise - FR - To trigger different CAPA forms on the basis of option selected for a question. In case of NG selection, CAPA_1 to be triggered, and in case of OK-OPFI selection CAPA_2 to be selected.
+                        if($insert_ar['fvf_main_field_option_id'] && in_array($value->fvf_main_field_type,['Dropdown','Radio'])){
+                            $optionData = $this->db->from('form_via_form_main_field_options')
+                                ->select('option_nc_form_id')
+                                ->where('fvf_main_field_option_id', $insert_ar['fvf_main_field_option_id'])
+                                ->where('fvf_main_field_id', $insert_ar['fvf_main_field_id'])
+                                ->where('deleted_at',0)
+                                ->limit(1)
+                                ->get()
+                                ->row();
+                            if($optionData && $optionData->option_nc_form_id){
+                                $insert_ar['option_nc_form_id'] = $optionData->option_nc_form_id;
+                            }
+                        }
+                        //End
+
                         //$audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);//@mitesh-before_saveasdraft
                         
                         //@mitesh-saveasdraft

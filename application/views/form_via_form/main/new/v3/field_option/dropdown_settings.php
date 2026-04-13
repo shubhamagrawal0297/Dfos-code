@@ -59,6 +59,18 @@ ob_start();
             <input type="color" name="is_color_flag[<?=$new_random_id;?>]" value="#000000" class="form-control color-picker p-0">
         </div>
     </td>
+    <!-- @kiran@07042026#ncformoptionwise -->
+    <td>
+        <div class="form-group mb-0">
+            <select name="option_nc_form_id[<?=$new_random_id;?>]" class="form-control m-input">
+                <option value="">Select NC Form</option>
+                <?php foreach($nc_forms as $nc_form): ?>
+                    <option value="<?= $nc_form->fvf_main_form_id; ?>"><?= $nc_form->fvf_main_form_name; ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    </td>
+    <!-- end@kiran@07042026#ncformoptionwise -->
     <td>
         <button type="button" class="btn btn-sm btn-icon btn-outline-danger remove-option-row" 
                 data-field-id="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
@@ -103,6 +115,9 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                     <th style="min-width: 100px;word-break: break-word;">Is Remark Req</th>
                     <th style="min-width: 100px;word-break: break-word;">Enable Color Code</th>
                     <th style="min-width: 100px;word-break: break-word;">Select Color</th>
+                    <!-- @kiran@07042026#ncformoptionwise -->
+                    <th style="min-width: 100px;word-break: break-word;">NC Form</th>
+                    <!-- end@kiran@07042026#ncformoptionwise -->
                     <th style="min-width: 100px;word-break: break-word;">Action</th>
                     <!-- @kiran@20012026#conditionalsectionopen -->
                     <?php if ($allow_next_section_selection): ?>
@@ -186,6 +201,20 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                            class="form-control color-picker p-0">
                                 </div>
                             </td>
+                            <!-- @kiran@07042026#ncformoptionwise -->
+                            <td>
+                                <div class="form-group mb-0">
+                                    <div class="m-checkbox-inline">
+                                        <select name="option_nc_form_id[<?= $ovalue->ans_option_id ?>]" class="form-control m-select2" data-placeholder="Select NC Form">
+                                            <option value="">Select NC Form</option>
+                                            <?php foreach($nc_forms as $nc_form): ?>
+                                                <option value="<?= $nc_form->fvf_main_form_id ?>" <?= (isset($ovalue->option_nc_form_id) && $ovalue->option_nc_form_id == $nc_form->fvf_main_form_id) ? "selected" : ''; ?>><?= $nc_form->fvf_main_form_name ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+                            </td>
+                            <!-- end@kiran@07042026#ncformoptionwise -->
                             <td>
                                 <?php if($allowQuestionCreation){ ?>
                                 <button type="button" class="btn btn-sm btn-icon btn-outline-danger remove-option-row" 
@@ -252,7 +281,8 @@ function addDropdownOption(fieldId) {
         .replace(new RegExp('name="is_notok_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_notok_flag[' + randomId + ']"')
         .replace(new RegExp('name="is_option_remark_required\\[' + phpRandomId + '\\]"', 'g'), 'name="is_option_remark_required[' + randomId + ']"')
         .replace(new RegExp('name="enable_color_code_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="enable_color_code_flag[' + randomId + ']"')
-        .replace(new RegExp('name="is_color_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_color_flag[' + randomId + ']"');
+        .replace(new RegExp('name="is_color_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_color_flag[' + randomId + ']"')
+        .replace(new RegExp('name="option_nc_form_id\\[' + phpRandomId + '\\]"', 'g'), 'name="option_nc_form_id[' + randomId + ']"');
     
     // Add data-random-id attribute to the remove button
     template = template.replace(
