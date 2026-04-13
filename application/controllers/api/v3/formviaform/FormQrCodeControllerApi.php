@@ -44,6 +44,33 @@ class FormQrCodeControllerApi extends REST_Controller {
                 $qrcode_data_array = json_decode($this->convertToJsonData($qrcode_data));
             }
             //end@kiran@05022026
+
+            /**
+                * @kiran@13042026 - User not able scan and issue material. Upon scanning, its showing incorrect QR code.
+                * ✅ Fix ONLY malformed structure like:
+                * stdClass Object
+                * (
+                *   [{"fvf_main_audit_id"] => 289135,"type":"main_form_audit"}
+                * )
+            */
+            if (is_object($qrcode_data_array)) {
+                $vars = get_object_vars($qrcode_data_array);
+                $keys = array_keys($vars);
+                // Detect broken key structure
+                if (!empty($keys) && strpos($keys[0], 'fvf_main_audit_id') !== false) {
+                    $rawValue = $vars[$keys[0]];
+                    // Check only for this type
+                    if (strpos($rawValue, 'main_form_audit') !== false) {
+                        preg_match('/(\d+)/', $rawValue, $idMatch);
+                        preg_match('/type":"([^"]+)/', $rawValue, $typeMatch);
+                        $qrcode_data_array = (object)[
+                            'fvf_main_audit_id' => $idMatch[1] ?? null,
+                            'qrcode_type'       => $typeMatch[1] ?? null,
+                        ];
+                    }
+                }
+            }
+            //end@kiran@13042026
             
             $type = $qrcode_data_array->type;
             if($type != ''){
@@ -118,6 +145,33 @@ class FormQrCodeControllerApi extends REST_Controller {
                 $qrcode_data_array = json_decode($this->convertToJsonData($qrcode_data));
             }
             //end@kiran@05022026
+
+            /**
+                * @kiran@13042026 - User not able scan and issue material. Upon scanning, its showing incorrect QR code.
+                * ✅ Fix ONLY malformed structure like:
+                * stdClass Object
+                * (
+                *   [{"fvf_main_audit_id"] => 289135,"type":"main_form_audit"}
+                * )
+            */
+            if (is_object($qrcode_data_array)) {
+                $vars = get_object_vars($qrcode_data_array);
+                $keys = array_keys($vars);
+                // Detect broken key structure
+                if (!empty($keys) && strpos($keys[0], 'fvf_main_audit_id') !== false) {
+                    $rawValue = $vars[$keys[0]];
+                    // Check only for this type
+                    if (strpos($rawValue, 'main_form_audit') !== false) {
+                        preg_match('/(\d+)/', $rawValue, $idMatch);
+                        preg_match('/type":"([^"]+)/', $rawValue, $typeMatch);
+                        $qrcode_data_array = (object)[
+                            'fvf_main_audit_id' => $idMatch[1] ?? null,
+                            'qrcode_type'       => $typeMatch[1] ?? null,
+                        ];
+                    }
+                }
+            }
+            //end@kiran@13042026
 
             $question_data = $this->Sitefunction->getIdWiseData('form_via_form_main_fields','fvf_main_field_id',$question_id);
             if(empty($question_data)){
