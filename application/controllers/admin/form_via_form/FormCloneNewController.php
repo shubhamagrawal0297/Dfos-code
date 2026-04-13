@@ -403,13 +403,31 @@ class FormCloneNewController extends CI_Controller {
                     ->order_by('fvf_main_form_id', 'desc')
                     ->get()
                     ->row();
+                
+                $rejectedVersionData = $this->db->select('workflow_version as rejected_workflow_version')
+                    ->from('form_via_form_main_forms')
+                    ->where('fvf_main_form_id', $formData->fvf_main_form_id)
+                    ->where('workflow_approve_status', '2') //2 = Rejected
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('fvf_main_form_id', 'asc')
+                    ->get()
+                    ->row();
 
                 // echo "<pre>";
                 // print_r($versionData);
-                
+                // print_r($rejectedVersionData);
+                $newVersion = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version + 2 : 2;
+                if($rejectedVersionData)
+                {
+                    $newVersion = $rejectedVersionData->rejected_workflow_version == 0 ? 1 : $rejectedVersionData->rejected_workflow_version;
+                }
+
+                // echo "New Version = ".$newVersion;
+                // die;
                 //$formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
                 // $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 2;//@mitesh@09022026#WorflowVersioning 
-                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 1;//@mitesh@09022026#WorflowVersioning 
+                // $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 1;//@mitesh@09022026#WorflowVersioning 
+                $formInsert['workflow_version'] = $newVersion;//@mitesh@13042026#WorflowVersioning 
                 $formInsert['clone_reference_id'] = 0;
 
                 // print_r($formInsert);
