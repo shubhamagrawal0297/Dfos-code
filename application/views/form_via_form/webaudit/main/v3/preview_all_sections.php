@@ -31,6 +31,44 @@
                 {
                     if($question->answer_object->answer)
                     {
+                        if(isset($question->answer_object->answer_multiple_image_url) && $question->answer_object->answer_multiple_image_url)
+                        {
+                            $answer = explode(",", $question->answer_object->answer_multiple_image_url);
+                            ?>
+                            <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                                <span class="text-muted">
+                                <?php
+                                foreach($answer as $ans)
+                                {
+                                    ?>
+                                    <img src="<?=$ans?>" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <?php
+                                }
+                                ?>
+                                <!-- <div style="font-size:10px;color:#007bff;">Multiple Image</div> -->
+                                </span>
+                            </div>
+                            <?php
+                        }
+                        else if(isset($question->answer_object->answer_attachment_url) && $question->answer_object->answer_attachment_url)
+                        {
+                            $answer = explode(",", $question->answer_object->answer_attachment_url);
+                            ?>
+                            <?php
+                            foreach($answer as $ans)
+                            {
+                            ?>
+                            <div class="preview-answer-wrapper">
+                                <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
+                                    <i class="fa fa-file-excel-o text-primary mr-2"></i>
+                                    <strong><a href="<?=$ans?>" target="_blank">View Attachment</a></strong>
+                                </div>
+                            </div>
+                            <?php
+                            }
+                        }
+                        else
+                        {
                         ?>
                         <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
                             <span class="text-muted">
@@ -38,6 +76,7 @@
                             </span>
                         </div>
                         <?php
+                        }
                     }
                     else if($question->answer_object->is_na == 1)
                     {
@@ -77,7 +116,7 @@
                 ?>
                 <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
                     <span class="text-muted">      
-                        <?=$question->answer_remark_label??'Remark'?> : <?=$question->answer_object->answer_remark?>
+                        <?=$question->answer_remark_label && $question->answer_remark_label != ''?$question->answer_remark_label:'Remark'?> : <?=$question->answer_object->answer_remark?>
                     </span>
                 </div>
                 <?php
