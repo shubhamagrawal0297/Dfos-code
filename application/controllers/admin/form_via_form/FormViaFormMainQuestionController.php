@@ -5918,14 +5918,14 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             for ($col = 1; $col <= $highestColumnIndex; $col++) { // Start from 1-based index
                 $columnLetter = Coordinate::stringFromColumnIndex($col); // Convert index to column letter
-                $cellValue = $worksheet->getCell($columnLetter . '1')->getFormattedValue(); // Use getCell with coordinate
+                $cellValue = trim($worksheet->getCell($columnLetter . '1')->getFormattedValue()); // Use getCell with coordinate
                 if (!empty($cellValue)) {
                     $first_filled_column = $columnLetter; // Set first filled column
                     break;
                 }
             }
             // validation to check first cell must be A and it should not be blank
-            if ($worksheet->getCell('A1')->getFormattedValue() == '') {
+            if (trim($worksheet->getCell('A1')->getFormattedValue()) == '') {
                 $errorMessage = 'Sheet must be start with A1 column and it cannot be blank';
                 $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
@@ -5944,7 +5944,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $highestRow = 0;
             // Iterate through the rows to find the highest row number in column K
             foreach ($worksheet->getRowIterator() as $row) {
-                $cellValue = $worksheet->getCell('A' . $row->getRowIndex())->getFormattedValue();
+                $cellValue = trim($worksheet->getCell('A' . $row->getRowIndex())->getFormattedValue());
 
                 // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
                 if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
@@ -5954,13 +5954,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             // Start processing from row 7 in column K to check validation for spacing after part purchase
             for ($row = 7; $row <= $highestRow; $row++) {
                 // Get value of column K in the current row
-                $serialNo_value = $worksheet->getCell('A' . $row)->getFormattedValue();
+                $serialNo_value = trim($worksheet->getCell('A' . $row)->getFormattedValue());
 
                 // Check if column K value is blank or null
                 if (empty($serialNo_value)) {
                     $getEmptyCellNo = 'A' . $row;
                     $getCellNo = $row + '1';  // get complaint handling serial no cell
-                    if ($worksheet->getCell('A' . $getCellNo)->getFormattedValue() == '') {
+                    if (trim($worksheet->getCell('A' . $getCellNo)->getFormattedValue()) == '') {
                         // $errorMessage = 'Error: Only one blank row is allowed before lengends row.';
                         // $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
@@ -5991,32 +5991,32 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // echo "IsMerged = ".($isMerged?'Yes':'No');exit;
 
                     // Get value of column I in the current row
-                    $processName_value = $worksheet->getCell('C' . $row1)->getFormattedValue(); //get Process name values from column H
-                    $serialNo_value = $worksheet->getCell('A' . $row1)->getFormattedValue(); //get sequence of process values from column H
-                    $machineName_value = $worksheet->getCell('B' . $row1)->getFormattedValue(); //get sequence of process values from column H
+                    $processName_value = trim($worksheet->getCell('C' . $row1)->getFormattedValue()); //get Process name values from column H
+                    $serialNo_value = trim($worksheet->getCell('A' . $row1)->getFormattedValue()); //get sequence of process values from column H
+                    $machineName_value = trim($worksheet->getCell('B' . $row1)->getFormattedValue()); //get sequence of process values from column H
                     
-                    $controlItem_value = $worksheet->getCell('H' . $row1)->getFormattedValue(); //get control unit values from column H
-                    $controlItem_value2 = $worksheet->getCell('O' . $row1)->getFormattedValue(); //get control unit values from column O
+                    $controlItem_value = trim($worksheet->getCell('H' . $row1)->getFormattedValue()); //get control unit values from column H
+                    $controlItem_value2 = trim($worksheet->getCell('O' . $row1)->getFormattedValue()); //get control unit values from column O
                     
                     //@mitesh@05022026#PQCSCallValueValidation
-                    $sepcified_value = $worksheet->getCell('I' . $row1)->getFormattedValue(); //get specified values from column I
-                    $sepcified_value2 = $worksheet->getCell('P' . $row1)->getFormattedValue(); //get specified values from column P
+                    $sepcified_value = trim($worksheet->getCell('I' . $row1)->getFormattedValue()); //get specified values from column I
+                    $sepcified_value2 = trim($worksheet->getCell('P' . $row1)->getFormattedValue()); //get specified values from column P
                     
-                    $inspected_by_value = $worksheet->getCell('J' . $row1)->getFormattedValue(); //get inspected by values from column J
-                    $inspected_by_value2 = $worksheet->getCell('Q' . $row1)->getFormattedValue(); //get inspected by values from column Q
+                    $inspected_by_value = trim($worksheet->getCell('J' . $row1)->getFormattedValue()); //get inspected by values from column J
+                    $inspected_by_value2 = trim($worksheet->getCell('Q' . $row1)->getFormattedValue()); //get inspected by values from column Q
                     
-                    $inspected_method_value = $worksheet->getCell('K' . $row1)->getFormattedValue(); //get inspected method values from column K
-                    $inspected_method_value2 = $worksheet->getCell('R' . $row1)->getFormattedValue(); //get inspected method values from column R
+                    $inspected_method_value = trim($worksheet->getCell('K' . $row1)->getFormattedValue()); //get inspected method values from column K
+                    $inspected_method_value2 = trim($worksheet->getCell('R' . $row1)->getFormattedValue()); //get inspected method values from column R
                     
-                    $inspection_frequency_value = $worksheet->getCell('L' . $row1)->getFormattedValue(); //get inspection frequency values from column L
-                    $inspection_frequency_value2 = $worksheet->getCell('S' . $row1)->getFormattedValue(); //get inspection frequency values from column S
+                    $inspection_frequency_value = trim($worksheet->getCell('L' . $row1)->getFormattedValue()); //get inspection frequency values from column L
+                    $inspection_frequency_value2 = trim($worksheet->getCell('S' . $row1)->getFormattedValue()); //get inspection frequency values from column S
                     
-                    $data_from_value = $worksheet->getCell('M' . $row1)->getFormattedValue(); //get data from values from column M
-                    $data_from_value2 = $worksheet->getCell('T' . $row1)->getFormattedValue(); //get data from values from column T
+                    $data_from_value = trim($worksheet->getCell('M' . $row1)->getFormattedValue()); //get data from values from column M
+                    $data_from_value2 = trim($worksheet->getCell('T' . $row1)->getFormattedValue()); //get data from values from column T
                     //end@mitesh@05022026#PQCSCallValueValidation
                     
-                    $importantItem_value = strtolower($worksheet->getCell('F' . $row1)->getFormattedValue()); //get Important Item values from column F
-                    $importantItem_value2 = strtolower($worksheet->getCell('N' . $row1)->getFormattedValue()); //get Important Item values from column N
+                    $importantItem_value = strtolower(trim($worksheet->getCell('F' . $row1)->getFormattedValue())); //get Important Item values from column F
+                    $importantItem_value2 = strtolower(trim($worksheet->getCell('N' . $row1)->getFormattedValue())); //get Important Item values from column N
 
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
                     if (empty($serialNo_value) && empty($processName_value)) {
