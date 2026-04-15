@@ -304,6 +304,19 @@
                                                     </div>
                                                     <!-- end -->
 
+                                                    <!-- @mitesh@15042026#QuestionLevelEdit -->
+                                                    <!-- 1=Enable, 2=Disable, 0=Default Disable for exising records -->
+                                                    <div class="col-md-3 border" id="question_level_edit<?= $qvalue->question_id ?>">
+                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                            <label class="round-switch">
+                                                                <input type="checkbox" name="question_level_edit" value="1" <?= (isset($qvalue->question_level_edit) && $qvalue->question_level_edit == 1) ? "checked" : ''; ?>>
+                                                                <span></span>
+                                                            </label>
+                                                        </span>
+                                                        &nbsp; Enable Question Level Edit
+                                                    </div>
+                                                    <!-- end@mitesh@15042026#QuestionLevelEdit -->
+
                                                     <!-- Show this while external view is enable -->
                                                     <div class="row externalViewOptions pl-3 pr-3" style="<?= (isset($qvalue->show_external_view_flag) && $qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
                                                         <div class="col-md-3 border">
