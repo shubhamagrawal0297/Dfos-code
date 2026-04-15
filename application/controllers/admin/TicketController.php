@@ -32,6 +32,11 @@ class TicketController extends CI_Controller
         $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id;
         $data['module_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
+        $data['user_list'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username,user_role",array('deleted_at'=>'0000-00-00 00:00:00','user_status'=> 0 , 'user_role NOT IN (1,2)' => NULL));
+
+        // echo $this->db->last_query();
+        // echo '<pre>';print_r($data['user_list']);exit;
+
         // module list #vipin@18Jan2023 // @maulik@20/12/2024 - ## commented
         // $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
         // $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
@@ -46,13 +51,24 @@ class TicketController extends CI_Controller
     // @maulik@30102024 - ## raise ticket new changes
     public function addServiceTicket()
     {
-        $insert_data['user_id'] = $this->user_id;
+        $onbehalf = $this->input->post('onbehalf');
+        if(isset($onbehalf) && $onbehalf == 'other'){
+            $insert_data['service_type'] = 'other';
+            $insert_data['user_id'] = $this->input->post('user_id');
+            $insert_data['user_name'] = $this->input->post('username');
+            $insert_data['requester_id'] = $this->user_id;
+        }else{
+            $insert_data['user_name'] = $this->input->post('name');
+            $insert_data['user_id'] = $this->user_id;
+            $insert_data['service_type'] = 'self';
+        }
+
         $insert_data['module_id'] = $this->input->post('module_id');
         $insert_data['service_subject'] = $this->input->post('subject');
-        $insert_data['service_type'] = 'self';
-        $insert_data['user_name'] = $this->input->post('name');
         $insert_data['service_remark'] = $this->input->post('description');
         $insert_data['contact_number'] = $this->input->post('contact_number');
+        $insert_data['service_severity'] = $this->input->post('severity');
+        $insert_data['service_category'] = $this->input->post('category');
 
         if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
             $this->session->set_flashdata('error', 'Please fill all required fields.');

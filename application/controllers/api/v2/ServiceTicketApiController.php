@@ -136,6 +136,12 @@ class ServiceTicketApiController extends REST_Controller
         $service_subject = $this->input->post("service_subject");
         $contact_number = $this->input->post("contact_number");
 
+        // @Nilesh@15042026##new fields added
+        $requester_id = $this->input->post("requester_id");
+        $service_severity = $this->input->post("service_severity");
+        $service_category = $this->input->post("service_category");
+        // @end@nilesh
+
         if (!$user_id && !$service_type) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
@@ -145,7 +151,7 @@ class ServiceTicketApiController extends REST_Controller
 
         $headers = $this->input->request_headers();
          //09062025@uditprajapati code added for  Authorization and authorization
-             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -153,7 +159,10 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        // @Nilesh@15042026##if requester logged in then requester user logging 
+        $user_logging_id = $requester_id ?? $user_id;
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_logging_id);
 
         if (!$decodedToken) {
             $status = "invalid";
@@ -202,6 +211,9 @@ class ServiceTicketApiController extends REST_Controller
             "contact_number" => $contact_number,
             "status" => 1,
             "service_ticket_no" => $service_ticket_no,
+            "requester_id" => $requester_id ?? 0,
+            "service_severity" => $service_severity ?? null,
+            "service_category" => $service_category ?? null,
             "created_at" => CURRENT_DATETIME,
             "updated_at" => CURRENT_DATETIME
         ];

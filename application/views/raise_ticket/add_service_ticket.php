@@ -15,17 +15,6 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 ));
 ?>
 <?php $this->load->view("layout/header");?>
-<!-- END: Left Aside -->
-<!-- BEGIN: Subheader -->
-<!-- <div class="m-subheader ">
-    <div class="d-flex align-items-center">
-        <div class="mr-auto">
-            <h3 class="m-subheader__title m-subheader__title--separator">
-                Dashboard
-            </h3>
-        </div>
-    </div>
-</div> -->
 <style>
     /* // @maulik@20122024 ## raise ticket ajax pagination */
     .image-cell {
@@ -44,45 +33,45 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 
     /* 1. Base Setup */
-.rating-wrapper {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-}
+    .rating-wrapper {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
 
-.rating-wrapper input {
-    display: none;
-}
+    .rating-wrapper input {
+        display: none;
+    }
 
-.rating-wrapper label {
-    width: 40px;
-    height: 40px;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ccc' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 70%;
-    transition: .3s;
-    cursor: pointer;
-}
+    .rating-wrapper label {
+        width: 40px;
+        height: 40px;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ccc' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 70%;
+        transition: .3s;
+        cursor: pointer;
+    }
 
-/* 2. Persistent Selection (Stays gold if checked) */
-.rating-wrapper input:checked ~ label {
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-}
+    /* 2. Persistent Selection (Stays gold if checked) */
+    .rating-wrapper input:checked ~ label {
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+    }
 
-/* 3. Hover Effect - ONLY IF NOT READONLY */
-/* This prevents the "gold flash" on mouseover in view mode */
-.rating-wrapper:not(.readonly) label:hover,
-.rating-wrapper:not(.readonly) label:hover ~ label {
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-}
+    /* 3. Hover Effect - ONLY IF NOT READONLY */
+    /* This prevents the "gold flash" on mouseover in view mode */
+    .rating-wrapper:not(.readonly) label:hover,
+    .rating-wrapper:not(.readonly) label:hover ~ label {
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
+    }
 
-/* 4. View Mode (Readonly) Adjustments */
-.rating-wrapper.readonly label {
-    cursor: default !important;
-    pointer-events: none; /* This kills ALL mouse interactions (hover/click) */
-}
-   
+    /* 4. View Mode (Readonly) Adjustments */
+    .rating-wrapper.readonly label {
+        cursor: default !important;
+        pointer-events: none; /* This kills ALL mouse interactions (hover/click) */
+    }
+    
 </style>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -118,6 +107,35 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
+                                <label class="form-label">On Behalf of:</label>
+                                <div class="radio-group ml-4">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="onbehalf" id="self" value="self" checked>
+                                        <label class="form-check-label pl-1" for="self">Self</label>
+                                    </div>
+                                    <div class="form-check form-check-inline ml-4">
+                                        <input class="form-check-input" type="radio" name="onbehalf" id="other" value="other">
+                                        <label class="form-check-label pl-1" for="other">Other</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 optionUserSelect" style="display:none;" >
+                            <div class="form-group">
+                                <label for="example-text-input" class="form-label">
+                                    Name<span id="alert">*</span>
+                                </label>
+                                <input type="hidden" name="username" class="form-control m-input" value="">
+                                <select class="form-control m-input" id="user_id" name="user_id" style="width: 100%;">
+                                    <option value="">Select User</option>    
+                                    <?php foreach ($user_list as $value) { ?>
+                                    <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
+                                    <?php } ?>                                        
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4 userNameSelected" style="display:block;" >
+                            <div class="form-group">
                                 <label for="example-text-input" class="form-label">
                                     Name<span id="alert">*</span>
                                 </label>
@@ -149,6 +167,30 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                     <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
                                     <?php } ?>                                        
                                     <option value="0">Others</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="example-text-input" class="form-label">
+                                    Severity
+                                </label>
+                                <select class="form-control m-input" id="severity" name="severity">  
+                                    <option value="">Select Severity</option>
+                                    <option value="Critical">Critical</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="example-text-input" class="form-label">
+                                    Category
+                                </label>
+                                <select class="form-control m-input" id="category" name="category">  
+                                    <option value="">Select category</option>
                                 </select>
                             </div>
                         </div>
@@ -185,10 +227,9 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                 <label for="example-text-input" class="form-label">
                                     Description<span id="alert">*</span>
                                 </label>
-                                <input type="text" name="description" class="form-control m-input" required />
+                                <textarea name="description" class="form-control m-input" rows="3" required></textarea>
                             </div>
                         </div>
-                        
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -400,6 +441,25 @@ $this->load->view("layout/image_preview");
 </style>
 
 <script>
+
+    // @Nilesh@15042026## user select 2 declare
+    $("#user_id").select2({
+        placeholder:"Select User"
+    });
+
+    $("#user_id").change(function(){ //@Nilesh@15042026 Add username to store in database 
+        $("input[type=hidden][name=username]").val($(this).find("option:selected").text());
+    });
+    $("#severity").select2({
+        placeholder:"Select severity"
+    });
+
+    $("#category").select2({
+        placeholder:"Select category"
+    });
+    
+    // end
+
     $("#sel1").select2({
         placeholder:"Select Module"
     });
@@ -745,5 +805,78 @@ function resetForm() {
         }
 
         $("#feedbackModel").modal('toggle');
+    });
+
+
+    // @Nilesh@15042026## To handle dynamic category updates based on the selected severity
+    $(document).ready(function() {
+        // Data Mapping
+        const categoryData = {
+            "Critical": [
+                "Application not functioning", "Unable to submit data", "Login failure", 
+                "Machine offline", "Workflow not functioning as expected", 
+                "Unable to select machine/area", "Others"
+            ],
+            "High": [
+                "New user creation", "User mapping issues", "Schedule updates", 
+                "Model/SKU updates", "Rename/label changes", "Others"
+            ],
+            "Medium": [
+                "Shift time modification", "Data mismatch between reports and dashboard", 
+                "Machine running but data not updating", "Dashboard alignment issues", 
+                "Missing graphs/columns in reports", "Others"
+            ],
+            "Low": [
+                "New feature requests", "Filters not working in dashboards/reports", 
+                "Drill-down functionality not working", "Dashboard data not refreshing", 
+                "High loading time", "Email notifications not being sent", 
+                "Request to add more machines/areas in current process", 
+                "Hardware not working", "Others"
+            ]
+        };
+
+        $('#severity').on('change', function() {
+            const selectedSeverity = $(this).val();
+            const $categoryDropdown = $('#category');
+
+            // Clear existing options
+            $categoryDropdown.empty();
+            $categoryDropdown.append('<option value="">Select Category</option>');
+
+            if (selectedSeverity && categoryData[selectedSeverity]) {
+                // Populate new options
+                categoryData[selectedSeverity].forEach(function(item) {
+                    $categoryDropdown.append($('<option>', {
+                        value: item,
+                        text: item
+                    }));
+                });
+            }
+        });
+    });
+
+    $(document).ready(function() {
+        // Function to toggle visibility
+        function toggleUserSelection() {
+            const selectedValue = $('input[name="onbehalf"]:checked').val();
+            
+            if (selectedValue === 'self') {
+                $('.userNameSelected').show();    // Show the readonly input
+                $('.optionUserSelect').hide();    // Hide the dropdown
+                $('#user_id').prop('required', false); // Optional: remove required from hidden field
+            } else {
+                $('.userNameSelected').hide();    // Hide the readonly input
+                $('.optionUserSelect').show();    // Show the dropdown
+                $('#user_id').prop('required', true);  // Optional: make dropdown required
+            }
+        }
+
+        // Trigger on radio button change
+        $('input[name="onbehalf"]').on('change', function() {
+            toggleUserSelection();
+        });
+
+        // Run once on page load to ensure correct state
+        toggleUserSelection();
     });
 </script>
