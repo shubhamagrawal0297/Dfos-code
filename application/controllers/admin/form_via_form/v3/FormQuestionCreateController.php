@@ -1197,6 +1197,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_attachment_mandatory_required' => isset($postData['is_attachment_mandatory_required']) ? 1 : 0,
                 'is_multiimage_mandatory_required' => isset($postData['is_multiimage_mandatory_required']) ? 1 : 0,
                 'is_number_range' => isset($postData['is_number_range']) ? 1 : 0,
+                'question_level_edit' => isset($postData['question_level_edit']) ? 1 : 2, //@mitesh@15042026#QuestionLevelEdit - 1=Enable, 2=Disable, 0=Default Disable for exising records
                 'type_settings' => $postData['type_settings'] ?? 0,
                 'updated_at' => date('Y-m-d H:i:s')
             );
