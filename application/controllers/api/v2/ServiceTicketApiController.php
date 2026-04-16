@@ -234,6 +234,8 @@ class ServiceTicketApiController extends REST_Controller
         $company = $this->Sitefunction->fetchData('companies',array('company_id' => $decodedToken->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
         $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
 
+        $users_data = $this->Sitefunction->fetchData('users',array('user_id' => $user_id, 'deleted_at' => '0000-00-00 00:00:00'),'firstname,lastname,email,mobile_number')[0]??[];
+
         // @Nilesh@25032026##Raised ticket mail content changes
 
         $base_url = site_url() . 'uploads/service_images/';
@@ -250,7 +252,7 @@ class ServiceTicketApiController extends REST_Controller
                 <div style='text-align: center; margin-bottom: 20px;'>
                     <img src='" . site_url('assets/image_used/logo_name.png') . "' alt='Logo' style='max-height: 50px; width: auto;'>
                 </div>
-                <p style='font-size: 16px;'>Dear <strong>" . $decodedToken->firstname . " " . $decodedToken->lastname . "</strong>,</p>
+                <p style='font-size: 16px;'>Dear <strong>" . $users_data->firstname . " " . $users_data->lastname . "</strong>,</p>
                 <p>Thank you for reaching out to us.</p>
 
                 <p>This is to inform you that a service ticket has been successfully logged in the Df-OS system.</p>
@@ -270,19 +272,27 @@ class ServiceTicketApiController extends REST_Controller
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Raised By:</td>
-                        <td style='padding: 16px;'>" . ($decodedToken->firstname . " " . $decodedToken->lastname) . "</td>
+                        <td style='padding: 16px;'>" . ($users_data->firstname . " " . $users_data->lastname) . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Contact Number:</td>
-                        <td style='padding: 16px;'>" . ($decodedToken->mobile_number) . "</td>
+                        <td style='padding: 16px;'>" . ($users_data->mobile_number) . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Email ID:</td>
-                        <td style='padding: 16px;'>" . ($decodedToken->email) . "</td>
+                        <td style='padding: 16px;'>" . ($users_data->email) . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Module:</td>
                         <td style='padding: 16px;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Severity:</td>
+                        <td style='padding: 16px;'>" . $ticket_insert['service_severity'] . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Category:</td>
+                        <td style='padding: 16px;'>" . $ticket_insert['service_category'] . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Issue Description:</td>
@@ -362,7 +372,7 @@ class ServiceTicketApiController extends REST_Controller
         // $message .= "Regards<br><br>";
         // $message .= "<strong>Team Customer Success</strong> <br><br>";
 
-        $email = $decodedToken->email;
+        $email = $users_data->email;
         // $cc = 'support@dfos.ai';
         $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);

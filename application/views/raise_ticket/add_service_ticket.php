@@ -71,7 +71,30 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         cursor: default !important;
         pointer-events: none; /* This kills ALL mouse interactions (hover/click) */
     }
-    
+    /* @Nilesh@16042026##radio button design */
+    /* Increase the scale of the radio button */
+        .big-radio {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            vertical-align: middle;
+            margin-top: 0px !important; /* Fix for Bootstrap alignment */
+        }
+
+        /* Adjust the label to align with the bigger button */
+        .form-check-label {
+            font-size: 1.1rem; /* Make text slightly bigger to match */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Optional: Change color when selected (Bootstrap primary color) */
+        .big-radio:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+    /* @end@Nilesh */
 </style>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -105,35 +128,37 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
                 <div class="m-portlet__body">
                     <div class="row">
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label class="form-label">On Behalf of:</label>
-                                <div class="radio-group ml-4">
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="onbehalf" id="self" value="self" checked>
-                                        <label class="form-check-label pl-1" for="self">Self</label>
-                                    </div>
-                                    <div class="form-check form-check-inline ml-4">
-                                        <input class="form-check-input" type="radio" name="onbehalf" id="other" value="other">
-                                        <label class="form-check-label pl-1" for="other">Other</label>
+                        <?php if(in_array($user_role,array(7))) : ?>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">On Behalf of:</label>
+                                    <div class="radio-group ml-4 mt-2">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input big-radio" type="radio" name="onbehalf" id="self" value="self" checked  >
+                                            <label class="form-check-label pl-2 font-weight-bold" for="self">Self</label>
+                                        </div>
+                                        <div class="form-check form-check-inline ml-4">
+                                            <input class="form-check-input big-radio" type="radio" name="onbehalf" id="other" value="other">
+                                            <label class="form-check-label pl-2 font-weight-bold" for="other">Other</label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-4 optionUserSelect" style="display:none;" >
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Name<span id="alert">*</span>
-                                </label>
-                                <input type="hidden" name="username" class="form-control m-input" value="">
-                                <select class="form-control m-input" id="user_id" name="user_id" style="width: 100%;">
-                                    <option value="">Select User</option>    
-                                    <?php foreach ($user_list as $value) { ?>
-                                    <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
-                                    <?php } ?>                                        
-                                </select>
+                            <div class="col-md-4 optionUserSelect" style="display:none;" >
+                                <div class="form-group">
+                                    <label for="example-text-input" class="form-label">
+                                        Name<span id="alert">*</span>
+                                    </label>
+                                    <input type="hidden" name="username" class="form-control m-input" value="">
+                                    <select class="form-control m-input" id="user_id" name="user_id" style="width: 100%;">
+                                        <option value="">Select User</option>    
+                                        <?php foreach ($user_list as $value) { ?>
+                                        <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
+                                        <?php } ?>                                        
+                                    </select>
+                                </div>
                             </div>
-                        </div>
+                        <?php endif; ?>
                         <div class="col-md-4 userNameSelected" style="display:block;" >
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
@@ -173,9 +198,9 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Severity
+                                    Severity<span id="alert">*</span>
                                 </label>
-                                <select class="form-control m-input" id="severity" name="severity">  
+                                <select class="form-control m-input" id="severity" name="severity" required >  
                                     <option value="">Select Severity</option>
                                     <option value="Critical">Critical</option>
                                     <option value="High">High</option>
@@ -187,33 +212,14 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Category
+                                    Category<span id="alert">*</span>
                                 </label>
-                                <select class="form-control m-input" id="category" name="category">  
+                                <select class="form-control m-input" id="category" name="category" required >  
                                     <option value="">Select category</option>
                                 </select>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6" style="display: none;">
-                            <div class="form-group ">
-                                <label for="example-text-input" class="form-label">
-                                    Email ID
-                                </label>
-                                <input type="email" name="email_id" value="<?=$email;?>" class="form-control m-input" readonly="readonly" style="background-color: #eeeeee;" >
-                            </div>
-                        </div>
                         
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Image
-                                </label>
-                                <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control m-input" id="imgInp">
-                                <img id="blah" src="#" width="100PX" alt="" />
-                            </div>
-                        </div>
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
@@ -228,6 +234,15 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                     Description<span id="alert">*</span>
                                 </label>
                                 <textarea name="description" class="form-control m-input" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="example-text-input" class="form-label">
+                                    Image
+                                </label>
+                                <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control m-input" id="imgInp">
+                                <img id="blah" src="#" width="100PX" alt="" />
                             </div>
                         </div>
                     </div>
@@ -859,15 +874,18 @@ function resetForm() {
         // Function to toggle visibility
         function toggleUserSelection() {
             const selectedValue = $('input[name="onbehalf"]:checked').val();
-            
             if (selectedValue === 'self') {
                 $('.userNameSelected').show();    // Show the readonly input
                 $('.optionUserSelect').hide();    // Hide the dropdown
                 $('#user_id').prop('required', false); // Optional: remove required from hidden field
-            } else {
+            } else if(selectedValue === 'other' ) {
                 $('.userNameSelected').hide();    // Hide the readonly input
                 $('.optionUserSelect').show();    // Show the dropdown
                 $('#user_id').prop('required', true);  // Optional: make dropdown required
+            }else{
+                $('.userNameSelected').show();     // Show the readonly input
+                $('.optionUserSelect').hide();    // Hide the dropdown
+                $('#user_id').prop('required', false); // Optional: remove required from hidden field
             }
         }
 
