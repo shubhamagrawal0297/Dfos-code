@@ -299,6 +299,21 @@ class ServiceTicketApiController extends REST_Controller
                         <td style='padding: 16px;'>" . nl2br($service_remark) . "</td>
                     </tr>
                 </table>
+                <div style='margin-top: 25px; background-color: #F0F0F0; border-left: 4px solid #856404; padding: 15px; border-radius: 4px;'>
+                    <p style='margin-top: 0; font-weight: bold; color: #856404;'>Resolution Timeline:</p>
+                    <p style='font-size: 14px; margin-bottom: 10px;'>The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
+                    <ul style='font-size: 14px; margin: 0; padding-left: 20px; color: #333;'>
+                        <li><strong>Critical:</strong> 4 working hours</li>
+                        <li><strong>High:</strong> 16 working hours</li>
+                        <li><strong>Medium:</strong> 24 working hours</li>
+                        <li><strong>Low:</strong> 32 working hours</li>
+                    </ul>
+                    <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                    </p>
+                </div>
+
+                <p style='margin-top: 20px; font-size: 15px;'>We appreciate your patience and assure you of our best support at all times.</p>
                 <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>";
 
                 $attachment = "";
