@@ -106,6 +106,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         }
 
         $answer_option = is_array($answer_option) ? array_values(array_unique(array_filter($answer_option, 'strlen'))) : []; 
+        $ans_option_value = is_array($ans_option_value) ? array_values(array_filter($ans_option_value, 'strlen')) : []; //@mitesh@16042025#BugFixing
+        
         if($answer_option){
             if(count($answer_option) == 0){
                 $this->session->set_flashdata('error', 'Please provide all option name.');
