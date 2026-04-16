@@ -1666,6 +1666,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_not_audited",//@mitesh@02032026#NotAuditedButton
             "is_department_wise_nc",//@bhavesh@18032026#DepartmentWiseNC
             "is_multi_nc_user_selection",//@bhavesh@18032026#MultiNCUserSelection
+            "question_level_edit",//@mitesh@15042026#QuestionLevelEdit
         );
 
 
@@ -1788,6 +1789,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(91) . $excel_row, $value->question_level_edit);//@mitesh@15042026#QuestionLevelEdit
 
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -2466,6 +2468,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $is_question_nc = $this->input->post("is_question_nc");
         $is_department_wise_nc = $this->input->post("is_department_wise_nc"); //@bhavesh@17032026#departmentWiseNc
         $is_multi_nc_user_selection = $this->input->post("is_multi_nc_user_selection"); //@bhavesh@17032026#departmentWiseNc
+        //$question_level_edit = $this->input->post("question_level_edit"); //@mitesh@15042026#QuestionLevelEdit
         $is_question_improvement = $this->input->post("is_question_improvement");
         $is_question_rnc = $this->input->post("is_question_rnc");
         $is_task_completion_image_required = $this->input->post("is_task_completion_image_required");
@@ -2779,6 +2782,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_nc_flag" => $is_question_nc[$qkey] ? $is_question_nc[$qkey] : 0,
                 "is_department_wise_nc" => $is_department_wise_nc[$qkey] ? $is_department_wise_nc[$qkey] : 0, //@bhavesh@17032026#departmentWiseNc  
                 "is_multi_nc_user_selection" => $is_multi_nc_user_selection[$qkey] ? $is_multi_nc_user_selection[$qkey] : 0, //@bhavesh@17032026#departmentWiseNc  
+                //"question_level_edit" => $question_level_edit[$qkey] ? $question_level_edit[$qkey] : 2, //@mitesh@15042026#QuestionLevelEdit
                 "is_improvement" => $is_question_improvement[$qkey] ? $is_question_improvement[$qkey] : 0,
                 "is_rnc" => $is_question_rnc[$qkey] ? $is_question_rnc[$qkey] : 0,
                 "is_task_completion_image_required" => $is_task_completion_image_required[$qkey] ? $is_task_completion_image_required[$qkey] : 0,
