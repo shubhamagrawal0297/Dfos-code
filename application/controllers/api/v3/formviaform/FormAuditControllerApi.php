@@ -663,6 +663,12 @@ class FormAuditControllerApi extends REST_Controller
             //@kiran@12042024 - Action workflow answer level NC form
             $ncData->nc_form_id = $ncData->workflow_ncform_id ? $ncData->workflow_ncform_id : $ncData->nc_form_id;
 
+            //@kiran@13042026#ncformoptionwise
+            if ($ncData->option_nc_form_id) {
+                $ncData->nc_form_id = $ncData->option_nc_form_id;
+            }
+            //@end
+
             $ncData->ncform_obj = (object) [];
             if ($ncData->nc_form_id) {
                 //@kiran@09052024 - added deleted check - Bug :- Closure form is showing in nc, even after deleted the closure form
