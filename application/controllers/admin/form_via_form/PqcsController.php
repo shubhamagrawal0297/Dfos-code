@@ -35,7 +35,7 @@ class PqcsController extends CI_Controller
     public function generateMasterForms()
     {
         $from=$_GET['from']??0;
-        $to=$_GET['to']??1000;
+        $to=$_GET['to']??10;
         // $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 AND scp_vendor = '100431' LIMIT 50")->result();
         $allData = $this->db->query("SELECT * FROM pqcs_vendor_material_validation WHERE deleted_at IS NULL AND is_workflow_created = 0 LIMIT $from,$to")->result();
         // $allData = $this->Sitefunction->fetchData("pqcs_vendor_material_validation", array("deleted_at" => null,'is_workflow_created' => 0,'scp_vendor' => '100431'));
@@ -80,7 +80,7 @@ class PqcsController extends CI_Controller
                             $isExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_name"=>$checkSheetName,"module_id" => $this->module_id, "deleted_at" => '0000-00-00 00:00:00'));
                             if($isExist)
                             {
-                                echo "Form name $checkSheetName is already exist for module id = ".$this->module_id."<br>";
+                                echo "Already Exists ID#".$checksheet->id." #Form name $checkSheetName is already exist for module id = ".$this->module_id."<br>";
                                 continue;
                             }
 
@@ -122,22 +122,27 @@ class PqcsController extends CI_Controller
                                     echo "Clone Success for ID = $checksheet->id<br>";
                                     $this->db->query("UPDATE pqcs_vendor_material_validation SET is_workflow_created = 1 WHERE id = $checksheet->id");
                                 } else {
-                                    echo "Clone Failed for ID = $checksheet->id<br>";
+                                    echo "<b>Failed</b> => Clone Failed for ID = $checksheet->id<br>";
                                 }
                             }
                         }
                         else
                         {
-                            echo 'Master file not found for module id = '.$this->module_id.'<br>';
-                            log_message("error",'Master file not found for module id = '.$this->module_id);
+                            echo 'Master file not found for ID#'.$checksheet->id.' #Master file not found for module id = '.$this->module_id.'<br>';
+                            log_message("error",'ID#'.$checksheet->id.' #Master file not found for module id = '.$this->module_id);
                         }
                     }
                     else
                     {
-                        echo 'Vendor code not exists for module id = '.$this->module_id.'<br>';
-                        log_message("error",'Vendor code not exists for module id = '.$this->module_id);
+                        echo 'Vendor code not exists for ID#'.$checksheet->id.' #Vendor code not exists for module id = '.$this->module_id.'<br>';
+                        log_message("error",'ID#'.$checksheet->id.' #Vendor code not exists for module id = '.$this->module_id);
                         die;
                     }
+                }
+                else
+                {
+                    echo 'Module not found for ID#'.$checksheet->id.' #Module not found for vendor code = '.$vendorCode.'<br>';
+                    log_message("error",'ID#'.$checksheet->id.' #Module not found for vendor code = '.$vendorCode);
                 }
             }
         }
