@@ -14,7 +14,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     "access_level_slug" => 'raise_ticket_action_column'
 ));
 
-$isClosedAvailable = in_array($user_role, [2, 5, 7]);
+$isClosedAvailable = in_array($user_role, [2, 7]);
 
 ?>
 <?php $this->load->view("layout/header");?>
