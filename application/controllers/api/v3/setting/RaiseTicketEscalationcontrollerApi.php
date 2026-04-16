@@ -72,8 +72,10 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
         $message = $this->load->view('emailtemplate/escalation_email_view', $email_data, TRUE);
 
         // Send email to support team
-        $email = 'support@designx.in';
-        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        // $email = 'support@designx.in';
+        // $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        $email = "mayank.kumar@dfos.ai,srijan.srivastava@designx.in";
+        $cc = ['support@designx.in', $decodedToken->email];
 
         // Prepare the email arguments
         $arg_mail = (object) [

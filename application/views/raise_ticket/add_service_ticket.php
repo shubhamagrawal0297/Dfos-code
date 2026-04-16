@@ -749,32 +749,57 @@ function resetForm() {
 <!-- end -->
 <script>
 
-    $(document).on('click', '.sendAcknowledgmentBtn', function() {
+    $(document).on('click', '.sendAcknowledgmentBtn', function(e) {
+
+        e.preventDefault(); // Prevent immediate toggle
         const ticket_id = $(this).attr('rel');
 
-        // Optional: Show modal, open form, or send AJAX
-        if (confirm(`Are you sure you want to Acknowledge?`)) {
-            $.ajax({
-                url: site_url + 'admin/TicketController/updteticketStatus', // Update to your actual endpoint
-                type: 'get',
-                data: {
-                    ticket_id: ticket_id
-                },
-                dataType: 'json',
-                success: function(response) {
-                    if (response.status === 'success') {
-                        // Redirect the browser to the URL provided by the controller
-                        window.location.href = response.redirect_url;
-                    } else {
-                        alert(response.message);
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to Acknowledge?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: site_url + 'admin/TicketController/updteticketStatus', // Update to your actual endpoint
+                    type: 'get',
+                    data: {
+                        ticket_id: ticket_id
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.status === 'success') {
+                            Swal.fire(
+                                'Acknowledged!',
+                                'The ticket has been acknowledged.',
+                                'success'
+                            ).then(() => {
+                                window.location.href = response.redirect_url;
+                            });
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(error);
+                        alert('An error occurred while communicating with the server.');
                     }
-                },
-                error: function(xhr, status, error) {
-                    console.error(error);
-                    alert('An error occurred while communicating with the server.');
-                }
-            });
-        }
+                });
+            }else {
+                // User cancelled the change, revert the checkbox to its previous state
+                // $this.prop("checked", !status_state);
+            }
+        });
+
+        // Optional: Show modal, open form, or send AJAX
+        // if (confirm(`Are you sure you want to Acknowledge?`)) {
+          
+        // }
     });
 
     $(document).on("click", ".sendFeedbackBtn", function(){
