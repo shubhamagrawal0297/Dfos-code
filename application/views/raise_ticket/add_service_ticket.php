@@ -422,6 +422,48 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
         </div>
     </div>
 </div>
+<!-- @Nilesh@17042026##show reopend ticket data -->
+<div class="modal fade" id="viewReOpenModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Re-opened Ticket Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label style="font-weight: bold;">Reason for Re-opening:</label>
+                                <p id="view_reopen_description" class="p-2 bg-light border rounded"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label style="font-weight: bold;">Attached Images:</label>
+                                <div id="view_reopen_images_container" class="d-flex flex-wrap border p-2 rounded bg-light"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- @end@nilesh -->
 
 <?php $this->load->view("layout/footer");?>
@@ -639,6 +681,9 @@ $this->load->view("layout/image_preview");
                             if(detail.status_name == 'Completed'){
                                 html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Closed</button>`;
                             }
+                            if(detail.status_name == 'Escalated'){
+                                html_action += `<button type="button" style="width:94px;" class="btn btn-status stopped-color">Escalated</button>`;
+                            }
                             return html_action;
                         },
                     },
@@ -701,9 +746,12 @@ $this->load->view("layout/image_preview");
                                 html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
                             }
                             if(detail.is_reopen_ticket == 1){
-                                html_action += `<a class="dropdown-item reOpenTicket" name="reOpenTicket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Re-open Ticket" style="width: 17px; height: 17px;"> Re-open Ticket </a>`;
+                                html_action += `<a class="dropdown-item reOpenTicket" name="reOpenTicket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/tag.svg?>" alt="Re-open Ticket" style="width: 17px; height: 17px;"> Re-open Ticket </a>`;
                             }
-                            if (detail.status == 1 || detail.is_reopen_ticket == 1) {
+                            if(detail.is_reopen_data == 1){
+                                html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="View" style="width: 17px; height: 17px;"> View</a>`;
+                            }
+                            if (detail.status == 1 || detail.is_reopen_ticket == 1 || detail.is_reopen_data == 1) {
                                 return '\
                                     <div class="dropdown">\
                                         <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
@@ -984,4 +1032,49 @@ function resetForm() {
         $('#modal_ticket_id').val(ticketId);
         $('#reOpenModal').modal('show');
     });
+
+    $(document).on('click', '.reOpenTicketView', function(e) {
+        e.preventDefault();
+        
+        // 1. Initialize the DataTable instance
+        var table = $('#sample_1').DataTable();
+        
+        // 2. Get the specific row data where the button was clicked
+        var rowData = table.row($(this).parents('tr')).data();
+
+        // If your table uses responsive child rows, use this instead:
+        if (rowData === undefined) {
+            var selected_row = $(this).closest('tr').prev();
+            rowData = table.row(selected_row).data();
+        }
+
+        if (rowData) {
+            // 3. Set Description (matching your key from the PHP controller)
+            $('#view_reopen_description').text(rowData.reopen_description || 'No reason provided.');
+
+            // 4. Handle Images Array
+            let imageHtml = '';
+            if (rowData.reopen_images && rowData.reopen_images.length > 0) {
+                rowData.reopen_images.forEach(url => {
+                    imageHtml += `
+                        <div class="m-1">
+                            <a href="javascript:void(0);" onclick="showDetails('${url}')" >
+                                <img src="${url}" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;">
+                            </a>
+                        </div>`;
+                });
+            } else {
+                imageHtml = '<p class="text-muted p-2">No images uploaded.</p>';
+            }
+            
+            $('#view_reopen_images_container').html(imageHtml);
+
+            // 5. Open the Modal
+            $('#viewReOpenModal').modal('show');
+        } else {
+            console.error("DataTables row data could not be found.");
+        }
+    });
+
+    
 </script>

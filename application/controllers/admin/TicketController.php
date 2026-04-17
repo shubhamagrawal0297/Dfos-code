@@ -428,15 +428,15 @@ class TicketController extends CI_Controller
 
         // 3. Prepare Update Data
         $update_data = [
-            'status'             => 1, // Update to your specific "Re-open" status value
+            'status' => 1, // Update to your specific "Re-open" status value
             'reopen_description' => $description,
             'reopen_images' => $service_images_text,
             'reopen_created_at' => CURRENT_DATETIME,
-            'closed_by' => null,
-            'closed_remark' => null,
-            'closed_at' => null,
-            'issue_related_to' => null,
-            'issue_attachment' => null,
+            // 'closed_by' => null,
+            // 'closed_remark' => null,
+            // 'closed_at' => null,
+            // 'issue_related_to' => null,
+            // 'issue_attachment' => null,
             'updated_at' => CURRENT_DATETIME,
         ];
 

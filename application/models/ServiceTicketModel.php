@@ -111,7 +111,7 @@ Class ServiceTicketModel extends CI_Model
 	public function getServiceTicketsApi($arg)
 	{
 		// echo '<pre>';print_r($arg);exit;
-		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to,st.user_id,st.rating,st.feedback_description");
+		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to,st.user_id,st.rating,st.feedback_description,st.reopen_description,st.reopen_images,st.reopen_created_at");
 		$this->db->from("service_tickets st");
 		$this->db->join("users ur","ur.user_id = st.user_id"); //@kiran@20122024
 		// @maulik@11122024 ## pass logged in user role
@@ -184,6 +184,12 @@ Class ServiceTicketModel extends CI_Model
 			if($value->status == 2 && $value->user_id == $arg['user_id']){
 				$value->is_reopen_ticket = 1;
 			}
+
+			$value->is_reopen_data = 0;
+			if($value->reopen_description){
+				$value->is_reopen_data = 1;
+			}
+
 			// end @nilesh
             if($value->closed_by):
                 $closed_user = $this->User->getUserdataFromId($value->closed_by);
@@ -219,14 +225,22 @@ Class ServiceTicketModel extends CI_Model
 				}
 			}
 			$value->issue_attachment = $issue_attach;
-			// end
-			// end
-			// old
-            // $image_url = IMAGES_UPLOAD_DISPLAY_PATH."service_images/".$value->service_image;
-            // $value->service_image = $value->service_image && file_exists($image_url) ? site_url().$image_url : "";
-			// old end
 
-            $value->status_name = $value->status == 1 ? "Pending" : (($value->status == 2 || $value->status == 3 || $value->status == 4) ? 'Completed' : "");
+			// @Nilesh@17042026##reopen images 
+			$reopen_images = [];
+			if ($value->reopen_images) {
+				$images = explode(',', $value->reopen_images); // Split comma-separated image names
+				foreach ($images as $image_name) {
+					$image_url = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/" . trim($image_name);
+					if (file_exists($image_url)) {
+						$reopen_images[] = site_url() . $image_url; // Add full URL if image exists
+					}
+				}
+			}
+			$value->reopen_images = $reopen_images;
+			// end@nilesh
+
+            $value->status_name = $value->status == 1 ? ($value->is_escalation_send == 1 ? 'Escalated' : 'Pending') : ((in_array($value->status,[2, 3, 4])) ? 'Completed' : "");
 
             $data[] = $value;
 
