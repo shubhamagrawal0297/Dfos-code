@@ -276,7 +276,7 @@ class ServiceTicketApiController extends REST_Controller
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Contact Number:</td>
-                        <td style='padding: 16px;'>" . ($users_data->mobile_number) . "</td>
+                        <td style='padding: 16px;'>" . $ticket_insert['contact_number'] . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Email ID:</td>

@@ -264,21 +264,6 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <!-- <div class="datefilter row mb-3">
-                <div class="col-md-8"></div>
-                <div class="col-md-3">
-					<label>Date</label>
-					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
-					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
-					<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
-					    <i class="fa fa-calendar"></i>&nbsp;
-					    <span></span> <i class="fa fa-caret-down"></i>
-					</div>
-				</div>
-                <div class="col-md-1 mt-4">
-					<button class="btn btn-primary applydatefilter mt-2">Apply</button>
-				</div>
-            </div> -->
             <div class="col-md-4 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
@@ -654,6 +639,11 @@ $this->load->view("layout/image_preview");
                         if (detail.status == 1) {
                             html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
                         }
+
+                        if(detail.status == 3){
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketReopen/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Reopen" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Reopen </a>`;
+                        }
+
                         if (detail.status == 1) {
                             return '\
                                 <div class="dropdown">\
