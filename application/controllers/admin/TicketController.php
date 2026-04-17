@@ -376,4 +376,207 @@ class TicketController extends CI_Controller
         $this->session->set_flashdata('success', 'Thank you for your feedback!');
         redirect('admin/raise/ticket');
     }
+
+    public function viewTemplete($ticket_id){
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        // echo $this->db->last_query();
+        // echo "<pre>"; print_r($ticket_details);exit;
+        $this->load->view('emailtemplate/escalation_email_view',['ticket_details'=>$ticket_details]);
+    }
+
+    // @Nilesh@17042026##-re-open service ticket 
+    public function reOpenServiceTicket(){
+        // 1. Collect basic inputs
+        $ticket_id = $this->input->post('ticket_id');
+        $description = $this->input->post('description');
+
+        // Validation: Ensure we have a ticket ID and a reason
+        if (empty($ticket_id) || empty($description)) {
+            $this->session->set_flashdata('error', 'Ticket ID and Description are required.');
+            redirect('admin/raise/ticket');
+            die();
+        }
+
+        // 2. Process Images using your custom logic
+        $service_images = [];
+        
+        // Note: I am using 'ticket_images' here to match your HTML form name attribute
+        if (isset($_FILES['ticket_images']) && is_array($_FILES['ticket_images']['tmp_name'])) {
+            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/";
+
+            foreach ($_FILES["ticket_images"]['tmp_name'] as $index => $tmp_name) {
+                if ($_FILES["ticket_images"]['error'][$index] == UPLOAD_ERR_OK) {
+                    
+                    // Re-indexing for your helper function
+                    $_FILES['single_image']['name']     = $_FILES['ticket_images']['name'][$index];
+                    $_FILES['single_image']['type']     = $_FILES['ticket_images']['type'][$index];
+                    $_FILES['single_image']['tmp_name'] = $_FILES['ticket_images']['tmp_name'][$index];
+                    $_FILES['single_image']['error']    = $_FILES['ticket_images']['error'][$index];
+                    $_FILES['single_image']['size']     = $_FILES['ticket_images']['size'][$index];
+
+                    // Uploading via your ImageUpload library
+                    $file_path = $this->ImageUpload->file_upload($upload_path, 'single_image', null);
+                    if ($file_path) {
+                        $service_images[] = $file_path;
+                    }
+                }
+            }
+        }
+
+        // Convert image array to a comma-separated string for database storage
+        $service_images_text = implode(',', $service_images);
+
+        // 3. Prepare Update Data
+        $update_data = [
+            'status'             => 1, // Update to your specific "Re-open" status value
+            'reopen_description' => $description,
+            'reopen_images' => $service_images_text,
+            'reopen_created_at' => CURRENT_DATETIME,
+            'closed_by' => null,
+            'closed_remark' => null,
+            'closed_at' => null,
+            'issue_related_to' => null,
+            'issue_attachment' => null,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+
+        $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
+        $this->sendReopenMail($ticket_id,$service_images_text);
+        $this->session->set_flashdata('success', 'Ticket has been re-opened successfully.');
+        redirect('admin/raise/ticket');
+    }
+
+    public function sendReopenMail($ticket_id,$service_images_text){
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        $base_url = site_url() . 'uploads/service_images/';
+
+        $module_id = $ticket_details->module_id ?? 0;
+
+        $company = $this->Sitefunction->fetchData('companies',array('company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
+        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
+
+        $users_data = $this->Sitefunction->fetchData('users',array('user_id' => $ticket_details->user_id, 'deleted_at' => '0000-00-00 00:00:00'),'firstname,lastname,email,mobile_number')[0]??[];
+
+
+        $subject = "Update on Your Support Ticket (". $ticket_details->service_ticket_no .") - Reopened";
+
+
+        // --- Styling and Header ---
+        $message = "<div style='background-color: #f4f7f6; padding: 30px; font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>
+            <div style='max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; box-shadow: 0 4px 6px rgba(0,0,0,0.05);'>
+        
+            <div style='background-color: #1a73e8; padding: 20px; text-align: center;'>
+                <h2 style='color: #ffffff; margin: 0; font-size: 20px;'>Ticket Confirmation</h2>
+            </div>
+            <div style='padding: 30px;'>
+                <div style='text-align: center; margin-bottom: 20px;'>
+                    <img src='" . site_url('assets/image_used/logo_name.png') . "' alt='Logo' style='max-height: 50px; width: auto;'>
+                </div>
+                <p style='font-size: 16px;'>Dear <strong>". $users_data->firstname . " " . $users_data->lastname ."</strong>,</p>
+                <p>Thank you for reaching out to us.</p>
+
+                <p>This is to inform you that your service ticket in the Df-OS system has been successfully <strong>reopened</strong> based on your request.</p>
+
+                <p>A Customer Success Representative will continue to assist you to ensure a timely resolution. Please find the ticket details below for your reference:</p>
+                
+                <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>
+
+                <table style='width: 100%; border-collapse: collapse; border: 1px solid #DEDEDE;'>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;width: 140px;'>Ticket ID:</td>
+                        <td style='padding: 16px; font-weight: bold; color: #1a73e8;'>" . $ticket_details->service_ticket_no . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Company:</td>
+                        <td style='padding: 16px;'>" . ($company->company_name ?? 'N/A') . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Raised By:</td>
+                        <td style='padding: 16px;'>" . ($users_data->firstname . " " . $users_data->lastname) . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Contact Number:</td>
+                        <td style='padding: 16px;'>" . $ticket_details->contact_number . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Email ID:</td>
+                        <td style='padding: 16px;'>" . ($users_data->email) . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Module:</td>
+                        <td style='padding: 16px;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Severity:</td>
+                        <td style='padding: 16px;'>" . $ticket_details->service_severity . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Category:</td>
+                        <td style='padding: 16px;'>" . $ticket_details->service_category . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Issue Description:</td>
+                        <td style='padding: 16px;'>" . nl2br($ticket_details->service_remark) . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Reason for reopen:</td>
+                        <td style='padding: 16px;'>" . nl2br($ticket_details->reopen_description) . "</td>
+                    </tr>
+                </table>
+                <div style='margin-top: 25px; background-color: #F0F0F0; border-left: 4px solid #856404; padding: 15px; border-radius: 4px;'>
+                    <p style='margin-top: 0; font-weight: bold; color: #856404;'>Resolution Timeline:</p>
+                    <p style='font-size: 14px; margin-bottom: 10px;'>The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
+                    <ul style='font-size: 14px; margin: 0; padding-left: 20px; color: #333;'>
+                        <li><strong>Critical:</strong> 4 working hours</li>
+                        <li><strong>High:</strong> 16 working hours</li>
+                        <li><strong>Medium:</strong> 24 working hours</li>
+                        <li><strong>Low:</strong> 32 working hours</li>
+                    </ul>
+                    <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                    </p>
+                </div>
+
+                <p style='margin-top: 20px; font-size: 15px;'>We appreciate your continued patience and assure you that we are committed to resolving your issue at the earliest.</p>
+                <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>";
+
+                $attachment = "";
+                // --- Attachments Section ---
+                if (!empty($service_images_text)) {
+                    $upload_path = FCPATH . 'uploads/service_images/';
+                    $image_names = explode(',', $service_images_text);
+                    $message .= "<p style='font-weight: bold; margin-bottom: 10px; font-size: 14px; color: #555;'>Attachments:</p>";
+                    $message .= "<div style='display: flex; flex-wrap: wrap;'>";
+                    
+                    foreach ($image_names as $image_name) {
+                        $image_url = $base_url . trim($image_name);
+                        $message .= "
+                        <a href='" . $image_url . "' target='_blank' style='margin-right: 10px; text-decoration: none;'>
+                            <img src='" . $image_url . "' style='width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;' alt='Attachment'>
+                        </a>";
+                        $full_path = $upload_path . trim($image_name);
+                        if (file_exists($full_path)) {
+                            $attachment = $full_path;
+                        }
+                    }
+                    $message .= "</div><br>";
+                }
+            // --- Footer ---
+            $message .= "<p style='font-size: 14px;'>If you have any additional information or clarification, please feel free to reply to this email.</p>
+                        <div style='margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;'>
+                            <p style='margin: 0; font-size: 14px;'>Regards,</p>
+                            <p style='margin: 0; font-weight: bold; color: #1a73e8;'>Team Customer Success</p>
+                        </div>
+                    </div>
+                </div>
+            </div>";
+
+        $email = $users_data->email;
+        // $cc = 'support@dfos.ai';
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
+        $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"cc"=>$cc); 
+        //"attachment"=>$attachment,
+        $this->EmailModel->sendMailNew($arg_mail);
+    }
+    // @end@nilesh
 }

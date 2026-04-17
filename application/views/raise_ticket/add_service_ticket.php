@@ -13,6 +13,9 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     "screen_slug" => 'raise_ticket',
     "access_level_slug" => 'raise_ticket_action_column'
 ));
+
+$isClosedAvailable = in_array($user_role, [2, 7]);
+
 ?>
 <?php $this->load->view("layout/header");?>
 <style>
@@ -282,12 +285,12 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                     <tr>
                        
                         <th>TICKET NO </th>
-                        <th>NAME</th>
+                        <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
+                        <!-- <th>NAME</th> -->
                         <th>SUBJECT</th>
                         <!-- <th>TYPE</th> -->
                         <th>MODULE</th>
                         <th>REMARK</th>
-                        <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
                         <th>IMAGE</th>
                         <th>STATUS</th>
                         <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
@@ -297,7 +300,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>CLOSED ON</th>
                         <th>Feedback</th>
                         <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
-                        <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>">ACTION</th>
+                        <th class="action-column" >ACTION</th>
+                        <!-- @Nilesh@06042026##remove action column access all user hase access action column style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>" -->
                     </tr>
                 </thead>
                 <tbody>
@@ -369,6 +373,56 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     </div>
 </div>
 <!-- @Nilesh@end -->
+
+<!-- @Nilesh@17042026##reopen ticket model start -->
+<div class="modal fade" id="reOpenModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Re-open Ticket</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="<?=site_url('admin/TicketController/reOpenServiceTicket');?>" enctype="multipart/form-data" id="submit_map" novalidate>
+                    <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="ticket_id" id="modal_ticket_id">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label">Reason for Re-opening</label>
+                                    <textarea class="form-control" name="description" rows="3" required placeholder="Reason for Re-opening"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label">Attach Images (Optional)</label>
+                                    <input type="file" name="ticket_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control m-input" id="imgInp">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success" id="btnEdit" >
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- @end@nilesh -->
 
 <?php $this->load->view("layout/footer");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
@@ -496,173 +550,179 @@ $this->load->view("layout/image_preview");
     $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
     $('#todate').attr('value', end.format('MM/DD/YYYY'));
     
-    functionReportDrow();
+    $(document).ready(function() {
 
-    $('.applydatefilter').click(function(){
         functionReportDrow();
-    });
 
-    function functionReportDrow(){
-        $('#sample_1').DataTable().clear().destroy();
-        $('#sample_1').dataTable({
-            order: [],
-            dom: 'fBrtlip',
-            scrollX: true,
-            buttons: [
-                //'excel'
-                {
-                    extend: 'excelHtml5',
-                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                    titleAttr: 'Excel',
-                    exportOptions: {
-                        columns: ':lt(14)',  
-                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
-                    }
-                },
-            ],
-            "language": {
-                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-                "searchPlaceholder": "Search",
-                "lengthMenu": '_MENU_ items per page',
-                "info": '_START_ - _END_ of _TOTAL_ items',
-            },
-            pageLength: 10,
-            "lengthMenu": [ 10, 50 , 100 , 200 , 500 ],
-            "bSort":false,
-            'processing': true,
-            'serverSide': true,
-            "ordering": false,
-            'serverMethod': 'post',
-            'ajax': {
-                'url': site_url + 'admin/TicketController/listFilter',
-                'data': function(data) {
-                    data.fromdate = $('input[name=fromdate').val();
-                    data.todate = $('input[name=todate]').val();
-                },
+        $('.applydatefilter').click(function(){
+            functionReportDrow();
+        });
 
-            },
-            'deferRender': true,
-            'columns': [
-                { data: 'service_ticket_no'},
-                { data: 'raised_by'},
-                { data: 'service_subject'},
-                { data: 'module_name'},
-                { data: 'service_remark'},
-                { data: 'user_name'},
-                { 
-                    data: null, title: 'IMAGE',
-                    render: function(data, type, detail, meta) {
-                        if (detail.service_image && Array.isArray(detail.service_image)) {
-                            // Generate HTML for each image
-                            return detail.service_image.map(url => 
-                                //@mitesh@02062025#RaiseTicketImagePreview
-                                `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
-                            ).join('');
+        function functionReportDrow(){
+            var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
+            var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+            $('#sample_1').DataTable().clear().destroy();
+            $('#sample_1').dataTable({
+                order: [],
+                dom: 'fBrtlip',
+                scrollX: true,
+                buttons: [
+                    //'excel'
+                    {
+                        extend: 'excelHtml5',
+                        text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                        titleAttr: 'Excel',
+                        exportOptions: {
+                            columns: ':lt(14)',  
+                            //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
                         }
-                        return ''; // Fallback if no images are available
                     },
-                    createdCell: function(td, cellData, rowData, row, col) {
-                        if (rowData.service_image && Array.isArray(rowData.service_image) && rowData.service_image.length > 0) {
-                            $(td).addClass('image-cell'); // Add the custom class only if images exist
-                        }
-                    }
-                    
+                ],
+                "language": {
+                    "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                    "searchPlaceholder": "Search",
+                    "lengthMenu": '_MENU_ items per page',
+                    "info": '_START_ - _END_ of _TOTAL_ items',
                 },
-                // { data: 'status_name'},
-                { 
-                    data: null, // title: 'CLOSURE ATTACHMENT',
-                    render: function(data, type, detail, meta) {
-                        var html_action = '';
-                        if(detail.status_name == 'Pending'){
-                            html_action += ``;
-                            html_action += `<button type="button" class="btn btn-status planned-color">Pending</button>`;
-                        }
-                        if(detail.status_name == 'Completed'){
-                            html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Closed</button>`;
-                        }
-                        return html_action;
-                    },
-                },
-                { data: 'issue_related_to'},
-                { data: 'closed_remark'},
-                { 
-                    data: null, title: 'CLOSURE ATTACHMENT',
-                    render: function(data, type, detail, meta) {
-                        if(detail.issue_attachment){
-                            //@mitesh@02062025#RaiseTicketImagePreview
-                            return `<img onclick="showDetails('${detail.issue_attachment}')"  src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
-                        }
-                        return '';
+                pageLength: 10,
+                "lengthMenu": [ 10, 50 , 100 , 200 , 500 ],
+                "bSort":false,
+                'processing': true,
+                'serverSide': true,
+                "ordering": false,
+                'serverMethod': 'post',
+                'ajax': {
+                    'url': site_url + 'admin/TicketController/listFilter',
+                    'data': function(data) {
+                        data.fromdate = $('input[name=fromdate').val();
+                        data.todate = $('input[name=todate]').val();
+                        data[csrf_name] = csrf_token;
                     },
 
                 },
-                { data: 'created_at'},
-                { data: 'closed_at'},
-                {
-                    data:'',
-                    class:'text-center',
-                    title: 'Feedback',
-                     render: function (data, type, detail, meta) {
-
-                        var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
-                        var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
-
-                        var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
-
-                        var html_action = '';
-                       
-                        if (detail.status == 2 && show_rating == true) {
-                            html_action = `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
+                'deferRender': true,
+                'columns': [
+                    { data: 'service_ticket_no'},
+                    { data: 'user_name'},
+                    // { data: 'raised_by'},
+                    { data: 'service_subject'},
+                    { data: 'module_name'},
+                    { data: 'service_remark'},
+                    { 
+                        data: null, title: 'IMAGE',
+                        render: function(data, type, detail, meta) {
+                            if (detail.service_image && Array.isArray(detail.service_image)) {
+                                // Generate HTML for each image
+                                return detail.service_image.map(url => 
+                                    //@mitesh@02062025#RaiseTicketImagePreview
+                                    `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
+                                ).join('');
+                            }
+                            return ''; // Fallback if no images are available
+                        },
+                        createdCell: function(td, cellData, rowData, row, col) {
+                            if (rowData.service_image && Array.isArray(rowData.service_image) && rowData.service_image.length > 0) {
+                                $(td).addClass('image-cell'); // Add the custom class only if images exist
+                            }
                         }
-                        if (detail.status == 3 && show_rating == true) {
-
-                            html_action = `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
-                        }
-
-                        return html_action;
                         
                     },
-
-                },
-                {
-                    data:'',
-                    class:'text-center',
-                    title: 'ACTION',
-                    visible: "<?= $isActionAvailable ? true : false ?>",
-                    render: function (data, type, detail, meta) {
-
-                        var html_action = '';
-                        if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
-                        }
-
-                        if (detail.status == 1) {
-                            html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
-                        }
-
-                        if(detail.status == 3){
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketReopen/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Reopen" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Reopen </a>`;
-                        }
-
-                        if (detail.status == 1) {
-                            return '\
-                                <div class="dropdown">\
-                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                        <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                                    </a>\
-                                    <div class="dropdown-menu dropdown-menu-right">\
-                                        '+html_action+'\
-                                    </div>\
-                                </div>\
-                            ';
-                        }else{
-                            return '';
-                        }
+                    // { data: 'status_name'},
+                    { 
+                        data: null, // title: 'CLOSURE ATTACHMENT',
+                        render: function(data, type, detail, meta) {
+                            var html_action = '';
+                            if(detail.status_name == 'Pending'){
+                                html_action += ``;
+                                html_action += `<button type="button" class="btn btn-status planned-color">Pending</button>`;
+                            }
+                            if(detail.status_name == 'Completed'){
+                                html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Closed</button>`;
+                            }
+                            return html_action;
+                        },
                     },
-                }
-            ],
-        });
-    }
+                    { data: 'issue_related_to'},
+                    { data: 'closed_remark'},
+                    { 
+                        data: null, title: 'CLOSURE ATTACHMENT',
+                        render: function(data, type, detail, meta) {
+                            if(detail.issue_attachment){
+                                //@mitesh@02062025#RaiseTicketImagePreview
+                                return `<img onclick="showDetails('${detail.issue_attachment}')"  src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
+                            }
+                            return '';
+                        },
+
+                    },
+                    { data: 'created_at'},
+                    { data: 'closed_at'},
+                    {
+                        data:'',
+                        class:'text-center',
+                        title: 'Feedback',
+                        render: function (data, type, detail, meta) {
+
+                            var hasFeedback = (detail.rating && detail.rating > 0) || (detail.feedback_description && detail.feedback_description.trim() !== "");
+
+                            var button_text = hasFeedback ? 'View Feedback' : 'Share Feedback';
+
+                            var show_rating = (detail.is_rating && detail.is_rating > 0) ? true : false;
+
+                            var html_action = '';
+                        
+                            if (detail.status == 2 && show_rating == true) {
+                                html_action = `<button class="btn btn-sm btn-success sendAcknowledgmentBtn" rel="${detail.id}" data-ticket-id="${detail.id}">Acknowledge</button>`;
+                            }
+                            if (detail.status == 3 && show_rating == true) {
+
+                                html_action = `<button class="btn btn-sm btn-success sendFeedbackBtn" rel="${detail.id}" data-rating-id="${detail.rating}" data-feedback-id="${detail.feedback_description}" data-edit-id="${button_text}" >${button_text}</button>`;
+                            }
+
+                            return html_action;
+                            
+                        },
+
+                    },
+                    {
+                        data:'',
+                        class:'text-center',
+                        title: 'ACTION',
+                        // visible: "<?= $isActionAvailable ? true : false ?>",
+                        render: function (data, type, detail, meta) {
+                            let isClosedAvailable = `<?= $isClosedAvailable ? true : false; ?>`;
+                            var escalatemsg = "'Are you sure you want to escalate this ticket?'";
+                            var html_action = '';
+                            if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
+                                html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
+                            }
+
+                            if (detail.status == 1 && isClosedAvailable) {
+                                html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
+                            }
+                            if(detail.is_reopen_ticket == 1){
+                                html_action += `<a class="dropdown-item reOpenTicket" name="reOpenTicket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Re-open Ticket" style="width: 17px; height: 17px;"> Re-open Ticket </a>`;
+                            }
+                            if (detail.status == 1 || detail.is_reopen_ticket == 1) {
+                                return '\
+                                    <div class="dropdown">\
+                                        <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                        </a>\
+                                        <div class="dropdown-menu dropdown-menu-right">\
+                                            '+html_action+'\
+                                        </div>\
+                                    </div>\
+                                ';
+                            }else{
+                                return '';
+                            }
+                        },
+                    }
+                ],
+            });
+        }
+    });
 </script>
 <script>
 function resetForm() {
@@ -911,5 +971,17 @@ function resetForm() {
 
         // Run once on page load to ensure correct state
         toggleUserSelection();
+    });
+
+    // @Nilesh@17042026#reopen ticket model show
+    $(document).on('click', '.reOpenTicket', function(e) {
+        e.preventDefault();
+        
+        // Get the ID from the data attribute you already have
+        const ticketId = $(this).data('ticket-id');
+        
+        // Set the ID in the hidden input and show modal
+        $('#modal_ticket_id').val(ticketId);
+        $('#reOpenModal').modal('show');
     });
 </script>
