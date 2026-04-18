@@ -378,7 +378,7 @@ $selected_resources = $user_data->user_resources; // PHP array
 
 	// @Nilesh@27012025##--show/hide manpower planning checkbox
 	$('#manpowerDiv').hide();
-	var userRole = "<?=!empty($user_data) && $user_data->user_role == 8 ? 'show' : 'hide';?>";
+	var userRole = "<?=!empty($user_data) && in_array($user_data->user_role, array(5, 7, 8)) ? 'show' : 'hide';?>";
 	if(userRole == 'show'){
 		$('#manpowerDiv').show();
 	}
@@ -427,6 +427,7 @@ $selected_resources = $user_data->user_resources; // PHP array
 		if(selected_role == 5 || selected_role == 7){
 			$('.moduleAdminDiv').show();
 			$('.userGroupDiv').show();
+			$('#manpowerDiv').show();
 		}
 
 		if(selected_role == 8){
