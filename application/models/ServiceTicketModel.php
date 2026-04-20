@@ -119,6 +119,7 @@ Class ServiceTicketModel extends CI_Model
 			// Fetch records only for the logged-in user for roles other than 2 or 7
 			$this->db->where("st.user_id", $arg['user_id']);
 		}
+		// $this->db->where("st.user_id", 8033);
 		$this->db->where("ur.company_id", $arg['company_id']); //@kiran@20122024
 		// end
 		// $this->db->where("user_id",$arg['user_id']);
@@ -172,7 +173,11 @@ Class ServiceTicketModel extends CI_Model
 			$value->raised_by = $arg['name'];
 			// @Nilesh@06042026 - ## Check if the ticket is pending and more than 752 hours old
 			$current_time = strtotime(CURRENT_DATETIME); 
-			$created_time = strtotime($value->created_at);
+			if(!empty($value->reopen_description) && !empty($value->reopen_created_at)){
+				$created_time = strtotime($value->reopen_created_at);
+			}else{
+				$created_time = strtotime($value->created_at);
+			}
 			$time_diff = ($current_time - $created_time) / 3600; // Calculate time difference in hours
 			// Add 'is_escalation_show = 1' if ticket is created more than 72 hours ago and status is still pending and escation mail is not send
 			$value->is_escalation_show = 0;
@@ -180,16 +185,15 @@ Class ServiceTicketModel extends CI_Model
 				$value->is_escalation_show = 1;
 			}
 			// @Nilesh@17042026##reopen service ticket status
-			$value->is_reopen_ticket = 0;
-			if($value->status == 2 && $value->user_id == $arg['user_id']){
-				$value->is_reopen_ticket = 1;
-			}
-
 			$value->is_reopen_data = 0;
 			if($value->reopen_description){
 				$value->is_reopen_data = 1;
 			}
 
+			$value->is_reopen_ticket = 0;
+			if($value->is_reopen_data == 0 && in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
+				$value->is_reopen_ticket = 1;
+			}
 			// end @nilesh
             if($value->closed_by):
                 $closed_user = $this->User->getUserdataFromId($value->closed_by);
@@ -240,7 +244,25 @@ Class ServiceTicketModel extends CI_Model
 			$value->reopen_images = $reopen_images;
 			// end@nilesh
 
-            $value->status_name = $value->status == 1 ? ($value->is_escalation_send == 1 ? 'Escalated' : 'Pending') : ((in_array($value->status,[2, 3, 4])) ? 'Completed' : "");
+            $value->status_name = $value->status == 1 ? ($value->is_reopen_data == 1 && $value->is_escalation_send == 0 ? "Reopened" : ($value->is_escalation_send == 1 ? 'Escalated' : 'Pending')) : ((in_array($value->status,[2, 3, 4])) ? 'Completed' : "");
+
+			// if ($value->status == 1) {
+			// 	if ($value->is_reopen_data == 1 && $value->is_escalation_send == 0) {
+			// 		$value->status_name = "Reopened";
+			// 	} elseif ($value->is_escalation_send == 1) {
+			// 		$value->status_name = "Escalated";
+			// 	} else {
+			// 		$value->status_name = "Pending";
+			// 	}
+			// } else {
+			// 	if (in_array($value->status, [2, 3, 4])) {
+			// 		$value->status_name = "Completed";
+			// 	} else {
+			// 		$value->status_name = "";
+			// 	}
+			// }
+
+
 
             $data[] = $value;
 

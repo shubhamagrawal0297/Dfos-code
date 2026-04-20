@@ -432,6 +432,7 @@ class TicketController extends CI_Controller
             'reopen_description' => $description,
             'reopen_images' => $service_images_text,
             'reopen_created_at' => CURRENT_DATETIME,
+            'is_escalation_send' => 0,
             // 'closed_by' => null,
             // 'closed_remark' => null,
             // 'closed_at' => null,

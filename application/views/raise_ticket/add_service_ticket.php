@@ -684,6 +684,9 @@ $this->load->view("layout/image_preview");
                             if(detail.status_name == 'Escalated'){
                                 html_action += `<button type="button" style="width:94px;" class="btn btn-status stopped-color">Escalated</button>`;
                             }
+                            if(detail.status_name == 'Reopened'){
+                                html_action += `<button type="button" style="width:94px;" class="btn btn-status stopped-color">Reopened</button>`;
+                            }
                             return html_action;
                         },
                     },
@@ -749,7 +752,7 @@ $this->load->view("layout/image_preview");
                                 html_action += `<a class="dropdown-item reOpenTicket" name="reOpenTicket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/tag.svg?>" alt="Re-open Ticket" style="width: 17px; height: 17px;"> Re-open Ticket </a>`;
                             }
                             if(detail.is_reopen_data == 1){
-                                html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="View" style="width: 17px; height: 17px;"> View</a>`;
+                                html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Reopen Details" style="width: 17px; height: 17px;"> Reopen Details</a>`;
                             }
                             if (detail.status == 1 || detail.is_reopen_ticket == 1 || detail.is_reopen_data == 1) {
                                 return '\
