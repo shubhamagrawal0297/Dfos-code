@@ -293,6 +293,7 @@ class FormStandardExcelController extends CI_Controller {
             'is_not_audited' => ['default' => 0], //@mitesh@02032026#NotAuditedButton
             'is_department_wise_nc' => ['default' => 0], //@bhavesh@17032026 - Department Wise NC
             'is_multi_nc_user_selection' => ['default' => 0], //@bhavesh@23032026 - End Department Wise N
+            'question_level_edit' => ['default' => 0], //@mitesh@15042026#QuestionLevelEdit
         ];
         
         // Extract values for each column
@@ -535,6 +536,7 @@ class FormStandardExcelController extends CI_Controller {
             "is_department_wise_nc" => $rowData['is_department_wise_nc'] ?? 0,
             "is_multi_nc_user_selection" => $rowData['is_multi_nc_user_selection'] ?? 0,
             //@bhavesh@23032026 - End Department Wise N
+            "question_level_edit" => $rowData['question_level_edit'] ?? 0, //@mitesh@15042026#QuestionLevelEdit
         );
         
         // Handle number range setting

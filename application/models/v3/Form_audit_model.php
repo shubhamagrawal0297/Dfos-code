@@ -845,6 +845,13 @@ class Form_audit_model extends CI_Model
                 //end
 
                 $value->is_edit_icon = $is_edit_icon_new;
+
+                //@mitesh@15042026#QuestionLevelEdit
+                if($value->question_level_edit == 1)
+                {
+                    $value->is_edit_icon = "1";
+                }
+
                 // add Bluetooth @kiran@29012024 //@kiran@16052025 - Improvement - Linked answer type answer edit enable
                 //@kiran@03052024 - Edit icon auditor condition based on answers table user_id
                 $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment","Linked");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment //@kiran@18022026#allowmainauditorsecondaryedit
@@ -854,6 +861,7 @@ class Form_audit_model extends CI_Model
                 if (!in_array($value->fvf_main_field_type, $edit_arr)) :
                     $value->is_edit_icon = "0";
                 endif;
+
 
                 // if nc marked for number and radio type answer then disable edit #vipin@08feb2024
                 // if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
@@ -1194,7 +1202,8 @@ class Form_audit_model extends CI_Model
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
         //@mitesh@24022026#NotAuditedButton- a.is_not_audited added in select
-        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        //@mitesh@15042026#QuestionLevelEdit- qn.question_level_edit" added in select
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
         //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
@@ -1452,7 +1461,7 @@ class Form_audit_model extends CI_Model
     {
         //@kiran@12042024 - workflow_ncform_id added Action workflow answer level NC form
         // @gunjan@07102024 - added WHEN a.is_remark_checked = 3 THEN 'Rejected' condition to manage audit reject status
-        $this->db->select("a.fvf_main_form_id,a.fvf_section_id,a.user_id,a.user_id as auditor_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_main_field_id,a.answer,a.answer_image,a.answer_remark,a.task_target_date,a.created_at,a.task_completion_date,a.nc_remark,a.workflow_userids,a.workflow_type,a.task_responsibility_id,a.is_nc_hold,a.is_rnc,a.is_rnc as is_repeated_nc,a.task_status,a.task_completion_image,f.nc_form_id,a.fvf_section_name,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,f.fvf_nc_approvers,a.workflow_ncform_id,a.linked_mainaudit_id,f.fvf_main_form_name,f.is_self_nc_approve,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,a.fvf_main_audit_id,a.task_assignedby_id"); //@gunjan@30082024 - Added is_self_nc_approve to check self nc approve check  // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@kiran@07012025 - column added fvf_main_audit_id ncdetail erro resolved
+        $this->db->select("a.fvf_main_form_id,a.fvf_section_id,a.user_id,a.user_id as auditor_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_main_field_id,a.answer,a.answer_image,a.answer_remark,a.task_target_date,a.created_at,a.task_completion_date,a.nc_remark,a.workflow_userids,a.workflow_type,a.task_responsibility_id,a.is_nc_hold,a.is_rnc,a.is_rnc as is_repeated_nc,a.task_status,a.task_completion_image,f.nc_form_id,a.fvf_section_name,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,f.fvf_nc_approvers,a.workflow_ncform_id,a.linked_mainaudit_id,f.fvf_main_form_name,f.is_self_nc_approve,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,a.fvf_main_audit_id,a.task_assignedby_id,a.option_nc_form_id"); //@gunjan@30082024 - Added is_self_nc_approve to check self nc approve check  // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@kiran@07012025 - column added fvf_main_audit_id ncdetail erro resolved //@kiran@13042026#ncformoptionwise
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         if ($arg->fvf_main_ans_id) :

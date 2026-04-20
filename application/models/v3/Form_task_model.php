@@ -140,6 +140,7 @@ Class Form_task_model extends CI_Model {
                 f.is_checksheet_question,
                 a.user_id as auditor_id,
                 ans.workflow_ncform_id,
+                ans.option_nc_form_id,
                 ans.answer,
                 ans.answer_remark,
                 ans.nc_secondary_users,
@@ -262,6 +263,7 @@ Class Form_task_model extends CI_Model {
             '1' AS type_flag,
             f.nc_form_id,
             ans.workflow_ncform_id,
+            ans.option_nc_form_id,
             ans.answer_remark,
             ans.fvf_main_field_id as question_id,
             a.process_cate_auditcolor
@@ -325,6 +327,7 @@ Class Form_task_model extends CI_Model {
             '2' AS type_flag,
             '0' AS nc_form_id,
             '0' as workflow_ncform_id,
+            '0' as option_nc_form_id,
             ans.answer_remark,
             ans.fvf_sub_field_id as question_id,
             '' as process_cate_auditcolor

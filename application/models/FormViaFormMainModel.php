@@ -3452,5 +3452,21 @@ Class FormViaFormMainModel extends CI_Model
         return $audit_dynamic_button->url;
     }
     //end@kiran@05022026
+
+    //@kiran@07042026#ncformoptionwise - Get all sections of a form
+    public function get_nc_forms($array_arg)
+    {
+        return $this->db->select('fvf_main_form_id,fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('company_id', $array_arg['company_id'])
+            ->where('module_id', $array_arg['module_id'])
+            ->where('deleted_at', 0)
+            ->where('(linked_main_form IS NULL OR linked_main_form = 0)')
+            ->where('fvf_main_form_status', 0)
+            ->where('is_closure_form', 1)
+            ->get()
+            ->result();
+    }
+    //end@kiran@07042026
 }
 ?> 

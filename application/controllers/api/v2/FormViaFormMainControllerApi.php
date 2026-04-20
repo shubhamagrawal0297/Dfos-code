@@ -1548,7 +1548,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $answer_data = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_audit_id,fvf_main_field_id,fvf_main_field_type,linked_mainaudit_id,fvf_main_form_id")[0] ?? "";
+        $answer_data = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_audit_id,fvf_main_field_id,fvf_main_field_type,linked_mainaudit_id,fvf_main_form_id,task_status")[0] ?? "";
         if(!$answer_data){
             $status = "error";
             $message = "No record found";
@@ -1615,8 +1615,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             }
         }
 
-        //@kiran@09022024-NEW NC mark on edit answer
-        if($is_nc_marked == 1 && $task_status == 0):
+        //@kiran@09022024-NEW NC mark on edit answer //@kiran@13042026#ncformoptionwise - task_status check added
+        if($is_nc_marked == 1 && $answer_data->task_status != 2):
             $update_ans['is_nc_marked'] = 1;
             $update_ans['task_status'] = 1;
             $update_ans['task_assigned_at'] = CURRENT_DATETIME;
@@ -1627,6 +1627,20 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $update_ans['task_target_date'] = $task_target_date;
             endif;
         endif;
+        //End
+
+        //@kiran@13042026#ncformoptionwise - FR - To trigger different CAPA forms on the basis of option selected for a question. In case of NG selection, CAPA_1 to be triggered, and in case of OK-OPFI selection CAPA_2 to be selected.
+        if($fvf_main_field_option_id && in_array($answer_data->fvf_main_field_type,['Dropdown','Radio'])){
+            $optionData = $this->db->from('form_via_form_main_field_options')
+                ->select('option_nc_form_id')
+                ->where('fvf_main_field_option_id', $fvf_main_field_option_id)
+                ->where('deleted_at', 0)
+                ->get()
+                ->row();
+            if($optionData && $optionData->option_nc_form_id){
+                $update_ans['option_nc_form_id'] = $optionData->option_nc_form_id;
+            }
+        }
         //End
 
         if($workflow_type):
