@@ -1197,9 +1197,16 @@ Class ThingsConnectReportModel extends CI_Model
         if (!$this->db->table_exists($arg['tablename'])) {
             return false;
         }
+
+        $downtime_select = "SUM(p.downtime) AS downtime,";
+        $available_minutes_select = "SUM(p.available_minutes) AS available_minutes,";
+        if($arg['company_id'] == 192 && $arg['module_id'] == 1415){
+            $downtime_select = "COALESCE(COUNT(CASE WHEN uptime = 0 THEN 1 END),0) AS downtime,";
+            $available_minutes_select = "COUNT(*)  AS available_minutes,";
+        }
     
         // Prepare the SELECT query with required columns
-        $this->db->select("p.shift,DATE_FORMAT(p.shift_date, '%Y-%m-%d') AS shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,SUM(p.uptime) AS uptime,SUM(p.available_minutes) AS available_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,SUM(p.downtime) AS downtime,p.starttime_working,p.endtime_working,SUM(p.actual_production) AS actual_production,SUM(p.plan_production) AS plan_production,(SUM(p.plan_production) - SUM(p.actual_production)) AS balance_production,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name
+        $this->db->select("p.shift,DATE_FORMAT(p.shift_date, '%Y-%m-%d') AS shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,SUM(p.uptime) AS uptime, ". $available_minutes_select ." ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime, ". $downtime_select ." p.starttime_working,p.endtime_working,SUM(p.actual_production) AS actual_production,SUM(p.plan_production) AS plan_production,(SUM(p.plan_production) - SUM(p.actual_production)) AS balance_production,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name
         ");
         
         $this->db->from($arg['tablename'] . " AS p");
@@ -1243,7 +1250,6 @@ Class ThingsConnectReportModel extends CI_Model
         }
     
         $result = $res->result();
-
         // echo $this->db->last_query();exit;
     
         // Return total record count if requested
