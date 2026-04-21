@@ -4034,9 +4034,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     let currentSectionId = "<?= $fvf_section_id_audit ?>";
                     let $existingSection = $(`.preview_section_${currentSectionId}`);
                     let currentSectionPreviewHtml = getPreviewHtml();
-
+                    let isEditAudit = '<?=$is_audit_edit?>';
+                    console.log(`.preview_section_${currentSectionId}`);
                     if ($existingSection.length) {
-                        $existingSection.replaceWith(currentSectionPreviewHtml);
+                        // Replace first occurrence
+                        $existingSection.first().replaceWith(currentSectionPreviewHtml);
+
+                        // Remove remaining duplicates
+                        $existingSection.not(':first').remove();
                     } else {
                         $('#previewContent').append(currentSectionPreviewHtml);
                     }
