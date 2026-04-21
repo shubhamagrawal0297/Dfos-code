@@ -314,30 +314,31 @@
             // @mitesh@21042026 - if else condition added
             if(questionType == 'time') {
                 $timeInput.timepicker('setTime', formattedTime);
-                console.log("Refreshing Time for Question ID:", questionId, "Formatted Time:", formattedTime);
-                console.log("Time Input Element:", $timeInput);
-            } else if(questionType == 'date') {
-                $timeInput.datepicker('setDate', formattedDate);
-                console.log("Refreshing Date for Question ID:", questionId, "Formatted Date:", formattedDate);
-            } else if(questionType == 'datetime') {
-                $timeInput.datetimepicker('setTime', formattedDateTime);
-                $timeInput.val(formattedDateTime);
-                console.log("Refreshing DateTime for Question ID:", questionId, "Formatted DateTime:", formattedDateTime);
-            }
+                // console.log("Refreshing Time for Question ID:", questionId, "Formatted Time:", formattedTime);
+                // console.log("Time Input Element:", $timeInput);
 
-            // If timepicker is initialized, update it properly
-            if($timeInput.data('timepicker')) {
-                // Destroy and reinitialize with proper format
-                $timeInput.timepicker('remove');
-                
-                // Reinitialize with 24-hour format
-                $timeInput.timepicker({
-                    showMeridian: false, // Force 24-hour format
-                    showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
-                    minuteStep: 1,
-                    //secondStep: 1,    //@kiran@26022026#secondsselectionhide - commented
-                    autoclose: true
-                }).timepicker('setTime', formattedTime);
+                // If timepicker is initialized, update it properly
+                if($timeInput.data('timepicker')) {
+                    // Destroy and reinitialize with proper format
+                    $timeInput.timepicker('remove');
+                    
+                    // Reinitialize with 24-hour format
+                    $timeInput.timepicker({
+                        showMeridian: false, // Force 24-hour format
+                        showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
+                        minuteStep: 1,
+                        //secondStep: 1,    //@kiran@26022026#secondsselectionhide - commented
+                        autoclose: true
+                    }).timepicker('setTime', formattedTime);
+                }
+
+            } else if(questionType == 'date') {
+                $timeInput.val(formattedDate);
+                // $timeInput.datepicker('setDate', formattedDate);
+            } else if(questionType == 'datetime') {
+                // $timeInput.datetimepicker('setTime', formattedDateTime);
+                $timeInput.val(formattedDateTime);
+                // console.log("Refreshing DateTime for Question ID:", questionId, "Formatted DateTime:", formattedDateTime);
             }
             
             // Trigger events
