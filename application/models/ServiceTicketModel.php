@@ -181,7 +181,7 @@ Class ServiceTicketModel extends CI_Model
 			$time_diff = ($current_time - $created_time) / 3600; // Calculate time difference in hours
 			// Add 'is_escalation_show = 1' if ticket is created more than 72 hours ago and status is still pending and escation mail is not send
 			$value->is_escalation_show = 0;
-			if($value->status == 1 && $time_diff >= 72 && $value->is_escalation_send == 0 && $value->user_id == $arg['user_id']) {
+			if($value->status == 1 && $time_diff >= 48 && $value->is_escalation_send == 0 && $value->user_id == $arg['user_id']) {
 				$value->is_escalation_show = 1;
 			}
 			// @Nilesh@17042026##reopen service ticket status

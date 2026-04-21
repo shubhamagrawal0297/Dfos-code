@@ -78,6 +78,23 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
         $email = "mayank.kumar@dfos.ai,srijan.srivastava@designx.in";
         $cc = ['support@designx.in', $decodedToken->email];
 
+        // @Nilesh@21042026##add module base account manager mail to cc
+        if (!empty($ticket_details->module_id)) {
+            // 1. Get the data
+            $module_data = $this->SitefunctionIot->get_data_by_id("module_details", "module_id", $ticket_details->module_id, "consultant_name");
+
+            // 2. Check if the array is not empty before accessing index [0]
+            if (!empty($module_data) && isset($module_data[0]->consultant_name)) {
+                $account_manager_mail = trim($module_data[0]->consultant_name);
+
+                // 3. Validate format and add to CC
+                if ($account_manager_mail !== '' && filter_var($account_manager_mail, FILTER_VALIDATE_EMAIL)) {
+                    $cc[] = $account_manager_mail;
+                }
+            }
+        }
+        // End@nilesh
+
         // Prepare the email arguments
         $arg_mail = (object) [
             'email'     => $email,
