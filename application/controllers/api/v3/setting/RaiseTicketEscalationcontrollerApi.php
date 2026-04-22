@@ -106,7 +106,7 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
 
         if ($this->EmailModel->sendMailNew($arg_mail)) {
             // If email sent successfully, update the field 'is_escalation_send' to 1
-            $update_data = array('is_escalation_send' => 1);
+            $update_data = array('is_escalation_send' => 1, "updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
 
             $status = "success";

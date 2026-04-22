@@ -268,7 +268,8 @@ class TicketController extends CI_Controller
             "closed_by" => $this->user_id,
             "status" => 2,
             "issue_attachment" => $closure_attachment ?? null,
-            "closed_at" => CURRENT_DATETIME
+            "closed_at" => CURRENT_DATETIME,
+            "updated_at" => CURRENT_DATETIME
         );
         
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
@@ -291,6 +292,8 @@ class TicketController extends CI_Controller
         $fromdate = $postData['fromdate'];
         $todate = $postData['todate'];
 
+        $filter_status = $postData['status_filter'];
+
         if(!empty($fromdate) && !empty($todate)){
             $fromdate = date("Y-m-d",strtotime($fromdate));
             $todate = date("Y-m-d",strtotime($todate));
@@ -300,7 +303,7 @@ class TicketController extends CI_Controller
         }
 
         // Call API for paginated data
-        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) . "&fromdate=".$fromdate."&todate=".$todate;
+        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) ."&filter_status=".$filter_status."&fromdate=".$fromdate."&todate=".$todate;
         $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         // echo "<pre>"; print_r($apiResponse);exit;
         if($apiResponse){

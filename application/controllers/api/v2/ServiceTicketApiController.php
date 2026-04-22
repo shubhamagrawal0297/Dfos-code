@@ -26,6 +26,7 @@ class ServiceTicketApiController extends REST_Controller
         // @Nilesh@210325##date-range filter parameter added
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
+        $filter_status = trim($this->input->get("filter_status"));
 
         if (!$user_id) {
             $status = 'incomplete';
@@ -58,7 +59,7 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         if (count($tickets) == 0) {

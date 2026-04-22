@@ -119,6 +119,25 @@ Class ServiceTicketModel extends CI_Model
 			// Fetch records only for the logged-in user for roles other than 2 or 7
 			$this->db->where("st.user_id", $arg['user_id']);
 		}
+
+		if(isset($arg['filter_status']) && in_array($arg['filter_status'],[1,3,4])){
+			$this->db->where("st.status", 1);
+			if($arg['filter_status'] && $arg['filter_status'] == 4){ 
+				$this->db->where('st.reopen_description IS NOT NULL', NULL, FALSE);
+				$this->db->where("st.is_escalation_send", 0);
+			}
+			if($arg['filter_status'] && $arg['filter_status'] == 3){ 
+				$this->db->where("st.is_escalation_send", 1);
+			}
+			if($arg['filter_status'] && $arg['filter_status'] == 1){ 
+				$this->db->where("st.is_escalation_send", 0);
+				$this->db->where('st.reopen_description IS NULL', NULL, FALSE);
+			}
+		}
+		if(isset($arg['filter_status']) && in_array($arg['filter_status'],[2])){
+			$this->db->where_in("st.status", [2, 3, 4]);
+		}
+
 		// $this->db->where("st.user_id", 8033);
 		$this->db->where("ur.company_id", $arg['company_id']); //@kiran@20122024
 		// end
@@ -151,7 +170,7 @@ Class ServiceTicketModel extends CI_Model
 			$this->db->limit($arg['length'], $arg['start']);
 		}
 		// end
-		$this->db->order_by("st.id","desc");
+		$this->db->order_by("st.updated_at","desc");
 		// echo '<pre>';print_r($this->db->last_query());exit;
 		$res = $this->db->get();
 		if(!$res->num_rows() > 0){

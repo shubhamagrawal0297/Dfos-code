@@ -276,8 +276,17 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
                 </div> 
+                <div class="mr-2">
+                    <select id="status_filter" class="form-control" style="width: 140px;">
+                        <option value="">All Status</option>
+                        <option value="1">Pending</option>
+                        <option value="2">Completed</option>
+                        <option value="3">Escalated</option>
+                        <option value="4">Reopened</option>
+                    </select>
+                </div>
                 <div>
-                    <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
+                    <button class="btn btn-success applydatefilter " style="padding: 10px 30px;margin: 2px 6px;">Apply</button>
                 </div>
             </div>
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
@@ -639,6 +648,7 @@ $this->load->view("layout/image_preview");
                         data.fromdate = $('input[name=fromdate').val();
                         data.todate = $('input[name=todate]').val();
                         data[csrf_name] = csrf_token;
+                        data.status_filter = $('#status_filter').val();
                     },
 
                 },
@@ -773,6 +783,11 @@ $this->load->view("layout/image_preview");
                 ],
             });
         }
+
+        // Redraw table when dropdown changes
+        $('#status_filter').on('change', function() {
+            functionReportDrow();
+        });
     });
 </script>
 <script>
