@@ -271,16 +271,16 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
 					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
-					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px; border: 1px solid #ccc; width: 100%">
+					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px;border-radius: 4px !important; width: 100%">
 					    <i class="fa fa-calendar"></i>&nbsp;
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
                 </div> 
                 <div class="mr-2">
-                    <select id="status_filter" class="form-control" style="width: 140px;">
-                        <option value="">All Status</option>
+                    <select id="status_filter" class="form-control" style="width: 140px;border-radius: 4px !important;">
+                        <option value="">All Tickets</option> 
                         <option value="1">Pending</option>
-                        <option value="2">Completed</option>
+                        <option value="2">Closed</option>
                         <option value="3">Escalated</option>
                         <option value="4">Reopened</option>
                     </select>
