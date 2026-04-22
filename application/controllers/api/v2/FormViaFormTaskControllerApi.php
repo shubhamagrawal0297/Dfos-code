@@ -207,6 +207,15 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         $auditIdQueue = $this->Sitefunction->getAuditId($id);
         if($auditIdQueue)
         {
+            //@mitesh@22042026#combinedtablebotcall#Add this bot as per Aviral and Dinesh request
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "audit_id" => $auditIdQueue,
+                "url" => site_url()
+            );
+            $this->BotModel->auditSubmitCombinedTableBotStatic($botdataarg);
+            //end
+
             //@mitesh@16122025#ProcessQueueForFvfCombined
             $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormTaskControllerApi.php > taskSubmit_post');
             //end@mitesh@16122025#ProcessQueueForFvfCombined
