@@ -276,6 +276,13 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
                 </div> 
+                
+                <div>
+                    <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
+                </div>
+                
+            </div>
+            <!-- <div class="col-md-2 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(64vw); maragin-top: -22px; z-index: 1;">
                 <div class="mr-2">
                     <select id="status_filter" class="form-control" style="width: 140px;border-radius: 4px !important;">
                         <option value="">All Tickets</option> 
@@ -285,10 +292,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                         <option value="4">Reopened</option>
                     </select>
                 </div>
-                <div>
-                    <button class="btn btn-success applydatefilter " style="padding: 10px 30px;margin: 2px 6px;">Apply</button>
-                </div>
-            </div>
+            </div> -->
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
@@ -542,6 +546,7 @@ $this->load->view("layout/image_preview");
 <style>
     div.dt-buttons{
         right: 0;
+        display: flex;
     }
 </style>
 
@@ -651,6 +656,26 @@ $this->load->view("layout/image_preview");
                         data.status_filter = $('#status_filter').val();
                     },
 
+                },
+                initComplete: function() {
+                    // Define your dropdown HTML
+                    var filterHtml = `
+                        <select id="status_filter" class="form-control status-dropdown-filter" style="width:140px;" >
+                            <option value="">All Tickets</option> 
+                            <option value="1">Pending</option>
+                            <option value="2">Closed</option>
+                            <option value="3">Escalated</option>
+                            <option value="4">Reopened</option>
+                        </select>`;
+
+                    // Prepend it to the DataTables button container (.dt-buttons)
+                    // This places it exactly before the Excel button
+                    $('.dt-buttons').prepend(filterHtml);
+
+                    // Optional: Trigger table redraw on change
+                    $('#status_filter').on('change', function() {
+                        $('#sample_1').DataTable().draw();
+                    });
                 },
                 'deferRender': true,
                 'columns': [
