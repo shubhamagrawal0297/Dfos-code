@@ -296,6 +296,7 @@
 
         // @bhavesh@05022025 - Time answer type setting popup
         $(document).on('click', '.refreshIcon', function() {
+            var questionType = $(this).data('type');//@mitesh@21042026
             var questionId = $(this).attr('rel');
             var sectionCount = $(this).data('section');
             var questionCount = $(this).data('question');
@@ -304,26 +305,40 @@
             var minutes = currentTime.getMinutes().toString().padStart(2, '0');
             var seconds = currentTime.getSeconds().toString().padStart(2, '0');
             var formattedTime = hours + ':' + minutes + ':' + seconds;
-            console.log("Refreshing Time for Question ID:", questionId, "Formatted Time:", formattedTime);
+            var formattedDate = currentTime.getFullYear() + '-' + (currentTime.getMonth() + 1).toString().padStart(2, '0') + '-' + currentTime.getDate().toString().padStart(2, '0');
+            var formattedDateTime = formattedDate + ' ' + hours + ':' + minutes;
 
             var $timeInput = $('.question_' + questionId + '_' + sectionCount + '_' + questionCount);
-            console.log("Time Input Element:", $timeInput);
             // Set the time to current time
-            $timeInput.timepicker('setTime', formattedTime);
 
-            // If timepicker is initialized, update it properly
-            if($timeInput.data('timepicker')) {
-                // Destroy and reinitialize with proper format
-                $timeInput.timepicker('remove');
-                
-                // Reinitialize with 24-hour format
-                $timeInput.timepicker({
-                    showMeridian: false, // Force 24-hour format
-                    showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
-                    minuteStep: 1,
-                    //secondStep: 1,    //@kiran@26022026#secondsselectionhide - commented
-                    autoclose: true
-                }).timepicker('setTime', formattedTime);
+            // @mitesh@21042026 - if else condition added
+            if(questionType == 'time') {
+                $timeInput.timepicker('setTime', formattedTime);
+                // console.log("Refreshing Time for Question ID:", questionId, "Formatted Time:", formattedTime);
+                // console.log("Time Input Element:", $timeInput);
+
+                // If timepicker is initialized, update it properly
+                if($timeInput.data('timepicker')) {
+                    // Destroy and reinitialize with proper format
+                    $timeInput.timepicker('remove');
+                    
+                    // Reinitialize with 24-hour format
+                    $timeInput.timepicker({
+                        showMeridian: false, // Force 24-hour format
+                        showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
+                        minuteStep: 1,
+                        //secondStep: 1,    //@kiran@26022026#secondsselectionhide - commented
+                        autoclose: true
+                    }).timepicker('setTime', formattedTime);
+                }
+
+            } else if(questionType == 'date') {
+                $timeInput.val(formattedDate);
+                // $timeInput.datepicker('setDate', formattedDate);
+            } else if(questionType == 'datetime') {
+                // $timeInput.datetimepicker('setTime', formattedDateTime);
+                $timeInput.val(formattedDateTime);
+                // console.log("Refreshing DateTime for Question ID:", questionId, "Formatted DateTime:", formattedDateTime);
             }
             
             // Trigger events

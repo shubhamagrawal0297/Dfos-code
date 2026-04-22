@@ -190,9 +190,22 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     }
                     if($value->fvf_main_field_type == "Time") {
                     ?>
-                        <a title="Refresh Time" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                        <a title="Refresh Time" data-type="time" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
                             <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
-                            Get Current Time
+                        </a>
+                        <?php
+                    }
+                    else if($value->fvf_main_field_type == "DateTime") {
+                    ?>
+                        <a title="Refresh Datetime" data-type="datetime" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                        </a>
+                        <?php
+                    }
+                    else if($value->fvf_main_field_type == "Date") {
+                    ?>
+                        <a title="Refresh Date" data-type="date" class="refreshIcon"  rel="<?= $value->fvf_main_field_id; ?>" data-section="<?= $uniqueSectionCount?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
                         </a>
                         <?php
                     }
