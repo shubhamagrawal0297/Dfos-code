@@ -1195,6 +1195,7 @@
             // Prepare arguments for total record count
             $arg_total = [
                 "company_id" => $this->company_id,
+                "module_id" => $this->module_id,
                 "site_id" => $this->site_id,
                 "user_role" => $this->user_role,
                 "user_id" => $this->user_id,
@@ -1210,6 +1211,7 @@
             // Prepare arguments for fetching paginated records
             $arg = [
                 "company_id" => $this->company_id,
+                "module_id" => $this->module_id,
                 "user_id" => $this->user_id,
                 "fromdate" => $fromdate,
                 "todate" => $todate,
@@ -1238,6 +1240,8 @@
                 "iTotalDisplayRecords" => $totalRecordsWithFilter,
                 "aaData" => $records
             ];
+
+            //  echo "<pre>";print_r($response);exit;
             echo json_encode($response);
         }
         
