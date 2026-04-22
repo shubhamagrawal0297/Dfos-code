@@ -426,7 +426,15 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                     <div class="row">
                                         <div class="col-md-6 col-sm-12 pl-0 pr-0">
                                             <?php if(!$is_open_url) { ?>
-                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button>
+                                                <!-- <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreview" >Preview</button> -->
+                                                <?php
+                                                if($showPreviewButton)
+                                                { //@mitesh@09042026#preview-all-sections
+                                                ?>
+                                                    <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom btn-primary mb-2 hide-on-mobile btn-custom-dg" id="btnPreviewAll" >Preview</button>
+                                                <?php 
+                                                } 
+                                                ?>
                                             <?php } ?>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
@@ -3361,73 +3369,28 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         var submitBtn = $('#submitBtn');
                         // var duration = 10; // Duration in seconds
 
-                        submitBtn.prop('disabled', true);
-                        $("#draftBtn").prop('disabled', true);
-
-                        //if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked //Commented by @mitesh@20032025#SaveAsDraftIssue
-                        //event.preventDefault();
-
-                        //Form Submission
-                        // Gather form data
-                        var formData = $("#fvfAuditForm").serialize();
-                        // Get the form action URL dynamically
-                        var actionUrl = $("#fvfAuditForm").attr('action');
-                        // Perform the AJAX request
-
-                        // Just a safety double-check
-                        if (!$("#fvfAuditForm").valid()) {
-                            event.preventDefault();
+                        <?php
+                        if($showPreviewButton && $showConfirmationOnLastSectionSubmit)
+                        {
+                            ?>
+                            if(!isPreviewButtonClicked)
+                            {
+                            swal.fire("Please click on the 'Preview' button to view all section answers.");
                             return false;
+                            }
+                            else
+                            {
+                                handleSubmission(submitBtn);
+                            }
+                            <?php
                         }
-
-                        setTimeout(function(){
-                            $.ajax({
-                                url: actionUrl, // Replace with your server endpoint URL
-                                type: 'POST', // HTTP method (POST or GET)
-                                data: formData, // Data to be sent to the server
-                                dataType: 'json', // Expected response type
-                                success: function(response) {
-                                    // response = JSON.parse(response);
-                                    //console.log(response);
-                                    if (response.csrf_token) {
-                                        $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
-                                    }
-
-                                    if (response.redirection_url) {
-                                        if (response.redirection_url == "backStep2") {
-                                            window.history.go(-2);
-                                        } else {
-                                            // Check if the redirection URL starts with "https://" or "http://"
-                                            if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
-                                                window.location.href = response.redirection_url; // Use the URL as is
-                                            } else {
-                                                // Prepend the base URL if it's not an absolute URL
-                                                window.location.href = "<?= site_url() ?>" + response.redirection_url;
-                                            }
-                                        }
-                                    } else {
-                                        swal.fire(response.message);
-                                        // Re-enable the buttons
-                                        submitBtn.prop('disabled', false);
-                                        $("#draftBtn").prop('disabled', false);
-                                    }
-
-                                },
-                                error: function(xhr, status, error) {
-                                    // Handle AJAX errors
-                                    // console.log(xhr);
-                                    // console.log(status);
-                                    // console.log(error);
-
-                                    // swal.fire("An error occurred: " + error);
-                                    swal.fire("Something went wrong! Please reload the page and try again");
-                                    // Re-enable the buttons
-                                    submitBtn.prop('disabled', false);
-                                    $("#draftBtn").prop('disabled', false);
-                                }
-                            });
-                        },100);
-                        //} //Commented by @mitesh@20032025#SaveAsDraftIssue
+                        else
+                        {
+                        ?>
+                            handleSubmission(submitBtn);
+                        <?php
+                        }
+                        ?>
                     }
                 }
             }).catch(function(error) {
@@ -3436,6 +3399,87 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             });
 
         });
+
+        function handleSubmission(submitBtn)
+        {
+            submitBtn.prop('disabled', true);
+            $("#draftBtn").prop('disabled', true);
+
+            //if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked //Commented by @mitesh@20032025#SaveAsDraftIssue
+            //event.preventDefault();
+
+            //Form Submission
+            // Gather form data
+            var formData = $("#fvfAuditForm").serialize();
+            // Get the form action URL dynamically
+            var actionUrl = $("#fvfAuditForm").attr('action');
+            // Perform the AJAX request
+
+            // Just a safety double-check
+            if (!$("#fvfAuditForm").valid()) {
+                event.preventDefault();
+                return false;
+            }
+
+            setTimeout(function(){
+                $.ajax({
+                    url: actionUrl, // Replace with your server endpoint URL
+                    type: 'POST', // HTTP method (POST or GET)
+                    data: formData, // Data to be sent to the server
+                    dataType: 'json', // Expected response type
+                    beforeSend: function() {
+                        // Show loading indicator
+                        submitBtn.prop('disabled', true);
+                        $("#draftBtn").prop('disabled', true);
+                        $("#loading_ajax").show();
+                    },
+                    complete: function() {
+                        submitBtn.prop('disabled', false);
+                        $("#draftBtn").prop('disabled', false);
+                        $("#loading_ajax").hide();
+                    },
+                    success: function(response) {
+                        // response = JSON.parse(response);
+                        //console.log(response);
+                        if (response.csrf_token) {
+                            $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                        }
+
+                        if (response.redirection_url) {
+                            if (response.redirection_url == "backStep2") {
+                                window.history.go(-2);
+                            } else {
+                                // Check if the redirection URL starts with "https://" or "http://"
+                                if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
+                                    window.location.href = response.redirection_url; // Use the URL as is
+                                } else {
+                                    // Prepend the base URL if it's not an absolute URL
+                                    window.location.href = "<?= site_url() ?>" + response.redirection_url;
+                                }
+                            }
+                        } else {
+                            swal.fire(response.message);
+                            // Re-enable the buttons
+                            submitBtn.prop('disabled', false);
+                            $("#draftBtn").prop('disabled', false);
+                        }
+
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle AJAX errors
+                        // console.log(xhr);
+                        // console.log(status);
+                        // console.log(error);
+
+                        // swal.fire("An error occurred: " + error);
+                        swal.fire("Something went wrong! Please reload the page and try again");
+                        // Re-enable the buttons
+                        submitBtn.prop('disabled', false);
+                        $("#draftBtn").prop('disabled', false);
+                    }
+                });
+            },100);
+        }
 
         $(document).on('focus', '.m_datepicker_date_targetdate', function() {
             $(this).datepicker({
@@ -3739,8 +3783,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 <!-- @Nilesh@02012026--button preview  -->
 <script>
     $(document).on("click", "#btnPreview", function(){
+        let previewHtml = getPreviewHtml();
+        $('#previewContent').html(previewHtml);
+        $('#previewModal').modal('show');
+    });
+
+    function getPreviewHtml()
+    {
         let previewHtml = '';
-    
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
             const sectionName = $(this).find('.section-name span').text().trim();
@@ -3849,7 +3899,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             attachmentHtml += `
                                 <div class="d-inline-block m-1 text-center">
                                     <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
-                                    <div style="font-size:10px;color:#007bff;">Saved Image</div>
                                 </div>`;
                         }
                     });
@@ -3859,12 +3908,17 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     savedDocs.each(function() {
                         const href = $(this).attr('href');
                         if (href && href !== "#") {
-                            const fileName = href.split('/').pop();
-                            attachmentHtml += `
+                            let attachment = href.split(',');
+                            attachment.forEach((fileName, index) => {
+                                attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
                                     <i class="fa fa-file-excel-o text-primary mr-2"></i>
-                                    <small class="text-primary">Saved Doc:</small> <strong>${fileName}</strong>
+                                    <strong><a href="${fileName}" target="_blank">View Attachment</a></strong>
                                 </div>`;
+                                if(index < attachment.length - 1) {
+                                    attachmentHtml += `<br>`;
+                                }
+                            });
                         }
                     });
 
@@ -3878,7 +3932,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #28a745; background:#f4fff6;">
                                     <i class="fa fa-paperclip text-success mr-2"></i>
-                                    <small class="text-success">New Upload:</small> <strong>${fileNames}</strong>
+                                    <small class="text-success">Attachment:</small> <strong>${fileNames}</strong>
                                 </div>`;
                         }
                     });
@@ -3924,10 +3978,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     // Assign the final HTML to your value variable
                     if (attachmentHtml !== "") {
-                        value = `<div class="preview-attachments-wrapper">${attachmentHtml}</div>`;
+                        value += `<div class="preview-answer-wrapper">${attachmentHtml}</div>`;
                     }
-
-                   
 
                     // Only add to preview if a label exists and it's not a hidden field
                     if (label && label !== "" && !$(this).parents('.d-none').length) {
@@ -3948,13 +4000,65 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 });
 
                 previewHtml += `</div></div>`;
-        });
-
-        $('#previewContent').html(previewHtml);
-        $('#previewModal').modal('show');
-    });
+        });  
+        
+        return previewHtml;
+    }
 </script>
 <!-- @end@Nilesh -->
+
+<!-- //@mitesh@09042026#preview-all-sections -->
+<script>
+    var isPreviewButtonClicked = false;
+    $(document).on('click', '#btnPreviewAll', function() {
+        isPreviewButtonClicked = true;
+        let fvf_main_audit_id = "<?= $fvf_main_audit_id ?>";
+        let fvf_main_form_id = "<?= $fvf_main_form_id ?>";
+        $.ajax({
+            url: "<?= base_url('admin/web/formviaform/main/form/preview-all') ?>",
+            beforeSend: function(){
+              $("#loading_ajax").show();  
+            },
+            complete: function(){
+              $("#loading_ajax").hide();  
+            },
+            type: "POST",
+            data: { 
+                fvf_main_audit_id: fvf_main_audit_id,
+                fvf_main_form_id: fvf_main_form_id
+            },
+            success: function(response) {
+                response = JSON.parse(response);
+                if(response.status){
+                    $('#previewContent').html(response.view);
+                    let currentSectionId = "<?= $fvf_section_id_audit ?>";
+                    let $existingSection = $(`.preview_section_${currentSectionId}`);
+                    let currentSectionPreviewHtml = getPreviewHtml();
+                    let isEditAudit = '<?=$is_audit_edit?>';
+                    console.log(`.preview_section_${currentSectionId}`);
+                    if ($existingSection.length) {
+                        // Replace first occurrence
+                        $existingSection.first().replaceWith(currentSectionPreviewHtml);
+
+                        // Remove remaining duplicates
+                        $existingSection.not(':first').remove();
+                    } else {
+                        $('#previewContent').append(currentSectionPreviewHtml);
+                    }
+
+                    $('#previewModal').modal('show');
+                }
+                else
+                {
+                    let currentSectionPreviewHtml = getPreviewHtml();
+                    $('#previewContent').html(currentSectionPreviewHtml);
+                    $('#previewModal').modal('show');
+                }
+            }
+        });
+    });
+</script>
+<!-- //end@mitesh@09042026#preview-all-sections -->
 
 <?php
 //JS code for setup infra
