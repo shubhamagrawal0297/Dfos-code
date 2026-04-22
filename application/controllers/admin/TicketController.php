@@ -335,7 +335,7 @@ class TicketController extends CI_Controller
     public function updteticketStatus(){
         $ticket_id = $this->input->get("ticket_id");
         if($ticket_id){
-            $update_data = array("status" => 3);
+            $update_data = array("status" => 3,"updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
             // $this->session->set_flashdata('success', "Ticket Acknowledgment Successfully");
             $this->session->set_flashdata('success', "Ticket Acknowledged Successfully");
@@ -372,7 +372,8 @@ class TicketController extends CI_Controller
         $update_data = array(
             'rating'    => $rating ?? 0,
             'feedback_description'  => $feedback ?? "",
-            'feedback_date'=> CURRENT_DATETIME
+            'feedback_date'=> CURRENT_DATETIME,
+            "updated_at" => CURRENT_DATETIME
         );
 
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
