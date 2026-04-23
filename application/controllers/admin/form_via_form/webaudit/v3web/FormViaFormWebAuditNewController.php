@@ -872,7 +872,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $data['totalAuditedSections'] = $totalAuditedSections;
             if($totalSections == $totalAuditedSections+1)
             {
-                $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->row();
+                $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $fvf_main_form_id . "' )")->row();
                 $moduleDepartment = $moduleDepartment->module_department;
                 if($_SERVER['HTTP_HOST'] == HERO_URL && in_array($moduleDepartment, [2]))#2=PQCS Vendor in Hero
                 {
