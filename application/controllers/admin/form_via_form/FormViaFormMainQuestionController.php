@@ -6231,15 +6231,47 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $data->mainFieldInfo5 = "";
                 $data->criticalPointMapping = 0;
                 $data->is_na = 0;
-                $data->is_answer_remark = 1;//Enable Remark
+                $data->is_answer_remark = 0;//Enable Remark
                 $data->image_attachment = 0;
-                $data->show_external_view_flag = 1;
+                $data->show_external_view_flag = 0;
                 $data->is_improvement = 0;
                 $data->is_number_value = 0;
                 $data->is_rnc = 0;
                 $data->is_info_display_view = '';
                 #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                 $data->is_question_json = $this->getQuestionJson($data);
+                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260319_115147').'?form_id='.$fvf_main_form_id;
+                $data->api_param_name = 'form';
+                $data->api_view_type = 1;
+                $this->insertQuestion($data);
+                //end api answer type question
+
+                //Add NO answer type question at second position for remark
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = "no_answer_type";
+                $data->qvalue = 'Remark';
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec3 = "";
+                $data->queSpec4 = "";
+                $data->mainFieldInfo1 = "If audit is scheduled for different part, and you're auditing for another part.";
+                $data->mainFieldInfo2 = "REMARK MUST BE FILLED.";
+                $data->mainFieldInfo3 = "";
+                $data->mainFieldInfo4 = "";
+                $data->mainFieldInfo5 = "";
+                $data->criticalPointMapping = 0;
+                $data->is_na = 0;
+                $data->is_answer_remark = 1;//Enable Remark
+                $data->image_attachment = 1;
+                $data->show_external_view_flag = 0;
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = 1;
+                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                $data->is_question_json = '{"info1": {"flag": 1, "color": "#f72222"}, "info2": {"flag": 1, "color": "#ff0000"}, "info3": {"flag": 0, "color": "#000000"}, "info4": {"flag": 0, "color": "#000000"}, "info5": {"flag": 0, "color": "#000000"}, "speci1": {"flag": 0, "color": "#000000"}, "speci2": {"flag": 0, "color": "#000000"}, "speci3": {"flag": 0, "color": "#000000"}, "speci4": {"flag": 0, "color": "#000000"}, "speci5": {"flag": 0, "color": "#000000"}}';
                 $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260319_115147').'?form_id='.$fvf_main_form_id;
                 $data->api_param_name = 'form';
                 $data->api_view_type = 1;
@@ -6284,7 +6316,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 */
 
                 $QAVChecklistSectionName = "QAV Checklist";
-                $sectionID = $this->getSectionId($QAVChecklistSectionName, $fvf_main_form_id);
+                $sectionID = $this->getSectionId($QAVChecklistSectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
 
                 $generalSectionQuestion = $this->getQAVChecklistQuestion();
                 foreach ($generalSectionQuestion as $question) {
@@ -6333,14 +6365,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                             'is_notok_flag' => 1,
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                            'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                            'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                            'nc_form'=>'PQCS_NG_CAPA_FORM'
                         ],
                         "OK - OPFI" => [
                             'question' => [],
                             'is_notok_flag' => 1,
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                            'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                            'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                            'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                         ],
                     ];
 
@@ -6379,14 +6413,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                                'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                                'nc_form'=>'PQCS_NG_CAPA_FORM'
                             ],
                             "OK - OPFI" => [
                                 'question' => [],
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                                'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                                'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                             ],
                         ];
                         
@@ -6406,7 +6442,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         //Step 3
                         foreach($pqcs1Sections as $pqcsSection)
                         {
-                            $sectionID = $this->getSectionId($pqcsSection->fvf_section_name, $fvf_main_form_id);
+                            $sectionID = $this->getSectionId($pqcsSection->fvf_section_name, $fvf_main_form_id,false,"",true,"Mark section as NA");
                             if($sectionID)
                             {
                                 $pqcs1SectionQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_section_id = {$pqcsSection->fvf_section_id}")->result();
@@ -6507,19 +6543,21 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                        'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                        'nc_form'=>'PQCS_NG_CAPA_FORM'
                     ],
                     "OK - OPFI" => [
                         'question' => [],
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                        'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                        'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                     ],
                 ];
 
                 $sectionName = "Tier-II Supplier Confirmation";
-                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id);
+                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
                 //$worksheet = $object->getSheet(0); // Index 1 represents the second sheet
                 $sheet_name = 'PQCS_1';
                 $worksheet = $object->getSheetByName($sheet_name);
@@ -6697,7 +6735,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                        'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                        'nc_form'=>'PQCS_NG_CAPA_FORM'
                     ],
                     "OK - OPFI" => [
                         'question' => [
@@ -6734,7 +6773,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                        'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                        'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                     ],
                     /*
                     //@mitesh@17022026-Two more options added (Not Audited, Not Applicable)
@@ -6905,7 +6945,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
 
                         if ($currentProcessName != $processName) {
-                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id,false,"",true,"Mark section as NA");
                         }
 
                         $question_2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_2) . $row)->getFormattedValue() ?? '');
@@ -6980,7 +7020,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 */
 
                 $generalSectionName = "General Highlights";
-                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
 
                 $generalSectionQuestion = $this->getGeneralHighlightQuestion();
                 foreach ($generalSectionQuestion as $question) {
@@ -7051,14 +7091,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                                'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                                'nc_form'=>'PQCS_NG_CAPA_FORM'
                             ],
                             "OK - OPFI" => [
                                 'question' => [],
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                                'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                                'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                             ],
                             // "Not Needed" => [
                             //     'question' => [],
@@ -7087,14 +7129,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'is_notok_flag' => 1,
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                    'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                                    'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                                    'nc_form'=>'PQCS_NG_CAPA_FORM'
                                 ],
                                 "OK - OPFI" => [
                                     'question' => [],
                                     'is_notok_flag' => 1,
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                    'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                                    'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                                    'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                                 ],
                             ];
                         }
@@ -7947,22 +7991,22 @@ class FormViaFormMainQuestionController extends CI_Controller
                 'question_name' => 'Auditees Name',
                 'question_type' => 'Textbox',
             ],
-            [
-                'question_name' => "Auditee's Position",
-                'question_type' => 'Textbox',
-            ],
+            // [
+            //     'question_name' => "Auditee's Position",
+            //     'question_type' => 'Textbox',
+            // ],
             [
                 'question_name' => 'Auditor Name',
                 'question_type' => 'Textbox',
             ],
-            [
-                'question_name' => "Auditor's Position",
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Objective',
-                'question_type' => 'Textbox',
-            ],
+            // [
+            //     'question_name' => "Auditor's Position",
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Objective',
+            //     'question_type' => 'Textbox',
+            // ],
         ];
         return $question;
     }
@@ -8315,6 +8359,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         $answersArray = $queAnswer->answerOption;
 
         foreach ($answersArray as $dKey => $dvalue) {
+            $ncFormId = null;
+            if(isset($dvalue['nc_form']) && $dvalue['nc_form'])
+            {
+                $ncFormId = $this->getNcFormId($dvalue['nc_form']);
+                log_message('error','NCFORMID = '.$ncFormId);
+            }
             $insertOption = array(
                 "fvf_main_field_option_name" => trim($dKey),
                 "fvf_main_field_type" => $queAnswer->fieldType,
@@ -8324,6 +8374,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_color_flag" => isset($dvalue['is_color_flag']) ? $dvalue['is_color_flag'] : 0,
                 "fvf_main_field_option_value" => null,
                 "is_option_remark_required" => isset($dvalue['is_option_remark_required']) ? $dvalue['is_option_remark_required'] : 0,
+                "option_nc_form_id" => $ncFormId,
                 "created_at" => CURRENT_DATETIME
             );
 
@@ -10221,10 +10272,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if(isset($parts[2]) && $parts[2] != "")
         {
-            $partNumber = $parts[2];
+            $partNumber = trim($parts[2]);
 
             foreach($partNumbers as $partNum)
             {
+                $partNum = trim($partNum);
                 if($partNum == $partNumber)
                 {
                     $partNumberMatched = true;
@@ -10234,10 +10286,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if(isset($parts[3]) && $parts[3] != "")
         {
-            $partName = $parts[3];
+            $partName = preg_replace('/\s+/', '', trim($parts[3]));
 
             foreach($partNames as $partNameVal)
             {
+                $partNameVal = preg_replace('/\s+/', '', trim($partNameVal));
                 if($partNameVal == $partName)
                 {
                     $partNameMatched = true;
@@ -10285,15 +10338,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             // exit;
             $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }   
-    }
-
-    public function validatePartNo($worksheet,$fvf_main_form_id,$fvf_main_form_name)
-    {
-        $partName = explode("_",$fvf_main_form_name);
-        if(isset($partName[2]) && $partName[2] == "")
-        {
-            
-        }
     }
 
     //@mitesh@13022026 - Create missing npd pqcs forms
@@ -10449,4 +10493,21 @@ ORDER BY f1.module_id ASC";
         $url = site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId;
         redirect($url);
     }
+
+    //@mitesh@22042026#NCFormId
+    public function getNcFormId($globalTagName)
+    {
+        $this->db->select('f.fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms f');
+        $this->db->join('global_tags g', 'g.global_tag_id = f.global_tag_id');
+        
+        $this->db->where('g.global_tag_name', $globalTagName);
+        $this->db->where('f.module_id', $this->module_id);
+        $this->db->where("FIND_IN_SET(".$this->module_id.", g.module_id) >", 0, false);
+
+        $query = $this->db->get()->row();
+
+        return $query ? $query->fvf_main_form_id : null;
+    }
+
 }
