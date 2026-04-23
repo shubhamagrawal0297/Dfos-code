@@ -173,10 +173,10 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Contact Number<span id="alert">*</span>
+                                    Contact Number
                                 </label>
                                 <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()" required>
+                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()">
                                 <div id="contactNoError" class="error"></div>
                             </div>
                         </div>
