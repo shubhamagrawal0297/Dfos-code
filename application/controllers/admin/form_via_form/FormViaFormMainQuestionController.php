@@ -5729,7 +5729,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // print_r($linkedPqcs);
                 // die;
 
-                if($workflowApproveStatus->workflow_approve_status != 4)
+                if($workflowApproveStatus->workflow_approve_status != 4 && $workflowApproveStatus->workflow_approve_status != 1)
                 {
                     $data['sentForAcceptance'] = $this->Sitefunction->fetchDataSingleRow(
                         "modules_url",
@@ -8370,7 +8370,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_field_id" => $queAnswer->questionId,
                 "is_notok_flag" => $dvalue['is_notok_flag'], //change-23May => 1 for On
                 "enable_color_code_flag" => isset($dvalue['enable_color_code_flag']) ? $dvalue['enable_color_code_flag'] : 0,
-                "is_color_flag" => isset($dvalue['is_color_flag']) ? $dvalue['is_color_flag'] : 0,
+                "is_colotruncatedDatar_flag" => isset($dvalue['is_color_flag']) ? $dvalue['is_color_flag'] : 0,
                 "fvf_main_field_option_value" => null,
                 "is_option_remark_required" => isset($dvalue['is_option_remark_required']) ? $dvalue['is_option_remark_required'] : 0,
                 "option_nc_form_id" => $ncFormId,

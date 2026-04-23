@@ -1363,8 +1363,11 @@ $this->load->view("layout/header");
 
                         } else if (data == 5) { // maulik@20062024 - add 'Pending at Approver 1' status type
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
-                            $buttonTitle = <?=$_SERVER['HTTP_HOST'] == HERO_URL ? 'Pending at HMCL Approver' : 'Pending at Approver 1'?>
-                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">'.$buttonTitle.'</button>';
+                            <?php if($_SERVER['HTTP_HOST'] == HERO_URL) { ?>
+                                return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at HMCL Approver</button>';
+                            <?php } else { ?>
+                                return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 1</button>';
+                            <?php } ?>
 
                         } else if (data == 6) { // maulik@20062024 - add 'Pending at Approver 2' status type
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #bc7d24;color: white;">Pending at Approver 2</a>';
