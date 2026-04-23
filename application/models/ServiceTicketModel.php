@@ -111,7 +111,7 @@ Class ServiceTicketModel extends CI_Model
 	public function getServiceTicketsApi($arg)
 	{
 		// echo '<pre>';print_r($arg);exit;
-		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to,st.user_id,st.rating,st.feedback_description,st.reopen_description,st.reopen_images,st.reopen_created_at");
+		$this->db->select("st.id,st.module_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_name,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to,st.user_id,st.rating,st.feedback_description,st.service_severity,st.service_category,st.reopen_description,st.reopen_images,st.reopen_created_at");
 		$this->db->from("service_tickets st");
 		$this->db->join("users ur","ur.user_id = st.user_id"); //@kiran@20122024
 		// @maulik@11122024 ## pass logged in user role
@@ -480,7 +480,7 @@ Class ServiceTicketModel extends CI_Model
 	public function getServiceTicketsApiData($arg)
 	{
 		// echo '<pre>';print_r($arg);exit;
-		$this->db->select("st.id,st.module_id,ur.company_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_id AS raised_by_user_id,ur.email AS raised_by_email,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to");
+		$this->db->select("st.id,st.module_id,ur.company_id,st.service_ticket_no,st.service_subject,st.service_type,st.user_id AS raised_by_user_id,ur.email AS raised_by_email,st.user_name AS raised_by,st.service_remark,st.service_image,st.status,st.closed_by,st.closed_remark,st.closed_at,st.created_at,st.issue_attachment,st.is_escalation_send,st.contact_number,st.issue_related_to,st.rating,st.feedback_description,st.feedback_date,st.service_severity,st.service_category,st.reopen_description,st.reopen_images,st.reopen_created_at");
 		$this->db->from("service_tickets st");
 		$this->db->join("users ur","ur.user_id = st.user_id"); 
 
@@ -514,6 +514,18 @@ Class ServiceTicketModel extends CI_Model
 				$value->is_escalation_show = 1;
 			}
 			// end
+			// @Nilesh@17042026##reopen service ticket status
+			$value->is_reopen_data = 0;
+			if($value->reopen_description){
+				$value->is_reopen_data = 1;
+			}
+
+			$value->is_reopen_ticket = 0;
+			if($value->is_reopen_data == 0 && in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
+				$value->is_reopen_ticket = 1;
+			}
+			// end @nilesh
+			
             if($value->closed_by):
                 $closed_user = $this->User->getUserdataFromId($value->closed_by);
                 $value->closed_by = $closed_user->name ?? "";
@@ -552,7 +564,24 @@ Class ServiceTicketModel extends CI_Model
 				}
 			}
 			$value->issue_attachment = $issue_attach;
-            $value->status_name = $value->status == 1 ? "Pending" : 'Completed';
+
+			// @Nilesh@17042026##reopen images 
+			$reopen_images = [];
+			if ($value->reopen_images) {
+				$images = explode(',', $value->reopen_images); // Split comma-separated image names
+				foreach ($images as $image_name) {
+					$image_url = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/" . trim($image_name);
+					if (file_exists($image_url)) {
+						$reopen_images[] = site_url() . $image_url; // Add full URL if image exists
+					}
+				}
+			}
+			$value->reopen_images = $reopen_images;
+			// end@nilesh
+
+            $value->status_name = $value->status == 1 ? ($value->is_reopen_data == 1 && $value->is_escalation_send == 0 ? "Reopened" : ($value->is_escalation_send == 1 ? 'Escalated' : 'Pending')) : ((in_array($value->status,[2, 3, 4])) ? 'Completed' : "");
+
+            // $value->status_name = $value->status == 1 ? "Pending" : 'Completed';
 
             $data[] = $value;
 
