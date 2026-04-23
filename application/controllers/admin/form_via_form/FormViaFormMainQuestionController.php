@@ -8363,7 +8363,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             if(isset($dvalue['nc_form']) && $dvalue['nc_form'])
             {
                 $ncFormId = $this->getNcFormId($dvalue['nc_form']);
-                log_message('error','NCFORMID = '.$ncFormId);
             }
             $insertOption = array(
                 "fvf_main_field_option_name" => trim($dKey),
