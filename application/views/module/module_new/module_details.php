@@ -54,7 +54,8 @@ $this->load->view("layout/header");
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-3 form-group">
-                            <label for="consultant_email">Consultant Email</label>
+                            <label for="consultant_email">Key Account Manager Mail</label>
+                            <!-- @Nilesh@21042026## replace  Consultant Email  to Key Account Manager Mail -->
                             <input class="form-control form-control-inline" type="email" id="consultant_email" name="consultant_email" value="<?= $module_data->consultant_name ?? '' ?>" placeholder="Enter Email" autocomplete="off" required>
                         </div>
                         <div class="col-md-3 form-group">
