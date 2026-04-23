@@ -197,8 +197,9 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $service_images_text = implode(',', $service_images);
-        if (!empty($contact_number)) {
-            $decodedToken->mobile_number = $contact_number;
+        if (empty($contact_number)) {
+            // $decodedToken->mobile_number = $contact_number;
+            $contact_number = $decodedToken->mobile_number ?? "";
         }
 
         $ticket_insert = [
