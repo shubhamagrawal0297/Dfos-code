@@ -84,21 +84,20 @@ $this->load->view("layout/header");
     }
 </style>
 <div class="m-content">
-    <div class="row mb-3">
+    <!-- <div class="row mb-3 header-div hidden">
         <div class="col-md-12 btn-twin-header">
             <div class="btn-div">
-                <a href="<?=site_url();?>admin/things/connect/production-planning" class="btn btn-twins <?=$active_twin == 'production_planning' ? 'btn-success': 'btn-default';?> ">Production Planning</a>
+                <a href="<?=site_url();?>admin/things/connect/production-planning" class="hidden btn btn-twins <?=$active_twin == 'production_planning' ? 'btn-success': 'btn-default';?> ">Production Planning</a>
             </div>
         </div>
-    </div>
+    </div> -->
     <div class="m-portlet m-portlet--mobile">
-        <div class="datefilter row pt-4 mr-0 ml-0">
+        <div class="datefilter row mr-0 ml-0">
             <div class="col-md-12">
                 <?php $this->load->view("layout/flash_messages"); ?>
             </div>
-            <div class="col-md-10"></div>
-            <div class="col-md-2">
-                <div class="form-group">
+            <div class="col-md-12 pl-0 pr-0 d-flex justify-content-end">
+                <div class="form-group mb-0" style="width: 25%;">
                     <select class="form-control m-input" id="status" name="status" >
                         <option value="" selected >All</option>
                         <option value="1">Active</option>
@@ -179,8 +178,24 @@ $this->load->view("layout/header");
 <!-- end -->
 
 
-<?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
+<?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
+<?php $this->load->view("layout/DatatableJsCss");?>
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+        
+    }
+    button.dt-button{
+        margin-right : 0 !important;
+    }
+    div.header-div{
+        display:none;
+    }
+    .dataTables_wrapper {
+        margin-top: 10px !important;
+    }
+</style>
 <script type="text/javascript">
 
     $('#datefilter').datepicker({
@@ -223,33 +238,36 @@ $this->load->view("layout/header");
         var fromdate = $('input[name=formdate').val();
         var status = $('#status').find("option:selected").val();
         $('#sample_1').DataTable().destroy();
+
         $('#sample_1').dataTable({
-            scrollY: '500px', /* Adjust as needed */
-            scrollX: true,
-            scrollCollapse: true,
             order: [],
-            dom: 'lBfrtip',
+            dom: 'fBrtlip',
             scrollX: true,
             buttons: [
-                'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel'
+                },
             ],
-            // pageLength: 50,
-            pageLength: -1,
-            paging: false,
-            "drawCallback": function(settings) {
-                /* $(".resource_status").bootstrapSwitch();
-                 $(".batch_status").bootstrapSwitch();
-                 $(".location_compatibility").bootstrapSwitch();*/
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
             },
-            "lengthMenu": [10, 50, 100, 200, 500],
-            "bSort": false,
+            pageLength: 50,
+            "drawCallback": function( settings ) {
+                //
+            },
+            "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
+            "bSort":false,
             'processing': true,
             'serverSide': true,
             "ordering": false,
             'serverMethod': 'post',
             'ajax': {
-                // 'url': site_url + 'admin/digital-twin-new/machines-filter',
-                'url': site_url + 'admin/things/connect/production-planning/filter',
+                'url':site_url+'admin/things/connect/production-planning/filter',
                 'data': function(data) {
                     data.fromdate = fromdate,
                     data.status = status

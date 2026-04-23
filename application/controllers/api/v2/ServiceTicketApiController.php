@@ -26,6 +26,7 @@ class ServiceTicketApiController extends REST_Controller
         // @Nilesh@210325##date-range filter parameter added
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
+        $filter_status = trim($this->input->get("filter_status"));
 
         if (!$user_id) {
             $status = 'incomplete';
@@ -58,7 +59,7 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         if (count($tickets) == 0) {
@@ -136,6 +137,12 @@ class ServiceTicketApiController extends REST_Controller
         $service_subject = $this->input->post("service_subject");
         $contact_number = $this->input->post("contact_number");
 
+        // @Nilesh@15042026##new fields added
+        $requester_id = $this->input->post("requester_id");
+        $service_severity = $this->input->post("service_severity");
+        $service_category = $this->input->post("service_category");
+        // @end@nilesh
+
         if (!$user_id && !$service_type) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
@@ -144,8 +151,8 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
-         //09062025@uditprajapati code added for  Authorization and authorization
-             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        //09062025@uditprajapati code added for  Authorization and authorization
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -153,7 +160,10 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        // @Nilesh@15042026##if requester logged in then requester user logging 
+        $user_logging_id = $requester_id ?? $user_id;
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_logging_id);
 
         if (!$decodedToken) {
             $status = "invalid";
@@ -187,8 +197,9 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         $service_images_text = implode(',', $service_images);
-        if (!empty($contact_number)) {
-            $decodedToken->mobile_number = $contact_number;
+        if (empty($contact_number)) {
+            // $decodedToken->mobile_number = $contact_number;
+            $contact_number = $decodedToken->mobile_number ?? "";
         }
 
         $ticket_insert = [
@@ -202,6 +213,9 @@ class ServiceTicketApiController extends REST_Controller
             "contact_number" => $contact_number,
             "status" => 1,
             "service_ticket_no" => $service_ticket_no,
+            "requester_id" => $requester_id ?? 0,
+            "service_severity" => $service_severity ?? null,
+            "service_category" => $service_category ?? null,
             "created_at" => CURRENT_DATETIME,
             "updated_at" => CURRENT_DATETIME
         ];
@@ -222,6 +236,8 @@ class ServiceTicketApiController extends REST_Controller
         $company = $this->Sitefunction->fetchData('companies',array('company_id' => $decodedToken->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
         $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
 
+        $users_data = $this->Sitefunction->fetchData('users',array('user_id' => $user_id, 'deleted_at' => '0000-00-00 00:00:00'),'firstname,lastname,email,mobile_number')[0]??[];
+
         // @Nilesh@25032026##Raised ticket mail content changes
 
         $base_url = site_url() . 'uploads/service_images/';
@@ -238,7 +254,7 @@ class ServiceTicketApiController extends REST_Controller
                 <div style='text-align: center; margin-bottom: 20px;'>
                     <img src='" . site_url('assets/image_used/logo_name.png') . "' alt='Logo' style='max-height: 50px; width: auto;'>
                 </div>
-                <p style='font-size: 16px;'>Dear <strong>" . $decodedToken->firstname . " " . $decodedToken->lastname . "</strong>,</p>
+                <p style='font-size: 16px;'>Dear <strong>" . $users_data->firstname . " " . $users_data->lastname . "</strong>,</p>
                 <p>Thank you for reaching out to us.</p>
 
                 <p>This is to inform you that a service ticket has been successfully logged in the Df-OS system.</p>
@@ -258,25 +274,48 @@ class ServiceTicketApiController extends REST_Controller
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Raised By:</td>
-                        <td style='padding: 16px;'>" . ($decodedToken->firstname . " " . $decodedToken->lastname) . "</td>
+                        <td style='padding: 16px;'>" . ($users_data->firstname . " " . $users_data->lastname) . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Contact Number:</td>
-                        <td style='padding: 16px;'>" . ($decodedToken->mobile_number) . "</td>
+                        <td style='padding: 16px;'>" . $ticket_insert['contact_number'] . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Email ID:</td>
-                        <td style='padding: 16px;'>" . ($decodedToken->email) . "</td>
+                        <td style='padding: 16px;'>" . ($users_data->email) . "</td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Module:</td>
                         <td style='padding: 16px;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
                     </tr>
                     <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Severity:</td>
+                        <td style='padding: 16px;'>" . $ticket_insert['service_severity'] . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Category:</td>
+                        <td style='padding: 16px;'>" . $ticket_insert['service_category'] . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
                         <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Issue Description:</td>
                         <td style='padding: 16px;'>" . nl2br($service_remark) . "</td>
                     </tr>
                 </table>
+                <div style='margin-top: 25px; background-color: #F0F0F0; border-left: 4px solid #856404; padding: 15px; border-radius: 4px;'>
+                    <p style='margin-top: 0; font-weight: bold; color: #856404;'>Resolution Timeline:</p>
+                    <p style='font-size: 14px; margin-bottom: 10px;'>The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
+                    <ul style='font-size: 14px; margin: 0; padding-left: 20px; color: #333;'>
+                        <li><strong>Critical:</strong> 4 working hours</li>
+                        <li><strong>High:</strong> 16 working hours</li>
+                        <li><strong>Medium:</strong> 24 working hours</li>
+                        <li><strong>Low:</strong> 32 working hours</li>
+                    </ul>
+                    <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                    </p>
+                </div>
+
+                <p style='margin-top: 20px; font-size: 15px;'>We appreciate your patience and assure you of our best support at all times.</p>
                 <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>";
 
                 $attachment = "";
@@ -350,7 +389,7 @@ class ServiceTicketApiController extends REST_Controller
         // $message .= "Regards<br><br>";
         // $message .= "<strong>Team Customer Success</strong> <br><br>";
 
-        $email = $decodedToken->email;
+        $email = $users_data->email;
         // $cc = 'support@dfos.ai';
         $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);

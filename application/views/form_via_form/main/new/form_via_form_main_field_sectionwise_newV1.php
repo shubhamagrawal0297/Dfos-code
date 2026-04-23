@@ -3150,7 +3150,7 @@ if (!$isQuestionCreationAvailable):
                                                     <div class="col-md-5 pl-0 pr-0">
                                                         <div class="form-group">
                                                             <label class="form-label">Universal Tag Id</label>
-                                                            <input class="form-control m-input" type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" />
+                                                            <input class="form-control m-input universal_tag_id" type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" />
                                                         </div>
                                                     </div>
                                                     <div class="col-md-7">
@@ -7083,7 +7083,7 @@ if (!$isQuestionCreationAvailable):
                                 <div class="col-md-5 pl-0 pr-0">
                                     <div class="form-group">
                                         <label class="form-label">Universal Tag Id</label>
-                                        <input class="form-control m-input" type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" />
+                                        <input class="form-control m-input universal_tag_id" type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" />
                                     </div>
                                 </div>
                                 <!-- end -->
@@ -7695,7 +7695,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
@@ -8652,11 +8652,11 @@ if (!$isQuestionCreationAvailable):
         var element_split = element_no.split('_');
         var eleNo = element_split[1];
         var newEle = parseInt(eleNo) + 1;
-
         answerTypes.find('input[type=radio]').prop('checked', false);
         answerTypes.find('input[type=text]').val('');
         answerTypes.find('.questionName').attr('name', 'question_name_edit[' + newEle + ']');
-        answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
+        answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');
+        //@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
             onchange: 'showDataPopUp(' + newEle + ',1)',

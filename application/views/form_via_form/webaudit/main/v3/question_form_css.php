@@ -560,7 +560,7 @@
     /* @end@nilesh */
     .refreshIcon{
         margin-right: 10px;
-        width: 155px;
+        /* width: 155px; */
         font-size: 13px;
         color: #5c6fe9 !important;
         padding: 6px;

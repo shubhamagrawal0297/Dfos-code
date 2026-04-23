@@ -148,7 +148,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 	}
 	// @Nilesh@28012025##-check manpower planning visible in sidebar
 	$is_manpower_planning = false;
-	if(in_array($user_role, array(8))){
+	if(in_array($user_role, array(5, 7, 8))){
 		$is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$user_id,"is_man_power_planning")[0]->is_man_power_planning ?? 0;
 	}
 	// end
@@ -2738,9 +2738,17 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				</a>
 			</li> -->
 				<?php if (in_array($user_role, array(8))) : ?>
-					<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+					<!-- <li class="m-menu__item" aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/things/connect/production-planning" class="m-menu__link ">
 							<i class="m-menu__link-icon fa fa-calendar"></i>
+							<span class="m-menu__link-text">
+								Production Planning
+							</span>
+						</a>
+					</li> -->
+					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
+						<a href="<?= site_url(); ?>admin/things/connect/production-planning" class="m-menu__link ">
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="Production Planning" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Production Planning
 							</span>
@@ -2748,10 +2756,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					</li>
 				<?php endif; ?>
 
-				<?php if (in_array($user_role, array(8)) && $is_manpower_planning == 1) : ?>
-					<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+				<?php if (in_array($user_role, array(5, 7, 8)) && $is_manpower_planning == 1) : ?>
+					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/things/connect/manpower-planning" class="m-menu__link ">
-							<i class="m-menu__link-icon fa fa-users"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg" alt="Manpower Planning" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Manpower Planning
 							</span>

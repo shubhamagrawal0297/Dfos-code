@@ -69,16 +69,36 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
         ];
         
         // Load the email content from the view
-        $message = $this->load->view('emailtemplate/escalation_email_view', $email_data, TRUE);
+        // $message = $this->load->view('emailtemplate/escalation_email_view', $email_data, TRUE);
+        $message = $this->load->view('emailtemplate/escalation_email_view', ['ticket_details'=>$ticket_details], TRUE);
 
         // Send email to support team
-        $email = 'support@designx.in';
-        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        // $email = 'support@designx.in';
+        // $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@designx.in']; //@maulik@15102024 - ##add cc mails
+        $email = "mayank.kumar@dfos.ai,srijan.srivastava@designx.in";
+        $cc = ['support@designx.in', $decodedToken->email];
+
+        // @Nilesh@21042026##add module base account manager mail to cc
+        if (!empty($ticket_details->module_id)) {
+            // 1. Get the data
+            $module_data = $this->SitefunctionIot->get_data_by_id("module_details", "module_id", $ticket_details->module_id, "consultant_name");
+
+            // 2. Check if the array is not empty before accessing index [0]
+            if (!empty($module_data) && isset($module_data[0]->consultant_name)) {
+                $account_manager_mail = trim($module_data[0]->consultant_name);
+
+                // 3. Validate format and add to CC
+                if ($account_manager_mail !== '' && filter_var($account_manager_mail, FILTER_VALIDATE_EMAIL)) {
+                    $cc[] = $account_manager_mail;
+                }
+            }
+        }
+        // End@nilesh
 
         // Prepare the email arguments
         $arg_mail = (object) [
             'email'     => $email,
-            'subject'   => "Pending Ticket Action Required",
+            'subject'   => "Escalation: Pending Ticket(s) Requiring Immediate Attention",
             'message'   => $message,
             'cc'        => $cc
         ];
@@ -86,7 +106,7 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
 
         if ($this->EmailModel->sendMailNew($arg_mail)) {
             // If email sent successfully, update the field 'is_escalation_send' to 1
-            $update_data = array('is_escalation_send' => 1);
+            $update_data = array('is_escalation_send' => 1, "updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
 
             $status = "success";

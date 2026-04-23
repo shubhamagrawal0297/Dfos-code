@@ -150,12 +150,28 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             <div class="question-ans-options">
                 <?php if ($audit_data->fvf_main_field_type != "no_answer_type" && $audit_data->fvf_main_field_type != "MultipleImage" && $audit_data->fvf_main_field_type != "Attachment") { ?>
                     <label>New Answer </label>
-                    <?php if ($audit_data->fvf_main_field_type == "Time") { ?>
-                    <a title="Refresh Time" class="refreshIcon"  rel="<?= $audit_data->fvf_main_field_id; ?>" data-section="<?= $fvf_section_id?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                    <?php 
+                    if ($audit_data->fvf_main_field_type == "Time") { ?>
+                    <a title="Refresh Time" data-type="time" class="refreshIcon"  rel="<?= $audit_data->fvf_main_field_id; ?>" data-section="<?= $fvf_section_id?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
                         <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
-                        Get Current Time
                     </a>
-                    <?php } ?>
+                    <?php 
+                    }
+                    else if ($audit_data->fvf_main_field_type == "DateTime") {
+                    ?>
+                    <a title="Refresh Date Time" data-type="datetime" class="refreshIcon"  rel="<?= $audit_data->fvf_main_field_id; ?>" data-section="<?= $fvf_section_id?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                        <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                    </a>
+                    <?php
+                    }
+                    else if ($audit_data->fvf_main_field_type == "Date") {
+                    ?>
+                    <a title="Refresh Date" data-type="date" class="refreshIcon"  rel="<?= $audit_data->fvf_main_field_id; ?>" data-section="<?= $fvf_section_id?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
+                        <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                    </a>
+                    <?php
+                    }
+                    ?>
                 <?php } ?>
                 <?php if ($audit_data->fvf_main_field_type == "Textbox") {
                     $type_settings = $audit_data->type_settings;
@@ -2819,19 +2835,23 @@ if ($audit_data->is_nc_marked){
     });
 
     $(document).on('click', '.refreshIcon', function() {
+        var questionType = $(this).data('type');//@mitesh@21042026
+
         var currentTime = new Date();
         var hours = currentTime.getHours().toString().padStart(2, '0');
         var minutes = currentTime.getMinutes().toString().padStart(2, '0');
         var seconds = currentTime.getSeconds().toString().padStart(2, '0');
         var formattedTime = hours + ':' + minutes + ':' + seconds;
-        console.log("Refreshing Time for", "Formatted Time:", formattedTime);
+        var formattedDate = currentTime.getFullYear() + '-' + (currentTime.getMonth() + 1).toString().padStart(2, '0') + '-' + currentTime.getDate().toString().padStart(2, '0');
+        var formattedDateTime = formattedDate + ' ' + hours + ':' + minutes;
         const $timeInput = $(this).closest('.question-ans-options').find('[name="answer"]');
         $timeInput.val(formattedTime);
 
-        // Set the time to current time
-        $timeInput.timepicker('setTime', formattedTime);
+        if(questionType == 'time') {
+            // Set the time to current time
+            $timeInput.timepicker('setTime', formattedTime);
 
-        // If timepicker is initialized, update it properly
+            // If timepicker is initialized, update it properly
             if($timeInput.data('timepicker')) {
                 // Destroy and reinitialize with proper format
                 $timeInput.timepicker('remove');
@@ -2849,6 +2869,13 @@ if ($audit_data->is_nc_marked){
             // Trigger events
             $timeInput.trigger('change');
             $timeInput.trigger('changeTime');
+        } else if(questionType == 'date') {
+            $timeInput.val(formattedDate);
+            // console.log("Refreshing Date for Question ID:", questionId, "Formatted Date:", formattedDate);
+        } else if(questionType == 'datetime') {
+            $timeInput.val(formattedDateTime);
+            // console.log("Refreshing DateTime for Question ID:", questionId, "Formatted DateTime:", formattedDateTime);
+        }
     });
 </script>
 <!-- @mitesh@04072024 -->
