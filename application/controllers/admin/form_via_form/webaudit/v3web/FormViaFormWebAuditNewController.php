@@ -760,6 +760,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $firstQuestionData = $apidata->section_data[0]->question_data[0];
         $data['image_question_data'] = ($firstQuestionData->fvf_main_field_type == 'MultipleImage' || $firstQuestionData->image_attachment == 1) ?  $firstQuestionData : "";
 
+        //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+        if($last_section_repeat_id)
+        {
+            $data['show_save_as_draft'] = false;
+        }
         //vipin@11Apr2024
         if ($redirect == 'tasktome_secondary') {
             $redirect_url = site_url() . "admin/web/formviaform/tasktome/secondary-form-list";

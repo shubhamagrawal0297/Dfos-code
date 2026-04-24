@@ -541,7 +541,7 @@ $audit_detail = $activity_details->audit_detail;
                             //@mitesh@27052025#AllowEditSecondaryForm
                             if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))
                             {
-                                $repeatLabel = $audit_data->is_repeat_label;
+                                $repeatLabel = $audit_data->is_repeat_label??'Repeat Section'; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
                                 $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
                                 ?>
