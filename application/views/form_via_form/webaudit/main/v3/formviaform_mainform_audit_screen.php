@@ -3234,10 +3234,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             allSlidersInteracted = true;
                             $("#slider-error" + id_v).hide();
                         } else {
-                            if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF
+                            //@mitesh@27042024#SaveAsDraftIssue-Added !isDraftClicked condition
+                            if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept && !isDraftClicked) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF 
                                 if($("#slider-error" + id_v).length)
                                 {
                                     $("#slider-error" + id_v).show();
+                                    alert(2);
                                     allSlidersInteracted = false;
                                 }
                             }
