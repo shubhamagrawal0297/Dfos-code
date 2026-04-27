@@ -4016,5 +4016,7 @@ $route['admin/qr/label/(:any)/(:num)'] = 'admin/module/QRLabelRedirectController
 //@mitesh@09042026#preview-all-sections
 $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/previewAllSections';
 //@end@mitesh@09042026#preview-all-sections
+$route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
+$route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
 ?>
 
