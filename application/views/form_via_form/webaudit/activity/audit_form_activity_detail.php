@@ -543,7 +543,8 @@ $audit_detail = $activity_details->audit_detail;
                             {
                                 $repeatLabel = $audit_data->is_repeat_label;
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
-                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+                                //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id
+                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
                                 ?>
                                 <p>
                                 <div class="row">
