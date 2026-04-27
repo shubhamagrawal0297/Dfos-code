@@ -616,8 +616,10 @@ if ($is_open_url) {
 										$dropdown_id[] = 'dropdownAnswertype' . $value->fvf_main_field_id;
 									?>
 
+										<!-- @mitesh@27042026-Added data-is-default-ans-accept -->
 										<select 
 											class="form-control select2Dropdown dropDownAnsType" 
+											data-is-default-ans-accept="<?= $isDefaultAnsAccept || $isAutoFillAnswer ? 1 : 0; ?>" 
 											data-clone-no="#clone_number#" 
 											data-fvf_main_field_id="<?= $value->fvf_main_field_id; ?>" 
 											id="dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" 
@@ -1305,7 +1307,7 @@ if ($is_open_url) {
 				validClass: "valid"
 			});
 
-			checkForAutoFillAns();
+			checkForAutoFillAns(auditFormCount-1); //@mitesh@27042026-Pass clone number to check for auto fill answer
 		}
 		else
 		{
@@ -1625,10 +1627,6 @@ if ($is_open_url) {
         {
             $(".drillDown-select-"+clone_number).each(function() {
                 var selectedDrillDown = $(this);
-				if(selectedDrillDown.val()) //@mitesh@27042026 - Skip if already selected - When we click add more then it make empty to all related drilldown select so added this condition
-				{
-					return;
-				}
                 var selectedValue = "";
                 var selectedOptionId = "";
                 if(question_type == 'dropdown')
@@ -3458,12 +3456,13 @@ if(false)
         }
     }
 
-	function checkForAutoFillAns()
+	function checkForAutoFillAns(cloneNumber) //@mitesh@27042026-Added parameter cloneNumber
 	{
-		$(".dropDownAnsType").each(function(){
+		//@mitesh@27042026-Added [data-clone-no="+cloneNumber+"]
+		$(".dropDownAnsType[data-clone-no="+cloneNumber+"]").each(function(){
 			if($(this).attr("data-clone-no")!="#clone_number#")
 			{
-				if($(this).val())
+				if($(this).val() && $(this).attr("data-is-default-ans-accept")== 1)
 				{
 					drpdownOptionSelectedForDrillDown($(this),$(this).attr("data-fvf_main_field_id"),$(this).attr("data-clone-no"))
 				}				
