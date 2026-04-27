@@ -2955,8 +2955,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var sliderId = $(this).attr("id");
             sliderInteracted[sliderId] = false;
 
-            //@mitesh@27062025#AutofillForScoring added isDefaultValueOfSlider below
-            if (sliderValue || isDefaultValueOfSlider == 1) //@mitesh@26072024 - if came from save as draft and if slider value already exist then mark it as interacted
+            //@mitesh@27062025#AutofillForScoring added min !== undefined && min !== null & isDefaultValueOfSlider below, 
+            if ((min !== undefined && min !== null) || sliderValue || isDefaultValueOfSlider == 1) //@mitesh@26072024 - if came from save as draft and if slider value already exist then mark it as interacted
             {
                 sliderInteracted[sliderId] = true;
             }
