@@ -1620,10 +1620,15 @@ if ($is_open_url) {
     
     function getDrillDownSelect(question_id,question_type,clone_number,thiselement=null)
     {
+		
         if($(".drillDown-select-"+clone_number).length)
         {
             $(".drillDown-select-"+clone_number).each(function() {
                 var selectedDrillDown = $(this);
+				if(selectedDrillDown.val()) //@mitesh@27042026 - Skip if already selected - When we click add more then it make empty to all related drilldown select so added this condition
+				{
+					return;
+				}
                 var selectedValue = "";
                 var selectedOptionId = "";
                 if(question_type == 'dropdown')
