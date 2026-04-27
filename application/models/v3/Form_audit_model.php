@@ -1169,7 +1169,8 @@ class Form_audit_model extends CI_Model
     }
     function getAuditedSections($audit_id, $form_id, $fvf_section_id = null , $fvf_main_ans_id = null)
     {
-        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id');
+        //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id column
+        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id,a.linked_mainaudit_id');
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_sections fs', 'fs.fvf_section_id = a.fvf_section_id');
         $this->db->where([
