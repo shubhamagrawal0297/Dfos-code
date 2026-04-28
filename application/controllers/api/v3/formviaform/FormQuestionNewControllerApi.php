@@ -1222,6 +1222,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $section->section_audit_status_new = 2;
                         $section->section_audit_status = "Completed";
                         $section->section_repeat_id = ($resultAudited->row()->section_repeat_id + 1); //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+                        $section->last_section_repeat_id = ($resultAudited->row()->section_repeat_id + 1); //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                         $section->linked_mainaudit_id = $resultAudited->row()->linked_mainaudit_id; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                     endif;
                     //End
