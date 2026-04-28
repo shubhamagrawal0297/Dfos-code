@@ -870,14 +870,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
             $data['page_screen'] = "task_to_me_secondary"; //@mitesh@29122025#ShowPlusIcon
         }
-        // else if($repeat_section) // //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
-        // {
-        //     $data['reference_screen_name'] = 'secondary_form';
-        //     $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $fvf_main_audit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list&repeat_section=1";
-        //     $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
-        //     $data['main_form'] = $mainFormData;
-
-        // }
+        else if($repeat_section) // //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+        {
+            $data['reference_screen_name'] = 'secondary_form';
+            $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $fvf_main_audit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list&repeat_section=1";
+            $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
+            $data['main_form'] = $mainFormData;
+            if (!isset($data['dynamic_labels'])) {
+                $data['dynamic_labels'] = $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
+            }
+        }
 
         //@mitesh@10042026#preview-all-sections
         $showPreviewButton = true;
