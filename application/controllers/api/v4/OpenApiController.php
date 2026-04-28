@@ -116,9 +116,52 @@ class OpenApiController extends REST_Controller
 
             // 2. Data Retrieval
             // Logic: Fetches submission counts and Planning details grouped by Machine
-            $raw_sql = "SELECT m.module_id AS module_id,m.module_name AS module_name,co.company_id AS company_id,co.company_name AS company_name,l.location_id AS machine_id,l.location_name AS machine_name,m.module_type AS module_type, CASE WHEN l.planning_required_status = 1 THEN MAX(tbl.end_date) WHEN l.planning_required_status = 0 THEN CONVERT_TZ(NOW(), '+00:00', '+05:30') ELSE NULL END AS last_production_planning_done_date FROM modules AS m JOIN companies AS co ON co.company_id = m.company_id AND co.deleted_at = 0 AND m.deleted_at = 0 JOIN machine_maps AS mm ON mm.module_id = m.module_id AND mm.deleted_at = 0 AND m.deleted_at = 0 JOIN locations AS l ON l.location_id = mm.location_id AND l.deleted_at = 0 AND mm.deleted_at = 0 JOIN tbl_production_planning AS tbl ON tbl.location_id = mm.location_id AND tbl.deleted_at = 0 AND mm.deleted_at = 0 WHERE l.location_status = 1 AND m.deleted_at = 0 AND m.module_type IN ('things_connect_performance', 'audit') GROUP BY l.location_id";
+            // $raw_sql = "SELECT m.module_id AS module_id,m.module_name AS module_name,co.company_id AS company_id,co.company_name AS company_name,l.location_id AS machine_id,l.location_name AS machine_name,m.module_type AS module_type, CASE WHEN l.planning_required_status = 1 THEN MAX(tbl.end_date) WHEN l.planning_required_status = 0 THEN CONVERT_TZ(NOW(), '+00:00', '+05:30') ELSE NULL END AS last_production_planning_done_date FROM modules AS m JOIN companies AS co ON co.company_id = m.company_id AND co.deleted_at = 0 AND m.deleted_at = 0 JOIN machine_maps AS mm ON mm.module_id = m.module_id AND mm.deleted_at = 0 AND m.deleted_at = 0 JOIN locations AS l ON l.location_id = mm.location_id AND l.deleted_at = 0 AND mm.deleted_at = 0 JOIN tbl_production_planning AS tbl ON tbl.location_id = mm.location_id AND tbl.deleted_at = 0 AND mm.deleted_at = 0 WHERE l.location_status = 1 AND m.deleted_at = 0 AND m.module_type IN ('things_connect_performance', 'audit') GROUP BY l.location_id";
 
-            $query = $this->db->query($raw_sql);
+            // Step 1: Get all machine IDs
+            $machines = $this->db->query("
+                SELECT DISTINCT l.location_id
+                FROM modules m
+                JOIN machine_maps AS mm ON mm.module_id = m.module_id AND mm.deleted_at = 0
+                JOIN locations AS l ON l.location_id = mm.location_id AND l.deleted_at = 0
+                WHERE l.location_status = 1 AND m.deleted_at = 0
+            ")->result();
+
+            // Step 2: Build UNION ALL dynamically
+            $unions = [];
+            foreach ($machines as $row) {
+                $id = (int) $row->location_id;
+                $tableName = "plc_floattable_{$id}";
+                if($this->db->table_exists($tableName)) {
+                    $unions[] = "SELECT {$id} AS machine_id, MAX(created_at) AS last_data_received_on_the_machine_date FROM {$tableName}";
+                } else {
+                    // If the table doesn't exist, we can still include a placeholder to maintain the structure
+                    $unions[] = "SELECT {$id} AS machine_id, NULL AS last_data_received_on_the_machine_date";
+                }
+            }
+
+            $unionSql = implode(" UNION ALL ", $unions);
+
+            // Step 3: Use as subquery
+            $sql = "
+                SELECT
+                    m.module_id, m.module_name,
+                    co.company_id, co.company_name,
+                    l.location_id AS machine_id, l.location_name AS machine_name,
+                    m.module_type,
+                    plc.last_data_received_on_the_machine_date
+                FROM modules m
+                JOIN companies co ON co.company_id = m.company_id AND co.deleted_at = 0
+                JOIN machine_maps mm ON mm.module_id = m.module_id AND mm.deleted_at = 0
+                JOIN locations l ON l.location_id = mm.location_id AND l.deleted_at = 0
+                JOIN ({$unionSql}) AS plc ON plc.machine_id = l.location_id
+                WHERE l.location_status = 1 AND m.deleted_at = 0
+                AND m.module_type IN ('things_connect_performance', 'audit') 
+                GROUP BY l.location_id 
+                ORDER BY l.location_id ASC
+            ";
+            
+            $query = $this->db->query($sql);
 
             // 3. Result Validation
             if (!$query || $query->num_rows() === 0) {
