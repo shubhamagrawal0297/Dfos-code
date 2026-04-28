@@ -180,7 +180,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							$current_url = base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
 							$last_section_repeat_id = $value->section_repeat_id??0; 
 							$linked_mainaudit_id = $value->linked_mainaudit_id??0; 
-							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url); //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection --  added repeat_section=1
 							?>
 							<a href="<?=$repeatSecitonUrl?>" class="float-right" style="color: #5e5959ff;text-decoration: none;"><i class="fa fa-plus" style="margin-right: 5px;font-size: 12px;font-weight: bold;"></i><?=$repeatLabel?></a>
 							<?php

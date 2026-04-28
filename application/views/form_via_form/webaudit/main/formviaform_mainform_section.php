@@ -47,6 +47,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		text-decoration: none!important;
 	}
 
+	/* //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection */
+	.wd-100{
+		width:100%
+	}
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -136,26 +140,29 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 				set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 			?>
-				<a 
-				class="show_loader confirm-link" 
-				style="color: black;text-decoration: none;<?= $disable_click; ?>" 
-				href="<?= $url; ?>"
-				data-href="<?=$dataHrefUrl?>"
-				data-showalert="<?=$showAlert?>"
-				data-alert-message="<?=$alertMessage?>"
-				>
-					<div class="AuditView <?= $value->section_audit_status; ?>">
-						<strong  style="font-size: 16px;">
-						<?php
-						if($value->section_image)
-						{
-							?>
-								<img src="<?=$value->section_image?>" class="cursor-pointer sectionInfoIcon" onclick="showDetails('<?=$value->section_image?>')">
+				
+					<!-- //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -->
+					<div class="AuditView <?= $value->section_audit_status; ?>" style="display: flex;align-items: center;gap:10px">
+						<a 
+						class="show_loader confirm-link wd-100" 
+						style="color: black;text-decoration: none;<?= $disable_click; ?>;display:block;" 
+						href="<?= $url; ?>"
+						data-href="<?=$dataHrefUrl?>"
+						data-showalert="<?=$showAlert?>"
+						data-alert-message="<?=$alertMessage?>"
+						>
+							<strong  style="font-size: 16px;">
 							<?php
-						}
-						?>
-						<?= $value->fvf_section_name; ?>
-						</strong>
+							if($value->section_image)
+							{
+								?>
+									<img src="<?=$value->section_image?>" class="cursor-pointer sectionInfoIcon" onclick="showDetails('<?=$value->section_image?>')">
+								<?php
+							}
+							?>
+							<?= $value->fvf_section_name; ?>
+							</strong>
+						</a>
 						<?php
 						//@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
 						if($value->is_repeat_section && $value->section_audit_status_new==2)
@@ -164,14 +171,13 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 							$current_url = base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
 							$last_section_repeat_id = $value->section_repeat_id??0; 
 							$linked_mainaudit_id = $value->linked_mainaudit_id??0; 
-							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);//@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- added repeat_section = 1
 							?>
-							<a href="<?=$repeatSecitonUrl?>" class="float-right" style="color: #5e5959ff;text-decoration: none;"><i class="fa fa-plus" style="margin-right: 5px;font-size: 12px;font-weight: bold;"></i><?=$repeatLabel?></a>
+							<a href="<?=$repeatSecitonUrl?>" class="float-right" style="color: #5e5959ff;text-decoration: none;width:30%; text-align:right;"><i class="fa fa-plus" style="margin-right: 5px;font-size: 12px;font-weight: bold;"></i><?=$repeatLabel?></a>
 							<?php
 						}
 						?>
 					</div>
-				</a>
 			<?php
 			}
 			?>

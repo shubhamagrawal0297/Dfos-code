@@ -539,12 +539,26 @@ $audit_detail = $activity_details->audit_detail;
 
                             <?php
                             //@mitesh@27052025#AllowEditSecondaryForm
-                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))
+                            
+                            //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+                            /**
+                             * repeat section button is also visible on question listing screen 
+                             * when repeat seciton is on and when we show previously filled section details 
+                             * so make it conditional like if this common page called from audit_list scren 
+                             * then dont show repeat section button
+                             */
+                            $showRepeatButton = true;
+                            $call_from_screen = isset($call_from) ? $call_from : '';
+                            if($call_from_screen == 'audit_screen')
+                            {
+                                $showRepeatButton = false;
+                            }
+                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex) && $showRepeatButton)
                             {
                                 $repeatLabel = $audit_data->is_repeat_label??'Repeat Section'; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
                                 //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id
-                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);
                                 ?>
                                 <p>
                                 <div class="row">

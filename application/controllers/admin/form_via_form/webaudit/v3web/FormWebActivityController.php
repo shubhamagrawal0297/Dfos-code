@@ -266,6 +266,8 @@ class FormWebActivityController extends CI_Controller{
         // $subformlist = $this->Sitefunction->callAPI("GET", $urlsub, "", $this->Authorization);
 
 
+        $call_from = $this->input->get('call_from');//@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+
         $labelData = $this->getDynamicLabel();
         #subformList #vipin@04Apr2024
         $this->load->view('form_via_form/webaudit/activity/audit_form_activity_detail',[
@@ -275,7 +277,8 @@ class FormWebActivityController extends CI_Controller{
             "labelData"=>$labelData,
             'page_screen'=>$page_screen,
             'current_url'=>$currentUrl,
-            'linked_mainaudit_id'=>$linked_mainaudit_id
+            'linked_mainaudit_id'=>$linked_mainaudit_id,
+            'call_from'=>$call_from //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
         ]);
     }
 
