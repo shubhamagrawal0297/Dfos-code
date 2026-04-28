@@ -149,11 +149,13 @@ class OpenApiController extends REST_Controller
                     co.company_id, co.company_name,
                     l.location_id AS machine_id, l.location_name AS machine_name,
                     m.module_type,
-                    plc.last_data_received_on_the_machine_date
+                    plc.last_data_received_on_the_machine_date,
+                    CASE WHEN l.planning_required_status = 1 THEN MAX(tbl.end_date) WHEN l.planning_required_status = 0 THEN CONVERT_TZ(NOW(), '+00:00', '+05:30') ELSE NULL END AS last_production_planning_done_date
                 FROM modules m
                 JOIN companies co ON co.company_id = m.company_id AND co.deleted_at = 0
                 JOIN machine_maps mm ON mm.module_id = m.module_id AND mm.deleted_at = 0
                 JOIN locations l ON l.location_id = mm.location_id AND l.deleted_at = 0
+                JOIN tbl_production_planning AS tbl ON tbl.location_id = mm.location_id AND tbl.deleted_at = 0 AND mm.deleted_at = 0
                 JOIN ({$unionSql}) AS plc ON plc.machine_id = l.location_id
                 WHERE l.location_status = 1 AND m.deleted_at = 0
                 AND m.module_type IN ('things_connect_performance', 'audit') 
