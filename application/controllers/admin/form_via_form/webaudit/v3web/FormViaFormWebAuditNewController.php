@@ -859,6 +859,23 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $data['page_screen'] = "task_to_me_secondary"; //@mitesh@29122025#ShowPlusIcon
         }
 
+        //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Show only in workspace and only for SJOT module
+        $data['showMainFormDetailsOpenUrl'] = false;
+        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $this->module_id = 2060)
+        {
+            $data['showMainFormDetailsOpenUrl'] = true;
+        }
+
+        if($is_open_url)
+        {
+            $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $linked_mainaudit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list&is_open_url=" . $is_open_url;
+            $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
+            $data['main_form'] = $mainFormData;
+            if (!isset($data['dynamic_labels'])) {
+                $data['dynamic_labels'] = $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
+            }
+        }
+
         //@mitesh@10042026#preview-all-sections
         $showPreviewButton = true;
         

@@ -398,7 +398,8 @@ if (!empty($secondary_forms)) {
                     fvf_section_id: <?= $fvf_section_id ?? 0; ?>,
                     linked_mainaudit_id: <?= $secondary_form->linked_mainaudit_id ?? 0; ?>,
                     page_screen: "<?= isset($page_screen) ? $page_screen : ''; ?>",
-                    current_url: "<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>"
+                    current_url: "<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>",
+                    is_open_url: "<?= isset($is_open_url) ? $is_open_url : ''; ?>" //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails -- Passed is_open_url
                 }, //@kiran@08052024
                 success: function(data) {
 

@@ -30,6 +30,10 @@ class FormAuditControllerNewApi extends REST_Controller
             $secondary_form_id = $this->input->get("secondary_form_id");
             //end@kiran
 
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            $is_open_url = $this->input->get("is_open_url");
+            $is_open_url = $is_open_url ? $is_open_url : 0;
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error) :
@@ -109,7 +113,16 @@ class FormAuditControllerNewApi extends REST_Controller
 
             $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role,"secondary_form_id"=>$secondary_form_id);
             //$secondforms = $this->Form_audit_model->getAuditedSecondaryForms($arg);
-            $secondforms = $this->getAuditedSecondaryForms($arg);
+
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            if($is_open_url==0) //In case of open url, don't show secondary forms
+            {
+                $secondforms = $this->getAuditedSecondaryForms($arg);
+            }
+            else
+            {
+                $secondforms = [];
+            }
             $secondary_list = []; 
             
             /*@kiran@090124-show pending forms*/
