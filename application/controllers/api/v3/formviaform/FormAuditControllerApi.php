@@ -477,21 +477,29 @@ class FormAuditControllerApi extends REST_Controller
             $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //@kiran@29092025#specificanswerdetail - answer_id for only specific answer detail
 
             $param_req = ['user_id'];
-            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error):
-                $this->response($param_error, 403);
-            endif;
 
-            $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken):
-                $response = [
-                    'status' => 'invalid',
-                    'message' => SESSION_EXPIRE_MSG
-                ];
-                $this->response($response, 403);
-            endif;
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            $is_open_url = $this->input->get("is_open_url");
+            $is_open_url = $is_open_url ? $is_open_url : 0;
+            if($is_open_url == 0)
+            {
+                $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
+                if ($param_error):
+                    $this->response($param_error, 403);
+                endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail
+                $decodedToken = $this->authorizationcheck->checkAuthorization();
+                if (!$decodedToken):
+                    $response = [
+                        'status' => 'invalid',
+                        'message' => SESSION_EXPIRE_MSG
+                    ];
+                    $this->response($response, 403);
+                endif;
+            }
+            //end@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id,"is_open_url"=>$is_open_url); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [

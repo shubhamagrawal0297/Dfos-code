@@ -7,6 +7,10 @@ class FormWebActivityController extends CI_Controller{
     public function __construct(){
         parent::__construct();
         $this->load->model('AuditDashModel');
+        
+        //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+        $is_open_url = $this->input->get('is_open_url') ?: $this->input->post('is_open_url');
+
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) && !$is_open_url) {
             redirect("login", 'refresh');die();
         }
@@ -251,9 +255,10 @@ class FormWebActivityController extends CI_Controller{
         $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         $fvf_section_id = $this->input->get("fvf_section_id") ?? "";//@kiran@08052024
         $linked_mainaudit_id = $this->input->get('linked_mainaudit_id');
+        $is_open_url = $this->input->get('is_open_url');//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
 
         //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
-        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen;
+        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen."&is_open_url=".$is_open_url;//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Added is_open_url
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         if($activity_details->other_data->approval_data->is_approval_history == 1):
             $aprhistory = site_url()."api/v3/formviaform/approval-history?user_id=".$this->user_id."&audit_id=".$auditId;

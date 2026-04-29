@@ -209,6 +209,28 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                             </div>
                         <?php
                         }
+                        else if ($is_open_url && $showMainFormDetailsOpenUrl) { //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+                        ?>
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-lg-12 mt-4">
+                                        <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5"
+                                            role="tablist">
+                                            <!-- @mitesh@21062024-ttm_secondary_form_view - bind common view for main form details -->
+                                            <?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
+                                                'main_form' => $main_form->main_form,
+                                                'secondary_forms' => $main_form->secondary_forms,
+                                                'dynamic_labels' => $dynamic_labels,
+                                                'call_from' => 'audit_screen',
+                                                'is_open_url' => $is_open_url
+                                            ]); ?>
+                                            <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php
+                        }
 
                         if ($isTTMClosureForm) {
                         ?>
