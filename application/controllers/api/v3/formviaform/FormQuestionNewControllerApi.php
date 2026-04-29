@@ -1177,6 +1177,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                 }
 
+                if($formData) //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+                {
+                    $section->linked_main_form = $formData->linked_main_form;
+                }
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
                 $section->fvf_main_audit_id = $fvf_main_audit_id ? $fvf_main_audit_id : '';
                 $section->section_audit_status = "Pending";
