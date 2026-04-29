@@ -861,7 +861,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Show only in workspace and only for SJOT module
         $data['showMainFormDetailsOpenUrl'] = false;
-        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $this->module_id = 2060)
+        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $this->module_id == 2060)
         {
             $data['showMainFormDetailsOpenUrl'] = true;
         }
