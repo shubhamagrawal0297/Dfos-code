@@ -174,7 +174,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 
 						<?php
 						//@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
-						if($value->is_repeat_section && $value->section_audit_status_new==2)
+						if($value->is_repeat_section && $value->section_audit_status_new==2 && !$allowEditAudit)
 						{
 							$repeatLabel = $value->is_repeat_label??'Repeat Section';
 							$current_url = base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
