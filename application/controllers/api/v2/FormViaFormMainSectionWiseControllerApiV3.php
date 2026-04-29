@@ -1751,6 +1751,13 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainSectionWiseControllerApiV3.php > mainformInsertRepeatSection_post');
             //end@mitesh@09122025#ProcessQueueForFvfCombined
 
+            if($fvf_schedule_id)
+            {
+                //@mitesh@29042026#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfScheduleCombined($fvf_schedule_id,'application/controllers/api/v2/FormViaFormMainSectionWiseControllerApiV3.php > mainformInsertRepeatSection_post > schedule_id_exist');
+                //end@mitesh@29042026#ProcessQueueForFvfCombined
+            }
+
             //@kiran@02042026#conditionalsectionopen - Message dynamic
             $message = "Audited successfully";
             if($isDraft){
