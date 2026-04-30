@@ -435,6 +435,14 @@ class FormViaFormGuiNewController extends CI_Controller
     public function getFormAssignedUsers()
     {
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+        
+        //@mitesh@30042026#BulkAddRemoveFormUsers
+        $is_bulk = $this->input->get("is_bulk");
+        $data['is_bulk'] = $is_bulk;
+        $bulk_type = $this->input->get("bulk_type");
+        $data['bulk_type'] = $bulk_type;
+        //end@mitesh@30042026#BulkAddRemoveFormUsers
+        
         // Fetch form data
         $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id"=>$fvf_main_form_id))[0] ?? "";
         // Convert the assigned_users string to an array of user IDs
@@ -470,20 +478,51 @@ class FormViaFormGuiNewController extends CI_Controller
     public function updateAssignedUser()
     {
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        
+        //@mitesh@30042026#BulkAddRemoveFormUsers
+        $is_bulk = $this->input->post("is_bulk");
+        $bulk_type = $this->input->post("bulk_type");
+        if($is_bulk)
+        {
+            $formIds = explode(",", $fvf_main_form_id);
+            foreach($formIds as $formId)
+            {
+                $existingUser = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id"=>$formId),"assigned_users");
+                $existingUserIds = explode(",", $existingUser->assigned_users);
+                if($bulk_type == "bulk_add")
+                {
+                    $assigned_users_list_arr = array_unique(array_merge($existingUserIds, $this->input->post("assigned_users_list")));
+                }
+                else
+                {
+                    $assigned_users_list_arr = array_unique(array_diff($existingUserIds, $this->input->post("assigned_users_list")));
+                }
+                $this->updateAssignedUserBulk($assigned_users_list_arr,$formId,$bulk_type);
+            }
+        }
+        //end@mitesh@30042026#BulkAddRemoveFormUsers
+        else
+        {
+            $assigned_users_list_arr = $this->input->post("assigned_users_list");
+            $this->updateAssignedUserBulk($assigned_users_list_arr,$fvf_main_form_id);
+        }
+        
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 
-        $assigned_users_list_arr = $this->input->post("assigned_users_list");
-
+    function updateAssignedUserBulk($assigned_users_list_arr,$fvf_main_form_id,$bulk_type="bulk_add")
+    {
+        //@mitesh@30042026#BulkAddRemoveFormUsers - $bulk_type added for bulk add and remove users
         if(!empty($assigned_users_list_arr)){
             $assignedUsers = implode(',', $assigned_users_list_arr);
             $update_data = array(
                 'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
             );
             $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$update_data);
-            $this->session->set_flashdata('success', 'User Added Successfully.');
+            $this->session->set_flashdata('success', 'User '.($bulk_type == "bulk_add" ? "Added" : "Removed").' Successfully.');
         }else{
-            $this->session->set_flashdata('error', 'Please select at least one user.');
+            $this->session->set_flashdata('error', 'Please select at least one user for form id : '.$fvf_main_form_id);
         }
-        redirect($_SERVER['HTTP_REFERER']);
     }
     // end
 

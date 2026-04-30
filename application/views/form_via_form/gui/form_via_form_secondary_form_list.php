@@ -36,6 +36,10 @@
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%;">
                 <thead>
                     <tr>
+                        <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
+                        <th>
+                            <input type="checkbox" id="selectAll">
+                        </th>
                         <th>Id</th>
                         <th>Form Name</th>
                         <th>Assigned Users</th>
@@ -49,6 +53,10 @@
                             $assignedUsers = $this->User->getUsernamesFromIds($row->assigned_users); 
                         ?>
                         <tr>
+                            <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
+                            <td>
+                                <input type="checkbox" class="rowCheckbox" value="<?=$row->fvf_main_form_id?>">
+                            </td>
                             <td>
                                 <span><?=$row->fvf_main_form_id?></span>
                             </td>
@@ -110,8 +118,8 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="exampleModalLabel">
-                    Assigned Users
+                <h3 class="modal-title" id="modal_title">
+                    Assign Users
                 </h3>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">
@@ -196,7 +204,7 @@
         scrollCollapse: true,
         paging: true,
         fixedHeader: true,
-        dom: 'fBrtlip',
+        dom: '<"d-flex justify-content-between align-items-center"f<"assignUserWrapper">>rtlip', //@mitesh@30042026#BulkAddRemoveFormUsers
         //scrollX: true,
         buttons: [
             // //'excel'
@@ -215,7 +223,17 @@
         pageLength: 10,
         initComplete: function() {
         //  Append the QR button once the table initializes
-            
+            //@mitesh@30042026#BulkAddRemoveFormUsers
+            $('.assignUserWrapper').html(`
+                <button type="button" id="assignUserBtn" class="btn btn-white users_mainform_model" rel="bulk_add"
+                    style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
+                    Assign Users
+                </button>
+                <button type="button" id="removeUserBtn" class="btn btn-white users_mainform_model" rel="bulk_remove"
+                    style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
+                    Remove Users
+                </button>
+            `);
         },
         "lengthMenu": [10, 50, 100, 200, 500],
     });
@@ -265,17 +283,35 @@
     // @Nilesh@23032026##-workflowassignusers
     $(document).on("click", '.users_mainform_model', function(){
         var fvf_main_form_id = $(this).attr("rel");
+        
+        //@mitesh@30042026#BulkAddRemoveFormUsers
+        var is_bulk = false;
+        var bulk_type = "";
+        if(fvf_main_form_id == 'bulk_add' || fvf_main_form_id == 'bulk_remove'){
+            is_bulk = true;
+            bulk_type = fvf_main_form_id;
+            let selectedIds = [];
+
+            $('.rowCheckbox:checked').each(function () {
+                selectedIds.push($(this).val());
+            });
+
+            fvf_main_form_id = selectedIds.join(",");
+        }
+        //end@mitesh@30042026#BulkAddRemoveFormUsers
         if (fvf_main_form_id) {
             $.ajax({
                 type: 'get',
                 url: site_url + 'admin/form_via_form/FormViaFormGuiNewController/getFormAssignedUsers',
                 data: {
                     fvf_main_form_id: fvf_main_form_id,
+                    is_bulk: is_bulk?1:0, //@mitesh@30042026#BulkAddRemoveFormUsers
+                    bulk_type: bulk_type, //@mitesh@30042026#BulkAddRemoveFormUsers
                 },
                 success: function(response) {
-                    
                     // console.log('resp',response)
                     $(".users_mainform_model_div").html(response);
+                    $("#modal_title").html(bulk_type == "bulk_add" ? "Assign Users" : "Remove Users"); //@mitesh@30042026#BulkAddRemoveFormUsers
                     $('#users_mainform_model').modal('toggle');
                 },
             });
@@ -315,6 +351,45 @@
     });
     //@end
 </script>
+
+<!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
+<script>
+    $(document).on('change', '#selectAll', function() {
+        $('.rowCheckbox').prop('checked', $(this).prop('checked'));
+    });
+
+    $(document).on('change', '.rowCheckbox', function() {
+        if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+            $('#selectAll').prop('checked', true);
+        } else {
+            $('#selectAll').prop('checked', false);
+        }
+    });
+
+    $(document).on('change', '.rowCheckbox, #selectAll', function () {
+        let anyChecked = $('.rowCheckbox:checked').length > 0;
+
+        if (anyChecked) {
+            $('#assignUserBtn').show();
+            $('#removeUserBtn').show();
+        } else {
+            $('#assignUserBtn').hide();
+            $('#removeUserBtn').hide();
+        }
+    });
+
+    $(document).on('change', '#selectAll', function () {
+        $('.rowCheckbox').prop('checked', this.checked).trigger('change');
+    });
+
+    $(document).on('change', '.rowCheckbox', function () {
+        $('#selectAll').prop(
+            'checked',
+            $('.rowCheckbox:checked').length === $('.rowCheckbox').length
+        );
+    });
+</script>
+<!-- //end@mitesh@30042026#BulkAddRemoveFormUsers -->
 
 
 
