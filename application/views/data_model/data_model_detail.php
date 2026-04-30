@@ -179,70 +179,70 @@
             const zpl = `
                         ^XA
                         ^PW700
-                        ^LL350
+                        ^LL400
                         ^LH0,0
                         ^LS0
                         ^CI28
                         ^MD15   // Darker print
 
                         // Outer border - adjusted to fit within print width
-                        ^FO5,20
-                        ^GB690,320,4^FS
+                        ^FO5,70
+                        ^GB690,310,4^FS
 
                         // Header
-                        ^FO20,40
+                        ^FO20,100
                         ^A0N,40,40
                         ^FDMATERIAL IDENTIFICATION LABEL^FS
 
                         // Header underline
-                        ^FO5,85
+                        ^FO5,145
                         ^GB670,4,4^FS
 
                         // QR Code (reduced size)
-                        ^FO30,110
+                        ^FO30,170
                         ^BQN,2,6
                         ^FDLA,${qrString}^FS
 
                         // Vertical divider
-                        ^FO180,100
+                        ^FO180,160
                         ^GB4,180,4^FS
 
                         // Right-side text
-                        ^FO200,105
+                        ^FO200,165
                         ^A0N,28,28
                         ^FDMaterial Description: ^FS
 
                         // Right-side text
-                        ^FO200,140
+                        ^FO200,200
                         ^A0N,26,26
                         ^FD${material_description}^FS
 
-                        ^FO200,170
+                        ^FO200,230
                         ^A0N,25,25
                         ^FDP.O. No.: ${po_number}^FS
 
-                        ^FO200,200
+                        ^FO200,260
                         ^A0N,25,25
                         ^FDMaterial Code: ${material_code}^FS
 
-                        ^FO200,235
+                        ^FO200,290
                         ^A0N,25,25
                         ^FDRM Batch No.: ${batch_number}^FS
 
                         // Bottom divider
-                        ^FO10,280
+                        ^FO10,325
                         ^GB685,4,4^FS
 
                         // Weight information - positioned higher and with proper spacing
-                        ^FO20,295
+                        ^FO20,340
                         ^A0N,28,28
                         ^FDTare Wt: ${tare_weight} ${unit}^FS
 
-                        ^FO240,295
+                        ^FO235,340
                         ^A0N,28,28
                         ^FDGross Wt: ${gross_weight} ${unit}^FS
 
-                        ^FO485,295
+                        ^FO480,340
                         ^A0N,28,28
                         ^FDNet Wt: ${net_weight} ${unit}^FS
 
