@@ -205,7 +205,7 @@
 
                         // Vertical divider
                         ^FO180,160
-                        ^GB4,180,4^FS
+                        ^GB4,160,4^FS
 
                         // Right-side text
                         ^FO200,165
