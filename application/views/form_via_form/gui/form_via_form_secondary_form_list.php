@@ -37,9 +37,11 @@
                 <thead>
                     <tr>
                         <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
+                        <?php if($isEditIconAvailable){ ?>
                         <th>
                             <input type="checkbox" id="selectAll">
                         </th>
+                        <?php } ?>
                         <th>Id</th>
                         <th>Form Name</th>
                         <th>Assigned Users</th>
@@ -54,9 +56,11 @@
                         ?>
                         <tr>
                             <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
+                            <?php if($isEditIconAvailable){ ?>
                             <td>
                                 <input type="checkbox" class="rowCheckbox" value="<?=$row->fvf_main_form_id?>">
                             </td>
+                            <?php } ?>
                             <td>
                                 <span><?=$row->fvf_main_form_id?></span>
                             </td>
@@ -96,8 +100,14 @@
                             </td>
                             <td>
                                 <div class="d-flex">
+                                    <?php 
+                                    //@mitesh@30042026#BulkAddRemoveFormUsers - Condition added
+                                    if($isEditIconAvailable){ 
+                                    ?>
                                     <a class="mr-2 users_mainform_model" href="javascript:void(0)" rel="<?=$row->fvf_main_form_id?>" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="16px"></a>
-
+                                    <?php
+                                    }
+                                    ?>
                                     <a class="mr-2" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px"></a>
 
                                     <a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC;" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>/assets/image_used/icon-eye-view5.png"  width="20px" ></a>
@@ -224,6 +234,7 @@
         initComplete: function() {
         //  Append the QR button once the table initializes
             //@mitesh@30042026#BulkAddRemoveFormUsers
+            <?php if($isEditIconAvailable){ ?>
             $('.assignUserWrapper').html(`
                 <button type="button" id="assignUserBtn" class="btn btn-white users_mainform_model" rel="bulk_add"
                     style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
@@ -234,6 +245,7 @@
                     Remove Users
                 </button>
             `);
+            <?php } ?>
         },
         "lengthMenu": [10, 50, 100, 200, 500],
     });

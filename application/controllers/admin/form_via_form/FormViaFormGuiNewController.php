@@ -616,6 +616,17 @@ class FormViaFormGuiNewController extends CI_Controller
         $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
         $this->data['linked_main_form'] = $fvf_main_form_id;
         // echo "<pre>";print_r($this->data);exit;
+        $group_id = $this->session->userdata("is_user_logged_in")['group_id'];
+
+        //@mitesh@30042026#BulkAddRemoveFormUsers
+        $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
+            "group_id" => $group_id,
+            "screen_slug" => 'workflow_list',
+            "access_level_slug" => 'workflow_list_edit'
+        ));
+        $this->data['isEditIconAvailable'] = $isEditIconAvailable;
+        //end@mitesh@30042026#BulkAddRemoveFormUsers
+        
         $this->load->view("form_via_form/gui/form_via_form_secondary_form_list", $this->data);
     }
 
