@@ -1373,7 +1373,7 @@
 
         // Helper function to keep the code clean
         private function applyGroupMerge($sheet, $startRow, $endRow) {
-            $columnsToMerge = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+            $columnsToMerge = ['E', 'F', 'G'];  //'A', 'B', 'C', 'D',
             foreach ($columnsToMerge as $col) {
                 $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
                 $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
