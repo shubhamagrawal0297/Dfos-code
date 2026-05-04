@@ -514,7 +514,8 @@ class FormViaFormGuiNewController extends CI_Controller
     {
         //@mitesh@30042026#BulkAddRemoveFormUsers - $bulk_type added for bulk add and remove users
         if(!empty($assigned_users_list_arr)){
-            $assignedUsers = implode(',', $assigned_users_list_arr);
+            // $assignedUsers = implode(',', $assigned_users_list_arr); //@mitesh@04052026#BulkAddRemoveMainFormUsers
+            $assignedUsers = implode(',', array_filter($assigned_users_list_arr)); //@mitesh@04052026#BulkAddRemoveMainFormUsers
             $update_data = array(
                 'assigned_users' => $assignedUsers // This will be the comma-separated user IDs
             );
