@@ -234,8 +234,8 @@ $this->load->view("layout/header");
                             <!-- overdue reminder check users #vipin@06Apr2023-->
                             <div class="col-md-4  mt-2" id="overdue_reminder_users_show">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label"><strong>Overdue Reminder Users</strong></label>
-                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" style="width: 100%;" >
+                                    <label class="form-label"><strong>Overdue Reminder Users<span id="alert">*</span></strong></label>
+                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" required style="width: 100%;" >
                                         <option value="">All</option>
                                         <?php
                                         foreach ($userlist as $key => $value) {
@@ -307,7 +307,7 @@ $this->load->view("layout/header");
                                 
                                 <div class="form-group m-form__group row" id="overdue_reminder_users_show">
                                     <label class="form-label"><strong>Overdue Reminder Users</strong></label>
-                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" style="width: 100%;" >
+                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" required style="width: 100%;" >
                                         <option value="">All</option>
                                         <?php
                                         foreach ($userlist as $key => $value) {
@@ -764,6 +764,7 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     //vipin@06Apr2023
     <?php if ($edit_data->is_overdue_reminder != '1') { ?>
+        $('#overdue_reminder_users').prop('required', false);
         $('#overdue_reminder_users_show').hide();
     <?php } ?>
     $('#scheduleFrequency').on('change', function() {
@@ -788,11 +789,14 @@ $this->load->view("layout/header");
     //vipin@06Apr2023
     $('#is_overdue_reminder').on('change', function() {
         var checked = $(this).is(':checked');
+        var $reminderUsers = $('#overdue_reminder_users');
         if (checked == false) {
             $('#overdue_reminder_users_show').hide();
+            $reminderUsers.prop('required', false);
         }
         if (checked == true) {
             $('#overdue_reminder_users_show').show();
+            $reminderUsers.prop('required', true);
         }
     });
 </script>
