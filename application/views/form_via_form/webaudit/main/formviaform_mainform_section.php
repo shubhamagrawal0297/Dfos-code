@@ -86,7 +86,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 					$url .= "&form_unique_number=" . $form_unique_number;
 				}
 				if ($linked_mainaudit_id) {
-					$url .= "&linked_mainaudit_id=" . $linked_mainaudit_id;
+					//@mitesh@30042026-Added is_detailbtn_form=1 to show main form details on seconday form - Harshit Requirement
+					$url .= "&linked_mainaudit_id=" . $linked_mainaudit_id."&is_detailbtn_form=1";
 				}
 				if ($fvf_schedule_id): //@kiran@25012024
 					$url .= "&fvf_schedule_id=" . $fvf_schedule_id;
