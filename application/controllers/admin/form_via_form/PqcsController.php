@@ -251,30 +251,44 @@ class PqcsController extends CI_Controller
 
         $status = 'error';
         $message = 'Please select PQCS to be link';
-        if($formId && $pqcsIds)
+        
+        if($formId)
         {
-            foreach($pqcsIds as $pid)
+            if($pqcsIds)
             {
-                //Update previous workflow status
-                $status = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = $pid")->row();
-                if($status->workflow_approve_status != 13)
+                foreach($pqcsIds as $pid)
                 {
-                    $query = "UPDATE form_via_form_main_forms set previous_workflow_status = $status->workflow_approve_status WHERE fvf_main_form_id = $pid";
-                    $this->db->query($query);
+                    //Update previous workflow status
+                    $status = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = $pid")->row();
+                    if($status->workflow_approve_status != 13)
+                    {
+                        $query = "UPDATE form_via_form_main_forms set previous_workflow_status = $status->workflow_approve_status WHERE fvf_main_form_id = $pid";
+                        $this->db->query($query);
+                    }
                 }
-            }
-            $pqcsIds = implode(',', $pqcsIds);
-            
-            //Revert to the previous status (In case any one form is removed from list)
-            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = previous_workflow_status,pqcs_linked_with = NULL WHERE pqcs_linked_with = $formId";
-            $this->db->query($query);
+                $pqcsIds = implode(',', $pqcsIds);
+                
+                //Revert to the previous status (In case any one form is removed from list)
+                $query = "UPDATE form_via_form_main_forms set workflow_approve_status = previous_workflow_status,pqcs_linked_with = NULL WHERE pqcs_linked_with = $formId";
+                $this->db->query($query);
 
-            //set new status
-            $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 13,pqcs_linked_with = $formId WHERE fvf_main_form_id IN ($pqcsIds)";
-            $this->db->query($query);
-            
-            $status = 'success';
-            $message = 'PQCS linked successfully';
+                //set new status
+                $query = "UPDATE form_via_form_main_forms set workflow_approve_status = 13,pqcs_linked_with = $formId WHERE fvf_main_form_id IN ($pqcsIds)";
+                $this->db->query($query);
+                
+                $status = 'success';
+                $message = 'PQCS linked successfully';
+            }
+            else
+            {
+                //Revert to the previous status (In case any one form is removed from list)
+                $query = "UPDATE form_via_form_main_forms set workflow_approve_status = previous_workflow_status,pqcs_linked_with = NULL WHERE pqcs_linked_with = $formId";
+                $this->db->query($query);
+
+                $status = 'success';
+                $message = 'PQCS unlinked successfully';
+            }
+
         }
         $this->session->set_flashdata($status, $message);
         redirect(site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId);

@@ -653,6 +653,22 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+
+
+                    <!-- //@mitesh@05052026#PreviewMandatoryFlag -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="is_preview_mandatory" <?= $mainform_data->is_preview_mandatory == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Enforce Preview Before Final Audit Submit</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Enforce preview if user is submitting the final section">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- //end@mitesh@05052026#PreviewMandatoryFlag -->
                 </div>
 
                 <div class="row ml-2 mr-2 mt-5 pt-3">

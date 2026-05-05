@@ -309,7 +309,7 @@ if ($mainform_data->is_secondary == 1) {
                                 ?>
                                 <form id="pqcsForm" action="<?= site_url('admin/form_via_form/main/pqcs/confirmation'); ?>" method="post">
         
-                                    <div class="mb-3 col-md-7">
+                                    <div class="mb-3 col-md-12">
                                         
                                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
 
@@ -321,7 +321,7 @@ if ($mainform_data->is_secondary == 1) {
                                                 value="1"
                                                 required>
                                             <label class="form-check-label" for="pqcs_confirmation">
-                                                Confirmation
+                                                Select the checkbox to confirm that the reports have been verified.
                                             </label>
                                         </div>
                                     </div>
@@ -448,7 +448,7 @@ if ($mainform_data->is_secondary == 1) {
                                     <div class="m-portlet__body row"> 
                                         <div class="form-group m-form__group">
                                             <i class="fa fa-check me-2 text-success"></i>
-                                            <strong>Review PQCS 1 & PQCS 2 reports, and then select the checkbox to confirm the PQCS</strong>
+                                            <strong>Please review the PQCS_1 and PQCS_2 reports thoroughly before advancing to the next step.</strong>
                                         </div>
                                     </div>
                                 </div>
