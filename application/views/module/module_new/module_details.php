@@ -171,6 +171,7 @@ $this->load->view("layout/header");
                                 <option value="Live" <?= ($module_data->amc_module_type == 'Live') ? 'selected' : '' ?>>Live</option>
                                 <option value="Extra" <?= ($module_data->amc_module_type == 'Extra') ? 'selected' : '' ?>>Extra</option>
                                 <option value="Internal" <?= ($module_data->amc_module_type == 'Internal') ? 'selected' : '' ?>>Internal</option>
+                                <option value="UAT" <?= ($module_data->amc_module_type == 'UAT') ? 'selected' : '' ?>>UAT</option>
                             </select>
                         </div>
                         <div class="col-md-3 mt-3 form-group">
