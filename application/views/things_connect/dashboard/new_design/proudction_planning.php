@@ -82,14 +82,13 @@ $this->load->view("layout/header");
         background-color: #fff !important;
         border-color : #E4E9F2 !important;
         color: #6C7D91 !important;
-        border-radius: 4px;
-        padding: 7px 26px;
-        font-size: 14px;
         font-weight: 400;
-        width: 139px;
-        height: 38px;
         text-align: center;
         margin-bottom: 0;
+        border-radius: 8px;
+        padding: 4px 14px;
+        font-size: 12px;
+        width: 108px;
     }
     .active-color {
         color: #519C66 !important;
@@ -238,6 +237,7 @@ $this->load->view("layout/header");
         width: 24px !important;
         height: 24px !important;
     }
+    
 </style>
 <script type="text/javascript">
 
@@ -321,7 +321,7 @@ $this->load->view("layout/header");
                     data: '',
                     render: function(data, type, detail, meta) {
                         var html_action = '';
-                        html_action += `<a href="${plan_url}${detail.location_id}?type=p-role" class="btn btn-blueButton ml-2 mb-2 planning-add-btn" title="Add Plan" ><img src="<?=site_url();?>assets/image_used/matrix.svg?&gt;" alt="Add Plant"> Add Plan</a>`;
+                        html_action += `<a href="${plan_url}${detail.location_id}?type=p-role" class="btn btn-blueButton planning-add-btn" title="Add Plan" ><img src="<?=site_url();?>assets/image_used/matrix.svg?&gt;" alt="Add Plant" width="20px" > Add Plan</a>`;
                         return html_action;
                     },
                 },
