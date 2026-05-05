@@ -187,9 +187,9 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <input type="hidden" name="module_type">
 
                                 <label for="example-text-input" class="form-label">
-                                    Module Name
+                                    Module Name<span id="alert">*</span>
                                 </label>
-                                <select class="form-control m-input" id="sel1" name="module_id">
+                                <select class="form-control m-input" id="sel1" name="module_id" required >
                                     <option value="">Select Module</option>    
                                     <?php foreach ($module_list as $value) { ?>
                                     <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
@@ -305,6 +305,8 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                         <th>MODULE</th>
                         <th>REMARK</th>
                         <th>IMAGE</th>
+                        <th>Severity</th>
+                        <th>Category</th>
                         <th>STATUS</th>
                         <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
                         <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
@@ -704,6 +706,8 @@ $this->load->view("layout/image_preview");
                         }
                         
                     },
+                    { data: 'service_severity'},
+                    { data: 'service_category'},
                     // { data: 'status_name'},
                     { 
                         data: null, // title: 'CLOSURE ATTACHMENT',

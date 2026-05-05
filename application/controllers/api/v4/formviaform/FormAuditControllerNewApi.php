@@ -30,6 +30,10 @@ class FormAuditControllerNewApi extends REST_Controller
             $secondary_form_id = $this->input->get("secondary_form_id");
             //end@kiran
 
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            $is_open_url = $this->input->get("is_open_url");
+            $is_open_url = $is_open_url ? $is_open_url : 0;
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error) :
@@ -124,6 +128,26 @@ class FormAuditControllerNewApi extends REST_Controller
             $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role,"secondary_form_id"=>$secondary_form_id);
             //$secondforms = $this->Form_audit_model->getAuditedSecondaryForms($arg);
             $secondforms = $this->getAuditedSecondaryForms($arg);
+
+            //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+            $repeat_section = $this->input->get('repeat_section');
+            if(!$secondforms && $repeat_section == 1)
+            {
+                $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role,"secondary_form_id"=>$secondary_form_id,"show_draft"=>1);
+                $secondforms = $this->getAuditedSecondaryForms($arg);
+            }
+            //end@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+
+
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            if($is_open_url==0) //In case of open url, don't show secondary forms
+            {
+                $secondforms = $this->getAuditedSecondaryForms($arg);
+            }
+            else
+            {
+                $secondforms = [];
+            }
             $secondary_list = []; 
             
             /*@kiran@090124-show pending forms*/
@@ -240,6 +264,7 @@ class FormAuditControllerNewApi extends REST_Controller
 
     public function getAuditedSecondaryForms($arg)
     {
+        $showDraftAudit = isset($arg->show_draft) ? $arg->show_draft : 0;
         //@mitesh@29122025#ShowPlusIcon - f.is_allow_multiple_audit added to below select list
         $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,a.user_id as auditor_id,1 as total_audit,a.created_at as audit_date,f.is_allow_multiple_audit');
         //$this->db->select('*');
@@ -256,7 +281,9 @@ class FormAuditControllerNewApi extends REST_Controller
         }
         //end@kiran
 
-        $this->db->where('a.is_draft_save', 0); //@kiran@19012026#sectionwiseusersecondaryform
+        //$this->db->where('a.is_draft_save',0); //@kiran@19012026#sectionwiseusersecondaryform 
+        //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- Added $showDraftAudit dynamic variable
+        $this->db->where('a.is_draft_save', $showDraftAudit); //@kiran@19012026#sectionwiseusersecondaryform
         //$this->db->group_by('f.fvf_main_form_id');
         $this->db->order_by('a.created_at', 'asc');
         $res = $this->db->get();

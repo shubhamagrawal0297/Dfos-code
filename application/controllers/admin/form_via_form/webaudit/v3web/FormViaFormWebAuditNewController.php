@@ -760,6 +760,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $firstQuestionData = $apidata->section_data[0]->question_data[0];
         $data['image_question_data'] = ($firstQuestionData->fvf_main_field_type == 'MultipleImage' || $firstQuestionData->image_attachment == 1) ?  $firstQuestionData : "";
 
+        //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+        if($last_section_repeat_id)
+        {
+            $data['show_save_as_draft'] = false;
+        }
         //vipin@11Apr2024
         if ($redirect == 'tasktome_secondary') {
             $redirect_url = site_url() . "admin/web/formviaform/tasktome/secondary-form-list";
@@ -847,16 +852,50 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_detailbtn_form = ($is_detailbtn_form && $is_detailbtn_form == 1) ? true : false;
         $data['is_detailbtn_form'] = $is_detailbtn_form;
 
+        //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+        $repeat_section = $this->input->get('repeat_section'); 
+        $repeat_section = ($repeat_section && $repeat_section == 1) ? true : false;
+        $data['repeat_section'] = $repeat_section;
+        //end@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+        
         if ($linked_mainaudit_id && $is_detailbtn_form) //if $linked_mainaudit_id value exist then the form is secondary form 
         {
             $data['reference_screen_name'] = 'secondary_form';
-            $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $linked_mainaudit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list";
+            //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- Added &repeat_section=1
+            $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $linked_mainaudit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list&repeat_section=1";
             $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
             $data['main_form'] = $mainFormData;
             if (!isset($data['dynamic_labels'])) {
                 $data['dynamic_labels'] = $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
             }
             $data['page_screen'] = "task_to_me_secondary"; //@mitesh@29122025#ShowPlusIcon
+        }
+        else if($repeat_section) // //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+        {
+            $data['reference_screen_name'] = 'secondary_form';
+            $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $fvf_main_audit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list&repeat_section=1";
+            $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
+            $data['main_form'] = $mainFormData;
+            if (!isset($data['dynamic_labels'])) {
+                $data['dynamic_labels'] = $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
+            }
+        }
+
+        //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Show only in workspace and only for SJOT module
+        $data['showMainFormDetailsOpenUrl'] = false;
+        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $this->module_id == 2060)
+        {
+            $data['showMainFormDetailsOpenUrl'] = true;
+        }
+
+        if($is_open_url)
+        {
+            $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $linked_mainaudit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list&is_open_url=" . $is_open_url;
+            $mainFormData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
+            $data['main_form'] = $mainFormData;
+            if (!isset($data['dynamic_labels'])) {
+                $data['dynamic_labels'] = $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
+            }
         }
 
         //@mitesh@10042026#preview-all-sections

@@ -47,6 +47,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		text-decoration: none!important;
 	}
 
+	/* //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection */
+	.wd-100{
+		width:100%
+	}
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -82,7 +86,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 					$url .= "&form_unique_number=" . $form_unique_number;
 				}
 				if ($linked_mainaudit_id) {
-					$url .= "&linked_mainaudit_id=" . $linked_mainaudit_id;
+					//@mitesh@30042026-Added is_detailbtn_form=1 to show main form details on seconday form - Harshit Requirement
+					$url .= "&linked_mainaudit_id=" . $linked_mainaudit_id."&is_detailbtn_form=1";
 				}
 				if ($fvf_schedule_id): //@kiran@25012024
 					$url .= "&fvf_schedule_id=" . $fvf_schedule_id;
@@ -136,28 +141,44 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 				set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 			?>
-				<a 
-				class="show_loader confirm-link" 
-				style="color: black;text-decoration: none;<?= $disable_click; ?>" 
-				href="<?= $url; ?>"
-				data-href="<?=$dataHrefUrl?>"
-				data-showalert="<?=$showAlert?>"
-				data-alert-message="<?=$alertMessage?>"
-				>
-					<div class="AuditView <?= $value->section_audit_status; ?>">
-						<strong>
-						<?php
-						if($value->section_image)
-						{
+				
+					<!-- //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -->
+					<div class="AuditView <?= $value->section_audit_status; ?>" style="display: flex;align-items: center;gap:10px">
+						<a 
+						class="show_loader confirm-link wd-100" 
+						style="color: black;text-decoration: none;<?= $disable_click; ?>;display:block;" 
+						href="<?= $url; ?>"
+						data-href="<?=$dataHrefUrl?>"
+						data-showalert="<?=$showAlert?>"
+						data-alert-message="<?=$alertMessage?>"
+						>
+							<strong  style="font-size: 16px;">
+							<?php
+							if($value->section_image)
+							{
+								?>
+									<img src="<?=$value->section_image?>" class="cursor-pointer sectionInfoIcon" onclick="showDetails('<?=$value->section_image?>')">
+								<?php
+							}
 							?>
-								<img src="<?=$value->section_image?>" class="cursor-pointer sectionInfoIcon" onclick="showDetails('<?=$value->section_image?>')">
+							<?= $value->fvf_section_name; ?>
+							</strong>
+						</a>
+						<?php
+						//@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+						if($value->is_repeat_section && $value->section_audit_status_new==2)
+						{
+							$repeatLabel = $value->is_repeat_label??'Repeat Section';
+							$current_url = base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+							$last_section_repeat_id = $value->section_repeat_id??0; 
+							$linked_mainaudit_id = $value->linked_mainaudit_id??0; 
+							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);//@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- added repeat_section = 1
+							?>
+							<a href="<?=$repeatSecitonUrl?>" class="float-right" style="color: #5e5959ff;text-decoration: none;width:30%; text-align:right;"><i class="fa fa-plus" style="margin-right: 5px;font-size: 12px;font-weight: bold;"></i><?=$repeatLabel?></a>
 							<?php
 						}
 						?>
-						<?= $value->fvf_section_name; ?>
-						</strong>
 					</div>
-				</a>
 			<?php
 			}
 			?>

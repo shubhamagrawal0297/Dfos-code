@@ -210,6 +210,28 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                             </div>
                         <?php
                         }
+                        else if ($is_open_url && $showMainFormDetailsOpenUrl) { //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+                        ?>
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-lg-12 mt-4">
+                                        <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5"
+                                            role="tablist">
+                                            <!-- @mitesh@21062024-ttm_secondary_form_view - bind common view for main form details -->
+                                            <?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
+                                                'main_form' => $main_form->main_form,
+                                                'secondary_forms' => $main_form->secondary_forms,
+                                                'dynamic_labels' => $dynamic_labels,
+                                                'call_from' => 'audit_screen',
+                                                'is_open_url' => $is_open_url
+                                            ]); ?>
+                                            <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php
+                        }
 
                         if ($isTTMClosureForm) {
                         ?>
@@ -2965,8 +2987,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var sliderId = $(this).attr("id");
             sliderInteracted[sliderId] = false;
 
-            //@mitesh@27062025#AutofillForScoring added isDefaultValueOfSlider below
-            if (sliderValue || isDefaultValueOfSlider == 1) //@mitesh@26072024 - if came from save as draft and if slider value already exist then mark it as interacted
+            //@mitesh@27062025#AutofillForScoring added min !== undefined && min !== null & isDefaultValueOfSlider below, 
+            if ((min !== undefined && min !== null) || sliderValue || isDefaultValueOfSlider == 1) //@mitesh@26072024 - if came from save as draft and if slider value already exist then mark it as interacted
             {
                 sliderInteracted[sliderId] = true;
             }
@@ -3244,10 +3266,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             allSlidersInteracted = true;
                             $("#slider-error" + id_v).hide();
                         } else {
-                            if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF
+                            //@mitesh@27042024#SaveAsDraftIssue-Added !isDraftClicked condition
+                            if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept && !isDraftClicked) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF 
                                 if($("#slider-error" + id_v).length)
                                 {
                                     $("#slider-error" + id_v).show();
+                                    alert(2);
                                     allSlidersInteracted = false;
                                 }
                             }

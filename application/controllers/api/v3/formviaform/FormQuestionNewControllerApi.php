@@ -1177,6 +1177,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                 }
 
+                if($formData) //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+                {
+                    $section->linked_main_form = $formData->linked_main_form;
+                }
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
                 $section->fvf_main_audit_id = $fvf_main_audit_id ? $fvf_main_audit_id : '';
                 $section->section_audit_status = "Pending";
@@ -1205,7 +1209,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                     //     ->where('deleted_at', '0000-00-00 00:00:00')
                     //     ->limit(1);
                     //@kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
-                    $this->db->select('fa.fvf_main_ans_id')
+                    
+                    //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection - Added fa.section_repeat_id,fa.linked_mainaudit_id in select query
+                    $this->db->select('fa.fvf_main_ans_id,fa.section_repeat_id,fa.linked_mainaudit_id')
                         ->from('form_via_form_main_audit_answers fa')
                         ->join('form_via_form_main_fields ff', 'fa.fvf_main_field_id = ff.fvf_main_field_id', 'inner')
                         ->where('fa.fvf_main_audit_id', $fvf_main_audit_id)
@@ -1213,11 +1219,15 @@ class FormQuestionNewControllerApi extends REST_Controller
                         ->where('fa.is_draft_answer', 0)
                         ->where('fa.deleted_at', '0000-00-00 00:00:00')
                         ->where('(ff.is_hide_question IS NULL OR ff.is_hide_question = 0)')
+                        ->order_by('fa.fvf_main_ans_id', 'DESC') //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                         ->limit(1);
                     $resultAudited = $this->db->get();
                     if ($resultAudited->num_rows() > 0):
                         $section->section_audit_status_new = 2;
                         $section->section_audit_status = "Completed";
+                        $section->section_repeat_id = ($resultAudited->row()->section_repeat_id + 1); //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+                        $section->last_section_repeat_id = ($resultAudited->row()->section_repeat_id + 1); //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
+                        $section->linked_mainaudit_id = $resultAudited->row()->linked_mainaudit_id; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                     endif;
                     //End
 

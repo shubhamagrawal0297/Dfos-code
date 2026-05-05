@@ -1083,7 +1083,14 @@ class Form_audit_model extends CI_Model
             //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
             $section->allow_add_repeat_section = "0";
             $section->last_section_repeat_id = "0";
-            if($arg->screen_name == 'task_to_me_secondary' && $auditData->is_secondary == 1 && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
+
+            // log_message('error','arg->screen_name = '.$arg->screen_name);
+            // log_message('error','auditData->is_secondary = '.$auditData->is_secondary);
+            // log_message('error','section->section_auditor_id = '.$section->section_auditor_id);
+            // log_message('error','auditData->enable_edit_auditing = '.$auditData->enable_edit_auditing);
+            
+            //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection - Added $arg->screen_name == 'audit_detail' in OR condition
+            if(($arg->screen_name == 'task_to_me_secondary' || $arg->screen_name == 'audit_detail') && $auditData->is_secondary == 1 && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
                 $section->allow_add_repeat_section = "1";
                 //Find Latest Section repeat ID
                 $latestRepeatData = $this->db->select_max('section_repeat_id')
@@ -1169,7 +1176,8 @@ class Form_audit_model extends CI_Model
     }
     function getAuditedSections($audit_id, $form_id, $fvf_section_id = null , $fvf_main_ans_id = null)
     {
-        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id');
+        //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id column
+        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id,a.linked_mainaudit_id');
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_sections fs', 'fs.fvf_section_id = a.fvf_section_id');
         $this->db->where([

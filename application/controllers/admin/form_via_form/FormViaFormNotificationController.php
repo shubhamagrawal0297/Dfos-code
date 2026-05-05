@@ -295,19 +295,22 @@ class FormViaFormNotificationController extends CI_Controller {
 
                 //Send mail to Email answer type answer
                 if ($audit_data->open_url_status == 1):
+                    // @Nilesh@29042026##-- commentted Send mail to Email answer type answer
                     $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->audit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
-                    $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
+                    // $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
                     $audit_data->audited_by = $email_answerdata->answer;
                 endif;
                 //@kiran@04122023
                 if ($audit_data->open_url_status !=1 && !$audit_data->is_secondary):
-                    $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->audit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
-                    $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
+                    //  @Nilesh@29042026##-- remove secondary form email answer type from mail 
+                    // $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->audit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
+                    // $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
                 endif;
                 //end
                 if ($audit_data->is_secondary && $audit_data->linked_mainaudit_id):
-                    $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->linked_mainaudit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
-                    $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
+                    // @Nilesh@29042026##-- remove main form email answer type from mail 
+                    // $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->linked_mainaudit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
+                    // $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
                     $audit_data->audited_by = $audit_data->audited_by." (".$auditor_data->email.")";
                 endif;
                 //End
