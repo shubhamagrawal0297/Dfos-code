@@ -585,6 +585,11 @@ $this->load->view("layout/header");
                                     </a>
                                 </div>
                             <?php endif; ?>
+                             <div class="col-md-2 controls_btn">
+                                <a class="btn module_status_type" rel="<?= $module_id ?>" title="Module Status Type Settings"><img src="<?= $base_url ?>assets/image_used/story.svg" style="height: 40px; width: 40px;" alt="no img" />
+                                    <h5 class="pt-2"><?= isset($module_data->module_status_type) ? $module_data->module_status_type : '' ?></h5>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -952,6 +957,27 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-footer">
 
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end  -->
+<!-- Machine assign module  -->
+<div class="modal fade" id="modulestatustypeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Module Status Type
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="moduleStatusType_div"></div>
             </div>
         </div>
     </div>
@@ -1503,6 +1529,24 @@ $this->load->view("layout/header");
                 success: function(response) {
                     $(".moduleMachine_div").html(response);
                     $('#moduleuMachineMap').modal('toggle');
+                }
+            });
+        }
+    });
+
+     /*module user model view */
+    $(".module_controls").on("click", ".module_status_type", function() {
+        var module_id = $(this).attr("rel");
+        if (module_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/module/ModuleController/moduleStatusTypeModel',
+                data: {
+                    module_id: module_id
+                },
+                success: function(response) {
+                    $(".moduleStatusType_div").html(response);
+                    $('#modulestatustypeModel').modal('toggle');
                 }
             });
         }
