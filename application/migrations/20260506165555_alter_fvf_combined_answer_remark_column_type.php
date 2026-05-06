@@ -6,7 +6,7 @@ class Migration_Alter_fvf_combined_answer_remark_column_type extends CI_Migratio
 
     public function up() {
         // Add your migration logic here
-        $this->db->query("ALTER TABLE `fvf_combined` CHANGE COLUMN `answer_remark` `answer_remark` TEXT NULL COLLATE 'utf8mb4_0900_ai_ci'");
+        $this->db->query("ALTER TABLE fvf_combined MODIFY COLUMN answer_remark TEXT NULL, ALGORITHM=INPLACE, LOCK=NONE;");
     }
 
     public function down() {
