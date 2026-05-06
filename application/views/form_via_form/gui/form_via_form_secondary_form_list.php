@@ -39,10 +39,17 @@
                         <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
                         <?php if($isEditIconAvailable){ ?>
                         <th>
-                            <input type="checkbox" id="selectAll">
+                            <div class="d-flex form-group" style="margin-top:10px">
+                                <div class="m-checkbox-list">
+                                    <label class="m-checkbox m-checkbox--brand">    
+                                        <input type="checkbox" rel="" id="selectAll"/>
+                                        <span style="margin-top: -3px;"></span>
+                                    </label>
+                                </div> 
+                            </div> 
                         </th>
                         <?php } ?>
-                        <th>Id</th>
+                        <th>ID</th>
                         <th>Form Name</th>
                         <th>Assigned Users</th>
                         <th>Status</th>
@@ -58,7 +65,14 @@
                             <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
                             <?php if($isEditIconAvailable){ ?>
                             <td>
-                                <input type="checkbox" class="rowCheckbox" value="<?=$row->fvf_main_form_id?>">
+                                <div class="d-flex form-group" style="margin-top:10px">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox m-checkbox--brand">    
+                                            <input type="checkbox" class="rowCheckbox" value="<?=$row->fvf_main_form_id?>"/>
+                                            <span style="margin-top: -3px;"></span>
+                                        </label>
+                                    </div> 
+                                </div> 
                             </td>
                             <?php } ?>
                             <td>

@@ -418,7 +418,17 @@ $this->load->view("layout/header");
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> ID</th>
+                                <th>
+                                    <div class="d-flex form-group" style="margin-top:10px">
+                                        <div class="m-checkbox-list">
+                                            <label class="m-checkbox m-checkbox--brand">    
+                                                <input type="checkbox" class="checkAll rowCheckbox" rel="" />
+                                                <span style="margin-top: -3px;"></span>
+										    </label>
+									    </div> 
+                                        <span>ID</span>
+                                    </div> 
+                                </th>
                                 <th>Controls</th>
                                 <th>Form Name</th>
                                 <th>Qr code</th>
@@ -1066,9 +1076,15 @@ $this->load->view("layout/header");
                 {
                     data: null,
                     render: function(data, type, detail, meta) {
-                        var html_action = '';
+                        var html_action = '<div class="d-flex form-group">';
                         if (detail.fvf_main_form_id) {
-                                html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" value="${detail.fvf_main_form_id}" rel="${detail.fvf_main_form_id}" />`; //@mitesh@04052026#BulkAddRemoveMainFormUsers - value attribute added
+                                html_action += `
+                                <div class="m-checkbox-list">
+                                    <label class="m-checkbox m-checkbox--brand">
+                                        <input type="checkbox" class="rowCheckbox" value="${detail.fvf_main_form_id}" rel="${detail.fvf_main_form_id}" />
+                                        <span style="margin-top:-3px"></span>
+                                    </label>
+                                </div>`; //@mitesh@04052026#BulkAddRemoveMainFormUsers - value attribute added
                         }
                         html_action += detail.fvf_main_form_id;
 
