@@ -100,6 +100,10 @@ $this->load->view("layout/header");
                         <th>Shift-ID</th>
                         <th>Allow Once</th>
                         <th>Allow Not-planned</th>
+                        <!-- @Nilesh@07042026##overdue reminder added -->
+                        <th>Overdue Reminder</th>
+                        <th>Overdue Reminder Users</th>
+                        <!-- @end@Nilesh -->
                         <th>Type</th>
                         <!-- //@mitesh@29102025#ScheduleReorder -->
                         <th>Schedule Order No</th>
@@ -388,6 +392,8 @@ $this->load->view("layout/header");
                 { data: 'shift_id'},
                 { data: 'is_allow_once_name' },
                 { data: 'is_not_planned'},
+                { data: 'is_overdue_reminder'},
+                { data: 'fvf_overdue_reminder_users'},
                 { data: 'fvf_schedule_type_name' },
                 { data: 'schedule_order_no' },
                 { data: 'active_days' },//@kiran@10112025#scheduledayselection

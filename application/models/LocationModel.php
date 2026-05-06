@@ -641,17 +641,17 @@ Class LocationModel extends CI_Model
             }
             if($value->plan_status == 'Stopped'){
                 $value->is_delete = true;
-                $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:red;">'.$value->plan_status.'</span>';
+                $value->plan_status = '<span class="m-badge m-badge--success m-badge--wide" style="color:#fff;background-color:red;">'.$value->plan_status.'</span>';
             }
             if($value->plan_status == 'Expired'){
-                $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:gray;">'.$value->plan_status.'</span>';
+                $value->plan_status = '<span class="m-badge m-badge--success m-badge--wide" style="color:#fff;background-color:gray;">'.$value->plan_status.'</span>';
             }
             if($value->plan_status == 'Active'){
                 if(strtotime(CURRENT_DATETIME) < strtotime($value->start_datetime)){
                     if($arg['status'] == 1){
                         continue;
                     }
-                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">Future Plan</span>';
+                    $value->plan_status = '<span class="m-badge m-badge--success m-badge--wide" style="color:#fff;background-color:#b6b606;">Future Plan</span>';
                 }else{
                     // $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:green;">'.$value->plan_status.'</span>';
                     $value->plan_status = 'Active';
