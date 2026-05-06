@@ -674,7 +674,7 @@ Class ThingsConnectReportModel extends CI_Model
                     $value->model_code = $checkFuturePlan->model_code;
                     $value->ideal_cycle_time = $checkFuturePlan->ideal_cycle_time;
                     // $value->plan_status = $checkFuturePlan->plan_status;
-                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">Future Plan</span>';
+                    $value->plan_status = '<span class="m-badge m-badge--success m-badge--wide" style="color:#fff;background-color:#b6b606;">Future Plan</span>';
                     $value->plan_production = $checkFuturePlan->plan_production;
                     $value->active_multiplier = $checkFuturePlan->active_multiplier;
                     $value->multiplier = $checkFuturePlan->multiplier;
@@ -696,7 +696,7 @@ Class ThingsConnectReportModel extends CI_Model
                         $value->model_code = $checkStoppedPlan->model_code;
                         $value->ideal_cycle_time = $checkStoppedPlan->ideal_cycle_time;
                         // $value->plan_status = $checkStoppedPlan->plan_status;
-                        $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:red;">'.$checkStoppedPlan->plan_status.'</span>';
+                        $value->plan_status = '<span class="m-badge m-badge--success m-badge--wide" style="color:#fff;background-color:red;">'.$checkStoppedPlan->plan_status.'</span>';
                         $value->plan_production = $checkStoppedPlan->plan_production;
                         $value->active_multiplier = $checkStoppedPlan->active_multiplier;
                         $value->multiplier = $checkStoppedPlan->multiplier;

@@ -1200,7 +1200,9 @@ class FormViaFormScheduleController extends CI_Controller
                 "Reference-ID",
                 "Description",
                 "Schedule Order No",
-                "Active Days" // New Column @kiran@10112025#scheduledayselection
+                "Active Days", // New Column @kiran@10112025#scheduledayselection
+                "Overdue Reminder(1=Enabled, 0=Disabled)", // New Column @Nilesh@07042026#overdue reminder
+                "Overdue Reminder Users(Required if Enabled. Separate multiple User IDs with ## (e.g., 101##102))" // New Column @Nilesh@07042026#overdue reminder users
             );
 
             // Add table headers
@@ -1259,6 +1261,10 @@ class FormViaFormScheduleController extends CI_Controller
                     ? $this->User->getUsernamesFromIds($schedule->fvf_schedule_users)
                     : '';
 
+                $overdue_reminder_users = $schedule->fvf_schedule_users
+                    ? $this->User->getUsernamesFromIds($schedule->fvf_overdue_reminder_users)
+                    : '';
+
                 $sheet->setCellValue("N{$excel_row}", $form_name);
                 $sheet->setCellValue("O{$excel_row}", $usernames);
                 $sheet->setCellValue("P{$excel_row}", $area_name);
@@ -1272,6 +1278,9 @@ class FormViaFormScheduleController extends CI_Controller
                 //@kiran@10112025#scheduledayselection - 1:Monday, 2:Tuesday, ..., 7:Sunday
                 $active_days_selection = $this->FormViaFormScheduleModel->getScheduleActiveDaysName($schedule->active_days);
                 $sheet->setCellValue("V{$excel_row}", $active_days_selection ?? '');
+
+                $sheet->setCellValue("W{$excel_row}", $schedule->is_overdue_reminder ? 'Yes' : 'No');
+                $sheet->setCellValue("X{$excel_row}", $overdue_reminder_users);
                 //end
 
                 $excel_row++;
@@ -1381,6 +1390,49 @@ class FormViaFormScheduleController extends CI_Controller
                         $active_days_name = $worksheet->getCell(Coordinate::stringFromColumnIndex(22) . $row)->getValue();
                         $active_days = $this->FormViaFormScheduleModel->getScheduleActiveDaysValue($active_days_name);
                         //end@kiran
+
+                        // @Nilesh@07042026##New Column Added for schedule Excel Upload
+                        $is_overdue_reminder = $worksheet->getCell(Coordinate::stringFromColumnIndex(23) . $row)->getValue();
+                        $fvfOverdueReminderUsers = $worksheet->getCell(Coordinate::stringFromColumnIndex(24) . $row)->getValue();
+
+                        $fvf_overdue_reminder_users = null;
+
+                        // $overdue_reminder_users = $fvfOverdueReminderUsers ? implode(',', explode('##', $fvfOverdueReminderUsers)) : '';
+
+                        if ($is_overdue_reminder == 1) {
+
+                            // 1. Check if user cell is actually empty first
+                            if (empty(trim($fvfOverdueReminderUsers))) {
+                                $rowErrors[] = "Row $row: Overdue Reminder is enabled but no User IDs were provided.";
+                                $this->db->trans_rollback();
+                                throw new Exception("Row $row: Overdue Reminder is enabled but no User IDs were provided.");
+                            }
+
+                            // 2. Format the IDs (Excel uses ##, we want comma-separated)
+                            $ids_array = explode('##', $fvfOverdueReminderUsers);
+                            
+                            // 3. SECURE QUERY: Use where_in to prevent SQL injection
+                            $this->db->select('GROUP_CONCAT(user_id) as user_ids');
+                            $this->db->from('users');
+                            $this->db->where_in('user_id', $ids_array);
+                            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+                            $this->db->where('company_id', $this->company_id);
+                            $check_reminder_users = $this->db->get()->row();
+
+                            $fvf_overdue_reminder_users = $check_reminder_users->user_ids ?? NULL;
+
+                            // 4. Validate if the count matches or if ANY valid users were found
+                            if (empty($fvf_overdue_reminder_users)) {
+                                $rowErrors[] = "Row $row: Invalid user IDs provided. None of the IDs match our records.";
+                                $this->db->trans_rollback();
+                                throw new Exception("Row $row: Invalid user IDs provided. None of the IDs match our records.");
+                            }
+                        } else {
+                            $is_overdue_reminder = 0;
+                            $fvf_overdue_reminder_users = null;
+                        }
+
+                        // end@Nilesh
 
                         // Validate required fields
                         if (!$users || !$start_date || !$end_date) {
@@ -1536,7 +1588,9 @@ class FormViaFormScheduleController extends CI_Controller
                             "created_at" => CURRENT_DATETIME,
                             "schedule_description" => $schedule_description,
                             "schedule_order_no" => $schedule_order_no,
-                            "active_days" => $active_days && (trim($frequency) == 'Weekly' || trim($frequency) == 'Monthly') ? $active_days : NULL // New Column @kiran@10112025#scheduledayselection
+                            "active_days" => $active_days && (trim($frequency) == 'Weekly' || trim($frequency) == 'Monthly') ? $active_days : NULL, // New Column @kiran@10112025#scheduledayselection
+                            "is_overdue_reminder" => $is_overdue_reminder, //@Nilesh@07042026##NewColumn added
+                            "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, //@Nilesh@07042026##NewColumn added
                         );
 
                         $users_final = array();

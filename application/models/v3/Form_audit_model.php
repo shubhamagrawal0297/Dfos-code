@@ -1090,7 +1090,7 @@ class Form_audit_model extends CI_Model
             // log_message('error','auditData->enable_edit_auditing = '.$auditData->enable_edit_auditing);
             
             //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection - Added $arg->screen_name == 'audit_detail' in OR condition
-            if(($arg->screen_name == 'task_to_me_secondary' || $arg->screen_name == 'audit_detail') && $auditData->is_secondary == 1 && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
+            if((($arg->screen_name == 'task_to_me_secondary' && $auditData->is_secondary == 1) || $arg->screen_name == 'audit_detail') && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
                 $section->allow_add_repeat_section = "1";
                 //Find Latest Section repeat ID
                 $latestRepeatData = $this->db->select_max('section_repeat_id')
