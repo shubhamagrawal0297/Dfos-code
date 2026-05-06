@@ -43,7 +43,7 @@
                                 <div class="m-checkbox-list">
                                     <label class="m-checkbox m-checkbox--brand">    
                                         <input type="checkbox" rel="" id="selectAll"/>
-                                        <span style="margin-top: -3px;"></span>
+                                        <span style="margin-top: -10px;"></span>
                                     </label>
                                 </div> 
                             </div> 
