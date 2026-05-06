@@ -69,7 +69,7 @@
                                     <div class="m-checkbox-list">
                                         <label class="m-checkbox m-checkbox--brand">    
                                             <input type="checkbox" class="rowCheckbox" value="<?=$row->fvf_main_form_id?>"/>
-                                            <span style="margin-top: -3px;"></span>
+                                            <span style="margin-top: -10px;"></span>
                                         </label>
                                     </div> 
                                 </div> 
