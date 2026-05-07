@@ -321,7 +321,7 @@ $this->load->view("layout/header");
                 <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px] hrLine">
                     <hr class="border-[1px] border-solid border-[#E2E6EB]" />
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mx-[10px] hide-on-mobile">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px] hide-on-mobile">
                     <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[5px]">
                         <img src="<?= site_url() ?>/assets/css/images/User.svg" alt="" />
                         <div class="">
@@ -360,7 +360,7 @@ $this->load->view("layout/header");
                             </p>
                         </div>
                     </div>
-                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                    <!-- <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
                         <img src="<?= site_url() ?>/assets/css/images/material.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
@@ -370,7 +370,6 @@ $this->load->view("layout/header");
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
                                 </p>
                             </div>
                             <p
@@ -378,7 +377,7 @@ $this->load->view("layout/header");
                                 Connected Material<?= ($dashboard_data->connected_material > 1 ? 's' : ''); ?>
                             </p>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
                         <img src="<?= site_url() ?>/assets/css/images/process.svg" alt="" />
                         <div class="">
