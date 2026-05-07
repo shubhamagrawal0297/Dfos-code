@@ -901,7 +901,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
     public function getAllSchedules($arg){
 
-        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,fs.active_days,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name");
+        $this->db->select("fs.fvf_schedule_id,fs.fvf_main_form_id,fs.plant_id,fs.area_id,fs.resource_id,fs.subresource_id,fs.fvf_schedule_users,fs.fvf_schedule_frequency,fs.fvf_schedule_frequency_daily,fs.shift_id,fs.fvf_schedule_frequency_days,fs.is_allow_once,fs.is_not_planned,fs.fvf_schedule_startdate,fs.fvf_schedule_enddate,fs.created_at,fm.fvf_main_form_name,fs.schedule_order_no,fs.active_days,(SELECT department_name FROM departments WHERE department_id = fs.area_id) as area_name,fs.is_overdue_reminder,fs.fvf_overdue_reminder_users");
         $this->db->from("form_via_form_schedules fs");
         $this->db->join("form_via_form_main_forms fm","fs.fvf_main_form_id = fm.fvf_main_form_id");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
@@ -987,6 +987,17 @@ Class FormViaFormScheduleModel extends CI_Model
             $active_days_selection = $this->getScheduleActiveDaysName($value->active_days);
             $value->active_days = $active_days_selection ?? "All Days";
             //end@kiran
+
+            // @Nilesh@07042026##overdue reminder and users added.
+            if(!empty($value->is_overdue_reminder) && $value->is_overdue_reminder == 1){
+                $value->is_overdue_reminder = "Yes";
+                $overdue_users = $this->User->getUsernamesFromIds($value->fvf_overdue_reminder_users);
+                $value->fvf_overdue_reminder_users = $overdue_users;
+            }else{
+                $value->is_overdue_reminder = "No";
+                $value->fvf_overdue_reminder_users = "";
+            }
+            // end@nilesh
 
             $data[] = $value;
             

@@ -553,7 +553,7 @@ $audit_detail = $activity_details->audit_detail;
                             {
                                 $showRepeatButton = false;
                             }
-                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex) && $showRepeatButton)
+                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && $audit_data->is_repeat_section == 1 && ($currentIndex === $lastIndex) && $showRepeatButton)
                             {
                                 $repeatLabel = $audit_data->is_repeat_label??'Repeat Section'; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
