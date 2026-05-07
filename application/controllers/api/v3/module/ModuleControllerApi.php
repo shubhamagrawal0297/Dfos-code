@@ -139,7 +139,7 @@ class ModuleControllerApi extends REST_Controller {
             $response_data['connected_material'] = $this->db->query("SELECT COUNT(md.material_id) AS materials_count FROM materials_description AS md  LEFT JOIN material_types AS mt ON md.materialtype_id = mt.materialtype_id LEFT JOIN material_subSku AS ms ON md.materialsubsku_id = ms.materialsubsku_id WHERE md.company_id = ".$company_id." AND md.deleted_at = '0000-00-00 00:00:00' AND (mt.deleted_at = '0000-00-00 00:00:00' OR mt.deleted_at IS NULL) AND (ms.deleted_at = '0000-00-00 00:00:00' OR ms.deleted_at IS NULL OR ms.materialsubsku_id IS NULL)")->row()->materials_count ?? 0;
 
             // @nilesh@06052026 - live app count query added
-            $response_data['live_app_count'] = $this->db->query("SELECT COUNT(*) AS live_app_count FROM users WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0 AND ((device_android IS NOT NULL AND device_android <> '') OR (device_iphone IS NOT NULL AND device_iphone <> '') )")->row()->live_app_count ?? 0;
+            $response_data['live_app_count'] = $this->db->where('company_id', $company_id)->where('module_status_type', 'Live')->where('module_status', 0)->where('deleted_at', '0000-00-00 00:00:00')->count_all_results('modules');
             // @end@nilesh@06052026
 
             $status = 'success';

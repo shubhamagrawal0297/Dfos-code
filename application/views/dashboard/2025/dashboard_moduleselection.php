@@ -399,7 +399,7 @@ $this->load->view("layout/header");
                         </div>
                     </div>
                     <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url() ?>/assets/css/images/machines.svg" alt="" />
+                        <img src="<?= site_url() ?>assets/css/images/material.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
                                 <p class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
