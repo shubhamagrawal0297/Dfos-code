@@ -360,7 +360,7 @@ $this->load->view("layout/header");
                             </p>
                         </div>
                     </div>
-                    <!-- <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
                         <img src="<?= site_url() ?>/assets/css/images/material.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
@@ -377,7 +377,7 @@ $this->load->view("layout/header");
                                 Connected Material<?= ($dashboard_data->connected_material > 1 ? 's' : ''); ?>
                             </p>
                         </div>
-                    </div> -->
+                    </div>
                     <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
                         <img src="<?= site_url() ?>/assets/css/images/process.svg" alt="" />
                         <div class="">
@@ -397,7 +397,7 @@ $this->load->view("layout/header");
                             </p>
                         </div>
                     </div>
-                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                    <!-- <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
                         <img src="<?= site_url() ?>assets/css/images/material.svg" alt="" />
                         <div class="">
                             <div class="flex ml-[10px]">
@@ -410,7 +410,7 @@ $this->load->view("layout/header");
                                 Live App<?= ($dashboard_data->live_app_count > 1 ? 's' : ''); ?>
                             </p>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
 
