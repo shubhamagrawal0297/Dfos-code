@@ -707,6 +707,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //     $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
         // } //@mitesh@06052026#SaveAsDraftInSecondaryForm - Code commented
 
+        if ($linked_mainaudit_id && $_SERVER['HTTP_HOST'] == HERO_URL) {
+            $data['show_save_as_draft'] = false; //@mitesh@07052026 - hide save as draft button in case of secondary form and only for hero url only. it will be visible for all other server except hero
+        }        
+        
         if ($nc_id) { //@mitesh@06052026#SaveAsDraftInSecondaryForm - Code commented - Now only in case of closure form there will be no save as draft button
             $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of closure form
         }
