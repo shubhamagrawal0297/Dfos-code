@@ -589,4 +589,137 @@ class ServiceTicketApiController extends REST_Controller
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
     // end@Nilesh
+
+    // @Nilesh@07052026##get service ticket users list api
+    public function serviceTicketUsers_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        if (!$user_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $user_list = $this->SitefunctionIot->get_data_by_id("users","company_id",$decodedToken->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username,user_role",array('deleted_at'=>'0000-00-00 00:00:00','user_status'=> 0 , 'user_role NOT IN (1,2)' => NULL));
+
+        if (count($user_list) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $user_list;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @Nilesh@07052026##get service severity list api
+    public function serviceSeverity_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        if (!$user_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $severity_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity","deleted_at","0000-00-00 00:00:00","severity_id,severity_name");
+
+        if (count($severity_list) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $severity_list;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+
+    // @Nilesh@07052026##get service category list api
+    public function serviceSeverityCategory_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $severity_id = trim($this->input->get("severity_id"));
+        if (!$user_id || !$severity_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array("severity_id" => $severity_id));
+
+        if (count($severity_category_list) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $severity_category_list;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh
 }

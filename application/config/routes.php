@@ -4020,5 +4020,10 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
 // end@nilesh
+// @Nilesh@28042026##-service ticket user list api
+$route['api/v2/service/ticket/user/list'] = 'api/v2/ServiceTicketApiController/serviceTicketUsers';
+$route['api/v2/service/ticket/severity/list'] = 'api/v2/ServiceTicketApiController/serviceSeverity';
+$route['api/v2/service/ticket/severity/category/list'] = 'api/v2/ServiceTicketApiController/serviceSeverityCategory';
+// end
 ?>
 
