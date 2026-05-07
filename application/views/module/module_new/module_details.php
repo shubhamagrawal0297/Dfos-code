@@ -170,9 +170,9 @@ $this->load->view("layout/header");
                                 <option value=""></option>
                                 <option value="Live" <?= ($module_data->amc_module_type == 'Live') ? 'selected' : '' ?>>Live</option>
                                 <!-- @Nilesh@05052026##remove extra & Internal module type add UAT & Draft -->
-                                <!-- <option value="Extra" <?= ($module_data->amc_module_type == 'Extra') ? 'selected' : '' ?>>Extra</option> -->
-                                <!-- <option value="Internal" <?= ($module_data->amc_module_type == 'Internal') ? 'selected' : '' ?>>Internal</option> -->
-                                <option value="UAT" <?= ($module_data->amc_module_type == 'UAT') ? 'selected' : '' ?>>UAT</option>
+                                <option value="Extra" <?= ($module_data->amc_module_type == 'Extra') ? 'selected' : '' ?>>Extra</option>
+                                <option value="Internal" <?= ($module_data->amc_module_type == 'Internal') ? 'selected' : '' ?>>Internal</option>
+                                <!-- <option value="UAT" <?= ($module_data->amc_module_type == 'UAT') ? 'selected' : '' ?>>UAT</option> -->
                                 <option value="Draft" <?= ($module_data->amc_module_type == 'Draft') ? 'selected' : '' ?>>Draft</option>
                                 <!-- @end@nilesh -->
                             </select>
