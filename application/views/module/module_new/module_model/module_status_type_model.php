@@ -11,7 +11,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="form-group m-form__group">
-                    <label class="form-label">Module Status Type</label>
+                    <label class="form-label">App State</label>
                     <select class="form-control module_status_type" name="module_status_type">
                         <option value=""></option> <!-- Empty option for placeholder -->
                         <option value="Draft" <?= (isset($module_data) && $module_data->module_status_type == 'Draft') ? 'selected' : '' ?>>Draft</option>
@@ -40,7 +40,7 @@
 <script type="text/javascript">
     $(document).ready(function() {
         $('.DynamicSelect').select2({
-            placeholder: "Select Module Status Type",
+            placeholder: "Select App State",
             dropdownParent: $('#yourModalId'), // Change this to your actual Modal ID
             width: '100%' // Ensures it fills the container correctly
         });

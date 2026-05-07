@@ -587,7 +587,7 @@ $this->load->view("layout/header");
                             <?php endif; ?>
                              <div class="col-md-2 controls_btn">
                                 <a class="btn module_status_type" rel="<?= $module_id ?>" title="Module Status Type Settings"><img src="<?= $base_url ?>assets/image_used/story.svg" style="height: 40px; width: 40px;" alt="no img" />
-                                    <h5 class="pt-2"><?= isset($module_data->module_status_type) ? $module_data->module_status_type : '' ?></h5>
+                                    <h5 class="pt-2">App State(<?= isset($module_data->module_status_type) ? $module_data->module_status_type : '' ?>)</h5>
                                 </a>
                             </div>
                         </div>
