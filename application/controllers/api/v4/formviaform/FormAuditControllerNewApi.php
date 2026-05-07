@@ -257,6 +257,7 @@ class FormAuditControllerNewApi extends REST_Controller
         $this->db->from('form_via_form_main_forms f');
         $this->db->join('form_via_form_main_audits a', 'a.fvf_main_form_id = f.fvf_main_form_id');
         //$this->db->where('f.linked_main_form', $arg->fvf_main_form_id);
+        $this->db->where('a.is_draft_save', '0');//@mitesh@07052026#As we allow save as draft in secondary form, but partially filled secondary form also came on audit screen top side. so added this flag to prevnt drafted form came in list
         $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.linked_mainaudit_id', $arg->fvf_main_audit_id);
