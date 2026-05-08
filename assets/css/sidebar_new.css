@@ -149,3 +149,35 @@
     }
 }
 /* end */
+
+/* @Nilesh@07052026##border issue when dashboard page loadding */
+    .m-page,
+    .m-header,
+    .m-header .m-container,
+    .m-header .m-stack,
+    .m-header .m-stack__item,
+    .m-brand,
+    #m_header_nav,
+    #m_header_menu,
+    #m_header_topbar,
+    .m-body,
+    .m-wrapper,
+    #m_aside_left,
+    .m-aside-left,
+    .m-aside-menu,
+    .m-aside-menu .m-menu__nav,
+    .m-aside-menu .m-menu__link {
+        border: 0 !important;
+        box-shadow: none;
+    }
+
+    /* .m-aside-menu .m-menu__item, */
+
+    #pageHeader a:focus,
+    #pageHeader button:focus,
+    #m_aside_left a:focus,
+    #m_aside_left button:focus {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+/* @Nilesh@end */

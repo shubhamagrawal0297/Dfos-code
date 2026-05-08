@@ -703,8 +703,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
         $data['show_save_as_draft'] = $is_open_url ? false : true; //@mitesh@24042027 - To hide show save as draft button on question list
-        if ($linked_mainaudit_id || $nc_id) {
-            $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
+        // if ($linked_mainaudit_id || $nc_id) {
+        //     $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
+        // } //@mitesh@06052026#SaveAsDraftInSecondaryForm - Code commented
+
+        if ($linked_mainaudit_id && $_SERVER['HTTP_HOST'] == HERO_URL) {
+            $data['show_save_as_draft'] = false; //@mitesh@07052026 - hide save as draft button in case of secondary form and only for hero url only. it will be visible for all other server except hero
+        }        
+        
+        if ($nc_id) { //@mitesh@06052026#SaveAsDraftInSecondaryForm - Code commented - Now only in case of closure form there will be no save as draft button
+            $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of closure form
         }
 
         //@mitesh@16092025#FeatureAuditEdit - if fvf_main_field_id_repeatqn is present in url then hide save as draft button - as fvf_main_field_id_repeatqn is present only in case of section wise audit and one section is submitted
