@@ -166,11 +166,12 @@
     .m-aside-left,
     .m-aside-menu,
     .m-aside-menu .m-menu__nav,
-    .m-aside-menu .m-menu__item,
     .m-aside-menu .m-menu__link {
         border: 0 !important;
         box-shadow: none;
     }
+
+    /* .m-aside-menu .m-menu__item, */
 
     #pageHeader a:focus,
     #pageHeader button:focus,
