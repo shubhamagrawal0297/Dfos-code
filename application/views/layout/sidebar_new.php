@@ -146,7 +146,7 @@ if($module_id){
     <?php //if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
     .polygonImg { position: absolute; margin-top: 20px;}
     .setting-menu .fvfreport_subm {
-        border: 1px solid #E2E6EB !important;
+        border: 1px solid #E2E6EB;
         padding: 10px !important;
         border-left: none;
     }
