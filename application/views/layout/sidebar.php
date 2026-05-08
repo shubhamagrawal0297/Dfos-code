@@ -228,7 +228,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 		.polygonImg { position: absolute; margin-top: 20px;}
 		.setting-menu .fvfreport_subm {
-			border: 1px solid #E2E6EB;
+			border: 1px solid #E2E6EB !important;
 			padding: 10px !important;
 			border-left: none;
 		}
