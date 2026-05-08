@@ -18,6 +18,10 @@
 <form action="<?= site_url('admin/formviaform/assigned-users/store'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+    <!-- //@mitesh@30042026#BulkAddRemoveFormUsers -->
+    <input type="hidden" name="is_bulk" value="<?= $is_bulk; ?>">
+    <input type="hidden" name="bulk_type" value="<?= $bulk_type; ?>">
+    <!-- //end@mitesh@30042026#BulkAddRemoveFormUsers -->
     <div class="m-portlet__body">
         <div class="row">
             <div class="form-group m-form__group col-md-5">
@@ -60,10 +64,15 @@
         <div class="row">
             <div class="col-md-12">
                 <label class="clone-text" for="remark">Users</label>
-                <select class="form-control m-select2 assigned_users_list" id="assigned_users_list" name="assigned_users_list[]" multiple style="width: 100%;">
+                <!-- //@mitesh@30042026#BulkAddRemoveFormUsers - added required attribute -->
+                <select class="form-control m-select2 assigned_users_list" id="assigned_users_list" name="assigned_users_list[]" multiple style="width: 100%;" required>
                     <?php
                     foreach ($user_list as $key => $value) { 
                         $selected = (is_array($active_users) && in_array($value->user_id, $active_users)) ? "selected" : "";
+                        if($is_bulk){ //@mitesh@30042026#BulkAddRemoveFormUsers
+                            //In case of bulk update users, dont show any selected user
+                            $selected = "";
+                        }
                     ?>
                         <!-- <option value="<?= $value->user_id; ?>" <?= $selected; ?>><?= $value->name; ?></option> -->
                         <option value="<?=$value->user_id;?>" data-designation="<?=$value->user_designation?>" data-department="<?=$value->department?>" <?=$selected;?> ><?=$value->name;?></option>

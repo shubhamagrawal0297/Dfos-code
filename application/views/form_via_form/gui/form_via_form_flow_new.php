@@ -418,7 +418,17 @@ $this->load->view("layout/header");
                     <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> ID</th>
+                                <th>
+                                    <div class="d-flex form-group" style="margin-top:10px">
+                                        <div class="m-checkbox-list">
+                                            <label class="m-checkbox m-checkbox--brand">    
+                                                <input type="checkbox" class="checkAll rowCheckbox" rel="" />
+                                                <span style="margin-top: -3px;"></span>
+										    </label>
+									    </div> 
+                                        <span>ID</span>
+                                    </div> 
+                                </th>
                                 <th>Controls</th>
                                 <th>Form Name</th>
                                 <th>Qr code</th>
@@ -509,12 +519,12 @@ $this->load->view("layout/header");
 </div>
 
 <!-- @maulik@17102024 - ##workflowassignusers -->
-<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="modal_title" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="exampleModalLabel">
-                    Assigned Users
+                <h3 class="modal-title" id="modal_title">
+                    Assign Users
                 </h3>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">
@@ -916,7 +926,8 @@ $this->load->view("layout/header");
             paging: true,
             fixedHeader: true,
             order: [],
-            dom: 'fBrtlip',
+            // dom: 'fBrtlip',
+            dom:'<"d-flex justify-content-between align-items-right"fB>rtlip', //@mitesh@04052026#BulkAddRemoveMainFormUsers
             //scrollX: true,
             buttons: [
                 //'excel'
@@ -973,10 +984,28 @@ $this->load->view("layout/header");
             pageLength: 10,
             initComplete: function() {
             //  Append the QR button once the table initializes
-                $("div.dt-buttons").append(
+
+                //@mitesh@04052026#BulkAddRemoveMainFormUsers
+                let $btnContainer = $("div.dt-buttons");
+
+                <?php if($isEditIconAvailable){ ?>
+                    $btnContainer.prepend(`
+                        <button type="button" id="assignUserBtn" class="btn btn-white users_mainform_model" rel="bulk_add"
+                            style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
+                            Assign Users
+                        </button>
+                        <button type="button" id="removeUserBtn" class="btn btn-white users_mainform_model" rel="bulk_remove"
+                            style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
+                            Remove Users
+                        </button>
+                    `);
+                <?php } ?>
+
+                $btnContainer.append(
                     '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="10" id="qrcode-btn">' +
                     '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
                 );
+                //end@mitesh@04052026#BulkAddRemoveMainFormUsers
             },
             "lengthMenu": [10, 50, 100, 200, 500], //@maulik@29102024 - ## datatable default record selection dropdown added
             "bSort": false,
@@ -1047,9 +1076,15 @@ $this->load->view("layout/header");
                 {
                     data: null,
                     render: function(data, type, detail, meta) {
-                        var html_action = '';
+                        var html_action = '<div class="d-flex form-group">';
                         if (detail.fvf_main_form_id) {
-                                html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.fvf_main_form_id}" />`;
+                                html_action += `
+                                <div class="m-checkbox-list">
+                                    <label class="m-checkbox m-checkbox--brand">
+                                        <input type="checkbox" class="rowCheckbox" value="${detail.fvf_main_form_id}" rel="${detail.fvf_main_form_id}" />
+                                        <span style="margin-top:-3px"></span>
+                                    </label>
+                                </div>`; //@mitesh@04052026#BulkAddRemoveMainFormUsers - value attribute added
                         }
                         html_action += detail.fvf_main_form_id;
 
@@ -2128,16 +2163,36 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 $(document).on("click", '.users_mainform_model', function(){
     var fvf_main_form_id = $(this).attr("rel");
+    //@mitesh@04052026#BulkAddRemoveMainFormUsers
+    var is_bulk = false;
+    var bulk_type = "";
+    if(fvf_main_form_id == 'bulk_add' || fvf_main_form_id == 'bulk_remove'){
+        is_bulk = true;
+        bulk_type = fvf_main_form_id;
+        let selectedIds = [];
+
+        $('.rowCheckbox:checked').each(function () {
+            selectedIds.push($(this).val());
+            console.log($(this).val());
+        });
+
+        fvf_main_form_id = selectedIds.join(",");
+    }
+    //end@mitesh@04052026#BulkAddRemoveMainFormUsers
     if (fvf_main_form_id) {
         $.ajax({
             type: 'get',
             url: site_url + 'admin/form_via_form/FormViaFormGuiNewController/getFormAssignedUsers',
             data: {
                 fvf_main_form_id: fvf_main_form_id,
+                is_bulk: is_bulk?1:0, //@mitesh@04052026#BulkAddRemoveMainFormUsers
+                bulk_type: bulk_type, //@mitesh@04052026#BulkAddRemoveMainFormUsers
             },
             success: function(response) {
                 // console.log('resp',response)
                 $(".users_mainform_model_div").html(response);
+                $('#users_mainform_model').modal('toggle');
+                $("#modal_title").html(bulk_type == "bulk_add" ? "Assign Users" : "Remove Users"); //@mitesh@30042026#BulkAddRemoveFormUsers
                 $('#users_mainform_model').modal('toggle');
             },
         });
@@ -2499,3 +2554,36 @@ $(document).on("click", '.users_mainform_model', function(){
 	});
 </script>
 <!-- end -->
+
+<!-- //@mitesh@04052026#BulkAddRemoveMainFormUsers -->
+<script>
+    $(document).on('change', '#checkAll', function() {
+        $('.rowCheckbox').prop('checked', $(this).prop('checked'));
+    });
+
+    $(document).on('change', '.rowCheckbox', function() {
+        if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+            $('#checkAll').prop('checked', true);
+        } else {
+            $('#checkAll').prop('checked', false);
+        }
+    });
+
+    $(document).on('change', '.rowCheckbox, #checkAll', function () {
+        let anyChecked = $('.rowCheckbox:checked').length > 0;
+
+        if (anyChecked) {
+            $('#assignUserBtn').show();
+            $('#removeUserBtn').show();
+        } else {
+            $('#assignUserBtn').hide();
+            $('#removeUserBtn').hide();
+        }
+    });
+
+    $(document).on('change', '#checkAll', function () {
+        $('.rowCheckbox').prop('checked', this.checked).trigger('change');
+    });
+
+</script>
+<!-- //end@mitesh@30042026#BulkAddRemoveMainFormUsers -->
