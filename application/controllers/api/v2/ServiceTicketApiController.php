@@ -131,11 +131,23 @@ class ServiceTicketApiController extends REST_Controller
     {
         $user_id = $this->input->post("user_id");
         $module_id = $this->input->post("module_id");
-        $service_type = $this->input->post("service_type");
+        
         $user_name = $this->input->post("user_name");
         $service_remark = $this->input->post("service_remark");
         $service_subject = $this->input->post("service_subject");
         $contact_number = $this->input->post("contact_number");
+        $insert_type = $this->input->post("insert_type");
+        if(isset($insert_type) && $insert_type == 'web'){
+            $service_type = $this->input->post("service_type");
+        }else{
+            $onbehalf = $this->input->post('onbehalf');
+            if(isset($onbehalf) && $onbehalf == 'other'){
+                $service_type = 'other';
+            }else{
+                $service_type = 'self';
+            }
+        }
+        
 
         // @Nilesh@15042026##new fields added
         $requester_id = $this->input->post("requester_id");

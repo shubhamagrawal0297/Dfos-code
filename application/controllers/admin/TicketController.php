@@ -69,6 +69,7 @@ class TicketController extends CI_Controller
         $insert_data['contact_number'] = $this->input->post('contact_number');
         $insert_data['service_severity'] = $this->input->post('severity');
         $insert_data['service_category'] = $this->input->post('category');
+        $insert_data['insert_type'] = 'web';
 
         if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
             $this->session->set_flashdata('error', 'Please fill all required fields.');
