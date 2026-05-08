@@ -519,12 +519,12 @@ $this->load->view("layout/header");
 </div>
 
 <!-- @maulik@17102024 - ##workflowassignusers -->
-<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="modal_title" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="exampleModalLabel">
-                    Assigned Users
+                <h3 class="modal-title" id="modal_title">
+                    Assign Users
                 </h3>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">
@@ -2191,6 +2191,8 @@ $(document).on("click", '.users_mainform_model', function(){
             success: function(response) {
                 // console.log('resp',response)
                 $(".users_mainform_model_div").html(response);
+                $('#users_mainform_model').modal('toggle');
+                $("#modal_title").html(bulk_type == "bulk_add" ? "Assign Users" : "Remove Users"); //@mitesh@30042026#BulkAddRemoveFormUsers
                 $('#users_mainform_model').modal('toggle');
             },
         });
