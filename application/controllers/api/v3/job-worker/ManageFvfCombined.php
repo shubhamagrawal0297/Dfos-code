@@ -198,7 +198,7 @@ class ManageFvfCombined extends REST_Controller {
                     $d['called_from'] = 'product';//@mitesh@03042026
                     $d['entry_date'] = date('Y-m-d H:i:s');//@mitesh@03042026
                     
-                    if($created_at)
+                    if($created_at && $company_id) //@mitesh@08052026#$company_id added is if condtion as if company id not found then it cause error 
                     {
                         $convertedDate = date("Y-m-d",strtotime($created_at));
                         $shift_list = $this->SitefunctionIot->get_shift_data($company_id,$convertedDate,CURRENT_DATETIME);
