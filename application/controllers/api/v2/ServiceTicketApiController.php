@@ -13,6 +13,8 @@ class ServiceTicketApiController extends REST_Controller
         $this->load->model('ImageUpload');
         $this->load->model('ServiceTicketModel');
         $techfiles = array();
+        // shor all error and warning for this controller
+        error_reporting(0);
     }
 
     // // @maulik@20122024 ## raise ticket ajax pagination
@@ -151,8 +153,8 @@ class ServiceTicketApiController extends REST_Controller
 
         // @Nilesh@15042026##new fields added
         $requester_id = $this->input->post("requester_id");
-        $service_severity = $this->input->post("service_severity");
-        $service_category = $this->input->post("service_category");
+        // $service_severity = $this->input->post("service_severity");
+        $category_id = $this->input->post("category_id");
         // @end@nilesh
 
         if (!$user_id && !$service_type) {
@@ -214,6 +216,13 @@ class ServiceTicketApiController extends REST_Controller
             $contact_number = $decodedToken->mobile_number ?? "";
         }
 
+        $category_data = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category", "category_id", $category_id, "severity_id,category_name")[0] ?? null;
+
+        $severity_id = $category_data ? $category_data->severity_id : null;
+        $service_category = $category_data ? $category_data->category_name : null;
+
+        $severity_name = $this->SitefunctionIot->get_data_by_id("service_ticket_severity","severity_id",$severity_id,"severity_name")[0]->severity_name ?? null;
+
         $ticket_insert = [
             "user_id" => $user_id,
             "module_id" => ($module_id && $module_id != 'other') ? $module_id : null,
@@ -226,11 +235,12 @@ class ServiceTicketApiController extends REST_Controller
             "status" => 1,
             "service_ticket_no" => $service_ticket_no,
             "requester_id" => $requester_id ?? 0,
-            "service_severity" => $service_severity ?? null,
+            "service_severity" => $severity_name ?? null,
             "service_category" => $service_category ?? null,
             "created_at" => CURRENT_DATETIME,
             "updated_at" => CURRENT_DATETIME
         ];
+
 
         $inserted_id = $this->Sitefunction->insertData("service_tickets", $ticket_insert);
 
@@ -718,7 +728,8 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array("severity_id" => $severity_id));
+        $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array(),"category_id","ASC");
+        // array("severity_id" => $severity_id)
 
         if (count($severity_category_list) == 0) {
             $status = "error";
