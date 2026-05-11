@@ -704,7 +704,7 @@ class ServiceTicketApiController extends REST_Controller
     {
         $user_id = trim($this->input->get("user_id"));
         $severity_id = trim($this->input->get("severity_id"));
-        if (!$user_id || !$severity_id) {
+        if (!$user_id) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
