@@ -6123,23 +6123,43 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $importantItem_value = strtolower(trim($worksheet->getCell('F' . $row1)->getFormattedValue())); //get Important Item values from column F
                     $importantItem_value2 = strtolower(trim($worksheet->getCell('N' . $row1)->getFormattedValue())); //get Important Item values from column N
 
-                    // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
-                    if (empty($serialNo_value) && empty($processName_value)) {
-                        // break; // Exit the loop if column A and C value is blank
-                        //log_message("error",'Inner - Skipping for = '.'A'.$row1.':'.$highestColumn.$row1);
+                    //Entire row empty validation
+                    $isRowEmpty = true;
+
+                    foreach (range('A', 'U') as $col) {
+
+                        $value = trim((string)$worksheet
+                            ->getCell($col . $row1)
+                            ->getFormattedValue());
+
+                        if ($value !== '') {
+                            $isRowEmpty = false;
+                        }
+                    }
+
+                    if($isRowEmpty)
+                    {
                         continue;
                     }
+                    //Entire row empty validation ends here
+
+                    // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
+                    //if (empty($serialNo_value) && empty($processName_value)) {
+                        // break; // Exit the loop if column A and C value is blank
+                        //log_message("error",'Inner - Skipping for = '.'A'.$row1.':'.$highestColumn.$row1);
+                        //continue;
+                    //}
                     
                     // Handle error: validation to check Sequence of process value
                     if (empty($serialNo_value)) {
                         $errorMessage = 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row '.$row1;
                         $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
-                    else if($serialNo_value && empty($machineName_value))
-                    {
-                        $errorMessage = 'Error: Machine name is mandatory it cannot be blank at column B, in Row '.$row1 . " & Is Merged = ".($isMerged?'Yes':'No')." & serialNo_value = ".$serialNo_value;
-                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
-                    }
+                    // else if($serialNo_value && empty($machineName_value)) //@mitesh@09052026#Machine name mandatory removed
+                    // {
+                    //     $errorMessage = 'Error: Machine name is mandatory it cannot be blank at column B, in Row '.$row1 . " & Is Merged = ".($isMerged?'Yes':'No')." & serialNo_value = ".$serialNo_value;
+                    //     $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    // }
 
                     // Handle error: validation to check Process Name value
                     if (empty($processName_value)) {
@@ -6694,7 +6714,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $data->queSpec2 = "";
                             $data->queSpec4 = "";
 
-                            $data->is_na = 0;
+                            $data->is_na = 1;
                             $data->is_answer_remark = 0;
                             $data->image_attachment = 0;
                             $data->enable_attachment = 2; //@mitesh@11022026#EnableAttachmentForTierIISupplierConfirmation
@@ -8201,7 +8221,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     {
         $question = [
             [
-                'question_name' => 'Critical Point',
+                'question_name' => 'Other Observations',//@mitesh@09052026-Changed from Critical Point to Other Observations
                 //'question_type' => 'Textbox', @gunjan@07082025 - code commented by gunjan
                 'question_type' => 'Dropdown', // @gunjan@07082025 - Added answer type dropdown in place 
             ],
