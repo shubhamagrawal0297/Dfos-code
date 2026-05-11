@@ -809,7 +809,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 ]);
                 $this->db->limit(1);
                 $queryCheck = $this->db->get();
-                if ($queryCheck->num_rows() > 0):
+                if ($queryCheck->num_rows() > 0 && !$linked_mainaudit_id): //@mitesh@07052026#SaveAsDraftInSecondaryForm - In case of secondary form, No need to show alert of draft
                     $other_data->is_draft_alert = 1;
                     $other_data->is_draft_message = "Draft exist for the same checksheet, Do you want to continue with fresh audit?";
                 endif;

@@ -5681,5 +5681,34 @@ class ModuleController extends CI_Controller
     }
 
     // end Nilesh
+    public function moduleStatusTypeModel()
+    {
+        $module_id = $this->input->get("module_id");
+        $this->data['module_data'] = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id), "module_id,module_name,module_status_type")[0] ?? "";
+        $this->data['module_id'] = $module_id;
+        $this->load->view("module/module_new/module_model/module_status_type_model", $this->data);
+    }
+
+    public function updateModuleStatusType()
+    {
+        $module_id = $this->input->post("module_id");
+        $status_type = $this->input->post("module_status_type");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            $this->session->set_flashdata('error', 'Invalid module ID.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $data_up = array(
+            "module_status_type" => $status_type,
+        );
+        $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
+        $this->session->set_flashdata('success', 'Module status type updated successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
 
 }
