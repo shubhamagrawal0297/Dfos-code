@@ -265,6 +265,34 @@ Class ServiceTicketModel extends CI_Model
 
             $value->status_name = $value->status == 1 ? ($value->is_reopen_data == 1 && $value->is_escalation_send == 0 ? "Reopened" : ($value->is_escalation_send == 1 ? 'Escalated' : 'Pending')) : ((in_array($value->status,[2, 3, 4])) ? 'Completed' : "");
 
+			// @Nilesh@1105206##app api changes for service ticket status
+			// If rating is NOT empty AND description is NOT empty
+			$hasFeedback = !empty($value->rating) || !empty($value->feedback_description);
+
+			$value->show_acknowledge = 0;
+			$value->feedback_button_text = $hasFeedback ? 'View Feedback' : 'Share Feedback';
+			if($value->status == 2 && $value->user_id == $arg['user_id']){
+				$value->show_acknowledge = 1;
+			}
+			$value->is_feedback_given = 0;
+			if($value->status == 3 && $value->user_id == $arg['user_id']){
+				if($hasFeedback){
+					$value->is_feedback_given = 2; //View Feedback
+				}else{
+					$value->is_feedback_given = 1; //Share Feedback
+				}
+			}
+			$value->is_escalation_btn_show = 0;
+			if ($value->is_escalation_show == 1 && $value->is_escalation_send == 0 && $value->status == 1) {
+				$value->is_escalation_btn_show = 1;
+			}
+
+			$value->is_close_ticket_show = 0;
+			if(in_array($arg['user_role'], [2, 7]) && $value->status == 1){
+				$value->is_close_ticket_show = 1;
+			}
+			// end
+
 			// if ($value->status == 1) {
 			// 	if ($value->is_reopen_data == 1 && $value->is_escalation_send == 0) {
 			// 		$value->status_name = "Reopened";
