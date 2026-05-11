@@ -44,7 +44,9 @@ class TicketController extends CI_Controller
         // @maulik@30102024 - ## raise ticket new changes
         $data['username'] = $this->user_name;
 
-        // echo '<pre>';print_r($data['ticket_list']);exit;
+        $data['severity_category'] = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","*",array(),"category_id","ASC");
+
+        // echo '<pre>';print_r($data['severity_category']);exit;
         $this->load->view('raise_ticket/add_service_ticket', $data);
     }
 
@@ -67,8 +69,8 @@ class TicketController extends CI_Controller
         $insert_data['service_subject'] = $this->input->post('subject');
         $insert_data['service_remark'] = $this->input->post('description');
         $insert_data['contact_number'] = $this->input->post('contact_number');
-        $insert_data['service_severity'] = $this->input->post('severity');
-        $insert_data['service_category'] = $this->input->post('category');
+        // $insert_data['severity_id'] = $this->input->post('severity_id');
+        $insert_data['category_id'] = $this->input->post('category_id');
 
         if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
             $this->session->set_flashdata('error', 'Please fill all required fields.');
