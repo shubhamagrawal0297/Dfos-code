@@ -5807,7 +5807,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 LEFT JOIN form_via_form_main_forms lf 
                     ON lf.fvf_main_form_id = f.pqcs_linked_with
 
-                WHERE f.workflow_approve_status NOT IN (1,2,7,8)
+                WHERE f.workflow_approve_status NOT IN (2,7,8)
                 AND f.deleted_at = '0000-00-00 00:00:00'
                 AND f.fvf_main_form_id != $formId
                 AND (f.clone_reference_id IS NULL OR f.clone_reference_id = 0)
@@ -9525,7 +9525,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
                 $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
                 $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
-                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0 WHERE fvf_main_form_id='" . $formId . "'");
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0,workflow_approve_status=3 WHERE fvf_main_form_id='" . $formId . "'");
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_linked_with = NULL,workflow_approve_status = previous_workflow_status WHERE pqcs_linked_with='" . $formId . "'"); //Delete all linkages with this form
+
 
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForDeleteCompany($linkedFormID,'main_form_id');

@@ -321,7 +321,7 @@ if ($mainform_data->is_secondary == 1) {
                                                 value="1"
                                                 required>
                                             <label class="form-check-label" for="pqcs_confirmation">
-                                                Select the checkbox to confirm that the reports have been verified.
+                                                Select the checkbox to confirm that the reports have been confirmed and verified.
                                             </label>
                                         </div>
                                     </div>
@@ -337,7 +337,7 @@ if ($mainform_data->is_secondary == 1) {
                                     ?>
                                     <div class="form-group m-form__group">
                                         <i class="fa fa-check-circle me-2 text-success"></i>
-                                        <strong>PQCS is confirmed</strong>
+                                        <strong>PQCS is confirmed and verified</strong>
                                     </div>
                                     <?php
                                 }
@@ -358,7 +358,7 @@ if ($mainform_data->is_secondary == 1) {
                             <div class="m-portlet__body row"> 
                                 <div class="form-group m-form__group">
                                     <i class="fa fa-check-circle me-2 text-success"></i>
-                                    <strong>PQCS is confirmed</strong>
+                                    <strong>PQCS is confirmed and verified</strong>
                                 </div>
                             </div>
                         </div>
