@@ -51,11 +51,11 @@ class Migration_AddSeverityCategoryTable extends CI_Migration {
                 4 => [ // Critical
                     "Application not functioning", "Unable to submit data", "Login failure", 
                     "Machine offline", "Workflow not functioning as expected", 
-                    "Unable to select machine/area", "Others"
+                    "Unable to select machine/area"
                 ],
                 3 => [ // High
                     "New user creation", "User mapping issues", "Schedule updates", 
-                    "Model/SKU updates", "Rename/label changes", "Others"
+                    "Model/SKU updates", "Rename/label changes"
                 ],
                 2 => [ // Medium
                     "Shift time modification", "Data mismatch between reports and dashboard", 
@@ -67,7 +67,7 @@ class Migration_AddSeverityCategoryTable extends CI_Migration {
                     "Drill-down functionality not working", "Dashboard data not refreshing", 
                     "High loading time", "Email notifications not being sent", 
                     "Request to add more machines/areas in current process", 
-                    "Hardware not working", "Others"
+                    "Hardware not working"
                 ]
             ];
 
