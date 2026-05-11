@@ -2918,7 +2918,7 @@ Class FormViaFormMainModel extends CI_Model
 
     public function formViaFormNewGetSecondaryFormDetails($array_arg){
         //@mitesh@06012026#SecondaryFormCheckSheetStyle
-        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary');
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary,show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label');//@mitesh@08052026#AuditScreenSettings - show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label columns added
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $array_arg['company_id']);
         $this->db->where("module_id", $array_arg['module_id']);
