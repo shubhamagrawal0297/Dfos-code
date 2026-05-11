@@ -462,11 +462,11 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
                                                 <button type="button" class="btn m-btn--pill btn-custom-dg btn-lg m-btn m-btn--custom mb-2"
-                                                    id="draftBtn">Save as Draft</button>
+                                                    id="draftBtn"><?=$save_as_draft_button_label?></button>
                                             <?php
                                             }
                                             ?>
-                                            <button type="Submit" class="btn m-btn--pill btn-custom-dg btn-success btn-lg m-btn m-btn--custom mb-2" id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+                                            <button type="Submit" class="btn m-btn--pill btn-custom-dg btn-success btn-lg m-btn m-btn--custom mb-2" id="submitBtn" onclick="fnCheckRpnValue(event)"><?=$submit_button_label?></button>
                                         </div>
                                         <div class="col-md-6 col-sm-6">
                                              <span id="timer"></span>
@@ -486,7 +486,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
 
                                             ?>
 
-                                            <?php if(!$is_open_url) { ?>
+                                            <?php if($show_cancel_button) { ?>
                                                 <a href="<?= $back_url; ?>"
                                                     class="float-right btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent hide-on-mobile">Cancel</a>
                                             <?php } ?>
