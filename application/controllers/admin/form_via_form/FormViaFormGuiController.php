@@ -2394,8 +2394,8 @@ class FormViaFormGuiController extends CI_Controller
             "show_save_as_draft_button" => $show_save_as_draft_button?1:0,
             "show_clear_button" => $show_clear_button?1:0,
             "show_cancel_button" => $show_cancel_button?1:0,
-            "submit_button_label" => $submit_button_label??'Submit',
-            "save_as_draft_button_label" => $save_as_draft_button_label??'Save as draft'
+            "submit_button_label" => !empty(trim($submit_button_label)) ? trim($submit_button_label) : 'Submit',
+            "save_as_draft_button_label" => !empty(trim($save_as_draft_button_label)) ? trim($save_as_draft_button_label) : 'Save as draft'
         );
 
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_data);
