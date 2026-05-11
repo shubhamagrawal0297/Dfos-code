@@ -2367,16 +2367,37 @@ class FormViaFormGuiController extends CI_Controller
 
     //@kiran@25122023
     public function checksheetSettingStore()
-    {
+    {   
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_main_form_style = $this->input->post("fvf_main_form_style");
+
+        // @mitesh@08052026#AuditScreenSettings
+        $show_preview_button = $this->input->post("show_preview_button");
+        $show_save_as_draft_button = $this->input->post("show_save_as_draft_button");
+        $show_clear_button = $this->input->post("show_clear_button");
+        $show_cancel_button = $this->input->post("show_cancel_button");
+        $submit_button_label = $this->input->post("submit_button_label");
+        $save_as_draft_button_label = $this->input->post("save_as_draft_button_label");
+        // end@mitesh@08052026#AuditScreenSettings
+
         if (!$fvf_main_form_id) {
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $update_data = array("fvf_main_form_style" => $fvf_main_form_style);
+
+        // @mitesh@08052026#AuditScreenSettings
+        $update_data = array(
+            "fvf_main_form_style" => $fvf_main_form_style,
+            "show_preview_button" => $show_preview_button?1:0,
+            "show_save_as_draft_button" => $show_save_as_draft_button?1:0,
+            "show_clear_button" => $show_clear_button?1:0,
+            "show_cancel_button" => $show_cancel_button?1:0,
+            "submit_button_label" => $submit_button_label??'Submit',
+            "save_as_draft_button_label" => $save_as_draft_button_label??'Save as draft'
+        );
+
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_data);
         redirect($_SERVER['HTTP_REFERER']);
     }

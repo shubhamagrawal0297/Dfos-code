@@ -789,6 +789,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     "Dropdown"
                 ],
                 "is_api_validation"=>$formData->is_api_validation, //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
+                'show_preview_button' => $formData->show_preview_button,//@mitesh@08052026#AuditScreenSettings
+                'show_save_as_draft_button' => $formData->show_save_as_draft_button,//@mitesh@08052026#AuditScreenSettings
+                'show_clear_button' => $formData->show_clear_button,//@mitesh@08052026#AuditScreenSettings
+                'show_cancel_button' => $formData->show_cancel_button,//@mitesh@08052026#AuditScreenSettings
+                'submit_button_label' => $formData->submit_button_label,//@mitesh@08052026#AuditScreenSettings
+                'save_as_draft_button_label' => $formData->save_as_draft_button_label//@mitesh@08052026#AuditScreenSettings
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
