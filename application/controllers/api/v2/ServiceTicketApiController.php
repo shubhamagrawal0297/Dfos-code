@@ -745,4 +745,57 @@ class ServiceTicketApiController extends REST_Controller
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
     // @end@Nilesh
+
+    // @Nilesh@12052026##service ticket acknowledgement api
+    public function serviceTicketAcknowledgement_post()
+    {
+        $user_id = trim($this->input->post("user_id"));
+        $ticket_id = trim($this->input->post("ticket_id"));
+        if (!$user_id || !$ticket_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Fetch service ticket details based on user_id and ticket_id if necessary
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        if (empty($ticket_details)) {
+            $status = "error";
+            $message = "Ticket not found!";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Update the ticket status to acknowledged (assuming status code 3 is for acknowledged)
+        $update_data = array(
+            "status" => 3,
+            "updated_at" => CURRENT_DATETIME
+        );
+        $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $status = "success";
+        $message = "Ticket acknowledged successfully.";
+        $techfiles = array();
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh
+
 }
