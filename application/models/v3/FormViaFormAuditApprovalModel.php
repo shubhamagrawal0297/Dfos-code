@@ -59,7 +59,8 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 ans.workflow_ncform_id,
                 ans.answer,
                 ans.answer_remark,
-                s.fvf_section_name
+                s.fvf_section_name,
+                ans.option_nc_form_id
             FROM
                 form_via_form_main_audit_answers ans
             JOIN

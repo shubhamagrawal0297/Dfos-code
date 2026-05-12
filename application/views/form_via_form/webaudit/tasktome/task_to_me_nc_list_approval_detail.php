@@ -83,7 +83,7 @@
 		cursor: pointer;
 	}
     
-	#sample_1 tbody td{
+	.nclist_datatable tbody td{
 		font-size: 14px;
 	}
 	.rowCheckbox, .selectAllCheckbox {
@@ -169,254 +169,261 @@
 				?>
 			<!-- <div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:block;' ?>"> -->
 				<h4 class="card-title"><?= $data->form_name ?></h4>
-				<form id="audit_list_form" action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post">
-					<table id="sample_1" class="table table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
-						<thead>
-							<tr>
-								<th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
-								<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
-								<?php
-								//@mitesh@11022026#AnswerRemarkColumn
-								if($_SERVER['HTTP_HOST'] == HERO_URL)
-								{
-									?>
-									<th>Process No</th>
+				<?php
+				foreach($grouped as $nc_form_id => $nc_list)
+				{	
+				?>
+					<form id="audit_list_form" action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post" style="margin-top: 30px;">
+						<table data-nc-form-id="<?= $nc_form_id ?>" class="sample_1_<?=$nc_form_id?> nclist_datatable table table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+							<thead>
+								<tr>
+									<th><input type="checkbox" name="" class="selectAllCheckbox" data-nc-form-id="<?= $nc_form_id ?>" id="selectAll_<?=$nc_form_id?>"> All</th>
+									<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
 									<?php
-								}
-								?>
-								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
-									<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
-								<?php } ?>
-								
-								<!-- @mitesh@10022026#AnswerRemarkColumn -->
-								
-								<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
-								
-								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
-									<th><?= $dynamic_labels->submitted_by_list ?></th>
-								<?php } ?>
-								<!-- <?php if (isset($dynamic_labels->ticket_no_list) && $dynamic_labels->ticket_no_list !== '') { ?>
-									<th><?= $dynamic_labels->ticket_no_list ?></th>
-								<?php } ?> -->
-								<?php if (isset($dynamic_labels->audit_date_list) && $dynamic_labels->audit_date_list !== '') { ?>
-									<th><?= $dynamic_labels->audit_date_list ?></th>
-								<?php } ?>
-								<!--@gunjan@04072024-Add closure form question as header-->
-								<?php
-								if($nc_list[0]->nc_form_id!='')
-								{
-									$this->db->select("fvf_main_field_name");
-									$this->db->from('form_via_form_main_fields');
-									$this->db->where('fvf_main_form_id', $nc_list[0]->nc_form_id);
-									$query = $this->db->get();
-									$closureFormQuestions = $query->result();
-									$questionNumRows = $query->num_rows();
-									foreach ($closureFormQuestions as $row) { ?>
-										<th><?php echo $row->fvf_main_field_name; ?></th>
-									<?php } 
-								}?>
-								<!--@end -->
-								
-								<!--@gunjan@24062024-Add status-->
-								<th>NC Closure Status</th> 
-								<th>Sent for Approval Status</th>
-								<th>Approval Status</th>
-								<!--@end -->
-							</tr>
-						</thead>
-						<tbody>
-							<?php $i=1;
-							foreach ($nc_list as $data) :  
-
-							//@gunjan@25062024-Add is_remak_checked column on basis of main ans id
-								//$approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$data->answer_id))[0] ?? "";
-								$moduleId = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$data->fvf_main_form_id))[0] ?? "";
-								//@end 
-
-								$this->db->select("a.fvf_main_audit_id,ans.*");
-								$this->db->from('form_via_form_main_audits a');
-								$this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
-								$this->db->where('nc_id', $data->answer_id);
-								$this->db->order_by('a.fvf_main_audit_id', 'DESC');//@kiran@01092025 - NC approval detail - show latest audit submitted against NC first
-								$query = $this->db->get();
-								$auditDetails1 = $query->result(); 
-								$numRows = $query->num_rows();
-
-								// @Maulik@17062024 add status field and color based on task_status
-								$statusText = '';
-								$backgroundColor = '';
-
-								if ($data->process_cate_auditcolor != "") {
-									$backgroundColor = $data->process_cate_auditcolor;
-								} else {
-									if ($data->task_status == 1) {
-										$statusText = 'Pending';
-										$backgroundColor = '#ffc107';
-									} elseif ($data->task_status == 2) {
-										$statusText = 'Completed';
-										$backgroundColor = '#90ee90';
-									}
-								}
-
-								?>
-								<tr style="<?php 
-											if ($data->process_cate_auditcolor != "") {
-												echo "background-color: $data->process_cate_auditcolor;";
-											} else {
-												if ($data->task_status == 1) {
-													echo "background-color: #ffc107;";
-												} elseif ($data->task_status == 2) {
-													echo "background-color: #90ee90;";
-												}
-											}
-										?>color:black;">
-										<!--@gunjan@24062024-Checkbox for multiple select-->
-										<td style="background-color: <?= $backgroundColor; ?>; color: black;">
-										<?php //if($data->task_status == 2 && $data->is_remark_checked == 1 && $data->fvf_nc_approvers == 1) { ?> 
-										<?php if($data->show_checkbox == 1) { ?>
-										<input type="checkbox" class="rowCheckbox" name="approveAudit[]" id="approveAudit<?=$i?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
-									<?php } ?>
-										<input type="hidden" name="userId" value="<?php echo $data->user_id; ?>">
-											<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
-										</td>
-									
-									<td style="background-color: <?= $backgroundColor; ?>; color: black;">
-									<?= $data->question_name ?>
-									</td>
-									<!-- @uditprajapati@13062024-Add answer column in table 
-									//@kiran@06092025 - column mismatch issue resolved -->
-
-									<?php
+									//@mitesh@11022026#AnswerRemarkColumn
 									if($_SERVER['HTTP_HOST'] == HERO_URL)
 									{
-										$sectionName = $data->fvf_section_name;
-										$sectionName = explode("-", $sectionName);
-										$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
 										?>
-										<td><?=is_numeric($processNo)?$processNo:'-';?></td>
+										<th>Process No</th>
 										<?php
 									}
 									?>
-
 									<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
-									<td>
-										<?= $data->answer ?? '' ?>
-									</td>
+										<th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
 									<?php } ?>
-
-									<!-- @mitesh@10022026-#AnswerRemarkColumn -->
-									<td>
-										<?= $data->answer_remark ?? ''; ?>
-									</td>
-								
+									
+									<!-- @mitesh@10022026#AnswerRemarkColumn -->
+									
+									<th><?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark';?></th>
 									
 									<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
-										<td><?= $data->audited_by ?></td>
+										<th><?= $dynamic_labels->submitted_by_list ?></th>
 									<?php } ?>
-
 									<!-- <?php if (isset($dynamic_labels->ticket_no_list) && $dynamic_labels->ticket_no_list !== '') { ?>
-										<td><?= $data->audit_id ?></td>
+										<th><?= $dynamic_labels->ticket_no_list ?></th>
 									<?php } ?> -->
-
 									<?php if (isset($dynamic_labels->audit_date_list) && $dynamic_labels->audit_date_list !== '') { ?>
-										<td><?= (new DateTime($data->audit_date))->format('d F Y \a\t h:i a') ?></td>
+										<th><?= $dynamic_labels->audit_date_list ?></th>
 									<?php } ?>
+									<!--@gunjan@04072024-Add closure form question as header-->
 									<?php
-										//@gunjan@04072024-Staus background color as per nc_appropver_status column
-										if($data->is_remark_checked==1)
-										{
-											$sentForApprovalStatus = 'Sent for approval';
-											$sentForApprovalStatusbackgroundColor = '#9AB9EB';
-										}
-										//elseif($data->is_remark_checked==2)
-										else
-										{
-											$sentForApprovalStatus = 'Closed';
-											$sentForApprovalStatusbackgroundColor = '#90ee90';
-										}
-										// elseif($data->is_remark_checked==3)
-										// {
-										// 	$approveStatus = 'Reject';
-										// 	$approveStatusbackgroundColor = '#f4516c';
-										// }
-										// else{
-										// 	$approveStatus = 'Pending';
-										// 	$approveStatusbackgroundColor = '#ffc107';
-										// }
-										//@end
+									if($nc_list[0]->option_nc_form_id!='')
+									{
+										$this->db->select("fvf_main_field_name");
+										$this->db->from('form_via_form_main_fields');
+										$this->db->where('fvf_main_form_id', $nc_list[0]->option_nc_form_id);
+										$query = $this->db->get();
+										$closureFormQuestions = $query->result();
+										$questionNumRows = $query->num_rows();
+										foreach ($closureFormQuestions as $row) { ?>
+											<th><?php echo $row->fvf_main_field_name; ?></th>
+										<?php } 
+									}?>	
+									<!--@end -->
 									
-									//@gunjan@28062024-Staus background color as per is_remark_checked column
-										if($data->nc_approve_status==1)
-										{
-											$approveStatus = 'Approved';
-											$approveStatusbackgroundColor = '#90ee90';
-										}
-										elseif($data->nc_approve_status==2)
-										{
-											$approveStatus = 'Reject';
-											$approveStatusbackgroundColor = '#f4516c';
-										}
-										elseif($data->nc_approve_status==3)
-										{
-											$approveStatus = 'Return';
-											$approveStatusbackgroundColor = '#ffc107';
-										}
-										else{
-											$approveStatus = 'Pending';
-											$approveStatusbackgroundColor = '#ffc107';
-										}
-										//@end
-									?>
+									<!--@gunjan@24062024-Add status-->
+									<th>NC Closure Status</th> 
+									<th>Sent for Approval Status</th>
+									<th>Approval Status</th>
+									<!--@end -->
+								</tr>
+							</thead>
+							<tbody>
+								<?php $i=1;
+								foreach ($nc_list as $data) :  
 
-									<!--@gunjan@04072024-Add closure form answer as td-->
-									<?php $i=0;
-									for($k = 1; $k <= $questionNumRows; $k++) {
-										$details = $auditDetails1[$i];
-										if($details->answer!='') 
-										{ 
-											$ans = $details->answer;
-											if($details->fvf_main_field_type == 'Attachment')
-											{
-												$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank">View '.$details->fvf_main_field_name.'</a>';
-											}
-										} 
-										else 
-										{ 
-											$ans = ''; 
+								//@gunjan@25062024-Add is_remak_checked column on basis of main ans id
+									//$approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$data->answer_id))[0] ?? "";
+									$moduleId = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$data->fvf_main_form_id))[0] ?? "";
+									//@end 
+
+									$this->db->select("a.fvf_main_audit_id,ans.*");
+									$this->db->from('form_via_form_main_audits a');
+									$this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
+									$this->db->where('nc_id', $data->answer_id);
+									$this->db->order_by('a.fvf_main_audit_id', 'DESC');//@kiran@01092025 - NC approval detail - show latest audit submitted against NC first
+									$query = $this->db->get();
+									$auditDetails1 = $query->result(); 
+									$numRows = $query->num_rows();
+
+									// @Maulik@17062024 add status field and color based on task_status
+									$statusText = '';
+									$backgroundColor = '';
+
+									if ($data->process_cate_auditcolor != "") {
+										$backgroundColor = $data->process_cate_auditcolor;
+									} else {
+										if ($data->task_status == 1) {
+											$statusText = 'Pending';
+											$backgroundColor = '#ffc107';
+										} elseif ($data->task_status == 2) {
+											$statusText = 'Completed';
+											$backgroundColor = '#90ee90';
+										}
+									}
+
+									?>
+									<tr style="<?php 
+												if ($data->process_cate_auditcolor != "") {
+													echo "background-color: $data->process_cate_auditcolor;";
+												} else {
+													if ($data->task_status == 1) {
+														echo "background-color: #ffc107;";
+													} elseif ($data->task_status == 2) {
+														echo "background-color: #90ee90;";
+													}
+												}
+											?>color:black;">
+											<!--@gunjan@24062024-Checkbox for multiple select-->
+											<td style="background-color: <?= $backgroundColor; ?>; color: black;">
+											<?php //if($data->task_status == 2 && $data->is_remark_checked == 1 && $data->fvf_nc_approvers == 1) { ?> 
+											<?php if($data->show_checkbox == 1) { ?>
+											<input type="checkbox" class="rowCheckbox rowCheckbox_<?=$nc_form_id?>" data-nc-form-id="<?=$nc_form_id?>" name="approveAudit[]" id="approveAudit<?=$i?>" onclick="checkBox('<?=$nc_form_id?>')" value="<?php echo $data->answer_id; ?>">
+										<?php } ?>
+											<input type="hidden" name="userId" value="<?php echo $data->user_id; ?>">
+												<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
+											</td>
+										
+										<td style="background-color: <?= $backgroundColor; ?>; color: black;">
+										<?= $data->question_name ?>
+										</td>
+										<!-- @uditprajapati@13062024-Add answer column in table 
+										//@kiran@06092025 - column mismatch issue resolved -->
+
+										<?php
+										if($_SERVER['HTTP_HOST'] == HERO_URL)
+										{
+											$sectionName = $data->fvf_section_name;
+											$sectionName = explode("-", $sectionName);
+											$processNo = isset($sectionName[0])?trim($sectionName[0]):"-";
+											?>
+											<td><?=is_numeric($processNo)?$processNo:'-';?></td>
+											<?php
 										}
 										?>
-											<td>
-												<?php
-												echo $ans; 
-												?>
-											</td>
-										<?php $i++; 
-									}
-									//echo $questionNumRows;echo "<pre>";print_r($auditDetails1);
-									?>
-									<!-- @end -->
-									<!--@gunjan@25062024-Add is_remak_checked and task_status column-->
-										<td style="background-color: <?= $backgroundColor; ?>; color: black;">
-											<?= $statusText; ?>
-										</td>
-										
-										<td style="background-color: <?= $sentForApprovalStatusbackgroundColor; ?>; color: black;">
-											<?= $sentForApprovalStatus; ?>
-										</td>
 
-										<td style="background-color: <?= $approveStatusbackgroundColor; ?>; color: black;">
-											<?= $approveStatus; ?>
+										<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
+										<td>
+											<?= $data->answer ?? '' ?>
 										</td>
-									<!-- @end -->
-								</tr>
-							<?php $i++;
-						endforeach; ?>
-						</tbody>
-					</table>
-					
-					<input type="submit" value="Approve" name="action" id="approvalButton" class="btn btn-primary text-white" style="display:none;color: #fff;background-color: #00a963;border-color: #00a963;">
-					<input type="submit" value="Reject" name="action" id="rejectButton" class="btn btn-primary text-white" style="display:none;color: #fff;background-color: #f4516c;border-color: #f4516c;">
-				</form>
+										<?php } ?>
+
+										<!-- @mitesh@10022026-#AnswerRemarkColumn -->
+										<td>
+											<?= $data->answer_remark ?? ''; ?>
+										</td>
+									
+										
+										<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
+											<td><?= $data->audited_by ?></td>
+										<?php } ?>
+
+										<!-- <?php if (isset($dynamic_labels->ticket_no_list) && $dynamic_labels->ticket_no_list !== '') { ?>
+											<td><?= $data->audit_id ?></td>
+										<?php } ?> -->
+
+										<?php if (isset($dynamic_labels->audit_date_list) && $dynamic_labels->audit_date_list !== '') { ?>
+											<td><?= (new DateTime($data->audit_date))->format('d F Y \a\t h:i a') ?></td>
+										<?php } ?>
+										<?php
+											//@gunjan@04072024-Staus background color as per nc_appropver_status column
+											if($data->is_remark_checked==1)
+											{
+												$sentForApprovalStatus = 'Sent for approval';
+												$sentForApprovalStatusbackgroundColor = '#9AB9EB';
+											}
+											//elseif($data->is_remark_checked==2)
+											else
+											{
+												$sentForApprovalStatus = 'Closed';
+												$sentForApprovalStatusbackgroundColor = '#90ee90';
+											}
+											// elseif($data->is_remark_checked==3)
+											// {
+											// 	$approveStatus = 'Reject';
+											// 	$approveStatusbackgroundColor = '#f4516c';
+											// }
+											// else{
+											// 	$approveStatus = 'Pending';
+											// 	$approveStatusbackgroundColor = '#ffc107';
+											// }
+											//@end
+										
+										//@gunjan@28062024-Staus background color as per is_remark_checked column
+											if($data->nc_approve_status==1)
+											{
+												$approveStatus = 'Approved';
+												$approveStatusbackgroundColor = '#90ee90';
+											}
+											elseif($data->nc_approve_status==2)
+											{
+												$approveStatus = 'Reject';
+												$approveStatusbackgroundColor = '#f4516c';
+											}
+											elseif($data->nc_approve_status==3)
+											{
+												$approveStatus = 'Return';
+												$approveStatusbackgroundColor = '#ffc107';
+											}
+											else{
+												$approveStatus = 'Pending';
+												$approveStatusbackgroundColor = '#ffc107';
+											}
+											//@end
+										?>
+
+										<!--@gunjan@04072024-Add closure form answer as td-->
+										<?php $i=0;
+										for($k = 1; $k <= $questionNumRows; $k++) {
+											$details = $auditDetails1[$i];
+											if($details->answer!='') 
+											{ 
+												$ans = $details->answer;
+												if($details->fvf_main_field_type == 'Attachment')
+												{
+													$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank">View '.$details->fvf_main_field_name.'</a>';
+												}
+											} 
+											else 
+											{ 
+												$ans = ''; 
+											}
+											?>
+												<td>
+													<?php
+													echo $ans; 
+													?>
+												</td>
+											<?php $i++; 
+										}
+										//echo $questionNumRows;echo "<pre>";print_r($auditDetails1);
+										?>
+										<!-- @end -->
+										<!--@gunjan@25062024-Add is_remak_checked and task_status column-->
+											<td style="background-color: <?= $backgroundColor; ?>; color: black;">
+												<?= $statusText; ?>
+											</td>
+											
+											<td style="background-color: <?= $sentForApprovalStatusbackgroundColor; ?>; color: black;">
+												<?= $sentForApprovalStatus; ?>
+											</td>
+
+											<td style="background-color: <?= $approveStatusbackgroundColor; ?>; color: black;">
+												<?= $approveStatus; ?>
+											</td>
+										<!-- @end -->
+									</tr>
+								<?php $i++;
+							endforeach; ?>
+							</tbody>
+						</table>
+						
+						<input type="submit" value="Approve" name="action" id="approvalButton_<?= $nc_form_id ?>" class="btn btn-primary text-white" style="display:none;color: #fff;background-color: #00a963;border-color: #00a963;">
+						<input type="submit" value="Reject" name="action" id="rejectButton_<?= $nc_form_id ?>" class="btn btn-primary text-white" style="display:none;color: #fff;background-color: #f4516c;border-color: #f4516c;">
+					</form>
+				<?php
+				}
+				?>
 			</div>
 		</div>
 	</div>
@@ -439,36 +446,38 @@
 
 <script>
 	//$('#approveAudit').on('click', function(e) {
-	function checkBox()
+	var total=0;
+	var checked;
+	function checkBox(ncFormId)
 	{
 		//@bhavesh-25022026 Code modificaation for showing approval button
-		var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+		var visibleRows = $('.sample_1_'+ncFormId).DataTable().rows({ page: 'current' }).nodes();
 		var getCheckedBoxes = $(visibleRows)
-			.find('input.rowCheckbox')
+			.find('input.rowCheckbox_'+ncFormId)
 			.filter(':checked').length;
 
 		var visibleCheckboxes = $(visibleRows)
-									.find('input.rowCheckbox')
+									.find('input.rowCheckbox_'+ncFormId)
 									.length;
 		
 		if (visibleCheckboxes === 0) {
-			$('#selectAll').hide();
+			$('#selectAll_'+ncFormId).hide();
 		} else {
-			$('#selectAll').show();
+			$('#selectAll_'+ncFormId).show();
 		}
 		
 		if (getCheckedBoxes === 0) {
-			$('#approvalButton').hide();
-			$('#rejectButton').hide();
+			$('#approvalButton_'+ncFormId).hide();
+			$('#rejectButton_'+ncFormId).hide();
 		} else {
-			$('#approvalButton').show();
-			$('#rejectButton').show();
+			$('#approvalButton_'+ncFormId).show();
+			$('#rejectButton_'+ncFormId).show();
 		}
 
-		var total = $('input.rowCheckbox', visibleRows).length;
-		var checked = $('input.rowCheckbox:checked', visibleRows).length;
+		total = $('input.rowCheckbox_'+ncFormId, visibleRows).length;
+		checked = $('input.rowCheckbox_'+ncFormId+':checked', visibleRows).length;
 
-		$('#selectAll').prop('checked', total > 0 && total === checked);
+		$('#selectAll_'+ncFormId).prop('checked', total > 0 && total === checked);
 		//@bhavesh-25022026 End Code modificaation for showing approval button
 
 		// $('#approvalButton').show();
@@ -554,9 +563,10 @@
 <!-- @Maulik@12062024 - Tabular view -->
 <script>
 	//@bhavesh-24022026 Select all option provide to approve audit
-	$('#selectAll').click(function() {
-		$('.rowCheckbox').prop('checked', this.checked);
-		checkBox();
+	$('.selectAllCheckbox').click(function() {
+		var ncFormId = $(this).data('nc-form-id');
+		$('.rowCheckbox_'+ncFormId).prop('checked', this.checked);
+		checkBox(ncFormId);
 	});
 	$(document).ready(function() {
 		var url = new URL(window.location.href);
@@ -606,55 +616,60 @@
 		});
 
 		//@bhavesh-24022026 Table column freeze and redesign
-		var table = $('#sample_1').DataTable({
-			order: [],
-			dom: 'lBfrtip',
-			pageLength: 100,
-			lengthChange: false,
-			ordering: false,
-			scrollX: true,
-			scrollY: 400,
-			scrollCollapse: true,
-			autoWidth: false,
-			fixedColumns: {
-				left: 2
-			},
-			columnDefs: [
-				{ 
-					//width: "200px", 
-					targets: [1],
-					createdCell: function (td) {
-						$(td).css({
-							"min-width": "200px",
-							"max-width": "200px",
-							"width": "200px"
-						});
+		var table;
+		var ncFormId;
+		$(".nclist_datatable").each(function(){
+			ncFormId = $(this).data('nc-form-id');
+			table = $(this).DataTable({
+				order: [],
+				dom: 'lBfrtip',
+				pageLength: 100,
+				lengthChange: false,
+				ordering: false,
+				scrollX: true,
+				scrollY: 400,
+				scrollCollapse: true,
+				autoWidth: false,
+				fixedColumns: {
+					left: 2
+				},
+				columnDefs: [
+					{ 
+						//width: "200px", 
+						targets: [1],
+						createdCell: function (td) {
+							// $(td).css({
+							// 	"min-width": "200px",
+							// 	"max-width": "200px",
+							// 	"width": "200px"
+							// });
+						}
 					}
-				}
-				<?php if($_SERVER['HTTP_HOST'] != HERO_URL): ?>
-				,{ 
-					//width: "200px", 
-					targets: [2],
-					createdCell: function (td) {
-						$(td).css({
-							"min-width": "200px",
-							"max-width": "200px",
-							"width": "200px"
-						});
+					<?php if($_SERVER['HTTP_HOST'] != HERO_URL): ?>
+					,{ 
+						//width: "200px", 
+						targets: [2],
+						createdCell: function (td) {
+							$(td).css({
+								"min-width": "200px",
+								"max-width": "200px",
+								"width": "200px"
+							});
+						}
 					}
-				}
-				<?php endif; ?>
-			]
-		});
+					<?php endif; ?>
+				]
+			});
 
-		table.columns.adjust();
+			table.columns.adjust();
 
-		// Run on load
-		checkBox();
+			// Run on load
+			checkBox(ncFormId);
 
-		// Run on pagination / search / filter
-		table.on('draw', function () {
-			checkBox();
+			// Run on pagination / search / filter
+			table.on('draw', function () {
+				checkBox(ncFormId);
+			});
 		});
 		//@bhavesh-24022026 End Table column freeze and redesign
 	});

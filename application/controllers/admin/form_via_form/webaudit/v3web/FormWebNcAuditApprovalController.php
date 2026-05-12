@@ -146,6 +146,9 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-sentforapproval-list?audit_id={$audit_id}&user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset={$offset}&filter_status={$filter_status}&pagelimit={$pagelimit}";
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
 
+        // echo "<pre>";
+        // print_r($data);
+        // die;
 
         //@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
         $dynamicButton = false;
@@ -180,9 +183,21 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         }
         //end@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
 
+        $grouped = [];
+        foreach ($data->Root as $row) {
+            if($row->option_nc_form_id)
+            {
+                $grouped[$row->option_nc_form_id][] = $row;
+            }
+            else
+            {
+                $grouped['normal_nc'][] = $row;
+            }
+        }
 
         $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_approval_detail', [
             'nc_list' => $data->Root,
+            'grouped' => $grouped,
             'offset' => $data->offset,
             'is_more_data' => $data->is_more_data,
             'activebtn' => 'nc-list',
