@@ -701,7 +701,8 @@ if ($mainform_data->is_secondary == 1) {
         {
             $("#link_pqcs").select2({
                 placeholder:' Select PQCS',
-                allowClear: true
+                allowClear: true,
+                closeOnSelect: false
             });
         }
 
