@@ -702,7 +702,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
-        $data['show_save_as_draft'] = $is_open_url ? false : true; //@mitesh@24042027 - To hide show save as draft button on question list
+        $data['show_save_as_draft'] = $is_open_url ? false : $other_data->show_save_as_draft_button; //@mitesh@24042027 - To hide show save as draft button on question list
+        $data['show_cancel_button'] = $is_open_url ? false : $other_data->show_cancel_button; // @mitesh@08052026#AuditScreenSettings
         // if ($linked_mainaudit_id || $nc_id) {
         //     $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
         // } //@mitesh@06052026#SaveAsDraftInSecondaryForm - Code commented
@@ -722,7 +723,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         // start@Mitesh05052025#FeatureAuditEdit
-        $data['show_clear_btn'] = $is_open_url ? false : true;
+        $data['show_clear_btn'] = $is_open_url ? false : $other_data->show_clear_button; // @mitesh@08052026#AuditScreenSettings;
         if($is_audit_edit == 1)
         {
             $data['show_save_as_draft'] = false;//To Hide save as draft btn in case of audit edit
@@ -907,7 +908,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         //@mitesh@10042026#preview-all-sections
-        $showPreviewButton = true;
+        $showPreviewButton = $other_data->show_preview_button;
+        $data['submit_button_label'] = $other_data->submit_button_label;
+        $data['save_as_draft_button_label'] = $other_data->save_as_draft_button_label;
         
         if($fvf_main_audit_id)
         {

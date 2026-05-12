@@ -4027,5 +4027,8 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
 // end@nilesh
+// @mitesh@08052026#AuditScreenSettings
+$route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiController/checksheetSettingStore";
+//end@mitesh@08052026#AuditScreenSettings
 ?>
 

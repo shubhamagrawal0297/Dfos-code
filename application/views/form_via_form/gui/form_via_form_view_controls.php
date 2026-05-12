@@ -34,6 +34,62 @@ $this->load->view("layout/header");
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
+
+    .ml-23{
+        margin-left:23px;
+    }
+    
+</style>
+<style id="n33qv4">
+    /* @mitesh@08052026#AuditScreenSettings */
+    .custom-switch{
+        position: relative;
+        display: inline-block;
+        width: 54px;
+        height: 28px;
+    }
+
+    .custom-switch input{
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .switch-slider{
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #dcdcdc;
+        transition: .3s;
+        border-radius: 34px;
+    }
+
+    .switch-slider:before{
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .3s;
+        border-radius: 50%;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .custom-switch input:checked + .switch-slider{
+        background-color: #5867dd;
+    }
+
+    .custom-switch input:checked + .switch-slider:before{
+        transform: translateX(26px);
+    }
+    .box-radius{
+        border:1px solid #e2e5ec;border-radius:10px;background:#fafafa;
+    }
+    .input-border{
+        border:1px solid #e2e5ec;background:#fafafa;gap:20px;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
@@ -344,7 +400,7 @@ $this->load->view("layout/header");
                 </div>
                 <div class="modal-body">
                     <form method="post"
-                        action="<?= site_url('admin/form_via_form/FormViaFormGuiController/checksheetSettingStore'); ?>">
+                        action="<?= site_url('admin/save-checksheet-setting'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
@@ -354,43 +410,130 @@ $this->load->view("layout/header");
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="form-group m-form__group">
-                                        <label class="form-label" style="margin-right:15px;"></label>
-                                        <div class="m-radio-inline" style="margin-left:15px;">
-                                            <b> Checksheet Style : &nbsp;</b>
-                                            <label class="m-radio">
+                                        <label class="font-weight-bold mb-3 d-block" style="font-size:16px;">
+                                            Checksheet Style
+                                        </label>
+                                        <div class="d-flex flex-wrap align-items-center checksheet-style-wrapper p-3 box-radius">
+                                            <label class="m-radio checksheet-style-card">
                                                 <input type="radio" name="fvf_main_form_style" value="1"
                                                     <?= (!empty($fvf_main_form_style) && $fvf_main_form_style == '1' ? 'checked' : ''); ?>>
-                                                Style-1
+                                                <div class="style-box">
+                                                    <span class="style-title">Style-1</span>
+                                                    <!-- <small>Standard Layout</small> -->
+                                                </div>
                                                 <span></span>
                                             </label>
-                                            <label class="m-radio">
+
+                                            <label class="m-radio checksheet-style-card ml-23">
                                                 <input type="radio" name="fvf_main_form_style" value="2"
                                                     <?= (isset($fvf_main_form_style) && $fvf_main_form_style == '2' ? 'checked' : ''); ?>>
-                                                Style-2
+                                                
+                                                <div class="style-box">
+                                                    <span class="style-title">Style-2</span>
+                                                    <!-- <small>Compact View</small> -->
+                                                </div>
+
                                                 <span></span>
                                             </label>
-                                            <label class="m-radio">
+
+                                            <label class="m-radio checksheet-style-card ml-23">
                                                 <input type="radio" name="fvf_main_form_style" value="3"
                                                     <?= (isset($fvf_main_form_style) && $fvf_main_form_style == '3' ? 'checked' : ''); ?>>
-                                                Style-3
+                                                
+                                                <div class="style-box">
+                                                    <span class="style-title">Style-3</span>
+                                                    <!-- <small>Advanced Layout</small> -->
+                                                </div>
+
                                                 <span></span>
                                             </label>
-                                            <?php
-                                            if ($is_secondary == 0) {
-                                                //@mitesh@06012026#SecondaryFormCheckSheetStyle
-                                                ?>
-                                                <label class="m-radio">
+
+                                            <?php if ($is_secondary == 0) { ?>
+                                                <label class="m-radio checksheet-style-card ml-23">
                                                     <input type="radio" name="fvf_main_form_style" value="4"
                                                         <?= (isset($fvf_main_form_style) && $fvf_main_form_style == '4' ? 'checked' : ''); ?>>
-                                                    Style-4 (Desktop View)
+                                                    
+                                                    <div class="style-box">
+                                                        <span class="style-title">Style-4</span>
+                                                        <small>(Desktop View)</small>
+                                                    </div>
+
                                                     <span></span>
                                                 </label>
-                                                <?php
-                                            }
-                                            ?>
+                                            <?php } ?>
                                         </div>
                                     </div>
+                                </div>
 
+                                <!-- @mitesh@08052026#AuditScreenSettings -->
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group">
+                                        <label class="font-weight-bold mb-3 d-block" style="font-size:16px;">
+                                            <!-- Audit Submission Screen -->
+                                        </label>
+                                        <div class="d-flex align-items-center justify-content-between checksheet-style-wrapper p-3 box-radius">
+                                            <label class="mb-0 font-weight-bold" style="font-size:15px;">
+                                                Show Preview Button
+                                            </label>
+                                            <label class="custom-switch mb-0">
+                                                <input type="checkbox" name="show_preview_button" value="1"
+                                                    <?= ($show_preview_button == 1 ? 'checked' : ''); ?>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between checksheet-style-wrapper p-3 box-radius mt-2">
+                                            <label class="mb-0 font-weight-bold" style="font-size:15px;">
+                                                Show Save As Draft Button
+                                            </label>
+                                            <label class="custom-switch mb-0">
+                                                <input type="checkbox" name="show_save_as_draft_button" value="1"
+                                                    <?= ($show_save_as_draft_button == 1 ? 'checked' : ''); ?>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between checksheet-style-wrapper p-3 box-radius mt-2">
+                                            <label class="mb-0 font-weight-bold" style="font-size:15px;">
+                                                Show Clear Button
+                                            </label>
+                                            <label class="custom-switch mb-0">
+                                                <input type="checkbox" name="show_clear_button" value="1"
+                                                    <?= ($show_clear_button == 1 ? 'checked' : ''); ?>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between checksheet-style-wrapper p-3 box-radius mt-2">
+                                            <label class="mb-0 font-weight-bold" style="font-size:15px;">
+                                                Show Cancel Button
+                                            </label>
+                                            <label class="custom-switch mb-0">
+                                                <input type="checkbox" name="show_cancel_button" value="1"
+                                                    <?= ($show_cancel_button == 1 ? 'checked' : ''); ?>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between checksheet-style-wrapper p-3 box-radius mt-2 input-border">
+                                            <label class="mb-0 font-weight-bold" style="font-size:15px;min-width:180px;">
+                                                Submit Button Label
+                                            </label>
+                                            <input type="text"
+                                                class="form-control"
+                                                name="submit_button_label"
+                                                placeholder="Submit"
+                                                value="<?= !empty($submit_button_label) ? $submit_button_label : 'Submit'; ?>"
+                                                style="max-width:300px;height:42px;border-radius:8px;">
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between checksheet-style-wrapper p-3 box-radius mt-2 input-border">
+                                            <label class="mb-0 font-weight-bold" style="font-size:15px;min-width:180px;">
+                                                Save as Draft Button Label
+                                            </label>
+                                            <input type="text"
+                                                class="form-control"
+                                                name="save_as_draft_button_label"
+                                                placeholder="Save as draft"
+                                                value="<?= !empty($save_as_draft_button_label) ? $save_as_draft_button_label : 'Save as draft'; ?>"
+                                                style="max-width:300px;height:42px;border-radius:8px;">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -432,7 +575,7 @@ $this->load->view("layout/header");
                     </button>
                 </div>
                 <div class="modal-body pb-0">
-                    <div class="m-portlet__body">
+                    <div class="m-portlet__body p-4">
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group m-form__group ">
