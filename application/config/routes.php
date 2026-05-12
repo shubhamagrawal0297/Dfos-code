@@ -2834,11 +2834,8 @@ $route['api/v1/material/materialRequirement'] = 'api/v1/MaterialSKUController/ma
 //Schedule New api
 $route['api/v2/formviaform/schedule/list/new'] = "api/v2/FormViaFormScheduleControllerApi/scheduleListNew";
 
-
-
 //Form via via mould 
 $route['microservice/formviaform/testing'] = "microservice/FormViaFormModulePlanningController/transposeDetailsForMouldDataPlanning";
-
 
 /*Rework type total record report*/
 $route['admin/formviaform/report/material-rework-total-report'] = 'admin/form_via_form/FormViaFormReportController/materialReworkTotalReport';
@@ -4020,10 +4017,14 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
 // end@nilesh
-// @Nilesh@28042026##-service ticket user list api
+// @Nilesh@28042026##-service ticket api list,acknowledgement,closure,feedback,reopen,severity,category,user list
 $route['api/v2/service/ticket/user/list'] = 'api/v2/ServiceTicketApiController/serviceTicketUsers';
 $route['api/v2/service/ticket/severity/list'] = 'api/v2/ServiceTicketApiController/serviceSeverity';
 $route['api/v2/service/ticket/severity/category/list'] = 'api/v2/ServiceTicketApiController/serviceSeverityCategory';
+$route['api/v2/service/ticket/acknowledgement'] = 'api/v2/ServiceTicketApiController/serviceTicketAcknowledgement';
+$route['api/v2/service/ticket/closure'] = 'api/v2/ServiceTicketApiController/serviceTicketClosure';
+$route['api/v2/service/ticket/feedback/share'] = 'api/v2/ServiceTicketApiController/serviceTicketFeedback';
+$route['api/v2/service/ticket/reopen'] = 'api/v2/ServiceTicketApiController/serviceTicketReopen';
 // end
 ?>
 
