@@ -245,16 +245,36 @@
 							if(($answer_data->fvf_main_field_type == "no_answer_type" && $answer_data->answer_image) || $answer_data->fvf_main_field_type == "MultipleImage"):
 
 								if($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer){
+									// echo "<pre>"; print_r($answer_data->answer); echo "</pre>";
 									$hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer,$value->created_at);
+									// @Nilesh@12052026## if answer is multiple image type then answer column will store image name instead of image path, so we need to get image path using image name and created date
+									$images = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+									$attach_urls = array();
+									foreach ($images as $value_v) {
+										$a_url = $this->ImageUpload->getAnswerImageUrl($value_v, $value->created_at);
+										if (!empty($a_url)) {
+											$attach_urls[] = '<img onclick="showDetails(\'' . $a_url . '\')" src="' . $a_url . '" alt="'.$value_v.'" style="width:70px; height:70px; margin-right:5px;">';
+										}
+									}
+									if(!empty($attach_urls)){
+										echo implode(', ', $attach_urls);
+									}
+									// end@Nilesh
 								}else{
 									$hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer_image,$value->created_at);
+									if($hideq_imgurl){ ?>
+										<img onclick="showDetails('<?=$hideq_imgurl;?>')" src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
+										<strong style="word-break: break-word;">
+											<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+										</strong>
+									<?php }
 								}
 
 								if($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer ||  $answer_data->answer_image)): ?>
-								<img src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
+								<!-- <img src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
 								<strong style="word-break: break-word;">
 									<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
-								</strong>
+								</strong> -->
 								<?php endif;?>
 
 								<?php else: ?>
