@@ -246,7 +246,7 @@
 
 								if($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer){
 									// echo "<pre>"; print_r($answer_data->answer); echo "</pre>";
-									$hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer,$value->created_at);
+									// $hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer,$value->created_at);
 									// @Nilesh@12052026## if answer is multiple image type then answer column will store image name instead of image path, so we need to get image path using image name and created date
 									$images = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
 									$attach_urls = array();
@@ -270,6 +270,7 @@
 									<?php }
 								}
 
+								// @Nilesh@12052026##if multiple image type not working image view like this 
 								if($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer ||  $answer_data->answer_image)): ?>
 								<!-- <img src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
 								<strong style="word-break: break-word;">
