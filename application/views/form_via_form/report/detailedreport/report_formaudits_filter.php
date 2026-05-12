@@ -213,13 +213,15 @@
 					
 					$array_answer = array("fvf_main_audit_id"=>$value->fvf_main_audit_id,"question_id"=>$value_q->fvf_main_field_id);
 					$multiAnswers = $this->FormViaFormReportModel->detailedReportFormAuditAnswersNew($array_answer);
-					// print_r($multiAnswers);
+					// echo "<pre>"; print_r($multiAnswers);
 
 				?>
 					<td>
 						<?php 
 
 						foreach ($multiAnswers as $keyAns => $answer_data) :
+
+							// print_r($answer_data);
 
 							if($value_q->is_rpn_question && $answer_data->answer){
 								$rpn_array[] = $answer_data->answer;
@@ -257,7 +259,7 @@
 
 								<?php else: ?>
 									
-									<?php if(count($answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
+									<?php if(count((array)$answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
 									?>
 
 									<?php 
@@ -266,7 +268,23 @@
 									?>
 										<span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span>
 									<?php else:?>
-										<?=$answer_data ? $answer_data->answer : "";?>
+										<?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
+											<?php 
+												$answer_attachmentar = array();
+												if ($answer_data->answer) :
+													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													foreach ($images_ans_attch as $valueans_attch) {
+														$a_url = $this->ImageUpload->getAnswerImageUrl($valueans_attch, $value->created_at);
+														if (!empty($a_url)) {
+															$answer_attachmentar[] = $a_url;
+														}
+													}
+												endif;	
+												echo "<pre>";print_r($answer_attachmentar);
+											?>
+										<?php else: ?>
+											<?=$answer_data ? $answer_data->answer : "";?> 
+										<?php endif;?>
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>
@@ -558,7 +576,7 @@
 
 								<?php else: ?>
 									
-									<?php if(count($answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
+									<?php if(count((array)$answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
 									?>
 
 									<?php 
@@ -674,7 +692,7 @@
 
 								<?php else: ?>
 									
-									<?php if(count($answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
+									<?php if(count((array)$answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
 									?>
 
 									<?php 
