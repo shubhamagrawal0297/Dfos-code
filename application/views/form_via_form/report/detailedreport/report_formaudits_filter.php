@@ -268,6 +268,7 @@
 									?>
 										<span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span>
 									<?php else:?>
+										<!-- @Nilesh@12052026##attachment must be downloaded -->
 										<?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
 											<?php 
 												$answer_attachmentar = array();
@@ -287,6 +288,7 @@
 										<?php else: ?>
 											<?=$answer_data ? $answer_data->answer : "";?> 
 										<?php endif;?>
+										<!-- @Nilesh@end -->
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>
@@ -588,7 +590,27 @@
 										<!-- <span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span> -->
 										<?=$answer_data ? $answer_data->answer : "";?>
 									<?php else:?>
-										<?=$answer_data ? $answer_data->answer : "";?>
+										<!-- @Nilesh@12052026##attachment must be downloaded -->
+										 <?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
+											<?php 
+												$answer_attachmentar = array();
+												if ($answer_data->answer) :
+													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													foreach ($images_ans_attch as $valueans_attch) {
+														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
+														if(file_exists($attach_url)){
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+														}
+													}
+												endif;	
+												if(!empty($answer_attachmentar)){
+													echo implode(', ', $answer_attachmentar);
+												}
+											?>
+										<?php else: ?>
+											<?=$answer_data ? $answer_data->answer : "";?> 
+										<?php endif;?>
+										<!-- end@Nilesh -->
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>
@@ -704,7 +726,27 @@
 										<!-- <span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span> -->
 										<?=$answer_data ? $answer_data->answer : "";?>
 									<?php else:?>
-										<?=$answer_data ? $answer_data->answer : "";?>
+										<!-- @Nilesh@12052026##attachment must be downloaded -->
+										<?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
+											<?php 
+												$answer_attachmentar = array();
+												if ($answer_data->answer) :
+													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													foreach ($images_ans_attch as $valueans_attch) {
+														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
+														if(file_exists($attach_url)){
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+														}
+													}
+												endif;	
+												if(!empty($answer_attachmentar)){
+													echo implode(', ', $answer_attachmentar);
+												}
+											?>
+										<?php else: ?>
+											<?=$answer_data ? $answer_data->answer : "";?> 
+										<?php endif;?>
+										<!-- end@Nilesh -->
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>
