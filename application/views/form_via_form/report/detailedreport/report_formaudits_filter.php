@@ -273,11 +273,16 @@
 												$answer_attachmentar = array();
 												if ($answer_data->answer) :
 													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													echo "<pre>";print_r($images_ans_attch);
 													foreach ($images_ans_attch as $valueans_attch) {
-														$a_url = $this->ImageUpload->getAnswerImageUrl($valueans_attch, $value->created_at);
-														if (!empty($a_url)) {
-															$answer_attachmentar[] = $a_url;
-														}
+
+														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
+														$answer_attachmentar[] = file_exists($attach_url) ?  site_url() . $attach_url : "";
+
+														// $a_url = $this->ImageUpload->getAnswerImageUrl($valueans_attch, $value->created_at);
+														// if (!empty($a_url)) {
+														// 	$answer_attachmentar[] = $a_url;
+														// }
 													}
 												endif;	
 												echo "<pre>";print_r($answer_attachmentar);
