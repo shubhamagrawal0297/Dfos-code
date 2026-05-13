@@ -737,8 +737,9 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         // $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array(),"category_name","ASC");
-        $severity_category_list = $this->db->query("SELECT sc.category_id,sc.category_name,sv.severity_id,sv.severity_name FROM service_ticket_severity_category AS sc JOIN service_ticket_severity AS sv ON sv.severity_id = sc.severity_id WHERE sc.deleted_at = '0000-00-00 00:00:00' AND sv.deleted_at = '0000-00-00 00:00:00' ORDER BY sc.category_name")->result() ?? [];
+        // $severity_category_list = $this->db->query("SELECT sc.category_id,sc.category_name,sv.severity_id,sv.severity_name FROM service_ticket_severity_category AS sc JOIN service_ticket_severity AS sv ON sv.severity_id = sc.severity_id WHERE sc.deleted_at = '0000-00-00 00:00:00' AND sv.deleted_at = '0000-00-00 00:00:00' ORDER BY sc.category_name")->result() ?? [];
 
+        $severity_category_list = $this->ServiceTicketModel->getSeverityCategoryList();
 
         if (count($severity_category_list) == 0) {
             $status = "error";
