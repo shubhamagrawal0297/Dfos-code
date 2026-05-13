@@ -10,10 +10,12 @@ class TicketController extends CI_Controller
         $this->load->model('CommonConnectionModel');
         $this->load->model('ModuleModel');
         $this->load->model('ImageUpload');// @maulik@25-11-2024 - ## raise ticket ui changes
+        $this->load->model('ServiceTicketModel');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
         }
+
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->user_name = $this->session->userdata("is_user_logged_in")['USER_NAME']; //@maulik@30102024 - ## raise ticket new changes
@@ -36,19 +38,10 @@ class TicketController extends CI_Controller
 
         $data['user_list'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username,user_role",array('deleted_at'=>'0000-00-00 00:00:00','user_status'=> 0 , 'user_role NOT IN (1,2)' => NULL));
 
-        // echo $this->db->last_query();
-        // echo '<pre>';print_r($data['user_list']);exit;
-
-        // module list #vipin@18Jan2023 // @maulik@20/12/2024 - ## commented
-        // $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
-        // $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-
         // @maulik@30102024 - ## raise ticket new changes
         $data['username'] = $this->user_name;
 
-        $data['severity_category'] = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","*",array(),"category_id","ASC");
-
-        // echo '<pre>';print_r($data['severity_category']);exit;
+        $data['severity_category'] = $this->ServiceTicketModel->getSeverityCategoryList();
         $this->load->view('raise_ticket/add_service_ticket', $data);
     }
 

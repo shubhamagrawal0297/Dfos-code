@@ -621,6 +621,23 @@ Class ServiceTicketModel extends CI_Model
 		return $data;
 		
 	}
+	// @Nilesh@13052026##get list of severity category for dropdown in raise ticket form
+	public function getSeverityCategoryList(){
+		$this->db->select("sc.category_id,sc.category_name,sv.severity_id,sv.severity_name");
+		$this->db->from("service_ticket_severity_category AS sc");
+		$this->db->join("service_ticket_severity AS sv","sv.severity_id = sc.severity_id");
+		$this->db->where("sc.deleted_at","0000-00-00 00:00:00");
+		$this->db->where("sv.deleted_at","0000-00-00 00:00:00");
+		$this->db->order_by("(sc.category_name = 'Others') ASC");
+		$this->db->order_by("sc.severity_id", "DESC");
+		$this->db->order_by("sc.category_name", "ASC");
+		$res = $this->db->get();
+		if(!$res->num_rows() > 0){
+			return array();
+		}
+		return $res->result();
+	}
+	// @end@Nilesh
 }
 
 ?>
