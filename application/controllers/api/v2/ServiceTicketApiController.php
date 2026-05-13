@@ -14,14 +14,15 @@ class ServiceTicketApiController extends REST_Controller
         $this->load->model('ServiceTicketModel');
         $techfiles = array();
         // shor all error and warning for this controller
-        error_reporting(0);
+        // error_reporting(0);
+        // ini_set('display_errors', 1);
     }
 
     // // @maulik@20122024 ## raise ticket ajax pagination
     public function serviceTickets_get()
     {
         $user_id = trim($this->input->get("user_id"));
-        $start = $this->input->get("start");
+        $offset = $this->input->get("offset");
         $length = $this->input->get("length");
         $search = trim($this->input->get("search"));
 
@@ -61,8 +62,12 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "offset" => is_numeric($offset) ? (int)$offset : 0, "length" => is_numeric($length) ? (int)$length : 20, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
+
+        // $tickets_data = isset($tickets['ticket_data']) ? $tickets['ticket_data'] : [];
+
+        // echo '<pre>';print_r($tickets['recordsTotal']);exit;
 
         if (count($tickets) == 0) {
             $status = "error";
@@ -71,12 +76,15 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
+        $is_more_data = count($tickets) === $arg['length'];
+        $offset = $is_more_data ? count($tickets) + (int) $offset : $offset;
+
         $status = "success";
         $message = "Record listed";
         // $techfiles = isset($tickets['ticket_data'])?$tickets['ticket_data']:[]; //@mitesh@30122024 - Fix the responce key, as Maulik has changed the model response so.
         $techfiles = $tickets; //@maulik@06012025 - Need to also get counts for pagination.
 
-        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message,'is_more_data' => $is_more_data,'offset' => $offset, 'Root' => $techfiles), 200);
     }
 
     public function serviceTickets_get20122024()
@@ -728,8 +736,9 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array(),"category_id","ASC");
-        // array("severity_id" => $severity_id)
+        // $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array(),"category_name","ASC");
+        $severity_category_list = $this->db->query("SELECT sc.category_id,sc.category_name,sv.severity_id,sv.severity_name FROM service_ticket_severity_category AS sc JOIN service_ticket_severity AS sv ON sv.severity_id = sc.severity_id WHERE sc.deleted_at = '0000-00-00 00:00:00' AND sv.deleted_at = '0000-00-00 00:00:00' ORDER BY sc.category_name")->result() ?? [];
+
 
         if (count($severity_category_list) == 0) {
             $status = "error";

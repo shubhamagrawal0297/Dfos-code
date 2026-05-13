@@ -168,10 +168,13 @@ Class ServiceTicketModel extends CI_Model
 		// Apply pagination
 		if (isset($arg['start']) && isset($arg['length']) && $arg['platform_type'] == 1) {
 			$this->db->limit($arg['length'], $arg['start']);
+		}else{
+			if(isset($arg['offset'])){
+				$this->db->limit(20, $arg['offset']); // Default limit for non-web platforms
+			}
 		}
 		// end
 		$this->db->order_by("st.updated_at","desc");
-		// echo '<pre>';print_r($this->db->last_query());exit;
 		$res = $this->db->get();
 		if(!$res->num_rows() > 0){
 			return array();
