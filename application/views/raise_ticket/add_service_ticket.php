@@ -176,7 +176,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     Contact Number
                                 </label>
                                 <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()">
+                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()" placeholder="Contact Number">
                                 <div id="contactNoError" class="error"></div>
                             </div>
                         </div>
@@ -220,10 +220,17 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <select class="form-control m-input" id="category_id" name="category_id" required >  
                                     <option value="">Select category</option>
                                     <?php foreach($severity_category as $value){ ?>
-                                        <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_id;?>" ><?=$value->category_name?></option>
+                                        <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_name;?>" ><?=$value->category_name?></option>
                                     <?php } ?>
                                 </select>
-                                <input type="hidden" name="severity_id" id="hidden_severity_id">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="example-text-input" class="form-label">
+                                    Severity<span id="alert">*</span>
+                                </label>
+                                <input type="text" name="severity" id="severity_input" class="form-control m-input" placeholder="Severity" readonly>
                             </div>
                         </div>
                         
@@ -232,7 +239,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <label for="example-text-input" class="form-label">
                                     Subject<span id="alert">*</span>
                                 </label>
-                                <input type="text" name="subject" required class="form-control m-input">
+                                <input type="text" name="subject" required class="form-control m-input" placeholder="Subject" >
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -240,7 +247,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <label for="example-text-input" class="form-label">
                                     Description<span id="alert">*</span>
                                 </label>
-                                <textarea name="description" class="form-control m-input" rows="3" required></textarea>
+                                <textarea name="description" class="form-control m-input" rows="3" required placeholder="Description"></textarea>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -570,7 +577,7 @@ $this->load->view("layout/image_preview");
         placeholder:"Select severity"
     });
 
-    $("#category").select2({
+    $("#category_id").select2({
         placeholder:"Select category"
     });
     
@@ -1049,7 +1056,7 @@ function resetForm() {
             var severity = $(this).find(':selected').data('severity');
             
             // Update the hidden input
-            $('#hidden_severity_id').val(severity);
+            $('#severity_input').val(severity);
         });
         // end@nilesh
     });
