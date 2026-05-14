@@ -4022,7 +4022,7 @@ $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlannin
 // end@nilesh
 
 //@bhavesh@14052026 - SJOT user forcefully login based on token
-$route['admin/external-url-login-verify'] = 'api/v1/UserController/externalUrlLoginVerify';
+$route['api/v1/external-url-login-verify'] = 'api/v1/UserController/externalUrlLoginVerify';
 //end@bhavesh
 
 ?>
