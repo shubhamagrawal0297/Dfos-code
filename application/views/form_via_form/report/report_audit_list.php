@@ -598,7 +598,14 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         }
 
                         html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"><img src="<?= site_url(); ?>assets/image_used/robot.png?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Bot Retrigger </a>`;
-
+                        <?php
+                        //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+                        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'mitesh')) {
+                        ?>
+                        html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/get-forms/${detail.fvf_main_audit_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Reassign Users" rel="${detail.user_id}" class="logHistoryBtn"> Change User </a>`;
+                        <?php
+                        }
+                        ?>
                         return '\
                             <div class="dropdown">\
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
