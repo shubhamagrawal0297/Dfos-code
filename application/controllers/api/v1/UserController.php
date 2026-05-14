@@ -2114,4 +2114,47 @@ class UserController extends REST_Controller
         echo json_encode(['hasAccess' => $can_access_dfos_chat_ai]);
     }
     
+    // from iframe url we pass token in encryption format and send email to link server
+    public function externalUrlLoginVerify_post(){
+        $token = trim($this->input->post('token', TRUE));
+
+        if (empty($token)) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid token.'
+            ], 200);
+        }
+
+        $decryptedUserId = $this->Sitefunction->decrypt($token);
+        if (!$decryptedUserId) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid token.'
+            ], 200);
+        }
+
+        $user = $this->db->select('user_id, firstname, lastname', 'email')
+            ->from('users')
+            ->where('Authorization', $decryptedUserId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+
+        if (!$user) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'User not found.'
+            ], 200);
+        }
+
+        $status = "success";
+        $message = "User verification successful.";
+        $techfiles = (object) [
+            'user_id' => $user->user_id,
+            'firstname' => $user->firstname,
+            'lastname' => $user->lastname,
+            'email' => $user->email
+        ];
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
 }
