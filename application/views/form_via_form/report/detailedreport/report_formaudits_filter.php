@@ -44,6 +44,13 @@
 	    background: #1e3e9e;
 	    color: #fff;
 	}
+	.image-cell
+	{
+		display: flex;
+		align-items: center;
+		max-width: 300px !important;
+		overflow: scroll !important;
+	}
 
 </style>
 <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
@@ -250,11 +257,15 @@
 									// @Nilesh@12052026## if answer is multiple image type then answer column will store image name instead of image path, so we need to get image path using image name and created date
 									$images = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
 									$attach_urls = array();
-									foreach ($images as $value_v) {
-										$a_url = $this->ImageUpload->getAnswerImageUrl($value_v, $value->created_at);
-										if (!empty($a_url)) {
-											$attach_urls[] = '<img onclick="showDetails(\'' . $a_url . '\')" src="' . $a_url . '" alt="'.$value_v.'" style="width:70px; height:70px; margin-right:5px;">';
+									if(count($images) > 0){
+										$attach_urls[] = "<div class='image-cell'>";
+										foreach ($images as $value_v) {
+											$a_url = $this->ImageUpload->getAnswerImageUrl($value_v, $value->created_at);
+											if (!empty($a_url)) {
+												$attach_urls[] = '<img onclick="showDetails(\'' . $a_url . '\')" src="' . $a_url . '" alt="'.$value_v.'" style="width:70px; height:70px; margin-right:5px;">';
+											}
 										}
+										$attach_urls[] = "</div>";
 									}
 									if(!empty($attach_urls)){
 										echo implode(', ', $attach_urls);
