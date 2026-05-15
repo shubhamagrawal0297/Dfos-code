@@ -2125,7 +2125,7 @@ class UserController extends REST_Controller
             ], 200);
         }
 
-        $decryptedUserId = $this->Sitefunction->decrypt($token);
+        $decryptedUserId = $token;
         if (!$decryptedUserId) {
             return $this->response([
                 'status' => 'error',

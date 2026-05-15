@@ -129,7 +129,20 @@
                 </div>
                 <div class="m-portlet__body  m-portlet__body--no-padding" style="margin:0;overflow: hidden;">
                     <!-- @bhavesh@14052026 - SJOT user forcefully login based on token -->
-                    <iframe id="iframe" src="<?=$active_dashboard->url.'?token='.$encryptedUser ?? '';?>" style="    margin: -2px; width: 100%;" width="100%" height="<?=$active_dashboard->height ?? '100%';?>" ></iframe>
+                    <?php
+                    // Parse the URL to get its components
+                    $parsed_url = parse_url($active_dashboard->url ?? '');
+                    
+                    // Check if a query string already exists
+                    if (isset($parsed_url['query'])) {
+                        // If it exists, append using '&'
+                        $dasUrl = $active_dashboard->url . '&token=' . urlencode($encryptedUser ?? '');
+                    } else {
+                        // If it doesn't exist, append using '?'
+                        $dasUrl = $active_dashboard->url . '?token=' . urlencode($encryptedUser ?? '');
+                    }
+                    ?>
+                    <iframe id="iframe" src="<?=$dasUrl;?>" style="    margin: -2px; width: 100%;" width="100%" height="<?=$active_dashboard->height ?? '100%';?>" ></iframe>
                 </div>
             </div>
         </div>
