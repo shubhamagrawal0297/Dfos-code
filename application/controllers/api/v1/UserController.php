@@ -2133,7 +2133,7 @@ class UserController extends REST_Controller
             ], 200);
         }
 
-        $user = $this->db->select('user_id, firstname, lastname', 'email')
+        $user = $this->db->select('user_id, firstname, lastname, email')
             ->from('users')
             ->where('Authorization', $decryptedUserId)
             ->where('deleted_at', '0000-00-00 00:00:00')
