@@ -583,6 +583,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         // end
 
+        // @Nilesh@15052026## Pass mark_na value in question list api to show NA marked questions in edit mode
+        $mark_na = $this->input->get('mark_na');
+        $data['is_mark_na'] = $mark_na ?? 0;
+        // @end@nilesh
+
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $fvf_main_field_id_repeatqn = $this->input->get("fvf_main_field_id");//@mitesh@16092025#FeatureAuditEdit

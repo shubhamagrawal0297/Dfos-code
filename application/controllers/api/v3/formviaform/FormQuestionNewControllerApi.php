@@ -1177,6 +1177,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                 }
 
+                // @Nilesh@15052026 - Check N/A status for section based on questions in section
+                $section->is_na_all_question = $this->checkSectionQuestionsNAStatus($section->fvf_section_id,$fvf_main_form_id);
+                // end@Nilesh@15052026
+
+
                 if($formData) //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                 {
                     $section->linked_main_form = $formData->linked_main_form;
@@ -1596,5 +1601,21 @@ class FormQuestionNewControllerApi extends REST_Controller
         }
 
         return $status;
+    }
+
+    // @Nilesh@15052026## check section question NA status for NA all question in section
+    function checkSectionQuestionsNAStatus($section_id,$fvf_main_form_id){
+        $this->db->select('*');
+        $this->db->from('form_via_form_main_fields');
+        $this->db->where('fvf_main_form_id', $fvf_main_form_id);
+        $this->db->where('fvf_section_id', $section_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("(is_hide_question = 0 OR is_hide_question IS NULL)");
+        $this->db->where("(is_na = 0 OR is_na IS NULL)");
+        $checkNAStatus = $this->db->get();
+        if ($checkNAStatus->num_rows() == 0) {
+            return 1; // All questions in section are marked as N/A
+        }
+        return 0; // Not all questions in section are marked as N/A
     }
 }

@@ -178,6 +178,17 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 							<?php
 						}
 						?>
+
+						<!-- @Nilesh@15052026##show na button section wise if all questions are marked as N/A -->
+						<?php
+						if($value->is_na_all_question == 1 && $value->is_section_na == 1) 
+						{ ?>
+							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right" style="color: rgb(255, 255, 255);background-color: rgb(240, 10, 29);text-decoration: none; text-align:right;"><?=$value->section_na_label??'Mark All NA'?></a>
+
+						<?php }	
+						?>
+						<!-- @end -->
+
 					</div>
 			<?php
 			}
