@@ -2392,6 +2392,10 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @Nilesh@07012026#section value
         $fvf_section_value = $this->input->post("fvf_section_value");
 
+        //@kiran@02032026#sectionwiseNA
+        $is_section_na = $this->input->post("is_section_na");
+        $section_na_label = $this->input->post("section_na_label");
+
         // Check if the section already exists (Avoid duplicates)
         $isAlready = $this->Sitefunction->fetchData(
             "form_via_form_main_sections",
@@ -2417,6 +2421,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             "required_section_id" => $required_section_id ? $required_section_id : null,
             "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
             "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
+            "is_section_na" => $is_section_na ? 1 : 0,
+            "section_na_label" => $section_na_label && $is_section_na ? $section_na_label : null,
             "updated_at" => CURRENT_DATETIME
         );
 

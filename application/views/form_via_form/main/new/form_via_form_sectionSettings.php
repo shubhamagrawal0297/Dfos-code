@@ -132,6 +132,20 @@ Task : Popup view for section setting
                     </div>
                 </div>  
             </div>
+            <!-- @kiran@02032026#sectionwiseNA -->
+            <div class="col-md-3">
+				<div class="form-group">
+                    <div class="m-checkbox-inline mt-2">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" value="1" class="IsNaSectionClass" name="is_section_na" <?= ($section->is_section_na) ? "checked" : ''; ?>>
+                            Is NA (section)
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <!-- end@kiran@02032026#sectionwiseNA -->
+
             <div class="col-md-6 repeat_label_div"  style="<?= ($section->is_repeat_section) ? "display:block;" : 'display:none;'; ?>">
 				<div class="form-group">
 					<label for="example-email-input" class="form-label">
@@ -141,6 +155,18 @@ Task : Popup view for section setting
                     <span class="repeat_label_error" style="color: red;"></span>
 				</div>
 			</div>
+            
+            <!-- @kiran@02032026#sectionwiseNA -->
+            <div class="col-md-6 na_label_div"  style="<?= ($section->is_section_na) ? "display:block;" : 'display:none;'; ?>">
+				<div class="form-group">
+					<label for="example-email-input" class="form-label">
+						NA Label (Section)
+					</label>
+					<input class="form-control m-input section_na_label" type="text" value="<?= $section->section_na_label ?>" name="section_na_label" placeholder="NA Label">
+                    <span class="section_na_label_error" style="color: red;"></span>
+				</div>
+			</div>
+            <!-- end@kiran@02032026#sectionwiseNA -->
         </div>
         <div class="row">
             <div class="col-md-6">
@@ -178,6 +204,16 @@ Task : Popup view for section setting
                 $('.repeat_label_div').hide();                
             }
         });
+
+        //@kiran@02032026#sectionwiseNA
+        $(".IsNaSectionClass").change(function(){
+            if($(this).is(":checked")){
+                $('.na_label_div').show();
+            } else {
+                $('.na_label_div').hide();                
+            }
+        });
+        //end@kiran@02032026#sectionwiseNA
 
         $('#sectionSettingForm').on('submit', function(event) {
             if ($(".IsRepeatClass").is(":checked") && !$("input[name='is_repeat_label']").val()) {
