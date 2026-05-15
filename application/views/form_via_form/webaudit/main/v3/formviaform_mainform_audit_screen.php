@@ -4183,6 +4183,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 </script>
+<!-- @Nilesh@15052026## marked as N/A if section is fully marked -->
 <script>
     var is_mark_na_clicked = "<?= $is_mark_na ?? 0 ?>";
     $(document).ready(function() {
@@ -4190,13 +4191,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         {
             // Execute your default function with the PHP dynamic ID
             add_na_section('<?= $fvf_section_id_audit ?? '' ?>');
-            
+
             // Smooth scroll to the bottom of the webpage
             $("html, body").animate({ scrollTop: $(document).height() }, "slow");
             
         }
     });
 </script>
+<!-- @end@Nilesh -->
 <?php
 //JS code for setup infra
 $this->load->view('form_via_form/webaudit/main/v3/infra_question_js');
