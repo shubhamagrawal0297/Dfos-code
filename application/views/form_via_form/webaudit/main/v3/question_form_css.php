@@ -573,9 +573,42 @@
 
     /* @mitesh@02032026#SectionWiseNA */
     .section_na_btn{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 6px 14px;
         margin-right: 2px;
-        height: 26px;
+        border: 1px solid #bfe5cf !important;
+        border-radius: 8px;
+        background: #f7fffa !important;
+        color: #21a357 !important;
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none !important;
+        white-space: nowrap;
         float:inline-end;
+    }
+
+    .section_na_btn:hover,
+    .section_na_btn:focus {
+        background: #effbf4 !important;
+        color: #168746 !important;
+        text-decoration: none !important;
+    }
+
+    .section_na_btn .section_na_check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #21a357;
+        color: #fff;
+        font-size: 13px;
+        line-height: 1;
     }
     /* @mitesh@09032026#CheckboxUiIssueFixing */
     .checkbox-cls{

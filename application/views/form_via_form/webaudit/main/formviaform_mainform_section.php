@@ -51,6 +51,43 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 	.wd-100{
 		width:100%
 	}
+
+	.section_na_btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 34px;
+		padding: 6px 14px;
+		border: 1px solid #bfe5cf !important;
+		border-radius: 8px;
+		background: #f7fffa !important;
+		color: #21a357 !important;
+		font-weight: 700;
+		line-height: 1.2;
+		text-decoration: none !important;
+		white-space: nowrap;
+	}
+
+	.section_na_btn:hover,
+	.section_na_btn:focus {
+		background: #effbf4 !important;
+		color: #168746 !important;
+		text-decoration: none !important;
+	}
+
+	.section_na_btn .section_na_check {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #21a357;
+		color: #fff;
+		font-size: 13px;
+		line-height: 1;
+	}
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -183,7 +220,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						<?php
 						if($value->is_na_all_question == 1 && $value->is_section_na == 1) 
 						{ ?>
-							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right" style="color: rgb(255, 255, 255);background-color: rgb(240, 10, 29);text-decoration: none; text-align:right;"><?=$value->section_na_label??'Mark All NA'?></a>
+							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label??'Mark All NA'?></a>
 
 						<?php }	
 						?>

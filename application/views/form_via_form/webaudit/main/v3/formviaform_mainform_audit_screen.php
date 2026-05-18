@@ -359,7 +359,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                                 if($value_sec->is_section_na == 1)
                                                 {
                                                     ?>
-                                                    <button type="button" class="btn btn-sm section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><?=$value_sec->section_na_label??'Mark All NA'?></button>    
+                                                    <button type="button" class="btn btn-sm section_na_btn section_na_<?= $value_sec->fvf_section_id; ?>" style="margin-top: -5px;" onclick="add_na_section('<?= $value_sec->fvf_section_id; ?>')"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value_sec->section_na_label??'Mark All NA'?></button>    
                                                     <?php
                                                 }
                                                 ?>
@@ -4147,7 +4147,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 }
             });
 
-            $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css('background-color','#f00a1d').css('color','#fff');
+            $(".section_na_"+fvf_section_id).attr("is-na-marked",true).css("cssText", "background-color: #f00a1d !important; color: #fff !important;margin-top:-5px;");
             
             /*
             swal.fire({
