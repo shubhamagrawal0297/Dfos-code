@@ -79,7 +79,13 @@
     .btn-status{
         width: 100px !important;
     }
-    button.dt-button.change-user-btn{
+    button.dt-button.change-user-btn,
+    button.dt-button.change-user-btn:hover,
+    button.dt-button.change-user-btn:focus,
+    button.dt-button.change-user-btn:active,
+    button.dt-button.change-user-btn:focus:active,
+    .btn:not(:disabled):not(.disabled).change-user-btn:active,
+    .btn:not(:disabled):not(.disabled).change-user-btn:active:focus {
 		background-color: #fff !important;
         color: #6C7D91 !important; 
         border-radius: 4px; 
@@ -89,8 +95,16 @@
         width: auto; 
         height: 38px; 
         text-align: center; 
-        margin-bottom: 0
+        margin-bottom: 0;
+        box-shadow: none !important;
+        outline: none !important;
+        border-color: #ebedf2 !important;
 	}
+    button.dt-button.change-user-btn img {
+        width: 15px;
+        margin-right: 5px;
+        margin-top: -2px;
+    }
 </style>
 <form id="assignUserForm" action="<?= site_url('admin/formviaform/report/assignUser') ?>" method="POST">
 <div class="m-content">
@@ -189,7 +203,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="changeUserModalLabel">Change User</h5>
+                <h5 class="modal-title" id="changeUserModalLabel">Reassign User</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -238,7 +252,7 @@
             scrollX: true,
             buttons: [
                 {
-                    text: 'Change User',
+                    text: '<img src="<?= site_url(); ?>assets/image_used/Manage.svg"> Reassign User',
                     className: 'btn  change-user-btn',
                     action: function ( e, dt, node, config ) {
                         $('#changeUserModal').modal('show');

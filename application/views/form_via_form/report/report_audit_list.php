@@ -602,7 +602,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
                         if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'mitesh')) {
                         ?>
-                        html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/get-forms/${detail.fvf_main_audit_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Reassign Users" rel="${detail.user_id}" class="logHistoryBtn"> Change User </a>`;
+                        html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/get-forms/${detail.fvf_main_audit_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Reassign Users" rel="${detail.user_id}" class="logHistoryBtn"> Reassign Users </a>`;
                         <?php
                         }
                         ?>
