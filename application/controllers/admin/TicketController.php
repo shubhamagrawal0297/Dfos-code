@@ -21,6 +21,8 @@ class TicketController extends CI_Controller
         $this->user_name = $this->session->userdata("is_user_logged_in")['USER_NAME']; //@maulik@30102024 - ## raise ticket new changes
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+
+        // echo $this->user_id.'  -  '.$this->Authorization;exit;
     }
 
     // public function ticket(){

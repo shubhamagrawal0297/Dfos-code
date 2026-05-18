@@ -14,14 +14,15 @@ class ServiceTicketApiController extends REST_Controller
         $this->load->model('ServiceTicketModel');
         $techfiles = array();
         // shor all error and warning for this controller
-        error_reporting(0);
+        // error_reporting(0);
+        // ini_set('display_errors', 1);
     }
 
     // // @maulik@20122024 ## raise ticket ajax pagination
     public function serviceTickets_get()
     {
         $user_id = trim($this->input->get("user_id"));
-        $start = $this->input->get("start");
+        $offset = $this->input->get("offset");
         $length = $this->input->get("length");
         $search = trim($this->input->get("search"));
 
@@ -61,8 +62,12 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "offset" => is_numeric($offset) ? (int)$offset : 0, "length" => is_numeric($length) ? (int)$length : 20, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
+
+        // $tickets_data = isset($tickets['ticket_data']) ? $tickets['ticket_data'] : [];
+
+        // echo '<pre>';print_r($tickets['recordsTotal']);exit;
 
         if (count($tickets) == 0) {
             $status = "error";
@@ -71,12 +76,15 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
+        $is_more_data = count($tickets) === $arg['length'];
+        $offset = $is_more_data ? count($tickets) + (int) $offset : $offset;
+
         $status = "success";
         $message = "Record listed";
         // $techfiles = isset($tickets['ticket_data'])?$tickets['ticket_data']:[]; //@mitesh@30122024 - Fix the responce key, as Maulik has changed the model response so.
         $techfiles = $tickets; //@maulik@06012025 - Need to also get counts for pagination.
 
-        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message,'is_more_data' => $is_more_data,'offset' => $offset, 'Root' => $techfiles), 200);
     }
 
     public function serviceTickets_get20122024()
@@ -704,7 +712,7 @@ class ServiceTicketApiController extends REST_Controller
     {
         $user_id = trim($this->input->get("user_id"));
         $severity_id = trim($this->input->get("severity_id"));
-        if (!$user_id || !$severity_id) {
+        if (!$user_id) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
@@ -728,8 +736,10 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array(),"category_id","ASC");
-        // array("severity_id" => $severity_id)
+        // $severity_category_list = $this->SitefunctionIot->get_data_by_id("service_ticket_severity_category","deleted_at","0000-00-00 00:00:00","category_id,category_name",array(),"category_name","ASC");
+        // $severity_category_list = $this->db->query("SELECT sc.category_id,sc.category_name,sv.severity_id,sv.severity_name FROM service_ticket_severity_category AS sc JOIN service_ticket_severity AS sv ON sv.severity_id = sc.severity_id WHERE sc.deleted_at = '0000-00-00 00:00:00' AND sv.deleted_at = '0000-00-00 00:00:00' ORDER BY sc.category_name")->result() ?? [];
+
+        $severity_category_list = $this->ServiceTicketModel->getSeverityCategoryList();
 
         if (count($severity_category_list) == 0) {
             $status = "error";
@@ -745,4 +755,399 @@ class ServiceTicketApiController extends REST_Controller
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
     // @end@Nilesh
+
+    // @Nilesh@12052026##service ticket acknowledgement api
+    public function serviceTicketAcknowledgement_post()
+    {
+        $user_id = trim($this->input->post("user_id"));
+        $ticket_id = trim($this->input->post("ticket_id"));
+        if (!$user_id || !$ticket_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Fetch service ticket details based on user_id and ticket_id if necessary
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        if (empty($ticket_details)) {
+            $status = "error";
+            $message = "Ticket not found!";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Update the ticket status to acknowledged (assuming status code 3 is for acknowledged)
+        $update_data = array(
+            "status" => 3,
+            "updated_at" => CURRENT_DATETIME
+        );
+        $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $status = "success";
+        $message = "Ticket acknowledged successfully.";
+        $techfiles = array();
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh
+    // @Nilesh@12052026##service ticket closure api
+    public function serviceTicketClosure_post(){
+        $user_id = trim($this->input->post("user_id"));
+        $ticket_id = trim($this->input->post("ticket_id"));
+        $issue_related_to = trim($this->input->post("issue_related_to"));
+        $closure_remark = trim($this->input->post("closure_remark"));
+
+        if (!$user_id || !$ticket_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Fetch service ticket details based on user_id and ticket_id if necessary
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        if (empty($ticket_details)) {
+            $status = "error";
+            $message = "Ticket not found!";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $closure_attachment = null;
+        if (isset($_FILES['closure_attachment']) && $_FILES['closure_attachment']['tmp_name']) {
+            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "closure_attachment/";
+            $closure_attachment = $this->ImageUpload->file_upload($upload_path, 'closure_attachment');
+        }
+
+        // Update the ticket status to closed (assuming status code 2 is for closed)
+        $update_data = array(
+            "issue_related_to" => $issue_related_to ?? '',
+            "closed_remark" => $closure_remark ?? '',
+            "closed_by" => $user_id,
+            "status" => 2,
+            "issue_attachment" => $closure_attachment ?? null,
+            "closed_at" => CURRENT_DATETIME,
+            "updated_at" => CURRENT_DATETIME
+        );
+        
+        $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        // Optionally, you can also log the closure action or send a notification email here
+        $status = "success";
+        $message = "Ticket closed successfully.";
+        $techfiles = array();
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+
+    // @Nilesh@12052026##service ticket share feedback api
+    public function serviceTicketFeedback_post(){
+        $user_id = trim($this->input->post("user_id"));
+        $ticket_id = trim($this->input->post("ticket_id"));
+        $feedback_rating = trim($this->input->post("feedback_rating"));
+        $feedback_comment = trim($this->input->post("feedback_comment"));
+
+        if (!$user_id || !$ticket_id || !$feedback_rating) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Fetch service ticket details based on user_id and ticket_id if necessary
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        if (empty($ticket_details)) {
+            $status = "error";
+            $message = "Ticket not found!";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Update the ticket with feedback details
+        $update_data = array(
+            'rating'    => $feedback_rating ?? 0,
+            'feedback_description'  => $feedback_comment ?? "",
+            'feedback_date'=> CURRENT_DATETIME,
+            "updated_at" => CURRENT_DATETIME
+        );
+        $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $status = "success";
+        $message = "Feedback submitted successfully.";
+        $techfiles = array();
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh
+
+    // @Nilesh@12052026##service ticket reopen api
+    public function serviceTicketReopen_post(){
+        $user_id = trim($this->input->post("user_id"));
+        $ticket_id = trim($this->input->post("ticket_id"));
+        $reopen_remark = trim($this->input->post("reopen_remark"));
+
+        if (!$user_id || !$ticket_id || !$reopen_remark) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // Fetch service ticket details based on user_id and ticket_id if necessary
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        if (empty($ticket_details)) {
+            $status = "error";
+            $message = "Ticket not found!";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+       //  Process Images
+        $service_images = [];
+        if (isset($_FILES['reopen_images']) && is_array($_FILES['reopen_images']['tmp_name'])) {
+            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/";
+
+            foreach ($_FILES["reopen_images"]['tmp_name'] as $index => $tmp_name) {
+                if ($_FILES["reopen_images"]['error'][$index] == UPLOAD_ERR_OK) {
+                    
+                    // Re-indexing for your helper function
+                    $_FILES['single_image']['name']     = $_FILES['reopen_images']['name'][$index];
+                    $_FILES['single_image']['type']     = $_FILES['reopen_images']['type'][$index];
+                    $_FILES['single_image']['tmp_name'] = $_FILES['reopen_images']['tmp_name'][$index];
+                    $_FILES['single_image']['error']    = $_FILES['reopen_images']['error'][$index];
+                    $_FILES['single_image']['size']     = $_FILES['reopen_images']['size'][$index];
+
+                    // Uploading via your ImageUpload library
+                    $file_path = $this->ImageUpload->file_upload($upload_path, 'single_image', null);
+                    if ($file_path) {
+                        $service_images[] = $file_path;
+                    }
+                }
+            }
+        }
+
+        // Convert image array to a comma-separated string for database storage
+        $service_images_text = implode(',', $service_images);
+
+        // 3. Prepare Update Data
+        $update_data = [
+            'status' => 1, // Update to your specific "Re-open" status value
+            'reopen_description' => $reopen_remark,
+            'reopen_images' => $service_images_text,
+            'reopen_created_at' => CURRENT_DATETIME,
+            'is_escalation_send' => 0,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+
+        $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
+        $this->send_reopen_mail($ticket_id,$service_images_text);
+
+        $status = "success";
+        $message = "Ticket has been re-opened successfully.";
+        $techfiles = array();
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+
+    // @Nilesh@12052026##function to send mail on ticket reopen
+    public function send_reopen_mail($ticket_id,$service_images_text){
+        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        $base_url = site_url() . 'uploads/service_images/';
+
+        $module_id = $ticket_details->module_id ?? 0;
+
+        $company = $this->Sitefunction->fetchData('companies',array('company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'),'company_name')[0]??[];
+        $module = $this->Sitefunction->fetchData('modules',array('module_id' => $module_id, 'deleted_at' => '0000-00-00 00:00:00'),'module_name,show_expiry_alert_on_click,expiring_soon')[0]??[];
+
+        $users_data = $this->Sitefunction->fetchData('users',array('user_id' => $ticket_details->user_id, 'deleted_at' => '0000-00-00 00:00:00'),'firstname,lastname,email,mobile_number')[0]??[];
+
+
+        $subject = "Update on Your Support Ticket (". $ticket_details->service_ticket_no .") - Reopened";
+
+
+        // --- Styling and Header ---
+        $message = "<div style='background-color: #f4f7f6; padding: 30px; font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>
+            <div style='max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; box-shadow: 0 4px 6px rgba(0,0,0,0.05);'>
+        
+            <div style='background-color: #1a73e8; padding: 20px; text-align: center;'>
+                <h2 style='color: #ffffff; margin: 0; font-size: 20px;'>Ticket Confirmation</h2>
+            </div>
+            <div style='padding: 30px;'>
+                <div style='text-align: center; margin-bottom: 20px;'>
+                    <img src='" . site_url('assets/image_used/logo_name.png') . "' alt='Logo' style='max-height: 50px; width: auto;'>
+                </div>
+                <p style='font-size: 16px;'>Dear <strong>". $users_data->firstname . " " . $users_data->lastname ."</strong>,</p>
+                <p>Thank you for reaching out to us.</p>
+
+                <p>This is to inform you that your service ticket in the Df-OS system has been successfully <strong>reopened</strong> based on your request.</p>
+
+                <p>A Customer Success Representative will continue to assist you to ensure a timely resolution. Please find the ticket details below for your reference:</p>
+                
+                <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>
+
+                <table style='width: 100%; border-collapse: collapse; border: 1px solid #DEDEDE;'>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;width: 140px;'>Ticket ID:</td>
+                        <td style='padding: 16px; font-weight: bold; color: #1a73e8;'>" . $ticket_details->service_ticket_no . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Company:</td>
+                        <td style='padding: 16px;'>" . ($company->company_name ?? 'N/A') . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Raised By:</td>
+                        <td style='padding: 16px;'>" . ($users_data->firstname . " " . $users_data->lastname) . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Contact Number:</td>
+                        <td style='padding: 16px;'>" . $ticket_details->contact_number . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Email ID:</td>
+                        <td style='padding: 16px;'>" . ($users_data->email) . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Module:</td>
+                        <td style='padding: 16px;'><span style='background: #e8f0fe; color: #1a73e8; padding: 2px 8px; border-radius: 4px; font-size: 12px;'>" . ($module && $module != 'other' ? $module->module_name : 'N/A') . "</span></td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Severity:</td>
+                        <td style='padding: 16px;'>" . $ticket_details->service_severity . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0;'>Category:</td>
+                        <td style='padding: 16px;'>" . $ticket_details->service_category . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Issue Description:</td>
+                        <td style='padding: 16px;'>" . nl2br($ticket_details->service_remark) . "</td>
+                    </tr>
+                    <tr style='border: 1px solid #DEDEDE;'>
+                        <td style='padding: 16px; color: #000;background-color: #F0F0F0; vertical-align: top;'>Reason for reopen:</td>
+                        <td style='padding: 16px;'>" . nl2br($ticket_details->reopen_description) . "</td>
+                    </tr>
+                </table>
+                <div style='margin-top: 25px; background-color: #F0F0F0; border-left: 4px solid #856404; padding: 15px; border-radius: 4px;'>
+                    <p style='margin-top: 0; font-weight: bold; color: #856404;'>Resolution Timeline:</p>
+                    <p style='font-size: 14px; margin-bottom: 10px;'>The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
+                    <ul style='font-size: 14px; margin: 0; padding-left: 20px; color: #333;'>
+                        <li><strong>Critical:</strong> 4 working hours</li>
+                        <li><strong>High:</strong> 16 working hours</li>
+                        <li><strong>Medium:</strong> 24 working hours</li>
+                        <li><strong>Low:</strong> 32 working hours</li>
+                    </ul>
+                    <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                    </p>
+                </div>
+
+                <p style='margin-top: 20px; font-size: 15px;'>We appreciate your continued patience and assure you that we are committed to resolving your issue at the earliest.</p>
+                <hr style='border: 0; border-top: 1px solid #eee; margin: 25px 0;'>";
+
+                $attachment = "";
+                // --- Attachments Section ---
+                if (!empty($service_images_text)) {
+                    $upload_path = FCPATH . 'uploads/service_images/';
+                    $image_names = explode(',', $service_images_text);
+                    $message .= "<p style='font-weight: bold; margin-bottom: 10px; font-size: 14px; color: #555;'>Attachments:</p>";
+                    $message .= "<div style='display: flex; flex-wrap: wrap;'>";
+                    
+                    foreach ($image_names as $image_name) {
+                        $image_url = $base_url . trim($image_name);
+                        $message .= "
+                        <a href='" . $image_url . "' target='_blank' style='margin-right: 10px; text-decoration: none;'>
+                            <img src='" . $image_url . "' style='width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;' alt='Attachment'>
+                        </a>";
+                        $full_path = $upload_path . trim($image_name);
+                        if (file_exists($full_path)) {
+                            $attachment = $full_path;
+                        }
+                    }
+                    $message .= "</div><br>";
+                }
+            // --- Footer ---
+            $message .= "<p style='font-size: 14px;'>If you have any additional information or clarification, please feel free to reply to this email.</p>
+                        <div style='margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;'>
+                            <p style='margin: 0; font-size: 14px;'>Regards,</p>
+                            <p style='margin: 0; font-weight: bold; color: #1a73e8;'>Team Customer Success</p>
+                        </div>
+                    </div>
+                </div>
+            </div>";
+
+        $email = $users_data->email;
+        // $cc = 'support@dfos.ai';
+        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
+        $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"cc"=>$cc); 
+        //"attachment"=>$attachment,
+        $this->EmailModel->sendMailNew($arg_mail);
+    }
+
+    // @end@Nilesh
+
 }
