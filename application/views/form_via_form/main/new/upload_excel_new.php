@@ -395,12 +395,73 @@ if ($mainform_data->is_secondary == 1) {
                                                     $subLabel .= $subLabel ? " | " : "";
                                                     $subLabel .= "PQCS is Linked with ".$lp->pqcs_linked_with." - ".$lp->pqcs_linked_form_name;
                                                 }
-                                                
+
+                                                $statusLabel = "";
+                                                if($lp->workflow_approve_status == 0)
+                                                {
+                                                    $statusLabel = "Pending";
+                                                }
+                                                else if($lp->workflow_approve_status == 1)
+                                                {
+                                                    $statusLabel = "Accepted";
+                                                }
+                                                else if($lp->workflow_approve_status == 2)
+                                                {
+                                                    $statusLabel = "Rejected";
+                                                }
+                                                else if($lp->workflow_approve_status == 3)
+                                                {
+                                                    $statusLabel = "Draft";
+                                                }
+                                                else if($lp->workflow_approve_status == 4)
+                                                {
+                                                    $statusLabel = "Sent for Acceptance";
+                                                }
+                                                else if($lp->workflow_approve_status == 5)
+                                                {
+                                                    $statusLabel = "Pending at HMCL Approver";
+                                                }
+                                                else if($lp->workflow_approve_status == 6)
+                                                {
+                                                    $statusLabel = "Pending at Approver 2";
+                                                }
+                                                else if($lp->workflow_approve_status == 7)
+                                                {
+                                                    $statusLabel = "Master File";
+                                                }
+                                                else if($lp->workflow_approve_status == 8)
+                                                {
+                                                    $statusLabel = "Hidden";
+                                                }
+                                                else if($lp->workflow_approve_status == 9)
+                                                {
+                                                    $statusLabel = "NPD Master";
+                                                }
+                                                else if($lp->workflow_approve_status == 10)
+                                                {
+                                                    $statusLabel = "NPD Draft";
+                                                }
+                                                else if($lp->workflow_approve_status == 11)
+                                                {
+                                                    $statusLabel = "NPD QAV";
+                                                }
+                                                else if($lp->workflow_approve_status == 12)
+                                                {
+                                                    $statusLabel = "Cloned From Library";
+                                                }
+                                                else if($lp->workflow_approve_status == 13)
+                                                {
+                                                    $statusLabel = "Linked";
+                                                }
+
+                                                $label .= " (".$statusLabel.")";
+
                                                 if($subLabel)
                                                 {
                                                     $label .= " (".$subLabel.")";
                                                 }
                                                 ?>
+                                                
                                                 <option 
                                                     <?= in_array($lp->fvf_main_form_id, $linkedPqcs) ? "selected" : ""; ?> 
                                                     value="<?= $lp->fvf_main_form_id; ?>"
@@ -614,6 +675,21 @@ if ($mainform_data->is_secondary == 1) {
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
 <script>
     $(document).ready(function() {
+
+        let scrollPosition = 0;
+
+        $('#link_pqcs').on('select2:selecting', function () {
+
+            scrollPosition = $('.select2-results__options').scrollTop();
+        });
+
+        $('#link_pqcs').on('select2:select', function () {
+
+            setTimeout(function () {
+                $('.select2-results__options').scrollTop(scrollPosition);
+            }, 0);
+        });
+
         $('#upload_form').on('submit', function(e) {
             e.preventDefault();
             var formData = new FormData(this);
