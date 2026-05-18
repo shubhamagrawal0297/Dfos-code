@@ -178,6 +178,8 @@
 							<thead>
 								<tr>
 									<th><input type="checkbox" name="" class="selectAllCheckbox" data-nc-form-id="<?= $nc_form_id ?>" id="selectAll_<?=$nc_form_id?>"> All</th>
+									<th>Action</th>
+									<th>Remark</th>
 									<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
 									<?php
 									//@mitesh@11022026#AnswerRemarkColumn
@@ -284,6 +286,31 @@
 												<!-- <input type="checkbox" name="approveAudit[]" id="approveAudit" value="<?php echo $data->answer_id; ?>"> -->
 											</td>
 										
+										<td style="background-color: <?= $backgroundColor; ?>; color: black;">
+											<?php 
+											if($data->show_checkbox == 1){
+												?>
+											<select class="form-control action-dropdown" name="action_dropdown[<?= $data->answer_id ?>]" data-id="<?= $data->answer_id ?>" style="display:none;">
+												<option value="" selected disabled>Select</option>
+												<option value="Approve">Approve</option>
+												<option value="Reject">Reject</option>
+											</select>
+											<?php
+											}else{
+												echo "";
+											}
+											?>
+										</td>
+										<td style="background-color: <?= $backgroundColor; ?>; color: black;">
+											<?php 
+											if($data->show_checkbox == 1){
+											?>
+											<input type="text" class="form-control remark-input" name="remark_input[<?= $data->answer_id ?>]" id="remark_<?= $data->answer_id ?>" style="display:none;" disabled>
+											<?php
+											}
+											?>
+										</td>
+
 										<td style="background-color: <?= $backgroundColor; ?>; color: black;">
 										<?= $data->question_name ?>
 										</td>
@@ -418,8 +445,7 @@
 							</tbody>
 						</table>
 						
-						<input type="submit" value="Approve" name="action" id="approvalButton_<?= $nc_form_id ?>" class="btn btn-primary text-white" style="display:none;color: #fff;background-color: #00a963;border-color: #00a963;">
-						<input type="submit" value="Reject" name="action" id="rejectButton_<?= $nc_form_id ?>" class="btn btn-primary text-white" style="display:none;color: #fff;background-color: #f4516c;border-color: #f4516c;">
+						<button type="submit" name="action" id="submitButton_<?= $nc_form_id ?>" class="btn btn-primary text-white" style="display:none;">Submit</button>
 					</form>
 				<?php
 				}
@@ -467,17 +493,34 @@
 		}
 		
 		if (getCheckedBoxes === 0) {
-			$('#approvalButton_'+ncFormId).hide();
-			$('#rejectButton_'+ncFormId).hide();
+			$('#submitButton_'+ncFormId).hide();
 		} else {
-			$('#approvalButton_'+ncFormId).show();
-			$('#rejectButton_'+ncFormId).show();
+			$('#submitButton_'+ncFormId).show();
 		}
 
 		total = $('input.rowCheckbox_'+ncFormId, visibleRows).length;
 		checked = $('input.rowCheckbox_'+ncFormId+':checked', visibleRows).length;
 
 		$('#selectAll_'+ncFormId).prop('checked', total > 0 && total === checked);
+
+		//@mitesh@18052026 - New functionality for rejecting individual NCs with remarks
+		$('input.rowCheckbox_'+ncFormId, visibleRows).each(function() {
+			var rowId = $(this).val();
+			var actionDropdown = $('.action-dropdown[data-id="' + rowId + '"]');
+			var remarkInput = $('#remark_' + rowId);
+			if ($(this).is(':checked')) {
+				actionDropdown.show();
+			} else {
+				actionDropdown.hide();
+				actionDropdown.val('');
+				actionDropdown.css('border-color', '');
+				remarkInput.hide();
+				remarkInput.val('');
+				remarkInput.css('border-color', '');
+				remarkInput.prop('required', false);
+				remarkInput.prop('disabled', true);
+			}
+		});
 		//@bhavesh-25022026 End Code modificaation for showing approval button
 
 		// $('#approvalButton').show();
@@ -631,24 +674,39 @@
 				scrollCollapse: true,
 				autoWidth: false,
 				fixedColumns: {
-					left: 2
+					left: 4
 				},
 				columnDefs: [
 					{ 
-						//width: "200px", 
-						targets: [1],
+						targets: [1], // Action
 						createdCell: function (td) {
-							// $(td).css({
-							// 	"min-width": "200px",
-							// 	"max-width": "200px",
-							// 	"width": "200px"
-							// });
+							$(td).css({
+								"min-width": "110px",
+								"width": "110px"
+							});
+						}
+					},
+					{ 
+						targets: [2], // Remark
+						createdCell: function (td) {
+							$(td).css({
+								"min-width": "130px",
+								"width": "130px"
+							});
+						}
+					},
+					{ 
+						targets: [3], // Question
+						createdCell: function (td) {
+							$(td).css({
+								"min-width": "250px",
+								"width": "250px"
+							});
 						}
 					}
 					<?php if($_SERVER['HTTP_HOST'] != HERO_URL): ?>
 					,{ 
-						//width: "200px", 
-						targets: [2],
+						targets: [4],
 						createdCell: function (td) {
 							$(td).css({
 								"min-width": "200px",
@@ -675,65 +733,62 @@
 	});
 </script>
 <script>
-	//@mitesh@06042026#RejectRemarkForNCAudit
-	$(document).on('click', '#approvalButton', function () {
-		$("#loading_ajax").show();
+	//@mitesh@06042026#RejectRemarkForNCAudit //@mitesh@18052026 - New functionality for rejecting individual NCs with remarks
+	$(document).on('change', '.action-dropdown', function() {
+		var rowId = $(this).data('id');
+		var action = $(this).val();
+		if (action === 'Reject') {
+			$('#remark_' + rowId).prop('disabled', false);
+			$('#remark_' + rowId).prop('required', true);
+			$('#remark_' + rowId).show();
+		} else {
+			$('#remark_' + rowId).prop('disabled', true);
+			$('#remark_' + rowId).prop('required', false);
+			$('#remark_' + rowId).val('');
+			$('#remark_' + rowId).hide();
+		}
 	});
-	$(document).on('click', '#rejectButton', function (e) {
-		e.preventDefault();
 
-		let actionValue = $(this).val();
-		let form = $("#audit_list_form");
-
-		Swal.fire({
-			title: 'Enter Rejection Remark',
-			input: 'textarea',
-			inputPlaceholder: 'Enter rejection remark here...',
-			inputAttributes: {
-				'aria-label': 'Type your rejection remark here'
-			},
-			showCancelButton: true,
-			confirmButtonText: 'Submit',
-			cancelButtonText: 'Cancel',
-			allowOutsideClick: false,
-			allowEscapeKey: false,
-			allowEnterKey: true,
-			inputValidator: (value) => {
-				if (!value) {
-					return 'Rejection remark is required!';
+	$(document).on('click', '[id^=submitButton_]', function (e) {
+		// Check if any visible rejection remarks for selected rows are empty
+		var isValid = true;
+		var form = $(this).closest('form');
+		var errorMsg = 'Please enter rejection remark for selected rejected items.';
+		
+		form.find('.rowCheckbox:checked').each(function() {
+			var rowId = $(this).val();
+			var actionDropdown = form.find('.action-dropdown[data-id="' + rowId + '"]');
+			var action = actionDropdown.val();
+			
+			if (!action) {
+				isValid = false;
+				actionDropdown.css('border-color', 'red');
+				errorMsg = 'Please select an action for all selected rows.';
+			} else {
+				actionDropdown.css('border-color', '');
+				
+				if (action === 'Reject') {
+					var remarkInput = form.find('#remark_' + rowId);
+					if (!remarkInput.val().trim()) {
+						isValid = false;
+						remarkInput.css('border-color', 'red');
+					} else {
+						remarkInput.css('border-color', '');
+					}
 				}
-			}
-		}).then((result) => {
-			if (result.isConfirmed) {
-
-				// ✅ Add remark to hidden input
-				if ($('#reject_remark').length === 0) {
-					$('<input>').attr({
-						type: 'hidden',
-						id: 'reject_remark',
-						name: 'reject_remark',
-						value: result.value
-					}).appendTo(form);
-				} else {
-					$('#reject_remark').val(result.value);
-				}
-
-				if ($('#action_input').length === 0) {
-					$('<input>').attr({
-						type: 'hidden',
-						id: 'action_input',
-						name: 'action',
-						value: actionValue
-					}).appendTo(form);
-				} else {
-					$('#action_input').val(actionValue);
-				}
-
-				$("#loading_ajax").show();
-
-				// ✅ Submit form
-				form.submit();
 			}
 		});
+
+		if (!isValid) {
+			e.preventDefault();
+			Swal.fire({
+				icon: 'error',
+				title: 'Oops...',
+				text: errorMsg
+			});
+			return false; // Prevent submission
+		}
+
+		$("#loading_ajax").show();
 	});
 </script>
