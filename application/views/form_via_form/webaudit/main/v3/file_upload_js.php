@@ -240,6 +240,7 @@
             success: function(res) {
                 if(!res)
                 {   
+                    console.log('Error 1');
                     showFileUploadError();
                     return;
                 }
@@ -247,10 +248,12 @@
                 if ($.trim(data)) {
 
                 } else {
+                    console.log('Error 2');
                     showFileUploadError();
                 }
             },
             error: function() {
+                console.log('Error 3');
                 showFileUploadError();
             }
         });
@@ -577,15 +580,18 @@
                             }
                         }
                     } else {
+                        console.log('Error 4');
                         showFileUploadError();
                         $(imgPreviewDiv + questionSelector).attr("src", "").hide(); //Clear Uploaded image via file select previews
                     }
                 } catch (error) {
+                    console.log('Error 5');
                     showFileUploadError();
                     console.log('An error occurred:', error);
                 }
             },
             error: function() {
+                console.log('Error 6');
                 showFileUploadError();
             }
         });
@@ -739,6 +745,7 @@
                     // $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url).show();
                     $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url);
                 } else {
+                    console.log('Error 8');
                     showFileUploadError();
                     //@kiran@03032026#newvapt2026
                     let fileInput = $("#answer_attachment_file_" + questionSelector);
@@ -747,6 +754,7 @@
                 }
             },
             error: function() {
+                console.log('Error 9');
                 showFileUploadError();
                 //@kiran@03032026#newvapt2026
                 let fileInput = $("#answer_attachment_file_" + questionSelector);
@@ -783,10 +791,12 @@
                     $("#preview_ans_attachment_" + questionSelector).attr("href", data.audit_temp_image_url);
                     $(".delete_attachment_" + questionSelector).attr("data-img-url", data.audit_temp_image_url).attr("data-img-name", data.audit_temp_image);
                 } else {
+                    console.log('Error 10');
                     showFileUploadError();
                 }
             },
             error: function() {
+                console.log('Error 11');
                 showFileUploadError();
             }
         });
