@@ -59,10 +59,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		gap: 8px;
 		min-height: 34px;
 		padding: 6px 14px;
-		border: 1px solid #bfe5cf !important;
+		border: 1px solid #f7dddd !important;
 		border-radius: 8px;
-		background: #f7fffa !important;
-		color: #21a357 !important;
+		background: #f7dddd !important;
+		color: #ce2a2a !important;
 		font-weight: 700;
 		line-height: 1.2;
 		text-decoration: none !important;
@@ -71,8 +71,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 	.section_na_btn:hover,
 	.section_na_btn:focus {
-		background: #effbf4 !important;
-		color: #168746 !important;
+		background: #f7dddd !important;
+		color: #ce2a2a !important;
 		text-decoration: none !important;
 	}
 
@@ -83,7 +83,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		width: 22px;
 		height: 22px;
 		border-radius: 50%;
-		background: #21a357;
+		background: #ce2a2a;
 		color: #fff;
 		font-size: 13px;
 		line-height: 1;
