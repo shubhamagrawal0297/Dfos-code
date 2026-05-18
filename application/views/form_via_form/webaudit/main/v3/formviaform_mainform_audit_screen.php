@@ -3818,12 +3818,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
             const sectionName = $(this).find('.section-name span').text().trim();
+            // @Nilesh@18052026 - Count NA and RNC answers in the section
             const sectionNaCount = $(this).find('input[id^="is_na_id_"]').filter(function() {
                 return $(this).val() == '1';
             }).length;
             const sectionRncCount = $(this).find('input[id^="is_rnc_id_"]').filter(function() {
                 return $(this).val() == '1';
             }).length;
+            // end@Nilesh
             // #d6eded
             previewHtml += `
                 <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">

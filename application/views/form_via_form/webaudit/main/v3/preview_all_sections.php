@@ -17,6 +17,7 @@
         {
             if(isset($count_question->answer_object) && $count_question->answer_object)
             {
+                // @Nilesh@18052026 - Count NA and RNC answers in the section
                 if(isset($count_question->answer_object->is_na) && $count_question->answer_object->is_na == 1)
                 {
                     $section_na_count++;
@@ -26,6 +27,7 @@
                 {
                     $section_rnc_count++;
                 }
+                // end@Nilesh
             }
         }
     ?>
@@ -35,10 +37,12 @@
                 <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
                 <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
             </div>
+            <!-- @Nilesh@18052026 - Display NA and RNC counts -->
             <div>
                 <span class="badge badge-light text-primary ml-2">NA: <?=$section_na_count?></span>
                 <span class="badge badge-light text-primary ml-2">RNC: <?=$section_rnc_count?></span>
             </div>
+            <!-- end@nilesh -->
         </div>
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">
             <?php
