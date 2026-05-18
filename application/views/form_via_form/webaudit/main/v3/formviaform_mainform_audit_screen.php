@@ -3818,12 +3818,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
             const sectionName = $(this).find('.section-name span').text().trim();
+            const sectionNaCount = $(this).find('input[id^="is_na_id_"]').filter(function() {
+                return $(this).val() == '1';
+            }).length;
+            const sectionRncCount = $(this).find('input[id^="is_rnc_id_"]').filter(function() {
+                return $(this).val() == '1';
+            }).length;
             // #d6eded
             previewHtml += `
                 <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
-                    <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
-                        <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-                        <strong style="font-size: 1.1rem;">${sectionName}</strong>
+                    <div class="preview-section-header p-2 text-white d-flex align-items-center justify-content-between" style="background-color: #3f6ad8 !important;">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
+                            <strong style="font-size: 1.1rem;">${sectionName}</strong>
+                        </div>
+                        <div>
+                            <span class="badge badge-light text-primary ml-2">NA: ${sectionNaCount}</span>
+                            <span class="badge badge-light text-primary ml-2">RNC: ${sectionRncCount}</span>
+                        </div>
                     </div>
                     <div class="preview-section-body p-3 bg-light">`;
 

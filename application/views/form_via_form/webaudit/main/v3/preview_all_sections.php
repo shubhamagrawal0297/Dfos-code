@@ -10,11 +10,35 @@
     foreach($section_data as $section)
     {
         $question_data = $section->question_data;
+        $section_na_count = 0;
+        $section_rnc_count = 0;
+
+        foreach($question_data as $count_question)
+        {
+            if(isset($count_question->answer_object) && $count_question->answer_object)
+            {
+                if(isset($count_question->answer_object->is_na) && $count_question->answer_object->is_na == 1)
+                {
+                    $section_na_count++;
+                }
+
+                if(isset($count_question->answer_object->is_rnc) && $count_question->answer_object->is_rnc == 1)
+                {
+                    $section_rnc_count++;
+                }
+            }
+        }
     ?>
     <div class="preview_section_<?=$section->fvf_section_id?>">
-        <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
-            <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-            <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
+        <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header p-2 text-white d-flex align-items-center justify-content-between" style="background-color: #3f6ad8 !important;">
+            <div class="d-flex align-items-center">
+                <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
+                <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
+            </div>
+            <div>
+                <span class="badge badge-light text-primary ml-2">NA: <?=$section_na_count?></span>
+                <span class="badge badge-light text-primary ml-2">RNC: <?=$section_rnc_count?></span>
+            </div>
         </div>
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">
             <?php
