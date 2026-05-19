@@ -1144,6 +1144,8 @@ CODE;
                         // Remove duplicates in case there are multiple same answers
                         $answersToRemove = array_unique($answersToRemove);
                     }
+
+                    $selecteValues = array($current_section_data); // Override selecteValues with current section data for easier processing.
                 } else {
                     $selecteValues = [];
                 }
