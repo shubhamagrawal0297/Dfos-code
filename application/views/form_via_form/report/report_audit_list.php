@@ -397,7 +397,11 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                 {
                     extend: 'excelHtml5',
                     text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                    titleAttr: 'Excel'
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        // This tells DataTables to export all columns EXCEPT the last one (Action column)
+                        columns: [1, 2, 3, 4, 5, 6, 7, 8] // Adjust the column indexes as needed (0-based index)
+                    }
                 },
             ],
             "language": {

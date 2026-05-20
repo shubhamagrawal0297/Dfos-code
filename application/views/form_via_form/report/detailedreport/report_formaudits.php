@@ -109,7 +109,10 @@
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<?php
+//@Nilesh@12052026#AnswerImagePreview
+$this->load->view("layout/image_preview");
+?>
 <script type="text/javascript">
 	// $('.is_secondary_filter').hide();
     $('#sample_1').dataTable({
