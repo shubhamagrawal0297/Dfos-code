@@ -4213,6 +4213,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn";
             $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             $view = $this->load->view('form_via_form/webaudit/main/v3/preview_all_sections', ['apidata' => $apidata], true);
+            
         }
         else
         {

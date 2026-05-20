@@ -3,6 +3,38 @@
     .preview-answer-wrapper {
         min-height: 38px; border-color: #ebedf2 !important; background-color:#d6eded !important;
     }
+    .preview-section-counts {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 14px;
+    }
+    .preview-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 104px;
+        padding: 8px 18px;
+        border-radius: 5px;
+        font-size: 15px;
+        line-height: 1.2;
+        font-weight: 600;
+    }
+    .preview-count-badge .count-label {
+        font-weight: 700;
+    }
+    .preview-count-badge .count-value {
+        color: #344054;
+        font-weight: 600;
+    }
+    .preview-count-rnc {
+        color: #0d6efd;
+        background: #e9f2ff;
+    }
+    .preview-count-na {
+        color: #fd7e14;
+        background: #fff0e4;
+    }
 </style>
 <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
     <?php
@@ -12,9 +44,25 @@
         $question_data = $section->question_data;
         $section_na_count = 0;
         $section_rnc_count = 0;
+        $section_na_labels = [];
+        $section_rnc_labels = [];
+        $section_has_na_question = false;
+        $section_has_rnc_question = false;
 
         foreach($question_data as $count_question)
         {
+            if(isset($count_question->is_na) && $count_question->is_na == 1)
+            {
+                $section_has_na_question = true;
+                $section_na_labels[] = isset($count_question->fvf_main_field_na_name) ? trim($count_question->fvf_main_field_na_name) : '';
+            }
+
+            if(isset($count_question->is_rnc) && $count_question->is_rnc == 1)
+            {
+                $section_has_rnc_question = true;
+                $section_rnc_labels[] = isset($count_question->fvf_main_field_rnc_name) ? trim($count_question->fvf_main_field_rnc_name) : '';
+            }
+
             if(isset($count_question->answer_object) && $count_question->answer_object)
             {
                 // @Nilesh@18052026 - Count NA and RNC answers in the section
@@ -30,6 +78,18 @@
                 // end@Nilesh
             }
         }
+
+        //@Nilesh@20052026 - Show NA count only when all questions use same NA label, default NA when labels are empty
+        $section_na_unique_labels = array_values(array_unique($section_na_labels));
+        $show_section_na_count = $section_has_na_question && count($section_na_unique_labels) == 1;
+        $section_na_count_label = $show_section_na_count && $section_na_unique_labels[0] !== '' ? $section_na_unique_labels[0] : 'NA';
+        // end@Nilesh
+
+        //@Nilesh@20052026 - Show RNC count only when all questions use same RNC label, default RNC when labels are empty
+        $section_rnc_unique_labels = array_values(array_unique($section_rnc_labels));
+        $show_section_rnc_count = $section_has_rnc_question && count($section_rnc_unique_labels) == 1;
+        $section_rnc_count_label = $show_section_rnc_count && $section_rnc_unique_labels[0] !== '' ? $section_rnc_unique_labels[0] : 'RNC';
+        // end@Nilesh
     ?>
     <div class="preview_section_<?=$section->fvf_section_id?>">
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header p-2 text-white d-flex align-items-center justify-content-between" style="background-color: #3f6ad8 !important;">
@@ -37,14 +97,24 @@
                 <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
                 <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
             </div>
-            <!-- @Nilesh@18052026 - Display NA and RNC counts -->
-            <div>
-                <span class="badge badge-light text-primary ml-2">NA: <?=$section_na_count?></span>
-                <span class="badge badge-light text-primary ml-2">RNC: <?=$section_rnc_count?></span>
-            </div>
-            <!-- end@nilesh -->
         </div>
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">
+            <!-- @Nilesh@18052026 - Display NA and RNC counts -->
+            <div class="preview-section-counts">
+                <?php if($show_section_rnc_count) { ?>
+                    <span class="preview-count-badge preview-count-rnc">
+                        <span class="count-label"><?=$section_rnc_count_label?>:</span>
+                        <span class="count-value"><?=$section_rnc_count?></span>
+                    </span>
+                <?php } ?>
+                <?php if($show_section_na_count) { ?>
+                    <span class="preview-count-badge preview-count-na">
+                        <span class="count-label"><?=$section_na_count_label?>:</span>
+                        <span class="count-value"><?=$section_na_count?></span>
+                    </span>
+                <?php } ?>
+            </div>
+            <!-- end@nilesh -->
             <?php
             foreach($question_data as $question_no=>$question)
             {
