@@ -41,6 +41,46 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 	.image-preview-a{
 		text-decoration: none!important;
 	}
+	
+	/* @Nilesh@18052026##section NA button css  */
+	.section_na_btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 34px;
+		padding: 6px 14px;
+		border: 1px solid #f7dddd !important;
+		border-radius: 8px;
+		background: #f7dddd !important;
+		color: #ce2a2a !important;
+		font-weight: 700;
+		line-height: 1.2;
+		text-decoration: none !important;
+		white-space: nowrap;
+		margin-top: -5px;
+	}
+
+	.section_na_btn:hover,
+	.section_na_btn:focus {
+		background: #f7dddd !important;
+		color: #ce2a2a !important;
+		text-decoration: none !important;
+	}
+
+	.section_na_btn .section_na_check {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #ce2a2a;
+		color: #fff;
+		font-size: 13px;
+		line-height: 1;
+	}
+	/* end@Nilesh@18052026 */
 </style>
 <!-- <div class="m-content" style="height: 650px;overflow-y: scroll;"> -->
 <!-- 10062025@uditprajapati scroll issue resolve -->
@@ -172,6 +212,16 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							<?=$value->fvf_section_name;?>
 						</strong>
 
+						<!-- @Nilesh@15052026##show na button section wise if all questions are marked as N/A -->
+						<?php
+						if($value->is_na_all_question == 1 && $value->is_section_na == 1) 
+						{ ?>
+							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
+
+						<?php }	
+						?>
+						<!-- @end -->
+
 						<?php
 						//@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
 						if($value->is_repeat_section && $value->section_audit_status_new==2 && !$allowEditAudit)
@@ -186,8 +236,11 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							<?php
 						}
 						?>
+						
 					</div>
 				</a>
+						
+
 			<?php
 				}
 			?>

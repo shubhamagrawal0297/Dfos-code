@@ -69,7 +69,9 @@ class FormViaFormMainSectionCloneController extends CI_Controller
                 "created_at" => CURRENT_DATETIME,
                 "openurl_qr_code" => $currentSection->openurl_qr_code ?? null,
                 "open_url_status" => $currentSection->open_url_status ?? 0,
-                "nc_form_open_url" => $currentSection->nc_form_open_url ?? null
+                "nc_form_open_url" => $currentSection->nc_form_open_url ?? null,
+                "is_section_na" => $currentSection->is_section_na ?? 0, //@mitesh@09032026
+                "section_na_label" => $currentSection->section_na_label ?? null, //@mitesh@09032026
             );
             $new_inserted_sectionId = $this->Sitefunction->insertData("form_via_form_main_sections", $section_data);
             $section_up = array("order_sequence" => $new_inserted_sectionId);
