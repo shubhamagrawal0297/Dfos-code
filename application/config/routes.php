@@ -4031,5 +4031,8 @@ $route['api/v2/service/ticket/closure'] = 'api/v2/ServiceTicketApiController/ser
 $route['api/v2/service/ticket/feedback/share'] = 'api/v2/ServiceTicketApiController/serviceTicketFeedback';
 $route['api/v2/service/ticket/reopen'] = 'api/v2/ServiceTicketApiController/serviceTicketReopen';
 // end
+// @mitesh@08052026#AuditScreenSettings
+$route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiController/checksheetSettingStore";
+//end@mitesh@08052026#AuditScreenSettings
 ?>
 
