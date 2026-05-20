@@ -176,7 +176,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     Contact Number
                                 </label>
                                 <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()">
+                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()" placeholder="Contact Number">
                                 <div id="contactNoError" class="error"></div>
                             </div>
                         </div>
@@ -198,7 +198,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <!-- <div class="col-md-4">
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
                                     Severity<span id="alert">*</span>
@@ -211,15 +211,26 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     <option value="Low">Low</option>
                                 </select>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="example-text-input" class="form-label">
                                     Category<span id="alert">*</span>
                                 </label>
-                                <select class="form-control m-input" id="category" name="category" required >  
+                                <select class="form-control m-input" id="category_id" name="category_id" required >  
                                     <option value="">Select category</option>
+                                    <?php foreach($severity_category as $value){ ?>
+                                        <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_name;?>" ><?=$value->category_name?></option>
+                                    <?php } ?>
                                 </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="example-text-input" class="form-label">
+                                    Severity<span id="alert">*</span>
+                                </label>
+                                <input type="text" name="severity" id="severity_input" class="form-control m-input" placeholder="Severity" readonly>
                             </div>
                         </div>
                         
@@ -228,7 +239,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <label for="example-text-input" class="form-label">
                                     Subject<span id="alert">*</span>
                                 </label>
-                                <input type="text" name="subject" required class="form-control m-input">
+                                <input type="text" name="subject" required class="form-control m-input" placeholder="Subject" >
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -236,7 +247,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <label for="example-text-input" class="form-label">
                                     Description<span id="alert">*</span>
                                 </label>
-                                <textarea name="description" class="form-control m-input" rows="3" required></textarea>
+                                <textarea name="description" class="form-control m-input" rows="3" required placeholder="Description"></textarea>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -566,7 +577,7 @@ $this->load->view("layout/image_preview");
         placeholder:"Select severity"
     });
 
-    $("#category").select2({
+    $("#category_id").select2({
         placeholder:"Select category"
     });
     
@@ -996,48 +1007,58 @@ function resetForm() {
     // @Nilesh@15042026## To handle dynamic category updates based on the selected severity
     $(document).ready(function() {
         // Data Mapping
-        const categoryData = {
-            "Critical": [
-                "Application not functioning", "Unable to submit data", "Login failure", 
-                "Machine offline", "Workflow not functioning as expected", 
-                "Unable to select machine/area", "Others"
-            ],
-            "High": [
-                "New user creation", "User mapping issues", "Schedule updates", 
-                "Model/SKU updates", "Rename/label changes", "Others"
-            ],
-            "Medium": [
-                "Shift time modification", "Data mismatch between reports and dashboard", 
-                "Machine running but data not updating", "Dashboard alignment issues", 
-                "Missing graphs/columns in reports", "Others"
-            ],
-            "Low": [
-                "New feature requests", "Filters not working in dashboards/reports", 
-                "Drill-down functionality not working", "Dashboard data not refreshing", 
-                "High loading time", "Email notifications not being sent", 
-                "Request to add more machines/areas in current process", 
-                "Hardware not working", "Others"
-            ]
-        };
+        // const categoryData = {
+        //     "Critical": [
+        //         "Application not functioning", "Unable to submit data", "Login failure", 
+        //         "Machine offline", "Workflow not functioning as expected", 
+        //         "Unable to select machine/area", "Others"
+        //     ],
+        //     "High": [
+        //         "New user creation", "User mapping issues", "Schedule updates", 
+        //         "Model/SKU updates", "Rename/label changes", "Others"
+        //     ],
+        //     "Medium": [
+        //         "Shift time modification", "Data mismatch between reports and dashboard", 
+        //         "Machine running but data not updating", "Dashboard alignment issues", 
+        //         "Missing graphs/columns in reports", "Others"
+        //     ],
+        //     "Low": [
+        //         "New feature requests", "Filters not working in dashboards/reports", 
+        //         "Drill-down functionality not working", "Dashboard data not refreshing", 
+        //         "High loading time", "Email notifications not being sent", 
+        //         "Request to add more machines/areas in current process", 
+        //         "Hardware not working", "Others"
+        //     ]
+        // };
 
-        $('#severity').on('change', function() {
-            const selectedSeverity = $(this).val();
-            const $categoryDropdown = $('#category');
+        // $('#severity').on('change', function() {
+        //     const selectedSeverity = $(this).val();
+        //     const $categoryDropdown = $('#category');
 
-            // Clear existing options
-            $categoryDropdown.empty();
-            $categoryDropdown.append('<option value="">Select Category</option>');
+        //     // Clear existing options
+        //     $categoryDropdown.empty();
+        //     $categoryDropdown.append('<option value="">Select Category</option>');
 
-            if (selectedSeverity && categoryData[selectedSeverity]) {
-                // Populate new options
-                categoryData[selectedSeverity].forEach(function(item) {
-                    $categoryDropdown.append($('<option>', {
-                        value: item,
-                        text: item
-                    }));
-                });
-            }
+        //     if (selectedSeverity && categoryData[selectedSeverity]) {
+        //         // Populate new options
+        //         categoryData[selectedSeverity].forEach(function(item) {
+        //             $categoryDropdown.append($('<option>', {
+        //                 value: item,
+        //                 text: item
+        //             }));
+        //         });
+        //     }
+        // });
+
+        // @Nilesh@11052026# To set severity value in hidden input based on category selection
+        $('#category_id').on('change', function() {
+            // Get the custom data attribute from the selected option
+            var severity = $(this).find(':selected').data('severity');
+            
+            // Update the hidden input
+            $('#severity_input').val(severity);
         });
+        // end@nilesh
     });
 
     $(document).ready(function() {
