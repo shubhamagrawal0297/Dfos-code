@@ -4020,5 +4020,8 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
 // end@nilesh
+
+//@mitesh@20052026#QuestionScreenNewUICompulsory
+$route['admin/formviaform/main/field/section-details/(:num)/(:num)'] = 'admin/form_via_form/v3/FormQuestionCreateController/create_question/$1/$2';
 ?>
 
