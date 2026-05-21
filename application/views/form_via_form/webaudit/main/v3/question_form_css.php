@@ -138,6 +138,44 @@
         padding-top: 5px;
     }
 
+    .preview-section-counts {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 14px;
+    }
+
+    .preview-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 104px;
+        padding: 8px 18px;
+        border-radius: 5px;
+        font-size: 15px;
+        line-height: 1.2;
+        font-weight: 600;
+    }
+
+    .preview-count-badge .count-label {
+        font-weight: 700;
+    }
+
+    .preview-count-badge .count-value {
+        color: #344054;
+        font-weight: 600;
+    }
+
+    .preview-count-rnc {
+        color: #0d6efd;
+        background: #e9f2ff;
+    }
+
+    .preview-count-na {
+        color: #fd7e14;
+        background: #fff0e4;
+    }
+
     .question-flags-icons {
         margin-top: 10px;
         /* margin-left: 10px; */
