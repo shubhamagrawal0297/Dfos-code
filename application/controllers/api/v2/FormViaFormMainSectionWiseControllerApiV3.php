@@ -1477,6 +1477,20 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 "fvf_main_ans_id");
                             if($audited_id)
                             {
+                                //@mitesh@1806202 - Update linked_mainaudit_id from audit table value #InoxIssue 
+                                if($fvf_main_audit_id)
+                                {
+                                    $linked_mainaudit_id_from_audit = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",
+                                        array(
+                                            "fvf_main_audit_id"=>$fvf_main_audit_id,
+                                        ),
+                                        "linked_mainaudit_id");
+
+                                    if($linked_mainaudit_id_from_audit->linked_mainaudit_id)
+                                    {
+                                        $insert_ar['linked_mainaudit_id'] = $linked_mainaudit_id_from_audit->linked_mainaudit_id;
+                                    }
+                                }
                                 $insertAnswersFlag = false;
                                 $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);

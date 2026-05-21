@@ -72,6 +72,8 @@
 			$this->data['active_dashboard'] = $this->SitefunctionIot->get_data_by_id("modules_url","modules_url_id",$dashboard_id)[0] ?? "";
 			// echo "<pre>";print_r($this->data);exit();
 			// echo $this->module_id;exit;
+			//@bhavesh@14052026 - SJOT user forcefully login based on token
+			$this->data['encryptedUser'] = $this->Authorization;
 			$this->load->view('things_connect/dashboard/new_design/external_dashboard_show',$this->data);
 		}
 		// @Nilesh@08082024##- production-planning for plan mannger 
