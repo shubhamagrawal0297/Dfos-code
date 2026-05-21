@@ -239,7 +239,7 @@ $login_logo = $logo_data['login_logo'];
 						<div class="m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
 								<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-brand__logo-wrapper">
-									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:40px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
+									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:40px; width:100px;object-fit: contain;"/><!-- @maulik@05122024 ##fixed header image size -->
 								</a>
 							</div>
 							<div class="m-stack__item m-stack__item--middle m-brand__tools">
