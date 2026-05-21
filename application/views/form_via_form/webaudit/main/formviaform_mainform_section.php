@@ -88,6 +88,22 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		font-size: 13px;
 		line-height: 1;
 	}
+
+	.repeat_section_btn {
+		border-color: #eef0f3 !important;
+		background: #eef0f3 !important;
+		color: #4b5563 !important;
+	}
+
+	.repeat_section_btn:hover,
+	.repeat_section_btn:focus {
+		background: #eef0f3 !important;
+		color: #4b5563 !important;
+	}
+
+	.repeat_section_btn .section_na_check {
+		background: #4b5563;
+	}
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -211,7 +227,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 							$linked_mainaudit_id = $value->linked_mainaudit_id??0; 
 							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);//@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- added repeat_section = 1
 							?>
-							<a href="<?=$repeatSecitonUrl?>" class="float-right" style="color: #5e5959ff;text-decoration: none;width:30%; text-align:right;"><i class="fa fa-plus" style="margin-right: 5px;font-size: 12px;font-weight: bold;"></i><?=$repeatLabel?></a>
+							<a href="<?=$repeatSecitonUrl?>" class="btn btn-sm section_na_btn repeat_section_btn float-right mr-2"><span class="section_na_check"><i class="fa fa-plus"></i></span><?=$repeatLabel?></a>
 							<?php
 						}
 						?>

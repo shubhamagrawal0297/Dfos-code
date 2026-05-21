@@ -198,11 +198,6 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 								</label>
 							</div>
 						</a>
-
-						
-
-						
-
 					<?php
 						}
 					?>
