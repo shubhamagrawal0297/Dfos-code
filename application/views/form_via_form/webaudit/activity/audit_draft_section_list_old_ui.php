@@ -82,19 +82,19 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 	}
 
 	.repeat_section_btn {
-		border-color: #dff2e7 !important;
-		background: #dff2e7 !important;
-		color: #239257 !important;
+		border-color: #eef0f3 !important;
+		background: #eef0f3 !important;
+		color: #4b5563 !important;
 	}
 
 	.repeat_section_btn:hover,
 	.repeat_section_btn:focus {
-		background: #dff2e7 !important;
-		color: #239257 !important;
+		background: #eef0f3 !important;
+		color: #4b5563 !important;
 	}
 
 	.repeat_section_btn .section_na_check {
-		background: #239257;
+		background: #4b5563;
 	}
 	/* end@Nilesh@18052026 */
 </style>
