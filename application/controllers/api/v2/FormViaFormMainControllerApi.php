@@ -278,7 +278,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $user_id = trim($this->input->post("user_id"));
         $date = trim($this->input->post("date"));
         $is_attachment = trim($this->input->post("is_attachment"));//Pass 1 in case of call api for answer attachment
-
+        $is_open_url = trim($this->input->post("is_open_url"));
+        
         if(!$user_id  || !$_FILES['audit_temp_image'] || !$_FILES['audit_temp_image']['tmp_name']) {
             $status = 'incomplete';
             // $message = 'Please complete all fields.';
@@ -289,20 +290,22 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         $headers = $this->input->request_headers();
         $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-        if (empty($headers['Authorization'])) {
+        if (empty($headers['Authorization']) && !$is_open_url) {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
-        if (!$decodedToken) {
-            $status = "invalid";
-            $message = SESSION_EXPIRE_MSG;
-            $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        if(!$is_open_url){
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
         }
 
         $audit_temp_image = '';
@@ -331,6 +334,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
     public function uploadTempFile_post()
     {
         $user_id = trim($this->input->post("user_id"));
+        $is_open_url = trim($this->input->post("is_open_url"));
         
         if(!$user_id  || !$_FILES['audit_temp_file'] || !$_FILES['audit_temp_file']['tmp_name']) {
             $status = 'incomplete';
@@ -341,20 +345,20 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         $headers = $this->input->request_headers();
         $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-        if (empty($headers['Authorization'])) {
+        if (empty($headers['Authorization']) && !$is_open_url) {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
         
-        if (!$decodedToken) {
-            $status = "invalid";
-            $message = SESSION_EXPIRE_MSG;
-            $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
         }
         
         $audit_temp_file = '';
