@@ -397,10 +397,10 @@ class CompanyController extends CI_Controller {
 
         // echo "<pre>";print_r($this->input->post());exit;   
         $company_name = trim($this->input->post('company_name'));
-        $company_postal_code = trim($this->input->post('company_postal_code'));
-        $company_address = trim($this->input->post('company_address'));
-        $industry_id = trim($this->input->post('industry_id'));
-        $company_logo = trim($this->input->post('company_logo'));
+        $company_postal_code = $this->input->post('company_postal_code');
+        $company_address = $this->input->post('company_address');
+        $industry_id = $this->input->post('industry_id');
+        $company_logo = $this->input->post('company_logo');
 
         $firstname = trim($this->input->post('firstname'));
         $lastname = trim($this->input->post('lastname'));
@@ -408,11 +408,11 @@ class CompanyController extends CI_Controller {
         $password = trim($this->input->post('password'));
         $company_base_url = trim($this->input->post('company_base_url'));
 
-        $id = trim($this->input->post('company_id'));
-        $company_admin_id = trim($this->input->post('company_admin_id'));
+        $id = $this->input->post('company_id');
+        $company_admin_id = $this->input->post('company_admin_id');
 
         $register_admin = trim($this->input->post('register_admin'));
-        $dashboard_status = trim($this->input->post('super_dashboard_status'));
+        $dashboard_status = $this->input->post('super_dashboard_status');
         $valid_till = trim($this->input->post('valid_till'));
         $production_planning_type = trim($this->input->post('production_planning_type'));
         $emp_id_prefix = trim($this->input->post('emp_id_prefix'));
