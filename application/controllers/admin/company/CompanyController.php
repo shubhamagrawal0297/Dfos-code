@@ -397,34 +397,34 @@ class CompanyController extends CI_Controller {
 
         // echo "<pre>";print_r($this->input->post());exit;   
         $company_name = trim($this->input->post('company_name'));
-        $company_postal_code = $this->input->post('company_postal_code');
-        $company_address = $this->input->post('company_address');
-        $industry_id = $this->input->post('industry_id');
-        $company_logo = $this->input->post('company_logo');
+        $company_postal_code = $this->input->post('company_postal_code')?trim($this->input->post('company_postal_code')):null;
+        $company_address = $this->input->post('company_address')?trim($this->input->post('company_address')):null;
+        $industry_id = $this->input->post('industry_id')?trim($this->input->post('industry_id')):null;
+        $company_logo = $this->input->post('company_logo')?trim($this->input->post('company_logo')):null;
 
-        $firstname = trim($this->input->post('firstname'));
-        $lastname = trim($this->input->post('lastname'));
-        $email = trim($this->input->post('email'));
-        $password = trim($this->input->post('password'));
-        $company_base_url = trim($this->input->post('company_base_url'));
+        $firstname = $this->input->post('firstname')?trim($this->input->post('firstname')):null;
+        $lastname = $this->input->post('lastname')?trim($this->input->post('lastname')):null;
+        $email = $this->input->post('email')?trim($this->input->post('email')):null;
+        $password = $this->input->post('password')?trim($this->input->post('password')):null;
+        $company_base_url = $this->input->post('company_base_url')?trim($this->input->post('company_base_url')):null;
 
-        $id = $this->input->post('company_id');
-        $company_admin_id = $this->input->post('company_admin_id');
+        $id = $this->input->post('company_id')?trim($this->input->post('company_id')):null;
+        $company_admin_id = $this->input->post('company_admin_id')?trim($this->input->post('company_admin_id')):null;
 
-        $register_admin = trim($this->input->post('register_admin'));
-        $dashboard_status = $this->input->post('super_dashboard_status');
-        $valid_till = trim($this->input->post('valid_till'));
-        $production_planning_type = trim($this->input->post('production_planning_type'));
-        $emp_id_prefix = trim($this->input->post('emp_id_prefix'));
+        $register_admin = $this->input->post('register_admin')?trim($this->input->post('register_admin')):null;
+        $dashboard_status = $this->input->post('super_dashboard_status')?trim($this->input->post('super_dashboard_status')):null;
+        $valid_till = $this->input->post('valid_till')?trim($this->input->post('valid_till')):null;
+        $production_planning_type = $this->input->post('production_planning_type')?trim($this->input->post('production_planning_type')):null;
+        $emp_id_prefix = $this->input->post('emp_id_prefix')?trim($this->input->post('emp_id_prefix')):null;
 
         //@gunjan@11062024-Add theme color
-        $theme_color = trim($this->input->post('theme_color'));
+        $theme_color = $this->input->post('theme_color')?trim($this->input->post('theme_color')):null;
 
         //@kiran@23042025-Improvement - Welcome text color set option for either white or black
-        $font_color = trim($this->input->post('font_color'));
+        $font_color = $this->input->post('font_color')?trim($this->input->post('font_color')):null;
 
         #@Nilesh@25112025#-employee salary status for company wise enable/disable option added
-        $employee_salary_status = $this->input->post('employee_salary_status');
+        $employee_salary_status = $this->input->post('employee_salary_status')?trim($this->input->post('employee_salary_status')):null;
 
         // if(!$company_name || !$industry_id || !$firstname || !$email || !$company_base_url){
         if(!$company_name || !$industry_id || !$firstname || !$email){
