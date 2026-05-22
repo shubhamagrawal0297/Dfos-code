@@ -168,10 +168,13 @@ Class ServiceTicketModel extends CI_Model
 		// Apply pagination
 		if (isset($arg['start']) && isset($arg['length']) && $arg['platform_type'] == 1) {
 			$this->db->limit($arg['length'], $arg['start']);
+		}else{
+			if(isset($arg['offset'])){
+				$this->db->limit(20, $arg['offset']); // Default limit for non-web platforms
+			}
 		}
 		// end
 		$this->db->order_by("st.updated_at","desc");
-		// echo '<pre>';print_r($this->db->last_query());exit;
 		$res = $this->db->get();
 		if(!$res->num_rows() > 0){
 			return array();
@@ -264,6 +267,34 @@ Class ServiceTicketModel extends CI_Model
 			// end@nilesh
 
             $value->status_name = $value->status == 1 ? ($value->is_reopen_data == 1 && $value->is_escalation_send == 0 ? "Reopened" : ($value->is_escalation_send == 1 ? 'Escalated' : 'Pending')) : ((in_array($value->status,[2, 3, 4])) ? 'Completed' : "");
+
+			// @Nilesh@1105206##app api changes for service ticket status
+			// If rating is NOT empty AND description is NOT empty
+			$hasFeedback = !empty($value->rating) || !empty($value->feedback_description);
+
+			$value->show_acknowledge = 0;
+			$value->feedback_button_text = $hasFeedback ? 'View Feedback' : 'Share Feedback';
+			if($value->status == 2 && $value->user_id == $arg['user_id']){
+				$value->show_acknowledge = 1;
+			}
+			$value->is_feedback_given = 0;
+			if($value->status == 3 && $value->user_id == $arg['user_id']){
+				if($hasFeedback){
+					$value->is_feedback_given = 2; //View Feedback
+				}else{
+					$value->is_feedback_given = 1; //Share Feedback
+				}
+			}
+			$value->is_escalation_btn_show = 0;
+			if ($value->is_escalation_show == 1 && $value->is_escalation_send == 0 && $value->status == 1) {
+				$value->is_escalation_btn_show = 1;
+			}
+
+			$value->is_close_ticket_show = 0;
+			if(in_array($arg['user_role'], [2, 7]) && $value->status == 1){
+				$value->is_close_ticket_show = 1;
+			}
+			// end
 
 			// if ($value->status == 1) {
 			// 	if ($value->is_reopen_data == 1 && $value->is_escalation_send == 0) {
@@ -590,6 +621,23 @@ Class ServiceTicketModel extends CI_Model
 		return $data;
 		
 	}
+	// @Nilesh@13052026##get list of severity category for dropdown in raise ticket form
+	public function getSeverityCategoryList(){
+		$this->db->select("sc.category_id,sc.category_name,sv.severity_id,sv.severity_name");
+		$this->db->from("service_ticket_severity_category AS sc");
+		$this->db->join("service_ticket_severity AS sv","sv.severity_id = sc.severity_id");
+		$this->db->where("sc.deleted_at","0000-00-00 00:00:00");
+		$this->db->where("sv.deleted_at","0000-00-00 00:00:00");
+		$this->db->order_by("(sc.category_name = 'Others') ASC");
+		$this->db->order_by("sc.severity_id", "DESC");
+		$this->db->order_by("sc.category_name", "ASC");
+		$res = $this->db->get();
+		if(!$res->num_rows() > 0){
+			return array();
+		}
+		return $res->result();
+	}
+	// @end@Nilesh
 }
 
 ?>

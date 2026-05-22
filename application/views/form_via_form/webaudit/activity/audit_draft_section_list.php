@@ -47,6 +47,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 		margin-right: 0;
     	margin-left: 0;
 	}
+	
 </style>
 <div class="m-content" >
 	<div class="row">

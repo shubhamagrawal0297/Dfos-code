@@ -415,7 +415,13 @@ class FormViaFormGuiNewController extends CI_Controller
                 "is_redirection_url" => $value->is_redirection_url,
                 "nc_form_redirect_url" => $value->nc_form_redirect_url,
                 "is_allow_share_report" => $value->is_allow_share_report, // @maulik@27012025 ## is_allow_share_report
-                "is_secondary" => $value->is_secondary // @mitesh@06012026#SecondaryFormCheckSheetStyle
+                "is_secondary" => $value->is_secondary, // @mitesh@06012026#SecondaryFormCheckSheetStyle
+                "show_preview_button"=>$value->show_preview_button,
+                "show_save_as_draft_button"=>$value->show_save_as_draft_button, // @mitesh@08052026#AuditScreenSettings
+                "show_clear_button"=>$value->show_clear_button,// @mitesh@08052026#AuditScreenSettings
+                "show_cancel_button"=>$value->show_cancel_button,// @mitesh@08052026#AuditScreenSettings
+                "submit_button_label"=>$value->submit_button_label,// @mitesh@08052026#AuditScreenSettings
+                "save_as_draft_button_label"=>$value->save_as_draft_button_label,  // @mitesh@08052026#AuditScreenSettings
             ]);
         }
 

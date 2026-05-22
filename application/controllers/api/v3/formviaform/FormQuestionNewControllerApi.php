@@ -789,6 +789,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     "Dropdown"
                 ],
                 "is_api_validation"=>$formData->is_api_validation, //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
+                'show_preview_button' => $formData->show_preview_button,//@mitesh@08052026#AuditScreenSettings
+                'show_save_as_draft_button' => $formData->show_save_as_draft_button,//@mitesh@08052026#AuditScreenSettings
+                'show_clear_button' => $formData->show_clear_button,//@mitesh@08052026#AuditScreenSettings
+                'show_cancel_button' => $formData->show_cancel_button,//@mitesh@08052026#AuditScreenSettings
+                'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
+                'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft'//@mitesh@08052026#AuditScreenSettings
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
@@ -1176,6 +1182,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $section->section_image = file_exists($section_image_url) ?  site_url() . $section_image_url : "";
                     }
                 }
+
+                // @Nilesh@15052026 - Check N/A status for section based on questions in section
+                $section->is_na_all_question = $this->checkSectionQuestionsNAStatus($section->fvf_section_id,$fvf_main_form_id);
+                // end@Nilesh@15052026
+
 
                 if($formData) //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                 {
@@ -1596,5 +1607,21 @@ class FormQuestionNewControllerApi extends REST_Controller
         }
 
         return $status;
+    }
+
+    // @Nilesh@15052026## check section question NA status for NA all question in section
+    function checkSectionQuestionsNAStatus($section_id,$fvf_main_form_id){
+        $this->db->select('*');
+        $this->db->from('form_via_form_main_fields');
+        $this->db->where('fvf_main_form_id', $fvf_main_form_id);
+        $this->db->where('fvf_section_id', $section_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("(is_hide_question = 0 OR is_hide_question IS NULL)");
+        $this->db->where("(is_na = 0 OR is_na IS NULL)");
+        $checkNAStatus = $this->db->get();
+        if ($checkNAStatus->num_rows() == 0) {
+            return 1; // All questions in section are marked as N/A
+        }
+        return 0; // Not all questions in section are marked as N/A
     }
 }

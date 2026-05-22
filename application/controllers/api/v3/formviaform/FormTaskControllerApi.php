@@ -174,7 +174,10 @@ class FormTaskControllerApi extends REST_Controller {
 
                 if($audit->is_secondary_audit)://Secondary-form
                     $linkForm = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$audit->linked_main_form),"fvf_main_form_name,fvf_form_main_question")[0] ?? "";
-                    $audit->form_name = $audit->form_name." (".$linkForm->fvf_main_form_name.")";
+                    if($linkForm) //@mitesh@18052026#ShowSecondaryformNameInQuestionCard
+                    {
+                        $audit->form_name = $audit->form_name." (".$linkForm->fvf_main_form_name.")";
+                    }
                     //@kiran@27032025 - Feature - Display Serial no. in NC Card
                     $audit->fvf_form_main_question = $linkForm ? $linkForm->fvf_form_main_question : $audit->fvf_form_main_question;
                     //end

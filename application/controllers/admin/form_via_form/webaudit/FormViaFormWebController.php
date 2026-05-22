@@ -362,6 +362,7 @@ class FormViaFormWebController extends CI_Controller
         $data['fvf_schedule_id'] = $fvf_schedule_id;
         //vipin@11Apr2024
         $data['redirect'] = $redirect;
+        // echo "<pre>";print_r($data['sectionlist']);die;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_section', $data);
     }
 
