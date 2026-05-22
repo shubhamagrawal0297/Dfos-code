@@ -293,17 +293,6 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                 </div>
                 
             </div>
-            <!-- <div class="col-md-2 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(64vw); maragin-top: -22px; z-index: 1;">
-                <div class="mr-2">
-                    <select id="status_filter" class="form-control" style="width: 140px;border-radius: 4px !important;">
-                        <option value="">All Tickets</option> 
-                        <option value="1">Pending</option>
-                        <option value="2">Closed</option>
-                        <option value="3">Escalated</option>
-                        <option value="4">Reopened</option>
-                    </select>
-                </div>
-            </div> -->
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
@@ -800,6 +789,9 @@ $this->load->view("layout/image_preview");
                             }
                             if(detail.is_reopen_ticket == 1){
                                 html_action += `<a class="dropdown-item reOpenTicket" name="reOpenTicket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/tag.svg?>" alt="Re-open Ticket" style="width: 17px; height: 17px;"> Re-open Ticket </a>`;
+
+                                html_action += `<a  class="dropdown-item serviceTicketHistory" name="serviceTicketHistory" href="${site_url}admin/service/ticket/history/view/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/history.svg?>" alt="Service Ticket History" style="width: 17px; height: 17px;"> Service Ticket History</a>`;
+
                             }
                             if(detail.is_reopen_data == 1){
                                 html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Reopen Details" style="width: 17px; height: 17px;"> Reopen Details</a>`;

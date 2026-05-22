@@ -259,6 +259,17 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
+        $reopen_data = [
+            'tickets_id' => $inserted_id,
+            'reopen_description' => $service_remark,
+            'reopen_images' => $service_images_text,
+            'ticket_status' => 1, // 1 as reopen, 2 as closed
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+
+        $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
         
         /*@kiran@12-6-2023 Send mail*/
         // @maulik@13012025 ## uncommented mail functionality when new tidket is raised

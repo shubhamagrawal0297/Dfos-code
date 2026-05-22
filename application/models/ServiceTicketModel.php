@@ -213,7 +213,8 @@ Class ServiceTicketModel extends CI_Model
 			}
 
 			$value->is_reopen_ticket = 0;
-			if($value->is_reopen_data == 0 && in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
+			// $value->is_reopen_data == 0 && @Nilesh@21052026##multiple time reopen option show 
+			if(in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
 				$value->is_reopen_ticket = 1;
 			}
 			// end @nilesh

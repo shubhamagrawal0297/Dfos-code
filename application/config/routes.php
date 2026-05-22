@@ -4034,5 +4034,8 @@ $route['api/v2/service/ticket/reopen'] = 'api/v2/ServiceTicketApiController/serv
 // @mitesh@08052026#AuditScreenSettings
 $route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiController/checksheetSettingStore";
 //end@mitesh@08052026#AuditScreenSettings
+// @Nilesh@22052026##-service ticket history data view 
+$route['admin/service/ticket/history/view/(:num)'] = 'admin/TicketController/serviceTicketHistory/$1';
+// end
 ?>
 
