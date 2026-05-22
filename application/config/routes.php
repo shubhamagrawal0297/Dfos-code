@@ -4034,5 +4034,9 @@ $route['api/v2/service/ticket/reopen'] = 'api/v2/ServiceTicketApiController/serv
 // @mitesh@08052026#AuditScreenSettings
 $route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiController/checksheetSettingStore";
 //end@mitesh@08052026#AuditScreenSettings
-?>
 
+//@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+$route['admin/formviaform/get-forms/(:num)'] = 'admin/form_via_form/FormViaFormReportController/getFormsForChangeUser/$1';
+$route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaFormReportController/assignUser';
+//end@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+?>
