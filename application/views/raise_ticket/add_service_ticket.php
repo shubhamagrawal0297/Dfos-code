@@ -797,9 +797,9 @@ $this->load->view("layout/image_preview");
 
                             }
                             if(detail.is_reopen_data == 1){
-                                html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Reopen Details" style="width: 17px; height: 17px;"> Reopen Details</a>`;
+                                // html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Reopen Details" style="width: 17px; height: 17px;"> Reopen Details</a>`;
                             }
-                            if (detail.status == 1 || detail.is_reopen_ticket == 1 || detail.is_reopen_data == 1) {
+                            // if (detail.status == 1 || detail.is_reopen_ticket == 1 || detail.is_reopen_data == 1) {
                                 return '\
                                     <div class="dropdown">\
                                         <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
@@ -810,9 +810,9 @@ $this->load->view("layout/image_preview");
                                         </div>\
                                     </div>\
                                 ';
-                            }else{
-                                return '';
-                            }
+                            // }else{
+                            //     return '';
+                            // }
                         },
                     }
                 ],
