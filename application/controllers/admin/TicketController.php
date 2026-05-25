@@ -613,9 +613,9 @@ class TicketController extends CI_Controller
 
     // @Nilesh@22052026##service ticket history details view
     public function serviceTicketHistory($ticket_id){
-        $ticket_history = $this->SitefunctionIot->get_data_by_id("service_ticket_history","tickets_id",$ticket_id,"*",array(),"id","DESC");
-
+        $ticket_history = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
         $data['ticket_history'] = $ticket_history;
+        // echo '<pre>';print_r($ticket_history);exit;
         $this->load->view('raise_ticket/service_ticket_history_view', $data);
     }
 }

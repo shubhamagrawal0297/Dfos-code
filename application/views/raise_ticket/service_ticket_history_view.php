@@ -54,7 +54,7 @@ if (!function_exists('service_ticket_history_status')) {
 }
 
 $ticket_history = isset($ticket_history) && is_array($ticket_history) ? $ticket_history : array();
-$ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : '';
+$ticket_id = !empty($ticket_history) ? ($ticket_history[0]->service_ticket_no ?? '') : '';
 ?>
 
 <style>
@@ -90,17 +90,9 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
         min-height: 36px;
         padding: 8px 14px;
         border-radius: 6px;
-        background: #5670F1;
-        color: #fff;
         font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
-    }
-
-    .service-history-back:hover {
-        color: #fff;
-        text-decoration: none;
-        background: #405bd4;
     }
 
     .history-timeline {
@@ -149,6 +141,19 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
         border-bottom: 1px solid #edf1f6;
     }
 
+    .history-head-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .history-cycle {
+        color: #6c7d91;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
     .history-status {
         display: inline-flex;
         align-items: center;
@@ -181,6 +186,12 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
 
     .history-section {
         margin-bottom: 18px;
+    }
+
+    .history-section-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
     }
 
     .history-section:last-child {
@@ -255,6 +266,12 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
         object-fit: cover;
     }
 
+    .history-no-image {
+        margin-top: 10px;
+        color: #8a98aa;
+        font-size: 13px;
+    }
+
     .history-empty {
         padding: 42px 16px;
         border: 1px dashed #ccd5e3;
@@ -289,6 +306,10 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
         .history-meta-grid {
             grid-template-columns: 1fr;
         }
+
+        .history-section-grid {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 
@@ -308,7 +329,7 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
                                 <?php } ?>
                             </p>
                         </div>
-                        <a class="service-history-back" href="<?= site_url('admin/raise/ticket'); ?>">Back to Tickets</a>
+                        <a class="service-history-back btn btn-secondary" href="<?= site_url('admin/raise/ticket'); ?>">Back</a>
                     </div>
 
                     <?php if (empty($ticket_history)) { ?>
@@ -321,65 +342,71 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
                             <?php foreach ($ticket_history as $index => $history) {
                                 $status = service_ticket_history_status($history->ticket_status ?? 1);
                                 $reopen_images = service_ticket_history_images($history->reopen_images ?? '');
-                                $coluser_images = service_ticket_history_images($history->coluser_images ?? '');
                                 $close_images = service_ticket_history_images($history->close_images ?? '');
-                                $closure_description = $history->close_description ?? ($history->coluser_description ?? '');
                             ?>
                                 <div class="history-item">
                                     <div class="history-item-head">
-                                        <span class="history-status <?= $status['class']; ?>"><?= $status['label']; ?></span>
+                                        <div class="history-head-left">
+                                            <span class="history-status <?= $status['class']; ?>"><?= $status['label']; ?></span>
+                                            <span class="history-cycle">History #<?= count($ticket_history) - $index; ?></span>
+                                        </div>
                                         <div class="history-date"><?= service_ticket_history_date($history->created_at ?? ''); ?></div>
                                     </div>
                                     <div class="history-item-body">
-                                        <div class="history-section">
-                                            <div class="history-label">Reopen Description</div>
-                                            <p class="history-text <?= empty($history->reopen_description) ? 'history-muted' : ''; ?>">
-                                                <?= !empty($history->reopen_description) ? nl2br(html_escape($history->reopen_description)) : 'No reopen description added.'; ?>
-                                            </p>
-                                            <?php if (!empty($reopen_images)) { ?>
-                                                <div class="history-images">
-                                                    <?php foreach ($reopen_images as $image) {
-                                                        $image_url = service_ticket_history_image_url($image);
-                                                    ?>
-                                                        <a class="history-image-link" href="<?= html_escape($image_url); ?>" target="_blank">
-                                                            <img src="<?= html_escape($image_url); ?>" alt="Reopen Image">
-                                                        </a>
-                                                    <?php } ?>
-                                                </div>
-                                            <?php } ?>
-                                        </div>
+                                        <div class="history-section-grid">
+                                            <div class="history-section">
+                                                <div class="history-label">Reopen Description</div>
+                                                <p class="history-text <?= empty($history->reopen_description) ? 'history-muted' : ''; ?>">
+                                                    <?= !empty($history->reopen_description) ? nl2br(html_escape($history->reopen_description)) : 'No reopen description added.'; ?>
+                                                </p>
+                                                <?php if (!empty($reopen_images)) { ?>
+                                                    <div class="history-images">
+                                                        <?php foreach ($reopen_images as $image) {
+                                                            $image_url = service_ticket_history_image_url($image);
+                                                        ?>
+                                                            <a class="history-image-link" href="javascript:void(0);" >
+                                                                <img src="<?= html_escape($image_url); ?>" onclick="showDetails('<?= html_escape($image_url); ?>')" alt="Reopen Image">
+                                                            </a>
+                                                        <?php } ?>
+                                                    </div>
+                                                <?php } else { ?>
+                                                    <div class="history-no-image">No reopen images uploaded.</div>
+                                                <?php } ?>
+                                            </div>
 
-                                        <div class="history-section">
-                                            <div class="history-label">Closure / COL User Description</div>
-                                            <p class="history-text <?= empty($closure_description) ? 'history-muted' : ''; ?>">
-                                                <?= !empty($closure_description) ? nl2br(html_escape($closure_description)) : 'No closure or COL user description added.'; ?>
-                                            </p>
-                                            <?php $display_close_images = !empty($close_images) ? $close_images : $coluser_images; ?>
-                                            <?php if (!empty($display_close_images)) { ?>
-                                                <div class="history-images">
-                                                    <?php foreach ($display_close_images as $image) {
-                                                        $image_url = service_ticket_history_image_url($image);
-                                                    ?>
-                                                        <a class="history-image-link" href="<?= html_escape($image_url); ?>" target="_blank">
-                                                            <img src="<?= html_escape($image_url); ?>" alt="Closure Image">
-                                                        </a>
-                                                    <?php } ?>
-                                                </div>
-                                            <?php } ?>
+                                            <div class="history-section">
+                                                <div class="history-label">Closure Remark</div>
+                                                <p class="history-text <?= empty($history->close_description) ? 'history-muted' : ''; ?>">
+                                                    <?= !empty($history->close_description) ? nl2br(html_escape($history->close_description)) : 'No Closure Remark added.'; ?>
+                                                </p>
+                                                <?php if (!empty($close_images)) { ?>
+                                                    <div class="history-images">
+                                                        <?php foreach ($close_images as $image) {
+                                                            $image_url = service_ticket_history_image_url($image);
+                                                        ?>
+                                                            <a class="history-image-link" href="javascript:void(0);" >
+                                                                <img src="<?= html_escape($image_url); ?>" onclick="showDetails('<?= html_escape($image_url); ?>')" alt="Closure Image">
+                                                            </a>
+                                                        <?php } ?>
+                                                    </div>
+                                                <?php } else { ?>
+                                                    <div class="history-no-image">No Closure images uploaded.</div>
+                                                <?php } ?>
+                                            </div>
                                         </div>
 
                                         <div class="history-meta-grid">
                                             <div class="history-meta">
+                                                <span>Issue Related To</span>
+                                                <strong><?= !empty($history->issue_related_to) ? html_escape($history->issue_related_to) : '-'; ?></strong>
+                                            </div>
+                                            <!-- <div class="history-meta">
                                                 <span>Acknowledgement Count</span>
                                                 <strong><?= html_escape($history->acknowledgement_count ?? 0); ?></strong>
-                                            </div>
+                                            </div> -->
                                             <div class="history-meta">
-                                                <span>Updated At</span>
-                                                <strong><?= service_ticket_history_date($history->updated_at ?? ''); ?></strong>
-                                            </div>
-                                            <div class="history-meta">
-                                                <span>Deleted At</span>
-                                                <strong><?= service_ticket_history_date($history->deleted_at ?? ''); ?></strong>
+                                                <span>Closure Date</span>
+                                                <strong><?=($history->ticket_status == 2 ? service_ticket_history_date($history->updated_at ?? '') : '-'); ?></strong>
                                             </div>
                                         </div>
                                     </div>
@@ -394,3 +421,4 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->tickets_id ?? '') : 
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/image_preview"); ?>

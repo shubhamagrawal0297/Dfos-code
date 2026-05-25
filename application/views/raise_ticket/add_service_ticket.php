@@ -780,6 +780,9 @@ $this->load->view("layout/image_preview");
                             let isClosedAvailable = `<?= $isClosedAvailable ? true : false; ?>`;
                             var escalatemsg = "'Are you sure you want to escalate this ticket?'";
                             var html_action = '';
+                             
+                            html_action += `<a  class="dropdown-item serviceTicketHistory" name="serviceTicketHistory" href="${site_url}admin/service/ticket/history/view/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/history.svg?>" alt="Service Ticket History" style="width: 17px; height: 17px;"> Service Ticket History</a>`;
+
                             if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
                                 html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
                             }
@@ -790,7 +793,7 @@ $this->load->view("layout/image_preview");
                             if(detail.is_reopen_ticket == 1){
                                 html_action += `<a class="dropdown-item reOpenTicket" name="reOpenTicket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/tag.svg?>" alt="Re-open Ticket" style="width: 17px; height: 17px;"> Re-open Ticket </a>`;
 
-                                html_action += `<a  class="dropdown-item serviceTicketHistory" name="serviceTicketHistory" href="${site_url}admin/service/ticket/history/view/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/history.svg?>" alt="Service Ticket History" style="width: 17px; height: 17px;"> Service Ticket History</a>`;
+                               
 
                             }
                             if(detail.is_reopen_data == 1){
