@@ -3060,10 +3060,22 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             if (!isDraftClicked) {
                 let hasError = false;
                 $('[name^="option_question_answer"]').each(function() {
-                    var inputValue = $(this).val();
-                    var errorClass = $(this).attr('data-class');
+                    var $input = $(this);
+                    var inputValue = $input.val();
+                    var errorClass = $input.attr('data-class');
                     var errorMessage = $(".error-" + errorClass);
-                    var isRequired = $(this).is('[is-required]') ? $(this).attr('is-required') : 1;
+                    var isRequired = $input.is('[is-required]') ? $input.attr('is-required') : 1;
+
+                    //@mitesh@25052026#DateTimeManualChangesAndValidation
+                    if ($input.hasClass('m_datetimepicker_date') || $input.hasClass('m_datetimepicker_datetime')) {
+                        var fieldType = $input.hasClass('m_datetimepicker_date') ? 'date' : 'datetime';
+                        if (!validateDateInputOnBlur($input, fieldType)) {
+                            hasError = true;
+                            return;
+                        }
+                    }
+                    //end@mitesh@25052026#DateTimeManualChangesAndValidation
+
                     if (inputValue === '' && isRequired == 1) {
                         // Show the error message
                         //errorMessage.show(); //Commented @mitesh@26052025 - As there are two validation message shown so
@@ -3422,6 +3434,22 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     event.preventDefault();
                     return false;
                 } else {
+                    //@mitesh@25052026#DateTimeManualChangesAndValidation
+                    let dateFieldInvalidErrorFlag = false;
+                    $('.m_datetimepicker_date, .m_datetimepicker_datetime').each(function() {
+                        var $input = $(this);
+                        var fieldType = $input.hasClass('m_datetimepicker_date') ? 'date' : 'datetime';
+                        if (!validateDateInputOnBlur($input, fieldType)) {
+                            dateFieldInvalidErrorFlag = true;
+                        }
+                    });
+
+                    if (dateFieldInvalidErrorFlag) {
+                        event.preventDefault();
+                        return false;
+                    }
+                    //end@mitesh@25052026#DateTimeManualChangesAndValidation
+
                     if ($("#fvfAuditForm").valid() && is_error == 0) {
                         // Disable the submit button
                         var submitBtn = $('#submitBtn');
