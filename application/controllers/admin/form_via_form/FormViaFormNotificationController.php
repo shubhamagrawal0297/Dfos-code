@@ -179,6 +179,26 @@ class FormViaFormNotificationController extends CI_Controller {
 
     public function auditMailNotification() {
         
+        // @Nilesh@25052026##// Skip entire function execution for module_id 2060 in workspace environment
+        // 1. Detect if running via Command Line (Cron) vs Web Request
+        $is_cli = (php_sapi_name() === 'cli' || defined('STDIN'));
+        
+        $isWorkspace = false;
+        if ($is_cli) {
+            // CRON JOB LOGIC: Evaluate the absolute file path of the application
+            // FCPATH contains the absolute path to your index.php (e.g., /var/www/html/workspace/)
+            if (strpos(FCPATH, '/workspace') !== false) {
+                $isWorkspace = true;
+            } 
+        } else {
+            // WEB REQUEST LOGIC: Standard HTTP verification
+            $http_host   = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+            $request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+            if ($http_host == 'web.dfos.co' && strpos($request_uri, '/workspace') !== false) {
+                $isWorkspace = true;
+            }
+        }
+        
         //http://localhost/dfos/cronjob/formviaform/audit-mail-notify
         //Every 5 minutes
         /*
@@ -318,7 +338,7 @@ class FormViaFormNotificationController extends CI_Controller {
                 //End
 
                 // @Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment
-                if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $module_id == 2060)
+                if($isWorkspace && $module_id == 2060)
                 {
                     continue; 
                 }
@@ -383,7 +403,6 @@ class FormViaFormNotificationController extends CI_Controller {
                     log_message('debug', '#1-mainform_audit_submitted :: updateEmailLogFn function call - emailLogId '.$emailLogId);
                     #End-updateEmailLog
                 }
-
             endforeach;
         }
 
@@ -494,9 +513,8 @@ class FormViaFormNotificationController extends CI_Controller {
                                     }*/
 
                                     //@Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment 
-                                    if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $module_id == 2060)
+                                    if($isWorkspace && $module_id == 2060)
                                     {
-                                        
                                         // log_message('debug', '#1-mainform_audit_submitted-if block conndition :: Skipping email send for module_id 2060 in workspace environment');
                                         // continue;
                                     }else{
