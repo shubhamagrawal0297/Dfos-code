@@ -178,24 +178,29 @@ class FormViaFormNotificationController extends CI_Controller {
     }
 
     public function auditMailNotification() {
-        
+
         // @Nilesh@25052026##// Skip entire function execution for module_id 2060 in workspace environment
         // 1. Detect if running via Command Line (Cron) vs Web Request
         $is_cli = (php_sapi_name() === 'cli' || defined('STDIN'));
         
         $isWorkspace = false;
+        $isDevNilesh = false;
         if ($is_cli) {
             // CRON JOB LOGIC: Evaluate the absolute file path of the application
             // FCPATH contains the absolute path to your index.php (e.g., /var/www/html/workspace/)
             if (strpos(FCPATH, '/workspace') !== false) {
                 $isWorkspace = true;
-            } 
+            }elseif (strpos(FCPATH, '/master') !== false) {
+                $isDevNilesh = true;
+            }
         } else {
             // WEB REQUEST LOGIC: Standard HTTP verification
             $http_host   = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
             $request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
             if ($http_host == 'web.dfos.co' && strpos($request_uri, '/workspace') !== false) {
                 $isWorkspace = true;
+            }elseif ($http_host == 'devn.dfos.co' && strpos($request_uri, '/master') !== false) {
+                $isDevNilesh = true;
             }
         }
         
@@ -339,6 +344,10 @@ class FormViaFormNotificationController extends CI_Controller {
 
                 // @Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment
                 if($isWorkspace && $module_id == 2060)
+                {
+                    continue; 
+                }
+                if($isDevNilesh && $module_id == 1428)
                 {
                     continue; 
                 }
