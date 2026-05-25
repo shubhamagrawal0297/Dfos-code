@@ -204,6 +204,8 @@ class FormViaFormNotificationController extends CI_Controller {
         if (!empty($audits)){
             foreach($audits as $audit_data):
 
+                $module_id = $audit_data->module_id;
+
                 //@kiran@15092023//Anupam Rasayan India Ltd.
                 if ($audit_data->company_id == 170)return false;//Disable mail
 
@@ -315,6 +317,13 @@ class FormViaFormNotificationController extends CI_Controller {
                 endif;
                 //End
 
+                // @Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment
+                if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $module_id == 2060)
+                {
+                    continue; 
+                }
+                // end@Nilesh
+
                 //@kiran@04012024
                 $emailArray = explode(',', $email_ids);
                 $emailArray = is_array($emailArray) ? array_filter(array_unique($emailArray)) : [];
@@ -390,6 +399,8 @@ class FormViaFormNotificationController extends CI_Controller {
             {
                 // echo "Audit Data = ";
                 // print_r($audit);
+
+                $module_id = $audit->module_id;
 
                 $auditId = "";
                 if($audit->is_secondary_audit == 1) {
@@ -482,16 +493,25 @@ class FormViaFormNotificationController extends CI_Controller {
                                         #Send Attachment code here if any
                                     }*/
 
-                                    #Send Email
-                                    $is_email_sent = $this->EmailModel->sendMailNew($argMail);
-                                    if ($is_email_sent) {
-                                        #updateEmailLog
-                                        $this->updateEmailLogFn($emailLogId);
-                                        log_message('debug', '#1-mainform_audit_submitted :: updateEmailLogFn function call - emailLogId '.$emailLogId);
-                                        #End-updateEmailLog
-                                    }
-                                }
+                                    //@Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment 
+                                    if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $module_id == 2060)
+                                    {
+                                        
+                                        // log_message('debug', '#1-mainform_audit_submitted-if block conndition :: Skipping email send for module_id 2060 in workspace environment');
+                                        // continue;
+                                    }else{
 
+                                        #Send Email
+                                        $is_email_sent = $this->EmailModel->sendMailNew($argMail);
+                                        if ($is_email_sent) {
+                                            #updateEmailLog
+                                            $this->updateEmailLogFn($emailLogId);
+                                            log_message('debug', '#1-mainform_audit_submitted :: updateEmailLogFn function call - emailLogId '.$emailLogId);
+                                            #End-updateEmailLog
+                                        }
+
+                                    } 
+                                }
                                 if($deviceTokens)
                                 {
                                     if ($templateData->send_push) {
