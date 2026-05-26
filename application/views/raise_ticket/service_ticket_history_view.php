@@ -48,11 +48,6 @@ if (!function_exists('service_ticket_history_status')) {
         if ((int) $status === 2) {
             return array('label' => 'Closed', 'class' => 'history-status-closed');
         }
-        if ((int) $status === 3) {
-            return array('label' => 'Pending', 'class' => 'history-status-open');
-        }
-
-
         return array('label' => 'Reopened', 'class' => 'history-status-open');
     }
 }
@@ -454,8 +449,7 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->service_ticket_no ??
                     <?php } else { ?>
                         <div class="history-timeline">
                             <?php foreach ($ticket_history as $index => $history) {
-                                $new_status = count($ticket_history) == 1 && $history->ticket_status == 1 ? 3 : $history->ticket_status;
-                                $status = service_ticket_history_status($new_status ?? 1);
+                                $status = service_ticket_history_status($history->ticket_status ?? 1);
                                 $reopen_images = service_ticket_history_images($history->reopen_images ?? '');
                                 $close_images = service_ticket_history_images($history->close_images ?? '');
                             ?>
@@ -526,7 +520,7 @@ $ticket_id = !empty($ticket_history) ? ($ticket_history[0]->service_ticket_no ??
                                                     <i class="fa fa-user-o"></i>
                                                 </div>
                                                 <div>
-                                                    <span>Issue Reported To</span>
+                                                    <span>Issue Reported By</span>
                                                     <!-- <strong><?= !empty($history->issue_related_to) ? html_escape($history->issue_related_to) : '-'; ?></strong> -->
                                                     <strong><?= !empty($service_ticket_data->user_name) ? html_escape($service_ticket_data->user_name) : '-'; ?></strong>
                                                 </div>
