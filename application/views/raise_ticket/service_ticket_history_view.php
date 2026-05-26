@@ -49,7 +49,7 @@ if (!function_exists('service_ticket_history_status')) {
             return array('label' => 'Closed', 'class' => 'history-status-closed');
         }
         if ((int) $status === 3) {
-            return array('label' => 'Padding', 'class' => 'history-status-open');
+            return array('label' => 'Pending', 'class' => 'history-status-open');
         }
 
 
