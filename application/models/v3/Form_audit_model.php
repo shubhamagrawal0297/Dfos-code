@@ -2143,7 +2143,7 @@ class Form_audit_model extends CI_Model
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
                 ->where_in('aa.fvf_main_field_id', explode(',', $audit->fvf_form_main_question)); // Ensure it’s an array
-                if($audit->screen_name && ($audit->screen_name == 'nclist' || $audit->screen_name == 'activity')):
+                if($audit->screen_name && ($audit->screen_name == 'nclist' || $audit->screen_name == 'activity' || $audit->screen_name == 'secondary')): //@mitesh@26052026#ShowSelectedQuestionAnsersOnTTMSecondaryFormList -- Added secondary condition
                 $this->db->group_start()
                     ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
                     ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
