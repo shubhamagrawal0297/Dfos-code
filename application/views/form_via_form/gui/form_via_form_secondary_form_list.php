@@ -19,14 +19,22 @@
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-		<div class="m-portlet__head">
-			<div class="m-portlet__head-caption">
-				<div class="m-portlet__head-title float-left">
-					<h3 class="m-portlet__head-text">
-						<?=$main_form->fvf_main_form_name;?> / Secondary Form List
+		<div class="m-portlet__head sf-list-page-head">
+			<div class="m-portlet__head-caption sf-list-page-head__inner">
+				<div class="m-portlet__head-title">
+					<h3 class="m-portlet__head-text sf-page-head">
+						<span class="sf-page-head__icon">
+							<img src="<?= site_url(); ?>assets/image_used/document-text.svg" alt="">
+						</span>
+						<span class="sf-page-head__text">
+							Secondary Form List (<?=$main_form->fvf_main_form_name;?>)
+						</span>
 					</h3>
 				</div>
-                <a href="<?=site_url('admin/formviaform/gui/flow');?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
+                <a href="<?=site_url('admin/formviaform/gui/flow');?>" class="btn btn-white sf-page-back-btn">
+                    <img src="<?= site_url(); ?>assets/image_used/arrow-left.svg" alt="">
+                    <span>Back</span>
+                </a>
 			</div>
 		</div>
     </div>
@@ -138,68 +146,63 @@
 </div>	
 
 <!-- @Nilesh@23032026 - ##workflowassignusers -->
-<div class="modal fade" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title" id="modal_title">
-                    Assign Users
-                </h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
+<div class="modal fade sf-user-modal" id="users_mainform_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-mode="assign">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content sf-user-modal__content">
+            <div class="modal-header sf-user-modal__header">
+                <div class="sf-user-modal__header-inner">
+                    <div class="sf-user-modal__icon" id="modal_icon">
+                        <img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="22" alt="">
+                    </div>
+                    <div>
+                        <h3 class="modal-title sf-user-modal__title" id="modal_title">Assign Users</h3>
+                        <p class="sf-user-modal__subtitle" id="modal_subtitle">Select users to assign to this secondary form</p>
+                    </div>
+                </div>
+                <button type="button" class="close sf-user-modal__close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <div class="users_mainform_model_div">
-
-                </div>
+            <div class="modal-body sf-user-modal__body">
+                <div class="users_mainform_model_div"></div>
             </div>
         </div>
     </div>
-</div> 
+</div>
 <!-- end -->
 
 <!--@Nilesh@23032026 - Edit Form Name modal -->
-<div class="modal hide fade" role="dialog" aria-labelledby="edit_formName_modal" aria-hidden="true" id="edit_formName_modal">
-    <div class="modal-dialog modal-md">
-        <!-- <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy"> -->
-        <div class="modal-content modal-content-560width">
-            <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
-                <h3 class="modal-title">
-                    <span class="clonning_checksheet_name"></span>
-                </h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
+<div class="modal hide fade sf-formname-modal" role="dialog" aria-labelledby="edit_formName_modal" aria-hidden="true" id="edit_formName_modal">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content sf-formname-modal__content">
+            <div class="modal-header sf-formname-modal__header">
+                <div class="sf-formname-modal__header-inner">
+                    <div class="sf-formname-modal__icon">
+                        <img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="20" alt="">
+                    </div>
+                    <div>
+                        <h3 class="modal-title sf-formname-modal__title">
+                            <span class="clonning_checksheet_name">Edit Form Name</span>
+                        </h3>
+                        <p class="sf-formname-modal__subtitle">Update the secondary form display name</p>
+                    </div>
+                </div>
+                <button type="button" class="close sf-formname-modal__close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body sf-formname-modal__body">
                 <form method="post" id="form_name_edit">
                     <input type="hidden" name="form_id">
-                    <div class="m-portlet__body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <label class="clone-text" for="remark">Form Name</label>
-                                <input type="text" class="form-control m-input" name="formName" id="formName">
-                                <input type="hidden" name="formId" id="formId">
-                                <div class="remark_error"></div>
-                            </div>
-                        </div>
+                    <div class="sf-formname-modal__field">
+                        <label class="clone-text" for="formName">Form Name</label>
+                        <input type="text" class="form-control m-input" name="formName" id="formName" placeholder="Enter form name">
+                        <input type="hidden" name="formId" id="formId">
+                        <div class="remark_error"></div>
                     </div>
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
-                            <div class="row">
-                                <div class="col-12">
-                                    <button type="Submit" class="btn btn-success continue1">
-                                        Submit
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="sf-formname-modal__footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="Submit" class="btn btn-success continue1">Submit</button>
                     </div>
                 </form>
             </div>
@@ -211,13 +214,30 @@
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/fvf_gui_modern_ui.css">
 
 <style type="text/css">
-    div.dt-buttons{
-        right:0 !important;
+    div.dt-buttons {
+        right: 0 !important;
     }
 </style>
 <script type="text/javascript">
+    function wrapSfDataTableFooter(tableSelector) {
+        var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
+        if (!$wrapper.length || $wrapper.find('.sf-dt-footer').length) {
+            return;
+        }
+
+        var $meta = $('<div class="sf-dt-footer__meta"></div>');
+        $wrapper.find('.dataTables_length').appendTo($meta);
+        $wrapper.find('.dataTables_info').appendTo($meta);
+
+        var $footer = $('<div class="sf-dt-footer"></div>');
+        $footer.append($meta);
+        $wrapper.find('.dataTables_paginate').appendTo($footer);
+        $wrapper.append($footer);
+    }
+
     $(document).ready(function () {
         $('.hidden').css('visibility', 'visible');
     });
@@ -250,16 +270,19 @@
             //@mitesh@30042026#BulkAddRemoveFormUsers
             <?php if($isEditIconAvailable){ ?>
             $('.assignUserWrapper').html(`
-                <button type="button" id="assignUserBtn" class="btn btn-white users_mainform_model" rel="bulk_add"
-                    style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
-                    Assign Users
+                <button type="button" id="assignUserBtn" class="btn btn-white users_mainform_model sf-bulk-user-btn sf-bulk-user-btn--assign" rel="bulk_add"
+                    title="Assign Users">
+                    <img src="<?= site_url(); ?>assets/image_used/Manage.svg" alt="">
+                    <span>Assign Users</span>
                 </button>
-                <button type="button" id="removeUserBtn" class="btn btn-white users_mainform_model" rel="bulk_remove"
-                    style="display:none; padding:6px 12px; border-radius:4px;cursor:pointer">
-                    Remove Users
+                <button type="button" id="removeUserBtn" class="btn btn-white users_mainform_model sf-bulk-user-btn sf-bulk-user-btn--remove" rel="bulk_remove"
+                    title="Remove Users">
+                    <img src="<?= site_url(); ?>assets/image_used/minus-square.svg" alt="">
+                    <span>Remove Users</span>
                 </button>
             `);
             <?php } ?>
+            wrapSfDataTableFooter('#sample_1');
         },
         "lengthMenu": [10, 50, 100, 200, 500],
     });
@@ -286,22 +309,72 @@
     });
     
     $(document).on('change', '.secondary_form_status', function(e) {
-        e.preventDefault(); // Prevent immediate toggle
         var $this = $(this);
         var fvf_main_form_id = $this.attr("rel");
-        var status = e.target.checked;
-        status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
-            },
-            success: function(data) {
-                // location.reload();
+        var isChecked = $this.prop('checked');
+        var statusAction = isChecked ? 'Enable' : 'Disable';
+        var previousChecked = !isChecked;
+        var isEnable = statusAction === 'Enable';
+        var confirmColor = isEnable ? '#10b981' : '#f59e0b';
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon ' + (isEnable ? 'is-enable' : 'is-disable') + '">'
+            + (isEnable ? '&#10003;' : '&#9888;')
+            + '  </div>'
+            + '  <span class="sf-status-popup__badge ' + (isEnable ? 'is-enable' : 'is-disable') + '">' + statusAction + ' Form</span>'
+            + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
+            + '  <p class="sf-status-popup__text">You are about to <strong>' + statusAction.toLowerCase() + '</strong> this secondary form. Do you want to continue?</p>'
+            + '</div>';
+
+        Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, ' + statusAction,
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: confirmColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+                $.ajax({
+                    type: 'POST',
+                    url: '<?= site_url('admin/formviaform/secondary/form/status'); ?>',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Updated!',
+                            text: 'Form has been ' + statusAction.toLowerCase() + 'd successfully.',
+                            confirmButtonColor: '#10b981',
+                            customClass: {
+                                popup: 'sf-status-swal sf-status-swal-result'
+                            }
+                        });
+                    },
+                    error: function() {
+                        $this.prop('checked', previousChecked);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Something went wrong',
+                            text: 'Unable to update form status. Please try again.',
+                            confirmButtonColor: '#ef4444',
+                            customClass: {
+                                popup: 'sf-status-swal sf-status-swal-result'
+                            }
+                        });
+                    }
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
@@ -335,9 +408,18 @@
                     bulk_type: bulk_type, //@mitesh@30042026#BulkAddRemoveFormUsers
                 },
                 success: function(response) {
-                    // console.log('resp',response)
+                    var isRemove = bulk_type === 'bulk_remove';
+                    var modalMode = isRemove ? 'remove' : 'assign';
+                    var modalTitle = isRemove ? 'Remove Users' : 'Assign Users';
+                    var modalSubtitle = isRemove
+                        ? 'Select users you want to remove from the selected form(s)'
+                        : (is_bulk ? 'Select users to assign across the selected form(s)' : 'Select users to assign to this secondary form');
+
+                    $('#users_mainform_model').attr('data-mode', modalMode);
+                    $('#modal_title').text(modalTitle);
+                    $('#modal_subtitle').text(modalSubtitle);
                     $(".users_mainform_model_div").html(response);
-                    $("#modal_title").html(bulk_type == "bulk_add" ? "Assign Users" : "Remove Users"); //@mitesh@30042026#BulkAddRemoveFormUsers
+                    $(".users_mainform_model_div .sf-user-submit-btn").text(isRemove ? 'Remove Users' : 'Assign Users');
                     $('#users_mainform_model').modal('toggle');
                 },
             });
@@ -396,11 +478,9 @@
         let anyChecked = $('.rowCheckbox:checked').length > 0;
 
         if (anyChecked) {
-            $('#assignUserBtn').show();
-            $('#removeUserBtn').show();
+            $('#assignUserBtn, #removeUserBtn').addClass('is-visible');
         } else {
-            $('#assignUserBtn').hide();
-            $('#removeUserBtn').hide();
+            $('#assignUserBtn, #removeUserBtn').removeClass('is-visible');
         }
     });
 
