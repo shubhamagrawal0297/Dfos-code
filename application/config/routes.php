@@ -4037,5 +4037,8 @@ $route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiCon
 // @Nilesh@22052026##-service ticket history data view 
 $route['admin/service/ticket/history/view/(:num)'] = 'admin/TicketController/serviceTicketHistory/$1';
 // end
+//@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+$route['admin/formviaform/get-forms/(:num)'] = 'admin/form_via_form/FormViaFormReportController/getFormsForChangeUser/$1';
+$route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaFormReportController/assignUser';
+//end@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
 ?>
-
