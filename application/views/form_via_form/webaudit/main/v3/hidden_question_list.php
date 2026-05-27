@@ -13,6 +13,23 @@
             <div class="question-name">
                 <label class="form-label" style="width: 100%;text-align: left;">
                     <strong><?= $numberidqop; ?>:&nbsp;<?= $value_opqn_qn->opt_question_name; ?></strong>
+                    <?php
+                    //@mitesh@25052026#DateTimeManualChangesAndValidation
+                    if ($value_opqn_qn->answer_type == "DateTime") {
+                    ?>
+                        <a title="Refresh Datetime" data-type="datetime" class="refreshIcon" rel="<?= $value_opqn_qn->opt_question_id; ?>" data-section="<?= $uniqueSectionCount ?>" data-question="<?= $uniqueQuestionCount; ?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                        </a>
+                    <?php
+                    } else if ($value_opqn_qn->answer_type == "Date") {
+                    ?>
+                        <a title="Refresh Date" data-type="date" class="refreshIcon" rel="<?= $value_opqn_qn->opt_question_id; ?>" data-section="<?= $uniqueSectionCount ?>" data-question="<?= $uniqueQuestionCount; ?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                        </a>
+                    <?php
+                    }
+                    //end@mitesh@25052026#DateTimeManualChangesAndValidation
+                    ?>
                 </label>
             </div>
             <div class="question-ans-options ml-3">
@@ -57,11 +74,11 @@
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please enter a number value</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Date") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required readonly>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date question_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select date</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "DateTime") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input  form-control m_datetimepicker_datetime hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required readonly>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input  form-control m_datetimepicker_datetime question_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select date and time</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Dropdown") { ?>
