@@ -2964,3 +2964,396 @@ a.sf-action-btn:hover {
     }
 }
 
+/* =========================================================
+   View Controls page
+   ========================================================= */
+
+.sf-flow-page .sf-vc-page-header-card .sf-list-page-head.m-portlet__head {
+    padding: 18px 20px 18px 18px;
+}
+
+.sf-page-head.sf-vc-page-head {
+    align-items: center;
+    gap: 12px;
+}
+
+.sf-vc-page-head__text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.sf-vc-page-head__label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #45464E;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.sf-vc-page-head__form-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.sf-flow-page .sf-vc-controls-card.m-portlet {
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin-top: 0;
+    overflow: hidden;
+}
+
+.sf-flow-page .sf-vc-controls-card .m-portlet__body {
+    padding: 18px 20px 18px 18px;
+}
+
+.sf-vc-controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 16px;
+}
+
+.sf-vc-control-tile.controls_btn {
+    background: #fff;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px;
+    padding: 18px 12px 14px !important;
+    text-align: center !important;
+    min-height: 124px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.sf-vc-control-tile.controls_btn:hover {
+    border-color: #93c5fd !important;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.08);
+    transform: translateY(-1px);
+}
+
+.sf-vc-control-tile.controls_btn > a,
+.sf-vc-control-tile.controls_btn > form,
+.sf-vc-control-tile.controls_btn > form .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0;
+    box-shadow: none !important;
+}
+
+.sf-vc-control-tile.controls_btn a img,
+.sf-vc-control-tile.controls_btn img {
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: contain;
+    color: #64748b !important;
+}
+
+.sf-vc-control-tile.controls_btn h5,
+.sf-vc-control-tile.controls_btn a h5,
+.sf-vc-control-tile.controls_btn .form-label {
+    color: #334155 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+    line-height: 1.35;
+}
+
+.sf-vc-control-tile--switch {
+    gap: 10px;
+}
+
+.sf-vc-control-tile--switch .m-switch {
+    margin-bottom: 0;
+}
+
+.sf-vc-control-tile--switch .form-label {
+    margin-top: 0 !important;
+    text-align: center;
+}
+
+/* Settings modal — audit toggles (scoped) */
+.sf-clone-modal .custom-switch {
+    position: relative;
+    display: inline-block;
+    width: 54px;
+    height: 28px;
+}
+
+.sf-clone-modal .custom-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.sf-clone-modal .switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #dcdcdc;
+    transition: 0.3s;
+    border-radius: 34px;
+}
+
+.sf-clone-modal .switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.sf-clone-modal .custom-switch input:checked + .switch-slider {
+    background-color: #5867dd;
+}
+
+.sf-clone-modal .custom-switch input:checked + .switch-slider:before {
+    transform: translateX(26px);
+}
+
+.sf-clone-modal .box-radius {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.sf-clone-modal .input-border {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    gap: 20px;
+}
+
+.sf-clone-modal .checksheet-style-card {
+    margin-right: 12px;
+}
+
+.sf-clone-modal .checksheet-style-card.ml-23 {
+    margin-left: 0 !important;
+}
+
+/* Settings modal — wider so all style options fit one row on desktop */
+.sf-clone-modal.sf-settings-modal .modal-dialog {
+    max-width: 860px;
+    width: calc(100% - 32px);
+}
+
+.sf-clone-modal.sf-settings-modal .sf-checksheet-style-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card.m-radio {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    cursor: pointer;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card.m-radio > input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    pointer-events: none;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card.m-radio > span {
+    position: static !important;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin: 0 !important;
+    top: auto !important;
+    left: auto !important;
+    order: 1;
+    border: 2px solid #cbd5e1;
+    border-radius: 50%;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card.m-radio > span:after {
+    display: none !important;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card.m-radio > input:checked ~ span {
+    border-color: #2563eb;
+    background: #fff;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card.m-radio > .style-box {
+    order: 2;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding: 12px 10px;
+    box-sizing: border-box;
+}
+
+.sf-clone-modal.sf-settings-modal .checksheet-style-card .style-box small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.3;
+}
+
+.sf-clone-modal .checksheet-style-card .style-box {
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+    padding: 12px 18px;
+    background: #fff;
+    min-width: 100px;
+    text-align: center;
+}
+
+.sf-clone-modal .checksheet-style-card input:checked ~ .style-box,
+.sf-clone-modal .checksheet-style-card .style-box:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.sf-clone-modal .checksheet-style-card .style-title {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.sf-clone-modal .m-radio-list .m-radio {
+    position: relative;
+    display: block;
+    padding: 8px 0 8px 32px !important;
+    color: #334155;
+    font-weight: 500;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.sf-clone-modal .m-radio-list .m-radio > span {
+    top: 50%;
+    left: 0;
+    margin-top: -9px;
+}
+
+.sf-clone-modal .m-radio-list .m-radio > input {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    margin-top: -9px;
+    z-index: 1;
+}
+
+/* Workflow status modal — two-column radio list */
+.sf-clone-modal.sf-workflow-status-modal .modal-dialog {
+    max-width: 720px;
+    width: calc(100% - 32px);
+}
+
+.sf-clone-modal.sf-workflow-status-modal .m-radio-list .m-radio {
+    padding: 10px 12px 10px 36px !important;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .m-radio-list .m-radio:hover {
+    background: #f8fafc;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .m-radio-list .m-radio > span {
+    left: 12px;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .m-radio-list .m-radio > input {
+    left: 12px;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .form-group.m-form__group {
+    margin-left: 0 !important;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .form-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #475569;
+}
+
+@media (max-width: 767px) {
+    .sf-clone-modal.sf-workflow-status-modal .modal-dialog {
+        max-width: calc(100% - 16px);
+        width: calc(100% - 16px);
+    }
+
+    .sf-clone-modal.sf-workflow-status-modal .row > [class*="col-"] + [class*="col-"] {
+        margin-top: 8px;
+    }
+}
+
+@media (max-width: 767px) {
+    .sf-vc-controls-grid {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 12px;
+    }
+
+    .sf-flow-page .sf-vc-page-header-card .sf-list-page-head.m-portlet__head,
+    .sf-flow-page .sf-vc-controls-card .m-portlet__body {
+        padding: 16px 14px 16px 16px;
+    }
+
+    .sf-clone-modal.sf-settings-modal .modal-dialog {
+        max-width: calc(100% - 16px);
+        width: calc(100% - 16px);
+        margin: 8px auto;
+    }
+
+    .sf-clone-modal.sf-settings-modal .sf-checksheet-style-row {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+
+    .sf-clone-modal.sf-settings-modal .checksheet-style-card {
+        flex: 1 1 calc(50% - 6px);
+        min-width: calc(50% - 6px);
+    }
+}
+
+@media (max-width: 479px) {
+    .sf-clone-modal.sf-settings-modal .checksheet-style-card {
+        flex: 1 1 100%;
+        min-width: 100%;
+    }
+}
+
