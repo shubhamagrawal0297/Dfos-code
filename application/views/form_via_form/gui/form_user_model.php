@@ -91,14 +91,88 @@
 </form>
 
 <script>
+   function getSfUserSelect2Parent($select) {
+        var $card = $select.closest('.sf-user-select-card, .sf-user-filter-card');
+        if ($card.length) {
+            return $card;
+        }
+
+        var $modalBody = $select.closest('.sf-user-modal__body');
+        if ($modalBody.length) {
+            return $modalBody;
+        }
+
+        var $modal = $('#users_mainform_model');
+        return $modal.length ? $modal : $(document.body);
+    }
+
+    function initSfUserSelect2($select, options) {
+        var config = $.extend({
+            width: '100%',
+            dropdownParent: getSfUserSelect2Parent($select),
+            minimumResultsForSearch: Infinity
+        }, options || {});
+
+        $select.select2(config);
+
+        $select.off('select2:open.sfUserAlign').on('select2:open.sfUserAlign', function() {
+            var $el = $(this);
+            $el.closest('.sf-user-select-card, .sf-user-filter-card').addClass('is-select2-open');
+            window.requestAnimationFrame(function() {
+                alignSfUserSelect2Dropdown($el);
+            });
+        });
+
+        $select.off('select2:close.sfUserAlign').on('select2:close.sfUserAlign', function() {
+            $(this).closest('.sf-user-select-card, .sf-user-filter-card').removeClass('is-select2-open');
+        });
+    }
+
+    function alignSfUserSelect2Dropdown($select) {
+        var instance = $select.data('select2');
+        if (!instance || !instance.$dropdown || !instance.$container) {
+            return;
+        }
+
+        var $container = instance.$container;
+        var $dropdown = instance.$dropdown;
+        var $parent = instance.options.get('dropdownParent');
+
+        if (!$parent || !$parent.length) {
+            return;
+        }
+
+        if ($parent.css('position') === 'static') {
+            $parent.css('position', 'relative');
+        }
+
+        var containerOffset = $container.offset();
+        var parentOffset = $parent.offset();
+
+        $dropdown.css({
+            position: 'absolute',
+            top: (containerOffset.top - parentOffset.top + $container.outerHeight()) + 'px',
+            left: (containerOffset.left - parentOffset.left) + 'px',
+            width: $container.outerWidth() + 'px',
+            marginTop: 0,
+            marginBottom: 0
+        });
+    }
+
    $(document).ready(function() {
-    $('#user_designation, #user_department').select2({
-        placeholder: "Select option",
-        width: '100%'
+    var $userModal = $('#users_mainform_model');
+
+    initSfUserSelect2($('#user_designation'), {
+        placeholder: "Select option"
     });
-    var $select = $('#assigned_users_list').select2({
-        width: '100%',
-        placeholder: "Search and select users"
+    initSfUserSelect2($('#user_department'), {
+        placeholder: "Select option"
+    });
+
+    var $select = $('#assigned_users_list');
+    initSfUserSelect2($select, {
+        placeholder: "Search and select users",
+        closeOnSelect: false
     });
 
     $(document).on('change', '.checked_user', function() {
@@ -146,15 +220,37 @@
 
             $userList.val(validSelected);
 
-            $userList.select2('destroy');
-            $userList.select2({
+            if ($userList.hasClass('select2-hidden-accessible')) {
+                $userList.select2('destroy');
+            }
+
+            initSfUserSelect2($userList, {
                 placeholder: "Search and select users",
-                width: '100%',
-                escapeMarkup: function(markup) { return markup; } 
+                closeOnSelect: false,
+                escapeMarkup: function(markup) { return markup; }
             });
 
             $userList.trigger('change');
         });
+    });
+
+    $('.sf-user-assign-form').off('submit.sfUserAssign').on('submit.sfUserAssign', function(e) {
+        var $form = $(this);
+        var $btn = $form.find('.sf-user-submit-btn');
+
+        if ($btn.prop('disabled')) {
+            e.preventDefault();
+            return false;
+        }
+
+        var isRemove = $('#users_mainform_model').attr('data-mode') === 'remove';
+        var loadingText = isRemove ? 'Removing...' : 'Assigning...';
+
+        $btn.prop('disabled', true).addClass('is-submitting');
+        if (!$btn.data('original-text')) {
+            $btn.data('original-text', $.trim($btn.text()));
+        }
+        $btn.text(loadingText);
     });
 
 </script>
