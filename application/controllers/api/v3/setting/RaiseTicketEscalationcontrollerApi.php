@@ -12,6 +12,7 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('EmailModel');
+        $this->load->model('v3/BotModel');
     }
 
     public function escalateTicket_post()
@@ -108,6 +109,14 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
             // If email sent successfully, update the field 'is_escalation_send' to 1
             $update_data = array('is_escalation_send' => 1, "updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+            $botdataarg = array(
+                "ticket_id" => $ticket_id,
+                "created_at" => CURRENT_DATETIME,
+                "ticket_status" => "escalated",
+                "url" => site_url()
+            );
+            $this->BotModel->raisedTicketBot($botdataarg);
 
             $status = "success";
             $message = "Escalation mail sent successfully.";

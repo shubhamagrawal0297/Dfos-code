@@ -11,6 +11,7 @@ class TicketController extends CI_Controller
         $this->load->model('ModuleModel');
         $this->load->model('ImageUpload');// @maulik@25-11-2024 - ## raise ticket ui changes
         $this->load->model('ServiceTicketModel');
+        $this->load->model('v3/BotModel');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
@@ -273,6 +274,16 @@ class TicketController extends CI_Controller
         );
         
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Closed",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
+
         $this->session->set_flashdata('success', "Ticket Closed Successfully");
         redirect('admin/raise/ticket');
         
@@ -337,6 +348,13 @@ class TicketController extends CI_Controller
         if($ticket_id){
             $update_data = array("status" => 3,"updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+            $botdataarg = array(
+                "ticket_id" => $ticket_id,
+                "created_at" => CURRENT_DATETIME,
+                "ticket_status" => "Acknowledged",
+                "url" => site_url()
+            );
+            $this->BotModel->raisedTicketBot($botdataarg);
             // $this->session->set_flashdata('success', "Ticket Acknowledgment Successfully");
             $this->session->set_flashdata('success', "Ticket Acknowledged Successfully");
             // Send a success signal back to AJAX
@@ -446,6 +464,13 @@ class TicketController extends CI_Controller
         ];
 
         $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Reopened",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
         $this->sendReopenMail($ticket_id,$service_images_text);
         $this->session->set_flashdata('success', 'Ticket has been re-opened successfully.');
         redirect('admin/raise/ticket');
