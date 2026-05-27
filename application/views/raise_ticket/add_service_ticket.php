@@ -796,7 +796,7 @@ $this->load->view("layout/image_preview");
                             }
                             if(detail.is_reopen_data == 1){
                                 // html_action += `<a class="dropdown-item reOpenTicketView" name="reOpenTicketView" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Reopen Details" style="width: 17px; height: 17px;"> Reopen Details</a>`;
-                                html_action += `<a  class="dropdown-item serviceTicketHistory" name="serviceTicketHistory" href="${site_url}admin/service/ticket/history/view/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/history.svg?>" alt="Service Ticket History" style="width: 17px; height: 17px;"> Service Ticket History</a>`;
+                                html_action += `<a  class="dropdown-item serviceTicketHistory" name="serviceTicketHistory" href="${site_url}admin/service/ticket/history/view/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/history.svg?>" alt="View History" style="width: 17px; height: 17px;"> View History</a>`;
                             }
                             if (detail.status == 1 || detail.is_reopen_ticket == 1 || detail.is_reopen_data == 1) {
                                 return '\
