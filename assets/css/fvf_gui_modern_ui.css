@@ -1878,39 +1878,55 @@ a.sf-action-btn:hover {
 .sf-controls-actions > .sf-icon-btn {
     position: static;
     flex-shrink: 0;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #bfdbfe !important;
+    box-shadow: none !important;
+    color: #475569;
 }
 
-.sf-controls-actions--has-questions > .sf-icon-btn {
-    background: #E8F7EE;
-    color: #2F8C56;
+.sf-controls-actions > .sf-icon-btn img {
+    width: 14px !important;
+    height: 14px !important;
 }
 
-.sf-controls-actions--has-questions > .sf-icon-btn:hover {
-    background: #d3f0de;
-    color: #1f6e42;
+.sf-controls-actions > .sf-icon-btn:hover {
+    background: #f8fafc !important;
+    border-color: #93c5fd !important;
+    color: #475569;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
-/* No questions — gray out View icon only; other control icons unchanged */
+/* No questions — View icon uses gray SVG only; same border-only chip as other controls */
 .sf-controls-actions--no-questions > .sf-controls-actions__view {
-    background: #F8FAFC !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #bfdbfe !important;
     color: #475569;
 }
 
 .sf-controls-actions--no-questions > .sf-controls-actions__view:hover {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: #f8fafc !important;
+    border-color: #93c5fd !important;
+    color: #475569;
 }
 
 .sf-controls-actions__view.active-color,
 .sf-icon-btn.active-color {
-    background: #E8F7EE;
-    color: #2F8C56;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #475569;
 }
 
 .sf-controls-actions__view.active-color:hover,
 .sf-icon-btn.active-color:hover {
-    background: #d3f0de;
-    color: #1f6e42;
+    background: #f8fafc !important;
+    border-color: #93c5fd !important;
+    color: #475569;
 }
 
 /* Ensure the td doesn't clip icons */
@@ -2011,20 +2027,20 @@ a.sf-action-btn:hover {
     width: 32px !important;
     height: 32px !important;
     border-radius: 10px !important;
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+    background: #ffffff !important;
     border: 1px solid #bfdbfe !important;
     color: #1d4ed8 !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: none;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .sf-form-name-cell__edit .sf-formname-edit-btn:hover,
 .sf-formname-edit-btn:hover {
-    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+    background: #f8fafc !important;
     border-color: #93c5fd !important;
     color: #1e40af !important;
     transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 .sf-form-name-cell__edit .sf-formname-edit-btn:active,
