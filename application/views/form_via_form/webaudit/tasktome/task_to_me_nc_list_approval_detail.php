@@ -305,7 +305,9 @@
 											<?php 
 											if($data->show_checkbox == 1){
 											?>
-											<input type="text" class="form-control remark-input" name="remark_input[<?= $data->answer_id ?>]" id="remark_<?= $data->answer_id ?>" style="display:none;" disabled>
+											<textarea class="form-control remark-input" name="remark_input[<?= $data->answer_id ?>]" id="remark_<?= $data->answer_id ?>" style="display:none;" disabled>
+											<?= $data->answer_remark ?? ''; ?>
+											</textarea>
 											<?php
 											}
 											?>
