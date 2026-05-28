@@ -157,7 +157,6 @@ class SitefunctionIot extends CI_Model
             $where_in .= " AND la.compatibility_status = '1' ";
         }
         $res = $this->db->query("SELECT la.location_id,la.location_name,la.resource_photo,la.resource_qrcode,la.asset_current_location,la.compatibility_status,la.default_image_status,la.plc_table_name,la.batch_id,la.batch_status,la.planning_status,m.module_id, m.machine_order,m.machine_map_id,m.form_id,m.form_status FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." and la.location_status = '1' ".$where_in." and la.dashboard_status = '1' and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by m.machine_order asc ");
-        echo $this->db->last_query();
         if ($res->num_rows() > 0)
         {
             return $res->result();
