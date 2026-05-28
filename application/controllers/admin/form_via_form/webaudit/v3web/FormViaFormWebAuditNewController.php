@@ -911,7 +911,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $showPreviewButton = $other_data->show_preview_button;
         $data['submit_button_label'] = $other_data->submit_button_label;
         $data['save_as_draft_button_label'] = $other_data->save_as_draft_button_label;
-        $data['showConfirmationOnLastSectionSubmit'] = $other_data->show_confirmatio_on_last_section_submit;//@mitesh@28052026#PreviewMandatoryFlag
+        $data['showConfirmationOnLastSectionSubmit'] = $other_data->show_confirmation_on_last_section_submit;//@mitesh@28052026#PreviewMandatoryFlag
         $data['confirmation_message'] = $other_data->confirmation_message;//@mitesh@28052026#PreviewMandatoryFlag
         $data['showPreviewButton'] = $showPreviewButton;
 

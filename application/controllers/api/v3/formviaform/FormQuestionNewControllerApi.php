@@ -813,7 +813,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
                 'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft',//@mitesh@08052026#AuditScreenSettings
                 'is_preview_mandatory' => isset($formData->is_preview_mandatory) ? $formData->is_preview_mandatory : 0,
-                'show_confirmatio_on_last_section_submit' => $showConfirmationOnLastSectionSubmit,//@mitesh@28052026#PreviewMandatoryFlag
+                'show_confirmation_on_last_section_submit' => $showConfirmationOnLastSectionSubmit,//@mitesh@28052026#PreviewMandatoryFlag
                 'confirmation_message' => $confirmationMessage//@mitesh@28052026#PreviewMandatoryFlag
             );
 
