@@ -172,9 +172,13 @@
             }
         }
 
+        // FIXED: suppress the connectionRemoved dialog for programmatic removals
+        // (rule violations, cleanup) — the dialog must only show for user-initiated deletions
         function removeConnection(editorData,connectionData)
         {
+            suppressConnectionRemovedDialog = true;
             editorData.removeSingleConnection(connectionData.output_id,connectionData.input_id,connectionData.output_class,connectionData.input_class);
+            suppressConnectionRemovedDialog = false;
         }
 
         function getNodeClassName(nodeId) {
@@ -376,6 +380,45 @@
             });
         }
 
+        /**
+         * Confirms removing just the connection wire between two nodes.
+         * Both nodes remain on the canvas — only the link is removed.
+         * Used when the user deletes the connector line on the canvas.
+         */
+        function confirmRemoveConnectionOnly(connection, connectionAlreadyRemoved) {
+            isSecondaryFormConnectionDialogOpen = true;
+            Swal.fire(Object.assign({
+                title: 'Remove Connection?',
+                html: 'This will disconnect the two nodes. Both nodes will remain on the canvas and can be reconnected.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, remove it',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#d33',
+                onClose: function() {
+                    isSecondaryFormConnectionDialogOpen = false;
+                }
+            }, getSwalDialogDefaults())).then(function(result) {
+                isSecondaryFormConnectionDialogOpen = false;
+                if (result.value) {
+                    if (!connectionAlreadyRemoved) {
+                        suppressConnectionRemovedDialog = true;
+                        editor.removeSingleConnection(
+                            connection.output_id,
+                            connection.input_id,
+                            connection.output_class,
+                            connection.input_class
+                        );
+                        $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
+                        suppressConnectionRemovedDialog = false;
+                    }
+                    // Just disconnect from DB — do NOT delete either node
+                    removeConnectionOnly(connection.output_id, connection.input_id);
+                } else if (connectionAlreadyRemoved) {
+                    restoreConnection(connection);
+                }
+            });
+        }
+
         function openSecondaryFormConnectionOptionsDialog(connection, connectionAlreadyRemoved) {
             if (isSecondaryFormConnectionDialogOpen) {
                 return;
@@ -479,24 +522,34 @@
 
                     e.stopImmediatePropagation();
                     e.preventDefault();
-                    showSecondaryFormDeleteOptions(selectedConnection, false);
+                    // On connection-line delete always just "remove connection", never show insert dialog
+                    confirmRemoveConnectionOnly(selectedConnection, false);
                     return;
                 }
 
-                // Node delete (cross on secondary form node)
+                // Node delete (cross on a node)
                 var selectedNodeId = getSelectedNodeId();
-                if (!selectedNodeId || getNodeClassName(selectedNodeId) !== 'secondary_form') {
+                if (!selectedNodeId) {
                     return;
+                }
+
+                var selectedNodeClass = getNodeClassName(selectedNodeId);
+
+                // Only intercept delete for secondary_form nodes themselves.
+                // For all other node types (if_block, etc.) let Drawflow handle deletion normally.
+                if (selectedNodeClass !== 'secondary_form') {
+                    return; // Let default Drawflow delete proceed — no dialog needed
                 }
 
                 var inboundConn = findInboundConnection(selectedNodeId);
                 if (!inboundConn) {
-                    return;
+                    return; // No inbound connection, let default proceed
                 }
 
                 e.stopImmediatePropagation();
                 e.preventDefault();
-                showSecondaryFormDeleteOptions(inboundConn, false);
+                // For secondary_form node deletion: ask to confirm deleting the form and all its data
+                confirmRemoveSecondaryForm(inboundConn, false);
             }
 
             // Drawflow deletes on mousedown/touchstart, not click — must intercept before that handler runs.
@@ -943,11 +996,10 @@
 
             if(inputNodeName == 'Secondary Form' || inputNodeName == 'secondary_form')
             {
-                if (canInsertSecondaryFormBetween(connection.output_id, connection.input_id)) {
-                    showSecondaryFormConnectionOptions(connection, true);
-                } else {
-                    confirmRemoveSecondaryForm(connection, true);
-                }
+                // When a connection line is removed, always just confirm disconnecting.
+                // Never show "Insert Secondary Form" on a connection removal — insert is
+                // only offered when the user actively draws a NEW connection onto an existing SF node.
+                confirmRemoveConnectionOnly(connection, true);
             }
             else
             {
