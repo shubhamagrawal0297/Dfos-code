@@ -39,11 +39,11 @@ $this->load->view("layout/header");
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text sf-page-head sf-vc-page-head">
                         <span class="sf-page-head__icon">
-                            <img src="<?= site_url(); ?>assets/image_used/view_controls.svg" alt="">
+                            <img src="<?= site_url(); ?>assets/image_used/checksheet-control.svg" alt="">
                         </span>
                         <span class="sf-vc-page-head__text-wrap">
                             <span class="sf-vc-page-head__label">Manage Control</span>
-                            <span class="sf-vc-page-head__form-name" title="<?= htmlspecialchars($fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>"><?= $fvf_main_form_name ?></span>
+                            <span class="sf-vc-page-head__form-name" title="<?= htmlspecialchars($fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">(<?= htmlspecialchars($fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>)</span>
                         </span>
                     </h3>
                 </div>

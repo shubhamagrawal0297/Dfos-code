@@ -3040,7 +3040,7 @@ a.sf-action-btn:hover {
    ========================================================= */
 
 .sf-flow-page .sf-vc-page-header-card .sf-list-page-head.m-portlet__head {
-    padding: 18px 20px 18px 18px;
+    padding: 18px 20px 18px 28px;
 }
 
 .sf-page-head.sf-vc-page-head {
@@ -3048,10 +3048,26 @@ a.sf-action-btn:hover {
     gap: 12px;
 }
 
+.sf-page-head.sf-vc-page-head .sf-page-head__icon {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    width: auto;
+    height: auto;
+    padding-right: 2px;
+}
+
+.sf-page-head.sf-vc-page-head .sf-page-head__icon img {
+    width: 22px;
+    height: 22px;
+}
+
 .sf-vc-page-head__text-wrap {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
     min-width: 0;
     padding-top: 1px;
 }
@@ -3062,13 +3078,14 @@ a.sf-action-btn:hover {
     color: #45464E;
     line-height: 1.3;
     letter-spacing: -0.01em;
+    flex-shrink: 0;
 }
 
 .sf-vc-page-head__form-name {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     color: #64748b;
-    line-height: 1.4;
+    line-height: 1.3;
     word-break: break-word;
 }
 
@@ -3420,7 +3437,7 @@ a.sf-action-btn:hover {
 
     .sf-flow-page .sf-vc-page-header-card .sf-list-page-head.m-portlet__head,
     .sf-flow-page .sf-vc-controls-card .m-portlet__body {
-        padding: 16px 14px 16px 16px;
+        padding: 16px 14px 16px 22px;
     }
 
     .sf-clone-modal.sf-settings-modal .modal-dialog {
