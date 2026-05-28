@@ -1635,6 +1635,65 @@
     background: #ffffff;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     padding: 16px 18px 14px;
+    position: relative;
+}
+
+/* Toolbar skeleton — visible until first DataTable draw */
+.sf-flow-toolbar--loading .sf-flow-toolbar-skeleton {
+    display: flex;
+}
+
+.sf-flow-toolbar--loading .sf-flow-toolbar__content {
+    visibility: hidden !important;
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none;
+}
+
+.sf-flow-toolbar-skeleton {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    width: 100%;
+    min-height: 38px;
+}
+
+.sf-flow-toolbar-skeleton__left,
+.sf-flow-toolbar-skeleton__right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sf-flow-toolbar-skeleton__left {
+    flex: 1 1 auto;
+}
+
+.sf-flow-toolbar-skeleton__right {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+}
+
+.sf-flow-toolbar-skeleton__btn {
+    height: 38px;
+    width: 148px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: sf-flow-shimmer 1.4s ease-in-out infinite;
+}
+
+.sf-flow-toolbar-skeleton__btn--sm {
+    width: 96px;
+}
+
+.sf-flow-toolbar-skeleton__btn--md {
+    width: 120px;
 }
 
 .sf-flow-toolbar__top {
@@ -1866,7 +1925,7 @@ a.sf-action-btn:hover {
     object-fit: contain;
 }
 
-/* Controls column — all action icons visible in one row */
+/* Controls column — icon row */
 .sf-controls-actions {
     display: inline-flex;
     align-items: center;
@@ -1875,55 +1934,73 @@ a.sf-action-btn:hover {
     vertical-align: middle;
 }
 
-.sf-controls-actions > .sf-icon-btn {
-    position: static;
+.sf-controls-actions .ctrl-icon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 10px;
+    border: 1.5px solid #E2E2E2;
+    background-color: #F8F8F8;
+    color: #757575;
+    cursor: pointer;
+    text-decoration: none;
     flex-shrink: 0;
-    width: 32px !important;
-    height: 32px !important;
-    border-radius: 10px !important;
-    background: #ffffff !important;
-    border: 1px solid #bfdbfe !important;
-    box-shadow: none !important;
-    color: #475569;
+    box-shadow: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.sf-controls-actions > .sf-icon-btn img {
-    width: 14px !important;
-    height: 14px !important;
+.sf-controls-actions .ctrl-icon img {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
-.sf-controls-actions > .sf-icon-btn:hover {
-    background: #f8fafc !important;
-    border-color: #93c5fd !important;
-    color: #475569;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+.sf-controls-actions .ctrl-icon:hover {
+    background-color: #EFEFEF;
+    border-color: #BDBDBD;
+    color: #424242;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
 }
 
-/* View icon (first control) — light green fill when form has questions/data */
-.sf-controls-actions > .sf-icon-btn.sf-controls-actions__view.sf-controls-actions__view--has-data {
-    background: #e7fae4 !important;
-    border: 1px solid #bfdbfe !important;
-    box-shadow: none !important;
+.sf-controls-actions .ctrl-icon:active {
+    background-color: #D6D6D6;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-.sf-controls-actions > .sf-icon-btn.sf-controls-actions__view.sf-controls-actions__view--has-data:hover {
-    background: #d4f5cf !important;
-    border-color: #93c5fd !important;
-    box-shadow: 0 2px 6px rgba(47, 140, 86, 0.12);
+/* Icon 1 — has data (green active state) */
+.sf-controls-actions .ctrl-icon--active {
+    background-color: #E8F5E9;
+    border-color: #66BB6A;
+    color: #2E7D32;
 }
 
-/* View icon — light gray fill + gray border when no data */
-.sf-controls-actions > .sf-icon-btn.sf-controls-actions__view.sf-controls-actions__view--no-data {
-    background: #F8FAFC !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: none !important;
+.sf-controls-actions .ctrl-icon--active:hover {
+    background-color: #DCEDC8;
+    border-color: #43A047;
+    color: #1B5E20;
+    box-shadow: 0 2px 6px rgba(76, 175, 80, 0.20);
 }
 
-.sf-controls-actions > .sf-icon-btn.sf-controls-actions__view.sf-controls-actions__view--no-data:hover {
-    background: #f1f5f9 !important;
-    border-color: #94a3b8 !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+/* Icon 1 — no data (muted gray) */
+.sf-controls-actions .ctrl-icon--empty {
+    background-color: #F5F5F5;
+    border-color: #BDBDBD;
+    color: #9E9E9E;
+    cursor: default;
+}
+
+.sf-controls-actions .ctrl-icon--empty:hover {
+    background-color: #F5F5F5;
+    border-color: #BDBDBD;
+    color: #9E9E9E;
+    box-shadow: none;
 }
 
 .sf-controls-actions__view.active-color,
@@ -2031,34 +2108,79 @@ a.sf-action-btn:hover {
     text-decoration: underline;
 }
 
-/* Edit icon (in front of Form Name / Clone Remark) — refined chip with a
-   subtle blue tint so it's discoverable without competing with the form
-   name text. */
+/* Rename icon next to Form Name / Clone Remark */
+.form-rename-icon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    border-radius: 10px;
+    border: 1.5px solid #90BCE8;
+    background-color: #EBF3FB;
+    color: #1E6BAD;
+    cursor: pointer;
+    text-decoration: none;
+    flex-shrink: 0;
+    box-shadow: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.form-rename-icon img {
+    width: 14px;
+    height: 14px;
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.form-rename-icon:hover {
+    background-color: #D6E9F8;
+    border-color: #1E6BAD;
+    color: #145591;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(30, 107, 173, 0.18);
+}
+
+.sf-form-name-cell__edit .form-rename-icon {
+    margin: 0;
+}
+
+/* Legacy alias — keep sf-formname-edit-btn mapped to form-rename-icon */
 .sf-form-name-cell__edit .sf-formname-edit-btn,
 .sf-formname-edit-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
     width: 32px !important;
     height: 32px !important;
+    padding: 0;
+    margin: 0;
     border-radius: 10px !important;
-    background: #ffffff !important;
-    border: 1px solid #bfdbfe !important;
-    color: #1d4ed8 !important;
+    border: 1.5px solid #90BCE8 !important;
+    background-color: #EBF3FB !important;
+    color: #1E6BAD !important;
+    cursor: pointer;
+    text-decoration: none;
     box-shadow: none;
-    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .sf-form-name-cell__edit .sf-formname-edit-btn:hover,
 .sf-formname-edit-btn:hover {
-    background: #f8fafc !important;
-    border-color: #93c5fd !important;
-    color: #1e40af !important;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    background-color: #D6E9F8 !important;
+    border-color: #1E6BAD !important;
+    color: #145591 !important;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(30, 107, 173, 0.18);
 }
 
 .sf-form-name-cell__edit .sf-formname-edit-btn:active,
 .sf-formname-edit-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
+    transform: none;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10);
 }
 
 .sf-formname-edit-btn img {

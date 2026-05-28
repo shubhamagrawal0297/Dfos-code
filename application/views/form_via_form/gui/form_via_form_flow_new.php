@@ -413,9 +413,20 @@ $this->load->view("layout/header");
 
 <div class="m-content sf-flow-page">
 
-    <div class="sf-flow-toolbar">
+    <div class="sf-flow-toolbar sf-flow-toolbar--loading" id="sf_flow_toolbar">
         <div class="sf-flow-toolbar__card">
-            <div class="sf-flow-toolbar__top">
+            <div id="sf_flow_toolbar_skeleton" class="sf-flow-toolbar-skeleton" aria-hidden="true">
+                <div class="sf-flow-toolbar-skeleton__left">
+                    <div class="sf-flow-toolbar-skeleton__btn"></div>
+                    <div class="sf-flow-toolbar-skeleton__btn"></div>
+                    <div class="sf-flow-toolbar-skeleton__btn sf-flow-toolbar-skeleton__btn--sm"></div>
+                </div>
+                <div class="sf-flow-toolbar-skeleton__right">
+                    <div class="sf-flow-toolbar-skeleton__btn sf-flow-toolbar-skeleton__btn--md"></div>
+                    <div class="sf-flow-toolbar-skeleton__btn sf-flow-toolbar-skeleton__btn--md"></div>
+                </div>
+            </div>
+            <div class="sf-flow-toolbar__top sf-flow-toolbar__content">
                 <div class="sf-flow-toolbar__left">
                     <?php if (isset($_GET['reference_form_id']) > 0) {
                         $refvar = 1; ?>
@@ -992,6 +1003,8 @@ $this->load->view("layout/header");
             return;
         }
         sfFlowTableSkeletonHidden = true;
+        $('#sf_flow_toolbar_skeleton').remove();
+        $('#sf_flow_toolbar').removeClass('sf-flow-toolbar--loading');
         $('#sf_flow_table_skeleton').remove();
         $('#sf_flow_table_container').removeClass('sf-flow-table-area--loading');
     }
@@ -1362,12 +1375,9 @@ $this->load->view("layout/header");
                         let html = '';
                         //@gunjan@10072024-get main form section question.
                         let countQuestion = parseInt(row.countQuestion, 10) || 0;
-                        // @nilesh@26082025## new color changes from deep old color: #F8FAFC new color: #32936F29 !important
-                        var backgroundColor = countQuestion > 0 ? '#32936F29' : 'rgba(239, 239, 239)';
-                        var color = countQuestion > 0 ? '#fff' : 'rgba(239, 239, 239)';
 
                         var imgView = countQuestion > 0 ? 'document-text-active.svg' : 'document-text.svg';
-                        var viewStateClass = countQuestion > 0 ? 'sf-controls-actions__view--has-data' : 'sf-controls-actions__view--no-data';
+                        var viewStateClass = countQuestion > 0 ? 'ctrl-icon--active' : 'ctrl-icon--empty';
 
                         //@kiran@23062024#workflowApproveCheck - Hide Action buttons based on workflow apr status
                         let workApprovalStatus = parseInt(row.workflow_approve_status);
@@ -1383,16 +1393,16 @@ $this->load->view("layout/header");
                         var ref_form_id = `<?=$reference_form_id?>`;//@mitesh@05032025#
                         // end@maulik
 
-                        html += '<div class="sf-controls-actions sf-controls-actions--has-questions' + (countQuestion > 0 ? '' : ' sf-controls-actions--no-questions') + '">'; 
+                        html += '<div class="sf-controls-actions">'; 
 
                         if (isViewIconAvailable) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" class="sf-icon-btn sf-controls-actions__view ' + viewStateClass + '" title="View"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '" alt=""></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" class="ctrl-icon ' + viewStateClass + '" title="View"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '" alt=""></a>';
                         }
                         if (isEditIconAvailable) {
-                            html += '<a class="sf-icon-btn" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg" width="16px" alt=""></a>';
+                            html += '<a class="ctrl-icon" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg" alt=""></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
-                            html += `<a href="javascript:void(0)" class="sf-icon-btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg" width="16px" alt="">
+                            html += `<a href="javascript:void(0)" class="ctrl-icon" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg" alt="">
                                 </a>`;
                         }
 
@@ -1402,15 +1412,15 @@ $this->load->view("layout/header");
                             vcontrolurl += `&reference_form_id=${reference_form_id}`;
                         }
                         if (isViewControlsAvailable) {
-                            html += `<a class="sf-icon-btn" href="${vcontrolurl}" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/checksheet-control.svg" width="16px" alt=""></a>`;
+                            html += `<a class="ctrl-icon" href="${vcontrolurl}" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/checksheet-control.svg" alt=""></a>`;
                         }
 
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
-                            html += '<a class="sf-icon-btn" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '?type=schedule" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg" alt="Schedule" width="16px"></a>';
+                            html += '<a class="ctrl-icon" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '?type=schedule" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg" alt="Schedule"></a>';
                         }
 
                         if(isEditIconAvailable){
-                            html += '<a href="javascript:void(0)" class="sf-icon-btn users_mainform_model" rel="' + fvf_main_form_id + '" title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/Manage.svg" width="16px" alt=""></a>';
+                            html += '<a href="javascript:void(0)" class="ctrl-icon users_mainform_model" rel="' + fvf_main_form_id + '" title="Edit Form Users"><img src="<?= site_url(); ?>/assets/image_used/Manage.svg" alt=""></a>';
                         }
 
                         html += '</div>';
@@ -1453,7 +1463,7 @@ $this->load->view("layout/header");
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 10px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
-                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, \`${datanew}\`)" class="sf-icon-btn sf-formname-edit-btn" title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg" width="16px" alt=""></a>`;
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, \`${datanew}\`)" class="form-rename-icon" title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg" alt=""></a>`;
 
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {
@@ -1594,7 +1604,7 @@ $this->load->view("layout/header");
                                 let fvf_main_form_id = row.fvf_main_form_id;
                                 let datanew = encodeURIComponent(data);
                                 newdata = `<span>` + data + `</span>`;
-                                editData = `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')" class="sf-icon-btn sf-formname-edit-btn editRemark${fvf_main_form_id}" data-id="${fvf_main_form_id}" data-remark="${data}" title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg" width="16px" alt=""></a>`;
+                                editData = `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')" class="form-rename-icon editRemark${fvf_main_form_id}" data-id="${fvf_main_form_id}" data-remark="${data}" title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg" alt=""></a>`;
                             } else {
                                 newdata = '--';
                             }
