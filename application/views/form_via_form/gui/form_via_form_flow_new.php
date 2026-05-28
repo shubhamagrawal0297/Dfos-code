@@ -1361,12 +1361,13 @@ $this->load->view("layout/header");
                         let is_schedule_node_connected = row.is_schedule_node_connected;
                         let html = '';
                         //@gunjan@10072024-get main form section question.
-                        let countQuestion = data.countQuestion;
+                        let countQuestion = parseInt(row.countQuestion, 10) || 0;
                         // @nilesh@26082025## new color changes from deep old color: #F8FAFC new color: #32936F29 !important
                         var backgroundColor = countQuestion > 0 ? '#32936F29' : 'rgba(239, 239, 239)';
                         var color = countQuestion > 0 ? '#fff' : 'rgba(239, 239, 239)';
 
                         var imgView = countQuestion > 0 ? 'document-text-active.svg' : 'document-text.svg';
+                        var viewStateClass = countQuestion > 0 ? 'sf-controls-actions__view--has-data' : 'sf-controls-actions__view--no-data';
 
                         //@kiran@23062024#workflowApproveCheck - Hide Action buttons based on workflow apr status
                         let workApprovalStatus = parseInt(row.workflow_approve_status);
@@ -1385,7 +1386,7 @@ $this->load->view("layout/header");
                         html += '<div class="sf-controls-actions sf-controls-actions--has-questions' + (countQuestion > 0 ? '' : ' sf-controls-actions--no-questions') + '">'; 
 
                         if (isViewIconAvailable) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" class="sf-icon-btn sf-controls-actions__view" title="View"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '" width="16px" alt=""></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" class="sf-icon-btn sf-controls-actions__view ' + viewStateClass + '" title="View"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '" alt=""></a>';
                         }
                         if (isEditIconAvailable) {
                             html += '<a class="sf-icon-btn" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg" width="16px" alt=""></a>';
