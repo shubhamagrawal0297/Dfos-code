@@ -3409,7 +3409,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             ?>
                             if(!isPreviewButtonClicked)
                             {
-                            swal.fire("Please click on the 'Preview' button to view all section answers.");
+                            swal.fire("<?= $confirmation_message ?>");
                             return false;
                             }
                             else

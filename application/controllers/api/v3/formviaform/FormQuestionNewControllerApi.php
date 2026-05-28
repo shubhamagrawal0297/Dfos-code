@@ -734,6 +734,23 @@ class FormQuestionNewControllerApi extends REST_Controller
             $infra_label = $this->Sitefunction->infraLabels(array("company_id" => $formData->company_id, "label_type" => "infra"));
 
             // @maulik@18072024 - show default text based on is_fvf_main_proxydate value in other_data
+            $showConfirmationOnLastSectionSubmit = false; //@mitesh@28052026#PreviewMandatoryFlag
+            $confirmationMessage = "";//@mitesh@28052026#PreviewMandatoryFlag
+
+            if($fvf_main_audit_id && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1 && $formData->show_preview_button)
+            {
+                $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
+                $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);
+                if($totalSections == $totalAuditedSections+1)
+                {   
+                    //@mitesh@05052026#PreviewMandatoryFlag
+                    if($formData && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1)
+                    {
+                        $showConfirmationOnLastSectionSubmit = true;
+                        $confirmationMessage = "Please click on the 'Preview' button to view all section answers.";
+                    }
+                }
+            }
 
             $other_data = (object) array(
                 "fvf_main_form_id" => $fvf_main_form_id,
@@ -794,7 +811,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'show_clear_button' => $formData->show_clear_button,//@mitesh@08052026#AuditScreenSettings
                 'show_cancel_button' => $formData->show_cancel_button,//@mitesh@08052026#AuditScreenSettings
                 'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
-                'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft'//@mitesh@08052026#AuditScreenSettings
+                'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft',//@mitesh@08052026#AuditScreenSettings
+                'is_preview_mandatory' => isset($formData->is_preview_mandatory) ? $formData->is_preview_mandatory : 0,
+                'show_confirmatio_on_last_section_submit' => $showConfirmationOnLastSectionSubmit,//@mitesh@28052026#PreviewMandatoryFlag
+                'confirmation_message' => $confirmationMessage//@mitesh@28052026#PreviewMandatoryFlag
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form

@@ -911,28 +911,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $showPreviewButton = $other_data->show_preview_button;
         $data['submit_button_label'] = $other_data->submit_button_label;
         $data['save_as_draft_button_label'] = $other_data->save_as_draft_button_label;
-        
-        if($fvf_main_audit_id)
-        {
-            $showConfirmationOnLastSectionSubmit = false;
-
-            $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
-            $data['totalSections'] = $totalSections;
-            $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);
-            $data['totalAuditedSections'] = $totalAuditedSections;
-            if($totalSections == $totalAuditedSections+1)
-            {
-                $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $fvf_main_form_id . "' )")->row();
-                $moduleDepartment = $moduleDepartment->module_department;
-                
-                //@mitesh@05052026#PreviewMandatoryFlag
-                if($mainFormlist && isset($mainFormlist->is_preview_mandatory) && $mainFormlist->is_preview_mandatory==1)
-                {
-                    $showConfirmationOnLastSectionSubmit = true;
-                }
-            }
-            $data['showConfirmationOnLastSectionSubmit'] = $showConfirmationOnLastSectionSubmit;
-        }
+        $data['showConfirmationOnLastSectionSubmit'] = $other_data->show_confirmatio_on_last_section_submit;//@mitesh@28052026#PreviewMandatoryFlag
+        $data['confirmation_message'] = $other_data->confirmation_message;//@mitesh@28052026#PreviewMandatoryFlag
         $data['showPreviewButton'] = $showPreviewButton;
 
         //end@mitesh@10042026#preview-all-sections
