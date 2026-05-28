@@ -95,6 +95,7 @@
 					</h3>
 				</div>
                 <a href="<?=site_url('admin/formviaform/gui/flow');?>" class="btn btn-white sf-page-back-btn">
+                    <i class="la la-angle-left sf-page-back-btn__icon" aria-hidden="true"></i>
                     <span>Back</span>
                 </a>
 			</div>

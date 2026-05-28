@@ -237,35 +237,43 @@
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 4px;
     min-width: auto !important;
     width: auto !important;
-    padding: 8px 24px 8px 16px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 14px 0 10px !important;
     margin: 0 0 0 auto !important;
-    border-radius: 8px !important;
-    border: 1px solid #e2e8f0 !important;
-    background: #f8fafc !important;
-    color: #334155 !important;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1;
+    border-radius: 6px !important;
+    border: 1px solid #3BA8FE !important;
+    background: #ffffff !important;
+    color: #3BA8FE !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    text-transform: none !important;
     text-decoration: none;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    box-shadow: none !important;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
+.sf-page-back-btn__icon,
 .sf-page-back-btn img {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     display: block;
     flex-shrink: 0;
+    font-size: 14px !important;
+    line-height: 1;
+    color: inherit;
 }
 
 .sf-page-back-btn:hover {
-    background: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-    color: #1f2937 !important;
+    background: #f0f9ff !important;
+    border-color: #3BA8FE !important;
+    color: #3BA8FE !important;
     text-decoration: none;
 }
 
@@ -1504,6 +1512,47 @@
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
 }
 
+/* Create Open Url modal — footer actions */
+.sf-open-url-modal .sf-open-url-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 16px;
+    margin-top: 8px;
+    border-top: 1px solid #eef2f7;
+}
+
+.sf-open-url-modal .sf-open-url-action-btn {
+    min-width: 110px;
+    padding: 10px 22px;
+    border-radius: 999px !important;
+    font-size: 14px;
+    font-weight: 600;
+    border: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.sf-open-url-modal .sf-open-url-action-btn:not(.sf-open-url-copy-btn) {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+}
+
+.sf-open-url-modal .sf-open-url-action-btn:not(.sf-open-url-copy-btn):hover {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+}
+
+.sf-open-url-modal .sf-open-url-copy-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+    color: #fff !important;
+}
+
+.sf-open-url-modal .sf-open-url-copy-btn:hover {
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+    color: #fff !important;
+}
+
 @media (max-width: 767px) {
     .sf-user-modal__content {
         padding: 14px;
@@ -1831,9 +1880,25 @@ a.sf-action-btn:hover {
     flex-shrink: 0;
 }
 
-/* Ensure the td doesn't clip icons */
-.sf-flow-page table.dataTable tbody td {
-    overflow: visible !important;
+.sf-controls-actions--has-questions > .sf-icon-btn {
+    background: #E8F7EE;
+    color: #2F8C56;
+}
+
+.sf-controls-actions--has-questions > .sf-icon-btn:hover {
+    background: #d3f0de;
+    color: #1f6e42;
+}
+
+/* No questions — gray out View icon only; other control icons unchanged */
+.sf-controls-actions--no-questions > .sf-controls-actions__view {
+    background: #F8FAFC !important;
+    color: #475569;
+}
+
+.sf-controls-actions--no-questions > .sf-controls-actions__view:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
 }
 
 .sf-controls-actions__view.active-color,
@@ -1846,6 +1911,11 @@ a.sf-action-btn:hover {
 .sf-icon-btn.active-color:hover {
     background: #d3f0de;
     color: #1f6e42;
+}
+
+/* Ensure the td doesn't clip icons */
+.sf-flow-page table.dataTable tbody td {
+    overflow: visible !important;
 }
 
 /* Form Name cell —
@@ -2856,8 +2926,9 @@ a.sf-action-btn:hover {
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
-    padding: 0;
-    margin: 0;
+    padding: 20px 0 0;
+    margin: 8px 0 0;
+    border-top: 1px solid #eef2f7;
 }
 
 .sf-clone-modal__footer .btn,
@@ -3275,6 +3346,25 @@ a.sf-action-btn:hover {
 }
 
 /* Workflow status modal — two-column radio list */
+.sf-clone-modal.sf-workflow-status-modal .sf-workflow-status-options {
+    padding-top: 4px;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .sf-workflow-status-options .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .sf-workflow-status-options .col-md-6 {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.sf-clone-modal.sf-workflow-status-modal .sf-workflow-status-options .form-group.m-form__group {
+    margin-left: 0 !important;
+    margin-bottom: 0;
+}
+
 .sf-clone-modal.sf-workflow-status-modal .modal-dialog {
     max-width: 720px;
     width: calc(100% - 32px);

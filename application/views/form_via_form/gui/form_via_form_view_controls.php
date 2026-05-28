@@ -48,6 +48,7 @@ $this->load->view("layout/header");
                     </h3>
                 </div>
                 <a href="<?= $backURL ?>" class="btn btn-white sf-page-back-btn">
+                    <i class="la la-angle-left sf-page-back-btn__icon" aria-hidden="true"></i>
                     <span>Back</span>
                 </a>
             </div>
@@ -100,7 +101,7 @@ $this->load->view("layout/header");
 
 
     <!-- Config Modal -->
-    <div class="modal fade sf-formname-modal" id="config_model<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
+    <div class="modal fade sf-formname-modal sf-open-url-modal" id="config_model<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
         aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
             <div class="modal-content sf-formname-modal__content">
@@ -204,10 +205,8 @@ $this->load->view("layout/header");
                                                 placeholder="Enter callback/redirection url "><?= $nc_form_redirect_url; ?></textarea>
                                         </div>
                                         <div>
-                                            <a class="btn btn-success btn-md mt-2 submit-btn"
-                                                style="background-color: #5570F1;cursor:pointer;color:white;"
-                                                onclick="submitRedirectionURL(<?= $fvf_main_form_id; ?>)"
-                                                style="color:#f3efef;">Submit</a>
+                                            <button type="button" class="btn btn-secondary sf-open-url-action-btn mt-2"
+                                                onclick="submitRedirectionURL(<?= $fvf_main_form_id; ?>)">Submit</button>
                                         </div>
                                     </div>
                                 </div>
@@ -215,11 +214,10 @@ $this->load->view("layout/header");
                             <!-- end@maulik -->
 
                             <div class="row">
-                                <div class="col-12 modal-footer">
+                                <div class="col-12 sf-open-url-modal__actions">
                                     <input type="hidden" id="datasrcnew_<?= $fvf_main_form_id; ?>"
                                         value="<?php echo $nc_form_open_url; ?>">
-                                    <button class="btn btn-secondary"
-                                        style="background-color: #5570F1;cursor:pointer;color:white;"
+                                    <button type="button" class="btn btn-success sf-open-url-action-btn sf-open-url-copy-btn"
                                         id="datacopy_<?= $fvf_main_form_id; ?>"
                                         onclick="copyText('<?= $fvf_main_form_id; ?>')">
                                         <?php
@@ -522,19 +520,10 @@ $this->load->view("layout/header");
                 </div>
                 <div class="modal-body sf-clone-modal__body pb-0">
                     <div class="sf-clone-modal__card">
-                    <div class="m-portlet__body p-0">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group m-form__group ">
-                                    <span>How do you want to proceed with this workflow?</span>
-                                </div>
-                            </div>
-                        </div>
-
+                    <div class="m-portlet__body p-0 sf-workflow-status-options">
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group m-form__group" style="margin-left: 15px;">
-                                    <label class="form-label d-block mb-2">Workflow Status</label>
+                                <div class="form-group m-form__group">
                                     <div class="m-radio-list">
                                         <label class="m-radio d-block mb-1">
                                             <input type="radio" name="workflow_status" value="0"
@@ -584,9 +573,7 @@ $this->load->view("layout/header");
 
 
                             <div class="col-md-6">
-                                <div class="form-group m-form__group" style="margin-left: 15px;">
-                                    <label class="form-label d-block mb-2">&nbsp;</label>
-                                    <!-- Spacer to align with the first column -->
+                                <div class="form-group m-form__group">
                                     <div class="m-radio-list">
                                         <label class="m-radio d-block mb-1">
                                             <input type="radio" name="workflow_status" value="6"

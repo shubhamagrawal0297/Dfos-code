@@ -1382,10 +1382,10 @@ $this->load->view("layout/header");
                         var ref_form_id = `<?=$reference_form_id?>`;//@mitesh@05032025#
                         // end@maulik
 
-                        html += '<div class="sf-controls-actions">'; 
+                        html += '<div class="sf-controls-actions sf-controls-actions--has-questions' + (countQuestion > 0 ? '' : ' sf-controls-actions--no-questions') + '">'; 
 
                         if (isViewIconAvailable) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" class="sf-icon-btn sf-controls-actions__view' + (countQuestion > 0 ? ' active-color' : '') + '" title="View"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '" width="16px" alt=""></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" class="sf-icon-btn sf-controls-actions__view" title="View"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '" width="16px" alt=""></a>';
                         }
                         if (isEditIconAvailable) {
                             html += '<a class="sf-icon-btn" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg" width="16px" alt=""></a>';
