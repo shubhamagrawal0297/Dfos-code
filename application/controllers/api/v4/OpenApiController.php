@@ -244,7 +244,11 @@ class OpenApiController extends REST_Controller
                 $this->response($response, 404);
             }
 
-            $data = $result;
+            $total_sql = "SELECT machine_id, machine_name, GROUP_CONCAT(DISTINCT model_id ORDER BY model_id SEPARATOR ',') AS model_id, GROUP_CONCAT(DISTINCT model_name ORDER BY model_name SEPARATOR ',') AS model_name, SUM(actual_production) AS actual_production, SUM(plan_production) AS plan_production, SUM(downtime) AS downtime, MIN(fromdate) AS fromdate, MAX(todate) AS todate, SUM(rejection_qty) AS rejection_qty, SUM(rejection_weight) AS rejection_weight, GROUP_CONCAT(DISTINCT rejection_reason SEPARATOR ',') AS rejection_reason, GROUP_CONCAT(DISTINCT station_master SEPARATOR ',') AS station_master, SUM(rework_trial_qty) AS rework_trial_qty FROM (SELECT p.machine_id, p.machine_name, p.model_id, IF(p.model_name IS NULL OR p.model_name = '', 'No Plan', p.model_name) AS model_name, SUM(p.actual_production) AS actual_production, SUM(p.plan_production) AS plan_production, SUM(p.downtime) AS downtime, MIN(p.starttime_working) AS fromdate, MAX(p.endtime_working) AS todate, COALESCE(r.rejection_quantity, 0) AS rejection_qty, COALESCE(r.rejection_weight, 0) AS rejection_weight, COALESCE(r.rejection_reason, '') AS rejection_reason, COALESCE(r.station_master, '') AS station_master, COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty FROM ".$get_tablename." p LEFT JOIN (".$rejectionSql.") AS r ON r.resource_id = p.machine_id AND r.model_id = p.model_id WHERE p.machine_id = ".$machine_id." AND p.shift_date BETWEEN '".$fromdate."' AND '".$todate."' GROUP BY p.model_id) AS total_data GROUP BY machine_id, machine_name";
+
+            $total_results = $this->db->query($total_sql)->row() ?? array();
+
+            $data = ['result' => $result,'total_results'=>$total_results];
 
             $response = [
                 'status' => 'success',
