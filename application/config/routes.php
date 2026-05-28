@@ -4039,4 +4039,7 @@ $route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiCon
 $route['admin/formviaform/get-forms/(:num)'] = 'admin/form_via_form/FormViaFormReportController/getFormsForChangeUser/$1';
 $route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaFormReportController/assignUser';
 //end@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+// @Nilesh@28052026##machine Production data API
+$route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProductionData';
+// end
 ?>
