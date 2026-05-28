@@ -920,13 +920,17 @@ class FormTaskControllerApi extends REST_Controller {
 
                 //@kiran@03012024-Activity main-answer
                 $argans = (object)array(
-                    "fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,
+                    "fvf_main_audit_id"=>$audit->fvf_main_audit_id,
+                    "fvf_form_main_question"=>$audit->fvf_form_main_question,
+                    "sku_id"=>$audit->sku_id,
                     "resource_id"=>$audit->resource_id,
                     "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
                     "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
-                    "is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,
+                    "is_display_resource"=>$audit->is_display_resource,
+                    "resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question,
-                    "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
+                    "created_at"=>$audit->created_at, //@kiran@09062025#imageinactivity,
+                    "screen_name"=>'secondary'//@mitesh@26052026#ShowSelectedQuestionAnsersOnTTMSecondaryFormList
                 );
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
                 $audit->resource_name = $auditansData->resource_name;

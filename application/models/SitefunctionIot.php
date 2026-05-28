@@ -1176,5 +1176,45 @@ class SitefunctionIot extends CI_Model
         return $query->num_rows() > 0 ? $query->result() : array();
 
     }
+
+    function encrypt($string)
+    {
+        $result = '';
+
+        $key = "TechFilesKiran#12@4230";
+
+        for ($i = 0; $i < strlen($string); $i++) {
+
+            $char = substr($string, $i, 1);
+
+            $keychar = substr($key, ($i % strlen($key)) - 1, 1);
+
+            $char = chr(ord($char) + ord($keychar));
+
+            $result .= $char;
+        }
+
+
+
+        return base64_encode($result);
+    }
+
+    function decrypt($string)
+    {
+        $result = '';
+        $key = "TechFilesKiran#12@4230";
+        $string = base64_decode($string);
+        for ($i = 0; $i < strlen($string); $i++) {
+
+            $char = substr($string, $i, 1);
+
+            $keychar = substr($key, ($i % strlen($key)) - 1, 1);
+
+            $char = chr(ord($char) - ord($keychar));
+
+            $result .= $char;
+        }
+        return $result;
+    }
 } 
 ?>

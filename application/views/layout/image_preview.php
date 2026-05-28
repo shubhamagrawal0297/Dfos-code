@@ -1,6 +1,10 @@
 <style>
-    #imagePreviewModal{
-        z-index: 9999;
+    #imagePreviewModal {
+        z-index: 10060 !important;
+    }
+
+    #imagePreviewModal.show {
+        display: block !important;
     }
 </style>
 <div class="modal fade" id="imagePreviewModal">
@@ -40,14 +44,26 @@
 <!-- end -->
 <script>
     function showDetails(record, showDownloadbtn = true, eventFrom = null) {
-        $(".image_upload_preview, .downloadImageButton").attr('src', record);
-        if (showDownloadbtn) {
-            $(".downloadImageButton").show();
-        } else {
-            $(".downloadImageButton").hide();
+        var $modals = $("#imagePreviewModal");
+        if ($modals.length > 1) {
+            $modals.not(":last").remove();
         }
 
-        $("#imagePreviewModal").modal('show');
+        var $modal = $("#imagePreviewModal");
+        $modal.find(".image_upload_preview").attr("src", record);
+        $modal.find(".downloadImageButton").attr("src", record);
+
+        if (showDownloadbtn) {
+            $modal.find(".downloadImageButton").show();
+        } else {
+            $modal.find(".downloadImageButton").hide();
+        }
+
+        if (!$modal.parent().is("body")) {
+            $modal.appendTo("body");
+        }
+
+        $modal.modal("show");
 
         if(eventFrom)
         {

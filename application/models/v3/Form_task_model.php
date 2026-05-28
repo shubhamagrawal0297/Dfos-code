@@ -427,7 +427,8 @@ Class Form_task_model extends CI_Model {
                 $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
             endif;
             if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
-                $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false); 
+                //$this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false); //@mitesh@21052026#SecondaryFormFilterIssue
+                $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND (FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) > 0) AND answer like '%{$filter_json_ex->main_answer}%'", false); //@mitesh@21052026#SecondaryFormFilterIssue - Added FIND_IN_SET condition to handle multiple fields
             endif;
             if (isset($filter_json_ex->auditor_name) && $filter_json_ex->auditor_name) :
                 $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);

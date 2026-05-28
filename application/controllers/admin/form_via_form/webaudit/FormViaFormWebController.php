@@ -362,6 +362,7 @@ class FormViaFormWebController extends CI_Controller
         $data['fvf_schedule_id'] = $fvf_schedule_id;
         //vipin@11Apr2024
         $data['redirect'] = $redirect;
+        // echo "<pre>";print_r($data['sectionlist']);die;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_section', $data);
     }
 
@@ -1742,6 +1743,8 @@ class FormViaFormWebController extends CI_Controller
     {
         $date = $this->input->post('date');
 
+        $is_open_url = $this->input->get("is_open_url");
+
         if ($_FILES['answer_image']['name'] != '') {
             $audit_image = '';
             if ($_FILES['answer_image'] && $_FILES['answer_image'] != '') {
@@ -1751,7 +1754,7 @@ class FormViaFormWebController extends CI_Controller
             }
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
-            $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date);
+            $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date, "is_open_url" => $is_open_url);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
 
             if ($api_response) {
@@ -1793,9 +1796,15 @@ class FormViaFormWebController extends CI_Controller
                 $answer_attachment = curl_file_create($tmpfile, $_FILES['answer_attachment']['type'], $filename);
             }
             $url = site_url() . "api/v2/formviaform/tempfile/upload";
-            $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment);
+            $is_open_url = $this->input->get("is_open_url");
+            $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment, "is_open_url" => $is_open_url);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
-            $api_response->csrf_token = $this->security->get_csrf_hash();
+            if($api_response){
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            }else{
+                $api_response = (object) array();
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            }
             print_r(json_encode($api_response));
             die();
         }

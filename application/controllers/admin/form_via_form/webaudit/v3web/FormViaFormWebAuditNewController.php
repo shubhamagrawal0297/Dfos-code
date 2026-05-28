@@ -583,6 +583,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         // end
 
+        // @Nilesh@15052026## Pass mark_na value in question list api to show NA marked questions in edit mode
+        $mark_na = $this->input->get('mark_na');
+        $data['is_mark_na'] = $mark_na ?? 0;
+        // @end@nilesh
+
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $fvf_main_field_id_repeatqn = $this->input->get("fvf_main_field_id");//@mitesh@16092025#FeatureAuditEdit
@@ -4198,6 +4203,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn";
             $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             $view = $this->load->view('form_via_form/webaudit/main/v3/preview_all_sections', ['apidata' => $apidata], true);
+            
         }
         else
         {

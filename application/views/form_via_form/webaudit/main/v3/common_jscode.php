@@ -182,6 +182,214 @@
         });
     }
     
+    //@mitesh@25052026#DateTimeManualChangesAndValidation
+    function isValidDateString(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            return false;
+        }
+
+        var parts = value.split('-');
+        var year = parseInt(parts[0], 10);
+        var month = parseInt(parts[1], 10);
+        var day = parseInt(parts[2], 10);
+        var dateObj = new Date(year, month - 1, day);
+
+        return dateObj.getFullYear() === year &&
+            (dateObj.getMonth() + 1) === month &&
+            dateObj.getDate() === day;
+    }
+
+    function isValidDateTimeString(value) {
+        if (!/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}$/.test(value)) {
+            return false;
+        }
+
+        var parts = value.split(' ');
+        if (!isValidDateString(parts[0])) {
+            return false;
+        }
+
+        var timeParts = parts[1].split(':');
+        var hours = parseInt(timeParts[0], 10);
+        var minutes = parseInt(timeParts[1], 10);
+
+        return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
+    }
+
+    function isDateInAllowedRange(value, $input) {
+        var startDate = $.trim($input.attr('data-start-date') || '');
+        var endDate = $.trim($input.attr('data-end-date') || '');
+
+        if (startDate && value < startDate) {
+            return false;
+        }
+
+        if (endDate && value > endDate) {
+            return false;
+        }
+
+        return true;
+    }
+
+    function getOrCreateDateInvalidError($input) {
+        var $error = $input.siblings('.date-invalid-error');
+
+        if (!$error.length) {
+            $error = $('<div class="hidden_question_error date-invalid-error"></div>').insertAfter($input);
+        }
+
+        return $error;
+    }
+
+    function showDateInputInvalidError($input, message) {
+        getOrCreateDateInvalidError($input).text(message).show();
+        $input.data('date-invalid', true);
+        $input.addClass('border-danger');
+    }
+
+    function hideDateInputInvalidError($input) {
+        $input.siblings('.date-invalid-error').hide();
+        $input.data('date-invalid', false);
+        $input.removeClass('border-danger');
+    }
+
+    function validateDateInputOnBlur($input, type) {
+        var value = $.trim($input.val());
+
+        if (!value) {
+            hideDateInputInvalidError($input);
+            return true;
+        }
+
+        var isValid = type === 'date' ?
+            isValidDateString(value) :
+            isValidDateTimeString(value);
+
+        if (isValid && type === 'date') {
+            isValid = isDateInAllowedRange(value, $input);
+        }
+
+        if (!isValid) {
+            showDateInputInvalidError(
+                $input,
+                type === 'date' ? 'Date is invalid' : 'Date time is invalid'
+            );
+            return false;
+        }
+
+        hideDateInputInvalidError($input);
+        return true;
+    }
+
+    function bindDateTimeFieldBlurValidation() {
+        if (window._dateFieldBlurValidationBound) {
+            return;
+        }
+
+        window._dateFieldBlurValidationBound = true;
+
+        $(document).on('blur', '.m_datetimepicker_date', function() {
+            validateDateInputOnBlur($(this), 'date');
+        });
+
+        $(document).on('blur', '.m_datetimepicker_datetime', function() {
+            validateDateInputOnBlur($(this), 'datetime');
+        });
+
+        $(document).on('changeDate change', '.m_datetimepicker_date, .m_datetimepicker_datetime', function() {
+            validateDateInputOnBlur($(this), $(this).hasClass('m_datetimepicker_date') ? 'date' : 'datetime');
+        });
+    }
+
+    bindDateTimeFieldBlurValidation();
+    //end@mitesh@25052026#DateTimeManualChangesAndValidation
+
+    //@mitesh@25052026#DateTimeManualChangesAndValidation
+    function getRefreshIconTargetInput($icon) {
+        var questionType = $icon.attr('data-type');
+        var pickerSelector = {
+            'time': '.m_datetimepicker_time',
+            'date': '.m_datetimepicker_date',
+            'datetime': '.m_datetimepicker_datetime'
+        }[questionType];
+
+        var $container = $icon.closest('.question-div');
+        if (!$container.length) {
+            $container = $icon.closest('.audit-question-div');
+        }
+
+        var $timeInput = pickerSelector ? $container.find(pickerSelector).first() : $();
+
+        if (!$timeInput.length) {
+            var questionId = $icon.attr('rel');
+            var sectionCount = $icon.attr('data-section');
+            var questionCount = $icon.attr('data-question');
+            $timeInput = $container.find('.question_' + questionId + '_' + sectionCount + '_' + questionCount).first();
+        }
+
+        return $timeInput;
+    }
+
+    function bindRefreshIconClickHandler() {
+        if (window._refreshIconClickBound) {
+            return;
+        }
+
+        window._refreshIconClickBound = true;
+
+        $(document).on('click', '.refreshIcon', function(e) {
+            e.preventDefault();
+
+            var questionType = $(this).attr('data-type');
+            var $timeInput = getRefreshIconTargetInput($(this));
+
+            if (!$timeInput.length) {
+                return;
+            }
+
+            var currentTime = new Date();
+            var hours = currentTime.getHours().toString().padStart(2, '0');
+            var minutes = currentTime.getMinutes().toString().padStart(2, '0');
+            var seconds = currentTime.getSeconds().toString().padStart(2, '0');
+            var formattedTime = hours + ':' + minutes + ':' + seconds;
+            var formattedDate = currentTime.getFullYear() + '-' + (currentTime.getMonth() + 1).toString().padStart(2, '0') + '-' + currentTime.getDate().toString().padStart(2, '0');
+            var formattedDateTime = formattedDate + ' ' + hours + ':' + minutes;
+
+            if (questionType == 'time') {
+                if ($timeInput.data('timepicker')) {
+                    $timeInput.timepicker('remove');
+                    $timeInput.timepicker({
+                        showMeridian: false,
+                        showSeconds: false,
+                        minuteStep: 1,
+                        autoclose: true
+                    }).timepicker('setTime', formattedTime);
+                } else {
+                    $timeInput.val(formattedTime);
+                }
+            } else if (questionType == 'date') {
+                if ($timeInput.data('datepicker')) {
+                    $timeInput.datepicker('setDate', currentTime);
+                    $timeInput.datepicker('update');
+                }
+                $timeInput.val(formattedDate);
+            } else if (questionType == 'datetime') {
+                if ($timeInput.data('datetimepicker')) {
+                    $timeInput.datetimepicker('setDate', currentTime);
+                    $timeInput.datetimepicker('update');
+                }
+                $timeInput.val(formattedDateTime);
+            }
+
+            hideDateInputInvalidError($timeInput);
+            $timeInput.trigger('change');
+            $timeInput.trigger('changeTime');
+        });
+    }
+
+    bindRefreshIconClickHandler();
+    //end@mitesh@25052026#DateTimeManualChangesAndValidation
+
     //@mitesh@02072025#HiddenQuestionDrillDown - Moved from formviaform_mainform_audit_screen.php to here as it is common for all new form and edit form
     function bindCommonFunctions() {
         //DateTimePicker
@@ -294,58 +502,6 @@
             });*/
         });
 
-        // @bhavesh@05022025 - Time answer type setting popup
-        $(document).on('click', '.refreshIcon', function() {
-            var questionType = $(this).data('type');//@mitesh@21042026
-            var questionId = $(this).attr('rel');
-            var sectionCount = $(this).data('section');
-            var questionCount = $(this).data('question');
-            var currentTime = new Date();
-            var hours = currentTime.getHours().toString().padStart(2, '0');
-            var minutes = currentTime.getMinutes().toString().padStart(2, '0');
-            var seconds = currentTime.getSeconds().toString().padStart(2, '0');
-            var formattedTime = hours + ':' + minutes + ':' + seconds;
-            var formattedDate = currentTime.getFullYear() + '-' + (currentTime.getMonth() + 1).toString().padStart(2, '0') + '-' + currentTime.getDate().toString().padStart(2, '0');
-            var formattedDateTime = formattedDate + ' ' + hours + ':' + minutes;
-
-            var $timeInput = $('.question_' + questionId + '_' + sectionCount + '_' + questionCount);
-            // Set the time to current time
-
-            // @mitesh@21042026 - if else condition added
-            if(questionType == 'time') {
-                $timeInput.timepicker('setTime', formattedTime);
-                // console.log("Refreshing Time for Question ID:", questionId, "Formatted Time:", formattedTime);
-                // console.log("Time Input Element:", $timeInput);
-
-                // If timepicker is initialized, update it properly
-                if($timeInput.data('timepicker')) {
-                    // Destroy and reinitialize with proper format
-                    $timeInput.timepicker('remove');
-                    
-                    // Reinitialize with 24-hour format
-                    $timeInput.timepicker({
-                        showMeridian: false, // Force 24-hour format
-                        showSeconds: false, //@kiran@26022026#secondsselectionhide - set false
-                        minuteStep: 1,
-                        //secondStep: 1,    //@kiran@26022026#secondsselectionhide - commented
-                        autoclose: true
-                    }).timepicker('setTime', formattedTime);
-                }
-
-            } else if(questionType == 'date') {
-                $timeInput.val(formattedDate);
-                // $timeInput.datepicker('setDate', formattedDate);
-            } else if(questionType == 'datetime') {
-                // $timeInput.datetimepicker('setTime', formattedDateTime);
-                $timeInput.val(formattedDateTime);
-                // console.log("Refreshing DateTime for Question ID:", questionId, "Formatted DateTime:", formattedDateTime);
-            }
-            
-            // Trigger events
-            $timeInput.trigger('change');
-            $timeInput.trigger('changeTime');
-
-        });
         // End @bhavesh@05022025 - Time answer type setting popup
     }
 </script>

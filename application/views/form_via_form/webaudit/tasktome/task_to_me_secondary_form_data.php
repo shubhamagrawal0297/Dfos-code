@@ -22,7 +22,7 @@ if ($secondary_form_list) {
                             <?php } ?>
 
                             <!-- @mitesh@31032025 DisplayPrefixInBold-->
-                            <?php if($data->answer_json ){
+                            <?php if($data->answer_json){
                                 ?>
                                 <p>
                                     <?php 
