@@ -72,6 +72,36 @@ $audit_detail = $activity_details->audit_detail;
         display: inline-block;
         margin-right: 6px;
     }
+    .section-count-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        /* margin: 16px 0 18px; */
+        margin-bottom: 18px;
+        padding-left: 15px;
+    }
+    .section-count-btn {
+        min-width: 110px;
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 18px;
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+        cursor: default;
+    }
+    .section-count-rnc {
+        background: #eaf3ff;
+        color: #006bff;
+    }
+    .section-count-na {
+        background: #fff0e3;
+        color: #ff6b1a;
+    }
+    .section-count-number {
+        color: #173b63;
+        margin-left: 10px;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -160,6 +190,49 @@ $audit_detail = $activity_details->audit_detail;
         $fvf_section_id_new = $audit_data->fvf_section_id . $keys;
         $sectionColorClass = $audit_data->section_nc_status == 1 ? 'ncRed' : ($audit_data->section_nc_status == 2 ? 'ncGreen' : '');
         $iconClass = $audit_data->section_nc_status == 0 ? 'icon-down-normal' : 'icon-down-white';
+
+        // @Nilesh@29052026## - Show NA and RNC count at section level
+        $sectionNaCount = 0;
+        $sectionRncCount = 0;
+        $sectionNaLabels = [];
+        $sectionRncLabels = [];
+        $sectionHasNaQuestion = false;
+        $sectionHasRncQuestion = false;
+
+        if (is_array($audit_data->question_answers)) {
+            foreach ($audit_data->question_answers as $countQuestion) {
+                if (isset($countQuestion->question_is_na) && $countQuestion->question_is_na == 1) {
+                    $sectionHasNaQuestion = true;
+                    $sectionNaLabels[] = isset($countQuestion->fvf_main_field_na_name) ? trim($countQuestion->fvf_main_field_na_name) : '';
+                }
+
+                if (isset($countQuestion->question_is_rnc) && $countQuestion->question_is_rnc == 1) {
+                    $sectionHasRncQuestion = true;
+                    $sectionRncLabels[] = isset($countQuestion->fvf_main_field_rnc_name) ? trim($countQuestion->fvf_main_field_rnc_name) : '';
+                }
+
+                $questionNaLabel = isset($countQuestion->fvf_main_field_na_name) && trim($countQuestion->fvf_main_field_na_name) !== '' ? trim($countQuestion->fvf_main_field_na_name) : 'NA';
+                $answerValue = isset($countQuestion->answer) ? trim((string) $countQuestion->answer) : '';
+                $isSavedAsNaAnswer = isset($countQuestion->question_is_na) && $countQuestion->question_is_na == 1 && (strcasecmp($answerValue, $questionNaLabel) === 0 || strcasecmp($answerValue, 'NA') === 0);
+
+                if ((isset($countQuestion->is_na) && $countQuestion->is_na == 1) || $isSavedAsNaAnswer) {
+                    $sectionNaCount++;
+                }
+
+                if (isset($countQuestion->is_rnc) && $countQuestion->is_rnc == 1) {
+                    $sectionRncCount++;
+                }
+            }
+        }
+
+        $sectionNaUniqueLabels = array_values(array_unique($sectionNaLabels));
+        $showSectionNaCount = $sectionHasNaQuestion && count($sectionNaUniqueLabels) == 1;
+        $sectionNaCountLabel = $showSectionNaCount && $sectionNaUniqueLabels[0] !== '' ? $sectionNaUniqueLabels[0] : 'NA';
+
+        $sectionRncUniqueLabels = array_values(array_unique($sectionRncLabels));
+        $showSectionRncCount = $sectionHasRncQuestion && count($sectionRncUniqueLabels) == 1;
+        $sectionRncCountLabel = $showSectionRncCount && $sectionRncUniqueLabels[0] !== '' ? $sectionRncUniqueLabels[0] : 'RNC';
+        // end of @Nilesh@29052026
     ?>
         <div class="m-accordion__item">
             <div class="m-accordion__item-head collapsed <?= $sectionColorClass ?>" role="tab" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" onclick="scrollToOpenedHeader(this)" data-toggle="collapse"
@@ -178,6 +251,24 @@ $audit_detail = $activity_details->audit_detail;
                 <?php
                 $lastIndex = is_array($audit_data->question_answers) ? (count($audit_data->question_answers) - 1) : 0;
                 $currentIndex = 0;
+                // // @Nilesh@29052026## - Show NA and RNC count at section level
+                if ($showSectionRncCount || $showSectionNaCount) :
+                ?>
+                    <div class="section-count-actions">
+                        <?php if ($showSectionRncCount) : ?>
+                            <button type="button" class="section-count-btn section-count-rnc">
+                                <?= htmlspecialchars($sectionRncCountLabel, ENT_QUOTES, 'UTF-8'); ?>:<span class="section-count-number"><?= $sectionRncCount; ?></span>
+                            </button>
+                        <?php endif; ?>
+                        <?php if ($showSectionNaCount) : ?>
+                            <button type="button" class="section-count-btn section-count-na">
+                                <?= htmlspecialchars($sectionNaCountLabel, ENT_QUOTES, 'UTF-8'); ?>:<span class="section-count-number"><?= $sectionNaCount; ?></span>
+                            </button>
+                        <?php endif; ?>
+                    </div>
+                <?php
+                endif;
+                // end of @Nilesh@29052026
                 foreach ($audit_data->question_answers as $value) { 
                     // echo "<pre>";
                     // print_r($value);
