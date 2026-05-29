@@ -468,5 +468,7 @@ class ThingsConnectReportController extends REST_Controller {
             $this->response($response, 400);
         }
     }
+
+
 }
 ?>
