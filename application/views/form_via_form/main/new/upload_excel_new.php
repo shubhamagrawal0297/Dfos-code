@@ -453,6 +453,10 @@ if ($mainform_data->is_secondary == 1) {
                                                 {
                                                     $statusLabel = "Linked";
                                                 }
+                                                else if($lp->workflow_approve_status == 14)
+                                                {
+                                                    $statusLabel = "Hold";
+                                                }
 
                                                 $label .= " (".$statusLabel.")";
 

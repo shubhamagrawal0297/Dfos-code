@@ -677,6 +677,12 @@ $this->load->view("layout/header");
                                             NPD QAV
                                             <span></span>
                                         </label>
+                                        <label class="m-radio d-block mb-1">
+                                            <input type="radio" name="workflow_status" value="14"
+                                                <?= $workflow_approve_status == 14 ? 'checked' : '' ?>>
+                                            Hold
+                                            <span></span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>

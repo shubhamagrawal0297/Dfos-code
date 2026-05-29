@@ -1433,6 +1433,8 @@ $this->load->view("layout/header");
                             return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>'; 
                         } else if (data == 13) { //@mitesh@16032026#PQCSLinkage
                             return '<button type="button" id="" rel="" class="btn btn-status linked-color">Linked</button>';
+                        } else if (data == 14) { //@mitesh@29052026#WorkflowHoldStatus - company/IT admin only (same as Hidden)
+                            return '<button type="button" id="" rel="" class="btn btn-status hold-color">Hold</button>';
                         } 
                         else {
                             
@@ -2422,6 +2424,7 @@ $(document).on("click", '.users_mainform_model', function(){
             NPD Master = 9
             NPD Draft = 10
             NPD QAV = 11
+            Hold = 14
         */
 
         // Initialize modal with default state

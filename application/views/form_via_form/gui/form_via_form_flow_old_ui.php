@@ -1100,6 +1100,8 @@ $this->load->view("layout/header");
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
+                        } else if (data == 14) {
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #FFF4E5;color: #D97706;">Hold</a>';
                         } 
                         else {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
@@ -1977,6 +1979,7 @@ $(document).on("click", '.users_mainform_model', function(){
             NPD Master = 9
             NPD Draft = 10
             NPD QAV = 11
+            Hold = 14
         */
 
         // Initialize modal with default state

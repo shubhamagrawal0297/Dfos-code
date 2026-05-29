@@ -8212,6 +8212,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                 'question_name' => 'Quality Gate Inspection Check',
                 'question_type' => 'Dropdown',
             ],
+            [
+                'question_name' => 'Is the final product traceable upto raw material/BOP?',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => "Is the BOP traceable to the supplier's date of manufacturing and dispatch?",
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => "Are traceability records maintained?",
+                'question_type' => 'Dropdown',
+            ]
         ];
         return $question;
     }

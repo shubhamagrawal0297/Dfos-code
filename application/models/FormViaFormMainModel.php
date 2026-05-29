@@ -2803,8 +2803,9 @@ Class FormViaFormMainModel extends CI_Model
 
         // Filter by user role, restrict if not company admin
         //@kiran@22112024-Hidden workflow display for IT admin
+        //@mitesh@29052026#WorkflowHoldStatus - Hold (14) works like Hidden (8) in workflow listing
         if ($array_arg['user_role'] != 2 && $array_arg['user_role'] !=7) {
-            $this->db->where("workflow_approve_status !=", 8);
+            $this->db->where_not_in("workflow_approve_status", [8, 14]); // 8=Hidden, 14=Hold
         }
 
         // Apply sorting based on 'created_at' if sort order is specified
