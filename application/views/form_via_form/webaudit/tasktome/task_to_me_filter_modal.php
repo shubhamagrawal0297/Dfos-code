@@ -22,6 +22,21 @@ if($showAreaFilter)
 		$areasData = $areaData->Root;
 	}
 }
+
+$mainFormAnswerLabel = 'Main Form Answer';
+if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labels->main_form_answer)) {
+	$mainFormAnswerLabel = $dynamic_labels->main_form_answer;
+} elseif (!empty($this->module_id)) {
+	$companyData = $this->session->userdata('company_data');
+	$mainFormAnswerLabelData = $this->Sitefunction->dynamicLabelWithDisplay([
+		'labelKey' => 'main_form_answer',
+		'module_id' => $this->module_id,
+		'company_id' => $companyData['company_id'] ?? 0
+	]);
+	if (!empty($mainFormAnswerLabelData->label_name)) {
+		$mainFormAnswerLabel = $mainFormAnswerLabelData->label_name;
+	}
+}
 ?>
 
 <style>
@@ -377,14 +392,14 @@ if($showAreaFilter)
                         <?php if(isset($showAnserFilter) && $showAnserFilter){ ?>
                         <!-- Main Form Answer -->
                         <div class="fm-field">
-                            <label class="fm-label">Main Form Answer</label>
+                            <label class="fm-label"><?= $mainFormAnswerLabel ?></label>
                             <div class="fm-input-wrap">
                                 <span class="fm-input-icon">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="main_answer" class="form-control" placeholder="Answer keyword" value="<?=(isset($_GET['main_answer']) ?$_GET['main_answer']:'')?>">
+                                <input type="text" name="main_answer" class="form-control" placeholder="<?= $mainFormAnswerLabel ?>" value="<?=(isset($_GET['main_answer']) ?$_GET['main_answer']:'')?>">
                             </div>
                         </div>
                         <?php } ?>

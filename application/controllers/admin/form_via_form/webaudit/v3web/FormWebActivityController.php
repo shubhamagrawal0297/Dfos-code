@@ -51,7 +51,8 @@ class FormWebActivityController extends CI_Controller{
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
         }
         //vipin@11Apr2024

@@ -282,12 +282,12 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 11.5px;
-        color: #9CA3AF;
-        font-weight: 500;
-        letter-spacing: 0.03em;
-        margin-top: 2px;
-        padding-left: 38px;
+        font-size: 12px;
+        color: #6B7280;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-top: 4px;
+        padding-left: 0;
     }
     .copy-audit-id-btn {
         display: inline-flex;
@@ -738,9 +738,9 @@
 				</div>
 
 				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Main Form Answer</label>
+					<label class="col-sm-3 col-form-label"><?= isset($dynamic_labels->main_form_answer) ? $dynamic_labels->main_form_answer : 'Main Form Answer' ?></label>
 					<div class="col-sm-9">
-						<input type="text" name="main_answer" class="form-control" placeholder="Main Form Answer">
+						<input type="text" name="main_answer" class="form-control" placeholder="<?= isset($dynamic_labels->main_form_answer) ? $dynamic_labels->main_form_answer : 'Main Form Answer' ?>">
 					</div>
 				</div>
 
@@ -774,7 +774,7 @@
 </div> -->
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>true]); ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>true,'dynamic_labels'=>$dynamic_labels]); ?>
 
 <script>
 
