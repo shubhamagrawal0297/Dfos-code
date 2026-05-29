@@ -212,6 +212,89 @@
     }
     .clear-filter-btn svg { flex-shrink: 0; }
 
+    .m-body .m-content.activity-page-content {
+        padding: 24px 24px 20px;
+    }
+
+    /* ── Activity portlet — unified gutters (override global m-portlet padding) ── */
+    .m-portlet.activity-portlet {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        margin-bottom: 0;
+        --activity-gutter-x: 32px;
+        --activity-col-gutter: 15px;
+    }
+    .m-portlet.activity-portlet > .m-portlet__head.activity-page-head {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 32px var(--activity-gutter-x) 22px !important;
+        border-bottom: 1px solid #E9EAEC;
+        width: 100%;
+    }
+    .m-portlet.activity-portlet > .m-portlet__head.activity-page-head .m-portlet__head-caption {
+        display: block !important;
+        width: 100%;
+        padding: 0 !important;
+        vertical-align: initial;
+    }
+    .m-portlet.activity-portlet > .m-portlet__body {
+        padding: 28px var(--activity-gutter-x) 32px !important;
+    }
+    /* Match header inset: body padding + row negative margin + col padding */
+    .m-portlet.activity-portlet > .m-portlet__body > .row.nc_list {
+        margin-left: calc(-1 * var(--activity-col-gutter));
+        margin-right: calc(-1 * var(--activity-col-gutter));
+    }
+    .m-portlet.activity-portlet > .m-portlet__body > .row:not(.nc_list) {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .activity-page-header {
+        width: 100%;
+    }
+    .activity-page-header__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+    .activity-page-header__intro {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+    .activity-page-header__title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1E293B;
+        margin: 0 0 4px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+    .activity-page-header__subtitle {
+        font-size: 13px;
+        font-weight: 400;
+        color: #64748B;
+        margin: 0;
+        line-height: 1.45;
+    }
+    .activity-page-header__tools.filter-bar {
+        margin-bottom: 0;
+        width: auto;
+        flex: 1 1 380px;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .activity-page-header__tools .view-toggle-btn {
+        margin-right: 0;
+    }
+
     /* ── Equal-height card grid ── */
     .nc_list {
         display: flex;
@@ -660,12 +743,18 @@
         background: #A7F3D0 !important;
     }
 </style>
-<div class="m-content">
+<div class="m-content activity-page-content">
 <?php $this->load->view("layout/flash_messages"); ?>
-	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__head">
+	<div class="m-portlet m-portlet--mobile activity-portlet">
+		<div class="m-portlet__head activity-page-head">
 			<div class="m-portlet__head-caption">
-			<div class="filter-bar mt-3">
+			<div class="activity-page-header">
+				<div class="activity-page-header__top">
+					<div class="activity-page-header__intro">
+						<h1 class="activity-page-header__title">Activity</h1>
+						<p class="activity-page-header__subtitle">Track and manage all your submissions</p>
+					</div>
+					<div class="filter-bar activity-page-header__tools">
 
 				<a id="switchToTabularView"
 					title="Switch to Tabular View"
@@ -719,11 +808,13 @@
 					</svg>
 					Clear Filter
 				</a>
+					</div>
+				</div>
+				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
 			</div>
 			</div>
 		</div>
         <div class="m-portlet__body">
-        	<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false]); ?>
 			<div class="row nc_list">
 				<?php
 					$this->load->view('form_via_form/webaudit/activity/audit_activity_list_cards',[
@@ -824,6 +915,45 @@
 	$(document).on('click', '.status-filter-btn', function() {
 		$('.status-filter-btn').removeClass('active');
 		$(this).addClass('active');
+	});
+
+	function applyActivityQuickSearch() {
+		var q = $.trim($('#activityQuickSearch').val());
+		var $filter = $('#filter');
+		if (!$filter.length) return;
+		$filter.find('[name="checksheet_name"]').val(q);
+		$filter.find('[name="auditor_name"]').val(q);
+		$filter.find('[name="ticket_no"]').val(/^\d+$/.test(q) ? q : '');
+		$('.loadMore').attr('rel', 0);
+		searchFilter(<?=$activity_type?>);
+	}
+
+	function syncActivityQuickSearchActions() {
+		var $wrap = $('.activity-quick-search');
+		var hasVal = $.trim($('#activityQuickSearch').val()) !== '';
+		$wrap.toggleClass('has-value', hasVal);
+	}
+
+	$(function() { syncActivityQuickSearchActions(); });
+	$(document).on('input keyup paste', '#activityQuickSearch', syncActivityQuickSearchActions);
+	$(document).on('click', '#activityQuickSearchClear', function(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		$('#activityQuickSearch').val('').trigger('focus');
+		syncActivityQuickSearchActions();
+		applyActivityQuickSearch();
+	});
+	$(document).on('click', '#activityQuickSearchSubmit', function(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		applyActivityQuickSearch();
+	});
+
+	$(document).on('keydown', '#activityQuickSearch', function(e) {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			applyActivityQuickSearch();
+		}
 	});
 
 	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
