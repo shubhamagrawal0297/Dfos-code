@@ -11,7 +11,7 @@ class Migration_AddQuestionFlagCountToMainForm extends CI_Migration {
                     'constraint' => '1',
                     'null' => FALSE,
                     'default' => 0,
-                    'comment' => 'Show audit question flag counts in audit screen',
+                    'comment' => 'add audit question counts flag 0 as disable, 1 as enable',
                 ),
             );
 
@@ -23,9 +23,5 @@ class Migration_AddQuestionFlagCountToMainForm extends CI_Migration {
     }
 
     public function down() {
-        if ($this->db->field_exists('is_audit_question_flag_count', 'form_via_form_main_forms')) {
-            $this->dbforge->drop_column('form_via_form_main_forms', 'is_audit_question_flag_count');
-            echo "Column 'is_audit_question_flag_count' dropped from 'form_via_form_main_forms' table successfully.\n";
-        }
     }
 }

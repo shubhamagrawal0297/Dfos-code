@@ -577,6 +577,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
         $allow_main_auditor_secondary_edit = $this->input->post("allow_main_auditor_secondary_edit");
 
+        // @Nilesh@29052026##-question count flag added
+        $is_audit_question_flag_count = $this->input->post("is_audit_question_flag_count");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -665,6 +668,9 @@ class FormViaFormMainController extends CI_Controller
             }
 
             $array_up['is_checksheet_offline'] = $is_checksheet_offline && $array_up['is_section_show'] == 1 ? 1 : 0; //@kiran@14102025#checksheetofflineapi
+
+            $array_up['is_audit_question_flag_count'] = $is_audit_question_flag_count ? 1 : 0; 
+            //@Nilesh@29052026##-question count flag added
 
             //update data
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);

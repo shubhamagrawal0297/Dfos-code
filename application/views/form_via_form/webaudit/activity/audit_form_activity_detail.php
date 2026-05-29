@@ -3,6 +3,7 @@
 <?php $other_data = $activity_details->other_data;
 $formID = $other_data->fvf_main_form_id; //@shraddha@23052024- get form id
 $audit_detail = $activity_details->audit_detail;
+$showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $other_data->is_audit_question_flag_count == 1;
 ?>
 <style>
     .edit_icon {
@@ -252,7 +253,7 @@ $audit_detail = $activity_details->audit_detail;
                 $lastIndex = is_array($audit_data->question_answers) ? (count($audit_data->question_answers) - 1) : 0;
                 $currentIndex = 0;
                 // // @Nilesh@29052026## - Show NA and RNC count at section level
-                if ($showSectionRncCount || $showSectionNaCount) :
+                if ($showQuestionFlagCount && ($showSectionRncCount || $showSectionNaCount)) :
                 ?>
                     <div class="section-count-actions">
                         <?php if ($showSectionRncCount) : ?>
