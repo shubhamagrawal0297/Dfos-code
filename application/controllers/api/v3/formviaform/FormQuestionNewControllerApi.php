@@ -734,7 +734,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $infra_label = $this->Sitefunction->infraLabels(array("company_id" => $formData->company_id, "label_type" => "infra"));
 
             // @maulik@18072024 - show default text based on is_fvf_main_proxydate value in other_data
-            $showConfirmationOnLastSectionSubmit = false; //@mitesh@28052026#PreviewMandatoryFlag
+            $showConfirmationOnLastSectionSubmit = 0; //@mitesh@28052026#PreviewMandatoryFlag
             $confirmationMessage = "";//@mitesh@28052026#PreviewMandatoryFlag
 
             if($fvf_main_audit_id && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1 && $formData->show_preview_button)
@@ -746,7 +746,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                     //@mitesh@05052026#PreviewMandatoryFlag
                     if($formData && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1)
                     {
-                        $showConfirmationOnLastSectionSubmit = true;
+                        $showConfirmationOnLastSectionSubmit = 1;
                         $confirmationMessage = "Please click on the 'Preview' button to view all section answers.";
                     }
                 }
