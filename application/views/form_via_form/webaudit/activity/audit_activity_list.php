@@ -21,8 +21,40 @@
         align-items: center;
         gap: 8px;
         justify-content: flex-end;
+        width: 100%;
         margin-bottom: 18px;
         flex-wrap: wrap;
+    }
+
+    /* View mode toggle — card ↔ tabular */
+    .view-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        flex-shrink: 0;
+        margin-right: auto;
+        text-decoration: none;
+    }
+    .view-toggle-btn:hover {
+        background: #F9FAFB;
+        border-color: #9CA3AF;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.09);
+        text-decoration: none;
+    }
+    .view-toggle-btn img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        display: block;
     }
 
     /* Status chips — each button stands alone */
@@ -179,6 +211,44 @@
         text-decoration: none;
     }
     .clear-filter-btn svg { flex-shrink: 0; }
+
+    /* ── Equal-height card grid ── */
+    .nc_list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+    }
+    .nc_list > .col-md-6,
+    .nc_list > .shimmer-card-col {
+        display: flex;
+        flex-direction: column;
+    }
+    .nc_list .card-link {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 100%;
+    }
+    .nc_list .submission-card {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 100%;
+    }
+    .nc_list .card-inner {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+    .nc_list .card-footer-row {
+        margin-top: auto;
+    }
+    .nc_list > .shimmer-card-col .shimmer-card {
+        flex: 1 1 auto;
+        width: 100%;
+    }
 
     /* ── Submission cards ── */
     .submission-card {
@@ -586,53 +656,8 @@
     .submission-card.card-custom-color .card-status-strip {
         background: var(--card-accent-color, linear-gradient(180deg,#059669,#34D399)) !important;
     }
-    .submission-card.card-custom-color .card-form-icon {
-        background: #D1FAE5 !important;
-        color: #065F46 !important;
-    }
-    .submission-card.card-custom-color .card-title {
-        color: #064E3B !important;
-    }
-    .submission-card.card-custom-color .meta-label {
-        color: #6EE7B7 !important;
-    }
-    .submission-card.card-custom-color .meta-value {
-        color: #065F46 !important;
-    }
-    .submission-card.card-custom-color .meta-value.mono {
-        color: #065F46 !important;
-    }
-    .submission-card.card-custom-color .card-ticket {
-        color: #34D399 !important;
-    }
     .submission-card.card-custom-color .card-divider {
         background: #A7F3D0 !important;
-    }
-    .submission-card.card-custom-color .card-status-badge {
-        background: #D1FAE5 !important;
-        color: #065F46 !important;
-        border: 1px solid #6EE7B7 !important;
-    }
-    .submission-card.card-custom-color .card-status-badge .badge-dot {
-        background: #059669 !important;
-    }
-    .submission-card.card-custom-color .card-score-badge {
-        background: #D1FAE5 !important;
-        color: #065F46 !important;
-    }
-    .submission-card.card-custom-color .card-action-btn {
-        background: #ffffff !important;
-        border-color: #6EE7B7 !important;
-        color: #065F46 !important;
-    }
-    .submission-card.card-custom-color .card-action-btn:hover {
-        background: #D1FAE5 !important;
-        border-color: #059669 !important;
-        color: #022C22 !important;
-    }
-    .submission-card.card-custom-color strong,
-    .submission-card.card-custom-color b {
-        color: #065F46 !important;
     }
 </style>
 <div class="m-content">
@@ -641,6 +666,13 @@
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 			<div class="filter-bar mt-3">
+
+				<a id="switchToTabularView"
+					title="Switch to Tabular View"
+					href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2'); ?>"
+					class="view-toggle-btn">
+					<img src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Switch to Tabular View">
+				</a>
 
 				<!-- //@kiran@17022026#activityworkflowfilter -->
 				<?php
@@ -1031,6 +1063,16 @@
 	<?php
 	}
 	?>
+</script>
+<script>
+	// #@mitesh@07102025#ActivityScreenTableView
+	if (window.location.search.indexOf('is_draft=1') !== -1) {
+		var switchLink = document.getElementById('switchToTabularView');
+		if (switchLink) {
+			var url = switchLink.href;
+			switchLink.href = url.indexOf('?') !== -1 ? url + '&is_draft=1' : url + '?is_draft=1';
+		}
+	}
 </script>
 <!-- Added by @mitesh@24072024 -->
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script> 

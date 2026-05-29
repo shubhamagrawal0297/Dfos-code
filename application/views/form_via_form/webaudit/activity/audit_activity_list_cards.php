@@ -47,9 +47,9 @@
 
                     <!-- QR code + total score (existing conditionals) -->
                     <div class="card-extras">
-                        <?php if(isset($dynamic_labels->audit_qr_list)): ?>
+                        <?php if(isset($dynamic_labels->audit_qr_list) && !empty($data->auditQRcode)): ?>
                             <a target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>" onclick="event.stopPropagation()">
-                                <img src="<?=$data->auditQRcode;?>" width="52px" style="border-radius:4px;">
+                                <img src="<?=$data->auditQRcode;?>" width="52px" style="border-radius:4px;" onerror="this.parentElement.remove();">
                             </a>
                         <?php endif;?>
                         <?php if($data->is_total_score == 1){ ?>
