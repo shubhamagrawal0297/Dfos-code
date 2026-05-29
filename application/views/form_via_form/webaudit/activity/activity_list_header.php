@@ -1,41 +1,74 @@
 
 <style>
-    .active_btn {
-        background: #007bff !important;
-        color: #fff;
-        border-color: #343a40 !important;
-    }
-    .btn.btn-secondary {
-        background: white;
-        border-color: #b0b2b7;
-        margin-right: 5px;
-    }
     label {
-        margin-bottom : inherit;
+        margin-bottom: inherit;
     }
-
-    .btn.active {
-        border: 2px solid #000 !important;
-    }
-
     input[type="radio"] {
-    display: none; /* Hide the default radio button */
-}
-
-/* input[type="radio"] + label {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: #ccc;
-    border: 1px solid #999;
-    cursor: pointer;
-    border-radius: 5px;
-} */
-
-input[type="radio"]:checked + label {
-    /* background-color: #bbb; Change background color when checked */
-    border: 2px solid #000;
-}
-    
+        display: none;
+    }
+    .submission-tab-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+    .sub-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 20px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        color: #6B7280;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        letter-spacing: 0.01em;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        text-decoration: none;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .sub-tab:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #374151;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.07);
+        text-decoration: none;
+    }
+    .sub-tab.active {
+        background: #EEF2FF;
+        border-color: #818CF8;
+        color: #1E40AF;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(79,70,229,0.14);
+    }
+    .sub-tab.sub-tab--draft {
+        border-color: #C7D2FE;
+        color: #4338CA;
+    }
+    .sub-tab.sub-tab--draft:hover:not(.active) {
+        background: #F5F3FF;
+        border-color: #A5B4FC;
+        color: #3730A3;
+    }
+    .sub-tab.sub-tab--draft.active {
+        background: #EDE9FE;
+        border-color: #8B5CF6;
+        color: #5B21B6;
+        box-shadow: 0 1px 4px rgba(139,92,246,0.18);
+    }
+    .sub-tab svg {
+        flex-shrink: 0;
+        opacity: 0.8;
+    }
+    .sub-tab.active svg {
+        opacity: 1;
+    }
 </style>
 <style>
 	a { color: inherit; } 
@@ -70,7 +103,7 @@ input[type="radio"]:checked + label {
     }
 </style>
 <div class="filter row">
-    <div class="col-md-12 switch-tabs">
+    <div class="col-md-12">
         <?php
         #@mitesh@07102025#ActivityScreenTableView
         $activityUrl = site_url()."admin/web/formviaform/main/auditedforms";
@@ -82,10 +115,24 @@ input[type="radio"]:checked + label {
             $draftActivityUrl = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
         }
         ?>
-        <a href="<?=$activityUrl ?>" style="min-width:30%" class="btn btn-secondary <?=$activebtn == 'activity-list' ? 'active_btn' : ''?>"><?=$dynamic_labels->tab_mysubmission?></a>
-        <?php if(isset($dynamic_labels->tab_mydraft)){ ?>
-            <a href="<?=$draftActivityUrl?>" style="min-width:30%" class="btn btn-secondary <?=$activebtn == 'draft-list' ? 'active_btn' : ''?>"><?=$dynamic_labels->tab_mydraft?></a>
-        <?php } ?>
+        <div class="submission-tab-group">
+            <a href="<?=$activityUrl?>" class="sub-tab <?=$activebtn == 'activity-list' ? 'active' : ''?>">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <?=$dynamic_labels->tab_mysubmission?>
+            </a>
+            <?php if(isset($dynamic_labels->tab_mydraft)){ ?>
+                <a href="<?=$draftActivityUrl?>" class="sub-tab sub-tab--draft <?=$activebtn == 'draft-list' ? 'active' : ''?>">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    <?=$dynamic_labels->tab_mydraft?>
+                </a>
+            <?php } ?>
+        </div>
     </div>
 </div>
 

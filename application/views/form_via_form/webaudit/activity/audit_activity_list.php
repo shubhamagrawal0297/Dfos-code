@@ -14,51 +14,680 @@
 	strong,b{
 		color: #000000bd;
 	}
+
+    /* Filter bar */
+    .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    /* Status chips — each button stands alone */
+    .status-filter-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+    }
+    .status-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 18px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        color: #6B7280;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        letter-spacing: 0.01em;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        white-space: nowrap;
+    }
+    .status-filter-btn:hover:not(.active) {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #374151;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.07);
+    }
+
+    /* All — active */
+    .status-filter-btn.active {
+        background: #EEF2FF;
+        border-color: #818CF8;
+        color: #1E40AF;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(79,70,229,0.14);
+    }
+
+    .filter-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    /* Pending — inactive hint */
+    .status-filter-btn.pending {
+        border-color: #FDE68A;
+        color: #92400E;
+    }
+    .status-filter-btn.pending .filter-dot { background: #F59E0B; }
+    .status-filter-btn.pending:hover:not(.active) {
+        background: #FFFBEB;
+        border-color: #FCD34D;
+    }
+    .status-filter-btn.pending.active {
+        background: #FEF3C7;
+        border-color: #F59E0B;
+        color: #92400E;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(245,158,11,0.20);
+    }
+    .status-filter-btn.pending.active .filter-dot { background: #D97706; }
+
+    /* Completed — inactive hint */
+    .status-filter-btn.completed {
+        border-color: #A7F3D0;
+        color: #065F46;
+    }
+    .status-filter-btn.completed .filter-dot { background: #10B981; }
+    .status-filter-btn.completed:hover:not(.active) {
+        background: #ECFDF5;
+        border-color: #6EE7B7;
+    }
+    .status-filter-btn.completed.active {
+        background: #D1FAE5;
+        border-color: #10B981;
+        color: #065F46;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(16,185,129,0.18);
+    }
+    .status-filter-btn.completed.active .filter-dot { background: #059669; }
+
+    /* Divider between status chips and Filter */
+    .filter-bar-divider {
+        width: 1px;
+        height: 28px;
+        background: #E5E7EB;
+        margin: 0 4px;
+        flex-shrink: 0;
+    }
+
+    .filter-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 18px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        color: #374151;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        white-space: nowrap;
+    }
+    .filter-action-btn:hover {
+        background: #F9FAFB;
+        border-color: #9CA3AF;
+        color: #111827;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.09);
+    }
+    .filter-action-btn.active {
+        background: #EEF2FF;
+        border-color: #818CF8;
+        color: #4338CA;
+    }
+
+    /* Clear Filter button */
+    .clear-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 16px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #FCA5A5;
+        background: #FEF2F2;
+        color: #DC2626;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .clear-filter-btn:hover {
+        background: #FEE2E2;
+        border-color: #F87171;
+        color: #B91C1C;
+        box-shadow: 0 2px 6px rgba(220,38,38,0.12);
+        text-decoration: none;
+    }
+    .clear-filter-btn svg { flex-shrink: 0; }
+
+    /* ── Submission cards ── */
+    .submission-card {
+        position: relative;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #E9EAEC;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+        overflow: hidden;
+        transition: box-shadow 0.22s ease, transform 0.22s ease;
+        margin-bottom: 4px;
+    }
+    .submission-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+        transform: translateY(-2px);
+    }
+    .card-status-strip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, #F59E0B, #FBBF24);
+        border-radius: 14px 0 0 14px;
+    }
+    .submission-card.is-completed .card-status-strip {
+        background: linear-gradient(180deg, #10B981, #34D399);
+    }
+    .submission-card.is-draft .card-status-strip {
+        background: linear-gradient(180deg, #10B981, #6EE7B7);
+    }
+    .card-inner {
+        padding: 16px 18px 14px 22px;
+    }
+    .submission-card.is-draft .card-inner {
+        background: #F0FDF4;
+    }
+    .card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 4px;
+    }
+    .card-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+    }
+    .card-form-icon {
+        width: 30px;
+        height: 30px;
+        background: #EEF2FF;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #4F46E5;
+        flex-shrink: 0;
+    }
+    .submission-card.is-draft .card-form-icon {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .card-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1;
+        min-width: 0;
+    }
+    .card-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .card-status-badge .badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-pending .badge-dot { background: #F59E0B; }
+    .badge-completed { background: #D1FAE5; color: #065F46; }
+    .badge-completed .badge-dot { background: #10B981; }
+    .card-ticket {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        color: #9CA3AF;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        margin-top: 2px;
+        padding-left: 38px;
+    }
+    .copy-audit-id-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #C4C9D4;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.18s ease;
+        flex-shrink: 0;
+        position: relative;
+    }
+    .copy-audit-id-btn:hover {
+        background: #EEF2FF;
+        border-color: #C7D2FE;
+        color: #4F46E5;
+    }
+    .copy-audit-id-btn.copied {
+        background: #D1FAE5;
+        border-color: #6EE7B7;
+        color: #059669;
+    }
+    .copy-audit-id-btn .copy-tooltip {
+        position: absolute;
+        bottom: calc(100% + 5px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1F2937;
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 5px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        letter-spacing: 0;
+    }
+    .copy-audit-id-btn .copy-tooltip::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 4px solid transparent;
+        border-top-color: #1F2937;
+    }
+    .copy-audit-id-btn:hover .copy-tooltip,
+    .copy-audit-id-btn.copied .copy-tooltip {
+        opacity: 1;
+    }
+    .card-divider {
+        height: 1px;
+        background: #F3F4F6;
+        margin: 10px 0;
+    }
+    /* Pending cards — amber/yellow divider below header */
+    .submission-card:not(.is-completed):not(.is-draft):not(.card-custom-color) .card-divider {
+        background: #FCD34D;
+    }
+    /* Completed cards — green divider */
+    .submission-card.is-completed .card-divider {
+        background: #A7F3D0;
+    }
+    /* Draft cards — green divider */
+    .submission-card.is-draft .card-divider {
+        background: #A7F3D0;
+    }
+    .card-meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 20px;
+        margin-bottom: 12px;
+    }
+    .card-meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .meta-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #9CA3AF;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .meta-value {
+        font-size: 13px;
+        font-weight: 500;
+        color: #1F2937;
+    }
+    .meta-value.mono {
+        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+        font-size: 12.5px;
+        color: #374151;
+    }
+    .card-footer-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 6px;
+        flex-wrap: wrap;
+    }
+    .card-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 8px;
+        border: 1.5px solid #E2E2E2;
+        background: #F8F8F8;
+        color: #616161;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-decoration: none;
+    }
+    .card-action-btn:hover {
+        background: #EFEFEF;
+        border-color: #BDBDBD;
+        color: #212121;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.09);
+        text-decoration: none;
+    }
+    .card-action-btn:active {
+        background: #E5E5E5;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.10);
+    }
+    .card-action-btn--primary {
+        background: #EBF3FB;
+        border-color: #90BCE8;
+        color: #1E6BAD;
+    }
+    .card-action-btn--primary:hover {
+        background: #D6E9F8;
+        border-color: #1E6BAD;
+        color: #145591;
+        box-shadow: 0 2px 6px rgba(30,107,173,0.16);
+    }
+    .card-action-btn--danger {
+        background: #FEF2F2;
+        border-color: #FCA5A5;
+        color: #B91C1C;
+    }
+    .card-action-btn--danger:hover {
+        background: #FEE2E2;
+        border-color: #B91C1C;
+        color: #991B1B;
+        box-shadow: 0 2px 6px rgba(185,28,28,0.14);
+    }
+    .card-extras {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    .card-score-badge {
+        font-size: 11.5px;
+        color: #6B7280;
+        font-weight: 500;
+        background: #F3F4F6;
+        padding: 2px 8px;
+        border-radius: 10px;
+    }
+
+    /* ── Delete-draft SweetAlert2 popup ── */
+    .dfos-delete-popup {
+        border-radius: 18px !important;
+        padding: 36px 32px 28px !important;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.16), 0 4px 16px rgba(0,0,0,0.08) !important;
+        font-family: inherit !important;
+        max-width: 420px !important;
+    }
+    .dfos-delete-popup .dfos-delete-icon {
+        margin-bottom: 4px !important;
+    }
+    .dfos-delete-title {
+        font-size: 17px !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+        line-height: 1.35 !important;
+        margin-top: 8px !important;
+    }
+    .dfos-delete-content {
+        font-size: 13.5px !important;
+        color: #6B7280 !important;
+        line-height: 1.6 !important;
+        margin-top: 6px !important;
+    }
+    .dfos-delete-actions {
+        display: flex !important;
+        gap: 10px !important;
+        justify-content: center !important;
+        margin-top: 26px !important;
+        flex-wrap: wrap;
+    }
+    .dfos-delete-confirm-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 26px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        background: linear-gradient(135deg, #DC2626, #EF4444) !important;
+        color: #ffffff !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        box-shadow: 0 3px 10px rgba(220,38,38,0.30) !important;
+        transition: all 0.18s ease !important;
+    }
+    .dfos-delete-confirm-btn:hover {
+        background: linear-gradient(135deg, #B91C1C, #DC2626) !important;
+        box-shadow: 0 4px 14px rgba(185,28,28,0.40) !important;
+        transform: translateY(-1px);
+    }
+    .dfos-delete-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 26px !important;
+        border-radius: 10px !important;
+        border: 1.5px solid #E5E7EB !important;
+        background: #F9FAFB !important;
+        color: #374151 !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+        transition: all 0.18s ease !important;
+    }
+    .dfos-delete-cancel-btn:hover {
+        background: #F3F4F6 !important;
+        border-color: #D1D5DB !important;
+        color: #111827 !important;
+    }
+
+    /* ── Shimmer skeleton ── */
+    @keyframes shimmer-sweep {
+        0%   { background-position: -200% 0; }
+        100% { background-position:  200% 0; }
+    }
+    .shimmer-card {
+        position: relative;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #EEEFF1;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        overflow: hidden;
+        margin-bottom: 4px;
+        padding: 16px 18px 14px 22px;
+    }
+    .shimmer-card::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 4px;
+        background: #EEEFF1;
+        border-radius: 14px 0 0 14px;
+    }
+    .sh {
+        border-radius: 6px;
+        background: linear-gradient(90deg, #F3F4F6 25%, #EAEBEE 50%, #F3F4F6 75%);
+        background-size: 200% 100%;
+        animation: shimmer-sweep 1.4s ease-in-out infinite;
+    }
+    .sh-icon  { width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0; }
+    .sh-title { height: 15px; flex: 1; border-radius: 4px; }
+    .sh-badge { height: 22px; width: 78px; border-radius: 20px; flex-shrink: 0; }
+    .sh-ticket { height: 11px; width: 55px; border-radius: 4px; margin: 4px 0 0 38px; }
+    .sh-divider { height: 1px; background: #F3F4F6; margin: 10px 0; }
+    .sh-meta  { height: 34px; border-radius: 6px; }
+    .sh-btn   { height: 32px; width: 78px; border-radius: 8px; }
+
+    /* ── Infinite-scroll sentinel ── */
+    #scrollSentinel { height: 1px; }
+    /* Hide the legacy Load More button — JS still uses it for state tracking */
+    .dt-more-container { display: none !important; }
+
+    /* ── Custom-color card variant (process_cate_auditcolor) ── */
+    /* Replace the heavy full-background color with a faint tint;
+       the left accent strip still carries the full saturated color. */
+    .submission-card.card-custom-color {
+        background-color: #F0FDF4 !important;
+        border: 1px solid #A7F3D0 !important;
+        box-shadow: 0 1px 4px rgba(16,185,129,0.10), 0 4px 16px rgba(16,185,129,0.06) !important;
+    }
+    .submission-card.card-custom-color .card-inner {
+        background: #F0FDF4 !important;
+    }
+    .submission-card.card-custom-color .card-status-strip {
+        background: var(--card-accent-color, linear-gradient(180deg,#059669,#34D399)) !important;
+    }
+    .submission-card.card-custom-color .card-form-icon {
+        background: #D1FAE5 !important;
+        color: #065F46 !important;
+    }
+    .submission-card.card-custom-color .card-title {
+        color: #064E3B !important;
+    }
+    .submission-card.card-custom-color .meta-label {
+        color: #6EE7B7 !important;
+    }
+    .submission-card.card-custom-color .meta-value {
+        color: #065F46 !important;
+    }
+    .submission-card.card-custom-color .meta-value.mono {
+        color: #065F46 !important;
+    }
+    .submission-card.card-custom-color .card-ticket {
+        color: #34D399 !important;
+    }
+    .submission-card.card-custom-color .card-divider {
+        background: #A7F3D0 !important;
+    }
+    .submission-card.card-custom-color .card-status-badge {
+        background: #D1FAE5 !important;
+        color: #065F46 !important;
+        border: 1px solid #6EE7B7 !important;
+    }
+    .submission-card.card-custom-color .card-status-badge .badge-dot {
+        background: #059669 !important;
+    }
+    .submission-card.card-custom-color .card-score-badge {
+        background: #D1FAE5 !important;
+        color: #065F46 !important;
+    }
+    .submission-card.card-custom-color .card-action-btn {
+        background: #ffffff !important;
+        border-color: #6EE7B7 !important;
+        color: #065F46 !important;
+    }
+    .submission-card.card-custom-color .card-action-btn:hover {
+        background: #D1FAE5 !important;
+        border-color: #059669 !important;
+        color: #022C22 !important;
+    }
+    .submission-card.card-custom-color strong,
+    .submission-card.card-custom-color b {
+        color: #065F46 !important;
+    }
 </style>
 <div class="m-content">
 <?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
-				<div class="float-right mt-3">					
-					<a id="switchToTabularView" 
-						title="Switch to Tabular View"
-						href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2'); ?>" 
-						class="btn hidden btn-k-i-transperancy p-0">
-						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
-					</a>
-					
-					<!-- //@kiran@17022026#activityworkflowfilter -->
-					<?php
-					if($activity_type != 2)
-					{
-						$filterBtnClass = "filter-btn-selected";
-						$isPending = false;
-						$isCompleted = false;
-						$isAll = true;
-						if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
-						{
-							$isPending = false;
-							$isCompleted = true;
-							$isAll = false;
-						}
-						elseif(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
-						{
-							$isPending = true;
-							$isCompleted = false;
-							$isAll = false;
-						}
-					?>
-					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
-					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
-					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
-					<?php } ?>
-					<!-- end@kiran -->
+			<div class="filter-bar mt-3">
 
-					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
-					<a href="<?=site_url().'admin/web/formviaform/main/auditedforms';?>" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
-					
+				<!-- //@kiran@17022026#activityworkflowfilter -->
+				<?php
+				if($activity_type != 2)
+				{
+					$isPending = false;
+					$isCompleted = false;
+					$isAll = true;
+					if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
+					{
+						$isPending = false;
+						$isCompleted = true;
+						$isAll = false;
+					}
+					elseif(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
+					{
+						$isPending = true;
+						$isCompleted = false;
+						$isAll = false;
+					}
+				?>
+				<div class="status-filter-group">
+					<button type="button" data-value="4" class="filter-btn status-filter-btn <?=$isAll?'active':''?>">All</button>
+					<button type="button" data-value="1" class="filter-btn status-filter-btn pending <?=$isPending?'active':''?>">
+						<span class="filter-dot"></span> Pending
+					</button>
+					<button type="button" data-value="2" class="filter-btn status-filter-btn completed <?=$isCompleted?'active':''?>">
+						<span class="filter-dot"></span> Completed
+					</button>
 				</div>
+				<span class="filter-bar-divider" aria-hidden="true"></span>
+				<?php } ?>
+				<!-- end@kiran -->
+
+				<button type="button" class="filter-action-btn" data-toggle="modal" data-target="#exampleModal" id="filterBtn">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+						<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+					</svg>
+					Filter
+				</button>
+				<a href="<?=site_url().'admin/web/formviaform/main/auditedforms';?>" type="button" class="clear-filter-btn" id="clear_filter" style="display: none;">
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+						<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+					</svg>
+					Clear Filter
+				</a>
+			</div>
 			</div>
 		</div>
         <div class="m-portlet__body">
@@ -75,6 +704,8 @@
 			<div class="dt-more-container mt-2">
 				<center><button class="loadMore btn btn-primary" style="<?=(!$is_more_data)?'display:none;':''?>"  onclick ='formList(<?=$activity_type?>)' rel = <?=$offset?>>Load More</button></center>
 			</div>
+			<!-- Infinite-scroll sentinel — observed by IntersectionObserver below -->
+			<div id="scrollSentinel"></div>
         </div>
     </div>
 </div>
@@ -157,6 +788,12 @@
 		}
 		?>
 	});
+
+	$(document).on('click', '.status-filter-btn', function() {
+		$('.status-filter-btn').removeClass('active');
+		$(this).addClass('active');
+	});
+
 	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
 	function searchFilter(activityType=3){
 		var filter_search = $('.search_filter').val();//$('.search_filter').checked();
@@ -167,17 +804,86 @@
 		formList(activityType);
 	}
 	
+	// ── Copy audit ID ─────────────────────────────────────────────────
+	function copyAuditId(btn) {
+		var value = btn.getAttribute('data-copy-value');
+		var tooltip = btn.querySelector('.copy-tooltip');
+		navigator.clipboard.writeText(value).then(function() {
+			btn.classList.add('copied');
+			if (tooltip) tooltip.textContent = 'Copied!';
+			setTimeout(function() {
+				btn.classList.remove('copied');
+				if (tooltip) tooltip.textContent = 'Copy';
+			}, 2000);
+		}).catch(function() {
+			// Fallback for older browsers
+			var ta = document.createElement('textarea');
+			ta.value = value;
+			ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+			document.body.appendChild(ta);
+			ta.select();
+			document.execCommand('copy');
+			document.body.removeChild(ta);
+			btn.classList.add('copied');
+			if (tooltip) tooltip.textContent = 'Copied!';
+			setTimeout(function() {
+				btn.classList.remove('copied');
+				if (tooltip) tooltip.textContent = 'Copy';
+			}, 2000);
+		});
+	}
+	// ─────────────────────────────────────────────────────────────────
+
+	// ── Shimmer helpers ──────────────────────────────────────────────
+	function _shimmerCardHTML() {
+		return '<div class="col-md-6 mt-2 shimmer-card-col">'
+			+ '<div class="shimmer-card">'
+			+   '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">'
+			+     '<div class="sh sh-icon"></div>'
+			+     '<div class="sh sh-title"></div>'
+			+     '<div class="sh sh-badge"></div>'
+			+   '</div>'
+			+   '<div class="sh sh-ticket"></div>'
+			+   '<div class="sh-divider"></div>'
+			+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:12px;">'
+			+     '<div class="sh sh-meta"></div><div class="sh sh-meta"></div>'
+			+     '<div class="sh sh-meta"></div><div class="sh sh-meta"></div>'
+			+   '</div>'
+			+   '<div style="display:flex;gap:8px;">'
+			+     '<div class="sh sh-btn"></div><div class="sh sh-btn"></div>'
+			+   '</div>'
+			+ '</div></div>';
+	}
+	function showShimmer(count) {
+		var html = '';
+		for (var i = 0; i < count; i++) { html += _shimmerCardHTML(); }
+		document.querySelector('.nc_list').insertAdjacentHTML('beforeend', html);
+	}
+	function removeShimmers() {
+		document.querySelectorAll('.shimmer-card-col').forEach(function(el){ el.remove(); });
+	}
+	// ─────────────────────────────────────────────────────────────────
+
+	// Infinite-scroll state — mirrors .loadMore show/hide
+	var isLoading   = false;
+	var hasMoreData = <?=json_encode((bool)$is_more_data)?>;
+
 	var xhr;
 	function formList(activity_type){
+		if (isLoading) return;          // block concurrent calls
 		if (xhr && xhr.readyState !== 4) {
-			// If so, abort it
 			xhr.abort();
 		}
+
 		var filter_status = $('.search_filter').val();
 		var offset = $('.loadMore').attr('rel');
 		if(offset == 0){
 			document.querySelector('.nc_list').innerHTML = '';
 		}
+
+		// Show shimmer skeleton before network request
+		isLoading = true;
+		showShimmer(offset == 0 ? 4 : 2);
 
 		//@mitesh-04062024 - Bind filter data in URL
 		var formDataArray = $('#filter').serializeArray();
@@ -193,10 +899,10 @@
 		window.history.pushState({ path: newUrl }, '', newUrl);
 		//End-@mitesh-04062024 - Bind filter data in URL
 
-		xhr =  $.ajax({
+		xhr = $.ajax({
 			type: 'POST',
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListFilter',
-			data:{offset:offset,activity_type:activity_type,filter:formDataObject,newUrl:newUrl},   
+			data:{offset:offset,activity_type:activity_type,filter:formDataObject,newUrl:newUrl},
 			success:function(data){
 
 				// start@mitesh@28042025#filter_btn_ttm
@@ -204,6 +910,8 @@
 				// end@mitesh@28042025#filter_btn_ttm
 
 				data = JSON.parse(data);
+
+				removeShimmers(); // swap skeletons for real cards
 				document.querySelector('.nc_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
 
 				if(activity_type == 1 || activity_type == 3){
@@ -211,15 +919,17 @@
 				}else if(activity_type == 2){
 					deleteDraft();//Bind delete draft event @mitesh@25072024
 				}
-				
+
 				$('.loadMore').attr('rel',data.offset);
 				if(!data.is_more_data){
-					$('.loadMore').hide()
+					$('.loadMore').hide();
+					hasMoreData = false;
+				} else {
+					$('.loadMore').show();
+					hasMoreData = true;
 				}
-				else
-				{
-					$('.loadMore').show()
-				}
+
+				isLoading = false; // ready for next scroll trigger
 
 				if(formDataObject)
 				{
@@ -229,10 +939,30 @@
 
 				// @mitesh@28042025#filter_btn_ttm
 				hideClearButton(formDataArray);
+			},
+			error: function() {
+				removeShimmers();
+				isLoading = false;
 			}
 		});
-
 	}
+
+	// ── Infinite scroll via IntersectionObserver ──────────────────────
+	$(function(){
+		var sentinel = document.getElementById('scrollSentinel');
+		if (!sentinel || !window.IntersectionObserver) return;
+
+		var observer = new IntersectionObserver(function(entries) {
+			entries.forEach(function(entry) {
+				if (entry.isIntersecting && hasMoreData && !isLoading) {
+					formList(<?=$activity_type?>);
+				}
+			});
+		}, { rootMargin: '300px 0px' });
+
+		observer.observe(sentinel);
+	});
+	// ─────────────────────────────────────────────────────────────────
 
 	window.addEventListener('pageshow', function() {
 		if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
@@ -271,12 +1001,23 @@
 				e.stopPropagation(); // Prevent the click event from propagating to the parent div
 				let auditId = $(this).data('audit-id');
 				Swal.fire({
-					title: 'Are you sure you want to delete this draft?',
-					icon: 'danger',
+					title: 'Delete this draft?',
+					html: '<p class="dfos-delete-content">This action cannot be undone.<br>The draft will be permanently removed.</p>',
+					icon: 'warning',
 					showCancelButton: true,
 					confirmButtonText: 'Yes, Delete it',
 					cancelButtonText: 'No, Keep the Draft',
-					allowOutsideClick: false,  // This prevents closing the modal on outside click
+					allowOutsideClick: false,
+					reverseButtons: true,
+					buttonsStyling: false,
+					customClass: {
+						popup:         'dfos-delete-popup',
+						title:         'dfos-delete-title',
+						icon:          'dfos-delete-icon',
+						actions:       'dfos-delete-actions',
+						confirmButton: 'dfos-delete-confirm-btn',
+						cancelButton:  'dfos-delete-cancel-btn',
+					},
 					}).then((result) => {
 						if (result.isConfirmed) {
 							window.location.href=`<?=site_url();?>admin/web/formviaform/main/delete_draft/${auditId}`;
@@ -290,22 +1031,6 @@
 	<?php
 	}
 	?>
-</script>
-<script>
-	// #@mitesh@07102025#ActivityScreenTableView
-    // Check if the current URL has '?is_draft=1'
-    if (window.location.search.indexOf('is_draft=1') !== -1) {
-        // Get the existing href of the link
-        var url = document.getElementById('switchToTabularView').href;
-        
-        // If URL already has query parameters, append with '&is_draft=1'
-        // Otherwise, append with '?is_draft=1'
-        if (url.indexOf('?') !== -1) {
-            document.getElementById('switchToTabularView').href = url + '&is_draft=1';
-        } else {
-            document.getElementById('switchToTabularView').href = url + '?is_draft=1';
-        }
-    }
 </script>
 <!-- Added by @mitesh@24072024 -->
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script> 

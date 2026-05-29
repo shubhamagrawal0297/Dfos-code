@@ -24,176 +24,517 @@ if($showAreaFilter)
 }
 ?>
 
-<div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  	<div class="modal-dialog modal-lg" role="document">
-    	<div class="modal-content">
-      	<div class="modal-header">
-        	<h5 class="modal-title" id="exampleModalLabel">Filter</h5>
-        	<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          		<span aria-hidden="true">&times;</span>
-        	</button>
-      	</div>
-      	<div class="modal-body">
-	  		<form id='filter'>
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">CheckSheet Name</label>
-					<div class="col-sm-9">
-						<input type="text" name="checksheet_name" class="form-control" placeholder="CheckSheet Name" value="<?=(isset($_GET['checksheet_name']) ?$_GET['checksheet_name']:'')?>">
-					</div>
-				</div>
+<style>
+/* ── Filter Modal — professional redesign ────────────────────────── */
+#exampleModal .modal-dialog {
+    max-width: 600px;
+    margin: 20px auto;
+}
+@media (max-width: 576px) {
+    #exampleModal .modal-dialog {
+        margin: 0;
+        max-width: 100%;
+        min-height: 100vh;
+        align-items: flex-end;
+        display: flex;
+    }
+    #exampleModal .modal-content {
+        border-radius: 20px 20px 0 0 !important;
+        min-height: 60vh;
+    }
+}
+#exampleModal .modal-content {
+    border-radius: 18px;
+    border: none;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
 
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Ticket No.</label>
-					<div class="col-sm-9">
-						<input type="text" name="ticket_no" class="form-control" placeholder="Ticket No." value="<?=(isset($_GET['ticket_no']) ?$_GET['ticket_no']:'')?>">
-					</div>
-				</div>
-				
-				<?php
-				if(isset($showAnserFilter) && $showAnserFilter)
-				{
-				?>
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Main Form Answer</label>
-					<div class="col-sm-9">
-						<input type="text" name="main_answer" class="form-control" placeholder="Main Form Answer" value="<?=(isset($_GET['main_answer']) ?$_GET['main_answer']:'')?>">
-					</div>
-				</div>
-				<?php
-				}
-				?>
+/* Header */
+#exampleModal .modal-header {
+    background: #ffffff;
+    border-bottom: 1px solid #F1F3F6;
+    padding: 20px 24px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+#exampleModal .fm-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+#exampleModal .fm-icon-wrap {
+    width: 38px;
+    height: 38px;
+    background: #EEF2FF;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #4F46E5;
+    flex-shrink: 0;
+}
+#exampleModal .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+    line-height: 1.2;
+}
+#exampleModal .fm-subtitle {
+    font-size: 12px;
+    color: #9CA3AF;
+    margin-top: 2px;
+    font-weight: 400;
+}
+#exampleModal .fm-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #6B7280;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+}
+#exampleModal .fm-close-btn:hover {
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #B91C1C;
+}
 
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Auditor Name</label>
-					<div class="col-sm-9">
-						<input type="text" name="auditor_name" class="form-control" placeholder="Auditor Name" value="<?=(isset($_GET['auditor_name']) ?$_GET['auditor_name']:'')?>">
-					</div>
-				</div>
+/* Body */
+#exampleModal .modal-body {
+    background: #F8F9FB;
+    padding: 24px;
+}
 
-				<?php
-				if(isset($showResourceFilter) &&  $showResourceFilter)
-				{
-				?>
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Resource Name</label>
-					<div class="col-sm-9">
-						<input type="text" name="resource_name" class="form-control" placeholder="Resource Name" value="<?=(isset($_GET['resource_name']) ?$_GET['resource_name']:'')?>">
-					</div>
-				</div>
-				<?php } ?>
+/* Field grid — 2 cols on desktop, 1 on mobile */
+#exampleModal .fm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+@media (max-width: 480px) {
+    #exampleModal .fm-grid { grid-template-columns: 1fr; }
+}
+#exampleModal .fm-full { grid-column: 1 / -1; }
 
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Unique No</label>
-					<div class="col-sm-9">
-						<input type="text" name="unique_no" class="form-control" placeholder="Unique No" value="<?=(isset($_GET['unique_no']) ?$_GET['unique_no']:'')?>">
-					</div>
-				</div>
+/* Each field */
+#exampleModal .fm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#exampleModal .fm-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+#exampleModal .fm-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+#exampleModal .fm-input-icon {
+    position: absolute;
+    left: 11px;
+    color: #9CA3AF;
+    pointer-events: none;
+    flex-shrink: 0;
+    display: flex;
+}
+#exampleModal .fm-input-wrap .form-control {
+    border: 1.5px solid #E5E7EB;
+    border-radius: 10px;
+    background: #ffffff;
+    height: 42px;
+    padding: 0 12px 0 36px;
+    font-size: 13.5px;
+    color: #1F2937;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    width: 100%;
+}
+#exampleModal .fm-input-wrap .form-control:focus {
+    border-color: #818CF8;
+    box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+    outline: none;
+}
+#exampleModal .fm-input-wrap .form-control::placeholder {
+    color: #C4C9D4;
+}
+/* Selects — hidden when Select2 takes over */
+#exampleModal .fm-input-wrap.fm-select-wrap .form-control {
+    display: none;
+}
 
-				<?php
-				if($showAreaFilter)
-				{
-				?>
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label"><?=$areaFilterLabel?></label>
-					<div class="col-sm-9">
-						<select name="area" class="form-control">
-							<option value="">Select Area</option>
-							<?php
-							foreach($areasData as $area)
-							{
-							?>
-							<option value="<?=$area->department_id?>" <?=(isset($_GET['area']) && $_GET['area'] == $area->department_id ?'selected':'')?>><?=$area->department_name?></option>
-							<?php
-							}
-						?>
-						</select>
-					</div>
-				</div>
-				<?php
-				}
-				?>
+/* ── Select2 inside modal ── */
+#exampleModal .select2-container {
+    width: 100% !important;
+}
+#exampleModal .select2-container--default .select2-selection--single {
+    height: 42px;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    align-items: center;
+}
+#exampleModal .select2-container--default.select2-container--open .select2-selection--single,
+#exampleModal .select2-container--default .select2-selection--single:focus {
+    border-color: #818CF8;
+    box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+    outline: none;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #1F2937;
+    font-size: 13.5px;
+    line-height: 40px;
+    padding-left: 12px;
+    padding-right: 36px;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #C4C9D4;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 40px;
+    right: 10px;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: #9CA3AF transparent transparent transparent;
+}
+#exampleModal .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent #818CF8 transparent;
+}
+/* Dropdown panel */
+#exampleModal .select2-dropdown {
+    border: 1.5px solid #E5E7EB;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    overflow: hidden;
+}
+#exampleModal .select2-results__option {
+    font-size: 13.5px;
+    color: #374151;
+    padding: 10px 14px;
+    transition: background 0.14s ease;
+}
+#exampleModal .select2-results__option--highlighted[aria-selected] {
+    background: #EEF2FF;
+    color: #4338CA;
+}
+#exampleModal .select2-results__option[aria-selected="true"] {
+    background: #E0E7FF;
+    color: #3730A3;
+    font-weight: 600;
+}
 
-				<?php
-				if($showLineFilter)
-				{
-				?>
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label"><?=$lineFilterLabel?></label>
-					<div class="col-sm-9">
-						<select name="line" class="form-control">
-							<option value="">Select Line</option>
-							<?php
-							foreach($linesData as $line)
-							{
-							?>
-							<option value="<?=$line->line_id?>" <?=(isset($_GET['line']) && $_GET['line'] == $line->line_id ?'selected':'')?>><?=$line->line_name?></option>
-							<?php
-							}
-						?>
-					</select>
-				</div>
-				</div>
-				<?php
-				}
-				?>
+/* Date range row */
+#exampleModal .fm-date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+@media (max-width: 360px) {
+    #exampleModal .fm-date-row { grid-template-columns: 1fr; }
+}
 
-				<?php
-				if($showAuditDateFilter)
-				{
-				?>
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label"><?=$auditDateFilterLabel?></label>
-					<div class="col-sm-5">
-						<input autocomplete="off" type="text" name="audit_from_date" class="form-control audit_date_filter" placeholder="Audit From Date" value="<?=(isset($_GET['audit_from_date']) ?$_GET['audit_from_date']:'')?>">
-					</div>
-					<div class="col-sm-4">
-						<input autocomplete="off" type="text" name="audit_to_date" class="form-control audit_date_filter" placeholder="Audit To Date" value="<?=(isset($_GET['audit_to_date']) ?$_GET['audit_to_date']:'')?>">
-					</div>
-				</div>
-				<?php
-				}
-				?>
+/* Divider */
+#exampleModal .fm-divider {
+    height: 1px;
+    background: #E9EAEC;
+    grid-column: 1 / -1;
+    margin: 4px 0;
+}
 
-				<div class="form-group row">
-					<label class="col-sm-3 col-form-label">Status</label>
-					<?php
-					if(isset($showAuditStatus) && $showAuditStatus)
-					{
-						?>
-						<div class="col-sm-9">
-							<select name="filter_status" class="form-control search_filter p-2" id="">
-								<option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
-								<option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Approved</option>
-								<option value="3" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 3 ?'selected':'')?>>Rejected</option>
-							</select>
-						</div>
-						<?php
-					}
-					else
-					{
-					?>
-						<div class="col-sm-9">
-							<select name="filter_status" class="form-control search_filter p-2" id="">
-								<?php if($is_allfilter): //@kiran@30072024#ncsecondaryclosure ?>
-									<option value="4" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 4 ?'selected':'')?>>All</option>
-								<?php endif; //end@kiran@30072024#ncsecondaryclosure?>
-								<option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
-								<option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Completed</option>
-							</select>
-						</div>
-					<?php
-					}
-					?>
-				</div>
-				<input type="hidden" name="clearfilter" value="1">
-			</form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" onclick="searchFilter()" class="btn btn-primary">Search</button>
-      </div>
-    </div>
-  </div>
-</div>
+/* Footer */
+#exampleModal .modal-footer {
+    background: #ffffff;
+    border-top: 1px solid #F1F3F6;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+#exampleModal .fm-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 1.5px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #6B7280;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+#exampleModal .fm-reset-btn:hover {
+    background: #F3F4F6;
+    border-color: #D1D5DB;
+    color: #374151;
+}
+#exampleModal .fm-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 28px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.30);
+}
+#exampleModal .fm-search-btn:hover {
+    background: linear-gradient(135deg, #4338CA, #4F46E5);
+    box-shadow: 0 4px 14px rgba(79,70,229,0.40);
+    transform: translateY(-1px);
+}
+#exampleModal .fm-search-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(79,70,229,0.25);
+}
+/* ─────────────────────────────────────────────────────────────────── */
+</style>
+
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+            <!-- Header -->
+            <div class="modal-header">
+                <div class="fm-header-left">
+                    <span class="fm-icon-wrap">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h5 class="modal-title" id="exampleModalLabel">Filter</h5>
+                        <div class="fm-subtitle">Narrow down your results</div>
+                    </div>
+                </div>
+                <button type="button" class="fm-close-btn" data-dismiss="modal" aria-label="Close">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <form id='filter'>
+                    <div class="fm-grid">
+
+                        <!-- CheckSheet Name -->
+                        <div class="fm-field">
+                            <label class="fm-label">CheckSheet Name</label>
+                            <div class="fm-input-wrap">
+                                <span class="fm-input-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                        <line x1="16" y1="13" x2="8" y2="13"/>
+                                        <line x1="16" y1="17" x2="8" y2="17"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="checksheet_name" class="form-control" placeholder="e.g. Safety Audit" value="<?=(isset($_GET['checksheet_name']) ?$_GET['checksheet_name']:'')?>">
+                            </div>
+                        </div>
+
+                        <!-- Ticket No -->
+                        <div class="fm-field">
+                            <label class="fm-label">Ticket No.</label>
+                            <div class="fm-input-wrap">
+                                <span class="fm-input-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/>
+                                        <line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="ticket_no" class="form-control" placeholder="e.g. 86472" value="<?=(isset($_GET['ticket_no']) ?$_GET['ticket_no']:'')?>">
+                            </div>
+                        </div>
+
+                        <?php if(isset($showAnserFilter) && $showAnserFilter){ ?>
+                        <!-- Main Form Answer -->
+                        <div class="fm-field">
+                            <label class="fm-label">Main Form Answer</label>
+                            <div class="fm-input-wrap">
+                                <span class="fm-input-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="main_answer" class="form-control" placeholder="Answer keyword" value="<?=(isset($_GET['main_answer']) ?$_GET['main_answer']:'')?>">
+                            </div>
+                        </div>
+                        <?php } ?>
+
+                        <!-- Auditor Name -->
+                        <div class="fm-field">
+                            <label class="fm-label">Auditor Name</label>
+                            <div class="fm-input-wrap">
+                                <span class="fm-input-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="12" cy="7" r="4"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="auditor_name" class="form-control" placeholder="Auditor name" value="<?=(isset($_GET['auditor_name']) ?$_GET['auditor_name']:'')?>">
+                            </div>
+                        </div>
+
+                        <?php if(isset($showResourceFilter) && $showResourceFilter){ ?>
+                        <!-- Resource Name -->
+                        <div class="fm-field">
+                            <label class="fm-label">Resource Name</label>
+                            <div class="fm-input-wrap">
+                                <span class="fm-input-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2"/>
+                                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="resource_name" class="form-control" placeholder="Resource name" value="<?=(isset($_GET['resource_name']) ?$_GET['resource_name']:'')?>">
+                            </div>
+                        </div>
+                        <?php } ?>
+
+                        <!-- Unique No -->
+                        <div class="fm-field">
+                            <label class="fm-label">Unique No</label>
+                            <div class="fm-input-wrap">
+                                <span class="fm-input-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="unique_no" class="form-control" placeholder="Unique number" value="<?=(isset($_GET['unique_no']) ?$_GET['unique_no']:'')?>">
+                            </div>
+                        </div>
+
+                        <?php if($showAreaFilter){ ?>
+                        <!-- Area -->
+                        <div class="fm-field">
+                            <label class="fm-label"><?=$areaFilterLabel?></label>
+                            <div class="fm-input-wrap fm-select-wrap">
+                                <select name="area" class="form-control">
+                                    <option value="">Select Area</option>
+                                    <?php foreach($areasData as $area){ ?>
+                                        <option value="<?=$area->department_id?>" <?=(isset($_GET['area']) && $_GET['area'] == $area->department_id ?'selected':'')?>><?=$area->department_name?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+                        <?php } ?>
+
+                        <?php if($showLineFilter){ ?>
+                        <!-- Line -->
+                        <div class="fm-field">
+                            <label class="fm-label"><?=$lineFilterLabel?></label>
+                            <div class="fm-input-wrap fm-select-wrap">
+                                <select name="line" class="form-control">
+                                    <option value="">Select Line</option>
+                                    <?php foreach($linesData as $line){ ?>
+                                        <option value="<?=$line->line_id?>" <?=(isset($_GET['line']) && $_GET['line'] == $line->line_id ?'selected':'')?>><?=$line->line_name?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+                        <?php } ?>
+
+                        <?php if($showAuditDateFilter){ ?>
+                        <!-- Audit Date range — full width -->
+                        <div class="fm-field fm-full">
+                            <label class="fm-label"><?=$auditDateFilterLabel?></label>
+                            <div class="fm-date-row">
+                                <div class="fm-input-wrap">
+                                    <span class="fm-input-icon">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                                            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                                        </svg>
+                                    </span>
+                                    <input autocomplete="off" type="text" name="audit_from_date" class="form-control audit_date_filter" placeholder="From date" value="<?=(isset($_GET['audit_from_date']) ?$_GET['audit_from_date']:'')?>">
+                                </div>
+                                <div class="fm-input-wrap">
+                                    <span class="fm-input-icon">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                                            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                                        </svg>
+                                    </span>
+                                    <input autocomplete="off" type="text" name="audit_to_date" class="form-control audit_date_filter" placeholder="To date" value="<?=(isset($_GET['audit_to_date']) ?$_GET['audit_to_date']:'')?>">
+                                </div>
+                            </div>
+                        </div>
+                        <?php } ?>
+
+                        <!-- Status — full width -->
+                        <div class="fm-field fm-full">
+                            <label class="fm-label">Status</label>
+                            <div class="fm-input-wrap fm-select-wrap">
+                                <?php if(isset($showAuditStatus) && $showAuditStatus){ ?>
+                                    <select name="filter_status" class="form-control search_filter p-2" id="">
+                                        <option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
+                                        <option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Approved</option>
+                                        <option value="3" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 3 ?'selected':'')?>>Rejected</option>
+                                    </select>
+                                <?php } else { ?>
+                                    <select name="filter_status" class="form-control search_filter p-2" id="">
+                                        <?php if($is_allfilter): //@kiran@30072024#ncsecondaryclosure ?>
+                                            <option value="4" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 4 ?'selected':'')?>>All</option>
+                                        <?php endif; //end@kiran@30072024#ncsecondaryclosure ?>
+                                        <option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
+                                        <option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Completed</option>
+                                    </select>
+                                <?php } ?>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="clearfilter" value="1">
+                    </div><!-- /.fm-grid -->
+                </form>
+            </div><!-- /.modal-body -->
+
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button type="button" class="fm-reset-btn" data-dismiss="modal">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                    Cancel
+                </button>
+                <button type="button" class="fm-search-btn" onclick="searchFilter()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    Search
+                </button>
+            </div>
+
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /#exampleModal -->
 
 <!-- // start@mitesh@28042025#filter_btn_ttm -->
 <script>
@@ -209,10 +550,45 @@ if($showAreaFilter)
 		});
 
 		$(".filter-btn").click(function(){
-			$("#filter [name='filter_status']").val($(this).data('value'));
+			// Set value + notify Select2 to update its display
+			$("#filter [name='filter_status']").val($(this).data('value')).trigger('change');
 			$("#loading_ajax").show();
 			searchFilter();
 		});
+	});
+
+	// ── Select2 init — must run after modal is visible so dimensions are correct ──
+	$('#exampleModal').on('shown.bs.modal', function() {
+		var $modal = $(this);
+
+		// Status filter
+		$modal.find('[name="filter_status"]').select2({
+			dropdownParent: $modal,
+			minimumResultsForSearch: -1,   // hide search box — small list
+			width: '100%',
+		});
+
+		// Area filter (rendered conditionally by PHP)
+		var $area = $modal.find('[name="area"]');
+		if ($area.length) {
+			$area.select2({
+				dropdownParent: $modal,
+				width: '100%',
+				placeholder: 'Select Area',
+				allowClear: true,
+			});
+		}
+
+		// Line filter (rendered conditionally by PHP)
+		var $line = $modal.find('[name="line"]');
+		if ($line.length) {
+			$line.select2({
+				dropdownParent: $modal,
+				width: '100%',
+				placeholder: 'Select Line',
+				allowClear: true,
+			});
+		}
 	});
 
 	function makeFilterBtnActive()
@@ -220,6 +596,12 @@ if($showAreaFilter)
 		let filterStatusValue = $("#filter [name='filter_status']").val();
 		$(".filter-btn").removeClass('filter-btn-selected');
 		$(`.filter-btn[data-value='${filterStatusValue}']`).addClass('filter-btn-selected');
+
+		// Sync redesigned status chips (All / Pending / Completed)
+		if ($('.status-filter-btn').length) {
+			$('.status-filter-btn').removeClass('active');
+			$(`.status-filter-btn[data-value='${filterStatusValue}']`).addClass('active');
+		}
 	}
 
 	function hideClearButton(formDataArray)
@@ -268,6 +650,8 @@ if($showAreaFilter)
 				lines.forEach(function(line) {
 					lineSelect.append('<option value="' + line.line_id + '">' + line.line_name + '</option>');
 				});
+				// Notify Select2 to rebuild its options list
+				lineSelect.trigger('change');
 			},
 			error: function() {
 				console.error('Failed to fetch lines for the selected area.');
