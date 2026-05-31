@@ -219,6 +219,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@kiran@02092025#isrepeatquestion - Repeat Question Button
             $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
             $fvf_main_field_id_repeatqn = $fvf_main_field_id;
+            $pqcs_id = trim($this->input->get("pqcs_id"));//@mitesh@30052026#PassPQCSIDINAPI
 
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -579,8 +580,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&fvf_form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&alarm_id=' . ($alarm_id); // @mitesh@10092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
+                            $api_url .= '&pqcs_id=' . $pqcs_id; // @mitesh@30052026#PassPQCSIDINAPI
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
+
+                        log_message('error', 'api_url == : ' . $api_url);
                         // $apiArg = array("api_url" => $question->api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         $apitype_data = $this->FormViaFormMainModel->getAnswerApiTypeQuestionDataApi($apiArg);
                         $field_options = $apitype_data;
