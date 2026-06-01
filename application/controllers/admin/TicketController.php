@@ -419,6 +419,7 @@ class TicketController extends CI_Controller
             die();
         }
 
+        $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
         // 2. Process Images using your custom logic
         $service_images = [];
         
@@ -466,6 +467,7 @@ class TicketController extends CI_Controller
         $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
         $botdataarg = array(
             "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
             "created_at" => CURRENT_DATETIME,
             "ticket_status" => "Reopened",
             "url" => site_url()
