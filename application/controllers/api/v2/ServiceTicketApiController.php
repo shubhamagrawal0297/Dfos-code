@@ -1059,7 +1059,7 @@ class ServiceTicketApiController extends REST_Controller
 
         $botdataarg = array(
             "ticket_id" => $ticket_id,
-            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "service_ticket_no" => $ticket_details->service_ticket_no,
             "created_at" => CURRENT_DATETIME,
             "ticket_status" => "Reopened",
             "url" => site_url()
