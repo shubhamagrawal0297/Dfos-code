@@ -269,6 +269,17 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
+        // $reopen_data = [
+        //     'tickets_id' => $inserted_id,
+        //     'reopen_description' => $service_remark,
+        //     'reopen_images' => $service_images_text,
+        //     'ticket_status' => 1, // 1 as reopen, 2 as closed
+        //     'created_at' => CURRENT_DATETIME,
+        //     'updated_at' => CURRENT_DATETIME,
+        // ];
+
+        // $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
         
         /*@kiran@12-6-2023 Send mail*/
         // @maulik@13012025 ## uncommented mail functionality when new tidket is raised
@@ -891,6 +902,18 @@ class ServiceTicketApiController extends REST_Controller
             "url" => site_url()
         );
         $this->BotModel->raisedTicketBot($botdataarg);
+        $service_ticket_history_id = $this->SitefunctionIot->get_data_by_id("service_ticket_history","tickets_id",$ticket_id,"id",array("ticket_status"=>1),"id","DESC","","row")->id ?? 0;
+
+        if($service_ticket_history_id){
+            $update_history_data = array(
+                "issue_related_to" => $issue_related_to ?? '',
+                "close_description" => $closure_remark ?? '',
+                "close_images" => $closure_attachment ?? null,
+                "ticket_status" => 2, // 1 as reopen, 2 as closed
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->SitefunctionIot->updateData("service_ticket_history","id",$service_ticket_history_id,$update_history_data);
+        }
 
         // Optionally, you can also log the closure action or send a notification email here
         $status = "success";
@@ -1042,6 +1065,15 @@ class ServiceTicketApiController extends REST_Controller
             "url" => site_url()
         );
         $this->BotModel->raisedTicketBot($botdataarg);
+        $reopen_data = [
+            'tickets_id' => $ticket_id,
+            'reopen_description' => $reopen_remark,
+            'reopen_images' => $service_images_text,
+            'ticket_status' => 1, // 1 as reopen, 2 as closed
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+        $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
 
         $this->send_reopen_mail($ticket_id,$service_images_text);
 

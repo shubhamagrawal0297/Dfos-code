@@ -213,7 +213,8 @@ Class ServiceTicketModel extends CI_Model
 			}
 
 			$value->is_reopen_ticket = 0;
-			if($value->is_reopen_data == 0 && in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
+			// $value->is_reopen_data == 0 && @Nilesh@21052026##multiple time reopen option show 
+			if(in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
 				$value->is_reopen_ticket = 1;
 			}
 			// end @nilesh
@@ -638,6 +639,51 @@ Class ServiceTicketModel extends CI_Model
 		return $res->result();
 	}
 	// @end@Nilesh
+
+	// @Nilesh@22052026##get service ticket history by ticket number
+	public function getServiceTicketHistoryByTicketNo($ticket_no){
+		$this->db->select("hs.*,st.service_ticket_no");
+		$this->db->from("service_ticket_history hs");
+		$this->db->join("service_tickets st","st.id = hs.tickets_id");
+		$this->db->where("hs.tickets_id",$ticket_no);
+		
+		$this->db->where("hs.deleted_at","0000-00-00 00:00:00");
+		$this->db->order_by("hs.id","desc");
+		$res = $this->db->get();
+		if(!$res->num_rows() > 0){
+			return array();
+		}
+
+		$result = $res->result();
+		$data = [];
+		foreach($result as $value):
+			$reopen_images = [];
+			if ($value->reopen_images) {
+				$images = explode(',', $value->reopen_images); // Split comma-separated image names
+				foreach ($images as $image_name) {
+					$image_url = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/" . trim($image_name);
+					if (file_exists($image_url)) {
+						$reopen_images[] = site_url() . $image_url; // Add full URL if image exists
+					}
+				}
+			}
+			$value->reopen_images = $reopen_images;
+
+			$issue_attach = null;
+			if ($value->close_images) {
+				$attachment_url = IMAGES_UPLOAD_DISPLAY_PATH . "closure_attachment/" . trim($value->close_images);
+				if (file_exists($attachment_url)) {
+					$issue_attach = site_url() . $attachment_url; // Add full URL if image exists
+				}
+			}
+			$value->close_images = $issue_attach;
+
+			$data[] = $value;
+
+		endforeach;
+
+		return $data;
+	}
 }
 
 ?>

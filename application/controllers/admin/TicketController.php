@@ -283,6 +283,18 @@ class TicketController extends CI_Controller
         );
         $this->BotModel->raisedTicketBot($botdataarg);
 
+        $service_ticket_history_id = $this->SitefunctionIot->get_data_by_id("service_ticket_history","tickets_id",$ticket_id,"id",array("ticket_status"=>1),"id","DESC","","row")->id ?? 0;
+
+        if($service_ticket_history_id){
+            $update_history_data = array(
+                "issue_related_to" => $issue_related_to ?? '',
+                "close_description" => $closure_remark ?? '',
+                "close_images" => $closure_attachment ?? null,
+                "ticket_status" => 2, // 1 as reopen, 2 as closed
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->SitefunctionIot->updateData("service_ticket_history","id",$service_ticket_history_id,$update_history_data);
+        }
 
         $this->session->set_flashdata('success', "Ticket Closed Successfully");
         redirect('admin/raise/ticket');
@@ -473,6 +485,18 @@ class TicketController extends CI_Controller
             "url" => site_url()
         );
         $this->BotModel->raisedTicketBot($botdataarg);
+
+        $reopen_data = [
+            'tickets_id' => $ticket_id,
+            'reopen_description' => $description,
+            'reopen_images' => $service_images_text,
+            'ticket_status' => 1, // 1 as reopen, 2 as closed
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+
+        $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
         $this->sendReopenMail($ticket_id,$service_images_text);
         $this->session->set_flashdata('success', 'Ticket has been re-opened successfully.');
         redirect('admin/raise/ticket');
@@ -611,4 +635,13 @@ class TicketController extends CI_Controller
         $this->EmailModel->sendMailNew($arg_mail);
     }
     // @end@nilesh
+
+    // @Nilesh@22052026##service ticket history details view
+    public function serviceTicketHistory($ticket_id){
+        $ticket_history = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
+        $data['ticket_history'] = $ticket_history;
+        $data['service_ticket_data'] = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        // echo '<pre>';print_r($data['service_ticket_data']->user_name);exit;
+        $this->load->view('raise_ticket/service_ticket_history_view', $data);
+    }
 }
