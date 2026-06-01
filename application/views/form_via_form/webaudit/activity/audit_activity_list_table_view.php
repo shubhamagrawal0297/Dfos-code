@@ -781,14 +781,14 @@
 <script>
 
 	$(function(){
-		<?php
-		if(isset($_GET['clearfilter']) && $_GET['clearfilter'] == 1)
-		{
-			?>
-			$('#clear_filter').show();//If clearfilter exist in query string then show clear filter button -@mitesh-11062024
-			<?php
+		var formDataArray = $('#filter').serializeArray();
+		var hasFilledFilter = formDataArray.some(function(item) {
+			return item.value !== '' && item.name !== 'clearfilter';
+		});
+		if (hasFilledFilter) {
+			$('#clear_filter').show();
 		}
-		?>
+		hideClearButton(formDataArray);
 	});
 
 	$(document).on('click', '.status-filter-btn', function() {
@@ -796,7 +796,12 @@
 		$(this).addClass('active');
 	});
 
+	$(document).on('click', '#exampleModal .fm-search-btn', function() {
+		window.activityFilterAppliedViaPopup = true;
+	});
+
 	function applyActivityQuickSearch() {
+		window.activityFilterAppliedViaPopup = false;
 		var q = $.trim($('#activityQuickSearch').val());
 		var $filter = $('#filter');
 		if (!$filter.length) return;

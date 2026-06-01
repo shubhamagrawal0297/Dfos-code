@@ -619,6 +619,73 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		}
 	}
 
+	function setClearFilterQueryParam(value)
+	{
+		var queryParams = new URLSearchParams(window.location.search);
+		queryParams.set('clearfilter', String(value));
+		var newUrl = window.location.origin + window.location.pathname + '?' + queryParams.toString();
+		window.history.pushState({ path: newUrl }, '', newUrl);
+	}
+
+	function isActivityQuickSearchPattern(filled)
+	{
+		var cs = filled['checksheet_name'] || '';
+		var au = filled['auditor_name'] || '';
+		var tk = filled['ticket_no'] || '';
+
+		if (!cs || !au || cs !== au) {
+			return false;
+		}
+		if (/^\d+$/.test(cs)) {
+			return tk === cs;
+		}
+		return tk === '';
+	}
+
+	function shouldHideClearFilterForActivityQuickSearch(filledFields)
+	{
+		if (!$('#activityQuickSearch').length) {
+			return false;
+		}
+		if (window.activityFilterAppliedViaPopup) {
+			return false;
+		}
+
+		var quickSearchFields = ['checksheet_name', 'auditor_name', 'ticket_no'];
+		var popupOnlyFields = ['main_answer', 'resource_name', 'unique_no', 'area', 'line', 'audit_from_date', 'audit_to_date'];
+		var statusField = 'filter_status';
+		var filled = {};
+		var i;
+
+		for (i = 0; i < filledFields.length; i++) {
+			filled[filledFields[i].name] = filledFields[i].value;
+		}
+
+		for (i = 0; i < popupOnlyFields.length; i++) {
+			if (filled[popupOnlyFields[i]]) {
+				return false;
+			}
+		}
+
+		var nonStatusFields = filledFields.filter(function(item) {
+			return item.name !== statusField;
+		});
+
+		if (!nonStatusFields.length) {
+			return false;
+		}
+
+		var allQuickSearchFields = nonStatusFields.every(function(item) {
+			return quickSearchFields.indexOf(item.name) !== -1;
+		});
+
+		if (!allQuickSearchFields) {
+			return false;
+		}
+
+		return isActivityQuickSearchPattern(filled);
+	}
+
 	function hideClearButton(formDataArray)
 	{
 		// List of field names to ignore (like hidden fields)
@@ -629,25 +696,23 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			return item.value !== '' && !ignoreFields.includes(item.name);
 		});
 
-		console.log(filledFields[0].name);
+		if (!filledFields.length) {
+			return;
+		}
+
+		if (shouldHideClearFilterForActivityQuickSearch(filledFields)) {
+			$('#clear_filter').hide();
+			setClearFilterQueryParam(0);
+			return;
+		}
+
 		// Check if only 'filter_status' has a value
 		if (
 			filledFields.length === 1 &&
 			filledFields[0].name === 'filter_status'
 		) {
 			$('#clear_filter').hide();
-			
-			// Step 1: Get the current query string from the URL
-			var queryParams = new URLSearchParams(window.location.search);
-
-			// Step 2: Set or update 'clearfilter' to 0
-			queryParams.set('clearfilter', '0');
-
-			// Step 3: Build the new URL
-			var newUrl = window.location.origin + window.location.pathname + '?' + queryParams.toString();
-
-			// Step 4: Push the updated URL to the browser history
-			window.history.pushState({ path: newUrl }, '', newUrl);
+			setClearFilterQueryParam(0);
 		}
 	}
 
