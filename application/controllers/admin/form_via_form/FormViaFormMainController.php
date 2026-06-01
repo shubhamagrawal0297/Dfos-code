@@ -577,6 +577,11 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
         $allow_main_auditor_secondary_edit = $this->input->post("allow_main_auditor_secondary_edit");
 
+        // @Nilesh@01062026## - watermark for date time and location
+        $is_watermark_datetime = $this->input->post("is_watermark_datetime");
+        $is_watermark_location = $this->input->post("is_watermark_location");
+        // end@Nilesh@01062026##
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -653,6 +658,9 @@ class FormViaFormMainController extends CI_Controller
 
             //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
             $array_up['allow_main_auditor_secondary_edit'] = $allow_main_auditor_secondary_edit ? 1 : 0;
+
+            $array_up['is_watermark_datetime'] = $is_watermark_datetime ? 1 : 0;
+            $array_up['is_watermark_location'] = $is_watermark_location ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {
