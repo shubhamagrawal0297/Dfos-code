@@ -653,9 +653,8 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
-
                     <!--@Nilesh@29052026##show RNC & NA button base on Question count flag  -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex" style="<?= $display; ?>" >
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex"  >
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_audit_question_flag_count" <?= $mainform_data->is_audit_question_flag_count == '1' ? 'checked' : ''; ?>>
