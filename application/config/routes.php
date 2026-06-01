@@ -4044,4 +4044,6 @@ $route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaForm
 // @Nilesh@28052026##machine Production data API
 $route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProductionData';
 // end
+// @Nilesh@01062026## - question date type option update
+$route['admin/formviaform/option/question/date-option/update'] = "admin/form_via_form/FormViaFormMainQuestionOptionController/updateDateOption";
 ?>
