@@ -254,6 +254,15 @@ class TicketController extends CI_Controller
         $issue_related_to = $this->input->post("issue_related_to");
         $closure_remark = $this->input->post("closure_remark");
 
+         // Validation: Ensure we have a ticket ID and a reason
+        if (empty($ticket_id)) {
+            $this->session->set_flashdata('error', 'Ticket ID is required.');
+            redirect('admin/raise/ticket');
+            die();
+        }
+
+        $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
         // echo '<pre>';print_r($_FILES['closure_attachment']);exit;
         $closure_attachment = null;
         if (isset($_FILES['closure_attachment']) && $_FILES['closure_attachment']['tmp_name']) {
@@ -277,6 +286,7 @@ class TicketController extends CI_Controller
 
         $botdataarg = array(
             "ticket_id" => $ticket_id,
+            "service_ticket_no" => $ticket_details->service_ticket_no,
             "created_at" => CURRENT_DATETIME,
             "ticket_status" => "Closed",
             "url" => site_url()
@@ -358,10 +368,14 @@ class TicketController extends CI_Controller
     public function updteticketStatus(){
         $ticket_id = $this->input->get("ticket_id");
         if($ticket_id){
+            
+            $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
             $update_data = array("status" => 3,"updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
             $botdataarg = array(
                 "ticket_id" => $ticket_id,
+                "service_ticket_no" => $ticket_details->service_ticket_no,
                 "created_at" => CURRENT_DATETIME,
                 "ticket_status" => "Acknowledged",
                 "url" => site_url()
