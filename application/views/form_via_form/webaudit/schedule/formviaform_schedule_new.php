@@ -2,11 +2,85 @@
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
+    .schedule-page .m-portlet__head {
+        border-bottom: 1px solid #eef1f7;
+        padding: 1rem 1.5rem;
+    }
+
+    .schedule-page .m-portlet__head-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .schedule-page .m-portlet__head-text {
+        margin: 0;
+        font-weight: 600;
+        color: #2b2f3a;
+    }
+
+    .schedule-search-wrap {
+        margin-left: auto;
+        margin-top: 0;
+    }
+
+    .schedule-list-search-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0;
+        position: absolute;
+        top: -44px;
+        right: 0;
+        z-index: 2;
+    }
+
+    .schedule-list-col {
+        position: relative;
+    }
+
+    .schedule-search-input-wrap {
+        position: relative;
+    }
+
+    .schedule-search-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8d98ad;
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    #schedule_search {
+        width: 300px;
+        min-width: 300px;
+        max-width: 300px;
+        padding-left: 32px;
+        border-radius: 8px;
+        border: 1px solid #dce3ef;
+        box-shadow: none;
+    }
+
+    #schedule_search:focus {
+        border-color: #4a7df2;
+        box-shadow: 0 0 0 2px rgba(74, 125, 242, 0.12);
+    }
+
+    .schedule-calendar-panel {
+        background: #fafbfe;
+        border: 1px solid #ebeff7;
+        border-radius: 12px;
+        padding: 13px;
+        overflow: hidden;
+    }
+
     .schedule-div {
-        border: 2px solid lightgrey;
-        padding: 7px;
-        border-radius: 10px;
-        max-height: 450px;
+        border: 1px solid #ebeff7;
+        background: #f9fbff;
+        padding: 14px;
+        border-radius: 12px;
+        max-height: 520px;
         overflow-y: scroll;
     }
 
@@ -15,69 +89,297 @@ $this->load->view("layout/header");
     }
 
     .schedule-div::-webkit-scrollbar-thumb {
-        background: #888;
-        /* Background color of the thumb */
+        background: #b0bbd0;
         border-radius: 5px;
-        /* Rounded corners of the thumb */
     }
 
     .schedule-row {
-        padding: 7px;
-        border-radius: 5px;
-        margin: 10px;
-        box-shadow: 0px 1px 15px 1px rgba(69, 65, 78, 0.08);
-        color: #000;
-        font-size: 1.1rem;
+        position: relative;
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin: 0 0 14px 0;
+        border: 1px solid #e5e9f4;
+        box-shadow: 0 3px 12px rgba(26, 35, 58, 0.08);
+        color: #23262f;
+        font-size: 15px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .schedule-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .schedule-row .schedule-field {
+        margin-bottom: 8px;
+    }
+
+    .schedule-row .schedule-label {
+        font-weight: 600;
+        color: #2d3446;
+    }
+
+    .schedule-row .schedule-value {
+        color: #3a445d;
+        word-break: break-word;
+    }
+
+    .schedule-header {
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
+    }
+
+    .schedule-status-badge {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        border-radius: 30px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .2px;
+        text-transform: uppercase;
+        color: #fff;
+    }
+
+    .schedule-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    .schedule-action-btn {
+        min-width: 160px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        box-shadow: none;
+    }
+
+    .btn-start-audit {
+        background: #2f58c9;
+        color: #fff !important;
+    }
+
+    .btn-start-audit:hover,
+    .btn-start-audit:focus {
+        background: #2649ab;
+    }
+
+    .btn-add-remark {
+        background: #ee4d71;
+        color: #fff;
+    }
+
+    .btn-add-remark:hover,
+    .btn-add-remark:focus {
+        background: #da3f62;
+        color: #fff;
+    }
+
+    .btn-view-detail {
+        background: #16a2b8;
+        color: #fff !important;
+    }
+
+    .btn-view-detail:hover,
+    .btn-view-detail:focus {
+        background: #0f8b9e;
+    }
+
+    .schedule-empty-state {
+        text-align: center;
+        color: #6f7890;
+        background: #fff;
+        border: 1px dashed #d6deee;
+        border-radius: 10px;
+        padding: 24px 12px;
+        font-weight: 500;
     }
 
     .schedule-pending {
-        background: #F7C033 !important;
+        border-left: 6px solid #f7c033;
+    }
+    .schedule-pending .schedule-status-badge {
+        background: #d8a11a;
     }
 
     .schedule-completed {
-        background: #59B054 !important;
+        border-left: 6px solid #59b054;
+    }
+    .schedule-completed .schedule-status-badge {
+        background: #3d8e39;
     }
 
     .schedule-pending-daily {
-        background: lightgrey !important;
+        border-left: 6px solid #9ca6b8;
+    }
+    .schedule-pending-daily .schedule-status-badge {
+        background: #6f7d95;
     }
 
     .schedule-skip {
-        background: #EA4334 !important;
+        border-left: 6px solid #ea4334;
+    }
+    .schedule-skip .schedule-status-badge {
+        background: #c93427;
     }
 
-    .schedule-draft{
-        background: #64C9FA !important;
+    .schedule-draft {
+        border-left: 6px solid #64c9fa;
+    }
+    .schedule-draft .schedule-status-badge {
+        background: #3797c5;
     }
 
     .datepicker-inline {
         z-index: 99 !important;
     }
+
+    #m_datepicker_1 .datepicker-inline {
+        width: 285px;
+        min-width: 285px;
+        max-width: 100%;
+        border: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    #m_datepicker_1 .datepicker {
+        width: 100%;
+        border: 0;
+        background: transparent;
+    }
+
+    #m_datepicker_1 .datepicker table {
+        width: 100%;
+        margin: 0;
+    }
+
+    #m_datepicker_1 .datepicker table tr td,
+    #m_datepicker_1 .datepicker table tr th {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all .15s ease;
+    }
+
+    #m_datepicker_1 .datepicker-switch {
+        font-size: 22px;
+        font-weight: 700;
+        color: #2f3a50;
+        letter-spacing: .2px;
+    }
+
+    #m_datepicker_1 .prev,
+    #m_datepicker_1 .next {
+        color: #6d7890;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    #m_datepicker_1 .prev:hover,
+    #m_datepicker_1 .next:hover {
+        background: #edf2ff;
+        color: #2f58c9;
+    }
+
+    #m_datepicker_1 th.dow {
+        color: #7b869e;
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    #m_datepicker_1 td.day {
+        color: #3f4a63;
+        font-weight: 500;
+    }
+
+    #m_datepicker_1 td.day.old,
+    #m_datepicker_1 td.day.new {
+        color: #b0b8ca;
+    }
+
+    #m_datepicker_1 td.day:hover {
+        background: #ecf1ff;
+        color: #244ab5;
+    }
+
+    #m_datepicker_1 td.today {
+        background: #e8f7ef !important;
+        color: #1f7a47 !important;
+        font-weight: 700;
+    }
+
+    #m_datepicker_1 td.active,
+    #m_datepicker_1 td.active:hover {
+        background: #5979e8 !important;
+        color: #fff !important;
+        box-shadow: 0 3px 8px rgba(59, 95, 206, 0.35);
+    }
+
+    #load-more-btn {
+        border-radius: 8px;
+        padding: 8px 18px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 991px) {
+        .schedule-page .m-portlet__head-caption {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .schedule-search-wrap {
+            margin-left: 0;
+            width: auto;
+        }
+
+        #schedule_search {
+            width: 300px !important;
+            min-width: 300px;
+            max-width: 300px;
+        }
+
+        .schedule-calendar-panel {
+            margin-bottom: 12px;
+        }
+    }
 </style>
 <?php
 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 ?>
-<div class="m-content">
+<div class="m-content schedule-page">
     <div class="row">
         <div class="col-md-12">
             <div class="m-portlet m-portlet--mobile">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
-                        <div class="m-portlet__head-title" style="float:left;">
+                        <div class="m-portlet__head-title">
                             <h3 class="m-portlet__head-text">Schedules</h3>
-                        </div>
-                        <div class="form-group">
-                            <input type="text" class="form-control" id="schedule_search" placeholder="Search schedule" style="width: 165px; float: right; margin-top: 18px;">
                         </div>
                     </div>
                 </div>
                 <div class="row m-portlet__body">
-                    <div class="col-md-3">
-                        <div class="form-group">
+                    <div class="col-lg-4 col-md-4">
+                        <div class="form-group schedule-calendar-panel">
                             <div class id="m_datepicker_1" style="clear: both;width: 100%;display: flex;"></div>
                         </div>
                     </div>
-                    <div class="col-md-9">
+                    <div class="col-lg-8 col-md-8 schedule-list-col">
+                        <div class="schedule-list-search-row">
+                            <div class="form-group schedule-search-wrap schedule-search-input-wrap">
+                                <i class="la la-search schedule-search-icon"></i>
+                                <input type="text" class="form-control" id="schedule_search" placeholder="Search by checksheet, plant, area, resource...">
+                            </div>
+                        </div>
                         <div id="scheduleList" class="schedule-div">
                             <!-- Dynamic-data -->
                         </div>
@@ -138,6 +440,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     let date = current_date;
 
     let offset = 0;
+    const schedulePageLimit = 50;
     const contentContainer = document.getElementById("scheduleList");
     const loadMoreButton = document.getElementById("load-more-btn");
     //const textSearchInput = document.getElementById("schedule_search");
@@ -168,7 +471,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                 let schedule_html = ``;
 
                 if ((flag == 1 || flag == 2) && !jsondata.length) { //Pageload
-                    contentContainer.innerHTML = 'No record found';
+                    contentContainer.innerHTML = '<div class="schedule-empty-state">No schedules found for this date.</div>';
                     loadMoreButton.style.display = "none";
                     return false;
                 }
@@ -177,11 +480,12 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     contentContainer.scrollTop = 0;
                 }
 
-                loadMoreButton.style.display = 'block';
                 if (!jsondata.length) {
                     loadMoreButton.style.display = "none";
                     return false;
                 }
+
+                loadMoreButton.style.display = jsondata.length < schedulePageLimit ? "none" : "block";
 
                 offset += jsondata.length; //Change offset value
 
@@ -196,6 +500,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     let audit_btn = '';
                     let audit_remark_btn = '';
                     let schedule_json_data = '';
+                    let status_label = value.schedule_audit_status ? value.schedule_audit_status : 'Pending';
 
                     //let status_class = value.schedule_audit_status == 'Pending' ? 'schedule-pending' : (value.schedule_audit_status == 'Completed' ? 'schedule-completed' : 'schedule-skip');
 
@@ -238,46 +543,41 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
                     if (is_auditbtn) {
-                        audit_btn = `<a href="${audit_url}" class="btn btn-primary col-md-5" style="width:100%">Start Audit</a>`;
+                        audit_btn = `<a href="${audit_url}" class="btn schedule-action-btn btn-start-audit">Start Audit</a>`;
                     }
                     if (status_class != 'schedule-completed' && value.schedule_audit_status !='Draft') {
-                        audit_remark_btn = `<button class="btn btn-danger col-md-5" onclick="loadRemarkModel(${value.fvf_schedule_id})" style="width:100%">Add Remark</button>`;
-                    }
-
-                    let colspace = '';
-                    if (audit_btn && audit_remark_btn) {
-                        colspace = `<div class="col-md-1"></div>`;
+                        audit_remark_btn = `<button class="btn schedule-action-btn btn-add-remark" onclick="loadRemarkModel(${value.fvf_schedule_id})">Add Remark</button>`;
                     }
 
                     if (value.plant_name) {
-                        plant_html = `<div class="col-md-6 mb-2"><strong><span>${value.plant_label}</span></strong> : <span>${value.plant_name}</span></div>
+                        plant_html = `<div class="col-md-6 schedule-field"><span class="schedule-label">${value.plant_label}</span> : <span class="schedule-value">${value.plant_name}</span></div>
                         `;
                     }
                     if (value.area_name) {
-                        area_html = `<div class="col-md-6 mb-2"><strong><span>${value.area_label}</span></strong> : <span>${value.area_name}</span></div>
+                        area_html = `<div class="col-md-6 schedule-field"><span class="schedule-label">${value.area_label}</span> : <span class="schedule-value">${value.area_name}</span></div>
                         `;
                     }
                     if (value.resource_name) {
-                        resource_html = `<div class="col-md-6 mb-2"><strong><span>${value.resource_label}</span></strong> : <span>${value.resource_name}</span></div>
+                        resource_html = `<div class="col-md-6 schedule-field"><span class="schedule-label">${value.resource_label}</span> : <span class="schedule-value">${value.resource_name}</span></div>
                         `;
                     }
                     if (value.subresource_name) {
-                        subresource_html = `<div class="col-md-6 mb-2"><strong><span>${value.subresource_label}</span></strong> : <span>${value.subresource_name}</span></div>
+                        subresource_html = `<div class="col-md-6 schedule-field"><span class="schedule-label">${value.subresource_label}</span> : <span class="schedule-value">${value.subresource_name}</span></div>
                         `;
                     }
                     if (value.schedule_user_remark) {
-                        remark_html = `<div class="col-md-6 mb-2"><strong><span>Remark</span></strong> : <span>${value.schedule_user_remark}</span></div>
+                        remark_html = `<div class="col-md-6 schedule-field"><span class="schedule-label">Remark</span> : <span class="schedule-value">${value.schedule_user_remark}</span></div>
                         `;
                     }
                     if (value.schedule_json_data) {
                         let parsedScheduleJson = JSON.parse(value.schedule_json_data);
                         $.each(parsedScheduleJson, function(jsonKey, jsonVal) {
-                            schedule_json_data += `<div class="col-md-6 mb-2"><strong><span>${jsonKey}</span></strong> : <span>${jsonVal}</span></div>
+                            schedule_json_data += `<div class="col-md-6 schedule-field"><span class="schedule-label">${jsonKey}</span> : <span class="schedule-value">${jsonVal}</span></div>
                         `;
                         });
                     }
                     if (value.audit_done_today > 0) {
-                        audit_done_html = `<div class="col-md-6 mb-2"><strong><span>Audit done today</span></strong> : <span>${value.audit_done_today} / ${value.audit_total_today}</span></div>
+                        audit_done_html = `<div class="col-md-6 schedule-field"><span class="schedule-label">Audit done today</span> : <span class="schedule-value">${value.audit_done_today} / ${value.audit_total_today}</span></div>
                         `;
                     }
 
@@ -295,7 +595,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             current_url = base64Encode(current_url);
                             auditdetail_url = `${site_url}admin/web/formviaform/main/auditedform/list/detail/${value.fvf_main_audit_id}?backbtn=${current_url}`;
                         }
-                        is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;">View Detail</a>`;
+                        is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn schedule-action-btn btn-view-detail">View Detail</a>`;
                     }
                     //end@kiran@19082025
 
@@ -317,18 +617,19 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             reschedule_form_url = `${site_url}admin/web/formviaform/main/auditedform/list/detail/${value.reschedule_data.reschedule_audit_id}?backbtn=${base64Encode(current_url)}`;
                         }
                         if(value.reschedule_data.reschedule_btn_status > 0){
-                            rescheduleBtnhtml = `<a href="${reschedule_form_url}" ${target} class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;background:${reschedulestatus_bg}">${value.reschedule_data.reschedule_button_name}</a>`;
+                            rescheduleBtnhtml = `<a href="${reschedule_form_url}" ${target} class="btn schedule-action-btn" style="background:${reschedulestatus_bg};color:#fff !important;">${value.reschedule_data.reschedule_button_name}</a>`;
                         }
                     }
                     //end@kiran@03092025
 
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
-                        <div class="col-md-6 mb-2">
-                            <strong>Checksheet Name : </strong><span>${value.form_name}</span>
+                        <span class="schedule-status-badge">${status_label}</span>
+                        <div class="col-md-6 schedule-field schedule-header">
+                            <span class="schedule-label">Checksheet Name</span> : <span class="schedule-value">${value.form_name}</span>
                         </div>
-                        <div class="col-md-6 mb-2">
-                            <strong>ReferenceID : </strong><span>#${value.fvf_schedule_id}</span>
+                        <div class="col-md-6 schedule-field schedule-header">
+                            <span class="schedule-label">ReferenceID</span> : <span class="schedule-value">#${value.fvf_schedule_id}</span>
                         </div>
                         ${plant_html}
                         ${area_html}
@@ -337,9 +638,8 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         ${remark_html}
                         ${schedule_json_data}
                         ${audit_done_html}
-                        <div class="col-md-12" style="display: flex;flex-wrap: wrap;">
+                        <div class="col-md-12 schedule-actions">
                             ${audit_btn}
-                            ${colspace}
                             ${audit_remark_btn}
                             ${is_viewdetail_btn}
                             ${rescheduleBtnhtml}
