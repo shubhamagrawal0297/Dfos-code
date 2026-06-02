@@ -13,6 +13,7 @@ class MicroservicesApiController extends REST_Controller
         $this->load->model('FormViaFormScheduleModel');
         $this->load->model('FormViaFormMainModel');
         $this->load->model('Sitefunction');
+        $this->load->model('v3/BotModel');
         $techfiles = array();
     }
 
@@ -982,6 +983,10 @@ class MicroservicesApiController extends REST_Controller
                 if (!empty($headers['Authorization'])) {
                     $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
                     if ($decodedToken) {
+
+                        // Fetch service ticket details based on user_id and ticket_id if necessary
+                        $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","service_ticket_no",$service_id)[0] ?? [];
+
                         $update_data = array(
                             "status" => 2,
                             "closed_remark" => $closed_remark,
@@ -991,6 +996,19 @@ class MicroservicesApiController extends REST_Controller
                         );
 
                         $this->Sitefunction->updateData("service_tickets", "service_ticket_no", $service_id, $update_data);
+
+                        // @Nilesh@02062026## - Bot integration for closed ticket
+                        $botdataarg = array(
+                            "ticket_id" => $ticket_details->id ?? '',
+                            "service_ticket_no" => $service_id,
+                            "created_at" => CURRENT_DATETIME,
+                            "ticket_status" => "Closed",
+                            "url" => site_url()
+                        );
+                        $this->BotModel->raisedTicketBot($botdataarg);
+
+                        // end@Nilesh
+
                         $status = "success";
                         $message = "Updated Sucessfully.";
                     } else {
