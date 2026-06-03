@@ -21,6 +21,15 @@
         </div>
     </div>
 </div>
+<style>
+    #previewModal {
+        z-index: 3000 !important;
+    }
+
+    .modal-backdrop.preview-modal-backdrop {
+        z-index: 2990 !important;
+    }
+</style>
 <!-- @nilesh@02012025#--preview model -->
 <div class="modal fade" id="previewModal" tabindex="-1" role="dialog" aria-labelledby="previewModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -40,3 +49,12 @@
         </div>
     </div>
 </div>
+<script>
+    $(document).on('shown.bs.modal', '#previewModal', function () {
+        $('.modal-backdrop').last().addClass('preview-modal-backdrop');
+    });
+
+    $(document).on('hidden.bs.modal', '#previewModal', function () {
+        $('.modal-backdrop.preview-modal-backdrop').removeClass('preview-modal-backdrop');
+    });
+</script>

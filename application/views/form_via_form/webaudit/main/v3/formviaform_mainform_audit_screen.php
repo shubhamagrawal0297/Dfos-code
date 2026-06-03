@@ -351,7 +351,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 ?>
                                     <!-- Section Div Start -->
                                      <!-- @mitesh@02032026#SectionWiseNA -- Added a class section-<?=$value_sec->fvf_section_id?> below-->
-                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-id="<?= htmlspecialchars(isset($value_sec->universal_tag_id) ? trim((string)$value_sec->universal_tag_id) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-name="<?= htmlspecialchars(isset($other_data->fvf_main_question_specification_first) ? trim((string)$other_data->fvf_main_question_specification_first) : '', ENT_QUOTES, 'UTF-8') ?>">
                                     <?php
                                 }
                                     ?>
@@ -3905,6 +3905,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             const sectionNaCountMeta = getSectionNaCountMeta($(this));
             const sectionRncCountMeta = getSectionRncCountMeta($(this));
+            const sectionTotalScore = getSectionTotalScore($(this));
             // end@Nilesh
             // #d6eded
             previewHtml += `
@@ -3929,7 +3930,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                     <span class="count-value">${sectionNaCount}</span>
                                 </span>
                             ` : ``}
-                        </div>`;
+                            ${sectionTotalScore.show ? `
+                                <span class="preview-count-badge preview-count-total preview-total-score-badge" data-fixed-score="1">
+                                    <span class="count-label">Total Score:</span>
+                                    <span class="count-value preview-total-score-value">${escapePreviewHtml(sectionTotalScore.text)}</span>
+                                </span>
+                            ` : ``}
+                        </div>
+                        ${getSectionTagScoreHtml($(this))}`;
 
                 // 2. Target the actual question rows inside the section
                 $(this).find('.sectionQuestions .form-group').each(function() {
@@ -4204,6 +4212,145 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             show: show,
             label: escapePreviewHtml(label)
         };
+    }
+
+    function getSectionTagScoreHtml($section)
+    {
+        var groupedTagScores = getSectionGroupedTagScores($section);
+        if (!groupedTagScores.length) {
+            return '';
+        }
+
+        var itemsHtml = groupedTagScores.map(function(group) {
+            var tagLabel = group.tagName ? group.tagName : ('Tag ' + group.tagId);
+            return `
+                <span class="preview-tag-score-item">
+                    <span class="tag-label">${escapePreviewHtml(tagLabel)}:</span>
+                    <span class="tag-value">${escapePreviewHtml(formatPreviewScoreText(group.obtained, group.max))}</span>
+                </span>
+            `;
+        }).join('');
+
+        return `<div class="preview-tag-score-list">${itemsHtml}</div>`;
+    }
+
+    function getSectionGroupedTagScores($section)
+    {
+        var grouped = {};
+        var processedQuestionIds = {};
+
+        $section.find('.preview-tag-meta[question-unique-id]').each(function() {
+            var $element = $(this);
+            var questionUniqueId = $.trim($element.attr('question-unique-id') || '');
+            if (!questionUniqueId || processedQuestionIds[questionUniqueId]) {
+                return;
+            }
+            processedQuestionIds[questionUniqueId] = true;
+
+            var tagId = $.trim($element.attr('data-universal-tag-id') || '');
+            if (tagId === '') {
+                tagId = $.trim($section.attr('data-preview-section-tag-id') || '');
+            }
+            if (tagId === '') {
+                return;
+            }
+
+            var tagName = $.trim($element.attr('data-tag-name') || '');
+            if (tagName === '') {
+                tagName = $.trim($section.attr('data-preview-section-tag-name') || '');
+            }
+
+            var maxScore = parseFloat(totalScoreAr[questionUniqueId]);
+            if (isNaN(maxScore)) {
+                maxScore = parseFloat($element.attr('data-max-score'));
+            }
+            if (isNaN(maxScore) || maxScore <= 0) {
+                return;
+            }
+
+            var obtainedScore = parseFloat(totalScoreGivenAr[questionUniqueId]);
+            if (isNaN(obtainedScore)) {
+                obtainedScore = 0;
+            }
+
+            if (!grouped[tagId]) {
+                grouped[tagId] = { tagId: tagId, tagName: tagName, obtained: 0, max: 0 };
+            } else if (!grouped[tagId].tagName && tagName) {
+                grouped[tagId].tagName = tagName;
+            }
+
+            grouped[tagId].obtained += obtainedScore;
+            grouped[tagId].max += maxScore;
+        });
+
+        return Object.keys(grouped).sort(function(a, b) {
+            var an = parseFloat(a);
+            var bn = parseFloat(b);
+            if (!isNaN(an) && !isNaN(bn)) {
+                return an - bn;
+            }
+            return a.localeCompare(b);
+        }).map(function(tagId) {
+            return grouped[tagId];
+        });
+    }
+
+    function getSectionTotalScore($section)
+    {
+        var processedQuestionIds = {};
+        var obtained = 0;
+        var max = 0;
+
+        $section.find('.preview-tag-meta[question-unique-id]').each(function() {
+            var $meta = $(this);
+            var questionUniqueId = $.trim($meta.attr('question-unique-id') || '');
+            if (!questionUniqueId || processedQuestionIds[questionUniqueId]) {
+                return;
+            }
+            processedQuestionIds[questionUniqueId] = true;
+
+            var maxScore = parseFloat(totalScoreAr[questionUniqueId]);
+            if (isNaN(maxScore)) {
+                maxScore = parseFloat($meta.attr('data-max-score'));
+            }
+            if (isNaN(maxScore) || maxScore <= 0) {
+                return;
+            }
+
+            var obtainedScore = parseFloat(totalScoreGivenAr[questionUniqueId]);
+            if (isNaN(obtainedScore)) {
+                obtainedScore = 0;
+            }
+
+            obtained += obtainedScore;
+            max += maxScore;
+        });
+
+        if (max <= 0) {
+            return { show: false, text: '' };
+        }
+
+        return { show: true, text: formatPreviewScoreText(obtained, max) };
+    }
+
+    function formatPreviewScoreText(obtainedScore, maxScore)
+    {
+        var safeObtained = !isNaN(obtainedScore) ? obtainedScore : 0;
+        var safeMax = !isNaN(maxScore) ? maxScore : 0;
+        var percentage = safeMax > 0 ? ((safeObtained / safeMax) * 100).toFixed(2) : '0.00';
+        return formatPreviewScoreNumber(safeObtained) + '/' + formatPreviewScoreNumber(safeMax) + '(' + percentage + '%)';
+    }
+
+    function formatPreviewScoreNumber(value)
+    {
+        var parsedValue = parseFloat(value);
+        if (isNaN(parsedValue)) {
+            return '0';
+        }
+        if (Number.isInteger(parsedValue)) {
+            return parsedValue.toString();
+        }
+        return parseFloat(parsedValue.toFixed(2)).toString();
     }
 
     function escapePreviewHtml(value)
