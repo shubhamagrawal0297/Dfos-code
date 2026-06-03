@@ -72,6 +72,30 @@ $audit_detail = $activity_details->audit_detail;
         display: inline-block;
         margin-right: 6px;
     }
+    #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode.section-score-mode {
+        white-space: nowrap;
+        padding-right: 20px;
+        text-align: right;
+        vertical-align: middle;
+    }
+    #m_accordion_6 .m-accordion__item-head .section-score-detail-badge {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #575962;
+        line-height: 1.4;
+    }
+    #m_accordion_6 .m-accordion__item-head.ncRed .section-score-detail-badge,
+    #m_accordion_6 .m-accordion__item-head.ncGreen .section-score-detail-badge {
+        color: #fff;
+    }
+    #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode.section-score-mode > i {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 0;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -167,7 +191,10 @@ $audit_detail = $activity_details->audit_detail;
                 <span class="m-accordion__item-title">
                     <?= $audit_data->fvf_section_name; ?>
                 </span>
-                <span class="m-accordion__item-mode">
+                <span class="m-accordion__item-mode section-score-mode">
+                    <?php if (!empty($other_data->is_sectionwise_score_detail) && !empty($audit_data->section_score_display)) { ?>
+                        <span class="section-score-detail-badge" title="Section obtained score"><?= htmlspecialchars($audit_data->section_score_display, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <?php } ?>
                     <i class="la la-plus <?= $iconClass ?>"></i>
                 </span>
             </div>

@@ -649,7 +649,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users,f.allow_main_auditor_secondary_edit, a.linked_mainaudit_id'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users,f.allow_main_auditor_secondary_edit, a.linked_mainaudit_id,f.is_sectionwise_score_detail'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter //@kiran@03062026#sectionwisescoredetail
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -725,6 +725,10 @@ class Form_audit_model extends CI_Model
         $totalScoreObtain = [];
         $totalScoreMax = [];
         //end@kiran
+
+        //@kiran@03062026#sectionwisescoredetail - Section-wise score for Scoring answer type in audit detail
+        $showSectionwiseScoreDetail = !empty($auditData->is_sectionwise_score_detail);
+        //end@kiran
         
         foreach ($sections as $section) {
 
@@ -736,7 +740,24 @@ class Form_audit_model extends CI_Model
             $ncCountClosed = [];
             //End
 
+            //@kiran@03062026#sectionwisescoredetail
+            $sectionScoreObtain = 0;
+            $sectionScoreMax = 0;
+            if (!$showSectionwiseScoreDetail) {
+                $section->section_score_obtain = 0;
+                $section->section_score_max = 0;
+                $section->section_score_display = '';
+            }
+            //end@kiran
+
             foreach ($question_answers as $value) {
+
+                //@kiran@03062026#sectionwisescoredetail - Capture raw Scoring answer before display formatting
+                $scoringAnswerRaw = null;
+                if ($value->fvf_main_field_type == 'Scoring' && empty($value->is_na) && empty($value->is_not_audited) && $value->answer !== '' && is_numeric($value->answer)) {
+                    $scoringAnswerRaw = (float) $value->answer;
+                }
+                //end@kiran
 
                 //@mitesh@23092025#ShowTaskDetailsInAuditDetail
                 if($value->is_nc_marked){
@@ -1069,12 +1090,34 @@ class Form_audit_model extends CI_Model
                     $answerAuditor = $this->User->getUserdataFromId($value->user_id);
                     $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
-                $totalScoreMax[] = $value->fvf_max_question_number;
-                $totalScoreObtain[] = $value->answer;
+                //@kiran@07102025#ncassigntab_itc - Total score from Scoring answer type only
+                if ($scoringAnswerRaw !== null) {
+                    $totalScoreObtain[] = $scoringAnswerRaw;
+                    if ($value->scoring_max_range !== '' && $value->scoring_max_range !== null && is_numeric($value->scoring_max_range)) {
+                        $totalScoreMax[] = (float) $value->scoring_max_range;
+                    }
+                }
+                //end@kiran
+
+                //@kiran@03062026#sectionwisescoredetail - Sum Scoring answer type values per section
+                if ($showSectionwiseScoreDetail && $scoringAnswerRaw !== null) {
+                    $sectionScoreObtain += $scoringAnswerRaw;
+                    if ($value->scoring_max_range !== '' && $value->scoring_max_range !== null && is_numeric($value->scoring_max_range)) {
+                        $sectionScoreMax += (float) $value->scoring_max_range;
+                    }
+                }
                 //end@kiran
 
                 $return_array->question_answers[] = $value;
             }
+
+            //@kiran@03062026#sectionwisescoredetail
+            if ($showSectionwiseScoreDetail) {
+                $section->section_score_obtain = $sectionScoreObtain;
+                $section->section_score_max = $sectionScoreMax;
+                $section->section_score_display = $this->formatSectionScoreDisplay($sectionScoreObtain, $sectionScoreMax);
+            }
+            //end@kiran
 
             //@kiran@15072024 - Feature - Section Wise Highlight to be shown for NC Marked in Section - API //2 : Closed , 1 : Pending , 0 : NO NC
             $section->section_nc_status = (!empty($ncCountClosed) && count($ncCountClosed) == count($ncCountPending)) ? 2 : (!empty($ncCountPending) ? 1 : 0);
@@ -1156,10 +1199,57 @@ class Form_audit_model extends CI_Model
         }
         //end
 
-        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at); // @maulik@27012025 ## is_allow_share_report
+        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at, "is_sectionwise_score_detail" => $auditData->is_sectionwise_score_detail ?? 0); // @maulik@27012025 ## is_allow_share_report //@kiran@03062026#sectionwisescoredetail
 
         return ['audit_detail' => $detailData, 'other_data' => $other_data];
     }
+
+    //@kiran@03062026#sectionwisescoredetail
+    public function getSectionScoringSummary($fvf_main_audit_id, $fvf_section_id, $is_sectionwise_score_detail = 1)
+    {
+        if (empty($is_sectionwise_score_detail)) {
+            return [
+                'section_score_obtain' => 0,
+                'section_score_max' => 0,
+                'section_score_display' => '',
+            ];
+        }
+
+        $sectionScoreObtain = 0;
+        $sectionScoreMax = 0;
+        $this->db->select('a.answer, a.is_na, a.is_not_audited, qn.scoring_max_range')
+            ->from('form_via_form_main_audit_answers a')
+            ->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id')
+            ->where('a.fvf_main_audit_id', $fvf_main_audit_id)
+            ->where('a.fvf_section_id', $fvf_section_id)
+            ->where('a.fvf_main_field_type', 'Scoring')
+            ->where('a.deleted_at', '0000-00-00 00:00:00');
+        $answers = $this->db->get()->result();
+        foreach ($answers as $row) {
+            if (empty($row->is_na) && empty($row->is_not_audited) && $row->answer !== '' && is_numeric($row->answer)) {
+                $sectionScoreObtain += (float) $row->answer;
+                if ($row->scoring_max_range !== '' && $row->scoring_max_range !== null && is_numeric($row->scoring_max_range)) {
+                    $sectionScoreMax += (float) $row->scoring_max_range;
+                }
+            }
+        }
+        return [
+            'section_score_obtain' => $sectionScoreObtain,
+            'section_score_max' => $sectionScoreMax,
+            'section_score_display' => $this->formatSectionScoreDisplay($sectionScoreObtain, $sectionScoreMax),
+        ];
+    }
+
+    private function formatSectionScoreDisplay($obtained, $max)
+    {
+        if ($max <= 0) {
+            return '';
+        }
+        $obtainedDisplay = strpos((string) $obtained, '.') !== false ? rtrim(rtrim(number_format($obtained, 2, '.', ''), '0'), '.') : $obtained;
+        $maxDisplay = strpos((string) $max, '.') !== false ? rtrim(rtrim(number_format($max, 2, '.', ''), '0'), '.') : $max;
+        return $obtainedDisplay . ' out of ' . $maxDisplay;
+    }
+    //end@kiran
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
         $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark as answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select,@mitesh@24072025#NextLevelHiddenQuestionRemark - Added answer_remark column for option audit
