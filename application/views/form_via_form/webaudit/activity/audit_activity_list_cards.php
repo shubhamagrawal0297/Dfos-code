@@ -10,11 +10,10 @@
     }
 
     $isCompleted    = ($data->process_cate_auditcolor == '' && $data->audit_workflow_status == '2');
-    $isDraft        = ($activity_type == 2);
     $hasCustomColor = ($data->process_cate_auditcolor != '');
+    /* Pending (incl. draft list): default yellow — same as My Submission. Green only when completed. */
     $cardClasses = 'submission-card'
         . ($isCompleted    ? ' is-completed'    : '')
-        . ($isDraft        ? ' is-draft'        : '')
         . ($hasCustomColor ? ' card-custom-color' : '');
 
     $dynamicAnswerCount = 0;

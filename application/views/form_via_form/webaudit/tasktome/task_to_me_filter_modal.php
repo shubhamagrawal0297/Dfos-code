@@ -615,9 +615,33 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		return true;
 	}
 
+	/** Listing quick search — uses general_search POST param only (modal #filter unchanged). */
+	function getActivityGeneralSearchValue() {
+		if (!$('#activityQuickSearch').length) {
+			return '';
+		}
+		return $.trim($('#activityQuickSearch').val());
+	}
+
+	function applyActivityQuickSearch() {
+		window.activityFilterAppliedViaPopup = false;
+		$('.loadMore').attr('rel', 0);
+		if (typeof searchFilter === 'function') {
+			var activityType = (typeof activityListType !== 'undefined') ? activityListType : undefined;
+			searchFilter(activityType);
+		}
+	}
+
 	function runFilterSearch() {
 		if (!validateAuditDateFilter()) {
 			return false;
+		}
+		window.activityFilterAppliedViaPopup = true;
+		if ($('#activityQuickSearch').length) {
+			$('#activityQuickSearch').val('');
+			if (typeof syncActivityQuickSearchActions === 'function') {
+				syncActivityQuickSearchActions();
+			}
 		}
 		if (typeof searchFilter === 'function') {
 			var activityType = (typeof activityListType !== 'undefined') ? activityListType : undefined;
@@ -732,22 +756,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		window.history.pushState({ path: newUrl }, '', newUrl);
 	}
 
-	function isActivityQuickSearchPattern(filled)
-	{
-		var cs = filled['checksheet_name'] || '';
-		var au = filled['auditor_name'] || '';
-		var tk = filled['ticket_no'] || '';
-
-		if (!cs || !au || cs !== au) {
-			return false;
-		}
-		if (/^\d+$/.test(cs)) {
-			return tk === cs;
-		}
-		return tk === '';
-	}
-
-	function shouldHideClearFilterForActivityQuickSearch(filledFields)
+	function shouldHideClearFilterForGeneralSearch(filledFields)
 	{
 		if (!$('#activityQuickSearch').length) {
 			return false;
@@ -755,40 +764,23 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		if (window.activityFilterAppliedViaPopup) {
 			return false;
 		}
-
-		var quickSearchFields = ['checksheet_name', 'auditor_name', 'ticket_no'];
-		var popupOnlyFields = ['main_answer', 'resource_name', 'unique_no', 'area', 'line', 'audit_from_date', 'audit_to_date'];
-		var statusField = 'filter_status';
-		var filled = {};
-		var i;
-
-		for (i = 0; i < filledFields.length; i++) {
-			filled[filledFields[i].name] = filledFields[i].value;
+		if (!getActivityGeneralSearchValue()) {
+			return false;
 		}
 
-		for (i = 0; i < popupOnlyFields.length; i++) {
-			if (filled[popupOnlyFields[i]]) {
+		var modalFilterFields = [
+			'checksheet_name', 'ticket_no', 'main_answer', 'auditor_name',
+			'resource_name', 'unique_no', 'area', 'line', 'audit_from_date', 'audit_to_date'
+		];
+		for (var i = 0; i < filledFields.length; i++) {
+			if (filledFields[i].name === 'filter_status' || filledFields[i].name === 'clearfilter') {
+				continue;
+			}
+			if (modalFilterFields.indexOf(filledFields[i].name) !== -1 && filledFields[i].value !== '') {
 				return false;
 			}
 		}
-
-		var nonStatusFields = filledFields.filter(function(item) {
-			return item.name !== statusField;
-		});
-
-		if (!nonStatusFields.length) {
-			return false;
-		}
-
-		var allQuickSearchFields = nonStatusFields.every(function(item) {
-			return quickSearchFields.indexOf(item.name) !== -1;
-		});
-
-		if (!allQuickSearchFields) {
-			return false;
-		}
-
-		return isActivityQuickSearchPattern(filled);
+		return true;
 	}
 
 	function hideClearButton(formDataArray)
@@ -805,7 +797,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			return;
 		}
 
-		if (shouldHideClearFilterForActivityQuickSearch(filledFields)) {
+		if (shouldHideClearFilterForGeneralSearch(filledFields)) {
 			$('#clear_filter').hide();
 			setClearFilterQueryParam(0);
 			return;

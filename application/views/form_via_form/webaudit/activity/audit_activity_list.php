@@ -1363,14 +1363,25 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	var activityListType = <?= (int)$activity_type ?>;
 
 	$(function(){
+		var gs = typeof getActivityGeneralSearchValue === 'function' ? getActivityGeneralSearchValue() : '';
+		if (!gs && typeof URLSearchParams !== 'undefined') {
+			gs = $.trim(new URLSearchParams(window.location.search).get('general_search') || '');
+			if (gs && $('#activityQuickSearch').length) {
+				$('#activityQuickSearch').val(gs);
+				syncActivityQuickSearchActions();
+			}
+		}
 		var formDataArray = $('#filter').serializeArray();
 		var hasFilledFilter = formDataArray.some(function(item) {
 			return item.value !== '' && item.name !== 'clearfilter';
 		});
-		if (hasFilledFilter) {
+		if (hasFilledFilter || gs) {
 			$('#clear_filter').show();
 		}
 		hideClearButton(formDataArray);
+		if (gs) {
+			searchFilter(activityListType);
+		}
 	});
 
 	$(document).on('click', '.status-filter-btn', function() {
@@ -1381,18 +1392,6 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	$(document).on('click', '#exampleModal .fm-search-btn', function() {
 		window.activityFilterAppliedViaPopup = true;
 	});
-
-	function applyActivityQuickSearch() {
-		window.activityFilterAppliedViaPopup = false;
-		var q = $.trim($('#activityQuickSearch').val());
-		var $filter = $('#filter');
-		if (!$filter.length) return;
-		$filter.find('[name="checksheet_name"]').val(q);
-		$filter.find('[name="auditor_name"]').val(q);
-		$filter.find('[name="ticket_no"]').val(/^\d+$/.test(q) ? q : '');
-		$('.loadMore').attr('rel', 0);
-		searchFilter(<?=$activity_type?>);
-	}
 
 	function syncActivityQuickSearchActions() {
 		var $wrap = $('.activity-quick-search');
@@ -1621,15 +1620,18 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		isLoading = true;
 		showShimmer(offset == 0 ? 4 : 2);
 
-		//@mitesh-04062024 - Bind filter data in URL
+		//@mitesh-04062024 - Bind filter data in URL (modal filter only; general_search is separate)
+		var generalSearch = typeof getActivityGeneralSearchValue === 'function' ? getActivityGeneralSearchValue() : '';
 		var formDataArray = $('#filter').serializeArray();
 		var formDataObject = {};
 		$.each(formDataArray, function(index, item) {
             formDataObject[item.name] = item.value;
         });
 
-		// Append query string @mitesh-04062024
 		var queryString = $.param(formDataObject);
+		if (generalSearch) {
+			queryString += (queryString ? '&' : '') + 'general_search=' + encodeURIComponent(generalSearch);
+		}
 		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
 		// Update the Browser URL
 		window.history.pushState({ path: newUrl }, '', newUrl);
@@ -1638,7 +1640,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		xhr = $.ajax({
 			type: 'POST',
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListFilter',
-			data:{offset:offset,activity_type:activity_type,filter:formDataObject,newUrl:newUrl},
+			data:{offset:offset,activity_type:activity_type,filter:formDataObject,general_search:generalSearch,newUrl:newUrl},
 			success:function(data){
 				$("#loading_ajax").hide();
 

@@ -149,17 +149,9 @@
     }
 
     $quickSearchValue = '';
-    if(isset($_GET['checksheet_name']) && $_GET['checksheet_name'] !== '')
+    if(isset($_GET['general_search']) && $_GET['general_search'] !== '')
     {
-        $quickSearchValue = $_GET['checksheet_name'];
-    }
-    elseif(isset($_GET['auditor_name']) && $_GET['auditor_name'] !== '')
-    {
-        $quickSearchValue = $_GET['auditor_name'];
-    }
-    elseif(isset($_GET['ticket_no']) && $_GET['ticket_no'] !== '')
-    {
-        $quickSearchValue = $_GET['ticket_no'];
+        $quickSearchValue = $_GET['general_search'];
     }
     ?>
     <div class="submission-tab-group">
