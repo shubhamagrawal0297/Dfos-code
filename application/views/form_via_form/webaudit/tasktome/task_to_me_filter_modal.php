@@ -1,6 +1,7 @@
 <?php
 $showLineFilter	= isset($showLineFilter) ? $showLineFilter : false;
 $showAuditDateFilter = isset($showAuditDateFilter) ? $showAuditDateFilter : false;
+$isDraftActivityList = isset($isDraftActivityList) ? $isDraftActivityList : false;
 
 if($showLineFilter)
 {
@@ -504,7 +505,8 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                         </div>
                         <?php } ?>
 
-                        <!-- Status — full width -->
+                        <?php if(!$isDraftActivityList){ ?>
+                        <!-- Status — full width (hidden on draft activity list) -->
                         <div class="fm-field fm-full">
                             <label class="fm-label">Status</label>
                             <div class="fm-input-wrap fm-select-wrap">
@@ -525,6 +527,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                 <?php } ?>
                             </div>
                         </div>
+                        <?php } ?>
 
                         <input type="hidden" name="clearfilter" value="1">
                     </div><!-- /.fm-grid -->
@@ -617,7 +620,8 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			return false;
 		}
 		if (typeof searchFilter === 'function') {
-			searchFilter();
+			var activityType = (typeof activityListType !== 'undefined') ? activityListType : undefined;
+			searchFilter(activityType);
 		}
 		return false;
 	}
@@ -668,7 +672,8 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			// Set value + notify Select2 to update its display
 			$("#filter [name='filter_status']").val($(this).data('value')).trigger('change');
 			$("#loading_ajax").show();
-			searchFilter();
+			var activityType = (typeof activityListType !== 'undefined') ? activityListType : undefined;
+			searchFilter(activityType);
 		});
 	});
 

@@ -533,7 +533,7 @@ class Form_audit_model extends CI_Model
         }
 
         /* Apply Advanced Filter */
-        $this->applyActivityAdvancedFilter($arg->filter_json);
+        $this->applyActivityAdvancedFilter($arg->filter_json, $arg->activity_type);
 
         $this->db->order_by("a.created_at", "desc");
 
@@ -549,19 +549,20 @@ class Form_audit_model extends CI_Model
 
         return $res->result();
     }
-    function applyActivityAdvancedFilter($filter_json)
+    function applyActivityAdvancedFilter($filter_json, $activity_type = null)
     {
         if (!$filter_json) return;
 
         $filter_json_ex = json_decode($filter_json);
         if (!$filter_json_ex) return;
 
-        /* ✅ Workflow Status Filter */
-        if (!empty($filter_json_ex->filter_status) 
+        /* ✅ Workflow Status Filter — not applied on draft list (activity_type 2) */
+        if ((int)$activity_type !== 2
+            && !empty($filter_json_ex->filter_status)
             && $filter_json_ex->filter_status != 4) {
 
             $this->db->having(
-                'audit_workflow_status', 
+                'audit_workflow_status',
                 (int)$filter_json_ex->filter_status
             );
         }

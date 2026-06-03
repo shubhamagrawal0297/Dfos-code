@@ -1249,7 +1249,7 @@
 					</svg>
 					Filter
 				</button>
-				<a href="<?=site_url().'admin/web/formviaform/main/auditedforms';?>" type="button" class="clear-filter-btn" id="clear_filter" style="display: none;">
+				<a href="<?=site_url().'admin/web/formviaform/main/auditedforms'.($activity_type == 2 ? '?is_draft=1' : '');?>" type="button" class="clear-filter-btn" id="clear_filter" style="display: none;">
 					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
 						<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
 					</svg>
@@ -1354,11 +1354,13 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
     'showResourceFilter' => true,
     'showAuditDateFilter' => true,
     'auditDateFilterLabel' => $auditDateFilterLabel,
+    'isDraftActivityList' => ($activity_type == 2),
     'dynamic_labels' => $dynamic_labels,
 ]);
 ?>
 
 <script>
+	var activityListType = <?= (int)$activity_type ?>;
 
 	$(function(){
 		var formDataArray = $('#filter').serializeArray();
@@ -1421,13 +1423,26 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	});
 
 	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
-	function searchFilter(activityType=3){
+	function searchFilter(activityType){
+		if (activityType === undefined || activityType === null || activityType === '') {
+			activityType = activityListType;
+		}
+		activityType = parseInt(activityType, 10);
 		var filter_search = $('.search_filter').val();//$('.search_filter').checked();
 		if(filter_search != undefined || filter_search != ''){
 			var offset = 0;
 		}
 		$('.loadMore').attr('rel',0)
 		formList(activityType);
+	}
+
+	function bindActivityListActions(activityType) {
+		activityType = parseInt(activityType, 10);
+		if (activityType === 1 || activityType === 3) {
+			cloneAudit();
+		} else if (activityType === 2) {
+			deleteDraft();
+		}
 	}
 
 	// ── Form name marquee (overflow only) ─────────────────────────────
@@ -1625,6 +1640,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListFilter',
 			data:{offset:offset,activity_type:activity_type,filter:formDataObject,newUrl:newUrl},
 			success:function(data){
+				$("#loading_ajax").hide();
 
 				// start@mitesh@28042025#filter_btn_ttm
 				makeFilterBtnActive();
@@ -1642,11 +1658,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 					});
 				});
 
-				if(activity_type == 1 || activity_type == 3){
-					cloneAudit();//Bind audit clone event @mitesh@26072024
-				}else if(activity_type == 2){
-					deleteDraft();//Bind delete draft event @mitesh@25072024
-				}
+				bindActivityListActions(activity_type);
 
 				$('.loadMore').attr('rel',data.offset);
 				if(!data.is_more_data){
@@ -1669,6 +1681,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 				hideClearButton(formDataArray);
 			},
 			error: function() {
+				$("#loading_ajax").hide();
 				removeShimmers();
 				isLoading = false;
 			}
@@ -1683,7 +1696,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		var observer = new IntersectionObserver(function(entries) {
 			entries.forEach(function(entry) {
 				if (entry.isIntersecting && hasMoreData && !isLoading) {
-					formList(<?=$activity_type?>);
+					formList(activityListType);
 				}
 			});
 		}, { rootMargin: '300px 0px' });
@@ -1696,69 +1709,55 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
             var filter_status = $('.search_filter').val();
             if(filter_status == 2){
-                searchFilter();
+                searchFilter(activityListType);
 				$('.search_filter').val(filter_status).trigger('change');
             }
         }
 	});
 
-	<?php
-	if($activity_type == 1 || $activity_type == 3)
+	function cloneAudit()
 	{
-		?>
-		function cloneAudit()
-		{
-			$('.clone-icon-btn').unbind('click');
-			$('.clone-icon-btn').on('click', function(e) {
-				e.stopPropagation(); // Prevent the click event from propagating to the parent div
-				//window.open($(this).attr("href"), '_blank');
-			});
-		}
-		$(function(){
-			cloneAudit();
+		$('.clone-icon-btn').unbind('click');
+		$('.clone-icon-btn').on('click', function(e) {
+			e.stopPropagation();
 		});
-		<?php
 	}
-	else if($activity_type == 2)
+
+	function deleteDraft()
 	{
-	?>
-		function deleteDraft()
-		{
-			$('.delete-draft-btn').unbind('click');
-			$('.delete-draft-btn').on('click', function(e) {
-				e.stopPropagation(); // Prevent the click event from propagating to the parent div
-				let auditId = $(this).data('audit-id');
-				Swal.fire({
-					title: 'Delete this draft?',
-					html: '<p class="dfos-delete-content">This action cannot be undone.<br>The draft will be permanently removed.</p>',
-					icon: 'warning',
-					showCancelButton: true,
-					confirmButtonText: 'Yes, Delete it',
-					cancelButtonText: 'No, Keep the Draft',
-					allowOutsideClick: false,
-					reverseButtons: true,
-					buttonsStyling: false,
-					customClass: {
-						popup:         'dfos-delete-popup',
-						title:         'dfos-delete-title',
-						icon:          'dfos-delete-icon',
-						actions:       'dfos-delete-actions',
-						confirmButton: 'dfos-delete-confirm-btn',
-						cancelButton:  'dfos-delete-cancel-btn',
-					},
-					}).then((result) => {
-						if (result.isConfirmed) {
-							window.location.href=`<?=site_url();?>admin/web/formviaform/main/delete_draft/${auditId}`;
-						}
-					});
+		$('.delete-draft-btn').unbind('click');
+		$('.delete-draft-btn').on('click', function(e) {
+			e.stopPropagation();
+			let auditId = $(this).data('audit-id');
+			Swal.fire({
+				title: 'Delete this draft?',
+				html: '<p class="dfos-delete-content">This action cannot be undone.<br>The draft will be permanently removed.</p>',
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonText: 'Yes, Delete it',
+				cancelButtonText: 'No, Keep the Draft',
+				allowOutsideClick: false,
+				reverseButtons: true,
+				buttonsStyling: false,
+				customClass: {
+					popup:         'dfos-delete-popup',
+					title:         'dfos-delete-title',
+					icon:          'dfos-delete-icon',
+					actions:       'dfos-delete-actions',
+					confirmButton: 'dfos-delete-confirm-btn',
+					cancelButton:  'dfos-delete-cancel-btn',
+				},
+			}).then((result) => {
+				if (result.isConfirmed) {
+					window.location.href=`<?=site_url();?>admin/web/formviaform/main/delete_draft/${auditId}`;
+				}
 			});
-		}
-		$(function(){
-				deleteDraft();
 		});
-	<?php
 	}
-	?>
+
+	$(function(){
+		bindActivityListActions(activityListType);
+	});
 </script>
 <script>
 	// #@mitesh@07102025#ActivityScreenTableView
