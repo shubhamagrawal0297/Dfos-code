@@ -253,13 +253,22 @@ $auditQRcode = "";
             gap: 16px;
             background: #FAFAFA;
         }
+        .qr-code-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
         .qr-panel-label {
             font-size: 11px;
             font-weight: 700;
             color: #9CA3AF;
             text-transform: uppercase;
             letter-spacing: 0.07em;
-            align-self: flex-start;
+            text-align: center;
+            width: 100%;
+            margin: 0;
         }
         .qr-code-wrap {
             background: #ffffff;
@@ -416,15 +425,16 @@ $auditQRcode = "";
 
             <!-- Right: QR code + timestamp -->
             <div class="qr-right-panel">
-                <p class="qr-panel-label">QR Code</p>
-
-                <div class="qr-code-wrap">
-                    <img
-                        src="<?= $auditQRcode; ?>"
-                        title="Click here to preview"
-                        class="cursor_pointer"
-                        onclick="showAuditQRcode('<?= $auditValue->fvf_main_audit_id; ?>')"
-                    >
+                <div class="qr-code-stack">
+                    <p class="qr-panel-label">QR Code</p>
+                    <div class="qr-code-wrap">
+                        <img
+                            src="<?= $auditQRcode; ?>"
+                            title="Click here to preview"
+                            class="cursor_pointer"
+                            onclick="showAuditQRcode('<?= $auditValue->fvf_main_audit_id; ?>')"
+                        >
+                    </div>
                 </div>
 
                 <?php
