@@ -328,12 +328,18 @@
         flex-direction: column;
         flex: 1 1 auto;
     }
-    .nc_list .card-body-row {
+    .nc_list .card-fixed-top-row {
+        flex: 0 0 auto;
+    }
+    .nc_list .card-body-row:not(.card-body-row--dynamic) {
         flex: 1 1 auto;
+    }
+    .nc_list .card-body-row--dynamic {
+        flex: 0 0 auto;
     }
     .nc_list .card-footer-bar {
         margin-top: auto;
-        padding-top: 14px;
+        padding-top: 16px;
     }
     .nc_list > .shimmer-card-col .shimmer-card {
         flex: 1 1 auto;
@@ -346,10 +352,21 @@
         background: #ffffff;
         border-radius: 14px;
         border: 1px solid #E9EAEC;
+        border-left-width: 4px;
+        border-left-color: #F59E0B;
         box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
         overflow: hidden;
         transition: box-shadow 0.22s ease, transform 0.22s ease;
         margin-bottom: 0;
+    }
+    .submission-card.is-completed {
+        border-left-color: #10B981;
+    }
+    .submission-card.is-draft {
+        border-left-color: #10B981;
+    }
+    .submission-card.card-custom-color {
+        border-left-color: var(--card-accent-color, #10B981);
     }
     .submission-card:hover {
         box-shadow: 0 4px 16px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
@@ -377,10 +394,13 @@
         flex-direction: column;
         flex: 1 1 auto;
         min-height: 100%;
-        padding: 22px 20px 20px;
+        padding: 18px;
     }
     .submission-card.is-draft .card-inner {
         background: #F0FDF4;
+    }
+    .submission-card.is-completed .card-inner {
+        background: #ffffff;
     }
     /* Header row */
     .card-header-row {
@@ -388,7 +408,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 16px;
+        margin-bottom: 8px;
         padding-bottom: 0;
     }
     .card-header-row .card-title-marquee {
@@ -424,10 +444,10 @@
         background: linear-gradient(to left, #F0FDF4 15%, rgba(240,253,244,0));
     }
     .submission-card.card-custom-color .card-title-marquee::before {
-        background: linear-gradient(to right, #F0FDF4 15%, rgba(240,253,244,0));
+        background: linear-gradient(to right, #ffffff 15%, rgba(255,255,255,0));
     }
     .submission-card.card-custom-color .card-title-marquee::after {
-        background: linear-gradient(to left, #F0FDF4 15%, rgba(240,253,244,0));
+        background: linear-gradient(to left, #ffffff 15%, rgba(255,255,255,0));
     }
     .card-header-row .card-title-marquee.is-overflow::before,
     .card-header-row .card-title-marquee.is-overflow::after {
@@ -471,12 +491,12 @@
     .card-title-stack .card-score-badge,
     .card-inner > .card-score-badge {
         display: inline-block;
-        margin: -8px 0 12px;
+        margin: 0 0 8px;
     }
-    /* Body: fields + QR */
+    /* Body: stacked fields + QR */
     .card-body-row {
         display: flex;
-        align-items: stretch;
+        align-items: flex-start;
         gap: 16px;
         margin-bottom: 0;
         flex: 1 1 auto;
@@ -489,30 +509,108 @@
         gap: 0;
         min-height: auto;
     }
-    .card-fixed-fields {
+    .card-fields-stack {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        flex-shrink: 0;
+        gap: 14px;
+        width: 100%;
     }
-    .card-dynamic-bottom {
+    .card-fixed-top-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    .card-fixed-top-row--qr-only {
+        justify-content: flex-end;
+    }
+    .card-fixed-top-row--before-footer {
+        padding-bottom: 16px;
+    }
+    .card-fixed-top {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        margin-top: auto;
-        padding-top: 14px;
-        border-top: 1px solid #F3F4F6;
-        flex-shrink: 0;
-        min-height: auto;
+        flex: 1;
+        min-width: 0;
     }
-    .card-dynamic-bottom:empty {
-        display: none;
-        padding: 0;
-        border: none;
+    .card-fixed-fields-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .card-meta-inner-divider {
+        height: 1px;
+        background: #E5E7EB;
+        margin: 14px 0;
+    }
+    .card-body-row--dynamic {
+        margin-top: 16px;
+        padding: 14px 0 16px;
+        border-top: 1px solid #E5E7EB;
+        flex: 0 0 auto;
+    }
+    .card-fields-stack--dynamic {
+        width: 100%;
+    }
+    .card-fields-stack--dynamic > .card-stack-field:last-child,
+    .card-fields-stack--dynamic > .card-dynamic-answers-wrap:last-child {
+        margin-bottom: 0;
+    }
+    .card-stack-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+    .card-stack-field .meta-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #B45309;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        line-height: 1.35;
+    }
+    .submission-card.is-completed .card-stack-field .meta-label {
+        color: #059669;
+    }
+    .submission-card.is-draft .card-stack-field .meta-label {
+        color: #059669;
+    }
+    .submission-card.card-custom-color .card-stack-field .meta-label {
+        color: var(--card-accent-color, #059669);
+    }
+    .card-stack-field .meta-value {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+    .card-stack-field .meta-value.mono {
+        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+        font-size: 12.5px;
+        color: #374151;
+    }
+    .card-stack-field .meta-value pre {
+        margin: 0;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        color: inherit;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    .card-stack-field .meta-value--images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
     }
     .card-body-qr {
         flex-shrink: 0;
-        padding-top: 2px;
+        padding-top: 0;
+        align-self: flex-start;
+        margin-left: auto;
     }
     .card-qr-link {
         display: block;
@@ -520,215 +618,60 @@
     }
     .card-qr-link img {
         display: block;
+        width: 80px;
+        height: 80px;
         border: 1px solid #E5E7EB;
         border-radius: 8px;
         background: #fff;
     }
-    /* Field rows — reference style */
-    .card-field-row {
-        display: grid;
-        grid-template-columns: 16px minmax(80px, 38%) 1fr;
-        align-items: baseline;
-        gap: 8px 10px;
-        min-height: 22px;
-        padding: 1px 0;
-    }
-    .card-field-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 16px;
-        height: 16px;
-        color: #9CA3AF;
-        flex-shrink: 0;
-    }
-    .card-field-label {
-        font-size: 12px;
-        font-weight: 500;
-        color: #6B7280;
-        line-height: 1.35;
-    }
-    .card-field-value {
-        font-size: 12.5px;
-        font-weight: 600;
-        color: #1E3A5F;
-        text-align: right;
-        line-height: 1.35;
-        word-break: break-word;
-        display: inline-flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 4px;
-        min-width: 0;
-    }
-    .card-field-value.mono {
-        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
-        font-size: 12px;
-    }
-    .card-field-value pre {
-        margin: 0;
-        font-family: inherit;
-        font-size: inherit;
-        color: inherit;
-        display: inline;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 100%;
-    }
-    /* Dynamic answer rows — label row + answer row with aligned icons */
-    .card-dynamic-answers-panel .card-field-row--dynamic:not(.card-field-row--images) {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 14px 0;
-        border-bottom: 1px solid #F3F4F6;
-        flex-shrink: 0;
-        min-height: auto;
-        width: 100%;
-    }
-    .card-dynamic-answers-panel .card-field-row--dynamic:not(.card-field-row--images):last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-    .card-dynamic-answers-panel .card-field-row--dynamic:not(.card-field-row--images):first-child {
-        padding-top: 0;
-    }
-    .card-answer-label-row,
-    .card-answer-value-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        min-width: 0;
-    }
-    .card-answer-label-row + .card-answer-value-row {
-        margin-top: 10px;
-    }
-    .card-answer-value-row {
-        align-items: flex-start;
-    }
-    .card-answer-label-row .card-field-icon,
-    .card-answer-value-row .card-field-icon {
-        flex: 0 0 16px;
-        width: 16px;
-        height: 16px;
-        margin-top: 0;
-        align-self: center;
-    }
-    .card-answer-value-row .card-field-icon {
-        align-self: flex-start;
-        margin-top: 2px;
-    }
-    .card-answer-label-row .card-field-label {
-        flex: 1;
-        min-width: 0;
-        font-weight: 600;
-        color: #64748B;
-        line-height: 1.45;
-        font-size: 12.5px;
-        letter-spacing: 0.01em;
-    }
-    .card-answer-value-row .card-field-value {
-        flex: 1;
-        min-width: 0;
-        display: block;
-        text-align: left;
-        font-weight: 400;
-        line-height: 1.6;
-        color: #1E3A5F;
-        width: auto;
-        font-size: 13px;
-    }
-    .card-answer-value-row .card-field-value pre {
-        display: block;
-        white-space: pre-wrap;
-        overflow: visible;
-        text-overflow: unset;
-        word-break: break-word;
-        overflow-wrap: anywhere;
-        max-width: 100%;
-        margin: 0;
-        font-family: inherit;
-        font-size: inherit;
-        font-weight: 400;
-        color: inherit;
-    }
-    .card-dynamic-answers-panel .card-field-row--answer-only:not(.card-field-row--images) {
-        padding: 8px 0;
-        gap: 0;
-    }
-    .card-dynamic-answers-panel .card-field-row--images {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 14px 0;
-        border-bottom: 1px solid #F3F4F6;
-        flex-shrink: 0;
-    }
-    .card-dynamic-answers-panel .card-field-row--images .card-answer-label-row + .card-answer-value-row {
-        margin-top: 10px;
-    }
-    .card-dynamic-answers-panel .card-field-row--images .card-answer-value-row {
-        align-items: flex-start;
-    }
-    .card-dynamic-answers-panel .card-field-row--images .card-field-value--images {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        justify-content: flex-start;
-        flex: 1;
-        min-width: 0;
-    }
-    /* Dynamic answers collapse */
+    /* Dynamic answers collapse — height-based (~6 answer lines), toggled in JS */
     .card-dynamic-answers-wrap {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 8px;
         width: 100%;
-        margin-bottom: 2px;
         flex-shrink: 0;
         min-height: auto;
     }
     .card-dynamic-answers-panel {
         display: flex;
         flex-direction: column;
-        gap: 0;
+        gap: 14px;
         width: 100%;
         flex-shrink: 0;
         min-height: auto;
     }
-    .card-dynamic-answers-panel.is-collapsed {
-        max-height: 96px;
+    .card-dynamic-answers-panel.is-collapsible.is-collapsed {
+        max-height: var(--card-answers-collapsed-max, 142px);
         overflow: hidden;
         position: relative;
     }
-    .card-dynamic-answers-panel.is-collapsed .card-field-row--dynamic {
+    .card-dynamic-answers-panel.is-collapsible.is-collapsed .card-stack-field {
         flex-shrink: 0;
     }
-    .card-dynamic-answers-panel.is-expanded {
+    .card-dynamic-answers-panel.is-collapsible.is-expanded {
         max-height: none;
         overflow: visible;
     }
-    .card-dynamic-answers-panel.is-collapsed::after {
+    .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
         content: '';
         position: absolute;
         left: 0;
         right: 0;
         bottom: 0;
-        height: 16px;
-        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.95));
+        height: 24px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.96));
         pointer-events: none;
     }
-    .submission-card.is-draft .card-dynamic-answers-panel.is-collapsed::after,
-    .submission-card.card-custom-color .card-dynamic-answers-panel.is-collapsed::after {
-        background: linear-gradient(to bottom, rgba(240,253,244,0), rgba(240,253,244,0.95));
+    .submission-card.is-draft .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
+        background: linear-gradient(to bottom, rgba(240,253,244,0), rgba(240,253,244,0.96));
+    }
+    .submission-card.card-custom-color .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.96));
     }
     .card-view-more-btn {
         align-self: flex-start;
-        display: inline-flex;
+        display: none;
         align-items: center;
         gap: 4px;
         padding: 0;
@@ -739,6 +682,9 @@
         font-weight: 600;
         cursor: pointer;
         line-height: 1.4;
+    }
+    .card-dynamic-answers-wrap.is-collapsible .card-view-more-btn {
+        display: inline-flex;
     }
     .card-view-more-btn:hover {
         color: #1D4ED8;
@@ -763,43 +709,76 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding-top: 14px;
-        margin-top: 16px;
-        border-top: 1px solid #F3F4F6;
+        padding-top: 16px;
+        margin-top: auto;
+        border-top: 1px solid #E5E7EB;
         flex-shrink: 0;
     }
-    .card-view-details-link {
-        display: inline-flex;
-        align-items: center;
+    .card-fixed-top-row--before-footer + .card-footer-bar,
+    .card-body-row--dynamic + .card-footer-bar {
+        padding-top: 16px;
+    }
+    .card-meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 20px;
+    }
+    .card-meta-item {
+        display: flex;
+        flex-direction: column;
         gap: 4px;
-        font-size: 13px;
+        min-width: 0;
+    }
+    .card-meta-item .meta-label {
+        font-size: 10.5px;
         font-weight: 600;
-        color: #2563EB;
-        text-decoration: none;
+        color: #B45309;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        line-height: 1.35;
+    }
+    .submission-card.is-completed .card-meta-item .meta-label {
+        color: #059669;
+    }
+    .submission-card.is-draft .card-meta-item .meta-label {
+        color: #059669;
+    }
+    .submission-card.card-custom-color .card-meta-item .meta-label {
+        color: var(--card-accent-color, #059669);
+    }
+    .card-meta-item .meta-value {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+    .card-footer-bar > .card-action-btn {
+        flex-shrink: 0;
         white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .card-view-details-link:hover {
-        color: #1D4ED8;
-        text-decoration: none;
-    }
-    .card-view-details-link svg {
-        flex-shrink: 0;
     }
     .card-form-icon {
         width: 30px;
         height: 30px;
-        background: #EEF2FF;
         border-radius: 7px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: #4F46E5;
         flex-shrink: 0;
+        background: #FEF3C7;
+        color: #D97706;
+    }
+    .submission-card.is-completed .card-form-icon {
+        background: #D1FAE5;
+        color: #059669;
     }
     .submission-card.is-draft .card-form-icon {
         background: #D1FAE5;
         color: #065F46;
+    }
+    .submission-card.card-custom-color .card-form-icon {
+        background: color-mix(in srgb, var(--card-accent-color) 22%, #ffffff);
+        color: var(--card-accent-color, #059669);
     }
     .card-title {
         font-size: 14.5px;
@@ -834,16 +813,88 @@
     .badge-pending .badge-dot { background: #F59E0B; }
     .badge-completed { background: #D1FAE5; color: #065F46; }
     .badge-completed .badge-dot { background: #10B981; }
-    .card-ticket {
+    .card-ticket-duration-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 6px;
+    }
+    .card-ticket-col {
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .card-ticket-id {
+        font-size: 12.5px;
         color: #6B7280;
         font-weight: 600;
         letter-spacing: 0.02em;
-        margin-top: 4px;
-        padding-left: 0;
+    }
+    .card-duration-col {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex: 0 0 auto;
+        max-width: 58%;
+        min-width: 0;
+        flex-wrap: nowrap;
+    }
+    .card-duration-col .card-ticket-id {
+        white-space: nowrap;
+        margin: 0;
+        flex-shrink: 0;
+    }
+    .card-duration-value {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1E3A5F;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        line-height: 1.35;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin: 0;
+    }
+    .card-label-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+    .card-field-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        color: #B45309;
+    }
+    .submission-card.is-completed .card-field-icon,
+    .submission-card.is-completed .card-stack-field .card-field-icon,
+    .submission-card.is-completed .card-meta-item .card-field-icon {
+        color: #059669;
+    }
+    .submission-card.is-draft .card-field-icon,
+    .submission-card.is-draft .card-stack-field .card-field-icon,
+    .submission-card.is-draft .card-meta-item .card-field-icon {
+        color: #059669;
+    }
+    .submission-card.card-custom-color .card-field-icon,
+    .submission-card.card-custom-color .card-stack-field .card-field-icon,
+    .submission-card.card-custom-color .card-meta-item .card-field-icon {
+        color: var(--card-accent-color, #059669);
+    }
+    .card-field-icon--ticket {
+        color: #9CA3AF;
+    }
+    .card-stack-field--value-only .card-label-row:empty {
+        display: none;
     }
     .copy-audit-id-btn {
         display: inline-flex;
@@ -903,10 +954,10 @@
     }
     .card-divider {
         height: 1px;
-        background: #F3F4F6;
-        margin: 10px 0;
+        background: #FCD34D;
+        margin: 12px 0 14px;
     }
-    /* Pending cards — amber/yellow divider below header */
+    /* Pending cards — amber divider below header */
     .submission-card:not(.is-completed):not(.is-draft):not(.card-custom-color) .card-divider {
         background: #FCD34D;
     }
@@ -917,34 +968,6 @@
     /* Draft cards — green divider */
     .submission-card.is-draft .card-divider {
         background: #A7F3D0;
-    }
-    .card-meta-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px 20px;
-        margin-bottom: 12px;
-    }
-    .card-meta-item {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-    .meta-label {
-        font-size: 10.5px;
-        font-weight: 600;
-        color: #9CA3AF;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-    }
-    .meta-value {
-        font-size: 13px;
-        font-weight: 500;
-        color: #1F2937;
-    }
-    .meta-value.mono {
-        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
-        font-size: 12.5px;
-        color: #374151;
     }
     .card-footer-row {
         display: flex;
@@ -1097,10 +1120,11 @@
         background: #ffffff;
         border-radius: 14px;
         border: 1px solid #EEEFF1;
+        border-left: 4px solid #EEEFF1;
         box-shadow: 0 1px 4px rgba(0,0,0,0.04);
         overflow: hidden;
         margin-bottom: 0;
-        padding: 22px 20px 20px;
+        padding: 18px;
     }
     .shimmer-card::before {
         content: '';
@@ -1121,7 +1145,7 @@
     .sh-icon  { width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0; }
     .sh-title { height: 15px; flex: 1; border-radius: 4px; }
     .sh-badge { height: 22px; width: 78px; border-radius: 20px; flex-shrink: 0; }
-    .sh-ticket { height: 11px; width: 55px; border-radius: 4px; margin: 4px 0 0 38px; }
+    .sh-ticket { height: 11px; width: 55px; border-radius: 4px; margin: 6px 0 0 0; }
     .sh-divider { height: 1px; background: #F3F4F6; margin: 10px 0; }
     .sh-meta  { height: 34px; border-radius: 6px; }
     .sh-fixed { height: 72px; width: 140px; border-radius: 6px; flex-shrink: 0; }
@@ -1133,21 +1157,22 @@
     .dt-more-container { display: none !important; }
 
     /* ── Custom-color card variant (process_cate_auditcolor) ── */
-    /* Replace the heavy full-background color with a faint tint;
-       the left accent strip still carries the full saturated color. */
+    /* Card stays white; accent color shows on icon, strip, border, and labels. */
     .submission-card.card-custom-color {
-        background-color: #F0FDF4 !important;
-        border: 1px solid #A7F3D0 !important;
-        box-shadow: 0 1px 4px rgba(16,185,129,0.10), 0 4px 16px rgba(16,185,129,0.06) !important;
+        background-color: #ffffff !important;
+        border: 1px solid #E9EAEC !important;
+        border-left-width: 4px !important;
+        border-left-color: var(--card-accent-color, #10B981) !important;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04) !important;
     }
     .submission-card.card-custom-color .card-inner {
-        background: #F0FDF4 !important;
+        background: #ffffff !important;
     }
     .submission-card.card-custom-color .card-status-strip {
-        background: var(--card-accent-color, linear-gradient(90deg,#059669,#34D399)) !important;
+        background: var(--card-accent-color, #10B981) !important;
     }
     .submission-card.card-custom-color .card-divider {
-        background: #A7F3D0 !important;
+        background: color-mix(in srgb, var(--card-accent-color) 45%, #ffffff) !important;
     }
     @media (max-width: 520px) {
         .card-body-row {
@@ -1160,7 +1185,7 @@
             flex-direction: column;
             align-items: stretch;
         }
-        .card-view-details-link {
+        .card-footer-bar > .card-action-btn {
             align-self: flex-end;
         }
     }
@@ -1416,24 +1441,52 @@
 		clearTimeout(cardTitleMarqueeResizeTimer);
 		cardTitleMarqueeResizeTimer = setTimeout(function() {
 			refreshCardTitleMarquee();
+			refreshCardDynamicAnswersCollapse();
 		}, 150);
 	});
 	$(function() {
 		requestAnimationFrame(function() {
-			requestAnimationFrame(function() { refreshCardTitleMarquee(); });
+			requestAnimationFrame(function() {
+				refreshCardTitleMarquee();
+				refreshCardDynamicAnswersCollapse();
+			});
 		});
 	});
 	// ─────────────────────────────────────────────────────────────────
 
-	// ── Dynamic answers collapse ──────────────────────────────────────
+	// ── Dynamic answers collapse (~6 lines visible, then View more) ───
+	var CARD_ANSWER_COLLAPSED_MAX_PX = 142;
+
+	function refreshCardDynamicAnswersCollapse(scope) {
+		var root = scope || document;
+		root.querySelectorAll('.card-dynamic-answers-wrap').forEach(function(wrap) {
+			var panel = wrap.querySelector('.card-dynamic-answers-panel');
+			var btn = wrap.querySelector('.card-view-more-btn');
+			if (!panel || !btn) return;
+
+			panel.classList.remove('is-collapsible', 'is-collapsed', 'is-expanded');
+			wrap.classList.remove('is-collapsible', 'is-expanded');
+			btn.hidden = true;
+			btn.textContent = 'View more';
+
+			var fullHeight = panel.scrollHeight;
+			if (fullHeight > CARD_ANSWER_COLLAPSED_MAX_PX) {
+				wrap.classList.add('is-collapsible');
+				panel.classList.add('is-collapsible', 'is-collapsed');
+				btn.hidden = false;
+			}
+		});
+	}
+
 	function toggleCardDynamicAnswers(btn, e) {
 		if (e) {
 			e.preventDefault();
 			e.stopPropagation();
 		}
 		var wrap = btn.closest('.card-dynamic-answers-wrap');
-		if (!wrap) return false;
+		if (!wrap || !wrap.classList.contains('is-collapsible')) return false;
 		var panel = wrap.querySelector('.card-dynamic-answers-panel');
+		if (!panel) return false;
 		var isCollapsed = panel.classList.contains('is-collapsed');
 		if (isCollapsed) {
 			panel.classList.remove('is-collapsed');
@@ -1484,19 +1537,27 @@
 	function _shimmerCardHTML() {
 		return '<div class="col-md-6 shimmer-card-col">'
 			+ '<div class="shimmer-card">'
-			+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">'
+			+   '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
+			+     '<div class="sh sh-icon"></div>'
 			+     '<div class="sh sh-title" style="flex:1;height:16px;"></div>'
 			+     '<div class="sh sh-badge"></div>'
 			+   '</div>'
+			+   '<div class="sh sh-ticket"></div>'
+			+   '<div class="sh-divider"></div>'
 			+   '<div style="display:flex;gap:14px;">'
-			+     '<div style="flex:1;display:flex;flex-direction:column;gap:8px;">'
-			+       '<div class="sh sh-meta" style="height:16px;"></div>'
-			+       '<div class="sh sh-meta" style="height:16px;"></div>'
-			+       '<div class="sh sh-meta" style="height:16px;"></div>'
+			+     '<div style="flex:1;display:flex;flex-direction:column;gap:14px;">'
+			+       '<div class="sh sh-meta"></div>'
+			+       '<div class="sh sh-meta"></div>'
+			+       '<div class="sh sh-meta"></div>'
+			+       '<div class="sh sh-meta"></div>'
 			+     '</div>'
-			+     '<div class="sh" style="width:72px;height:72px;border-radius:8px;"></div>'
+			+     '<div class="sh" style="width:80px;height:80px;border-radius:8px;flex-shrink:0;"></div>'
 			+   '</div>'
-			+   '<div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid #F3F4F6;">'
+			+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #E5E7EB;">'
+			+     '<div class="sh sh-meta"></div>'
+			+     '<div class="sh sh-meta"></div>'
+			+   '</div>'
+			+   '<div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid #E5E7EB;">'
 			+     '<div class="sh sh-btn"></div>'
 			+     '<div class="sh" style="width:90px;height:14px;border-radius:4px;"></div>'
 			+   '</div>'
@@ -1563,7 +1624,9 @@
 				document.querySelector('.nc_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
 				requestAnimationFrame(function() {
 					requestAnimationFrame(function() {
-						refreshCardTitleMarquee(document.querySelector('.nc_list'));
+						var listRoot = document.querySelector('.nc_list');
+						refreshCardTitleMarquee(listRoot);
+						refreshCardDynamicAnswersCollapse(listRoot);
 					});
 				});
 
