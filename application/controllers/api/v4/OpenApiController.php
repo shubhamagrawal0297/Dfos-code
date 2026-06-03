@@ -195,6 +195,90 @@ class OpenApiController extends REST_Controller
         }
     }
     // end@Nilesh
+
+        // @Nilesh@28052026##machine production data api
+    public function machineProductionData_get(){
+        try {
+
+            $machine_id = $this->input->get("machine_id");
+            $fromdate = $this->input->get("fromdate");
+            $todate = $this->input->get("todate");
+
+            if(empty($machine_id)){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Machine id is required'
+                ];
+                $this->response($response, 400);
+            }
+
+            if($fromdate && $todate){
+                $fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
+            }else{
+                $fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
+            }
+
+            $get_tablename = $this->getMachineTableName($machine_id);
+            if(empty($get_tablename)){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Oee Partitioned Data table not found for this machine'
+                ];
+                $this->response($response, 404);
+            }
+
+            // database query to get machine production data
+            $rejectionSql = "SELECT dt.resource_id, dt.model_id, SUM(dt.rejection_quantity) AS rejection_quantity, SUM(dt.rejection_weight) AS rejection_weight, GROUP_CONCAT(DISTINCT rm.reason) AS rejection_reason, GROUP_CONCAT(DISTINCT sm.master_name) AS station_master, SUM(CASE WHEN dt.reason_id = 123456 THEN dt.rejection_quantity ELSE 0 END) AS rework_trial_qty FROM tbl_up_down_time_reason dt LEFT JOIN tbl_reason_master rm ON rm.id = dt.reason_id LEFT JOIN tbl_station_master sm ON sm.id = dt.station_master_id WHERE dt.deleted_at = '0000-00-00 00:00:00' AND dt.resource_id = ".$machine_id." AND dt.reason_date BETWEEN '".$fromdate."' AND '".$todate."' GROUP BY dt.resource_id, dt.model_id";
+
+            $sql = "SELECT p.machine_id, p.machine_name, p.model_id, IF(p.model_name IS NULL OR p.model_name = '', 'No Plan', p.model_name) AS model_name, SUM(p.actual_production) AS actual_production, SUM(p.plan_production) AS plan_production, SUM(p.downtime) AS downtime, MIN(p.starttime_working) AS fromdate, MAX(p.endtime_working) AS todate, COALESCE(r.rejection_quantity, 0) AS rejection_qty, COALESCE(r.rejection_weight, 0) AS rejection_weight, COALESCE(r.rejection_reason, '') AS rejection_reason, COALESCE(r.station_master, '') AS station_master, COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty FROM ".$get_tablename." p LEFT JOIN (".$rejectionSql.") AS r ON r.resource_id = p.machine_id AND r.model_id = p.model_id WHERE p.machine_id = ".$machine_id." AND p.shift_date BETWEEN '".$fromdate."' AND '".$todate."' GROUP BY p.model_id";
+
+            $result = $this->db->query($sql)->result() ?? array();
+            // echo $this->db->last_query();exit;
+            if(empty($result)) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No production data found for the specified machine and date range'
+                ];
+                $this->response($response, 404);
+            }
+
+            $total_sql = "SELECT machine_id, machine_name, GROUP_CONCAT(DISTINCT model_id ORDER BY model_id SEPARATOR ',') AS model_id, GROUP_CONCAT(DISTINCT model_name ORDER BY model_name SEPARATOR ',') AS model_name, SUM(actual_production) AS actual_production, SUM(plan_production) AS plan_production, SUM(downtime) AS downtime, MIN(fromdate) AS fromdate, MAX(todate) AS todate, SUM(rejection_qty) AS rejection_qty, SUM(rejection_weight) AS rejection_weight, GROUP_CONCAT(DISTINCT rejection_reason SEPARATOR ',') AS rejection_reason, GROUP_CONCAT(DISTINCT station_master SEPARATOR ',') AS station_master, SUM(rework_trial_qty) AS rework_trial_qty FROM (SELECT p.machine_id, p.machine_name, p.model_id, IF(p.model_name IS NULL OR p.model_name = '', 'No Plan', p.model_name) AS model_name, SUM(p.actual_production) AS actual_production, SUM(p.plan_production) AS plan_production, SUM(p.downtime) AS downtime, MIN(p.starttime_working) AS fromdate, MAX(p.endtime_working) AS todate, COALESCE(r.rejection_quantity, 0) AS rejection_qty, COALESCE(r.rejection_weight, 0) AS rejection_weight, COALESCE(r.rejection_reason, '') AS rejection_reason, COALESCE(r.station_master, '') AS station_master, COALESCE(r.rework_trial_qty, 0) AS rework_trial_qty FROM ".$get_tablename." p LEFT JOIN (".$rejectionSql.") AS r ON r.resource_id = p.machine_id AND r.model_id = p.model_id WHERE p.machine_id = ".$machine_id." AND p.shift_date BETWEEN '".$fromdate."' AND '".$todate."' GROUP BY p.model_id) AS total_data GROUP BY machine_id, machine_name";
+
+            $total_results = $this->db->query($total_sql)->row() ?? array();
+
+            $data = ['result' => $result,'total_results'=>$total_results];
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Listed successfully',
+                'Root'=> $data
+            ];
+            $this->response($response, 200);
+        }catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
+    // @Nilesh@28052026##function to get machine table name
+    private function getMachineTableName($machine_id){
+        $tablename = "";
+        $checkTableExists = $this->db->query("SELECT la.location_id,la.location_name,md.module_id,md.company_id,CONCAT('tbl_oee_partitioned_',md.module_id) AS partitioned_table FROM machine_maps m JOIN modules AS md ON md.module_id = m.module_id JOIN locations AS la ON m.location_id = la.location_id WHERE m.location_id = ".$machine_id." AND md.module_status = 0 AND md.module_type = 'things_connect_performance' AND m.deleted_at = '0000-00-00 00:00:00'  ORDER BY m.machine_order ASC")->result() ?? "";
+        // echo $this->db->last_query();exit;
+        if(!empty($checkTableExists)){
+            foreach ($checkTableExists as $tkey => $tvalue) {
+                if($this->db->table_exists($tvalue->partitioned_table)){
+                    $tablename = $tvalue->partitioned_table;
+                    break;  
+                }
+            }
+        }
+        return $tablename;
+    }
     
 }
 ?>
