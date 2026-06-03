@@ -221,7 +221,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_main_field_id_repeatqn = $fvf_main_field_id;
             $pqcs_id = trim($this->input->get("pqcs_id"));//@mitesh@30052026#PassPQCSIDINAPI
             $schedule_id = trim($this->input->get("schedule_id"));//@mitesh@30052026#PassScheduleIDINAPI
-
+            $audit_id = trim($this->input->get("audit_id"));//@mitesh@30052026#PassScheduleIDINAPI
+            
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
             if ($param_error):
@@ -583,6 +584,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                             $api_url .= '&pqcs_id=' . $pqcs_id; // @mitesh@30052026#PassPQCSIDINAPI
                             $api_url .= '&schedule_id=' . $schedule_id; // @mitesh@30052026#PassScheduleIDINAPI
+                            $api_url .= '&audit_id=' . $audit_id; // @mitesh@30052026#PassScheduleIDINAPI
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
 
