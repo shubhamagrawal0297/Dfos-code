@@ -42,7 +42,7 @@ class Migration_AddupdateRaisedTicketReason extends CI_Migration {
             $this->dbforge->add_key('severity_id');
             $this->dbforge->create_table('service_ticket_severity_category');
         } else {
-            $this->db->truncate('service_ticket_severity_category');
+            $this->db->empty_table('service_ticket_severity_category');
         }
 
         $severity_ids = array(

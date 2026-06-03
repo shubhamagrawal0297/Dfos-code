@@ -112,8 +112,9 @@ class RaiseTicketEscalationcontrollerApi extends REST_Controller
 
             $botdataarg = array(
                 "ticket_id" => $ticket_id,
+                "service_ticket_no" => $ticket_details->service_ticket_no ?? '',
                 "created_at" => CURRENT_DATETIME,
-                "ticket_status" => "escalated",
+                "ticket_status" => "Escalated",
                 "url" => site_url()
             );
             $this->BotModel->raisedTicketBot($botdataarg);
