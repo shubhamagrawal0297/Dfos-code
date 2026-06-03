@@ -58,16 +58,22 @@
         opacity: 1;
         stroke: #1E40AF;
     }
-    .activity-quick-search {
-        flex: 0 1 480px;
-        min-width: 240px;
-        max-width: 480px;
+    .activity-quick-search-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         margin-left: auto;
+        flex-shrink: 0;
+    }
+    .activity-quick-search {
         position: relative;
+        flex: 0 1 260px;
+        width: 260px;
+        max-width: 100%;
     }
     .activity-quick-search__icon {
         position: absolute;
-        left: 12px;
+        left: 10px;
         top: 50%;
         transform: translateY(-50%);
         color: #9CA3AF;
@@ -76,64 +82,87 @@
     }
     .activity-quick-search__input {
         width: 100%;
-        height: 38px;
-        padding: 0 36px 0 38px;
+        height: 36px;
+        padding: 0 12px 0 34px;
         border: 1.5px solid #E5E7EB;
         border-radius: 9px;
         background: #ffffff;
         color: #374151;
-        font-size: 13.5px;
+        font-size: 13px;
         font-weight: 400;
         box-shadow: 0 1px 2px rgba(0,0,0,0.04);
         transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .activity-quick-search.has-value .activity-quick-search__input {
-        padding-right: 72px;
-    }
     .activity-quick-search__input::placeholder {
         color: #9CA3AF;
+        font-size: 12.5px;
     }
     .activity-quick-search__input:focus {
         outline: none;
         border-color: #93C5FD;
         box-shadow: 0 0 0 3px rgba(59,168,254,0.14);
     }
-    .activity-quick-search__clear,
-    .activity-quick-search__submit {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 26px;
-        height: 26px;
-        border: none;
-        border-radius: 6px;
-        background: transparent;
-        color: #9CA3AF;
+    .activity-quick-search__actions {
         display: none;
         align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background 0.18s ease, color 0.18s ease;
-        padding: 0;
-        z-index: 2;
+        gap: 6px;
+        flex-shrink: 0;
     }
-    .activity-quick-search__clear {
-        right: 34px;
-    }
-    .activity-quick-search__submit {
-        right: 6px;
-    }
-    .activity-quick-search.has-value .activity-quick-search__clear,
-    .activity-quick-search.has-value .activity-quick-search__submit {
+    .activity-quick-search-wrap.has-value .activity-quick-search__actions,
+    .activity-quick-search-wrap.is-searched .activity-quick-search__actions {
         display: inline-flex;
     }
-    .activity-quick-search__clear:hover,
-    .activity-quick-search__submit:hover {
-        background: #F3F4F6;
+    .activity-quick-search__btn--clear {
+        display: none;
+    }
+    .activity-quick-search-wrap.is-searched .activity-quick-search__btn--clear {
+        display: inline-flex;
+    }
+    .activity-quick-search__btn--search {
+        display: none;
+    }
+    .activity-quick-search-wrap.has-value .activity-quick-search__btn--search {
+        display: inline-flex;
+    }
+    .activity-quick-search__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        white-space: nowrap;
+    }
+    .activity-quick-search__btn svg {
+        flex-shrink: 0;
+    }
+    .activity-quick-search__btn--clear {
+        border: 1px solid rgba(107, 114, 128, 0.22);
+        background: rgba(107, 114, 128, 0.08);
+        color: #6B7280;
+        box-shadow: none;
+    }
+    .activity-quick-search__btn--clear:hover {
+        background: rgba(107, 114, 128, 0.14);
+        border-color: rgba(107, 114, 128, 0.32);
         color: #374151;
     }
-    .activity-quick-search__submit:hover {
-        color: #1E40AF;
+    .activity-quick-search__btn--search {
+        border: 1px solid rgba(99, 102, 241, 0.28);
+        background: rgba(99, 102, 241, 0.1);
+        color: #4F46E5;
+        box-shadow: none;
+    }
+    .activity-quick-search__btn--search:hover {
+        background: rgba(99, 102, 241, 0.16);
+        border-color: rgba(99, 102, 241, 0.38);
+        color: #4338CA;
     }
 </style>
 <div class="activity-page-header__bottom">
@@ -153,6 +182,7 @@
     {
         $quickSearchValue = $_GET['general_search'];
     }
+    $quickSearchActive = ($quickSearchValue !== '');
     ?>
     <div class="submission-tab-group">
         <a href="<?=$activityUrl?>" class="sub-tab <?=$activebtn == 'activity-list' ? 'active' : ''?>">
@@ -173,32 +203,38 @@
         <?php } ?>
     </div>
 
-    <div class="activity-quick-search<?= $quickSearchValue !== '' ? ' has-value' : '' ?>">
-        <span class="activity-quick-search__icon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-        </span>
-        <input
-            type="text"
-            id="activityQuickSearch"
-            class="activity-quick-search__input"
-            placeholder="Search by title, ticket no, submitted by..."
-            value="<?=htmlspecialchars($quickSearchValue, ENT_QUOTES, 'UTF-8')?>"
-            autocomplete="off"
-        >
-        <button type="button" id="activityQuickSearchClear" class="activity-quick-search__clear" title="Clear search" aria-label="Clear search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-        </button>
-        <button type="button" id="activityQuickSearchSubmit" class="activity-quick-search__submit" title="Search" aria-label="Search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-        </button>
+    <div class="activity-quick-search-wrap<?= $quickSearchActive ? ' is-searched has-value' : '' ?>">
+        <div class="activity-quick-search">
+            <span class="activity-quick-search__icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </span>
+            <input
+                type="text"
+                id="activityQuickSearch"
+                class="activity-quick-search__input"
+                placeholder="Search title, ticket, submitted by..."
+                value="<?=htmlspecialchars($quickSearchValue, ENT_QUOTES, 'UTF-8')?>"
+                autocomplete="off"
+            >
+        </div>
+        <div class="activity-quick-search__actions">
+            <button type="button" id="activityQuickSearchSubmit" class="activity-quick-search__btn activity-quick-search__btn--search" title="Search" aria-label="Search">
+                <span>Search</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+            <button type="button" id="activityQuickSearchClear" class="activity-quick-search__btn activity-quick-search__btn--clear" title="Clear search" aria-label="Clear search">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                <span>Clear</span>
+            </button>
+        </div>
     </div>
 </div>

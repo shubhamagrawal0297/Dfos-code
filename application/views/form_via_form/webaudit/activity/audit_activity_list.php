@@ -1394,9 +1394,17 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	});
 
 	function syncActivityQuickSearchActions() {
-		var $wrap = $('.activity-quick-search');
+		var $wrap = $('.activity-quick-search-wrap');
+		if (!$wrap.length) {
+			return;
+		}
 		var hasVal = $.trim($('#activityQuickSearch').val()) !== '';
+		var urlGs = '';
+		if (typeof URLSearchParams !== 'undefined') {
+			urlGs = $.trim(new URLSearchParams(window.location.search).get('general_search') || '');
+		}
 		$wrap.toggleClass('has-value', hasVal);
+		$wrap.toggleClass('is-searched', urlGs !== '');
 	}
 
 	$(function() { syncActivityQuickSearchActions(); });
@@ -1635,6 +1643,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
 		// Update the Browser URL
 		window.history.pushState({ path: newUrl }, '', newUrl);
+		if (typeof syncActivityQuickSearchActions === 'function') {
+			syncActivityQuickSearchActions();
+		}
 		//End-@mitesh-04062024 - Bind filter data in URL
 
 		xhr = $.ajax({
