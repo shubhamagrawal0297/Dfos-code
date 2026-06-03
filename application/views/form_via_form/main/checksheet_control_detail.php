@@ -661,8 +661,8 @@ if ($mainform_data->is_secondary == '1') {
                                 <span></span>
                             </label>
                         </span>
-                        <span class="switch-label">Show Question Flag Count</span>
-                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to show question based NA/RNC count section wise in activity & audit screen.">
+                        <span class="switch-label">Show RNC-NA count section wise (detail)</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to Show RNC-NA count section wise (detail) in activity & audit screen.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
