@@ -776,7 +776,19 @@
 </div> -->
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['is_allfilter'=>true,'showAnserFilter'=>true,'showResourceFilter'=>true,'dynamic_labels'=>$dynamic_labels]); ?>
+<?php
+$auditDateFilterLabel = (isset($dynamic_labels->audit_date_list) && $dynamic_labels->audit_date_list !== '')
+    ? $dynamic_labels->audit_date_list
+    : 'Audit Date';
+$this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
+    'is_allfilter' => true,
+    'showAnserFilter' => true,
+    'showResourceFilter' => true,
+    'showAuditDateFilter' => true,
+    'auditDateFilterLabel' => $auditDateFilterLabel,
+    'dynamic_labels' => $dynamic_labels,
+]);
+?>
 
 <script>
 

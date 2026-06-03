@@ -539,7 +539,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                     </svg>
                     Cancel
                 </button>
-                <button type="button" class="fm-search-btn" onclick="searchFilter()">
+                <button type="button" class="fm-search-btn" onclick="return runFilterSearch();">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
@@ -553,16 +553,116 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 
 <!-- // start@mitesh@28042025#filter_btn_ttm -->
 <script>
+	function parseAuditFilterDate(str) {
+		if (!str) return null;
+		var parts = String(str).split('-');
+		if (parts.length !== 3) return null;
+		var day = parseInt(parts[0], 10);
+		var month = parseInt(parts[1], 10) - 1;
+		var year = parseInt(parts[2], 10);
+		if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+		var d = new Date(year, month, day);
+		if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) {
+			return null;
+		}
+		return d;
+	}
+
+	function syncAuditDateFilterConstraints() {
+		var $from = $('#filter [name="audit_from_date"]');
+		var $to = $('#filter [name="audit_to_date"]');
+		if (!$from.length || !$to.length) return;
+
+		var fromVal = $.trim($from.val());
+		var toVal = $.trim($to.val());
+
+		if (fromVal) {
+			$to.datepicker('setStartDate', fromVal);
+		} else {
+			$to.datepicker('setStartDate', null);
+		}
+		if (toVal) {
+			$from.datepicker('setEndDate', toVal);
+		} else {
+			$from.datepicker('setEndDate', null);
+		}
+	}
+
+	function validateAuditDateFilter() {
+		var $from = $('#filter [name="audit_from_date"]');
+		var $to = $('#filter [name="audit_to_date"]');
+		if (!$from.length || !$to.length) return true;
+
+		var fromVal = $.trim($from.val());
+		var toVal = $.trim($to.val());
+		if (!fromVal || !toVal) return true;
+
+		var fromD = parseAuditFilterDate(fromVal);
+		var toD = parseAuditFilterDate(toVal);
+		if (!fromD || !toD) return true;
+
+		if (fromD.getTime() > toD.getTime()) {
+			if (typeof toastr !== 'undefined') {
+				toastr.error('To date cannot be earlier than From date.');
+			} else {
+				alert('To date cannot be earlier than From date.');
+			}
+			return false;
+		}
+		return true;
+	}
+
+	function runFilterSearch() {
+		if (!validateAuditDateFilter()) {
+			return false;
+		}
+		if (typeof searchFilter === 'function') {
+			searchFilter();
+		}
+		return false;
+	}
+
 	$(function(){
-		$(".audit_date_filter").datepicker({
-			format: 'dd-mm-yyyy',
-			autoclose: true,
-			todayHighlight: true,
-			todayBtn: true,
-			//startDate: new Date(),
-			container: '#exampleModal',
-			clearBtn: true,
-		});
+		var $auditFrom = $('#filter [name="audit_from_date"]');
+		var $auditTo = $('#filter [name="audit_to_date"]');
+		if ($auditFrom.length) {
+			$auditFrom.add($auditTo).datepicker({
+				format: 'dd-mm-yyyy',
+				autoclose: true,
+				todayHighlight: true,
+				todayBtn: true,
+				container: '#exampleModal',
+				clearBtn: true,
+			});
+			$auditFrom.on('changeDate clearDate', function() {
+				syncAuditDateFilterConstraints();
+				var fromVal = $.trim($auditFrom.val());
+				var toVal = $.trim($auditTo.val());
+				if (fromVal && toVal && parseAuditFilterDate(fromVal) > parseAuditFilterDate(toVal)) {
+					$auditTo.datepicker('update', '');
+					$auditTo.val('');
+				}
+				syncAuditDateFilterConstraints();
+			});
+			$auditTo.on('changeDate clearDate', function(e) {
+				var fromVal = $.trim($auditFrom.val());
+				var picked = e.date;
+				if (fromVal && picked) {
+					var fromD = parseAuditFilterDate(fromVal);
+					if (fromD && picked < fromD) {
+						if (typeof toastr !== 'undefined') {
+							toastr.error('To date cannot be earlier than From date.');
+						} else {
+							alert('To date cannot be earlier than From date.');
+						}
+						$auditTo.datepicker('update', '');
+						$auditTo.val('');
+					}
+				}
+				syncAuditDateFilterConstraints();
+			});
+			syncAuditDateFilterConstraints();
+		}
 
 		$(".filter-btn").click(function(){
 			// Set value + notify Select2 to update its display

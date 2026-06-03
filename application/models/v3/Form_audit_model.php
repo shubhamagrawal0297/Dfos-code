@@ -566,6 +566,24 @@ class Form_audit_model extends CI_Model
             );
         }
 
+        /* Audit date filter — form_via_form_main_audits.created_at */
+        if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+            $fromDate = date('Y-m-d', strtotime($filter_json_ex->audit_from_date));
+            $toDate = date('Y-m-d', strtotime($filter_json_ex->audit_to_date));
+            if ($fromDate > $toDate) {
+                $tmp = $fromDate;
+                $fromDate = $toDate;
+                $toDate = $tmp;
+            }
+            $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'", null, false);
+        } elseif (!empty($filter_json_ex->audit_from_date)) {
+            $fromDate = date('Y-m-d', strtotime($filter_json_ex->audit_from_date));
+            $this->db->where("DATE(a.created_at) >= '{$fromDate}'", null, false);
+        } elseif (!empty($filter_json_ex->audit_to_date)) {
+            $toDate = date('Y-m-d', strtotime($filter_json_ex->audit_to_date));
+            $this->db->where("DATE(a.created_at) <= '{$toDate}'", null, false);
+        }
+
         /* Other Filters */
         $hasFilter = false;
 
