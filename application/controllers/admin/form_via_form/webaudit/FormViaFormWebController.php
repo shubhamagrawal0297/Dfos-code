@@ -1995,6 +1995,8 @@ class FormViaFormWebController extends CI_Controller
         $date = $this->input->get("date");
         $searchValue = $this->input->get("searchValue");
         $offset = $this->input->get("offset");
+        $filter_status = $this->input->get("filter_status");
+        $filter_status = in_array((string) $filter_status, ['1', '2'], true) ? $filter_status : '1';
         $date = $date ? date("Y-m-d", strtotime($date)) : date("Y-m-d");
 
         /*//@kiran@080124-remove condition for date-filter issue
@@ -2002,7 +2004,7 @@ class FormViaFormWebController extends CI_Controller
             $date = date("Y-m-d");
         }*/
 
-        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&search_value=" . urlencode($searchValue) . "&offset=" . $offset;
+        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&search_value=" . urlencode($searchValue) . "&offset=" . $offset . "&filter_status=" . $filter_status;
         $schedulelist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         print_r(json_encode($schedulelist));
     }

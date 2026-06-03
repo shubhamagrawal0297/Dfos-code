@@ -19,19 +19,68 @@ $this->load->view("layout/header");
         color: #2b2f3a;
     }
 
-    .schedule-search-wrap {
-        margin-left: auto;
-        margin-top: 0;
-    }
-
     .schedule-list-search-row {
         display: flex;
+        flex-direction: row;
+        align-items: center;
         justify-content: flex-end;
         margin-bottom: 0;
         position: absolute;
         top: -44px;
+        left: 0;
         right: 0;
         z-index: 2;
+    }
+
+    .schedule-list-toolbar {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .schedule-status-filter-wrap {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        background: #eef2f8;
+        border: 1px solid #dce3ef;
+        border-radius: 8px;
+        padding: 3px;
+        gap: 2px;
+    }
+
+    .schedule-filter-btn {
+        border: none !important;
+        outline: none;
+        background: transparent;
+        color: #5a6478;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 20px;
+        border-radius: 6px;
+        line-height: 1.25;
+        box-shadow: none !important;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .schedule-filter-btn:hover,
+    .schedule-filter-btn:focus {
+        color: #2f58c9;
+        background: rgba(255, 255, 255, 0.75);
+    }
+
+    .schedule-status-filter-wrap .schedule-filter-btn.filter-btn-selected {
+        background: #5979e8 !important;
+        color: #fff !important;
+        box-shadow: 0 2px 6px rgba(89, 121, 232, 0.35);
+    }
+
+    .schedule-search-wrap {
+        margin-top: 0;
+        margin-bottom: 0;
+        flex-shrink: 0;
     }
 
     .schedule-list-col {
@@ -337,15 +386,24 @@ $this->load->view("layout/header");
             gap: 10px;
         }
 
+        .schedule-list-search-row {
+            top: -88px;
+        }
+
+        .schedule-list-toolbar {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            width: 100%;
+        }
+
         .schedule-search-wrap {
-            margin-left: 0;
-            width: auto;
+            width: 100%;
         }
 
         #schedule_search {
-            width: 300px !important;
-            min-width: 300px;
-            max-width: 300px;
+            width: 100% !important;
+            min-width: 0;
+            max-width: 100%;
         }
 
         .schedule-calendar-panel {
@@ -375,15 +433,21 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     </div>
                     <div class="col-lg-8 col-md-8 schedule-list-col">
                         <div class="schedule-list-search-row">
-                            <div class="form-group schedule-search-wrap schedule-search-input-wrap">
-                                <i class="la la-search schedule-search-icon"></i>
-                                <input type="text" class="form-control" id="schedule_search" placeholder="Search by checksheet, plant, area, resource...">
+                            <div class="schedule-list-toolbar">
+                                <div class="schedule-status-filter-wrap">
+                                    <button type="button" data-value="1" class="schedule-filter-btn filter-btn-selected">Pending</button>
+                                    <button type="button" data-value="2" class="schedule-filter-btn">Completed</button>
+                                </div>
+                                <div class="form-group schedule-search-wrap schedule-search-input-wrap">
+                                    <i class="la la-search schedule-search-icon"></i>
+                                    <input type="text" class="form-control" id="schedule_search" placeholder="Search by checksheet, plant, area, resource...">
+                                </div>
                             </div>
                         </div>
                         <div id="scheduleList" class="schedule-div">
                             <!-- Dynamic-data -->
                         </div>
-                        <button class="btn btn-success mt-2" id="load-more-btn">Load More</button>
+                        <button class="btn btn-success mt-2" id="load-more-btn" style="display:none;">Load More</button>
                     </div>
                 </div>
             </div>
@@ -440,11 +504,24 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     let date = current_date;
 
     let offset = 0;
+    let scheduleFilterStatus = 1;
     const schedulePageLimit = 50;
     const contentContainer = document.getElementById("scheduleList");
     const loadMoreButton = document.getElementById("load-more-btn");
     //const textSearchInput = document.getElementById("schedule_search");
     getSchedules(current_date, 1);
+
+    $(".schedule-filter-btn").on("click", function() {
+        scheduleFilterStatus = $(this).data("value");
+        makeScheduleFilterBtnActive();
+        offset = 0;
+        getSchedules(date, 2, $('#schedule_search').val().trim());
+    });
+
+    function makeScheduleFilterBtnActive() {
+        $(".schedule-filter-btn").removeClass("filter-btn-selected");
+        $(`.schedule-filter-btn[data-value='${scheduleFilterStatus}']`).addClass("filter-btn-selected");
+    }
 
     loadMoreButton.addEventListener("click", function() {
         getSchedules(date);
@@ -457,13 +534,17 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     });
 
     function getSchedules(date, flag = false, filter = '') {
+        if (flag == 1 || flag == 2) {
+            loadMoreButton.style.display = "none";
+        }
         $.ajax({
             type: 'GET',
             url: site_url + "admin/web/formviaform/schedule/filter",
             data: {
                 date: date,
                 searchValue: filter,
-                offset: offset
+                offset: offset,
+                filter_status: scheduleFilterStatus
             },
             success: function(data) {
 
@@ -471,7 +552,8 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                 let schedule_html = ``;
 
                 if ((flag == 1 || flag == 2) && !jsondata.length) { //Pageload
-                    contentContainer.innerHTML = '<div class="schedule-empty-state">No schedules found for this date.</div>';
+                    const emptyLabel = scheduleFilterStatus == 2 ? 'completed' : 'pending';
+                    contentContainer.innerHTML = '<div class="schedule-empty-state">No ' + emptyLabel + ' schedules found for this date.</div>';
                     loadMoreButton.style.display = "none";
                     return false;
                 }
