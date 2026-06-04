@@ -693,6 +693,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		}
 
 		$(".filter-btn").click(function(){
+			window.activityFilterAppliedViaPopup = false;
 			// Set value + notify Select2 to update its display
 			$("#filter [name='filter_status']").val($(this).data('value')).trigger('change');
 			$("#loading_ajax").show();
@@ -783,15 +784,81 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		return true;
 	}
 
-	function hideClearButton(formDataArray)
-	{
-		// List of field names to ignore (like hidden fields)
-		var ignoreFields = ['clearfilter'];
+	var ACTIVITY_MODAL_FILTER_FIELD_NAMES = [
+		'checksheet_name', 'ticket_no', 'main_answer', 'auditor_name',
+		'resource_name', 'unique_no', 'area', 'line', 'audit_from_date', 'audit_to_date'
+	];
 
-		// Filter out empty values and hidden fields
-		var filledFields = formDataArray.filter(function(item) {
-			return item.value !== '' && !ignoreFields.includes(item.name);
+	function isActivityMobileView() {
+		return window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+	}
+
+	function getActivityFilledFilterFields(formDataArray) {
+		var ignoreFields = ['clearfilter'];
+		return (formDataArray || []).filter(function(item) {
+			return item.value !== '' && ignoreFields.indexOf(item.name) === -1;
 		});
+	}
+
+	function hasActivityModalFilterFields(filledFields) {
+		for (var i = 0; i < filledFields.length; i++) {
+			if (ACTIVITY_MODAL_FILTER_FIELD_NAMES.indexOf(filledFields[i].name) !== -1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Activity list: desktop = prior rules; mobile = Clear Filter only after modal filter search. */
+	function updateActivityClearFilterVisibility(formDataArray) {
+		if (!$('#clear_filter').length) {
+			return;
+		}
+
+		formDataArray = formDataArray || $('#filter').serializeArray();
+		var filledFields = getActivityFilledFilterFields(formDataArray);
+
+		if (!filledFields.length) {
+			$('#clear_filter').hide();
+			setClearFilterQueryParam(0);
+			return;
+		}
+
+		if (shouldHideClearFilterForGeneralSearch(filledFields)) {
+			$('#clear_filter').hide();
+			setClearFilterQueryParam(0);
+			return;
+		}
+
+		if ($('#activityQuickSearch').length && isActivityMobileView()) {
+			if (hasActivityModalFilterFields(filledFields)) {
+				$('#clear_filter').show();
+			} else {
+				$('#clear_filter').hide();
+				setClearFilterQueryParam(0);
+			}
+			return;
+		}
+
+		if (
+			filledFields.length === 1 &&
+			filledFields[0].name === 'filter_status'
+		) {
+			$('#clear_filter').hide();
+			setClearFilterQueryParam(0);
+			return;
+		}
+
+		$('#clear_filter').show();
+	}
+
+	function hideClearButton(formDataArray) {
+		if ($('#activityQuickSearch').length && typeof updateActivityClearFilterVisibility === 'function') {
+			updateActivityClearFilterVisibility(formDataArray);
+			return;
+		}
+
+		var filledFields = getActivityFilledFilterFields(formDataArray);
 
 		if (!filledFields.length) {
 			return;
@@ -803,7 +870,6 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			return;
 		}
 
-		// Check if only 'filter_status' has a value
 		if (
 			filledFields.length === 1 &&
 			filledFields[0].name === 'filter_status'

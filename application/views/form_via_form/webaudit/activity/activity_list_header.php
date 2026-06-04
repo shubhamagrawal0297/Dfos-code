@@ -78,9 +78,10 @@
     }
     .activity-quick-search {
         position: relative;
-        width: auto;
-        min-width: 0;
-        flex: 0 0 auto;
+        width: 285px;
+        flex: 0 0 285px;
+        min-width: 285px;
+        max-width: 285px;
     }
     .activity-quick-search__icon {
         position: absolute;
@@ -92,12 +93,10 @@
         display: inline-flex;
     }
     .activity-quick-search__input {
-        width: auto;
-        min-width: 12ch;
-        max-width: min(48ch, 100%);
+        width: 100%;
+        min-width: 0;
         height: 36px;
         padding: 0 12px 0 34px;
-        field-sizing: content;
         box-sizing: border-box;
         border: 1.5px solid #E5E7EB;
         border-radius: 9px;
@@ -180,6 +179,58 @@
         border-color: rgba(99, 102, 241, 0.38);
         color: #4338CA;
     }
+
+    @media (max-width: 767px) {
+        .activity-page-header__bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        .activity-page-header__bottom .submission-tab-group {
+            grid-column: auto;
+            grid-row: auto;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .activity-page-header__search-col {
+            grid-column: auto;
+            grid-row: auto;
+            width: 100%;
+            justify-content: flex-end;
+        }
+        .activity-quick-search-wrap {
+            width: 100%;
+            max-width: 100%;
+            flex-wrap: nowrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+        }
+        .activity-quick-search {
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .activity-quick-search-wrap.has-value .activity-quick-search,
+        .activity-quick-search-wrap.is-searched .activity-quick-search {
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .activity-quick-search-wrap.has-value .activity-quick-search__actions,
+        .activity-quick-search-wrap.is-searched .activity-quick-search__actions {
+            flex: 0 0 auto;
+            flex-shrink: 0;
+        }
+        .sub-tab {
+            flex: 1 1 auto;
+            justify-content: center;
+            min-width: 0;
+        }
+    }
 </style>
 <div class="activity-page-header__bottom">
     <?php
@@ -256,21 +307,3 @@
     </div>
     </div>
 </div>
-<script>
-	function resizeActivityQuickSearchInput() {
-		var input = document.getElementById('activityQuickSearch');
-		if (!input) {
-			return;
-		}
-		var text = input.value || '';
-		if (!text) {
-			text = input.getAttribute('placeholder') || '';
-		}
-		var ch = Math.max(12, Math.min(48, (text.length || 12) + 3));
-		input.style.width = ch + 'ch';
-	}
-	$(function() {
-		resizeActivityQuickSearchInput();
-	});
-	$(document).on('input keyup paste', '#activityQuickSearch', resizeActivityQuickSearchInput);
-</script>

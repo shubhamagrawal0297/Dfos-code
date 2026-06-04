@@ -1207,7 +1207,137 @@
     .submission-card.card-custom-color .card-divider {
         background: color-mix(in srgb, var(--card-accent-color) 45%, #ffffff) !important;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 767px) {
+        .m-portlet.activity-portlet {
+            --activity-gutter-x: 16px;
+            --activity-col-gutter: 10px;
+        }
+        .m-portlet.activity-portlet > .m-portlet__head.activity-page-head {
+            padding-top: 20px !important;
+            padding-bottom: 16px !important;
+        }
+        .activity-page-header {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            column-gap: 0;
+        }
+        .activity-page-header__top {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        .activity-page-header__intro {
+            grid-column: auto;
+            grid-row: auto;
+            width: 100%;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .activity-page-header__tools.filter-bar {
+            grid-column: auto;
+            grid-row: auto;
+            width: 100%;
+            justify-content: flex-start;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .activity-page-header__tools-end {
+            justify-content: flex-start;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            width: 100%;
+            gap: 8px;
+        }
+        .activity-page-header__tools-end .filter-bar-divider {
+            display: none;
+        }
+        .activity-page-header__tools-end .filter-action-btn,
+        .activity-page-header__tools-end .clear-filter-btn {
+            flex: 0 0 auto;
+            width: auto;
+            max-width: none;
+            margin-left: 0 !important;
+            justify-content: center;
+            align-self: flex-start;
+        }
+        .activity-page-header__tools-end .clear-filter-btn {
+            margin-left: 0;
+        }
+        .activity-page-header__title {
+            font-size: 20px;
+        }
+        .card-header-row {
+            flex-wrap: wrap;
+            align-items: flex-start;
+            row-gap: 6px;
+            column-gap: 10px;
+        }
+        .card-header-row .card-form-icon {
+            flex: 0 0 auto;
+        }
+        .card-header-row .card-title-marquee {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: calc(100% - 40px);
+        }
+        .card-header-row .card-title-marquee .card-title {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+        }
+        .card-header-row .card-title-marquee.is-overflow .card-title-text {
+            animation: none;
+            transform: none;
+        }
+        .card-header-row::after {
+            content: "";
+            flex: 0 0 100%;
+            width: 0;
+            height: 0;
+            order: 2;
+        }
+        .card-header-row .card-status-badge {
+            flex: 0 0 auto;
+            width: auto;
+            max-width: none;
+            margin-left: 0;
+            margin-top: 2px;
+            order: 3;
+            align-self: flex-start;
+        }
+        .card-ticket-duration-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .card-ticket-col {
+            width: 100%;
+            flex-wrap: wrap;
+            row-gap: 6px;
+            align-items: center;
+        }
+        .card-score-inline {
+            margin-left: 10px;
+            max-width: 100%;
+        }
+        .card-duration-col {
+            width: 100%;
+            max-width: 100%;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .card-meta-grid,
+        .card-meta-grid--fixed-top {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
         .card-body-row {
             flex-direction: column;
         }
@@ -1216,10 +1346,27 @@
         }
         .card-footer-bar {
             flex-direction: column;
-            align-items: stretch;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+        .card-footer-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+            flex: 0 0 auto;
         }
         .card-footer-bar > .card-action-btn {
-            align-self: flex-end;
+            align-self: flex-start;
+            width: max-content;
+            max-width: 100%;
+        }
+        .nc_list > .col-md-6,
+        .nc_list > .shimmer-card-col {
+            flex: 0 0 100%;
+            max-width: 100%;
+            width: 100%;
         }
     }
 </style>
@@ -1406,13 +1553,11 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 			}
 		}
 		var formDataArray = $('#filter').serializeArray();
-		var hasFilledFilter = formDataArray.some(function(item) {
-			return item.value !== '' && item.name !== 'clearfilter';
-		});
-		if (hasFilledFilter || gs) {
-			$('#clear_filter').show();
+		if (typeof updateActivityClearFilterVisibility === 'function') {
+			updateActivityClearFilterVisibility(formDataArray);
+		} else {
+			hideClearButton(formDataArray);
 		}
-		hideClearButton(formDataArray);
 		if (gs) {
 			searchFilter(activityListType);
 		}
@@ -1439,9 +1584,6 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		}
 		$wrap.toggleClass('has-value', hasVal);
 		$wrap.toggleClass('is-searched', urlGs !== '');
-		if (typeof resizeActivityQuickSearchInput === 'function') {
-			resizeActivityQuickSearchInput();
-		}
 	}
 
 	$(function() { syncActivityQuickSearchActions(); });
@@ -1721,14 +1863,14 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 
 				isLoading = false; // ready for next scroll trigger
 
-				if(formDataObject)
-				{
-					$('#clear_filter').show();
-				}
 				$('#exampleModal').modal('hide');
 
 				// @mitesh@28042025#filter_btn_ttm
-				hideClearButton(formDataArray);
+				if (typeof updateActivityClearFilterVisibility === 'function') {
+					updateActivityClearFilterVisibility(formDataArray);
+				} else {
+					hideClearButton(formDataArray);
+				}
 			},
 			error: function() {
 				$("#loading_ajax").hide();
