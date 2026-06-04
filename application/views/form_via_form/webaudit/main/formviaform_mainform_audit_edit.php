@@ -110,6 +110,773 @@
     .answer-value-cls{
         word-wrap: break-word;
     }
+
+    /* Submission Edit modal — presentation only */
+    .submission-edit-modal .modal-content.submission-edit-modal__content {
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+    }
+    .submission-edit-modal .modal-content .modal-header.submission-edit-modal__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        min-height: 0;
+        border-bottom: 1px solid #E5E7EB;
+        background: #ffffff;
+        box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+    }
+    .submission-edit-modal .modal-header.submission-edit-modal__header .close.submission-edit-modal__close {
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border-radius: 8px;
+    }
+    .submission-edit-modal .submission-edit-modal__header .modal-title {
+        margin: 0;
+        padding: 0;
+        line-height: 1.25;
+    }
+    .submission-edit-modal .submission-edit-modal__title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.25;
+    }
+    .submission-edit-modal .submission-edit-modal__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #64748B;
+        font-size: 20px;
+        line-height: 1;
+        opacity: 1;
+        float: none;
+        text-shadow: none;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .submission-edit-modal .submission-edit-modal__close span {
+        line-height: 1;
+    }
+    .submission-edit-modal .submission-edit-modal__close:hover {
+        background: #F3F4F6;
+        color: #111827;
+    }
+    .submission-edit-modal .modal-content .modal-body.submission-edit-modal__body {
+        padding: 16px 20px 20px;
+        max-height: calc(84vh - 120px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: #F8FAFC;
+        border-top: none;
+    }
+    .submission-edit-modal .submission-edit-modal__host {
+        display: block;
+        width: 100%;
+    }
+    .submission-edit-modal .edit_view {
+        --submission-edit-align-x: 16px;
+    }
+    .submission-edit-modal .edit_view .detail_view {
+        padding: 14px var(--submission-edit-align-x);
+        margin-bottom: 14px;
+        background: #ffffff;
+        border: 1px solid #E9EAEC;
+        border-radius: 10px;
+    }
+    .submission-edit-modal .edit_view .detail_view p {
+        margin: 0 0 8px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #374151;
+    }
+    .submission-edit-modal .edit_view .detail_view p:last-child {
+        margin-bottom: 0;
+    }
+    .submission-edit-modal .edit_view .detail_view p strong {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-right: 4px;
+    }
+    .submission-edit-modal .edit_view > hr {
+        display: none;
+    }
+    .submission-edit-modal .edit_view .help-text {
+        float: none;
+        display: block;
+        margin: 0 0 12px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        color: #B45309;
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        border-radius: 8px;
+    }
+    .submission-edit-modal .edit_view .question-ans-options > .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .submission-edit-modal .submission-edit-image-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px var(--submission-edit-align-x, 16px);
+        margin-top: 0 !important;
+        border-bottom: 1px solid #F1F5F9;
+    }
+    .submission-edit-modal .submission-edit-image-item.mt-3 {
+        margin-top: 0 !important;
+    }
+    .submission-edit-modal .submission-edit-image-item:last-of-type {
+        border-bottom: none;
+    }
+    .submission-edit-modal .submission-edit-image-item .view_uploaded_file {
+        float: none !important;
+        width: auto !important;
+        max-width: none;
+        flex: 0 0 auto;
+        padding: 0;
+        align-self: center;
+    }
+    .submission-edit-modal .submission-edit-image-item .view_uploaded_file img {
+        display: block;
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 8px;
+        border: 1px solid #E5E7EB;
+        background: #F9FAFB;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .submission-edit-modal .submission-edit-image-item > .col-md-8,
+    .submission-edit-modal .submission-edit-image-item > .float-left.max-w-100,
+    .submission-edit-modal .submission-edit-image-item > .submission-edit-image-controls {
+        float: none !important;
+        width: auto !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        margin-top: 0 !important;
+        padding: 0;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        align-self: stretch;
+    }
+    .submission-edit-modal .submission-edit-image-item > .col-md-8.mt-4,
+    .submission-edit-modal .submission-edit-image-item > .mt-4 {
+        margin-top: 0 !important;
+    }
+    .submission-edit-modal .submission-edit-image-item .hr-design {
+        display: none;
+    }
+    .submission-edit-modal .submission-edit-image-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin-bottom: 0;
+        margin-left: auto;
+        flex: 0 0 auto;
+        order: 2;
+    }
+    .submission-edit-modal .submission-edit-upload-row.upload-image {
+        display: none !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        order: 1;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+    .submission-edit-modal .submission-edit-upload-row.upload-image[style*="display: block"] {
+        display: flex !important;
+    }
+    .submission-edit-modal .submission-edit-upload-row .file-select-option {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto !important;
+        max-width: 100%;
+        margin-top: 0 !important;
+        float: none !important;
+    }
+    .submission-edit-modal .submission-edit-camera-btn {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        margin: 0 !important;
+        border: 1px solid #C7D2FE;
+        border-radius: 8px;
+        background: rgba(99, 102, 241, 0.08);
+        color: #4F46E5;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .submission-edit-modal .submission-edit-camera-btn:hover {
+        background: rgba(99, 102, 241, 0.14);
+        border-color: #A5B4FC;
+        color: #4338CA;
+    }
+    .submission-edit-modal .submission-edit-camera-btn svg {
+        display: block;
+    }
+    .submission-edit-modal .submission-edit-cancel-btn.cancel-image.upload-image {
+        display: none !important;
+        order: 3;
+        flex: 0 0 auto;
+        margin-left: auto !important;
+        margin-top: 0 !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: rgba(100, 116, 139, 0.1);
+        color: #64748B !important;
+        font-size: 14px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .submission-edit-modal .submission-edit-cancel-btn.cancel-image.upload-image[style*="display: block"] {
+        display: inline-flex !important;
+    }
+    .submission-edit-modal .submission-edit-cancel-btn.cancel-image.upload-image:hover {
+        background: rgba(100, 116, 139, 0.16);
+        color: #475569 !important;
+    }
+    .submission-edit-modal .submission-edit-image-item > .col-md-8 > [class*="cameraDiv"],
+    .submission-edit-modal .submission-edit-image-item > .submission-edit-image-controls > [class*="cameraDiv"] {
+        order: 10;
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        align-self: stretch;
+    }
+    .submission-edit-modal .submission-edit-camera-panel[class*="cameraDiv"] {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 12px;
+        padding: 14px 16px;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        gap: 12px;
+        box-sizing: border-box;
+    }
+    .submission-edit-modal .submission-edit-camera-view[class*="cameraView"] {
+        width: 100% !important;
+        max-width: 100%;
+        padding: 0 !important;
+        float: none !important;
+    }
+    .submission-edit-modal .submission-edit-camera-view[class*="cameraView"][style*="display: block"] {
+        display: grid !important;
+        grid-template-columns: 1fr auto auto;
+        grid-template-rows: auto auto;
+        gap: 12px;
+        align-items: center;
+    }
+    .submission-edit-modal .submission-edit-camera-preview {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        aspect-ratio: 4 / 3;
+        min-height: 180px;
+        background: linear-gradient(160deg, #475569 0%, #1E293B 55%, #0F172A 100%);
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #CBD5E1;
+        box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.35);
+    }
+    .submission-edit-modal .submission-edit-camera-preview video {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100%;
+        object-fit: cover;
+        display: block;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: #0F172A;
+    }
+    .submission-edit-modal .submission-edit-camera-view > .submission-edit-camera-capture-btn,
+    .submission-edit-modal .submission-edit-camera-view > .btn.btn-primary {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 16px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        background: #5570F1 !important;
+        color: #ffffff !important;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        box-shadow: 0 1px 3px rgba(85, 112, 241, 0.35);
+        transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .submission-edit-modal .submission-edit-camera-view > .submission-edit-camera-capture-btn:hover,
+    .submission-edit-modal .submission-edit-camera-view > .btn.btn-primary:hover {
+        background: #4461E8 !important;
+        box-shadow: 0 2px 6px rgba(85, 112, 241, 0.4);
+    }
+    .submission-edit-modal .submission-edit-camera-view > .submission-edit-camera-close-btn,
+    .submission-edit-modal .submission-edit-camera-view > .btn.btn-danger {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 16px !important;
+        margin: 0 !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        color: #64748B !important;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        box-shadow: none;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .submission-edit-modal .submission-edit-camera-view > .submission-edit-camera-close-btn:hover,
+    .submission-edit-modal .submission-edit-camera-view > .btn.btn-danger:hover {
+        background: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        color: #475569 !important;
+    }
+    .submission-edit-modal .submission-edit-camera-view .submission-edit-camera-btn-label {
+        display: inline;
+    }
+    .submission-edit-modal .submission-edit-camera-view .fa {
+        font-size: 14px;
+        line-height: 1;
+    }
+    .submission-edit-modal .submission-edit-camera-canvas-view[class*="canvasView"] {
+        width: 100% !important;
+        max-width: 100%;
+        padding: 0 !important;
+        float: none !important;
+    }
+    .submission-edit-modal .submission-edit-camera-canvas-view [class*="cameraImagePreview"] {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 4px;
+    }
+    .submission-edit-modal .submission-edit-camera-canvas-view [class*="cameraImagePreview"] img {
+        border-radius: 8px;
+        border: 1px solid #E5E7EB !important;
+        padding: 0 !important;
+    }
+    .submission-edit-modal .edit_view .question-ans-options .help-text {
+        margin-left: var(--submission-edit-align-x, 16px);
+        margin-right: var(--submission-edit-align-x, 16px);
+    }
+    .submission-edit-modal .edit-file,
+    .submission-edit-modal .delete-file {
+        float: none !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        margin: 0 !important;
+        padding: 0;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .submission-edit-modal .edit-file {
+        color: #4F46E5 !important;
+        background: rgba(99, 102, 241, 0.08);
+    }
+    .submission-edit-modal .edit-file:hover {
+        background: rgba(99, 102, 241, 0.14);
+        color: #4338CA !important;
+    }
+    .submission-edit-modal .delete-file {
+        color: #DC2626 !important;
+        background: rgba(220, 38, 38, 0.08);
+    }
+    .submission-edit-modal .delete-file:hover {
+        background: rgba(220, 38, 38, 0.12);
+        color: #B91C1C !important;
+    }
+    .submission-edit-modal .cancel-image {
+        float: none !important;
+    }
+    .submission-edit-modal .submission-edit-upload-row .file-select-option {
+        border-radius: 8px;
+        border-color: #D1D5DB;
+        font-size: 13px;
+    }
+    .submission-edit-modal .submission-edit-form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #E9EAEC;
+    }
+    .submission-edit-modal .submission-edit-form-actions .btn {
+        float: none !important;
+        margin: 0 !important;
+        min-height: 36px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        box-shadow: none;
+    }
+    .submission-edit-modal .submission-edit-form-actions .btn-primary {
+        background: #1E40AF;
+        border-color: #1E40AF;
+    }
+    .submission-edit-modal .submission-edit-form-actions .btn-primary:hover {
+        background: #1D4ED8;
+        border-color: #1D4ED8;
+    }
+    .submission-edit-modal .submission-edit-form-actions .btn-danger {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        color: #374151;
+    }
+    .submission-edit-modal .submission-edit-form-actions .btn-danger:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #111827;
+    }
+    .submission-edit-modal .question-ans-options {
+        display: block;
+        width: 100%;
+    }
+    .submission-edit-modal .question-ans-options label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    .submission-edit-modal .question-ans-options .form-control {
+        border-radius: 8px;
+        border-color: #D1D5DB;
+        font-size: 13px;
+    }
+    .submission-edit-modal .question-ans-options select.form-control,
+    .submission-edit-modal .submission-edit-hidden-q select.form-control {
+        height: 38px;
+        min-height: 38px;
+        padding: 0 36px 0 12px;
+        line-height: 38px;
+        box-sizing: border-box;
+    }
+    .submission-edit-modal .submission-edit-new-answer {
+        padding: 14px 16px;
+        background: #ffffff;
+        border: 1px solid #E9EAEC;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .submission-edit-modal .submission-edit-field-label {
+        display: block;
+        margin: 0 0 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    /* NA / RNC / NC / Not Audited — Submission Edit modal only */
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        margin: 10px 0 0;
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        padding: 6px 16px !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+        font-weight: 600;
+        line-height: 1.2 !important;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        background: #FFFFFF;
+        color: #475569;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        user-select: none;
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag:hover {
+        background: #F8FAFC;
+        border-color: #94A3B8;
+        color: #334155;
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag.active-icon {
+        background: #4F46E5;
+        border-color: #4F46E5;
+        color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(79, 70, 229, 0.35);
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag.active-icon:hover {
+        background: #4338CA;
+        border-color: #4338CA;
+        color: #FFFFFF;
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag.ncmarked.active-icon {
+        background: #DC2626;
+        border-color: #DC2626;
+        box-shadow: 0 1px 3px rgba(220, 38, 38, 0.3);
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag.ncmarked.active-icon:hover {
+        background: #B91C1C;
+        border-color: #B91C1C;
+    }
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons + br {
+        display: none;
+    }
+    .submission-edit-modal .submission-edit-new-answer #workflow_data_post,
+    .submission-edit-modal .submission-edit-new-answer #workflow_data_div[style*="display: none"],
+    .submission-edit-modal .submission-edit-new-answer .responsbility-div-workflow[style*="display: none"],
+    .submission-edit-modal .submission-edit-new-answer .department-div-normal[style*="display: none"],
+    .submission-edit-modal .submission-edit-new-answer .responsbility-div-normal[style*="display: none"] {
+        margin: 0;
+        padding: 0;
+    }
+    .submission-edit-modal .submission-edit-hidden-list {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+    .submission-edit-modal .submission-edit-hidden-list > hr {
+        display: none;
+    }
+    .submission-edit-modal .hide-questions-div {
+        padding: 0;
+        border: none;
+        background: transparent;
+    }
+    .submission-edit-modal .hide-questions-div > hr {
+        display: none !important;
+    }
+    .submission-edit-modal .submission-edit-hidden-q {
+        margin-top: 14px;
+        padding: 14px 16px;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+    }
+    .submission-edit-modal .submission-edit-hidden-q:first-child {
+        margin-top: 0;
+    }
+    .submission-edit-modal .submission-edit-hidden-q__label {
+        display: block;
+        margin: 0 0 10px;
+        width: 100%;
+        text-align: left !important;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        line-height: 1.4;
+    }
+    .submission-edit-modal .submission-edit-hidden-q__label strong {
+        font-size: inherit;
+        font-weight: inherit;
+        color: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+    }
+    .submission-edit-modal .submission-edit-hidden-q__field {
+        margin-left: 0 !important;
+        padding: 0;
+    }
+    .submission-edit-modal [class*="answer-div-"].submission-edit-hidden-q__children {
+        display: none;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        min-height: 0 !important;
+    }
+    .submission-edit-modal [class*="answer-div-"].submission-edit-hidden-q__children.is-populated,
+    .submission-edit-modal [class*="answer-div-"].submission-edit-hidden-q__children:has(.submission-edit-hidden-q, .hide-questions-div) {
+        display: block;
+        margin-top: 12px !important;
+        padding: 12px 14px 12px 16px !important;
+        background: #ffffff !important;
+        border: 1px solid #E5E7EB !important;
+        border-left: 3px solid #C7D2FE !important;
+        border-radius: 0 8px 8px 0 !important;
+    }
+    .submission-edit-modal .submission-edit-hidden-q__children hr,
+    .submission-edit-modal .submission-edit-hidden-q__children > hr,
+    .submission-edit-modal .submission-edit-hidden-q__children .hide-questions-div > hr {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+        border: none !important;
+        overflow: hidden;
+    }
+    .submission-edit-modal .submission-edit-hidden-q__children .submission-edit-hidden-q {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #F1F5F9;
+        background: #FAFBFC;
+    }
+    .submission-edit-modal .submission-edit-hidden-q__children .submission-edit-hidden-q:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        background: #ffffff;
+    }
+    .submission-edit-modal .submission-edit-hidden-q .hidden_question_error {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #DC2626;
+    }
+    .submission-edit-modal .submission-edit-hidden-q [class*="remark-div-"] {
+        margin-top: 10px !important;
+    }
+    .submission-edit-modal .submission-edit-hidden-q [class*="remark-div-"] .form-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .submission-edit-modal .submission-edit-hidden-q .RadioDiv {
+        margin-bottom: 6px;
+    }
+    .submission-edit-modal .submission-edit-hidden-q .RadioDiv label {
+        font-size: 13px;
+        font-weight: 400;
+        color: #374151;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    .submission-edit-modal .select2-container--default .select2-selection--single {
+        display: flex !important;
+        align-items: center !important;
+        border: 1px solid #D1D5DB !important;
+        border-radius: 8px !important;
+        min-height: 38px !important;
+        height: 38px !important;
+        box-sizing: border-box;
+        line-height: normal !important;
+        position: relative !important;
+    }
+    .submission-edit-modal .select2-container--default .select2-selection--single .select2-selection__rendered {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.35 !important;
+        font-size: 13px !important;
+        color: #111827 !important;
+        padding: 0 36px 0 12px !important;
+        margin: 0 !important;
+    }
+    .submission-edit-modal .select2-container--default .select2-selection--single .select2-selection__arrow {
+        position: absolute !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 10px !important;
+        left: auto !important;
+        height: auto !important;
+        width: 1.9rem !important;
+        margin: 0 !important;
+        transform: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .submission-edit-modal .select2-container--default .select2-selection--single .select2-selection__arrow::before {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+        line-height: 1 !important;
+        display: block !important;
+        margin: 0 !important;
+    }
+    .submission-edit-modal .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        display: none !important;
+        margin: 0 !important;
+    }
+    .submission-edit-modal .select2-container--default.select2-container--focus .select2-selection--single,
+    .submission-edit-modal .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #818CF8 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+    .submission-edit-modal .select2-container {
+        width: 100% !important;
+        vertical-align: middle;
+    }
+    .submission-edit-modal .select2-dropdown {
+        z-index: 10050 !important;
+    }
+    .submission-edit-modal .select2-search__field {
+        pointer-events: auto !important;
+        width: 100% !important;
+    }
+
 </style>
 <?php
 //@mitesh@24022026#NotAuditedButton
@@ -147,9 +914,9 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         <input type="hidden" name="fvf_main_field_option_value" id='fvf_main_field_option_value'
             value="<?= $audit_data->answer_option_value; ?>">
         <div id='forNAButton'>
-            <div class="question-ans-options">
+            <div class="submission-edit-new-answer question-ans-options">
                 <?php if ($audit_data->fvf_main_field_type != "no_answer_type" && $audit_data->fvf_main_field_type != "MultipleImage" && $audit_data->fvf_main_field_type != "Attachment") { ?>
-                    <label>New Answer </label>
+                    <label class="submission-edit-field-label">New Answer</label>
                     <?php 
                     if ($audit_data->fvf_main_field_type == "Time") { ?>
                     <a title="Refresh Time" data-type="time" class="refreshIcon"  rel="<?= $audit_data->fvf_main_field_id; ?>" data-section="<?= $fvf_section_id?>" data-question="<?= $uniqueQuestionCount;?>" style="margin-right: 10px;">
@@ -262,7 +1029,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         $i = 1;
                         foreach ($imageUrl as $image) {
                         ?>
-                            <div class="col-md-12 mt-3">
+                            <div class="col-md-12 mt-3 submission-edit-image-item">
                                 <div class="col-md-4 float-left view_uploaded_file">
                                     <img
                                         src="<?= $image ? $image : site_url('assets/app/media/img/no_image1.png') ?>"
@@ -270,7 +1037,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                         width="100"
                                         id="imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">
                                 </div>
-                                <div class="col-md-8 mt-4 float-left max-w-100">
+                                <div class="col-md-8 mt-4 float-left max-w-100 submission-edit-image-controls">
+                                    <div class="submission-edit-image-actions">
                                     <?php
                                     if ($isMultiImageMandatory == 0) {
                                     ?>
@@ -279,34 +1047,51 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                     }
                                     ?>
                                     <i class="fa fa-edit edit-file multi_image" title="Edit Image"></i>
-                                    <i class="fa fa-times upload-image cancel-image float-right" title="Cancel"></i>
+                                    </div>
+                                    <div class="submission-edit-upload-row upload-image">
                                     <input
                                         accept="image/*"
                                         type="file"
                                         name="answer_image"
                                         id="answer_file<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
                                         data-current-img="<?= basename($image); ?>"
-                                        class="form-control upload-image float-left file-select-option current-img-<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
+                                        class="form-control float-left file-select-option current-img-<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
                                         onchange="readImageUploadQues(this,'<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>','MultipleImage','imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>');"
                                         <?= $audit_data->image_attachment_mandatory ? "required" : ""; ?>>
-                                    <i class="fa fa-camera ml-3 mt-2 upload-image float-right cursor-pointer"
+                                    <button type="button" class="submission-edit-camera-btn cursor-pointer"
                                         onclick="fnStartCamera(this,'<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>')"
-                                        style="font-size:30px;"></i>
+                                        title="Take photo">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                            <circle cx="12" cy="13" r="4"/>
+                                        </svg>
+                                    </button>
+                                    </div>
+                                    <button type="button" class="submission-edit-cancel-btn upload-image cancel-image" title="Cancel" aria-label="Cancel">
+                                        <i class="fa fa-times" aria-hidden="true"></i>
+                                    </button>
 
-                                    <div class="cameraDiv<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?> col-md-12 p-0" style="display:none;">
+                                    <div class="cameraDiv<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?> col-md-12 p-0 submission-edit-camera-panel" style="display:none;">
                                         <!-- Add field id to hide only camera #vipin@12may2023 -->
-                                        <div class="cameraView<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?> col-md-12 pl-0">
-                                            <video id="video<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>" width="320" height="240"
-                                                style="padding: 13px 20px 5px 0px;" autoplay></video>
-                                            <button type="button" class="btn btn-primary current-img-<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
+                                        <div class="cameraView<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?> col-md-12 pl-0 submission-edit-camera-view">
+                                            <div class="submission-edit-camera-preview">
+                                                <video id="video<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>" autoplay playsinline muted></video>
+                                            </div>
+                                            <button type="button" class="btn btn-primary submission-edit-camera-capture-btn current-img-<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
                                                 data-current-img="<?= basename($image); ?>"
                                                 onclick="fnCapureImage(this,'<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>','MultipleImage')"
-                                                accesskey="a"><i class="fa fa-camera" title="Capture"></i></button>
-                                            <button type="button" class="btn btn-danger"
-                                                onclick="closeCamera(this,'<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>')"><i class="fa fa-times" title="Cancel"></i></button>
+                                                accesskey="a" title="Capture">
+                                                <i class="fa fa-camera" aria-hidden="true"></i>
+                                                <span class="submission-edit-camera-btn-label">Capture</span>
+                                            </button>
+                                            <button type="button" class="btn btn-danger submission-edit-camera-close-btn"
+                                                onclick="closeCamera(this,'<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>')" title="Close camera">
+                                                <i class="fa fa-times" aria-hidden="true"></i>
+                                                <span class="submission-edit-camera-btn-label">Cancel</span>
+                                            </button>
                                             <!-- <button type="button" class="btn btn-primary" onclick="fnUploadCapturedImages(this,'<?= $audit_data->fvf_main_ans_id; ?>')">Upload All</button> -->
                                         </div>
-                                        <div class="canvasView<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?> col-md-12">
+                                        <div class="canvasView<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?> col-md-12 submission-edit-camera-canvas-view">
                                             <canvas id="capture<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>" width="500" height="300"
                                                 style="display: none;"></canvas>
                                             <div class="cameraImagePreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
@@ -364,7 +1149,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         $i = 1;
                         foreach ($imageUrl as $image) {
                         ?>
-                            <div class="col-md-12 mt-3">
+                            <div class="col-md-12 mt-3 submission-edit-image-item">
                                 <div class="col-md-4 float-left view_uploaded_file">
                                     <?php
                                     if ($image) {
@@ -378,7 +1163,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                     }
                                     ?>
                                 </div>
-                                <div class="col-md-8 float-left">
+                                <div class="col-md-8 float-left submission-edit-image-controls">
+                                    <div class="submission-edit-image-actions">
                                     <?php
                                     if ($isAttachmentMandatory == 0) {
                                     ?>
@@ -387,15 +1173,20 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                     }
                                     ?>
                                     <i class="fa fa-edit edit-file" title="Edit Attachment"></i>
-                                    <i class="fa fa-times upload-image cancel-image float-right" title="Cancel"></i>
+                                    </div>
+                                    <div class="submission-edit-upload-row upload-image">
                                     <input
                                         type="file"
                                         name="answer_image"
                                         id="answer_file<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
                                         data-current-img="<?= basename($image); ?>"
-                                        class="form-control upload-image float-left file-select-option current-img-<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
+                                        class="form-control float-left file-select-option current-img-<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
                                         onchange="readImageUploadQues(this,'<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>','Attachment','imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>');"
                                         <?= $audit_data->image_attachment_mandatory ? "required" : ""; ?>>
+                                    </div>
+                                    <button type="button" class="submission-edit-cancel-btn upload-image cancel-image" title="Cancel" aria-label="Cancel">
+                                        <i class="fa fa-times" aria-hidden="true"></i>
+                                    </button>
                                 </div>
 
                             </div>
@@ -751,7 +1542,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 <?php } ?>
 
                 <!-- #@mitesh@30052025#EditAuditNcButton -->
-                <div class="question-flags-icons">
+                <div class="question-flags-icons submission-edit-flags">
                     <span
                         style="display: <?=$audit_data->is_nc_flag==1?'block':'none'?>;"
                         title="Mark as NC"
@@ -1040,9 +1831,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         <?php
         if ($audit_data->fvf_main_field_type == "Dropdown") {
         ?>
-            <div class="mb-5 hidden-question-list hidden-question-list-<?= $audit_data->fvf_main_field_id ?>">
+            <div class="mb-5 hidden-question-list submission-edit-hidden-list hidden-question-list-<?= $audit_data->fvf_main_field_id ?>">
             </div>
-            <hr>
         <?php
         }
         ?>
@@ -1050,16 +1840,16 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
             </div>
         </div>
-        <button type="Submit" class="btn btn-primary m-btn m-btn--custom mt-3 float-lg-right mr-3">
-            Submit
-        </button>
-
-        <!-- @mitesh@24022026#NotAuditedButton -->
-        <button type="button"
-                class="btn btn-danger m-btn m-btn--custom mt-3 float-lg-right mr-3"
-                data-dismiss="modal">
-            Cancel
-        </button>
+        <div class="submission-edit-form-actions">
+            <button type="button"
+                    class="btn btn-danger m-btn m-btn--custom"
+                    data-dismiss="modal">
+                Cancel
+            </button>
+            <button type="Submit" class="btn btn-primary m-btn m-btn--custom">
+                Submit
+            </button>
+        </div>
 
     </form>
 </div>
@@ -1078,6 +1868,31 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
 <script type="text/javascript">
     var video_data = {};
+
+    /* Submission Edit — show nested hidden-question slots only when populated (UI only) */
+    function submissionEditSyncNestedHiddenPanels($scope) {
+        var $root = $scope && $scope.length ? $scope : $('.submission-edit-modal');
+        if (!$root.length) {
+            return;
+        }
+        $root.find('.submission-edit-hidden-q__children').each(function() {
+            var $slot = $(this);
+            var hasContent = $slot.find('.submission-edit-hidden-q, .hide-questions-div, select, textarea, input:not([type="hidden"])').length > 0;
+            $slot.toggleClass('is-populated', hasContent);
+        });
+    }
+
+    $(document).ajaxSuccess(function(event, xhr, settings) {
+        if (!settings || !settings.url || settings.url.indexOf('get-hidden-question') === -1) {
+            return;
+        }
+        if (!$('.submission-edit-modal:visible').length) {
+            return;
+        }
+        setTimeout(function() {
+            submissionEditSyncNestedHiddenPanels($('.submission-edit-modal:visible'));
+        }, 0);
+    });
 
     //@shraddha@24052024- custom form validation
     $("#submitQuestionForm").submit(function(event) {
@@ -1164,13 +1979,36 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         // return false;
     }); //end
 
-    $(".UserSelect").select2({
-        placeholder: "Select Responsbility User"
-    });
+    /* Keep Select2 dropdown inside modal so search input accepts keyboard focus */
+    function submissionEditSelect2DropdownParent() {
+        var $root = $('#submitQuestionForm');
+        if (!$root.length) {
+            $root = $('#forNAButton');
+        }
+        var $modal = $root.closest('.submission-edit-modal');
+        if (!$modal.length) {
+            $modal = $root.closest('.modal');
+        }
+        return $modal.length ? $modal : $(document.body);
+    }
 
-    $(".DepartmentSelect").select2({
-        placeholder: "Select Department"
-    });
+    function initSubmissionEditSelect2($elements, placeholder, extraOptions) {
+        var $parent = submissionEditSelect2DropdownParent();
+        var options = $.extend({
+            placeholder: placeholder,
+            dropdownParent: $parent
+        }, extraOptions || {});
+        $elements.each(function() {
+            var $el = $(this);
+            if ($el.hasClass('select2-hidden-accessible')) {
+                $el.select2('destroy');
+            }
+            $el.select2(options);
+        });
+    }
+
+    initSubmissionEditSelect2($('.UserSelect'), 'Select Responsbility User');
+    initSubmissionEditSelect2($('.DepartmentSelect'), 'Select Department');
 
     $(".m_datetimepicker_datetime").datetimepicker({
         autoclose: true,
@@ -2323,15 +3161,19 @@ if ($audit_data->is_nc_marked){
         // end@mitesh@25042025#is_outrange_nc_enabled
 
         $('.edit-file').click(function() {
-            // Find the closest parent with the class .col-md-8 and show the .upload-image input
-            $(this).hide().closest('.col-md-8').find('.upload-image').show();
-            $(this).closest('.col-md-8').find('.delete-file').hide();
+            var $row = $(this).closest('.submission-edit-image-controls, .col-md-8');
+            $row.find('.submission-edit-image-actions').hide();
+            $row.find('.delete-file').hide();
+            $(this).hide();
+            $row.find('.upload-image').show();
         });
         $('.cancel-image').click(function() {
-            // Find the closest parent with the class .col-md-8 and show the .upload-image input
-            $(this).hide().closest('.col-md-8').find('.upload-image').hide();
-            $(this).closest('.col-md-8').find('.edit-file').show();
-            $(this).closest('.col-md-8').find('.delete-file').show();
+            var $row = $(this).closest('.submission-edit-image-controls, .col-md-8');
+            $row.find('.upload-image').hide();
+            $(this).hide();
+            $row.find('.submission-edit-image-actions').show();
+            $row.find('.edit-file').show();
+            $row.find('.delete-file').show();
         });
 
         //@mitesh@04072024
@@ -2444,8 +3286,7 @@ if ($audit_data->is_nc_marked){
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
                         showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@24072025#NextLevelHiddenQuestionRemark
-                        hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
-                            placeholder: "--- Select Value ---",
+                        initSubmissionEditSelect2(hiddenQuestionSelector.find('.DynamicSelectHidden'), '--- Select Value ---', {
                             width: 'style'
                         });
 
@@ -2488,11 +3329,13 @@ if ($audit_data->is_nc_marked){
                     } else {
                         hiddenQuestionSelector.html("");
                     }
+                    submissionEditSyncNestedHiddenPanels($('.submission-edit-modal'));
                     //@mitesh@23042025#DateAndSliderInAuditEdit
                     bindSliderJs();
                 },
                 error: function(jqXHR, exception) {
                     hiddenQuestionSelector.html("");
+                    submissionEditSyncNestedHiddenPanels($('.submission-edit-modal'));
 
                     console.log("Error while fetching hidden question data");
                     console.log(jqXHR);
@@ -2798,13 +3641,18 @@ if ($audit_data->is_nc_marked){
 
             // Show SweetAlert2 confirmation dialog
             Swal.fire({
-                title: 'Are you sure?',
-                text: 'Do you want to remove this?',
+                title: ' ',
+                html: '<span class="dfos-confirm-badge">Remove attachment</span><p class="dfos-confirm-title">Are you sure?</p><p class="dfos-confirm-text">Do you want to <strong>remove</strong> this?</p>',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: 'Yes, remove it!',
-                cancelButtonText: 'No, keep it',
-                reverseButtons: true
+                cancelButtonText: 'Cancel',
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'dfos-confirm-popup',
+                    confirmButton: 'dfos-confirm-btn dfos-confirm-btn--primary',
+                    cancelButton: 'dfos-confirm-btn dfos-confirm-btn--cancel'
+                }
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Proceed with the deletion logic if the user confirms
@@ -2900,6 +3748,7 @@ if ($audit_data->is_nc_marked){
             options += '<option value="' + user.user_id + '">' + user.name + '</option>';
         });
         $(".UserSelect").html(options);
+        initSubmissionEditSelect2($('.UserSelect'), 'Select Responsbility User');
 
         $('select[name="task_responsibility_multi_user[]"]').val('');
         $('select[name="task_responsibility_multi_user[]"]').trigger('change');

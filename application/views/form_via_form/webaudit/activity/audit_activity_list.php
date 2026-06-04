@@ -468,7 +468,7 @@
     }
     .card-header-row .card-title-marquee.is-overflow::before,
     .card-header-row .card-title-marquee.is-overflow::after {
-        opacity: 1;
+        opacity: 0;
     }
     .card-header-row .card-title-marquee .card-title {
         font-size: 15px;
@@ -484,9 +484,15 @@
         white-space: nowrap;
         will-change: transform;
     }
+    .card-header-row .card-title-marquee.is-overflow .card-title {
+        padding-left: 2px;
+        padding-right: 2px;
+        box-sizing: border-box;
+    }
     .card-header-row .card-title-marquee.is-overflow .card-title-text {
         animation: card-title-marquee-scroll linear infinite;
         animation-delay: 1.2s;
+        padding-right: 6px;
     }
     .card-header-row .card-title-marquee.is-overflow:hover .card-title-text {
         animation-play-state: paused;
@@ -827,26 +833,89 @@
     .badge-completed .badge-dot { background: #10B981; }
     .card-ticket-duration-row {
         display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        margin-top: 6px;
+        width: 100%;
+        min-width: 0;
+    }
+    .card-ticket-duration-line1 {
+        display: flex;
+        flex-wrap: nowrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
-        margin-top: 6px;
-    }
-    .card-ticket-col {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex: 1 1 auto;
+        gap: 10px 12px;
+        width: 100%;
         min-width: 0;
-        flex-wrap: wrap;
+    }
+    .card-ticket-duration-line1:has(.card-ticket-id-group):not(:has(.card-ticket-right-col)) {
+        justify-content: flex-start;
+    }
+    .card-ticket-duration-line1:has(.card-ticket-right-col):not(:has(.card-ticket-id-group)) {
+        justify-content: flex-end;
+    }
+    .card-ticket-right-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-start;
+        gap: 4px;
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 62%;
+        margin-left: auto;
+    }
+    .card-ticket-right-col .card-duration-col {
+        margin-left: 0;
+        max-width: 100%;
+        width: auto;
+    }
+    .card-ticket-right-col .card-score-line {
+        width: auto;
+        max-width: 100%;
+        justify-content: flex-end;
+        align-self: flex-end;
+    }
+    .card-ticket-id-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+        min-width: 0;
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+    .card-ticket-id-group .card-ticket-id {
+        flex-shrink: 0;
+    }
+    .card-ticket-id-group .copy-audit-id-btn {
+        flex-shrink: 0;
+    }
+    .card-score-line {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        width: auto;
+        max-width: 100%;
+        min-width: 0;
+        flex: 0 0 auto;
+    }
+    .card-score-icon {
+        color: #059669;
+        flex-shrink: 0;
     }
     .card-score-inline {
         display: inline-flex;
         align-items: center;
+        justify-content: flex-start;
         gap: 4px;
-        margin-left: 10px;
-        flex-shrink: 0;
+        flex: 1 1 auto;
         min-width: 0;
+        margin: 0;
+        text-align: left;
+        white-space: nowrap;
     }
     .card-score-label {
         font-size: 12.5px;
@@ -880,10 +949,14 @@
         align-items: center;
         justify-content: flex-end;
         gap: 6px;
-        flex: 0 0 auto;
-        max-width: 58%;
+        flex: 0 1 auto;
         min-width: 0;
+        max-width: 62%;
         flex-wrap: nowrap;
+        margin-left: auto;
+    }
+    .card-ticket-duration-line1 .card-ticket-id-group:only-child {
+        margin-right: auto;
     }
     .card-duration-col .card-ticket-id {
         white-space: nowrap;
@@ -1073,76 +1146,6 @@
         gap: 8px;
         flex-shrink: 0;
     }
-    /* ── Delete-draft SweetAlert2 popup ── */
-    .dfos-delete-popup {
-        border-radius: 18px !important;
-        padding: 36px 32px 28px !important;
-        box-shadow: 0 24px 64px rgba(0,0,0,0.16), 0 4px 16px rgba(0,0,0,0.08) !important;
-        font-family: inherit !important;
-        max-width: 420px !important;
-    }
-    .dfos-delete-popup .dfos-delete-icon {
-        margin-bottom: 4px !important;
-    }
-    .dfos-delete-title {
-        font-size: 17px !important;
-        font-weight: 700 !important;
-        color: #111827 !important;
-        line-height: 1.35 !important;
-        margin-top: 8px !important;
-    }
-    .dfos-delete-content {
-        font-size: 13.5px !important;
-        color: #6B7280 !important;
-        line-height: 1.6 !important;
-        margin-top: 6px !important;
-    }
-    .dfos-delete-actions {
-        display: flex !important;
-        gap: 10px !important;
-        justify-content: center !important;
-        margin-top: 26px !important;
-        flex-wrap: wrap;
-    }
-    .dfos-delete-confirm-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 10px 26px !important;
-        border-radius: 10px !important;
-        border: none !important;
-        background: linear-gradient(135deg, #DC2626, #EF4444) !important;
-        color: #ffffff !important;
-        font-size: 14px !important;
-        font-weight: 600 !important;
-        cursor: pointer !important;
-        box-shadow: 0 3px 10px rgba(220,38,38,0.30) !important;
-        transition: all 0.18s ease !important;
-    }
-    .dfos-delete-confirm-btn:hover {
-        background: linear-gradient(135deg, #B91C1C, #DC2626) !important;
-        box-shadow: 0 4px 14px rgba(185,28,28,0.40) !important;
-        transform: translateY(-1px);
-    }
-    .dfos-delete-cancel-btn {
-        display: inline-flex;
-        align-items: center;
-        padding: 10px 26px !important;
-        border-radius: 10px !important;
-        border: 1.5px solid #E5E7EB !important;
-        background: #F9FAFB !important;
-        color: #374151 !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        cursor: pointer !important;
-        transition: all 0.18s ease !important;
-    }
-    .dfos-delete-cancel-btn:hover {
-        background: #F3F4F6 !important;
-        border-color: #D1D5DB !important;
-        color: #111827 !important;
-    }
-
     /* ── Shimmer skeleton ── */
     @keyframes shimmer-sweep {
         0%   { background-position: -200% 0; }
@@ -1207,7 +1210,7 @@
     .submission-card.card-custom-color .card-divider {
         background: color-mix(in srgb, var(--card-accent-color) 45%, #ffffff) !important;
     }
-    @media (max-width: 767px) {
+    @media (max-width: 768px) {
         .m-portlet.activity-portlet {
             --activity-gutter-x: 16px;
             --activity-col-gutter: 10px;
@@ -1284,15 +1287,18 @@
             flex: 1 1 0;
             min-width: 0;
             max-width: calc(100% - 40px);
+            overflow: hidden;
         }
         .card-header-row .card-title-marquee .card-title {
-            white-space: normal;
-            overflow: visible;
-            text-overflow: unset;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: clip;
+        }
+        .card-header-row .card-title-marquee .card-title-text {
+            white-space: nowrap;
         }
         .card-header-row .card-title-marquee.is-overflow .card-title-text {
-            animation: none;
-            transform: none;
+            animation: card-title-marquee-scroll linear infinite;
         }
         .card-header-row::after {
             content: "";
@@ -1310,28 +1316,57 @@
             order: 3;
             align-self: flex-start;
         }
-        .card-ticket-duration-row {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-        }
-        .card-ticket-col {
+        .activity-portlet .submission-card .card-ticket-duration-line1 {
+            display: block;
             width: 100%;
-            flex-wrap: wrap;
-            row-gap: 6px;
+        }
+        .activity-portlet .submission-card .card-ticket-duration-line1 > .card-ticket-id-group {
+            display: flex;
             align-items: center;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            flex: none;
+            margin-left: 0;
+            margin-right: 0;
+            margin-bottom: 6px;
+            box-sizing: border-box;
+        }
+        .activity-portlet .submission-card .card-ticket-duration-line1 > .card-ticket-id-group:only-child {
+            margin-bottom: 0;
+        }
+        .activity-portlet .submission-card .card-ticket-right-col {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            margin-left: 0;
+            align-items: flex-start;
+        }
+        .activity-portlet .submission-card .card-ticket-right-col .card-duration-col,
+        .activity-portlet .submission-card .card-ticket-right-col .card-score-line {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            margin-left: 0;
+            margin-right: 0;
+            margin-bottom: 6px;
+            justify-content: flex-start;
+            align-self: auto;
+            box-sizing: border-box;
+        }
+        .activity-portlet .submission-card .card-ticket-right-col .card-score-line:last-child,
+        .activity-portlet .submission-card .card-ticket-right-col .card-duration-col:last-child {
+            margin-bottom: 0;
+        }
+        .activity-portlet .submission-card .card-ticket-right-col .card-duration-col {
+            flex-wrap: wrap;
+            gap: 6px;
         }
         .card-score-inline {
-            margin-left: 10px;
-            max-width: 100%;
-        }
-        .card-duration-col {
-            width: 100%;
-            max-width: 100%;
-            justify-content: flex-start;
+            white-space: normal;
             flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
         }
         .card-meta-grid,
         .card-meta-grid--fixed-top {
@@ -1370,6 +1405,7 @@
         }
     }
 </style>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 <div class="m-content activity-page-content">
 <?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile activity-portlet">
@@ -1561,6 +1597,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		if (gs) {
 			searchFilter(activityListType);
 		}
+		if (typeof initActivityQuickSearchPrev === 'function') {
+			initActivityQuickSearchPrev();
+		}
 	});
 
 	$(document).on('click', '.status-filter-btn', function() {
@@ -1587,11 +1626,10 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	}
 
 	$(function() { syncActivityQuickSearchActions(); });
-	$(document).on('input keyup paste', '#activityQuickSearch', syncActivityQuickSearchActions);
 	$(document).on('click', '#activityQuickSearchClear', function(e) {
 		e.preventDefault();
 		e.stopPropagation();
-		$('#activityQuickSearch').val('').trigger('focus');
+		$('#activityQuickSearch').val('').data('prevQuickSearch', '').trigger('focus');
 		syncActivityQuickSearchActions();
 		applyActivityQuickSearch();
 	});
@@ -1641,8 +1679,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 			text.style.removeProperty('--marquee-distance');
 			text.style.removeProperty('animation-duration');
 			text.style.transform = '';
-			if (text.scrollWidth > wrap.clientWidth + 2) {
-				var distance = text.scrollWidth - wrap.clientWidth;
+			var overflowPx = text.scrollWidth - wrap.clientWidth;
+			if (overflowPx > 2) {
+				var distance = Math.ceil(overflowPx) + 8;
 				wrap.classList.add('is-overflow');
 				text.style.setProperty('--marquee-distance', '-' + distance + 'px');
 				text.style.setProperty('animation-duration', Math.max(8, Math.min(18, distance / 28 + 6)) + 's');
@@ -1653,17 +1692,22 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	$(window).on('resize', function() {
 		clearTimeout(cardTitleMarqueeResizeTimer);
 		cardTitleMarqueeResizeTimer = setTimeout(function() {
-			refreshCardTitleMarquee();
+			scheduleCardTitleMarqueeRefresh();
 			refreshCardDynamicAnswersCollapse();
 		}, 150);
 	});
-	$(function() {
+	function scheduleCardTitleMarqueeRefresh(scope) {
+		refreshCardTitleMarquee(scope);
 		requestAnimationFrame(function() {
-			requestAnimationFrame(function() {
-				refreshCardTitleMarquee();
-				refreshCardDynamicAnswersCollapse();
-			});
+			refreshCardTitleMarquee(scope);
+			if (window.matchMedia('(max-width: 768px)').matches) {
+				setTimeout(function() { refreshCardTitleMarquee(scope); }, 280);
+			}
 		});
+	}
+	$(function() {
+		scheduleCardTitleMarqueeRefresh();
+		refreshCardDynamicAnswersCollapse();
 	});
 	// ─────────────────────────────────────────────────────────────────
 
@@ -1842,13 +1886,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 
 				removeShimmers(); // swap skeletons for real cards
 				document.querySelector('.nc_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
-				requestAnimationFrame(function() {
-					requestAnimationFrame(function() {
-						var listRoot = document.querySelector('.nc_list');
-						refreshCardTitleMarquee(listRoot);
-						refreshCardDynamicAnswersCollapse(listRoot);
-					});
-				});
+				var listRoot = document.querySelector('.nc_list');
+				scheduleCardTitleMarqueeRefresh(listRoot);
+				refreshCardDynamicAnswersCollapse(listRoot);
 
 				bindActivityListActions(activity_type);
 
@@ -1922,23 +1962,19 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 			e.stopPropagation();
 			let auditId = $(this).data('audit-id');
 			Swal.fire({
-				title: 'Delete this draft?',
-				html: '<p class="dfos-delete-content">This action cannot be undone.<br>The draft will be permanently removed.</p>',
+				title: ' ',
+				html: '<span class="dfos-confirm-badge">Delete draft</span><p class="dfos-confirm-title">Are you sure?</p><p class="dfos-confirm-text">This action cannot be undone.<br>The draft will be <strong>permanently</strong> removed.</p>',
 				icon: 'warning',
 				showCancelButton: true,
 				confirmButtonText: 'Yes, Delete it',
-				cancelButtonText: 'No, Keep the Draft',
+				cancelButtonText: 'Cancel',
 				allowOutsideClick: false,
-				reverseButtons: true,
 				buttonsStyling: false,
 				customClass: {
-					popup:         'dfos-delete-popup',
-					title:         'dfos-delete-title',
-					icon:          'dfos-delete-icon',
-					actions:       'dfos-delete-actions',
-					confirmButton: 'dfos-delete-confirm-btn',
-					cancelButton:  'dfos-delete-cancel-btn',
-				},
+					popup: 'dfos-confirm-popup',
+					confirmButton: 'dfos-confirm-btn dfos-confirm-btn--danger',
+					cancelButton: 'dfos-confirm-btn dfos-confirm-btn--cancel'
+				}
 			}).then((result) => {
 				if (result.isConfirmed) {
 					window.location.href=`<?=site_url();?>admin/web/formviaform/main/delete_draft/${auditId}`;

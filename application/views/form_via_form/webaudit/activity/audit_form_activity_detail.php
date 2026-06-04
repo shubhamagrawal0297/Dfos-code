@@ -1,5 +1,6 @@
 <?php //$this->load->view("layout/header"); 
 ?>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 <?php $other_data = $activity_details->other_data;
 $formID = $other_data->fvf_main_form_id; //@shraddha@23052024- get form id
 $audit_detail = $activity_details->audit_detail;
@@ -74,35 +75,208 @@ $audit_detail = $activity_details->audit_detail;
     }
 </style>
 
+<?php
+$isAuditDetailUi = (isset($page_screen) && $page_screen === 'audit_detail');
+if (!function_exists('activity_detail_answer_label')) {
+    function activity_detail_answer_label($labelData)
+    {
+        return (isset($labelData->app_answer) && trim((string) $labelData->app_answer) !== '')
+            ? trim((string) $labelData->app_answer)
+            : '';
+    }
+}
+if (!function_exists('activity_detail_nc_display_date')) {
+    /** Display-only: hide invalid zero dates in NC table cells */
+    function activity_detail_nc_display_date($date)
+    {
+        $date = trim((string) $date);
+        if ($date === '' || strpos($date, '0000-00-00') === 0) {
+            return '—';
+        }
+        return $date;
+    }
+}
+if (!function_exists('activity_detail_infra_icon_type')) {
+    function activity_detail_infra_icon_type($infra_key)
+    {
+        $keyLower = strtolower($infra_key);
+        if (strpos($keyLower, 'duration') !== false) {
+            return 'duration';
+        }
+        if (strpos($keyLower, 'ticket') !== false) {
+            return 'ticket';
+        }
+        if (strpos($keyLower, 'submitted') !== false || strpos($keyLower, 'approved by') !== false || strpos($keyLower, 'approver') !== false) {
+            return 'user';
+        }
+        if (strpos($keyLower, 'date') !== false || strpos($keyLower, 'remark') !== false || strpos($keyLower, 'status') !== false) {
+            return 'calendar';
+        }
+        return 'default';
+    }
+    function activity_detail_infra_item_class($infra_key, $labelData)
+    {
+        if (!empty($labelData->submission_duration_list) && stripos($infra_key, $labelData->submission_duration_list) !== false) {
+            return ' activity-detail-infra-item--duration';
+        }
+        if (strpos(strtolower($infra_key), 'duration') !== false) {
+            return ' activity-detail-infra-item--duration';
+        }
+        return '';
+    }
+}
+if (!function_exists('activity_detail_render_hidden_question_row')) {
+    function activity_detail_render_hidden_question_row($labelData, $questionName)
+    {
+        ?>
+        <div class="activity-detail-qna-row activity-detail-qna-row--question">
+            <span class="card-field-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span class="activity-detail-qna-question-copy">
+                <span class="activity-detail-qna-prefix"><?= $labelData->app_question ?></span>
+                <span class="activity-detail-qna-title"><?= $questionName; ?></span>
+            </span>
+        </div>
+        <?php
+    }
+}
+if (!function_exists('activity_detail_render_hidden_answer_block')) {
+    function activity_detail_render_hidden_answer_block($labelData, $answerType, $answer, $remark = null, $remarkLabel = 'Remark :')
+    {
+        $answerLabel = activity_detail_answer_label($labelData);
+        $answerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($answerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
+        ?>
+        <div class="activity-detail-qna-answer-block">
+            <div class="<?= $answerRowClass ?>">
+                <span class="card-field-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <?php if ($answerLabel !== '') { ?>
+                <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $answerLabel ?></span>
+                <?php } ?>
+                <span class="activity-detail-qna-value">
+                    <?php if ($answerType === 'Image') { ?>
+                    <a class="activity-detail-qna-image-link" href="javascript:void(0)" onclick="showDetails('<?= $answer; ?>')">
+                        <img class="activity-detail-qna-image" src="<?= $answer; ?>" alt="">
+                    </a>
+                    <?php } else { ?>
+                    <?= $answer; ?>
+                    <?php } ?>
+                </span>
+            </div>
+        </div>
+        <?php if ($remark) { ?>
+        <div class="activity-detail-qna-row activity-detail-qna-row--remark activity-detail-qna-align-col">
+            <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $remarkLabel ?></span>
+            <span class="activity-detail-qna-value"><?= $remark; ?></span>
+        </div>
+        <?php }
+    }
+}
+?>
 <?php if ($other_data->infra_object) : ?>
-    <div class="row detailblock">
-        <!-- <div class="detailblock"> -->
-        <!-- <label class="col-md-12"><strong>Infra Data</strong></label> -->
-        <div class="row col-md-10">
+    <div class="row detailblock<?= $isAuditDetailUi ? ' activity-detail-infra-panel' : '' ?>">
+        <div class="<?= $isAuditDetailUi ? 'activity-detail-infra-grid' : 'row col-md-10' ?>">
             <?php foreach ($other_data->infra_object as $infra_key => $infra_value) { ?>
-                <!-- shraddha@17062024- show Proxy Date in month and year format -->
-                <!-- #proxydate@maulik@11072024 - showing proxydate value -->
+                <?php if ($isAuditDetailUi) {
+                    $iconType = activity_detail_infra_icon_type($infra_key);
+                    $itemClass = activity_detail_infra_item_class($infra_key, $labelData);
+                ?>
+                <div class="activity-detail-infra-item<?= $itemClass ?>">
+                    <div class="card-label-row">
+                        <span class="card-field-icon" aria-hidden="true">
+                            <?php if ($iconType === 'duration') { ?>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <?php } elseif ($iconType === 'user') { ?>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <?php } else { ?>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <?php } ?>
+                        </span>
+                        <span class="meta-label"><?= $infra_key; ?></span>
+                    </div>
+                    <span class="meta-value"><?= $infra_value; ?></span>
+                </div>
+                <?php } else { ?>
                 <p class="col-md-6"><strong><?= $infra_key; ?></strong> <?= $infra_value; ?></p>
-                <!-- end@maulik -->
+                <?php } ?>
             <?php } ?>
             <?php if ($other_data->approval_data->approve_status_name) { ?>
+                <?php if ($isAuditDetailUi) { ?>
+                <div class="activity-detail-infra-item">
+                    <div class="card-label-row">
+                        <span class="card-field-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </span>
+                        <span class="meta-label"><?= $labelData->approval_status_details ?></span>
+                    </div>
+                    <span class="meta-value"><?= $other_data->approval_data->approve_status_name; ?></span>
+                </div>
+                <?php } else { ?>
                 <p class="col-md-6"><strong><?= $labelData->approval_status_details ?></strong> <?= $other_data->approval_data->approve_status_name; ?></p>
+                <?php } ?>
             <?php } ?>
             <?php if ($other_data->approval_data->approve_date != '0000-00-00 00:00:00' && $other_data->approval_data->approve_date != '' && isset($labelData->approval_date_details)) : ?>
+                <?php if ($isAuditDetailUi) { ?>
+                <div class="activity-detail-infra-item">
+                    <div class="card-label-row">
+                        <span class="card-field-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </span>
+                        <span class="meta-label"><?= $labelData->approval_date_details ?></span>
+                    </div>
+                    <span class="meta-value"><?= $other_data->approval_data->approve_date; ?></span>
+                </div>
+                <?php } else { ?>
                 <p class="col-md-6"><strong><?= $labelData->approval_date_details ?></strong> <?= $other_data->approval_data->approve_date; ?></p>
+                <?php } ?>
             <?php endif; ?>
             <?php if ($other_data->approval_data->approver_name && isset($labelData->approved_by_details)) : ?>
+                <?php if ($isAuditDetailUi) { ?>
+                <div class="activity-detail-infra-item">
+                    <div class="card-label-row">
+                        <span class="card-field-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </span>
+                        <span class="meta-label"><?= $labelData->approved_by_details ?></span>
+                    </div>
+                    <span class="meta-value"><?= $other_data->approval_data->approved_by_name; ?></span>
+                </div>
+                <?php } else { ?>
                 <p class="col-md-6"><strong><?= $labelData->approved_by_details ?></strong> <?= $other_data->approval_data->approved_by_name; ?></p>
+                <?php } ?>
             <?php endif; ?>
             <?php if ($other_data->approval_data->approver_remark && isset($labelData->approval_remark_details)) : ?>
+                <?php if ($isAuditDetailUi) { ?>
+                <div class="activity-detail-infra-item">
+                    <div class="card-label-row">
+                        <span class="card-field-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </span>
+                        <span class="meta-label"><?= $labelData->approval_remark_details; ?></span>
+                    </div>
+                    <span class="meta-value"><?= $other_data->approval_data->approver_remark; ?></span>
+                </div>
+                <?php } else { ?>
                 <p class="col-md-6"><strong><?= $labelData->approval_remark_details; ?></strong> <?= $other_data->approval_data->approver_remark; ?></p>
+                <?php } ?>
             <?php endif; ?>
 
             <?php if ($other_data->approval_data->is_approval_history == 1) : ?>
+                <?php if ($isAuditDetailUi) { ?>
+                <div class="activity-detail-infra-item activity-detail-infra-item--full">
+                    <div class="card-label-row">
+                        <span class="meta-label">Approval history</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#approvalhistorymodel">Approval history</button>
+                </div>
+                <?php } else { ?>
                 <p class="col-md-6"><strong>Approval history : </strong><button class="btn btn-primary" data-toggle="modal"
                         data-target="#approvalhistorymodel">Approval history</button></p>
-                <div class="modal fade" id="approvalhistorymodel" tabindex="-1" role="dialog" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
+                <?php } ?>
+                <div class="modal fade activity-page-modal" id="approvalhistorymodel" tabindex="-1" role="dialog" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title">Approval History</h5>
@@ -145,9 +319,9 @@ $audit_detail = $activity_details->audit_detail;
         </div>
 
         <?php if (isset($labelData->audit_qr_details)) : ?>
-            <div class="col-md-2">
+            <div class="col-md-2 activity-detail-infra-qr">
                 <a href="javascript:void(0)" onclick="showAuditQRcode('<?= $other_data->fvf_main_audit_id ?>')">
-                    <img src="<?= $other_data->auditQRcode ?>" alt="" width='100px'>
+                    <img src="<?= $other_data->auditQRcode ?>" alt="" width="100">
                 </a>
             </div>
         <?php endif; ?>
@@ -155,15 +329,21 @@ $audit_detail = $activity_details->audit_detail;
 <?php endif; ?>
 <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_6" role="tablist">
     <?php
+    $detailSectionIndex = 0;
     foreach ($audit_detail as $keys => $audit_data) {
         //@kiran@04062024#repeatsectiondetail - Bug - Repeat section showing data in single section
         $fvf_section_id_new = $audit_data->fvf_section_id . $keys;
         $sectionColorClass = $audit_data->section_nc_status == 1 ? 'ncRed' : ($audit_data->section_nc_status == 2 ? 'ncGreen' : '');
         $iconClass = $audit_data->section_nc_status == 0 ? 'icon-down-normal' : 'icon-down-white';
+        $isFirstDetailSection = ($detailSectionIndex === 0);
+        $detailSectionIndex++;
+        $sectionHeadCollapsedClass = ($isAuditDetailUi && $isFirstDetailSection) ? '' : 'collapsed';
+        $sectionAriaExpanded = ($isAuditDetailUi && $isFirstDetailSection) ? 'true' : 'false';
+        $sectionBodyShowClass = ($isAuditDetailUi && $isFirstDetailSection) ? ' show' : '';
     ?>
         <div class="m-accordion__item">
-            <div class="m-accordion__item-head collapsed <?= $sectionColorClass ?>" role="tab" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" onclick="scrollToOpenedHeader(this)" data-toggle="collapse"
-                href="#m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" aria-expanded="false">
+            <div class="m-accordion__item-head <?= $sectionHeadCollapsedClass ?> <?= $sectionColorClass ?>" role="tab" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" onclick="scrollToOpenedHeader(this)" data-toggle="collapse"
+                href="#m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" aria-expanded="<?= $sectionAriaExpanded ?>">
                 <span class="m-accordion__item-title">
                     <?= $audit_data->fvf_section_name; ?>
                 </span>
@@ -172,9 +352,8 @@ $audit_detail = $activity_details->audit_detail;
                 </span>
             </div>
 
-            <div class="m-accordion__item-body collapse" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" class=" " role="tabpanel"
-                aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6"
-                style="padding-top: 11px;">
+            <div class="m-accordion__item-body collapse<?= $sectionBodyShowClass ?>" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" role="tabpanel"
+                aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6">
                 <?php
                 $lastIndex = is_array($audit_data->question_answers) ? (count($audit_data->question_answers) - 1) : 0;
                 $currentIndex = 0;
@@ -199,7 +378,19 @@ $audit_detail = $activity_details->audit_detail;
                                 //@kiran@03102025 - Hide question label if it is repeat question
                                 if(!$value->question_repeat_id): 
                             ?>
+                            <?php if ($isAuditDetailUi) { ?>
+                            <div class="activity-detail-qna-row activity-detail-qna-row--question">
+                                <span class="card-field-icon" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </span>
+                                <span class="activity-detail-qna-question-copy">
+                                    <span class="activity-detail-qna-prefix"><?= $labelData->app_question ?></span>
+                                    <span class="activity-detail-qna-title"><?= $value->fvf_main_field_name; ?></span>
+                                </span>
+                            </div>
+                            <?php } else { ?>
                             <p class="mb-2"><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            <?php } ?>
                             <?php 
                                 endif;
                             ?>
@@ -212,7 +403,22 @@ $audit_detail = $activity_details->audit_detail;
                                 // echo "</pre>";
 
                                 ?>
+                                <?php if ($isAuditDetailUi) {
+                                    $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
+                                    $activityDetailAnswerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($activityDetailAnswerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
+                                ?>
+                                <div class="activity-detail-qna-answer-block">
+                                    <div class="<?= $activityDetailAnswerRowClass ?>">
+                                        <span class="card-field-icon" aria-hidden="true">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                        </span>
+                                        <?php if ($activityDetailAnswerLabel !== '') { ?>
+                                        <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel ?></span>
+                                        <?php } ?>
+                                        <span class="activity-detail-qna-value">
+                                    <?php } else { ?>
                                 <p><strong><?= $labelData->app_answer ?></strong>
+                                    <?php } ?>
                                     <?php
                                     if (!$value->is_na) {
                                         if ($value->answer) {
@@ -235,16 +441,51 @@ $audit_detail = $activity_details->audit_detail;
                                     <?php
                                     }
                                     ?>
+                                <?php if ($isAuditDetailUi) { ?>
+                                        </span>
+                                    </div>
+                                </div>
+                                <?php } else { ?>
                                 </p>
+                                <?php } ?>
                             <?php elseif ($value->fvf_main_field_type == 'MultipleImage' && $value->answer && $value->answer != 'NA') : ?>
                                 <?php $multi_ans = explode(',', $value->answer);
+                                if ($isAuditDetailUi) { ?>
+                                <div class="activity-detail-qna-media-row activity-detail-qna-align-col">
+                                <?php }
                                 foreach ($multi_ans as $img_url) :
                                 ?>
+                                    <?php if ($isAuditDetailUi) { ?>
+                                    <a class="activity-detail-qna-image-link" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')">
+                                        <img class="activity-detail-qna-image" src="<?= $img_url; ?>" alt="">
+                                    </a>
+                                    <?php } else { ?>
                                     <a class="ml-2" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')"><img src="<?= $img_url; ?>" width="100"></a>
-                                <?php endforeach; ?>
+                                    <?php } ?>
+                                <?php endforeach;
+                                if ($isAuditDetailUi) { ?>
+                                </div>
+                                <?php } ?>
                             <?php else : ?>
+                                <?php if ($isAuditDetailUi) {
+                                    $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
+                                    $activityDetailAnswerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($activityDetailAnswerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
+                                ?>
+                                <div class="activity-detail-qna-answer-block">
+                                    <div class="<?= $activityDetailAnswerRowClass ?>">
+                                        <span class="card-field-icon" aria-hidden="true">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                        </span>
+                                        <?php if ($activityDetailAnswerLabel !== '') { ?>
+                                        <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel ?></span>
+                                        <?php } ?>
+                                        <span class="activity-detail-qna-value answer-value-cls" style="color:<?= $value->is_answer_color; ?>"><?= $value->answer; ?></span>
+                                    </div>
+                                </div>
+                                <?php } else { ?>
                                 <p><strong><?= $labelData->app_answer ?></strong> <span
                                         style="color:<?= $value->is_answer_color; ?>" class="answer-value-cls"><?= $value->answer; ?></span></p><!--@kiran@28052025-answer-value-cls -->
+                                <?php } ?>
                             <?php endif; ?>
 
                             <?php
@@ -252,9 +493,22 @@ $audit_detail = $activity_details->audit_detail;
                             if($value->answer_submitted_by_name)
                             {
                             ?>
+                            <?php if ($isAuditDetailUi) {
+                                $activityDetailAnsweredByLabel = isset($labelData->answer_submitted_by) ? trim((string) $labelData->answer_submitted_by) : '';
+                            ?>
+                            <div class="activity-detail-qna-row activity-detail-qna-row--answered-by activity-detail-qna-align-col">
+                                <span class="activity-detail-qna-question-copy">
+                                    <?php if ($activityDetailAnsweredByLabel !== '') { ?>
+                                    <span class="activity-detail-qna-prefix"><?= $activityDetailAnsweredByLabel ?></span>
+                                    <?php } ?>
+                                    <span class="activity-detail-qna-title"><?= $value->answer_submitted_by_name; ?></span>
+                                </span>
+                            </div>
+                            <?php } else { ?>
                             <p><strong><?= $labelData->answer_submitted_by ?></strong>
                                 <?= $value->answer_submitted_by_name; ?>
                             </p>
+                            <?php } ?>
                             <?php
                             }
                             ?>
@@ -272,8 +526,9 @@ $audit_detail = $activity_details->audit_detail;
                                     $task_responsibility_name = isset($value->task_responsibility_name) && $value->task_responsibility_name ? $value->task_responsibility_name->name : '';
                                 ?>
 
-                                <table class="table table-bordered table-sm table-responsive mt-2 mb-2">
-                                    <thead class="table-dark text-white">
+                                <div class="activity-detail-nc-table-wrap" title="View NC details" role="button" tabindex="0" aria-label="View NC details">
+                                <table class="table table-sm activity-detail-nc-table">
+                                    <thead>
                                         <tr>
                                             <?php if ($task_assigned_by): ?>
                                                 <th>Assigned By</th>
@@ -341,7 +596,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php endif; ?>
 
                                             <?php if ($value->task_target_date): ?>
-                                                <td><?= $value->task_target_date; ?></td>
+                                                <td><?= activity_detail_nc_display_date($value->task_target_date); ?></td>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_remark): ?>
@@ -375,19 +630,18 @@ $audit_detail = $activity_details->audit_detail;
                                             <!-- end -->
 
                                             <?php if ($value->task_status_name): ?>
-                                                <td><?= $value->task_status_name; ?></td>
+                                                <td><span class="activity-detail-nc-status"><?= $value->task_status_name; ?></span></td>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
-                                                <td><?= $value->task_completion_date !='0000-00-00 00:00:00' ? $value->task_completion_date : ''; ?></td>
+                                                <td><?= activity_detail_nc_display_date($value->task_completion_date); ?></td>
                                             <?php endif; ?>
 
                                             <?php if (!empty($value->task_completion_image)): ?>
                                                 <td class="text-center">
-                                                    <img title="Click here to preview"
+                                                    <img class="activity-detail-nc-completion-img" title="Click here to preview"
                                                         onclick="showDetails('<?= $value->task_completion_image; ?>')"
-                                                        style="border: 1px solid black; cursor: pointer;"
-                                                        src="<?= $value->task_completion_image; ?>" width="100" height="100">
+                                                        src="<?= $value->task_completion_image; ?>" width="100" height="100" alt="">
                                                 </td>
                                             <?php endif; ?>
 
@@ -405,6 +659,7 @@ $audit_detail = $activity_details->audit_detail;
                                         </tr>
                                     </tbody>
                                 </table>
+                                </div>
                             <?php endif; ?>
 
 
@@ -444,11 +699,63 @@ $audit_detail = $activity_details->audit_detail;
                                 </p>
                             <?php endif; ?>
 
-                            <div class="mt-3">
+                            <div class="activity-detail-qna-actions mt-3">
                                 <?php if ($value->option_audit) : ?>
+                                    <?php if ($isAuditDetailUi) { ?>
+                                    <div class="activity-detail-hidden-answers-wrap">
+                                        <button type="button" class="activity-detail-hidden-view-btn"
+                                            onclick="return viewoptionaudit(event,'<?= $value->fvf_main_ans_id; ?>')">
+                                            <span class="activity-detail-hidden-view-btn__label">View</span>
+                                        </button>
+                                        <div id="optionaudit<?= $value->fvf_main_ans_id; ?>" class="activity-detail-hidden-answers-panel">
+                                            <?php
+                                            foreach ($value->option_audit as $key_opa => $value_opa) :
+                                                $hiddenRemarkLabel = $value->answer_remark_label ? $value->answer_remark_label : 'Remark :';
+                                            ?>
+                                            <div class="activity-detail-hidden-answer-item">
+                                                <div class="activity-detail-hidden-answer-item__head">
+                                                    <?php activity_detail_render_hidden_question_row($labelData, $value_opa->opt_question_name); ?>
+                                                    <?php if ($value_opa->is_edit_icon_hideqn) : ?>
+                                                    <i class="edit_icon audit_hide_edit_btn fa fa-edit"
+                                                        rel="<?= $value_opa->fvf_main_op_quest_audit_id; ?>"
+                                                        data-rel="<?= $other_data->fvf_main_audit_id; ?>"></i>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <?php
+                                                activity_detail_render_hidden_answer_block(
+                                                    $labelData,
+                                                    $value_opa->answer_type,
+                                                    $value_opa->fvf_main_op_quest_answer,
+                                                    $value_opa->answer_remark ? $value_opa->answer_remark : null,
+                                                    $hiddenRemarkLabel
+                                                );
+                                                if ($value_opa->next_level_question_data) {
+                                                    $nextLevelHiddenData = $value_opa->next_level_question_data;
+                                                ?>
+                                                <div class="activity-detail-hidden-nested nextlevelquestion-div">
+                                                    <?php
+                                                    foreach ($nextLevelHiddenData as $hiddenDrilldown) {
+                                                        activity_detail_render_hidden_question_row($labelData, $hiddenDrilldown->opt_question_name);
+                                                        activity_detail_render_hidden_answer_block(
+                                                            $labelData,
+                                                            $hiddenDrilldown->answer_type,
+                                                            $hiddenDrilldown->fvf_main_op_quest_answer,
+                                                            $hiddenDrilldown->answer_remark ? $hiddenDrilldown->answer_remark : null,
+                                                            $hiddenRemarkLabel
+                                                        );
+                                                    }
+                                                    ?>
+                                                </div>
+                                                <?php } ?>
+                                            </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                    <?php } else { ?>
                                     <button type="button" class="btn btn-primary btn-sm btn-inline"
                                         onclick="return viewoptionaudit(event,'<?= $value->fvf_main_ans_id; ?>')">View
                                     </button>
+                                    <?php } ?>
                                 <?php endif; ?>
 
                                 <?php
@@ -466,7 +773,7 @@ $audit_detail = $activity_details->audit_detail;
                                 ?>
                             </div>
 
-                            <?php if ($value->option_audit) : ?>
+                            <?php if ($value->option_audit && !$isAuditDetailUi) : ?>
                                 <div id="optionaudit<?= $value->fvf_main_ans_id; ?>" style="display: none;">
                                     <?php
                                     foreach ($value->option_audit as $key_opa => $value_opa) :
@@ -478,7 +785,7 @@ $audit_detail = $activity_details->audit_detail;
                                                 <?php if ($value_opa->is_edit_icon_hideqn) : ?>
                                                     <i class="edit_icon audit_hide_edit_btn fa fa-edit"
                                                         rel="<?= $value_opa->fvf_main_op_quest_audit_id; ?>"
-                                                        data-rel="<?= $other_data->fvf_main_audit_id; ?>"></i></button>
+                                                        data-rel="<?= $other_data->fvf_main_audit_id; ?>"></i>
                                                 <?php endif; ?>
                                             </p>
                                             <?php if ($value_opa->answer_type == "Image") : ?>
@@ -490,13 +797,11 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php endif; ?>
 
                                              <?php if($value_opa->answer_remark) : //@mitesh@24072025#NextLevelHiddenQuestionRemark ?>
-                                                <!-- @kiran@03072025#feature_answer_remark_label_web -->
                                                 <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value_opa->answer_remark; ?></p>
-                                                <!-- end -->
                                             <?php endif; ?>
 
                                             <?php
-                                            if($value_opa->next_level_question_data) //@mitesh@02072025#HiddenQuestionDrillDown - Show hidden drilldown answers
+                                            if($value_opa->next_level_question_data)
                                             {
                                                 $nextLevelHiddenData = $value_opa->next_level_question_data;
                                                 ?>
@@ -505,12 +810,10 @@ $audit_detail = $activity_details->audit_detail;
                                                     foreach($nextLevelHiddenData as $hiddenDrilldown)
                                                     {
                                                         ?>
-                                                        
                                                         <p class="mt-4">
                                                             <strong><?= $labelData->app_question ?></strong> <?= $hiddenDrilldown->opt_question_name; ?>
                                                         </p>
-                                                        <?php if ($hiddenDrilldown->answer_type == "Image") :
-                                                            ?>
+                                                        <?php if ($hiddenDrilldown->answer_type == "Image") : ?>
                                                             <p><strong><?= $labelData->app_answer ?></strong>
                                                                 <a href="javascript:void(0)" onclick="showDetails('<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>')"><img src="<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>" width="100"></a>
                                                             </p>
@@ -518,19 +821,15 @@ $audit_detail = $activity_details->audit_detail;
                                                             <p><strong><?= $labelData->app_answer ?></strong> <?= $hiddenDrilldown->fvf_main_op_quest_answer; ?></p>
                                                         <?php endif; ?>
 
-                                                        <?php
-                                                        if ($hiddenDrilldown->answer_remark) : ?>
-                                                            <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                                        <?php if ($hiddenDrilldown->answer_remark) : ?>
                                                             <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $hiddenDrilldown->answer_remark; ?></p>
-                                                            <!-- end -->
                                                         <?php endif; ?>
                                                         <?php
-                                                    }  
+                                                    }
                                                     ?>
                                                 </div>
-                                                <?php  
-                                                }
-
+                                                <?php
+                                            }
                                             ?>
                                         </div>
                                     <?php endforeach; ?>
@@ -652,7 +951,9 @@ $audit_detail = $activity_details->audit_detail;
                                 <a href="<?= $referenceAuditRedirectionUrl ?>"><button type="button" class="btn btn-sm mt-2 <?= $referenceBtnClass ?>"><?= $referenceAuditData->answer_button_name ?></button></a>
                             <?php endif; ?>
                         </div>
+                        <?php if (!$isAuditDetailUi) { ?>
                         <hr />
+                        <?php } ?>
                     </div>
                 <?php 
                 $currentIndex++;
@@ -672,63 +973,57 @@ $audit_detail = $activity_details->audit_detail;
 <?php endif; ?>
 <!-- End -->
 
-<div class="modal fade" id="auditEditModel<?= $other_data->fvf_main_audit_id; ?>" tabindex="-1" role="dialog"
+<div class="modal fade submission-edit-modal activity-page-modal" id="auditEditModel<?= $other_data->fvf_main_audit_id; ?>" tabindex="-1" role="dialog"
     aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="padding:20px;">
-                <h5 class="modal-title">
+    <div class="modal-dialog modal-lg modal-dialog-centered submission-edit-modal__dialog" role="document">
+        <div class="modal-content submission-edit-modal__content">
+            <div class="modal-header submission-edit-modal__header">
+                <h5 class="modal-title submission-edit-modal__title">
                     Submission Edit
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="line-height: 20px;">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
+                <button type="button" class="close submission-edit-modal__close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <div class="audit_edit_view<?= $other_data->fvf_main_audit_id; ?>" style="display: inline-block;width: 100%;">
+            <div class="modal-body submission-edit-modal__body">
+                <div class="audit_edit_view<?= $other_data->fvf_main_audit_id; ?> submission-edit-modal__host">
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="ncDetailModel<?= $other_data->fvf_main_audit_id; ?>" tabindex="-1" role="dialog"
+<div class="modal fade activity-page-modal nc-detail-modal" id="ncDetailModel<?= $other_data->fvf_main_audit_id; ?>" tabindex="-1" role="dialog"
     aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="padding:15px;">
-                <h5 class="modal-title">NC Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="line-height: 20px;">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
+    <div class="modal-dialog modal-dialog-centered nc-detail-modal__dialog" role="document">
+        <div class="modal-content nc-detail-modal__content">
+            <div class="modal-header nc-detail-modal__header">
+                <h5 class="modal-title nc-detail-modal__title">NC Details</h5>
+                <button type="button" class="close nc-detail-modal__close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body" style="padding:15px">
-                <div class="nc_detail_view<?= $other_data->fvf_main_audit_id; ?>">
+            <div class="modal-body nc-detail-modal__body">
+                <div class="nc_detail_view<?= $other_data->fvf_main_audit_id; ?> nc-detail-modal__host">
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="auditHideEditModel" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="padding:10px;">
-                <h5 class="modal-title">
+<div class="modal fade submission-edit-modal activity-page-modal" id="auditHideEditModel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered submission-edit-modal__dialog" role="document">
+        <div class="modal-content submission-edit-modal__content">
+            <div class="modal-header submission-edit-modal__header">
+                <h5 class="modal-title submission-edit-modal__title">
                     Submission Edit
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="line-height: 20px;">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
+                <button type="button" class="close submission-edit-modal__close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <div class="audit_hide_edit_view">
+            <div class="modal-body submission-edit-modal__body">
+                <div class="audit_hide_edit_view submission-edit-modal__host">
                 </div>
             </div>
         </div>
@@ -752,7 +1047,13 @@ $this->load->view("layout/image_preview");
 
     function viewoptionaudit(event, id) {
         event.stopPropagation();
-        $("#optionaudit" + id).toggle();
+        var $panel = $("#optionaudit" + id);
+        var $btn = $(event.currentTarget);
+        $panel.toggleClass('is-open');
+        var isOpen = $panel.hasClass('is-open');
+        $btn.toggleClass('is-expanded', isOpen);
+        $btn.find('.activity-detail-hidden-view-btn__label').text(isOpen ? 'View less' : 'View');
+        return false;
     }
 
     $(`.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`).off('click').on('click', function(e) {
@@ -789,15 +1090,7 @@ $this->load->view("layout/image_preview");
 
 
 
-    //@kiran@03052024 - screen freeze on NC click issue resolved by adding fvf_main_audit_id in click and content model
-    $(document).on('click', '.nc<?= $other_data->fvf_main_audit_id; ?>', function(e) {
-
-        //@mitesh@27052025#AllowEditSecondaryForm
-        if ($(e.target).closest('a').length) {
-            return; // Skip the rest of the handler
-        }
-
-        var fvf_main_ans_id = $(this).attr("rel");
+    function openNcDetailModal(fvf_main_ans_id) {
         var fvf_main_audit_id = <?= $auditId ?>;
         $.ajax({
             type: 'GET',
@@ -811,6 +1104,29 @@ $this->load->view("layout/image_preview");
                 $('#ncDetailModel<?= $other_data->fvf_main_audit_id; ?>').modal('toggle');
             }
         });
+    }
+
+    //@kiran@03052024 - NC details open from assignment table click
+    $(document).on('click', '.nc<?= $other_data->fvf_main_audit_id; ?> .activity-detail-nc-table-wrap', function(e) {
+        if ($(e.target).closest('a, img').length) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        var fvf_main_ans_id = $(this).closest('.nc<?= $other_data->fvf_main_audit_id; ?>').attr('rel');
+        if (fvf_main_ans_id) {
+            openNcDetailModal(fvf_main_ans_id);
+        }
+    });
+
+    $(document).on('keydown', '.nc<?= $other_data->fvf_main_audit_id; ?> .activity-detail-nc-table-wrap', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var fvf_main_ans_id = $(this).closest('.nc<?= $other_data->fvf_main_audit_id; ?>').attr('rel');
+            if (fvf_main_ans_id) {
+                openNcDetailModal(fvf_main_ans_id);
+            }
+        }
     });
 
 

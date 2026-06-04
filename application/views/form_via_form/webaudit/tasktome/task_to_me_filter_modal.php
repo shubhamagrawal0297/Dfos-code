@@ -632,6 +632,37 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		}
 	}
 
+	function initActivityQuickSearchPrev() {
+		var $input = $('#activityQuickSearch');
+		if ($input.length) {
+			$input.data('prevQuickSearch', $.trim($input.val()));
+		}
+	}
+
+	function onActivityQuickSearchInput() {
+		var $input = $('#activityQuickSearch');
+		if (!$input.length) {
+			return;
+		}
+		var val = $.trim($input.val());
+		var prev = $input.data('prevQuickSearch');
+		if (typeof prev === 'undefined') {
+			prev = val;
+		}
+		if (typeof syncActivityQuickSearchActions === 'function') {
+			syncActivityQuickSearchActions();
+		}
+		if (val === '' && prev !== '') {
+			applyActivityQuickSearch();
+		}
+		$input.data('prevQuickSearch', val);
+	}
+
+	$(function() {
+		initActivityQuickSearchPrev();
+	});
+	$(document).on('input keyup paste cut', '#activityQuickSearch', onActivityQuickSearchInput);
+
 	function runFilterSearch() {
 		if (!validateAuditDateFilter()) {
 			return false;

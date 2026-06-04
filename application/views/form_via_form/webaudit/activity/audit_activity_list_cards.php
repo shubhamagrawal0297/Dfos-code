@@ -76,47 +76,55 @@
 
                 <?php if($hasTicketRow){ ?>
                 <div class="card-ticket-duration-row">
-                    <?php if(isset($dynamic_labels->ticket_no_list)){ ?>
-                    <div class="card-ticket-col">
-                        <span class="card-ticket-id"># <?=$data->fvf_main_audit_id?></span>
-                        <button
-                            class="copy-audit-id-btn card-no-nav"
-                            data-copy-value="<?=$data->fvf_main_audit_id?>"
-                            onclick="event.stopPropagation(); copyAuditId(this); return false;"
-                        >
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <rect x="9" y="9" width="13" height="13" rx="2"/>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                            </svg>
-                            <span class="copy-tooltip">Copy</span>
-                        </button>
-                        <?php if($data->is_total_score == 1){ ?>
-                        <span class="card-score-inline">
-                            <span class="card-score-label">Score</span>
-                            <span class="card-score-value"><?=$data->actual_max_score?></span>
-                        </span>
+                    <div class="card-ticket-duration-line1">
+                        <?php if(isset($dynamic_labels->ticket_no_list)){ ?>
+                        <div class="card-ticket-id-group">
+                            <span class="card-ticket-id"># <?=$data->fvf_main_audit_id?></span>
+                            <button
+                                class="copy-audit-id-btn card-no-nav"
+                                data-copy-value="<?=$data->fvf_main_audit_id?>"
+                                onclick="event.stopPropagation(); copyAuditId(this); return false;"
+                            >
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                <span class="copy-tooltip">Copy</span>
+                            </button>
+                        </div>
+                        <?php } ?>
+                        <?php if($hasSubmissionDuration || $data->is_total_score == 1){ ?>
+                        <div class="card-ticket-right-col">
+                            <?php if($hasSubmissionDuration){ ?>
+                            <div class="card-duration-col">
+                                <span class="card-field-icon" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </span>
+                                <span class="card-ticket-id"><?=$dynamic_labels->submission_duration_list?></span>
+                                <span class="card-duration-value"><?=$data->audit_duration?></span>
+                            </div>
+                            <?php } ?>
+                            <?php if($data->is_total_score == 1){ ?>
+                            <div class="card-score-line">
+                                <span class="card-field-icon card-score-icon" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <circle cx="12" cy="12" r="6"/>
+                                        <circle cx="12" cy="12" r="2"/>
+                                    </svg>
+                                </span>
+                                <span class="card-score-inline">
+                                    <span class="card-score-label">Score</span>
+                                    <span class="card-score-value"><?=$data->actual_max_score?></span>
+                                </span>
+                            </div>
+                            <?php } ?>
+                        </div>
                         <?php } ?>
                     </div>
-                    <?php } elseif($data->is_total_score == 1){ ?>
-                    <div class="card-ticket-col">
-                        <span class="card-score-inline">
-                            <span class="card-score-label">Score</span>
-                            <span class="card-score-value"><?=$data->actual_max_score?></span>
-                        </span>
-                    </div>
-                    <?php } ?>
-                    <?php if($hasSubmissionDuration){ ?>
-                    <div class="card-duration-col">
-                        <span class="card-field-icon" aria-hidden="true">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polyline points="12 6 12 12 16 14"/>
-                            </svg>
-                        </span>
-                        <span class="card-ticket-id"><?=$dynamic_labels->submission_duration_list?></span>
-                        <span class="card-duration-value"><?=$data->audit_duration?></span>
-                    </div>
-                    <?php } ?>
                 </div>
                 <?php } ?>
 
@@ -392,13 +400,14 @@
 
                     </div><!-- /.card-footer-row -->
 
-                    <a href="<?=$url?>" target="_blank" title="View Details" class="card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
+                    <?php $cardPrimaryActionLabel = ($activity_type == 2) ? 'Open Draft' : 'View Details'; ?>
+                    <a href="<?=$url?>" target="_blank" title="<?=$cardPrimaryActionLabel?>" class="card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                             <polyline points="15 3 21 3 21 9"/>
                             <line x1="10" y1="14" x2="21" y2="3"/>
                         </svg>
-                        <span>View Details</span>
+                        <span><?=$cardPrimaryActionLabel?></span>
                     </a>
                 </div><!-- /.card-footer-bar -->
 

@@ -640,73 +640,8 @@
         opacity: 0.85;
     }
 
-    /* Delete-draft SweetAlert2 popup */
-    .dfos-delete-popup {
-        border-radius: 18px !important;
-        padding: 36px 32px 28px !important;
-        box-shadow: 0 24px 64px rgba(0,0,0,0.16), 0 4px 16px rgba(0,0,0,0.08) !important;
-        font-family: inherit !important;
-        max-width: 420px !important;
-    }
-    .dfos-delete-title {
-        font-size: 17px !important;
-        font-weight: 700 !important;
-        color: #111827 !important;
-        line-height: 1.35 !important;
-        margin-top: 8px !important;
-    }
-    .dfos-delete-content {
-        font-size: 13.5px !important;
-        color: #6B7280 !important;
-        line-height: 1.6 !important;
-        margin-top: 6px !important;
-    }
-    .dfos-delete-actions {
-        display: flex !important;
-        gap: 10px !important;
-        justify-content: center !important;
-        margin-top: 26px !important;
-        flex-wrap: wrap;
-    }
-    .dfos-delete-confirm-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 10px 26px !important;
-        border-radius: 10px !important;
-        border: none !important;
-        background: linear-gradient(135deg, #DC2626, #EF4444) !important;
-        color: #ffffff !important;
-        font-size: 14px !important;
-        font-weight: 600 !important;
-        cursor: pointer !important;
-        box-shadow: 0 3px 10px rgba(220,38,38,0.30) !important;
-        transition: all 0.18s ease !important;
-    }
-    .dfos-delete-confirm-btn:hover {
-        background: linear-gradient(135deg, #B91C1C, #DC2626) !important;
-        box-shadow: 0 4px 14px rgba(185,28,28,0.40) !important;
-        transform: translateY(-1px);
-    }
-    .dfos-delete-cancel-btn {
-        display: inline-flex;
-        align-items: center;
-        padding: 10px 26px !important;
-        border-radius: 10px !important;
-        border: 1.5px solid #E5E7EB !important;
-        background: #F9FAFB !important;
-        color: #374151 !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        cursor: pointer !important;
-        transition: all 0.18s ease !important;
-    }
-    .dfos-delete-cancel-btn:hover {
-        background: #F3F4F6 !important;
-        border-color: #D1D5DB !important;
-        color: #111827 !important;
-    }
 </style>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 
 <div class="m-content activity-page-content">
 <?php $this->load->view("layout/flash_messages"); ?>
@@ -899,6 +834,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		if (gs) {
 			searchFilter(activityListType);
 		}
+		if (typeof initActivityQuickSearchPrev === 'function') {
+			initActivityQuickSearchPrev();
+		}
 	});
 
 	$(document).on('click', '.status-filter-btn', function() {
@@ -925,11 +863,10 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	}
 
 	$(function() { syncActivityQuickSearchActions(); });
-	$(document).on('input keyup paste', '#activityQuickSearch', syncActivityQuickSearchActions);
 	$(document).on('click', '#activityQuickSearchClear', function(e) {
 		e.preventDefault();
 		e.stopPropagation();
-		$('#activityQuickSearch').val('').trigger('focus');
+		$('#activityQuickSearch').val('').data('prevQuickSearch', '').trigger('focus');
 		syncActivityQuickSearchActions();
 		applyActivityQuickSearch();
 	});
@@ -1127,23 +1064,19 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 			e.stopPropagation();
 			let auditId = $(this).data('audit-id');
 			Swal.fire({
-				title: 'Delete this draft?',
-				html: '<p class="dfos-delete-content">This action cannot be undone.<br>The draft will be permanently removed.</p>',
+				title: ' ',
+				html: '<span class="dfos-confirm-badge">Delete draft</span><p class="dfos-confirm-title">Are you sure?</p><p class="dfos-confirm-text">This action cannot be undone.<br>The draft will be <strong>permanently</strong> removed.</p>',
 				icon: 'warning',
 				showCancelButton: true,
 				confirmButtonText: 'Yes, Delete it',
-				cancelButtonText: 'No, Keep the Draft',
+				cancelButtonText: 'Cancel',
 				allowOutsideClick: false,
-				reverseButtons: true,
 				buttonsStyling: false,
 				customClass: {
-					popup:         'dfos-delete-popup',
-					title:         'dfos-delete-title',
-					icon:          'dfos-delete-icon',
-					actions:       'dfos-delete-actions',
-					confirmButton: 'dfos-delete-confirm-btn',
-					cancelButton:  'dfos-delete-cancel-btn',
-				},
+					popup: 'dfos-confirm-popup',
+					confirmButton: 'dfos-confirm-btn dfos-confirm-btn--danger',
+					cancelButton: 'dfos-confirm-btn dfos-confirm-btn--cancel'
+				}
 			}).then((result) => {
 				if (result.isConfirmed) {
 					window.location.href=`<?=site_url();?>admin/web/formviaform/main/delete_draft/${auditId}?table_view=1`;

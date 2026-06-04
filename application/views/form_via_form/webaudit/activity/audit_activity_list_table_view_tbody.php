@@ -27,17 +27,17 @@
                         </a>
                     <?php endif; ?>
                     <div class="tbl-meta-stack">
-                        <?php if(isset($dynamic_labels->proxy_date_list)): ?>
-                            <div class="tbl-meta-item">
-                                <span class="meta-label"><?=$dynamic_labels->proxy_date_list?></span>
-                                <span class="meta-value"><?=$data->proxyDate?></span>
-                            </div>
-                        <?php endif; ?>
-
                         <?php if(isset($dynamic_labels->submission_duration_list)): ?>
                             <div class="tbl-meta-item">
                                 <span class="meta-label"><?=$dynamic_labels->submission_duration_list?></span>
                                 <span class="meta-value mono"><?=$data->audit_duration?></span>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if(isset($dynamic_labels->proxy_date_list)): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?=$dynamic_labels->proxy_date_list?></span>
+                                <span class="meta-value"><?=$data->proxyDate?></span>
                             </div>
                         <?php endif; ?>
 
@@ -125,7 +125,7 @@
             </td>
             <td class="text-center td-actions">
                 <div class="tbl-action-group">
-                <a title="View Details" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
+                <a title="<?=($activity_type == 2) ? 'Open Draft' : 'View Details'?>" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
                     <i class="fa fa-eye"></i>
                 </a>
                 <?php if($activity_type == 2): ?>
