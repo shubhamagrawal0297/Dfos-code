@@ -1,11 +1,22 @@
 
 <style>
     .activity-page-header__bottom {
+        display: contents;
+    }
+    .activity-page-header__bottom .submission-tab-group {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: center;
+    }
+    .activity-page-header__search-col {
+        grid-column: 2;
+        grid-row: 2;
         display: flex;
         align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
+        justify-content: flex-end;
         width: 100%;
+        min-width: 0;
+        align-self: center;
     }
     .submission-tab-group {
         display: inline-flex;
@@ -59,17 +70,17 @@
         stroke: #1E40AF;
     }
     .activity-quick-search-wrap {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin-left: auto;
         flex-shrink: 0;
+        max-width: 100%;
     }
     .activity-quick-search {
         position: relative;
-        flex: 0 1 260px;
-        width: 260px;
-        max-width: 100%;
+        width: auto;
+        min-width: 0;
+        flex: 0 0 auto;
     }
     .activity-quick-search__icon {
         position: absolute;
@@ -81,9 +92,13 @@
         display: inline-flex;
     }
     .activity-quick-search__input {
-        width: 100%;
+        width: auto;
+        min-width: 12ch;
+        max-width: min(48ch, 100%);
         height: 36px;
         padding: 0 12px 0 34px;
+        field-sizing: content;
+        box-sizing: border-box;
         border: 1.5px solid #E5E7EB;
         border-radius: 9px;
         background: #ffffff;
@@ -106,22 +121,23 @@
         display: none;
         align-items: center;
         gap: 6px;
-        flex-shrink: 0;
+        flex: 0 0 auto;
+        min-width: 0;
+        justify-content: flex-end;
     }
-    .activity-quick-search-wrap.has-value .activity-quick-search__actions,
-    .activity-quick-search-wrap.is-searched .activity-quick-search__actions {
-        display: inline-flex;
-    }
-    .activity-quick-search__btn--clear {
-        display: none;
-    }
-    .activity-quick-search-wrap.is-searched .activity-quick-search__btn--clear {
+    .activity-quick-search-wrap.has-value .activity-quick-search__actions {
         display: inline-flex;
     }
     .activity-quick-search__btn--search {
         display: none;
     }
     .activity-quick-search-wrap.has-value .activity-quick-search__btn--search {
+        display: inline-flex;
+    }
+    .activity-quick-search__btn--clear {
+        display: none;
+    }
+    .activity-quick-search-wrap.is-searched .activity-quick-search__btn--clear {
         display: inline-flex;
     }
     .activity-quick-search__btn {
@@ -203,6 +219,7 @@
         <?php } ?>
     </div>
 
+    <div class="activity-page-header__search-col">
     <div class="activity-quick-search-wrap<?= $quickSearchActive ? ' is-searched has-value' : '' ?>">
         <div class="activity-quick-search">
             <span class="activity-quick-search__icon" aria-hidden="true">
@@ -237,4 +254,23 @@
             </button>
         </div>
     </div>
+    </div>
 </div>
+<script>
+	function resizeActivityQuickSearchInput() {
+		var input = document.getElementById('activityQuickSearch');
+		if (!input) {
+			return;
+		}
+		var text = input.value || '';
+		if (!text) {
+			text = input.getAttribute('placeholder') || '';
+		}
+		var ch = Math.max(12, Math.min(48, (text.length || 12) + 3));
+		input.style.width = ch + 'ch';
+	}
+	$(function() {
+		resizeActivityQuickSearchInput();
+	});
+	$(document).on('input keyup paste', '#activityQuickSearch', resizeActivityQuickSearchInput);
+</script>

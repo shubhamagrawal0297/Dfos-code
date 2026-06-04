@@ -254,20 +254,22 @@
     }
     .activity-page-header {
         width: 100%;
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: 20px;
+        row-gap: 14px;
+        align-items: center;
     }
     .activity-page-header__top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #F1F5F9;
+        display: contents;
     }
     .activity-page-header__intro {
-        flex: 0 1 auto;
+        grid-column: 1;
+        grid-row: 1;
         min-width: 0;
+        align-self: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
     }
     .activity-page-header__title {
         font-size: 22px;
@@ -285,13 +287,28 @@
         line-height: 1.45;
     }
     .activity-page-header__tools.filter-bar {
+        grid-column: 2;
+        grid-row: 1;
         margin-bottom: 0;
-        width: auto;
-        flex: 1 1 380px;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
         justify-content: flex-end;
         gap: 8px;
+        align-self: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
     }
-    .activity-page-header__tools .view-toggle-btn {
+    .activity-page-header__tools-end {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+    .activity-page-header__tools-end .view-toggle-btn {
         margin-right: 0;
     }
 
@@ -487,11 +504,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-    }
-    .card-title-stack .card-score-badge,
-    .card-inner > .card-score-badge {
-        display: inline-block;
-        margin: 0 0 8px;
     }
     /* Body: stacked fields + QR */
     .card-body-row {
@@ -826,6 +838,35 @@
         gap: 6px;
         flex: 1 1 auto;
         min-width: 0;
+        flex-wrap: wrap;
+    }
+    .card-score-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 10px;
+        flex-shrink: 0;
+        min-width: 0;
+    }
+    .card-score-label {
+        font-size: 12.5px;
+        color: #6B7280;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 1.35;
+        white-space: nowrap;
+        margin: 0;
+    }
+    .card-score-value {
+        font-family: 'SF Mono', 'Fira Code', ui-monospace, Menlo, Monaco, Consolas, 'Courier New', monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1E3A5F;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+        line-height: 1.35;
+        white-space: nowrap;
+        margin: 0;
     }
     .card-ticket-id {
         font-size: 12.5px;
@@ -850,11 +891,12 @@
         flex-shrink: 0;
     }
     .card-duration-value {
+        font-family: 'SF Mono', 'Fira Code', ui-monospace, Menlo, Monaco, Consolas, 'Courier New', monospace;
         font-size: 12.5px;
         font-weight: 700;
         color: #1E3A5F;
         font-variant-numeric: tabular-nums;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
         line-height: 1.35;
         white-space: nowrap;
         flex-shrink: 0;
@@ -1031,15 +1073,6 @@
         gap: 8px;
         flex-shrink: 0;
     }
-    .card-score-badge {
-        font-size: 11.5px;
-        color: #6B7280;
-        font-weight: 500;
-        background: #F3F4F6;
-        padding: 2px 8px;
-        border-radius: 10px;
-    }
-
     /* ── Delete-draft SweetAlert2 popup ── */
     .dfos-delete-popup {
         border-radius: 18px !important;
@@ -1203,13 +1236,13 @@
 					</div>
 					<div class="filter-bar activity-page-header__tools">
 
+				<div class="activity-page-header__tools-end">
 				<a id="switchToTabularView"
 					title="Switch to Tabular View"
 					href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2'); ?>"
 					class="view-toggle-btn">
 					<img src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Switch to Tabular View">
 				</a>
-
 				<!-- //@kiran@17022026#activityworkflowfilter -->
 				<?php
 				if($activity_type != 2)
@@ -1255,6 +1288,7 @@
 					</svg>
 					Clear Filter
 				</a>
+				</div>
 					</div>
 				</div>
 				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
@@ -1405,6 +1439,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		}
 		$wrap.toggleClass('has-value', hasVal);
 		$wrap.toggleClass('is-searched', urlGs !== '');
+		if (typeof resizeActivityQuickSearchInput === 'function') {
+			resizeActivityQuickSearchInput();
+		}
 	}
 
 	$(function() { syncActivityQuickSearchActions(); });

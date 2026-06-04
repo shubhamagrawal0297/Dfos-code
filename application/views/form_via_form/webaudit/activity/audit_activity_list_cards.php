@@ -74,10 +74,6 @@
                     </span>
                 </div>
 
-                <?php if($data->is_total_score == 1){ ?>
-                    <span class="card-score-badge">Score: <?=$data->actual_max_score?></span>
-                <?php } ?>
-
                 <?php if($hasTicketRow){ ?>
                 <div class="card-ticket-duration-row">
                     <?php if(isset($dynamic_labels->ticket_no_list)){ ?>
@@ -94,6 +90,19 @@
                             </svg>
                             <span class="copy-tooltip">Copy</span>
                         </button>
+                        <?php if($data->is_total_score == 1){ ?>
+                        <span class="card-score-inline">
+                            <span class="card-score-label">Score</span>
+                            <span class="card-score-value"><?=$data->actual_max_score?></span>
+                        </span>
+                        <?php } ?>
+                    </div>
+                    <?php } elseif($data->is_total_score == 1){ ?>
+                    <div class="card-ticket-col">
+                        <span class="card-score-inline">
+                            <span class="card-score-label">Score</span>
+                            <span class="card-score-value"><?=$data->actual_max_score?></span>
+                        </span>
                     </div>
                     <?php } ?>
                     <?php if($hasSubmissionDuration){ ?>

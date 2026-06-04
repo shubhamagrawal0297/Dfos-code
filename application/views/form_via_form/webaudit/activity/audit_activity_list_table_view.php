@@ -222,20 +222,22 @@
     }
     .activity-page-header {
         width: 100%;
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: 20px;
+        row-gap: 14px;
+        align-items: center;
     }
     .activity-page-header__top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #F1F5F9;
+        display: contents;
     }
     .activity-page-header__intro {
-        flex: 0 1 auto;
+        grid-column: 1;
+        grid-row: 1;
         min-width: 0;
+        align-self: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
     }
     .activity-page-header__title {
         font-size: 22px;
@@ -253,13 +255,28 @@
         line-height: 1.45;
     }
     .activity-page-header__tools.filter-bar {
+        grid-column: 2;
+        grid-row: 1;
         margin-bottom: 0;
-        width: auto;
-        flex: 1 1 380px;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
         justify-content: flex-end;
         gap: 8px;
+        align-self: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
     }
-    .activity-page-header__tools .view-toggle-btn {
+    .activity-page-header__tools-end {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+    .activity-page-header__tools-end .view-toggle-btn {
         margin-right: 0;
     }
 
@@ -636,13 +653,13 @@
 						</div>
 						<div class="filter-bar activity-page-header__tools">
 
+					<div class="activity-page-header__tools-end">
 					<a id="switchToTabularView"
 						title="Switch to Normal View"
 						href="<?= site_url('admin/web/formviaform/main/auditedforms?is_uiSwitch=1'); ?>"
 						class="view-toggle-btn">
 						<img src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Switch to Card View">
 					</a>
-
 					<!-- //@kiran@17022026#activityworkflowfilter -->
 					<?php
 					if($activity_type != 2)
@@ -688,6 +705,7 @@
 						</svg>
 						Clear Filter
 					</a>
+					</div>
 
 						</div>
 					</div>
@@ -837,6 +855,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		}
 		$wrap.toggleClass('has-value', hasVal);
 		$wrap.toggleClass('is-searched', urlGs !== '');
+		if (typeof resizeActivityQuickSearchInput === 'function') {
+			resizeActivityQuickSearchInput();
+		}
 	}
 
 	$(function() { syncActivityQuickSearchActions(); });
