@@ -1737,5 +1737,70 @@
             exit;
         }
         #end
+
+        // @Nilesh@04062026## - production data report for picl 
+        public function productionDataReport(){
+            $this->load->view('things_connect/report/picl/production_data_report', $this->data);
+        }
+
+        public function productionDataReportFilter(){
+            $postData = $this->input->post();
+            $draw = intval($postData['draw'] ?? 0);
+            $start = intval($postData['start'] ?? 0);
+            $rowperpage = intval($postData['length'] ?? 10);
+            $orderColumnIndex = intval($postData['order'][0]['column'] ?? 0);
+            $orderDir = $postData['order'][0]['dir'] ?? 'asc';
+            $searchValue = $postData['search']['value'] ?? '';
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : '';
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
+
+            $columnMap = [
+                'Production_date',
+                'cus_shift',
+                'section',
+                'line_name',
+                'model',
+                'customer_label',
+                'loss_start_time',
+                'loss_end_time',
+                'total_loss_time'
+            ];
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'Production_date';
+
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->productionDataReportData($arg_total);
+
+            $arg = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'searchValue' => $searchValue,
+                'orderColumn' => $orderColumn,
+                'orderDir' => $orderDir,
+                'is_limit' => 1,
+                'rowperpage' => $rowperpage,
+                'start' => $start
+            ];
+            $records = $this->ThingsConnectReportModel->productionDataReportData($arg);
+
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->productionDataReportData($arg);
+
+            $response = [
+                'draw' => $draw,
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecordsWithFilter,
+                'aaData' => $records
+            ];
+
+            echo json_encode($response);
+        }
+        // end
     }
 ?>

@@ -1316,9 +1316,101 @@ Class ThingsConnectReportModel extends CI_Model
             // Store processed record
             $data[$key] = $value;
         }
-    
+
         return $data;
     }    
+    // @Nilesh@04062026## get picl production report data
+    public function productionDataReportData($arg) {
+        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
+        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
+        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
+        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'Production_date';
+        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $isLimit = !empty($arg['is_limit']);
+        $rowperpage = intval($arg['rowperpage'] ?? 10);
+        $start = intval($arg['start'] ?? 0);
+
+        $where = "WHERE 1=1";
+        if (!empty($fromdate) && !empty($todate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $todate = $this->db->escape_str($todate);
+            $where .= " AND DATE(customer_label_created_at) BETWEEN '{$fromdate}' AND '{$todate}'";
+        }
+
+        if (!empty($searchValue)) {
+            $searchValueEscaped = $this->db->escape_like_str($searchValue);
+            $where .= " AND (cus_shift LIKE '%{$searchValueEscaped}%' OR line_name LIKE '%{$searchValueEscaped}%' OR wip_label_mould_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
+        }
+
+        $validColumns = [
+            'Production_date',
+            'cus_shift',
+            'section',
+            'line_name',
+            'model',
+            'customer_label',
+            'loss_start_time',
+            'loss_end_time',
+            'total_loss_time'
+        ];
+        if (!in_array($orderColumn, $validColumns)) {
+            $orderColumn = 'Production_date';
+        }
+
+        $limit = '';
+        if ($isLimit) {
+            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
+            $limit = " LIMIT {$start}, {$rowperpage}";
+        }
+
+        $sql = "WITH scan_data AS (
+            SELECT
+                cus_shift,
+                SUBSTRING_INDEX(line_name, '_', 1) AS section,
+                REPLACE(
+                    SUBSTRING(
+                        line_name,
+                        LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2
+                    ),
+                    '_',
+                    ' '
+                ) AS line_name,
+                wip_label_mould_name AS model,
+                customer_label_customer_label AS customer_label,
+                customer_label_created_at AS scan_time,
+                LEAD(customer_label_created_at) OVER (
+                    ORDER BY customer_label_created_at
+                ) AS next_scan_time
+            FROM dfos_picl.data_model_1
+            {$where}
+        )
+        SELECT
+            DATE_FORMAT(scan_time, '%Y-%m-%d') AS Production_date,
+            cus_shift,
+            section,
+            line_name,
+            model,
+            customer_label,
+            DATE_ADD(scan_time, INTERVAL 5 MINUTE) AS loss_start_time,
+            next_scan_time AS loss_end_time,
+            TIMEDIFF(next_scan_time, DATE_ADD(scan_time, INTERVAL 5 MINUTE)) AS total_loss_time
+        FROM scan_data
+        WHERE TIMESTAMPDIFF(MINUTE, scan_time, next_scan_time) > 5
+        ORDER BY {$orderColumn} {$orderDir}
+        {$limit}";
+
+        $res = $this->db->query($sql);
+        if (!$res->num_rows() > 0) {
+            return $arg['is_total'] ? 0 : [];
+        }
+
+        if (!empty($arg['is_total'])) {
+            return $res->num_rows();
+        }
+
+        return $res->result();
+    }
+    // end
 
     public function get_locations_by_module($module_id)
     {
