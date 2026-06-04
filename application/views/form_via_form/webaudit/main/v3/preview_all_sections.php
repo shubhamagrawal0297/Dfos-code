@@ -39,6 +39,7 @@
 <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
     <?php
     $section_data = $apidata->section_data;
+    $show_question_flag_count = isset($apidata->other_data->is_audit_question_flag_count) && $apidata->other_data->is_audit_question_flag_count == 1;
     foreach($section_data as $section)
     {
         $question_data = $section->question_data;
@@ -100,20 +101,22 @@
         </div>
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">
             <!-- @Nilesh@18052026 - Display NA and RNC counts -->
-            <div class="preview-section-counts">
-                <?php if($show_section_rnc_count) { ?>
-                    <span class="preview-count-badge preview-count-rnc">
-                        <span class="count-label"><?=$section_rnc_count_label?>:</span>
-                        <span class="count-value"><?=$section_rnc_count?></span>
-                    </span>
-                <?php } ?>
-                <?php if($show_section_na_count) { ?>
-                    <span class="preview-count-badge preview-count-na">
-                        <span class="count-label"><?=$section_na_count_label?>:</span>
-                        <span class="count-value"><?=$section_na_count?></span>
-                    </span>
-                <?php } ?>
-            </div>
+            <?php if($show_question_flag_count) { ?>
+                <div class="preview-section-counts">
+                    <?php if($show_section_rnc_count) { ?>
+                        <span class="preview-count-badge preview-count-rnc">
+                            <span class="count-label"><?=$section_rnc_count_label?>:</span>
+                            <span class="count-value"><?=$section_rnc_count?></span>
+                        </span>
+                    <?php } ?>
+                    <?php if($show_section_na_count) { ?>
+                        <span class="preview-count-badge preview-count-na">
+                            <span class="count-label"><?=$section_na_count_label?>:</span>
+                            <span class="count-value"><?=$section_na_count?></span>
+                        </span>
+                    <?php } ?>
+                </div>
+            <?php } ?>
             <!-- end@nilesh -->
             <?php
             foreach($question_data as $question_no=>$question)

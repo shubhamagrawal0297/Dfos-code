@@ -680,6 +680,20 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+                    <!--@Nilesh@29052026##show RNC & NA button base on Question count flag  -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex"  >
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="is_audit_question_flag_count" <?= $mainform_data->is_audit_question_flag_count == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Show RNC-NA count section wise (detail)</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to Show RNC-NA count section wise (detail) in activity & audit screen.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- @end -->
                 </div>
 
                 <div class="row ml-2 mr-2 mt-5 pt-3">

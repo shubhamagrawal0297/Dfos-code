@@ -4016,6 +4016,7 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 //@Nilesh@27042026#analytics api for hero & minda
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
+
 // end@nilesh
 
 //@bhavesh@14052026 - SJOT user forcefully login based on token
@@ -4046,4 +4047,6 @@ $route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProd
 // end
 // @Nilesh@01062026## - question date type option update
 $route['admin/formviaform/option/question/date-option/update'] = "admin/form_via_form/FormViaFormMainQuestionOptionController/updateDateOption";
+// @Nilesh@02062026##-service ticket get api for bot
+$route['api/v4/service/ticket/get'] = "api/v4/OpenApiController/getServiceTicketDataForBot";
 ?>
