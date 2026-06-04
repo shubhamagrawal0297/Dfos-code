@@ -76,6 +76,7 @@
 <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
     <?php
     $section_data = $apidata->section_data;
+    $show_question_flag_count = isset($apidata->other_data->is_audit_question_flag_count) && $apidata->other_data->is_audit_question_flag_count == 1;
     foreach($section_data as $section)
     {
         $question_data = $section->question_data;
@@ -186,49 +187,51 @@
         </div>
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">
             <!-- @Nilesh@18052026 - Display NA and RNC counts -->
-            <div class="preview-section-counts">
-                <?php if($show_section_rnc_count) { ?>
-                    <span class="preview-count-badge preview-count-rnc">
-                        <span class="count-label"><?=$section_rnc_count_label?>:</span>
-                        <span class="count-value"><?=$section_rnc_count?></span>
-                    </span>
-                <?php } ?>
-                <?php if($show_section_na_count) { ?>
-                    <span class="preview-count-badge preview-count-na">
-                        <span class="count-label"><?=$section_na_count_label?>:</span>
-                        <span class="count-value"><?=$section_na_count?></span>
-                    </span>
-                <?php } ?>
-                <?php if($section_score_max > 0) {
-                    $section_score_percentage = number_format(($section_score_obtained / $section_score_max) * 100, 2);
-                    $section_obtained_display = strpos((string)$section_score_obtained, '.') !== false ? rtrim(rtrim(number_format($section_score_obtained, 2, '.', ''), '0'), '.') : $section_score_obtained;
-                    $section_max_display = strpos((string)$section_score_max, '.') !== false ? rtrim(rtrim(number_format($section_score_max, 2, '.', ''), '0'), '.') : $section_score_max;
-                    ?>
-                    <span class="preview-count-badge preview-count-total preview-total-score-badge" data-fixed-score="1">
-                        <span class="count-label">Total Score:</span>
-                        <span class="count-value preview-total-score-value"><?=htmlspecialchars($section_obtained_display . '/' . $section_max_display . '(' . $section_score_percentage . '%)', ENT_QUOTES, 'UTF-8')?></span>
-                    </span>
-                <?php } ?>
-            </div>
-            <?php if(!empty($section_grouped_tag_score)) { ?>
-                <div class="preview-tag-score-list">
-                    <?php
-                    ksort($section_grouped_tag_score, SORT_NATURAL);
-                    foreach($section_grouped_tag_score as $tag_id => $tag_score) {
-                        $tag_name = isset($tag_score['tag_name']) && $tag_score['tag_name'] !== '' ? $tag_score['tag_name'] : ('Tag ' . $tag_id);
-                        $tag_obtained = isset($tag_score['obtained']) ? (float)$tag_score['obtained'] : 0;
-                        $tag_max = isset($tag_score['max']) ? (float)$tag_score['max'] : 0;
-                        if($tag_max <= 0) { continue; }
-                        $tag_percentage = number_format(($tag_obtained / $tag_max) * 100, 2);
-                        $tag_obtained_display = strpos((string)$tag_obtained, '.') !== false ? rtrim(rtrim(number_format($tag_obtained, 2, '.', ''), '0'), '.') : $tag_obtained;
-                        $tag_max_display = strpos((string)$tag_max, '.') !== false ? rtrim(rtrim(number_format($tag_max, 2, '.', ''), '0'), '.') : $tag_max;
-                    ?>
-                        <span class="preview-tag-score-item">
-                            <span class="tag-label"><?=htmlspecialchars($tag_name, ENT_QUOTES, 'UTF-8')?>:</span>
-                            <span class="tag-value"><?=htmlspecialchars($tag_obtained_display . '/' . $tag_max_display . '(' . $tag_percentage . '%)', ENT_QUOTES, 'UTF-8')?></span>
+            <?php if($show_question_flag_count) { ?>
+                <div class="preview-section-counts">
+                    <?php if($show_section_rnc_count) { ?>
+                        <span class="preview-count-badge preview-count-rnc">
+                            <span class="count-label"><?=$section_rnc_count_label?>:</span>
+                            <span class="count-value"><?=$section_rnc_count?></span>
+                        </span>
+                    <?php } ?>
+                    <?php if($show_section_na_count) { ?>
+                        <span class="preview-count-badge preview-count-na">
+                            <span class="count-label"><?=$section_na_count_label?>:</span>
+                            <span class="count-value"><?=$section_na_count?></span>
+                        </span>
+                    <?php } ?>
+                    <?php if($section_score_max > 0) {
+                        $section_score_percentage = number_format(($section_score_obtained / $section_score_max) * 100, 2);
+                        $section_obtained_display = strpos((string)$section_score_obtained, '.') !== false ? rtrim(rtrim(number_format($section_score_obtained, 2, '.', ''), '0'), '.') : $section_score_obtained;
+                        $section_max_display = strpos((string)$section_score_max, '.') !== false ? rtrim(rtrim(number_format($section_score_max, 2, '.', ''), '0'), '.') : $section_score_max;
+                        ?>
+                        <span class="preview-count-badge preview-count-total preview-total-score-badge" data-fixed-score="1">
+                            <span class="count-label">Total Score:</span>
+                            <span class="count-value preview-total-score-value"><?=htmlspecialchars($section_obtained_display . '/' . $section_max_display . '(' . $section_score_percentage . '%)', ENT_QUOTES, 'UTF-8')?></span>
                         </span>
                     <?php } ?>
                 </div>
+                <?php if(!empty($section_grouped_tag_score)) { ?>
+                    <div class="preview-tag-score-list">
+                        <?php
+                        ksort($section_grouped_tag_score, SORT_NATURAL);
+                        foreach($section_grouped_tag_score as $tag_id => $tag_score) {
+                            $tag_name = isset($tag_score['tag_name']) && $tag_score['tag_name'] !== '' ? $tag_score['tag_name'] : ('Tag ' . $tag_id);
+                            $tag_obtained = isset($tag_score['obtained']) ? (float)$tag_score['obtained'] : 0;
+                            $tag_max = isset($tag_score['max']) ? (float)$tag_score['max'] : 0;
+                            if($tag_max <= 0) { continue; }
+                            $tag_percentage = number_format(($tag_obtained / $tag_max) * 100, 2);
+                            $tag_obtained_display = strpos((string)$tag_obtained, '.') !== false ? rtrim(rtrim(number_format($tag_obtained, 2, '.', ''), '0'), '.') : $tag_obtained;
+                            $tag_max_display = strpos((string)$tag_max, '.') !== false ? rtrim(rtrim(number_format($tag_max, 2, '.', ''), '0'), '.') : $tag_max;
+                        ?>
+                            <span class="preview-tag-score-item">
+                                <span class="tag-label"><?=htmlspecialchars($tag_name, ENT_QUOTES, 'UTF-8')?>:</span>
+                                <span class="tag-value"><?=htmlspecialchars($tag_obtained_display . '/' . $tag_max_display . '(' . $tag_percentage . '%)', ENT_QUOTES, 'UTF-8')?></span>
+                            </span>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
             <?php } ?>
             <!-- end@nilesh -->
             <?php

@@ -260,6 +260,14 @@ class FormWebActivityController extends CI_Controller{
         //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
         $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen."&is_open_url=".$is_open_url;//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Added is_open_url
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        if (isset($activity_details->other_data->fvf_main_form_id) && !isset($activity_details->other_data->is_audit_question_flag_count)) {
+            $formData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_forms",
+                array("fvf_main_form_id" => $activity_details->other_data->fvf_main_form_id),
+                "is_audit_question_flag_count"
+            );
+            $activity_details->other_data->is_audit_question_flag_count = $formData->is_audit_question_flag_count ?? 0;
+        }
         if($activity_details->other_data->approval_data->is_approval_history == 1):
             $aprhistory = site_url()."api/v3/formviaform/approval-history?user_id=".$this->user_id."&audit_id=".$auditId;
             $approvalhistory = $this->Sitefunction->callAPI("GET",$aprhistory,"",$this->Authorization);
