@@ -1090,13 +1090,10 @@ class Form_audit_model extends CI_Model
                     $answerAuditor = $this->User->getUserdataFromId($value->user_id);
                     $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
+                
                 //@kiran@07102025#ncassigntab_itc - Total score from Scoring answer type only
-                if ($scoringAnswerRaw !== null) {
-                    $totalScoreObtain[] = $scoringAnswerRaw;
-                    if ($value->scoring_max_range !== '' && $value->scoring_max_range !== null && is_numeric($value->scoring_max_range)) {
-                        $totalScoreMax[] = (float) $value->scoring_max_range;
-                    }
-                }
+                $totalScoreMax[] = $value->fvf_max_question_number;
+                $totalScoreObtain[] = $value->answer;
                 //end@kiran
 
                 //@kiran@03062026#sectionwisescoredetail - Sum Scoring answer type values per section
