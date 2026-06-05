@@ -1319,7 +1319,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         return $data;
     }    
-    // @Nilesh@04062026## get picl production report data
+    // @Nilesh@04062026## get picl production report data [OPTIMIZED]
     public function productionDataReportData($arg) {
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
@@ -1334,7 +1334,13 @@ Class ThingsConnectReportModel extends CI_Model
         if (!empty($fromdate) && !empty($todate)) {
             $fromdate = $this->db->escape_str($fromdate);
             $todate = $this->db->escape_str($todate);
-            $where .= " AND DATE(customer_label_created_at) BETWEEN '{$fromdate}' AND '{$todate}'";
+            $where .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
+        } elseif (!empty($fromdate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $where .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
+        } elseif (!empty($todate)) {
+            $todate = $this->db->escape_str($todate);
+            $where .= " AND customer_label_created_at <= '{$todate} 23:59:59'";
         }
 
         if (!empty($searchValue)) {
@@ -1363,8 +1369,22 @@ Class ThingsConnectReportModel extends CI_Model
             $limit = " LIMIT {$start}, {$rowperpage}";
         }
 
-        $sql = "WITH scan_data AS (
+        // OPTIMIZED: Filter first, then apply window function on reduced dataset
+        // Also avoid DATE() function in WHERE - use direct timestamp comparison for index usage
+        $sql = "WITH filtered_data AS (
             SELECT
+                id,
+                cus_shift,
+                line_name,
+                wip_label_mould_name AS model,
+                customer_label_customer_label AS customer_label,
+                customer_label_created_at AS scan_time
+            FROM dfos_picl.data_model_1
+            {$where}
+        ),
+        scan_data AS (
+            SELECT
+                id,
                 cus_shift,
                 SUBSTRING_INDEX(line_name, '_', 1) AS section,
                 REPLACE(
@@ -1375,16 +1395,16 @@ Class ThingsConnectReportModel extends CI_Model
                     '_',
                     ' '
                 ) AS line_name,
-                wip_label_mould_name AS model,
-                customer_label_customer_label AS customer_label,
-                customer_label_created_at AS scan_time,
-                LEAD(customer_label_created_at) OVER (
-                    ORDER BY customer_label_created_at
+                model,
+                customer_label,
+                scan_time,
+                LEAD(scan_time) OVER (
+                    ORDER BY scan_time
                 ) AS next_scan_time
-            FROM dfos_picl.data_model_1
-            {$where}
+            FROM filtered_data
         )
         SELECT
+            id,
             DATE_FORMAT(scan_time, '%Y-%m-%d') AS Production_date,
             cus_shift,
             section,

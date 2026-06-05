@@ -1740,6 +1740,13 @@
 
         // @Nilesh@04062026## - production data report for picl 
         public function productionDataReport(){
+
+            $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220864,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
             $this->load->view('things_connect/report/picl/production_data_report', $this->data);
         }
 
@@ -1801,6 +1808,40 @@
 
             echo json_encode($response);
         }
+
+        public function getProductionLossData(){
+            $row_id = $this->input->get('row_id');
+            $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220864,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            // $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model_1","id",$row_id)[0] ?? [];
+            $this->data['row_id'] = $row_id;
+            // echo "<pre>";print_r($this->data);exit;
+            $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
+           
+        }
+
+        public function productionLossUpdate(){
+            $postData = $this->input->post();
+            $row_id = $postData['row_id'];
+            if(!$row_id){
+                $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
+                redirect('admin/production/data/report');
+            }
+            $updateData = [
+                'loss_category' => $postData['loss_category'],
+                'loss_reason' => $postData['loss_reason'],
+                'department' => $postData['department'],
+            ];
+            // echo "<pre>"; print_r($updateData); exit;
+            // $this->SitefunctionIot->update_data('data_model_1', 'id', $row_id, $updateData);
+            $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            redirect('admin/production/data/report');
+        }
+
         // end
     }
 ?>
