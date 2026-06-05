@@ -456,6 +456,34 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_section', $data);
     }
 
+    /**
+     * @mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+     * Check ifblock status to verify logged in user is authorized to access this secondary form.
+     * Redirects to form list with an "Unauthorized Access" message when:
+     *  - No auditable ifblock status record is found, or
+     *  - ifblock_users has a comma separated user id list and the logged in user is not part of it.
+     */
+    private function checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id)
+    {
+        $ifBlockStatus = $this->db->query(
+            "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1",
+            array($fvf_main_form_id, $linked_mainaudit_id)
+        )->row();
+
+        if (!$ifBlockStatus) {
+            $this->session->set_flashdata('error', 'Unauthorized Access');
+            redirect(site_url() . "admin/web/formviaform/main/formlist");
+        }
+
+        if (!empty($ifBlockStatus->ifblock_users)) {
+            $ifblock_users_arr = array_filter(array_map('trim', explode(',', $ifBlockStatus->ifblock_users)));
+            if (!in_array($this->user_id, $ifblock_users_arr)) {
+                $this->session->set_flashdata('error', 'Unauthorized Access');
+                redirect(site_url() . "admin/web/formviaform/main/formlist");
+            }
+        }
+    }
+
     public function mainFormFields($fvf_main_form_id)
     {
         $encode_url = '';
@@ -534,23 +562,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($mainFormlist->linked_main_form && $mainFormlist->is_secondary == 1) //@mitesh@25092025 - Get linked main form details if form is secondary form - To check if the main form is closure form or not
         {
             //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
-            $ifBlockStatus = $this->db->query( //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
-                "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1",
-                array($fvf_main_form_id, $linked_mainaudit_id)
-            )->row();
-
-            if (!$ifBlockStatus) { //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
-                $this->session->set_flashdata('error', 'Unauthorized Access');
-                redirect(site_url() . "admin/web/formviaform/main/formlist");
-            }
-
-            if (!empty($ifBlockStatus->ifblock_users)) { //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
-                $ifblock_users_arr = array_filter(array_map('trim', explode(',', $ifBlockStatus->ifblock_users)));
-                if (!in_array($this->user_id, $ifblock_users_arr)) {
-                    $this->session->set_flashdata('error', 'Unauthorized Access');
-                    redirect(site_url() . "admin/web/formviaform/main/formlist");
-                }
-            }
+            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id);
             //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
 
             $linkedMainFormDetails = $this->Sitefunction->fetchDataSingleRow(
@@ -1459,6 +1471,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 redirect($_SERVER['HTTP_REFERER']);
             }
         }
+
+        //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
+        $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id);
+        //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
 
         $form_answer_json = array();
 
