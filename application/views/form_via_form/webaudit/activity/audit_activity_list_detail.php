@@ -197,8 +197,8 @@
         padding: 4px 6px !important;
         margin: 0;
         border-radius: 6px !important;
-        border: none !important;
-        background: transparent !important;
+        border: 1px solid rgba(15, 23, 42, 0.12) !important;
+        background: rgba(15, 23, 42, 0.02) !important;
         color: #4B5563 !important;
         font-size: 11.5px;
         font-weight: 600;
@@ -211,8 +211,8 @@
         vertical-align: middle;
     }
     .activity-detail-portlet .main_form_accordian .activity-detail-head-actions .expCollbtn:hover {
-        background: rgba(15, 23, 42, 0.04) !important;
-        border: none !important;
+        background: rgba(15, 23, 42, 0.06) !important;
+        border: 1px solid rgba(15, 23, 42, 0.18) !important;
         color: #111827 !important;
     }
     .activity-detail-portlet .main_form_accordian .activity-detail-head-actions .expCollbtn .expCollbtn__label,
@@ -672,12 +672,16 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
         flex-shrink: 0;
         margin-top: 0;
         align-self: center;
         color: #059669;
+    }
+    .activity-detail-portlet .activity-detail-qna-row .card-field-icon svg {
+        width: 12px;
+        height: 12px;
     }
     .activity-detail-portlet .activity-detail-qna-answer-block {
         margin-bottom: 0;
@@ -688,7 +692,7 @@
         padding: 0;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer {
-        align-items: baseline;
+        align-items: center;
         margin-bottom: 0;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer .card-field-icon {
@@ -721,13 +725,13 @@
     }
     .activity-detail-portlet .activity-detail-qna-row--question {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 8px;
     }
     .activity-detail-portlet .activity-detail-qna-row--question > .card-field-icon {
         flex-shrink: 0;
-        align-self: flex-start;
-        margin-top: 1px;
+        align-self: center;
+        margin-top: 2px;
         color: #6366F1;
     }
     .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy {
@@ -832,6 +836,8 @@
     .activity-detail-portlet .activity-detail-qna-row--answer .card-field-icon {
         align-self: center;
         margin-top: 0;
+        position: relative;
+        top: -2px;
     }
     .activity-detail-portlet .activity-detail-qna-row--answered-by {
         margin-top: 10px;
