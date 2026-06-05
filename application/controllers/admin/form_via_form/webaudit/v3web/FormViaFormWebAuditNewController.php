@@ -1473,10 +1473,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
-        //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
-        $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id);
-        //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
-
+        if($linked_mainaudit_id)
+        {
+            //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
+            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id);
+            //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+        }
+        
         $form_answer_json = array();
 
         //@mitesh@27052025#ExternalAPI_Decode_Json
