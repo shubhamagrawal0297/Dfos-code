@@ -626,7 +626,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             <?php if ($value->answer_remark !== '') : ?>
                                 <!-- <p><strong>Remark : </strong><?= $value->answer_remark; ?></p> -->
                                 <!-- @kiran@03072025#feature_answer_remark_label_web -->
-                                <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
+                                <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark ';?> </strong><?= $value->answer_remark; ?></p>
                                 <!-- end -->
                             <?php endif; ?>
 
