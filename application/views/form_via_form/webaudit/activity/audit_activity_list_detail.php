@@ -220,7 +220,7 @@
         display: inline-flex;
         align-items: center;
         font-size: 11.5px;
-        line-height: 1.2;
+        line-height: 1;
         margin: 0;
         padding: 0;
     }
@@ -753,6 +753,9 @@
     .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
         color: #111827;
     }
+    .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
+        font-weight: 600;
+    }
     .activity-detail-portlet .activity-detail-qna-align-col {
         margin-left: 22px;
         margin-right: 0;
@@ -1155,6 +1158,48 @@
         background: #F9FAFB;
         font-size: 12px;
         font-weight: 500;
+    }
+    .activity-detail-portlet .activity-detail-repeat-link {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+        text-decoration: none;
+    }
+    .activity-detail-portlet .activity-detail-repeat-link:hover {
+        text-decoration: none;
+    }
+    .activity-detail-portlet #m_accordion_6 .m-accordion__item-body > .col-md-12 > div:has(.edit_icon) .activity-detail-repeat-link {
+        position: absolute;
+        top: 12px;
+        right: 52px;
+        margin-top: 0;
+        z-index: 2;
+    }
+    .activity-detail-portlet .activity-detail-repeat-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid #A7F3D0 !important;
+        background: #ECFDF5 !important;
+        color: #047857 !important;
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .activity-detail-portlet .activity-detail-repeat-btn:hover {
+        background: #D1FAE5 !important;
+        border-color: #6EE7B7 !important;
+        color: #065F46 !important;
+    }
+    .activity-detail-portlet .activity-detail-repeat-btn i {
+        font-size: 12px;
+        line-height: 1;
+        color: #047857 !important;
     }
     @media (max-width: 767px) {
         .m-body .m-content.activity-detail-page-content {

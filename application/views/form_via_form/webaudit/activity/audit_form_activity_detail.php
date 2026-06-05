@@ -873,9 +873,9 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 {
                                     $section_repeat_id_repeatqn = $audit_data->section_repeat_id;
                                     ?>
-                                    <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>&reference_screen_name=audit_detail_screen">
-                                        <button type="button" class="btn btn-sm btn-success btn-inline" >
-                                            <i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?>
+                                    <a class="activity-detail-repeat-link" href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>&reference_screen_name=audit_detail_screen">
+                                        <button type="button" class="activity-detail-repeat-btn">
+                                            <i class="fa fa-plus" aria-hidden="true"></i><span><?=$value->repeat_question_label?></span>
                                         </button>
                                     </a>
                                     <?php
@@ -969,17 +969,9 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id
                                 $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);
                                 ?>
-                                <p>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <a href="<?=$redirectionUrl?>">
-                                            <button type="button" class="btn btn-sm repeat-section-btn rounded"><i class="fa fa-plus mr-2"></i>
-                                                <?=$repeatLabel?>
-                                            </button>
-                                        </a> 
-                                    </div>
-                                </div>
-                                </p>
+                                <a class="activity-detail-repeat-link" href="<?=$redirectionUrl?>">
+                                    <button type="button" class="activity-detail-repeat-btn"><i class="fa fa-plus" aria-hidden="true"></i><span><?=$repeatLabel?></span></button>
+                                </a>
                                 <?php
                             }
                             ?>
