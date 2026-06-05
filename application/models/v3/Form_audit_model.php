@@ -1092,7 +1092,11 @@ class Form_audit_model extends CI_Model
                 }
                 
                 //@kiran@07102025#ncassigntab_itc - Total score from Scoring answer type only
-                $totalScoreMax[] = $value->fvf_max_question_number;
+                if($value->fvf_main_field_type == 'Scoring'){
+                    $totalScoreMax[] = $value->scoring_max_range;
+                }else{
+                    $totalScoreMax[] = $value->fvf_max_question_number;
+                }
                 $totalScoreObtain[] = $value->answer;
                 //end@kiran
 

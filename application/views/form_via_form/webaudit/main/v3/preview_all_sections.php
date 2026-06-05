@@ -119,49 +119,100 @@
                 // end@Nilesh
             }
 
-            $question_max_score = isset($count_question->fvf_max_question_number) ? (float)$count_question->fvf_max_question_number : 0;
+            $question_field_type = isset($count_question->fvf_main_field_type) ? $count_question->fvf_main_field_type : '';
+            $question_max_score = 0;
+            if($question_field_type == 'Scoring')
+            {
+                $question_max_score = (isset($count_question->scoring_max_range) && $count_question->scoring_max_range !== '' && $count_question->scoring_max_range !== null && is_numeric($count_question->scoring_max_range)) ? (float)$count_question->scoring_max_range : 0;
+            }
+            else
+            {
+                $question_max_score = isset($count_question->fvf_max_question_number) ? (float)$count_question->fvf_max_question_number : 0;
+            }
+
             if($question_max_score > 0)
             {
-                $question_obtained_score = (isset($count_question->answer_object) && isset($count_question->answer_object->answer) && is_numeric($count_question->answer_object->answer)) ? (float)$count_question->answer_object->answer : 0;
-                $section_score_obtained += $question_obtained_score;
-                $section_score_max += $question_max_score;
-
-                $question_tag_id = isset($count_question->universal_tag_id) ? trim((string)$count_question->universal_tag_id) : '';
-                if($question_tag_id === '' && isset($count_question->universal_tag_question))
+                $question_obtained_score = null;
+                if(isset($count_question->answer_object) && $count_question->answer_object)
                 {
-                    $question_tag_id = trim((string)$count_question->universal_tag_question);
+                    if(!empty($count_question->answer_object->is_na) || !empty($count_question->answer_object->is_not_audited))
+                    {
+                        $question_obtained_score = null;
+                    }
+                    else if($question_field_type == 'Scoring' && isset($count_question->answer_object->answer) && $count_question->answer_object->answer !== '' && is_numeric($count_question->answer_object->answer))
+                    {
+                        $question_obtained_score = (float)$count_question->answer_object->answer;
+                    }
+                    else if(in_array($question_field_type, ['Radio', 'Dropdown'], true))
+                    {
+                        if(isset($count_question->answer_object->answer_option_value) && $count_question->answer_object->answer_option_value !== '' && is_numeric($count_question->answer_object->answer_option_value))
+                        {
+                            $question_obtained_score = (float)$count_question->answer_object->answer_option_value;
+                        }
+                        else if(isset($count_question->answer_object->fvf_main_field_option_id) && !empty($count_question->field_options))
+                        {
+                            foreach($count_question->field_options as $field_option)
+                            {
+                                if(isset($field_option->fvf_main_field_option_id) && $field_option->fvf_main_field_option_id == $count_question->answer_object->fvf_main_field_option_id && isset($field_option->fvf_main_field_option_value) && is_numeric($field_option->fvf_main_field_option_value))
+                                {
+                                    $question_obtained_score = (float)$field_option->fvf_main_field_option_value;
+                                    break;
+                                }
+                            }
+                        }
+                        else if(isset($count_question->answer_object->answer) && $count_question->answer_object->answer !== '' && is_numeric($count_question->answer_object->answer))
+                        {
+                            $question_obtained_score = (float)$count_question->answer_object->answer;
+                        }
+                    }
+                    else if(isset($count_question->answer_object->answer) && $count_question->answer_object->answer !== '' && is_numeric($count_question->answer_object->answer))
+                    {
+                        $question_obtained_score = (float)$count_question->answer_object->answer;
+                    }
                 }
-                if($question_tag_id === '' && isset($section->universal_tag_id))
-                {
-                    $question_tag_id = trim((string)$section->universal_tag_id);
-                }
 
-                if($question_tag_id !== '')
+                if($question_obtained_score !== null)
                 {
-                    $question_tag_name = isset($count_question->fvf_main_question_specification_first) ? trim((string)$count_question->fvf_main_question_specification_first) : '';
-                    if($question_tag_name === '' && isset($count_question->question_specification_1))
+                    $section_score_obtained += $question_obtained_score;
+                    $section_score_max += $question_max_score;
+
+                    $question_tag_id = isset($count_question->universal_tag_id) ? trim((string)$count_question->universal_tag_id) : '';
+                    if($question_tag_id === '' && isset($count_question->universal_tag_question))
                     {
-                        $question_tag_name = trim((string)$count_question->question_specification_1);
+                        $question_tag_id = trim((string)$count_question->universal_tag_question);
                     }
-                    if($question_tag_name === '' && isset($apidata->fvf_main_question_specification_first))
+                    if($question_tag_id === '' && isset($section->universal_tag_id))
                     {
-                        $question_tag_name = trim((string)$apidata->fvf_main_question_specification_first);
+                        $question_tag_id = trim((string)$section->universal_tag_id);
                     }
 
-                    if(!isset($section_grouped_tag_score[$question_tag_id]))
+                    if($question_tag_id !== '')
                     {
-                        $section_grouped_tag_score[$question_tag_id] = [
-                            'tag_name' => $question_tag_name,
-                            'obtained' => 0,
-                            'max' => 0
-                        ];
+                        $question_tag_name = isset($count_question->fvf_main_question_specification_first) ? trim((string)$count_question->fvf_main_question_specification_first) : '';
+                        if($question_tag_name === '' && isset($count_question->question_specification_1))
+                        {
+                            $question_tag_name = trim((string)$count_question->question_specification_1);
+                        }
+                        if($question_tag_name === '' && isset($apidata->fvf_main_question_specification_first))
+                        {
+                            $question_tag_name = trim((string)$apidata->fvf_main_question_specification_first);
+                        }
+
+                        if(!isset($section_grouped_tag_score[$question_tag_id]))
+                        {
+                            $section_grouped_tag_score[$question_tag_id] = [
+                                'tag_name' => $question_tag_name,
+                                'obtained' => 0,
+                                'max' => 0
+                            ];
+                        }
+                        if($section_grouped_tag_score[$question_tag_id]['tag_name'] === '' && $question_tag_name !== '')
+                        {
+                            $section_grouped_tag_score[$question_tag_id]['tag_name'] = $question_tag_name;
+                        }
+                        $section_grouped_tag_score[$question_tag_id]['obtained'] += $question_obtained_score;
+                        $section_grouped_tag_score[$question_tag_id]['max'] += $question_max_score;
                     }
-                    if($section_grouped_tag_score[$question_tag_id]['tag_name'] === '' && $question_tag_name !== '')
-                    {
-                        $section_grouped_tag_score[$question_tag_id]['tag_name'] = $question_tag_name;
-                    }
-                    $section_grouped_tag_score[$question_tag_id]['obtained'] += $question_obtained_score;
-                    $section_grouped_tag_score[$question_tag_id]['max'] += $question_max_score;
                 }
             }
         }
