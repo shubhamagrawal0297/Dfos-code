@@ -183,7 +183,7 @@ if (!function_exists('activity_detail_render_hidden_question_row')) {
         ?>
         <div class="activity-detail-qna-row activity-detail-qna-row--question">
             <span class="card-field-icon" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
             </span>
             <span class="activity-detail-qna-question-copy">
                 <?php if (trim((string) $labelData->app_question) !== '') { ?>
@@ -203,7 +203,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
         ?>
         <div class="activity-detail-qna-answer-block">
             <div class="<?= $answerRowClass ?>">
-                <?php if ($answerLabel !== '') { ?>
+                <?php if ($answerLabel !== '' && trim((string) $answer) !== '') { ?>
                 <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $answerLabel ?></span>
                 <?php } ?>
                 <span class="activity-detail-qna-value">
@@ -495,7 +495,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             <?php if ($isAuditDetailUi) { ?>
                             <div class="activity-detail-qna-row activity-detail-qna-row--question">
                                 <span class="card-field-icon" aria-hidden="true">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
                                 </span>
                                 <span class="activity-detail-qna-question-copy">
                                     <?php if (trim((string) $labelData->app_question) !== '') { ?>
@@ -525,7 +525,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 ?>
                                 <div class="activity-detail-qna-answer-block">
                                     <div class="<?= $activityDetailAnswerRowClass ?>">
-                                        <?php if ($activityDetailAnswerLabel !== '') { ?>
+                                        <?php if ($activityDetailAnswerLabel !== '' && trim((string) $value->answer) !== '') { ?>
                                         <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel ?></span>
                                         <?php } ?>
                                         <span class="activity-detail-qna-value">
@@ -586,7 +586,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 ?>
                                 <div class="activity-detail-qna-answer-block">
                                     <div class="<?= $activityDetailAnswerRowClass ?>">
-                                        <?php if ($activityDetailAnswerLabel !== '') { ?>
+                                        <?php if ($activityDetailAnswerLabel !== '' && trim((string) $value->answer) !== '') { ?>
                                         <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel ?></span>
                                         <?php } ?>
                                         <span class="activity-detail-qna-value answer-value-cls" style="color:<?= $value->is_answer_color; ?>"><?= $value->answer; ?></span>
@@ -796,6 +796,21 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             <?php endif; ?>
 
                             <?php if ($value->answer_image) : ?>
+                                <?php if ($isAuditDetailUi) { ?>
+                                <div class="activity-detail-qna-answer-block activity-detail-answer-image-block">
+                                    <span class="activity-detail-qna-label activity-detail-qna-label--standalone activity-detail-answer-image-label">Answer Image</span>
+                                    <div class="activity-detail-qna-media-row activity-detail-qna-align-col">
+                                        <?php
+                                        $multi_ans = explode(',', $value->answer_image);
+                                        foreach ($multi_ans as $img_url) :
+                                        ?>
+                                            <a class="activity-detail-qna-image-link" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')">
+                                                <img class="activity-detail-qna-image" src="<?= $img_url; ?>" alt="">
+                                            </a>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                                <?php } else { ?>
                                 <p>
                                     <strong>Answer Image : </strong><br>
                                     <?php
@@ -807,6 +822,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                     endforeach;
                                     ?>
                                 </p>
+                                <?php } ?>
                             <?php endif; ?>
 
                             <div class="activity-detail-qna-actions mt-3">

@@ -453,13 +453,17 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
         flex-shrink: 0;
         color: #059669;
     }
+    .activity-detail-portlet .activity-detail-infra-item .card-field-icon svg {
+        width: 12px;
+        height: 12px;
+    }
     .activity-detail-portlet .activity-detail-infra-item .meta-label {
-        font-size: 10.5px;
+        font-size: 12px;
         font-weight: 600;
         color: #059669;
         text-transform: uppercase;
@@ -572,6 +576,7 @@
         gap: 10px;
         cursor: pointer;
         min-height: 0;
+        background: #F0FDF4;
     }
     .activity-detail-portlet #m_accordion_6 .m-accordion__item-head .m-accordion__item-title {
         flex: 1;
@@ -652,9 +657,9 @@
         letter-spacing: 0.03em;
     }
     .activity-detail-portlet {
-        --activity-detail-qna-prefix-size: 11px;
+        --activity-detail-qna-prefix-size: 13px;
         --activity-detail-qna-title-size: 13px;
-        --activity-detail-qna-label-size: 11px;
+        --activity-detail-qna-label-size: 13px;
         --activity-detail-qna-value-size: 13px;
         --activity-detail-qna-line-height: 1.45;
     }
@@ -675,16 +680,16 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 12px;
-        height: 12px;
+        width: 13px;
+        height: 13px;
         flex-shrink: 0;
         margin-top: 0;
         align-self: center;
         color: #059669;
     }
     .activity-detail-portlet .activity-detail-qna-row .card-field-icon svg {
-        width: 12px;
-        height: 12px;
+        width: 13px;
+        height: 13px;
     }
     .activity-detail-portlet .activity-detail-qna-answer-block {
         margin-bottom: 0;
@@ -695,7 +700,7 @@
         padding: 0;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer {
-        align-items: center;
+        align-items: baseline;
         margin-bottom: 0;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer .card-field-icon {
@@ -745,16 +750,20 @@
         flex: 1;
         min-width: 0;
     }
-    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-prefix,
-    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-title {
+    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-prefix {
         color: #059669;
     }
-    .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-label--inline,
+    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-title {
+        color: #111827;
+    }
+    .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-label--inline {
+        color: #059669;
+    }
     .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
         color: #111827;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
-        font-weight: 600;
+        font-weight: 500;
     }
     .activity-detail-portlet .activity-detail-qna-align-col {
         margin-left: 22px;
@@ -1158,6 +1167,13 @@
         background: #F9FAFB;
         font-size: 12px;
         font-weight: 500;
+    }
+    .activity-detail-portlet .activity-detail-answer-image-block {
+        margin-top: 12px;
+    }
+    .activity-detail-portlet .activity-detail-answer-image-label {
+        margin-top: 12px;
+        margin-bottom: 10px;
     }
     .activity-detail-portlet .activity-detail-repeat-link {
         display: flex;
