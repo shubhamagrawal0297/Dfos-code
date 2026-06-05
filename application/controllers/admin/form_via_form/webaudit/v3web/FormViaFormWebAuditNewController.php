@@ -522,6 +522,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
+        // add linked_mainaudit_id for secondary form #vipin@15may2023
+        $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
+
         /*
         ** @mitesh@25092024 - $isLinkedMainFormIsClosureForm => To identify if linked main form is closure form
         ** Purpose :: if its value is true then after submission of secondary form it will be redirected from where it came
@@ -530,6 +533,26 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $isLinkedMainFormIsClosureForm = false;
         if ($mainFormlist->linked_main_form && $mainFormlist->is_secondary == 1) //@mitesh@25092025 - Get linked main form details if form is secondary form - To check if the main form is closure form or not
         {
+            //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
+            $ifBlockStatus = $this->db->query( //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+                "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1",
+                array($fvf_main_form_id, $linked_mainaudit_id)
+            )->row();
+
+            if (!$ifBlockStatus) { //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+                $this->session->set_flashdata('error', 'Unauthorized Access');
+                redirect(site_url() . "admin/web/formviaform/main/formlist");
+            }
+
+            if (!empty($ifBlockStatus->ifblock_users)) { //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+                $ifblock_users_arr = array_filter(array_map('trim', explode(',', $ifBlockStatus->ifblock_users)));
+                if (!in_array($this->user_id, $ifblock_users_arr)) {
+                    $this->session->set_flashdata('error', 'Unauthorized Access');
+                    redirect(site_url() . "admin/web/formviaform/main/formlist");
+                }
+            }
+            //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+
             $linkedMainFormDetails = $this->Sitefunction->fetchDataSingleRow(
                 "form_via_form_main_forms",
                 array(
@@ -596,8 +619,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
-        // add linked_mainaudit_id for secondary form #vipin@15may2023
-        $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
+        
 
         //@kiran@13032026#secondaryformopenurl - Secondary form should also access via open url
         if (!empty($openData['linked_mainaudit_id'])) {
