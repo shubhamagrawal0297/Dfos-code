@@ -83,26 +83,47 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
         padding-left: 15px;
     }
     .section-count-btn {
-        min-width: 110px;
-        border: 0;
-        border-radius: 6px;
-        padding: 8px 18px;
-        font-size: 16px;
-        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
         text-align: center;
         cursor: default;
     }
     .section-count-rnc {
         background: #eaf3ff;
+        border-color: #cfe2ff;
         color: #006bff;
     }
     .section-count-na {
         background: #fff0e3;
+        border-color: #ffd9bd;
         color: #ff6b1a;
     }
     .section-count-number {
-        color: #173b63;
-        margin-left: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        margin-left: 2px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+    .section-count-rnc .section-count-number {
+        background: #006bff;
+    }
+    .section-count-na .section-count-number {
+        background: #ff6b1a;
     }
 </style>
 
@@ -162,10 +183,12 @@ if (!function_exists('activity_detail_render_hidden_question_row')) {
         ?>
         <div class="activity-detail-qna-row activity-detail-qna-row--question">
             <span class="card-field-icon" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
             </span>
             <span class="activity-detail-qna-question-copy">
+                <?php if (trim((string) $labelData->app_question) !== '') { ?>
                 <span class="activity-detail-qna-prefix"><?= $labelData->app_question ?></span>
+                <?php } ?>
                 <span class="activity-detail-qna-title"><?= $questionName; ?></span>
             </span>
         </div>
@@ -180,11 +203,6 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
         ?>
         <div class="activity-detail-qna-answer-block">
             <div class="<?= $answerRowClass ?>">
-                <?php if (trim((string) $answer) !== '') { ?>
-                <span class="card-field-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                </span>
-                <?php } ?>
                 <?php if ($answerLabel !== '') { ?>
                 <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $answerLabel ?></span>
                 <?php } ?>
@@ -477,10 +495,12 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             <?php if ($isAuditDetailUi) { ?>
                             <div class="activity-detail-qna-row activity-detail-qna-row--question">
                                 <span class="card-field-icon" aria-hidden="true">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                                 </span>
                                 <span class="activity-detail-qna-question-copy">
+                                    <?php if (trim((string) $labelData->app_question) !== '') { ?>
                                     <span class="activity-detail-qna-prefix"><?= $labelData->app_question ?></span>
+                                    <?php } ?>
                                     <span class="activity-detail-qna-title"><?= $value->fvf_main_field_name; ?></span>
                                 </span>
                             </div>
@@ -505,11 +525,6 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 ?>
                                 <div class="activity-detail-qna-answer-block">
                                     <div class="<?= $activityDetailAnswerRowClass ?>">
-                                        <?php if (trim((string) $value->answer) !== '') { ?>
-                                        <span class="card-field-icon" aria-hidden="true">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                        </span>
-                                        <?php } ?>
                                         <?php if ($activityDetailAnswerLabel !== '') { ?>
                                         <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel ?></span>
                                         <?php } ?>
@@ -571,11 +586,6 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 ?>
                                 <div class="activity-detail-qna-answer-block">
                                     <div class="<?= $activityDetailAnswerRowClass ?>">
-                                        <?php if (trim((string) $value->answer) !== '') { ?>
-                                        <span class="card-field-icon" aria-hidden="true">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                        </span>
-                                        <?php } ?>
                                         <?php if ($activityDetailAnswerLabel !== '') { ?>
                                         <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel ?></span>
                                         <?php } ?>
