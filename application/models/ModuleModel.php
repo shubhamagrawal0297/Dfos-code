@@ -1740,12 +1740,16 @@ Class ModuleModel extends CI_Model
             }
             else if($userDepartment == "SCP")
             {
-                $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id" => $module_data->module_id]);
-                if ($isModuleAdmin) {
-                    $url = site_url() . "admin/formviaform/gui/flow";
-                } else {
-                    $url = site_url() . "admin/web/formviaform/main/formlist";
-                }
+                //@mitesh@06062026#WorkflowURL - Workflow URL for SCP department - Code commented on 06062026
+                // $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id" => $module_data->module_id]);
+                // if ($isModuleAdmin) {
+                //     $url = site_url() . "admin/formviaform/gui/flow";
+                // } else {
+                //     $url = site_url() . "admin/web/formviaform/main/formlist";
+                // }
+
+                //@mitesh@06062026#WorkflowURL - Workflow URL for SCP department
+                $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
             }
         }
 
