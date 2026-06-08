@@ -77,10 +77,9 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
     .section-count-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
-        /* margin: 16px 0 18px; */
-        margin-bottom: 18px;
-        padding-left: 15px;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
     }
     .section-count-btn {
         display: inline-flex;
@@ -135,6 +134,34 @@ if (!function_exists('activity_detail_answer_label')) {
         return (isset($labelData->app_answer) && trim((string) $labelData->app_answer) !== '')
             ? trim((string) $labelData->app_answer)
             : '';
+    }
+}
+if (!function_exists('activity_detail_display_label')) {
+    /** Display-only: normalize prefix labels for activity detail UI */
+    function activity_detail_display_label($label, $fallback = '')
+    {
+        $label = trim((string) ($label !== '' && $label !== null ? $label : $fallback));
+        return trim($label, " \t\n\r\0\x0B:-");
+    }
+}
+if (!function_exists('activity_detail_render_prefix_value_row')) {
+    function activity_detail_render_prefix_value_row($label, $value, $rowClass = '')
+    {
+        $label = activity_detail_display_label($label);
+        if ($label === '' && trim((string) $value) === '') {
+            return;
+        }
+        $rowClass = trim('activity-detail-qna-row ' . $rowClass);
+        ?>
+        <div class="<?= $rowClass ?>">
+            <span class="activity-detail-qna-question-copy">
+                <?php if ($label !== '') { ?>
+                <span class="activity-detail-qna-prefix"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span>
+                <?php } ?>
+                <span class="activity-detail-qna-title"><?= $value; ?></span>
+            </span>
+        </div>
+        <?php
     }
 }
 if (!function_exists('activity_detail_nc_display_date')) {
@@ -209,12 +236,9 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                 </span>
             </div>
         </div>
-        <?php if ($remark) { ?>
-        <div class="activity-detail-qna-row activity-detail-qna-row--remark activity-detail-qna-align-col">
-            <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $remarkLabel ?></span>
-            <span class="activity-detail-qna-value"><?= $remark; ?></span>
-        </div>
-        <?php }
+        <?php if ($remark) {
+            activity_detail_render_prefix_value_row($remarkLabel, $remark, 'activity-detail-qna-row--remark');
+        }
     }
 }
 ?>
@@ -451,12 +475,12 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                     <div class="section-count-actions">
                         <?php if ($showSectionRncCount) : ?>
                             <button type="button" class="section-count-btn section-count-rnc">
-                                <?= htmlspecialchars($sectionRncCountLabel, ENT_QUOTES, 'UTF-8'); ?>:<span class="section-count-number"><?= $sectionRncCount; ?></span>
+                                <?= htmlspecialchars($sectionRncCountLabel, ENT_QUOTES, 'UTF-8'); ?><span class="section-count-number"><?= $sectionRncCount; ?></span>
                             </button>
                         <?php endif; ?>
                         <?php if ($showSectionNaCount) : ?>
                             <button type="button" class="section-count-btn section-count-na">
-                                <?= htmlspecialchars($sectionNaCountLabel, ENT_QUOTES, 'UTF-8'); ?>:<span class="section-count-number"><?= $sectionNaCount; ?></span>
+                                <?= htmlspecialchars($sectionNaCountLabel, ENT_QUOTES, 'UTF-8'); ?><span class="section-count-number"><?= $sectionNaCount; ?></span>
                             </button>
                         <?php endif; ?>
                     </div>
@@ -581,17 +605,12 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             {
                             ?>
                             <?php if ($isAuditDetailUi) {
-                                $activityDetailAnsweredByLabel = isset($labelData->answer_submitted_by) ? trim((string) $labelData->answer_submitted_by) : '';
-                            ?>
-                            <div class="activity-detail-qna-row activity-detail-qna-row--answered-by activity-detail-qna-align-col">
-                                <span class="activity-detail-qna-question-copy">
-                                    <?php if ($activityDetailAnsweredByLabel !== '') { ?>
-                                    <span class="activity-detail-qna-prefix"><?= $activityDetailAnsweredByLabel ?></span>
-                                    <?php } ?>
-                                    <span class="activity-detail-qna-title"><?= $value->answer_submitted_by_name; ?></span>
-                                </span>
-                            </div>
-                            <?php } else { ?>
+                                activity_detail_render_prefix_value_row(
+                                    isset($labelData->answer_submitted_by) ? $labelData->answer_submitted_by : '',
+                                    $value->answer_submitted_by_name,
+                                    'activity-detail-qna-row--answered-by'
+                                );
+                            } else { ?>
                             <p><strong><?= $labelData->answer_submitted_by ?></strong>
                                 <?= $value->answer_submitted_by_name; ?>
                             </p>
@@ -601,9 +620,16 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             ?>
 
                             <?php if ($value->answer_remark !== '') : ?>
-                                <!-- <p><strong>Remark : </strong><?= $value->answer_remark; ?></p> -->
                                 <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                <?php if ($isAuditDetailUi) {
+                                    activity_detail_render_prefix_value_row(
+                                        $value->answer_remark_label ? $value->answer_remark_label : 'Remark',
+                                        $value->answer_remark,
+                                        'activity-detail-qna-row--remark'
+                                    );
+                                } else { ?>
                                 <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark ';?> </strong><?= $value->answer_remark; ?></p>
+                                <?php } ?>
                                 <!-- end -->
                             <?php endif; ?>
 
@@ -751,12 +777,27 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
 
 
                             <?php if ($value->answer_number_value) : ?>
+                                <?php if ($isAuditDetailUi) {
+                                    activity_detail_render_prefix_value_row(
+                                        $value->number_value_label ? $value->number_value_label : 'Number Value',
+                                        $value->answer_number_value,
+                                        'activity-detail-qna-row--meta'
+                                    );
+                                } else { ?>
                                 <p><strong><?=$value->number_value_label?$value->number_value_label:'Number Value'?> : </strong><?= $value->answer_number_value; ?></p>
+                                <?php } ?>
                             <?php endif; ?>
 
 
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
+                                <?php if ($isAuditDetailUi) {
+                                    $activityDetailAttachmentValue = '';
+                                    if (!empty($value->answer_attachment_fileurl)) {
+                                        $activityDetailAttachmentValue = '<a href="' . htmlspecialchars($value->answer_attachment_fileurl, ENT_QUOTES, 'UTF-8') . '" target="_blank">View Attachment</a>';
+                                    }
+                                    activity_detail_render_prefix_value_row('Attachment', $activityDetailAttachmentValue, 'activity-detail-qna-row--meta');
+                                } else { ?>
                                 <p><strong>Attachment : </strong>
                                     <?php
                                     if (!empty($value->answer_attachment_fileurl)) {
@@ -766,10 +807,15 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                     }
                                     ?>
                                 </p>
+                                <?php } ?>
                             <?php endif; ?>
                             <!-- end -->
                             <?php if ($value->fvf_main_field_type == 'Material') : ?>
+                                <?php if ($isAuditDetailUi) {
+                                    activity_detail_render_prefix_value_row('Qty', $value->is_value, 'activity-detail-qna-row--meta');
+                                } else { ?>
                                 <p><strong>Qty : </strong><?= $value->is_value; ?></p>
+                                <?php } ?>
                             <?php endif; ?>
 
                             <?php if ($value->answer_image) : ?>
