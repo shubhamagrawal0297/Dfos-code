@@ -11,6 +11,7 @@ class TicketController extends CI_Controller
         $this->load->model('ModuleModel');
         $this->load->model('ImageUpload');// @maulik@25-11-2024 - ## raise ticket ui changes
         $this->load->model('ServiceTicketModel');
+        $this->load->model('v3/BotModel');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
@@ -253,6 +254,15 @@ class TicketController extends CI_Controller
         $issue_related_to = $this->input->post("issue_related_to");
         $closure_remark = $this->input->post("closure_remark");
 
+         // Validation: Ensure we have a ticket ID and a reason
+        if (empty($ticket_id)) {
+            $this->session->set_flashdata('error', 'Ticket ID is required.');
+            redirect('admin/raise/ticket');
+            die();
+        }
+
+        $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
         // echo '<pre>';print_r($_FILES['closure_attachment']);exit;
         $closure_attachment = null;
         if (isset($_FILES['closure_attachment']) && $_FILES['closure_attachment']['tmp_name']) {
@@ -273,6 +283,29 @@ class TicketController extends CI_Controller
         );
         
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Closed",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
+        $service_ticket_history_id = $this->SitefunctionIot->get_data_by_id("service_ticket_history","tickets_id",$ticket_id,"id",array("ticket_status"=>1),"id","DESC","","row")->id ?? 0;
+
+        if($service_ticket_history_id){
+            $update_history_data = array(
+                "issue_related_to" => $issue_related_to ?? '',
+                "close_description" => $closure_remark ?? '',
+                "close_images" => $closure_attachment ?? null,
+                "ticket_status" => 2, // 1 as reopen, 2 as closed
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->SitefunctionIot->updateData("service_ticket_history","id",$service_ticket_history_id,$update_history_data);
+        }
+
         $this->session->set_flashdata('success', "Ticket Closed Successfully");
         redirect('admin/raise/ticket');
         
@@ -335,8 +368,19 @@ class TicketController extends CI_Controller
     public function updteticketStatus(){
         $ticket_id = $this->input->get("ticket_id");
         if($ticket_id){
+            
+            $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
             $update_data = array("status" => 3,"updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+            $botdataarg = array(
+                "ticket_id" => $ticket_id,
+                "service_ticket_no" => $ticket_details->service_ticket_no,
+                "created_at" => CURRENT_DATETIME,
+                "ticket_status" => "Acknowledged",
+                "url" => site_url()
+            );
+            $this->BotModel->raisedTicketBot($botdataarg);
             // $this->session->set_flashdata('success', "Ticket Acknowledgment Successfully");
             $this->session->set_flashdata('success', "Ticket Acknowledged Successfully");
             // Send a success signal back to AJAX
@@ -401,6 +445,7 @@ class TicketController extends CI_Controller
             die();
         }
 
+        $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
         // 2. Process Images using your custom logic
         $service_images = [];
         
@@ -446,6 +491,26 @@ class TicketController extends CI_Controller
         ];
 
         $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Reopened",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
+        $reopen_data = [
+            'tickets_id' => $ticket_id,
+            'reopen_description' => $description,
+            'reopen_images' => $service_images_text,
+            'ticket_status' => 1, // 1 as reopen, 2 as closed
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+
+        $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
         $this->sendReopenMail($ticket_id,$service_images_text);
         $this->session->set_flashdata('success', 'Ticket has been re-opened successfully.');
         redirect('admin/raise/ticket');
@@ -584,4 +649,13 @@ class TicketController extends CI_Controller
         $this->EmailModel->sendMailNew($arg_mail);
     }
     // @end@nilesh
+
+    // @Nilesh@22052026##service ticket history details view
+    public function serviceTicketHistory($ticket_id){
+        $ticket_history = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
+        $data['ticket_history'] = $ticket_history;
+        $data['service_ticket_data'] = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        // echo '<pre>';print_r($data['service_ticket_data']->user_name);exit;
+        $this->load->view('raise_ticket/service_ticket_history_view', $data);
+    }
 }

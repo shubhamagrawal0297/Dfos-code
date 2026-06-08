@@ -10,6 +10,7 @@ $rererenceAnswerId = (isset($_GET['reference_answer_id']) && $_GET['reference_an
 $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
 
 $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id ? ($last_section_repeat_id + 1) : ($uniqueSectionCount + 1);
+$show_question_flag_count = isset($other_data->is_audit_question_flag_count) && $other_data->is_audit_question_flag_count == 1;
 ?>
 <div class="m-content">
     <!-- Row 1 -->
@@ -351,7 +352,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 ?>
                                     <!-- Section Div Start -->
                                      <!-- @mitesh@02032026#SectionWiseNA -- Added a class section-<?=$value_sec->fvf_section_id?> below-->
-                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-flag-count-show="<?= $show_question_flag_count ? 1 : 0 ?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>">
                                     <?php
                                 }
                                     ?>
@@ -2746,6 +2747,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
     //end#scantoapiAnswerValidate
 
+    //@mitesh@29052026#ScanToApi - On draft/edit load, auto-call fetchScanToApiData for every scan_to_api question that has a saved answer,
+    // so the API preview panel and the Scanned Answer field are restored without the user clicking "Fetch Data" manually.
+    function initScanToApiDraftFetch() {
+        $('[data-scantoapi-auto-fetch="1"]').each(function() {
+            const $input = $(this);
+            if (!$input.val().trim()) {
+                return; //@mitesh@29052026#ScanToApi - skip if value is somehow empty (safety guard)
+            }
+
+            fetchScanToApiData(
+                $input.data('question-id'),     //@mitesh@29052026#ScanToApi - question field id
+                String($input.data('clone-id')),         //@mitesh@29052026#ScanToApi - section clone index
+                String($input.data('question-counter'))  //@mitesh@29052026#ScanToApi - question repeat counter
+            );
+        });
+    }
+    //end@mitesh@29052026#ScanToApi
+
     function formatApiResponse(data) {
         // Handle null or undefined
         if (data === null || data === undefined) {
@@ -3136,6 +3155,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
         markFormAsChanged();
+        initScanToApiDraftFetch(); //@mitesh@29052026#ScanToApi - restore API fetch result for draft scan_to_api questions on page load
 
         $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
         $(".disableAllInputs button").prop("disabled", true);
@@ -3877,6 +3897,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function getPreviewHtml()
     {
         let previewHtml = '';
+        const showQuestionFlagCount = <?= $show_question_flag_count ? 'true' : 'false'; ?>;
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
             const sectionName = $(this).find('.section-name span').text().trim();
@@ -3897,6 +3918,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         </div>
                     </div>
                     <div class="preview-section-body p-3 bg-light">
+                        ${showQuestionFlagCount ? `
                         <div class="preview-section-counts">
                             ${sectionRncCountMeta.show ? `
                                 <span class="preview-count-badge preview-count-rnc">
@@ -3910,7 +3932,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                     <span class="count-value">${sectionNaCount}</span>
                                 </span>
                             ` : ``}
-                        </div>`;
+                        </div>
+                        ` : ``}`;
 
                 // 2. Target the actual question rows inside the section
                 $(this).find('.sectionQuestions .form-group').each(function() {
