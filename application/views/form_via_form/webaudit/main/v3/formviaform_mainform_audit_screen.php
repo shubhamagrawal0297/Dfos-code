@@ -1344,9 +1344,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     sliderElem.slider('setValue', minval);
                     sliderElem.removeClass('slide_changed');
                     sliderElem.trigger('slideStart');
-                    rangeslidervalue();
                 }
             }
+            clearQuestionScoreFromTotal(questionSelector);
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
             $(".number_input_field_" + question_id + "_" + cloneId).val("");
         }
@@ -1696,7 +1696,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let max_number = parseFloat(selectedDropdown.attr("maxqnum"));
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
-        if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
+        if (isQuestionNAMarked(questionSelector)) {
+            clearQuestionScoreFromTotal(questionSelector);
+        } else if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
             totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
             totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
@@ -2337,15 +2339,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return optionHtml;
     }
 
+    function isQuestionNAMarked(questionSelector) {
+        return $('#is_na_id_' + questionSelector).val() == '1';
+    }
+
+    function clearQuestionScoreFromTotal(questionSelector) {
+        if (!questionSelector) {
+            return;
+        }
+        delete totalScoreGivenAr[questionSelector];
+        delete totalScoreAr[questionSelector];
+        calculateTotalScoreValue();
+    }
+
     function calculateTotalScoreValue() {
         // Loop through the object keys
         for (let key in totalScoreGivenAr) { //@mitesh@29012025 #TotalScroreRepeatSection
             // Check if an element with the current question-unique-id exists in the DOM
             let elementExists = document.querySelector(`[question-unique-id="${key}"]`);
 
-            if (!elementExists) {
+            if (!elementExists || isQuestionNAMarked(key)) {
                 // If the element does not exist, remove the corresponding key-value pair from the object
                 delete totalScoreGivenAr[key];
+                delete totalScoreAr[key];
             }
         }
         let totalScoreGivenSum = Object.values(totalScoreGivenAr).reduce((sum, current) => sum + current, 0);
@@ -2931,7 +2947,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $('#fvf_main_field_option_value_' + questionSelector).val(scoreradio_value); //@mitesh@01102025
         }
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
-        if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
+        if (isQuestionNAMarked(questionSelector)) {
+            clearQuestionScoreFromTotal(questionSelector);
+        } else if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
             totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
             totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
@@ -2965,11 +2983,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function rangeslidervalue(thiselement, setMinValue = false) {
+        if (!thiselement) {
+            return;
+        }
         let selectedId = $(thiselement).attr('id');
-        $(thiselement).addClass('slide_changed');
-        $(thiselement).trigger('keyup');
+        if (!selectedId) {
+            return;
+        }
         // let qid = $(thiselement).attr('question-id'); // @Maulik@14062024
         let qid = $(thiselement).attr('question-unique-id'); //@mitesh@29012025 #TotalScroreRepeatSection
+        if (qid && isQuestionNAMarked(qid)) {
+            clearQuestionScoreFromTotal(qid);
+            return;
+        }
+        $(thiselement).addClass('slide_changed');
+        $(thiselement).trigger('keyup');
         var scoresar = $("#" + selectedId + ".slide_changed").map(function() {
             return parseInt(setMinValue ? $(this).attr('data-slider-value') : $(this).val()); //#@mitesh@30012025 - #TotalScroreRepeatSection
         }).get();
@@ -4307,6 +4335,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     function getPreviewQuestionScores($meta)
     {
+        var questionUniqueId = $.trim($meta.attr('question-unique-id') || '');
+        if (questionUniqueId && isQuestionNAMarked(questionUniqueId)) {
+            return null;
+        }
+
         var maxScore = getPreviewQuestionMaxScore($meta);
         if (maxScore === null) {
             return null;
