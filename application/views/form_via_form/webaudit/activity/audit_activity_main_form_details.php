@@ -94,13 +94,20 @@ if (!empty($main_form)) {
             onclick="getFormData(<?= $main_form->fvf_main_form_id; ?>,<?= $main_form->lastAuditData->fvf_main_audit_id ?>)">
             <span class="m-accordion__item-title detail-success">
                 <h4><?= $main_form->fvf_main_form_name; ?></h4>
-                <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                    <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $main_form->lastAuditData->audited_by ?><br>
-                <?php } ?>
-                <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                    <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($main_form->lastAuditData->created_at))->format('d F, Y | h:i a') ?>
-                    <br>
-                <?php }
+                <?php if (isset($dynamic_labels->submitted_by_details)) {
+                    $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                        'icon' => 'user',
+                        'label' => $dynamic_labels->submitted_by_details,
+                        'value' => $main_form->lastAuditData->audited_by,
+                    ]);
+                } ?>
+                <?php if (isset($dynamic_labels->audit_date_details)) {
+                    $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                        'icon' => 'calendar',
+                        'label' => $dynamic_labels->audit_date_details,
+                        'value' => (new DateTime($main_form->lastAuditData->created_at))->format('d F, Y | h:i a'),
+                    ]);
+                }
                 ?>
             </span>
             <?php
@@ -186,13 +193,20 @@ if (!empty($secondary_forms)) {
                     onclick="<?= $onclick ?>">
                     <span class="m-accordion__item-title <?= !$isHideSuccessBorder ? 'detail-success' : ''; ?>">
                         <h4><?= $secondary_form->fvf_main_form_name; ?></h4>
-                        <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                            <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $secondary_form->audited_by ?> <br>
-                        <?php } ?>
-                        <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                            <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($secondary_form->created_at))->format('d F, Y | h:i a') ?>
-                            <br>
-                        <?php } ?>
+                        <?php if (isset($dynamic_labels->submitted_by_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'user',
+                                'label' => $dynamic_labels->submitted_by_details,
+                                'value' => $secondary_form->audited_by,
+                            ]);
+                        } ?>
+                        <?php if (isset($dynamic_labels->audit_date_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'calendar',
+                                'label' => $dynamic_labels->audit_date_details,
+                                'value' => (new DateTime($secondary_form->created_at))->format('d F, Y | h:i a'),
+                            ]);
+                        } ?>
                     </span>
                     <?php
                     if ($secondary_form->activity_tabstatus_code) {
@@ -264,13 +278,20 @@ if (!empty($secondary_forms)) {
                     onclick="<?= $onclick ?>">
                     <span class="m-accordion__item-title <?= !$isHideSuccessBorder ? 'detail-success' : ''; ?>">
                         <h4><?= $secondary_form->fvf_main_form_name; ?></h4>
-                        <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                            <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $secondary_form->lastAuditData->audited_by ?> <br>
-                        <?php } ?>
-                        <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                            <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($secondary_form->lastAuditData->created_at))->format('d F, Y | h:i a') ?>
-                            <br>
-                        <?php } ?>
+                        <?php if (isset($dynamic_labels->submitted_by_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'user',
+                                'label' => $dynamic_labels->submitted_by_details,
+                                'value' => $secondary_form->lastAuditData->audited_by,
+                            ]);
+                        } ?>
+                        <?php if (isset($dynamic_labels->audit_date_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'calendar',
+                                'label' => $dynamic_labels->audit_date_details,
+                                'value' => (new DateTime($secondary_form->lastAuditData->created_at))->format('d F, Y | h:i a'),
+                            ]);
+                        } ?>
                     </span>
                     <?php
                     if ($secondary_form->activity_tabstatus_code) {

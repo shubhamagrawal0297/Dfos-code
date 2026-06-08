@@ -81,9 +81,10 @@
     .activity-detail-header__id {
         display: inline-block;
         margin-top: 4px;
-        font-size: 13px;
-        font-weight: 500;
-        color: #64748B;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1E293B;
+        letter-spacing: 0.01em;
     }
     .m-portlet.activity-detail-portlet > .m-portlet__body.activity-detail-body {
         padding: 20px 28px 28px !important;
@@ -283,12 +284,40 @@
         background-color: #FEF3C7;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23D97706' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='16' y1='13' x2='8' y2='13'/%3E%3Cline x1='16' y1='17' x2='8' y2='17'/%3E%3C/svg%3E");
     }
-    .activity-detail-portlet #m_accordion_5 .m-accordion__item-title strong {
+    .activity-detail-portlet .m-accordion__item-title .activity-detail-meta-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 2px;
+        line-height: 1.5;
+    }
+    .activity-detail-portlet .m-accordion__item-title .activity-detail-meta-row .card-field-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+        color: #059669;
+    }
+    .activity-detail-portlet .m-accordion__item-title .activity-detail-meta-row .card-field-icon svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+    }
+    .activity-detail-portlet #m_accordion_5 .m-accordion__item-title strong,
+    .activity-detail-portlet #m_accordion_7 .m-accordion__item-title strong {
         font-size: 11.5px;
         font-weight: 600;
         color: #059669;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+    }
+    .activity-detail-portlet .m-accordion__item-title .activity-detail-meta-row .activity-detail-meta-value {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
     }
     .activity-detail-portlet #m_accordion_5 .m-accordion__item-title {
         font-size: 13px;
@@ -562,10 +591,10 @@
         background: #FAFBFC;
     }
     .activity-detail-portlet #m_accordion_6 > .m-accordion__item {
-        border: 1px solid #E9EAEC;
+        border: 1px solid #E2E8F0;
         border-radius: 10px;
         overflow: hidden;
-        background: #ffffff;
+        background: #F8FAFC;
         margin: 0 !important;
     }
     .activity-detail-portlet #m_accordion_6 .m-accordion__item-head {
@@ -576,7 +605,7 @@
         gap: 10px;
         cursor: pointer;
         min-height: 0;
-        background: #F0FDF4;
+        background: #EFF6FF !important;
     }
     .activity-detail-portlet #m_accordion_6 .m-accordion__item-head .m-accordion__item-title {
         flex: 1;
@@ -619,7 +648,8 @@
         flex-direction: column;
         gap: 8px;
         padding: 10px 16px 14px !important;
-        background: #FAFBFC;
+        background: #FFFFFF;
+        border-top: 1px solid #E2E8F0;
     }
     .activity-detail-portlet #m_accordion_6 .m-accordion__item-body > .col-md-12 {
         padding: 0;
@@ -648,6 +678,22 @@
         font-size: 13px;
         line-height: 1.5;
         color: #374151;
+    }
+    .activity-detail-portlet #m_accordion_6 .m-accordion__item-body p:empty {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+    }
+    .activity-detail-portlet #m_accordion_6 .m-accordion__item-body > .col-md-12 > div > [style*="display: none"],
+    .activity-detail-portlet #m_accordion_6 .m-accordion__item-body > .col-md-12 > div > [style*="display:none"] {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        border: none !important;
     }
     .activity-detail-portlet #m_accordion_6 .m-accordion__item-body p strong {
         font-size: 11px;
@@ -707,7 +753,7 @@
         align-self: center;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer-no-label {
-        gap: 8px;
+        gap: 0;
         align-items: center;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer-no-label .activity-detail-qna-value {
@@ -746,24 +792,16 @@
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: 4px 8px;
+        gap: 0;
         flex: 1;
         min-width: 0;
-    }
-    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-prefix {
-        color: #059669;
     }
     .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-title {
         color: #111827;
     }
-    .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-label--inline {
-        color: #059669;
-    }
     .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
         color: #111827;
-    }
-    .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
-        font-weight: 500;
+        font-weight: 700;
     }
     .activity-detail-portlet .activity-detail-qna-align-col {
         margin-left: 22px;
@@ -837,7 +875,7 @@
     .activity-detail-portlet .activity-detail-hidden-answers-panel .activity-detail-qna-title,
     .activity-detail-portlet .activity-detail-hidden-nested .activity-detail-qna-title {
         font-size: var(--activity-detail-qna-title-size);
-        font-weight: 500;
+        font-weight: 700;
         color: #1F2937;
         text-transform: none;
         letter-spacing: normal;
@@ -851,10 +889,20 @@
         flex: 1;
         min-width: 0;
         font-size: var(--activity-detail-qna-value-size);
-        font-weight: 400;
+        font-weight: 700;
         color: #111827;
         line-height: var(--activity-detail-qna-line-height);
         word-break: break-word;
+    }
+    .activity-detail-portlet .activity-detail-qna-row--remark .activity-detail-qna-value,
+    .activity-detail-portlet .activity-detail-qna-row--answered-by .activity-detail-qna-title {
+        font-weight: 400;
+    }
+    .activity-detail-portlet .activity-detail-qna-row--answered-by .activity-detail-qna-question-copy {
+        gap: 4px 8px;
+    }
+    .activity-detail-portlet .activity-detail-qna-row--answered-by .activity-detail-qna-question-copy:not(:has(.activity-detail-qna-prefix)) {
+        gap: 0;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer .card-field-icon {
         align-self: center;
@@ -1017,6 +1065,16 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 10px;
+        margin-top: 12px;
+        margin-bottom: 0;
+    }
+    .activity-detail-portlet .activity-detail-qna-actions:not(:has(> *)) {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden;
     }
     .activity-detail-portlet .activity-detail-hidden-answers-wrap {
         width: 100%;
@@ -1055,15 +1113,25 @@
         transform: rotate(180deg);
     }
     .activity-detail-portlet .activity-detail-hidden-answers-panel {
-        display: none;
-        margin-top: 12px;
-        padding: 12px 14px;
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden;
+        border: none;
+        background: transparent;
+    }
+    .activity-detail-portlet .activity-detail-hidden-answers-panel.is-open {
+        display: block !important;
+        height: auto !important;
+        min-height: 0;
+        overflow: visible;
+        margin-top: 12px !important;
+        padding: 12px 14px !important;
         border: 1px solid #E5E7EB;
         border-radius: 10px;
         background: #F8FAFC;
-    }
-    .activity-detail-portlet .activity-detail-hidden-answers-panel.is-open {
-        display: block;
     }
     .activity-detail-portlet .activity-detail-hidden-answer-item {
         padding-top: 12px;
@@ -1355,13 +1423,20 @@
                                 onclick="<?= $onclick ?>">
                                 <span class="m-accordion__item-title detail-success">
                                     <h4><?= $sub_form->fvf_sub_form_name; ?></h4>
-                                    <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                                        <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $sub_form->lastAuditData->audited_by ?><br>
-                                    <?php } ?>
-                                    <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                                        <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($sub_form->lastAuditData->created_at))->format('d F, Y | h:i a') ?>
-                                    <br>
-                                    <?php } ?>
+                                    <?php if (isset($dynamic_labels->submitted_by_details)) {
+                                        $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                            'icon' => 'user',
+                                            'label' => $dynamic_labels->submitted_by_details,
+                                            'value' => $sub_form->lastAuditData->audited_by,
+                                        ]);
+                                    } ?>
+                                    <?php if (isset($dynamic_labels->audit_date_details)) {
+                                        $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                            'icon' => 'calendar',
+                                            'label' => $dynamic_labels->audit_date_details,
+                                            'value' => (new DateTime($sub_form->lastAuditData->created_at))->format('d F, Y | h:i a'),
+                                        ]);
+                                    } ?>
                                 </span>
                                 <span class="m-accordion__item-mode">
                                     <i class="la la-plus"></i>
