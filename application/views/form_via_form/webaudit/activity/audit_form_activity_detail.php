@@ -172,6 +172,57 @@ if (!function_exists('activity_detail_render_prefix_value_row')) {
         <?php
     }
 }
+if (!function_exists('activity_detail_render_media_row_start')) {
+    function activity_detail_render_media_row_start()
+    {
+        ?>
+        <div class="activity-detail-qna-row activity-detail-qna-row--answer-media">
+            <div class="activity-detail-qna-media-row">
+        <?php
+    }
+}
+if (!function_exists('activity_detail_render_media_row_end')) {
+    function activity_detail_render_media_row_end()
+    {
+        ?>
+            </div>
+        </div>
+        <?php
+    }
+}
+if (!function_exists('activity_detail_render_image_links')) {
+    function activity_detail_render_image_links($imageUrls, $isAuditDetailUi)
+    {
+        foreach ($imageUrls as $img_url) {
+            $img_url = trim((string) $img_url);
+            if ($img_url === '') {
+                continue;
+            }
+            if ($isAuditDetailUi) { ?>
+            <a class="activity-detail-qna-image-link" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')">
+                <img class="activity-detail-qna-image" src="<?= $img_url; ?>" alt="">
+            </a>
+            <?php } else { ?>
+            <a class="ml-2" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')"><img src="<?= $img_url; ?>" width="100"></a>
+            <?php }
+        }
+    }
+}
+if (!function_exists('activity_detail_render_aligned_media_row')) {
+    function activity_detail_render_aligned_media_row($imageUrls, $isAuditDetailUi)
+    {
+        if (empty($imageUrls)) {
+            return;
+        }
+        if ($isAuditDetailUi) {
+            activity_detail_render_media_row_start();
+            activity_detail_render_image_links($imageUrls, $isAuditDetailUi);
+            activity_detail_render_media_row_end();
+            return;
+        }
+        activity_detail_render_image_links($imageUrls, $isAuditDetailUi);
+    }
+}
 if (!function_exists('activity_detail_nc_display_date')) {
     /** Display-only: hide invalid zero dates in NC table cells */
     function activity_detail_nc_display_date($date)
@@ -232,7 +283,7 @@ if (!function_exists('activity_detail_render_hidden_question_row')) {
     }
 }
 if (!function_exists('activity_detail_render_hidden_answer_block')) {
-    function activity_detail_render_hidden_answer_block($labelData, $answerType, $answer, $remark = null, $remarkLabel = 'Remark :')
+    function activity_detail_render_hidden_answer_block($labelData, $answerType, $answer)
     {
         $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
         $activityDetailAnswerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($activityDetailAnswerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
@@ -253,9 +304,28 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                 </span>
             </div>
         </div>
-        <?php if ($remark) {
-            activity_detail_render_prefix_value_row($remarkLabel, $remark, 'activity-detail-qna-row--remark');
-        }
+        <?php
+    }
+}
+if (!function_exists('activity_detail_render_hidden_qna_item')) {
+    function activity_detail_render_hidden_qna_item($labelData, $questionName, $answerType, $answer, $remark = null, $remarkLabel = 'Remark :', $editIconHtml = '')
+    {
+        ?>
+        <div class="activity-detail-hidden-qna-card">
+            <div class="activity-detail-hidden-qna-card__head">
+                <?php activity_detail_render_hidden_question_row($labelData, $questionName); ?>
+                <?php if ($editIconHtml !== '') {
+                    echo $editIconHtml;
+                } ?>
+            </div>
+            <div class="activity-detail-hidden-qna-card__body">
+                <?php activity_detail_render_hidden_answer_block($labelData, $answerType, $answer); ?>
+                <?php if ($remark) {
+                    activity_detail_render_prefix_value_row($remarkLabel, $remark, 'activity-detail-qna-row--remark');
+                } ?>
+            </div>
+        </div>
+        <?php
     }
 }
 ?>
@@ -504,11 +574,7 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                 <?php
                 endif;
                 // end of @Nilesh@29052026
-                foreach ($audit_data->question_answers as $value) { 
-                    // echo "<pre>";
-                    // print_r($value);
-                    // echo "</pre>";
-                    
+                foreach ($audit_data->question_answers as $value) {
                     ?>
                     <div class="col-md-12">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
@@ -596,23 +662,10 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 </p>
                                 <?php } ?>
                             <?php elseif ($value->fvf_main_field_type == 'MultipleImage' && $value->answer && $value->answer != 'NA') : ?>
-                                <?php $multi_ans = explode(',', $value->answer);
-                                if ($isAuditDetailUi) { ?>
-                                <div class="activity-detail-qna-media-row activity-detail-qna-align-col">
-                                <?php }
-                                foreach ($multi_ans as $img_url) :
+                                <?php
+                                $activityDetailMultipleImages = array_values(array_filter(array_map('trim', explode(',', $value->answer))));
+                                activity_detail_render_aligned_media_row($activityDetailMultipleImages, $isAuditDetailUi);
                                 ?>
-                                    <?php if ($isAuditDetailUi) { ?>
-                                    <a class="activity-detail-qna-image-link" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')">
-                                        <img class="activity-detail-qna-image" src="<?= $img_url; ?>" alt="">
-                                    </a>
-                                    <?php } else { ?>
-                                    <a class="ml-2" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')"><img src="<?= $img_url; ?>" width="100"></a>
-                                    <?php } ?>
-                                <?php endforeach;
-                                if ($isAuditDetailUi) { ?>
-                                </div>
-                                <?php } ?>
                             <?php else : ?>
                                 <?php if ($isAuditDetailUi) {
                                     $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
@@ -852,21 +905,10 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                             <?php endif; ?>
 
                             <?php if ($value->answer_image) : ?>
-                                <?php if ($isAuditDetailUi) { ?>
-                                <div class="activity-detail-qna-answer-block activity-detail-answer-image-block">
-                                    <span class="activity-detail-qna-label activity-detail-qna-label--standalone activity-detail-answer-image-label">Answer Image</span>
-                                    <div class="activity-detail-qna-media-row activity-detail-qna-align-col">
-                                        <?php
-                                        $multi_ans = explode(',', $value->answer_image);
-                                        foreach ($multi_ans as $img_url) :
-                                        ?>
-                                            <a class="activity-detail-qna-image-link" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')">
-                                                <img class="activity-detail-qna-image" src="<?= $img_url; ?>" alt="">
-                                            </a>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                                <?php } else { ?>
+                                <?php if ($isAuditDetailUi) {
+                                    $activityDetailAnswerImages = array_values(array_filter(array_map('trim', explode(',', $value->answer_image))));
+                                    activity_detail_render_aligned_media_row($activityDetailAnswerImages, $isAuditDetailUi);
+                                } else { ?>
                                 <p>
                                     <strong>Answer Image : </strong><br>
                                     <?php
@@ -896,21 +938,25 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                                 $hiddenRemarkLabel = $value->answer_remark_label ? $value->answer_remark_label : 'Remark :';
                                             ?>
                                             <div class="activity-detail-hidden-answer-item">
-                                                <div class="activity-detail-hidden-answer-item__head">
-                                                    <?php activity_detail_render_hidden_question_row($labelData, $value_opa->opt_question_name); ?>
-                                                    <?php if ($value_opa->is_edit_icon_hideqn) : ?>
+                                                <?php
+                                                $activityDetailHiddenEditIcon = '';
+                                                if ($value_opa->is_edit_icon_hideqn) {
+                                                    ob_start();
+                                                ?>
                                                     <i class="edit_icon audit_hide_edit_btn fa fa-edit"
                                                         rel="<?= $value_opa->fvf_main_op_quest_audit_id; ?>"
                                                         data-rel="<?= $other_data->fvf_main_audit_id; ?>"></i>
-                                                    <?php endif; ?>
-                                                </div>
                                                 <?php
-                                                activity_detail_render_hidden_answer_block(
+                                                    $activityDetailHiddenEditIcon = ob_get_clean();
+                                                }
+                                                activity_detail_render_hidden_qna_item(
                                                     $labelData,
+                                                    $value_opa->opt_question_name,
                                                     $value_opa->answer_type,
                                                     $value_opa->fvf_main_op_quest_answer,
                                                     $value_opa->answer_remark ? $value_opa->answer_remark : null,
-                                                    $hiddenRemarkLabel
+                                                    $hiddenRemarkLabel,
+                                                    $activityDetailHiddenEditIcon
                                                 );
                                                 if ($value_opa->next_level_question_data) {
                                                     $nextLevelHiddenData = $value_opa->next_level_question_data;
@@ -918,9 +964,9 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                                 <div class="activity-detail-hidden-nested nextlevelquestion-div">
                                                     <?php
                                                     foreach ($nextLevelHiddenData as $hiddenDrilldown) {
-                                                        activity_detail_render_hidden_question_row($labelData, $hiddenDrilldown->opt_question_name);
-                                                        activity_detail_render_hidden_answer_block(
+                                                        activity_detail_render_hidden_qna_item(
                                                             $labelData,
+                                                            $hiddenDrilldown->opt_question_name,
                                                             $hiddenDrilldown->answer_type,
                                                             $hiddenDrilldown->fvf_main_op_quest_answer,
                                                             $hiddenDrilldown->answer_remark ? $hiddenDrilldown->answer_remark : null,
