@@ -128,6 +128,14 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
 
 <?php
 $isAuditDetailUi = (isset($page_screen) && $page_screen === 'audit_detail');
+if (!function_exists('activity_detail_question_label')) {
+    function activity_detail_question_label($labelData)
+    {
+        return (isset($labelData->app_question) && trim((string) $labelData->app_question) !== '')
+            ? trim((string) $labelData->app_question)
+            : '';
+    }
+}
 if (!function_exists('activity_detail_answer_label')) {
     function activity_detail_answer_label($labelData)
     {
@@ -213,6 +221,10 @@ if (!function_exists('activity_detail_render_hidden_question_row')) {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
             </span>
             <span class="activity-detail-qna-question-copy">
+                <?php $activityDetailQuestionLabel = activity_detail_question_label($labelData); ?>
+                <?php if ($activityDetailQuestionLabel !== '') { ?>
+                <span class="activity-detail-qna-prefix"><?= $activityDetailQuestionLabel; ?></span>
+                <?php } ?>
                 <span class="activity-detail-qna-title"><?= $questionName; ?></span>
             </span>
         </div>
@@ -222,9 +234,14 @@ if (!function_exists('activity_detail_render_hidden_question_row')) {
 if (!function_exists('activity_detail_render_hidden_answer_block')) {
     function activity_detail_render_hidden_answer_block($labelData, $answerType, $answer, $remark = null, $remarkLabel = 'Remark :')
     {
+        $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
+        $activityDetailAnswerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($activityDetailAnswerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
         ?>
         <div class="activity-detail-qna-answer-block">
-            <div class="activity-detail-qna-row activity-detail-qna-row--answer activity-detail-qna-row--answer-no-label">
+            <div class="<?= $activityDetailAnswerRowClass ?>">
+                <?php if ($activityDetailAnswerLabel !== '' && trim((string) $answer) !== '') { ?>
+                <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel; ?></span>
+                <?php } ?>
                 <span class="activity-detail-qna-value">
                     <?php if ($answerType === 'Image') { ?>
                     <a class="activity-detail-qna-image-link" href="javascript:void(0)" onclick="showDetails('<?= $answer; ?>')">
@@ -514,6 +531,10 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
                                 </span>
                                 <span class="activity-detail-qna-question-copy">
+                                    <?php $activityDetailQuestionLabel = activity_detail_question_label($labelData); ?>
+                                    <?php if ($activityDetailQuestionLabel !== '') { ?>
+                                    <span class="activity-detail-qna-prefix"><?= $activityDetailQuestionLabel; ?></span>
+                                    <?php } ?>
                                     <span class="activity-detail-qna-title"><?= $value->fvf_main_field_name; ?></span>
                                 </span>
                             </div>
@@ -532,9 +553,15 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 // echo "</pre>";
 
                                 ?>
-                                <?php if ($isAuditDetailUi) { ?>
+                                <?php if ($isAuditDetailUi) {
+                                    $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
+                                    $activityDetailAnswerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($activityDetailAnswerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
+                                ?>
                                 <div class="activity-detail-qna-answer-block">
-                                    <div class="activity-detail-qna-row activity-detail-qna-row--answer activity-detail-qna-row--answer-no-label">
+                                    <div class="<?= $activityDetailAnswerRowClass ?>">
+                                        <?php if ($activityDetailAnswerLabel !== '' && trim((string) $value->answer) !== '') { ?>
+                                        <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel; ?></span>
+                                        <?php } ?>
                                         <span class="activity-detail-qna-value">
                                     <?php } else { ?>
                                 <p><strong><?= $labelData->app_answer ?></strong>
@@ -587,9 +614,15 @@ if (!function_exists('activity_detail_render_hidden_answer_block')) {
                                 </div>
                                 <?php } ?>
                             <?php else : ?>
-                                <?php if ($isAuditDetailUi) { ?>
+                                <?php if ($isAuditDetailUi) {
+                                    $activityDetailAnswerLabel = activity_detail_answer_label($labelData);
+                                    $activityDetailAnswerRowClass = 'activity-detail-qna-row activity-detail-qna-row--answer' . ($activityDetailAnswerLabel === '' ? ' activity-detail-qna-row--answer-no-label' : '');
+                                ?>
                                 <div class="activity-detail-qna-answer-block">
-                                    <div class="activity-detail-qna-row activity-detail-qna-row--answer activity-detail-qna-row--answer-no-label">
+                                    <div class="<?= $activityDetailAnswerRowClass ?>">
+                                        <?php if ($activityDetailAnswerLabel !== '' && trim((string) $value->answer) !== '') { ?>
+                                        <span class="activity-detail-qna-label activity-detail-qna-label--inline"><?= $activityDetailAnswerLabel; ?></span>
+                                        <?php } ?>
                                         <span class="activity-detail-qna-value answer-value-cls" style="color:<?= $value->is_answer_color; ?>"><?= $value->answer; ?></span>
                                     </div>
                                 </div>

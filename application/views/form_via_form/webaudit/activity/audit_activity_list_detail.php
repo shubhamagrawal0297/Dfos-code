@@ -797,12 +797,21 @@
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: 0;
+        gap: 4px 8px;
         flex: 1;
         min-width: 0;
     }
+    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy:not(:has(.activity-detail-qna-prefix)) {
+        gap: 0;
+    }
+    .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-prefix {
+        color: #059669;
+    }
     .activity-detail-portlet .activity-detail-qna-row--question .activity-detail-qna-question-copy .activity-detail-qna-title {
         color: #111827;
+    }
+    .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-label--inline {
+        color: #059669;
     }
     .activity-detail-portlet .activity-detail-qna-row--answer .activity-detail-qna-value {
         color: #111827;
