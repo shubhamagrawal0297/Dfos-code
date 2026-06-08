@@ -259,8 +259,16 @@
 											$statusText = 'Pending';
 											$backgroundColor = '#ffc107';
 										} elseif ($data->task_status == 2) {
-											$statusText = 'Completed';
-											$backgroundColor = '#90ee90';
+											if($_SERVER['HTTP_HOST'] == HERO_URL)
+											{
+												$statusText = 'Submitted';
+												$backgroundColor = '#90ee90';
+											}
+											else
+											{
+												$statusText = 'Completed';
+												$backgroundColor = '#90ee90';
+											}
 										}
 									}
 
