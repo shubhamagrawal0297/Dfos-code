@@ -1215,6 +1215,7 @@ Class Form_task_model extends CI_Model {
         $this->db->join("form_via_form_main_audits a", "a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.fvf_main_form_id = sf.fvf_main_form_id AND a.deleted_at = 0 AND (a.enable_audit_resubmission = 0 OR a.enable_audit_resubmission IS NULL) AND a.fvf_main_audit_id = (SELECT MAX(fvf_main_audit_id) FROM form_via_form_main_audits WHERE linked_mainaudit_id = {$arg->fvf_main_audit_id} AND fvf_main_form_id = sf.fvf_main_form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)", 'LEFT'); //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id
         //end@kiran@15102025
         $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
+        $this->db->where("sf.open_url_status",0); //@mitesh@08062026 - Hide secondary form if open url status is 1
 
         //code commented //@kiran@30072024#ncsecondaryclosure
         //$this->db->like('sf.assigned_users', $arg->user_id, 'both');

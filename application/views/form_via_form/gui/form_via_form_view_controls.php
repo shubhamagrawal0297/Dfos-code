@@ -766,19 +766,20 @@ $this->load->view("layout/header");
                             <h5>Settings</h5>
                         </a>
                     </div>
+                    
+                    <div class="col-md-2 controls_btn">
+                        <a href="javascript:void(0);" data-toggle="modal"
+                            data-target="#config_model<?= $fvf_main_form_id; ?>" class="btn"
+                            title="Create Open Url"><img src="<?= site_url(); ?>assets/image_used/link.svg"
+                                style="height:40px;width: 40px;" alt="no img" />
+                            <h5>Open URL</h5>
+                        </a>
+                    </div>
+
                     <?php
                     if ($is_secondary == 0) {
-                        //@mitesh@06012026#SecondaryFormCheckSheetStyle
-                        ?>
-                        <div class="col-md-2 controls_btn">
-                            <a href="javascript:void(0);" data-toggle="modal"
-                                data-target="#config_model<?= $fvf_main_form_id; ?>" class="btn"
-                                title="Create Open Url"><img src="<?= site_url(); ?>assets/image_used/link.svg"
-                                    style="height:40px;width: 40px;" alt="no img" />
-                                <h5>Open URL</h5>
-                            </a>
-                        </div>
-
+                    //@mitesh@06012026#SecondaryFormCheckSheetStyle
+                    ?>
                         <div class="col-md-2 controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=area"
                                 class="btn">
