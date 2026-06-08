@@ -463,8 +463,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
      *  - No auditable ifblock status record is found, or
      *  - ifblock_users has a comma separated user id list and the logged in user is not part of it.
      */
-    private function checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id)
+    private function checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url=false)
     {
+        if($is_open_url){
+            return true;
+        }
+
         $ifBlockStatus = $this->db->query(
             "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1",
             array($fvf_main_form_id, $linked_mainaudit_id)
@@ -562,7 +566,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($mainFormlist->linked_main_form && $mainFormlist->is_secondary == 1) //@mitesh@25092025 - Get linked main form details if form is secondary form - To check if the main form is closure form or not
         {
             //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
-            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id);
+            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url);
             //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
 
             $linkedMainFormDetails = $this->Sitefunction->fetchDataSingleRow(
@@ -1476,7 +1480,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if($linked_mainaudit_id)
         {
             //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
-            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id);
+            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url);
             //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
         }
         
