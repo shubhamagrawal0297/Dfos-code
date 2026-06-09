@@ -5,6 +5,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 ?>
 <?php $this->load->view("layout/header");?>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 
 <style type="text/css">
 	.Pending{
@@ -77,7 +78,10 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 			} 
 			
 			?>
-			<a href="<?=$url_back;?>" class="btn btn-white hidden show_loader" style="width: 76px;text-transform: none !important;" >Back</a>
+			<a href="<?=$url_back;?>" class="btn btn-white dfos-page-back-btn hidden show_loader" style="text-transform: none !important;">
+				<span class="dfos-page-back-btn__chev" aria-hidden="true">&lt;</span>
+				Back
+			</a>
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">

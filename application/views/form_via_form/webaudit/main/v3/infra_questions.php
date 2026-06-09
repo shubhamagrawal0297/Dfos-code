@@ -24,12 +24,8 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 </select>
             </div>
         <?php endif;
-        
-        
         ?>
 
-
-        
         <?php if (!empty($other_data) && $other_data->is_fvf_main_plant) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Plant selection -->
@@ -90,7 +86,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 }
                 
                 ?>
-                <label>Line</label>
+                <label><?= $other_data->infra_label->line; ?></label>
                 <select class="infra_question form-control DynamicSelect" name="line_id" id="infra_lineid" required>
 
                     <?php if (count($linelist) != 1) : ?>

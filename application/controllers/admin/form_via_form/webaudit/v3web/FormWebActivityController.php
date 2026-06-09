@@ -51,7 +51,8 @@ class FormWebActivityController extends CI_Controller{
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
         }
         //vipin@11Apr2024
@@ -143,7 +144,11 @@ class FormWebActivityController extends CI_Controller{
         $activity_type = $this->input->post('activity_type');
         $filter = json_encode($this->input->post('filter'));
         $filter = $filter && $filter !="null" ? $filter : '';
+        $general_search = trim((string) $this->input->post('general_search'));
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
+        if ($general_search !== '') {
+            $post_data['general_search'] = $general_search;
+        }
         $tableView = $this->input->post('tableView');
 
         //@kiran@18022026 - Page showing json content while back press
@@ -260,6 +265,14 @@ class FormWebActivityController extends CI_Controller{
         //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
         $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen."&is_open_url=".$is_open_url;//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Added is_open_url
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        if (isset($activity_details->other_data->fvf_main_form_id) && !isset($activity_details->other_data->is_audit_question_flag_count)) {
+            $formData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_forms",
+                array("fvf_main_form_id" => $activity_details->other_data->fvf_main_form_id),
+                "is_audit_question_flag_count"
+            );
+            $activity_details->other_data->is_audit_question_flag_count = $formData->is_audit_question_flag_count ?? 0;
+        }
         if($activity_details->other_data->approval_data->is_approval_history == 1):
             $aprhistory = site_url()."api/v3/formviaform/approval-history?user_id=".$this->user_id."&audit_id=".$auditId;
             $approvalhistory = $this->Sitefunction->callAPI("GET",$aprhistory,"",$this->Authorization);

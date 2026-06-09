@@ -2065,10 +2065,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         enable_conditional_sections,
         sap_id,
         allow_main_auditor_secondary_edit,
-        is_preview_mandatory
+        is_preview_mandatory,
+        is_audit_question_flag_count
         ")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
         //@mitesh@05052026#PreviewMandatoryFlag
 
+        // @Nilesh@29052026 - Added is_audit_question_flag_count column to show count of questions with flag in audit detail card
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query
 
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);

@@ -1,7 +1,7 @@
 <!-- #@mitesh@07102025#ActivityScreenTableView -->
 <?php if (!empty($activity_list)): ?>
     <div class="table-container">
-        <table class="table table-bordered table-stripe">
+        <table class="table table-bordered table-stripe activity-table">
             <thead>
                 <tr>
                     <th>Form Name</th>
@@ -19,11 +19,12 @@
                 ?>
             </tbody>
         </table>
+        <div id="scrollSentinel"></div>
     </div>
 <?php else: ?>
     <div class="col-md-12">
-        <div class="no-record-div">
-            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
-        </div> 
+        <div class="activity-empty-state no-record-div">
+            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" alt="No records found" />
+        </div>
     </div>
 <?php endif; ?>
