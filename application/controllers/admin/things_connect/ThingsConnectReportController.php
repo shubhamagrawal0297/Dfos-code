@@ -1817,7 +1817,7 @@
 
             $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
 
-            // $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model_1","id",$row_id)[0] ?? [];
+            $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$row_id)[0] ?? [];
             $this->data['row_id'] = $row_id;
             // echo "<pre>";print_r($this->data);exit;
             $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
@@ -1831,14 +1831,26 @@
                 $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
                 redirect('admin/production/data/report');
             }
+
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id)[0] ?? null;
+
             $updateData = [
+                'downtime_id' => $row_id,
                 'loss_category' => $postData['loss_category'],
                 'loss_reason' => $postData['loss_reason'],
                 'department' => $postData['department'],
+                'remark' => $postData['remarks'],
+                'updated_at' => CURRENT_DATETIME
             ];
-            // echo "<pre>"; print_r($updateData); exit;
-            // $this->SitefunctionIot->update_data('data_model_1', 'id', $row_id, $updateData);
-            $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+
+            if(!empty($alreadyExists) && $alreadyExists->id){
+                $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
+                $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            }else{
+                $updateData['created_at'] = CURRENT_DATETIME;
+                $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
+                $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            }
             redirect('admin/production/data/report');
         }
 

@@ -1320,7 +1320,7 @@ Class ThingsConnectReportModel extends CI_Model
         return $data;
     }    
     // @Nilesh@04062026## get picl production report data [OPTIMIZED]
-    public function productionDataReportData($arg) {
+    public function productionDataReportData_old($arg) {
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
         $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
@@ -1420,6 +1420,7 @@ Class ThingsConnectReportModel extends CI_Model
         {$limit}";
 
         $res = $this->db->query($sql);
+        
         if (!$res->num_rows() > 0) {
             return $arg['is_total'] ? 0 : [];
         }
@@ -1429,6 +1430,141 @@ Class ThingsConnectReportModel extends CI_Model
         }
 
         return $res->result();
+    }
+
+    public function productionDataReportData($arg) {
+        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
+        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
+        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
+        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'Production_date';
+        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $isLimit = !empty($arg['is_limit']);
+        $rowperpage = intval($arg['rowperpage'] ?? 10);
+        $start = intval($arg['start'] ?? 0);
+        $isTotal = !empty($arg['is_total']);
+
+        // Build the base where clause
+        $where = "WHERE 1=1";
+        if (!empty($fromdate) && !empty($todate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $todate = $this->db->escape_str($todate);
+            $where .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
+        } elseif (!empty($fromdate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $where .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
+        } elseif (!empty($todate)) {
+            $todate = $this->db->escape_str($todate);
+            $where .= " AND customer_label_created_at <= '{$todate} 23:59:59'";
+        }
+
+        if (!empty($searchValue)) {
+            $searchValueEscaped = $this->db->escape_like_str($searchValue);
+            $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
+        }
+
+        // --- CASE 1: OPTIMIZED COUNT FOR TOTALS ---
+        // Avoids window functions entirely to drastically reduce server overhead
+        if ($isTotal) {
+            $countSql = "
+                WITH scan_intervals AS (
+                    SELECT 
+                        customer_label_created_at AS scan_time,
+                        LEAD(customer_label_created_at) OVER (
+                            PARTITION BY line_name 
+                            ORDER BY customer_label_created_at
+                        ) AS next_scan_time
+                    FROM dfos_picl.data_model_1
+                    {$where}
+                )
+                SELECT COUNT(*) AS total 
+                FROM scan_intervals 
+                WHERE TIMESTAMPDIFF(MINUTE, scan_time, next_scan_time) > 5";
+                
+            $res = $this->db->query($countSql);
+            $row = $res->row();
+            return $row ? intval($row->total) : 0;
+        }
+
+        // --- CASE 2: FETCH DATA WITH LIMITS ---
+        $validColumns = [
+            'Production_date', 'cus_shift', 'section', 'line_name', 
+            'model', 'customer_label', 'loss_start_time', 'loss_end_time', 'total_loss_time'
+        ];
+        if (!in_array($orderColumn, $validColumns)) {
+            $orderColumn = 'Production_date';
+        }
+
+        $limit = '';
+        if ($isLimit) {
+            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
+            $limit = " LIMIT {$start}, {$rowperpage}";
+        }
+
+        // Optimized: Added PARTITION BY line_name to keep sorting bounded and logically accurate
+        $sql = "WITH filtered_data AS (
+            SELECT
+                id,
+                cus_shift,
+                line_name,
+                wip_label_mould_name AS model,
+                customer_label_customer_label AS customer_label,
+                customer_label_created_at AS scan_time
+            FROM dfos_picl.data_model_1
+            {$where}
+        ),
+        scan_data AS (
+            SELECT
+                id,
+                cus_shift,
+                SUBSTRING_INDEX(line_name, '_', 1) AS section,
+                REPLACE(
+                    SUBSTRING(
+                        line_name,
+                        LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2
+                    ),
+                    '_',
+                    ' '
+                ) AS final_line_name,
+                model,
+                customer_label,
+                scan_time,
+                LEAD(scan_time) OVER (
+                    PARTITION BY line_name 
+                    ORDER BY scan_time
+                ) AS next_scan_time
+            FROM filtered_data
+        )
+        SELECT
+            id,
+            DATE_FORMAT(scan_time, '%Y-%m-%d') AS Production_date,
+            cus_shift,
+            section,
+            final_line_name AS line_name,
+            model,
+            customer_label,
+            DATE_ADD(scan_time, INTERVAL 5 MINUTE) AS loss_start_time,
+            next_scan_time AS loss_end_time,
+            TIMEDIFF(next_scan_time, DATE_ADD(scan_time, INTERVAL 5 MINUTE)) AS total_loss_time
+        FROM scan_data
+        WHERE next_scan_time > DATE_ADD(scan_time, INTERVAL 5 MINUTE)
+        ORDER BY {$orderColumn} {$orderDir}
+        {$limit}";
+
+        $res = $this->db->query($sql);
+        $result = $res->num_rows() > 0 ? $res->result() : [];
+        $data = [];
+        foreach ($result as $key => $value) {
+
+            $loss_data = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$value->id,"*",array('deleted_at'=>null),"","","","row");
+
+            $value->loss_category = $loss_data ? $loss_data->loss_category : "";
+            $value->loss_reason = $loss_data ? $loss_data->loss_reason : "";
+            $value->department = $loss_data ? $loss_data->department : "";
+            $value->remarks = $loss_data ? $loss_data->remark : "";
+
+            $data[$key] = $value;
+        }
+        return $data;
     }
     // end
 

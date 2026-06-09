@@ -8,21 +8,12 @@
     <div class="m-portlet__body">
         <div class="row">
             <div class="col-md-12">
-                <div class="form-group" style="width: 100%;">
-                    <div class="ticket-data">
-                        <!-- <p>Ticket No : <strong><?=$edit_data->service_ticket_no;?></strong></p>
-                        <p>Service Subject : <strong><?=$edit_data->service_subject?></strong></p>
-                        <p>Status : <strong><?=($edit_data->status == 1 ? 'Pending' : 'Completed')?></strong></p> -->
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12">
                 <div class="form-group">
                     <label for="loss_category">Loss Category</label>
                     <select class="form-control m-input" id="loss_category" name="loss_category" required="">
                         <option value="">Select Loss Category</option>
                         <?php foreach($loss_category as $category): ?>
-                            <option value="<?=$category->fvf_main_field_option_name?>"><?=$category->fvf_main_field_option_name?></option>
+                            <option value="<?=$category->fvf_main_field_option_name?>" <?=($edit_data->loss_category == $category->fvf_main_field_option_name) ? 'selected' : ''?> ><?=$category->fvf_main_field_option_name?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -33,7 +24,7 @@
                     <select class="form-control m-input" id="loss_reason" name="loss_reason" required="">
                         <option value="">Select Loss Reason</option>
                         <?php foreach($loss_reason as $reason): ?>
-                            <option value="<?=$reason->fvf_main_field_option_name?>"><?=$reason->fvf_main_field_option_name?></option>
+                            <option value="<?=$reason->fvf_main_field_option_name?>" <?=($edit_data->loss_reason == $reason->fvf_main_field_option_name) ? 'selected' : ''?> ><?=$reason->fvf_main_field_option_name?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -44,9 +35,15 @@
                     <select class="form-control m-input" id="department" name="department" required="">
                         <option value="">Select Department</option>
                         <?php foreach($department as $dept): ?>
-                            <option value="<?=$dept->fvf_main_field_option_name?>"><?=$dept->fvf_main_field_option_name?></option>
+                            <option value="<?=$dept->fvf_main_field_option_name?>" <?=($edit_data->department == $dept->fvf_main_field_option_name) ? 'selected' : ''?> ><?=$dept->fvf_main_field_option_name?></option>
                         <?php endforeach; ?>
                     </select>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="remark">Remark</label>
+                    <textarea class="form-control m-input" id="remark" name="remarks" rows="3" placeholder="Enter remark..."><?=isset($edit_data->remark) ? $edit_data->remark : ''?></textarea>
                 </div>
             </div>
         </div>

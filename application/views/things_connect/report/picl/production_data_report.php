@@ -34,11 +34,14 @@ $this->load->view("layout/header");
                         <th>Loss Start Time</th>
                         <th>Loss End Time</th>
                         <th>Total Loss Time</th>
+                        <th>Loss Category</th>
+                        <th>Loss Reason</th>
+                        <th>Department</th>
+                        <th>Remarks</th>
                         <th>Action</th>
                     </tr>
                 </thead>
             </table>
-        
         </div>
     </div>
 </div>
@@ -224,6 +227,10 @@ $this->load->view("layout/image_preview");
                     { data: 'loss_start_time' },
                     { data: 'loss_end_time' },
                     { data: 'total_loss_time' },
+                    { data: 'loss_category' },
+                    { data: 'loss_reason' },
+                    { data: 'department' },
+                    { data: 'remarks' },
                     {
                         data: null,
                         orderable: false,
