@@ -534,7 +534,7 @@ class Form_audit_model extends CI_Model
 
         /* Apply modal filter + optional listing general_search (independent params) */
         $general_search = isset($arg->general_search) ? trim((string) $arg->general_search) : '';
-        $this->applyActivityAdvancedFilter($arg->filter_json, $arg->activity_type, $general_search);
+        $this->applyActivityAdvancedFilter($arg->filter_json, $arg->activity_type, $general_search, $arg->module_id);
 
         $this->db->order_by("a.created_at", "desc");
 
@@ -550,7 +550,7 @@ class Form_audit_model extends CI_Model
 
         return $res->result();
     }
-    function applyActivityAdvancedFilter($filter_json, $activity_type = null, $general_search = '')
+    function applyActivityAdvancedFilter($filter_json, $activity_type = null, $general_search = '', $module_id = 0)
     {
         $filter_json_ex = ($filter_json && ($filter_json = json_decode($filter_json))) ? $filter_json : null;
         $general_search = trim((string) $general_search);
@@ -562,7 +562,7 @@ class Form_audit_model extends CI_Model
 
         /* Listing-page general search (independent from modal filter fields) */
         if ($hasGeneralSearch) {
-            $this->applyActivityGeneralSearch($general_search);
+            $this->applyActivityGeneralSearch($general_search, $module_id, $activity_type);
         }
 
         if (!$filter_json_ex) {
@@ -721,73 +721,168 @@ class Form_audit_model extends CI_Model
     }
 
     /**
-     * Listing-page general search — pre-resolve audit IDs (avoids correlated EXISTS + DATE_FORMAT per row).
+     * SQL scope for general-search subqueries — mirrors auditsListApi base audit filters.
      */
-    private function applyActivityGeneralSearch($search)
+    private function activityGeneralSearchAuditScopeSql($alias, $moduleId, $activityType)
     {
-        if ($search === '') {
-            return;
+        $moduleId = (int) $moduleId;
+        $activityType = (int) $activityType;
+        $parts = [
+            "{$alias}.module_id = {$moduleId}",
+            "({$alias}.deleted_at = 0 OR {$alias}.deleted_at = '0000-00-00 00:00:00')",
+            "{$alias}.nc_id IS NULL",
+            "{$alias}.is_secondary_audit = 0",
+        ];
+
+        if ($activityType === 2) {
+            $parts[] = "{$alias}.is_draft_save = 1";
+        } else {
+            $parts[] = "{$alias}.is_draft_save != 1";
+        }
+
+        return implode(' AND ', $parts);
+    }
+
+    /**
+     * SQL scope for general-search form joins — mirrors auditsListApi form filters.
+     */
+    private function activityGeneralSearchFormScopeSql($alias = 'f_sub')
+    {
+        return "{$alias}.deleted_at = 0 AND {$alias}.is_informationform = 0";
+    }
+
+    /**
+     * Resolve matching audit IDs for listing general search (module-scoped, separate branches).
+     */
+    private function resolveActivityGeneralSearchAuditIds($search, $moduleId, $activityType)
+    {
+        $search = trim((string) $search);
+        $moduleId = (int) $moduleId;
+        if ($search === '' || $moduleId <= 0) {
+            return [];
         }
 
         $escaped = $this->db->escape_like_str($search);
         $likeLiteral = $this->db->escape('%' . $escaped . '%');
-        $answerMatch = $this->activityMainAnswerMatchSql($likeLiteral);
+        $auditScope = $this->activityGeneralSearchAuditScopeSql('a_sub', $moduleId, $activityType);
+        $formScope = $this->activityGeneralSearchFormScopeSql('f_sub');
+        $ids = [];
 
-        $branches = [];
+        if (ctype_digit($search)) {
+            $ids[] = (int) $search;
+        }
 
-        /* Card answers on main audit (same logic as modal main_answer) */
-        $branches[] = "SELECT ans.fvf_main_audit_id AS aid
-            FROM form_via_form_main_audit_answers ans
-            INNER JOIN form_via_form_main_audits a_sub
-                ON a_sub.fvf_main_audit_id = ans.fvf_main_audit_id
-                AND (a_sub.deleted_at = 0 OR a_sub.deleted_at = '0000-00-00 00:00:00')
-            INNER JOIN form_via_form_main_forms f_sub
-                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
-                AND f_sub.deleted_at = 0
-            WHERE {$answerMatch}";
-
-        /* Card answers on linked (secondary) audits */
-        $branches[] = "SELECT ans.linked_mainaudit_id AS aid
-            FROM form_via_form_main_audit_answers ans
-            INNER JOIN form_via_form_main_audits a_sub
-                ON a_sub.fvf_main_audit_id = ans.linked_mainaudit_id
-                AND (a_sub.deleted_at = 0 OR a_sub.deleted_at = '0000-00-00 00:00:00')
-            INNER JOIN form_via_form_main_forms f_sub
-                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
-                AND f_sub.deleted_at = 0
-            WHERE ans.linked_mainaudit_id IS NOT NULL
-            AND ans.linked_mainaudit_id > 0
-            AND {$answerMatch}";
-
-        /* Submitted by (auditor) */
-        $branches[] = "SELECT a_sub.fvf_main_audit_id AS aid
-            FROM form_via_form_main_audits a_sub
-            INNER JOIN users ur_sub ON ur_sub.user_id = a_sub.user_id
-            WHERE (a_sub.deleted_at = 0 OR a_sub.deleted_at = '0000-00-00 00:00:00')
-            AND CONCAT(ur_sub.firstname, ' ', ur_sub.lastname) LIKE {$likeLiteral}";
-
-        /* Checksheet / title */
-        $branches[] = "SELECT a_sub.fvf_main_audit_id AS aid
+        $titleRows = $this->db->query("
+            SELECT a_sub.fvf_main_audit_id AS aid
             FROM form_via_form_main_audits a_sub
             INNER JOIN form_via_form_main_forms f_sub
                 ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
-                AND f_sub.deleted_at = 0
-            WHERE (a_sub.deleted_at = 0 OR a_sub.deleted_at = '0000-00-00 00:00:00')
+                AND {$formScope}
+            WHERE {$auditScope}
             AND (
                 f_sub.fvf_main_form_name LIKE {$likeLiteral}
                 OR f_sub.checksheet_masking_name LIKE {$likeLiteral}
-            )";
-
-        if (ctype_digit($search)) {
-            $branches[] = 'SELECT ' . (int) $search . ' AS aid';
+            )
+        ")->result();
+        foreach ($titleRows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
         }
 
-        $unionSql = implode(' UNION ', $branches);
-        $this->db->where(
-            "a.fvf_main_audit_id IN (SELECT aid FROM ({$unionSql}) AS gs_match_ids WHERE aid IS NOT NULL AND aid > 0)",
-            null,
-            false
+        $userRows = $this->db->query("
+            SELECT user_id
+            FROM users
+            WHERE CONCAT(firstname, ' ', lastname) LIKE {$likeLiteral}
+            LIMIT 500
+        ")->result();
+        if ($userRows) {
+            $userIds = array_values(array_unique(array_filter(array_map(function ($user) {
+                return (int) $user->user_id;
+            }, $userRows))));
+            if ($userIds) {
+                $auditorRows = $this->db->query("
+                    SELECT a_sub.fvf_main_audit_id AS aid
+                    FROM form_via_form_main_audits a_sub
+                    WHERE {$auditScope}
+                    AND a_sub.user_id IN (" . implode(',', $userIds) . ")
+                ")->result();
+                foreach ($auditorRows as $row) {
+                    if (!empty($row->aid)) {
+                        $ids[] = (int) $row->aid;
+                    }
+                }
+            }
+        }
+
+        $ids = array_merge(
+            $ids,
+            $this->collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, false),
+            $this->collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, true)
         );
+
+        $ids = array_values(array_unique(array_filter($ids, function ($id) {
+            return (int) $id > 0;
+        })));
+
+        return $ids;
+    }
+
+    /**
+     * Card-answer matches for general search (main audit or linked secondary audit).
+     */
+    private function collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, $linkedOnly = false)
+    {
+        $questionMatch = $this->activityFilterCsvIdMatchSql('f_sub.fvf_form_main_question', 'ans.fvf_main_field_id');
+        if ($linkedOnly) {
+            $answerJoin = "ans.linked_mainaudit_id = a_sub.fvf_main_audit_id
+                AND ans.linked_mainaudit_id > 0";
+        } else {
+            $answerJoin = 'ans.fvf_main_audit_id = a_sub.fvf_main_audit_id';
+        }
+
+        $rows = $this->db->query("
+            SELECT DISTINCT a_sub.fvf_main_audit_id AS aid
+            FROM form_via_form_main_audits a_sub USE INDEX (idx_main_audit_module)
+            INNER JOIN form_via_form_main_forms f_sub
+                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
+                AND {$formScope}
+            INNER JOIN form_via_form_main_audit_answers ans
+                ON {$answerJoin}
+                AND (ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+                AND ans.answer LIKE {$likeLiteral}
+            WHERE {$auditScope}
+            AND {$questionMatch}
+        ")->result();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Listing-page general search — pre-resolve audit IDs within the current module/list scope.
+     */
+    private function applyActivityGeneralSearch($search, $moduleId = 0, $activityType = 1)
+    {
+        $ids = $this->resolveActivityGeneralSearchAuditIds($search, $moduleId, $activityType);
+        if (empty($ids)) {
+            $this->db->where('a.fvf_main_audit_id', 0);
+            return;
+        }
+
+        if (count($ids) > 2000) {
+            $idList = implode(',', $ids);
+            $this->db->where("a.fvf_main_audit_id IN ({$idList})", null, false);
+            return;
+        }
+
+        $this->db->where_in('a.fvf_main_audit_id', $ids);
     }
     //@kiran@17022026#activityworkflowfilter
 
