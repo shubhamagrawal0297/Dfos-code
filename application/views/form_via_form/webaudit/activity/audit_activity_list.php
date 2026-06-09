@@ -594,7 +594,13 @@
         color: #059669;
     }
     .submission-card.card-custom-color .card-stack-field .meta-label {
-        color: var(--card-accent-color, #059669);
+        color: #4B5563;
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-stack-field .meta-label {
+        color: #065F46;
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-stack-field .meta-label {
+        color: #991B1B;
     }
     .card-stack-field .meta-value {
         font-size: 13.5px;
@@ -762,7 +768,13 @@
         color: #059669;
     }
     .submission-card.card-custom-color .card-meta-item .meta-label {
-        color: var(--card-accent-color, #059669);
+        color: #4B5563;
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-meta-item .meta-label {
+        color: #065F46;
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-meta-item .meta-label {
+        color: #991B1B;
     }
     .card-meta-item .meta-value {
         font-size: 13px;
@@ -796,7 +808,13 @@
     }
     .submission-card.card-custom-color .card-form-icon {
         background: color-mix(in srgb, var(--card-accent-color) 22%, #ffffff);
-        color: var(--card-accent-color, #059669);
+        color: #374151;
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-form-icon {
+        color: #047857;
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-form-icon {
+        color: #B91C1C;
     }
     .card-title {
         font-size: 14.5px;
@@ -1003,7 +1021,17 @@
     .submission-card.card-custom-color .card-field-icon,
     .submission-card.card-custom-color .card-stack-field .card-field-icon,
     .submission-card.card-custom-color .card-meta-item .card-field-icon {
-        color: var(--card-accent-color, #059669);
+        color: #6B7280;
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-field-icon,
+    .submission-card.card-custom-color.card-cate-pass .card-stack-field .card-field-icon,
+    .submission-card.card-custom-color.card-cate-pass .card-meta-item .card-field-icon {
+        color: #047857;
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-field-icon,
+    .submission-card.card-custom-color.card-cate-fail .card-stack-field .card-field-icon,
+    .submission-card.card-custom-color.card-cate-fail .card-meta-item .card-field-icon {
+        color: #B91C1C;
     }
     .card-field-icon--ticket {
         color: #9CA3AF;
