@@ -793,6 +793,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'show_save_as_draft_button' => $formData->show_save_as_draft_button,//@mitesh@08052026#AuditScreenSettings
                 'show_clear_button' => $formData->show_clear_button,//@mitesh@08052026#AuditScreenSettings
                 'show_cancel_button' => $formData->show_cancel_button,//@mitesh@08052026#AuditScreenSettings
+                'is_audit_question_flag_count' => $formData->is_audit_question_flag_count ?? 0, //@Nilesh@29052026##added to show RNC & NA count
                 'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
                 'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft'//@mitesh@08052026#AuditScreenSettings
             );
