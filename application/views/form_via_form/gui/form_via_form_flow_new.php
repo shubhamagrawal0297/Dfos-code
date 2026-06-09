@@ -1712,7 +1712,7 @@ $this->load->view("layout/header");
                     visible: <?php echo $hideColumns ? 'false' : 'true'; ?>,
                     data: 'approvers_users',
                     render: function(data, type, row) {
-                        return renderContent(data, 'approvers_users');
+                        return renderUserListContent(data, 'approvers_users', type, row.fvf_main_form_id);
                     }
                 },
                 { // @Maulik@18122024 -##issendtomaster

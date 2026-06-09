@@ -204,10 +204,6 @@ $this->load->view("layout/header");
                                                 style="opacity: 1;z-index: 100;margin-top: 0px;" rows="3"
                                                 placeholder="Enter callback/redirection url "><?= $nc_form_redirect_url; ?></textarea>
                                         </div>
-                                        <div>
-                                            <button type="button" class="btn btn-secondary sf-open-url-action-btn mt-2"
-                                                onclick="submitRedirectionURL(<?= $fvf_main_form_id; ?>)">Submit</button>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -215,15 +211,18 @@ $this->load->view("layout/header");
 
                             <div class="row">
                                 <div class="col-12 sf-open-url-modal__actions">
+                                    <div class="demo-class sf-open-url-modal__actions-left"
+                                        style="<?= ($is_redirection_url == '1' ? '' : 'display:none;'); ?>">
+                                        <button type="button" class="btn btn-secondary sf-open-url-action-btn"
+                                            onclick="submitRedirectionURL(<?= $fvf_main_form_id; ?>)">Submit</button>
+                                    </div>
                                     <input type="hidden" id="datasrcnew_<?= $fvf_main_form_id; ?>"
                                         value="<?php echo $nc_form_open_url; ?>">
                                     <button type="button" class="btn btn-success sf-open-url-action-btn sf-open-url-copy-btn"
                                         id="datacopy_<?= $fvf_main_form_id; ?>"
-                                        onclick="copyText('<?= $fvf_main_form_id; ?>')">
-                                        <?php
-                                        if ($open_url_status == '1') { ?>
-                                            Click here to copy open url
-                                        <?php } ?>
+                                        onclick="copyText('<?= $fvf_main_form_id; ?>')"
+                                        <?= ($open_url_status == '1' ? '' : 'style="display:none;"'); ?>>
+                                        Click here to copy open url
                                     </button>
                                     <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                            Click to render open url
@@ -1134,47 +1133,115 @@ $this->load->view("layout/header");
         }
     });
 
-    // form_only_access_qrcode handle event
-    $('.gui_controls').on('change', '.form_only_access_qrcode', function () {
-        var status = $(this).is(':checked') ? 'Enable' : 'Disable';
-        var fvf_main_form_id = $(this).attr("rel");
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+    function showControlStatusConfirmSwal(config) {
+        var statusAction = config.isEnable ? 'Enable' : 'Disable';
+        var confirmColor = config.isEnable ? '#10b981' : '#f59e0b';
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon ' + (config.isEnable ? 'is-enable' : 'is-disable') + '">'
+            + (config.isEnable ? '&#10003;' : '&#9888;')
+            + '  </div>'
+            + '  <span class="sf-status-popup__badge ' + (config.isEnable ? 'is-enable' : 'is-disable') + '">' + config.badgeLabel + '</span>'
+            + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
+            + '  <p class="sf-status-popup__text">' + config.message + '</p>'
+            + '</div>';
 
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, ' + statusAction,
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: confirmColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    function executeControlStatusUpdate(config) {
         $.ajax({
             type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                csrf_token: csrf_token
+            url: config.url,
+            data: config.data,
+            beforeSend: function () {
+                $("#loading_ajax").show();
             },
-            success: function (data) {
+            success: function () {
                 location.reload();
+            },
+            error: function () {
+                config.$checkbox.prop('checked', config.previousChecked);
+                $("#loading_ajax").hide();
+            }
+        });
+    }
+
+    // form_only_access_qrcode handle event
+    $('.gui_controls').on('change', '.form_only_access_qrcode', function () {
+        var $this = $(this);
+        var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Enable' : 'Disable';
+        var isEnable = statusAction === 'Enable';
+
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Access Via QR Code',
+            message: 'Do you really want to change QR code access status?',
+            isEnable: isEnable
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var fvf_main_form_id = $this.attr("rel");
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
+                executeControlStatusUpdate({
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        csrf_token: csrf_token
+                    },
+                    $checkbox: $this,
+                    previousChecked: previousChecked
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
 
 
     // is_schedule_audit_form handle event
-
-
     $('.gui_controls').on('change', '.is_schedule_audit_form', function (e) {
-        var status = $(this).is(':checked');
-        var fvf_main_form_id = $(this).attr("rel");
+        var $this = $(this);
+        var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Enable' : 'Disable';
+        var isEnable = statusAction === 'Enable';
 
-        status = status ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Allow Only Calendar',
+            message: 'Do you really want to change calendar access status?',
+            isEnable: isEnable
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var fvf_main_form_id = $this.attr("rel");
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
-            },
-            success: function (data) {
-                location.reload();
+                executeControlStatusUpdate({
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        'csrf_token': csrf_token
+                    },
+                    $checkbox: $this,
+                    previousChecked: previousChecked
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
@@ -1200,21 +1267,33 @@ $this->load->view("layout/header");
 
     // @shraddha@03062024 - check sheet status display(update status)
     $(document).on('change', '.fvf_main_form_status', function () {
-        var status = this.checked;
-        var fvf_main_form_id = $(this).attr("rel");
-        status = status ? 'Disable' : 'Enable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        var $this = $(this);
+        var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Disable' : 'Enable';
+        var isEnable = statusAction === 'Enable';
 
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
-            },
-            success: function (data) {
-                location.reload();
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Check Sheet Display Status',
+            message: 'Do you really want to change check sheet display status?',
+            isEnable: isEnable
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var fvf_main_form_id = $this.attr("rel");
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
+                executeControlStatusUpdate({
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        'csrf_token': csrf_token
+                    },
+                    $checkbox: $this,
+                    previousChecked: previousChecked
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
@@ -1272,66 +1351,26 @@ $this->load->view("layout/header");
         var previousChecked = !state;
         var statusAction = state ? 'Enable' : 'Disable';
         var isEnable = statusAction === 'Enable';
-        var confirmColor = isEnable ? '#10b981' : '#f59e0b';
-        var popupHtml = ''
-            + '<div class="sf-status-popup">'
-            + '  <div class="sf-status-popup__icon ' + (isEnable ? 'is-enable' : 'is-disable') + '">'
-            + (isEnable ? '&#10003;' : '&#9888;')
-            + '  </div>'
-            + '  <span class="sf-status-popup__badge ' + (isEnable ? 'is-enable' : 'is-disable') + '">Share Report</span>'
-            + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
-            + '  <p class="sf-status-popup__text">Do you really want to change report sharing status?</p>'
-            + '</div>';
 
-        Swal.fire({
-            html: popupHtml,
-            showCancelButton: true,
-            confirmButtonText: 'Yes, ' + statusAction,
-            cancelButtonText: 'Cancel',
-            confirmButtonColor: confirmColor,
-            cancelButtonColor: '#94a3b8',
-            allowOutsideClick: false,
-            focusConfirm: false,
-            customClass: {
-                popup: 'sf-status-swal sf-status-swal-confirm'
-            }
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Share Report',
+            message: 'Do you really want to change report sharing status?',
+            isEnable: isEnable
         }).then(function(result) {
             if (result.isConfirmed) {
                 var status = statusAction;
                 var fvf_main_form_id = $this.attr("rel");
                 var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-                $.ajax({
-                    type: 'POST',
+                executeControlStatusUpdate({
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/isAllowShareReport',
                     data: {
                         status: status,
                         id: fvf_main_form_id,
                         'csrf_token': csrf_token
                     },
-                    success: function (data) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Updated!',
-                            text: 'Report Sharing is ' + status,
-                            confirmButtonColor: '#10b981',
-                            customClass: {
-                                popup: 'sf-status-swal sf-status-swal-result'
-                            }
-                        });
-                    },
-                    error: function () {
-                        $this.prop('checked', previousChecked);
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Something went wrong',
-                            text: 'Unable to update report sharing status. Please try again.',
-                            confirmButtonColor: '#ef4444',
-                            customClass: {
-                                popup: 'sf-status-swal sf-status-swal-result'
-                            }
-                        });
-                    }
+                    $checkbox: $this,
+                    previousChecked: previousChecked
                 });
             } else {
                 $this.prop('checked', previousChecked);

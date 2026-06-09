@@ -1515,10 +1515,16 @@
 /* Create Open Url modal — footer actions */
 .sf-open-url-modal .sf-open-url-modal__actions {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
     padding-top: 16px;
     margin-top: 8px;
     border-top: 1px solid #eef2f7;
+}
+
+.sf-open-url-modal .sf-open-url-modal__actions-left {
+    display: flex;
+    align-items: center;
 }
 
 .sf-open-url-modal .sf-open-url-action-btn {
@@ -1543,6 +1549,7 @@
 }
 
 .sf-open-url-modal .sf-open-url-copy-btn {
+    margin-left: auto;
     background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
     color: #fff !important;
@@ -2615,6 +2622,21 @@ a.sf-action-btn:hover {
     max-width: 100%;
     word-break: break-word;
     white-space: nowrap;
+}
+
+.sf-flow-page .sf-user-list {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.sf-flow-page .sf-user-chip {
+    font-weight: 400;
+}
+
+.sf-flow-page .sf-user-list__toggle {
+    font-weight: 400;
+    align-self: flex-start;
+    margin-left: 10px;
 }
 
 .sf-user-list__toggle {
