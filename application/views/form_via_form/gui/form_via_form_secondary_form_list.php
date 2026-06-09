@@ -79,6 +79,39 @@
     div.dt-buttons {
         right: 0 !important;
     }
+
+    /* Back button — match Activity Detail screen */
+    .sf-list-page-head .activity-detail-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 12px;
+        height: auto;
+        min-height: 32px;
+        border-radius: 6px;
+        border: 1px solid #5570F1;
+        background: transparent;
+        color: #5570F1;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        text-transform: none;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        box-shadow: none;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+    .sf-list-page-head .activity-detail-back-btn:hover {
+        background: rgba(85, 112, 241, 0.06);
+        border-color: #5570F1;
+        color: #4461E8;
+        text-decoration: none;
+    }
+    .sf-list-page-head .activity-detail-back-btn__chev {
+        font-size: 15px;
+        line-height: 1;
+        font-weight: 400;
+    }
 </style>
 <div class="m-content sf-flow-page">
 	<div class="m-portlet m-portlet--mobile bg-white rounded-12 sf-list-page-header-card">
@@ -94,9 +127,9 @@
 						</span>
 					</h3>
 				</div>
-                <a href="<?=site_url('admin/formviaform/gui/flow');?>" class="btn btn-white sf-page-back-btn">
-                    <i class="la la-angle-left sf-page-back-btn__icon" aria-hidden="true"></i>
-                    <span>Back</span>
+                <a href="<?=site_url('admin/formviaform/gui/flow');?>" class="activity-detail-back-btn">
+                    <span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>
+                    Back
                 </a>
 			</div>
 		</div>

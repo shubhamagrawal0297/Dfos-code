@@ -26,12 +26,20 @@ $audit_detail = $activity_details->audit_detail;
 				<?php if(isset($dynamic_labels->ticket_no_list)){ ?>
 					<strong><?=$dynamic_labels->ticket_no_list?></strong> <?=$multiple_form->fvf_main_audit_id?><br>
 				<?php } ?>
-				<?php if(isset($dynamic_labels->submitted_by_details)){ ?>
-					<strong><?=$dynamic_labels->submitted_by_details?></strong> <?=$multiple_form->audited_by?><br>
-				<?php } ?>
-				<?php if(isset($dynamic_labels->audit_date_details)){ ?>
-					<strong><?=$dynamic_labels->audit_date_details?></strong> <?=(new DateTime($multiple_form->created_at))->format('d F, Y | h:i a')?> <br>
-				<?php } ?>
+				<?php if(isset($dynamic_labels->submitted_by_details)){
+					$this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+						'icon' => 'user',
+						'label' => $dynamic_labels->submitted_by_details,
+						'value' => $multiple_form->audited_by,
+					]);
+				} ?>
+				<?php if(isset($dynamic_labels->audit_date_details)){
+					$this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+						'icon' => 'calendar',
+						'label' => $dynamic_labels->audit_date_details,
+						'value' => (new DateTime($multiple_form->created_at))->format('d F, Y | h:i a'),
+					]);
+				} ?>
 			</span>
 			<span class="m-accordion__item-mode">
 				<i class="la la-plus" style="color:#575962"></i>
