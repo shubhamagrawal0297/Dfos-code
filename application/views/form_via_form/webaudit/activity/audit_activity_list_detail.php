@@ -1271,7 +1271,7 @@
         border: none;
         border-radius: 8px;
         background: transparent;
-        color: #6366F1;
+        color: #059669;
         font-size: 0 !important;
         line-height: 0;
         cursor: pointer;
@@ -1286,8 +1286,8 @@
         z-index: 2;
     }
     .activity-detail-portlet .edit_icon:hover {
-        background: #F9FAFB;
-        color: #4F46E5;
+        background: #ECFDF5;
+        color: #065F46;
     }
     .activity-detail-portlet .edit_icon::before {
         content: '' !important;
