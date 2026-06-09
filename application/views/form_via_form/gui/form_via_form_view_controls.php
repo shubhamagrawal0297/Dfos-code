@@ -146,6 +146,7 @@ $this->load->view("layout/header");
 
                                 </div>
 
+                                <?php if ($is_secondary == 0) { ?>
                                 <div class="col-md-5">
                                     <div class="form-group m-form__group">
                                         <label class="form-label" style="margin-right:15px;"></label>
@@ -186,7 +187,9 @@ $this->load->view("layout/header");
                                         </div>
                                     </div>
                                 </div>
+                                <?php } ?>
                             </div>
+                            <?php if ($is_secondary == 0) { ?>
                             <!-- @maulik@01082024 - add redirection url-->
                             <div class="row mt-2">
 
@@ -229,6 +232,7 @@ $this->load->view("layout/header");
                                                          </a> -->
                                 </div>
                             </div>
+                            <?php } ?>
                         </div>
                     </form>
                 </div>
