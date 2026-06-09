@@ -146,6 +146,7 @@ $this->load->view("layout/header");
 
                                 </div>
 
+                                <?php if ($is_secondary == 0) { ?>
                                 <div class="col-md-5">
                                     <div class="form-group m-form__group">
                                         <label class="form-label" style="margin-right:15px;"></label>
@@ -186,7 +187,9 @@ $this->load->view("layout/header");
                                         </div>
                                     </div>
                                 </div>
+                                <?php } ?>
                             </div>
+                            <?php if ($is_secondary == 0) { ?>
                             <!-- @maulik@01082024 - add redirection url-->
                             <div class="row mt-2">
 
@@ -229,6 +232,7 @@ $this->load->view("layout/header");
                                                          </a> -->
                                 </div>
                             </div>
+                            <?php } ?>
                         </div>
                     </form>
                 </div>
@@ -683,19 +687,20 @@ $this->load->view("layout/header");
                             <h5>Settings</h5>
                         </a>
                     </div>
+                    
+                    <div class="sf-vc-control-tile controls_btn">
+                        <a href="javascript:void(0);" data-toggle="modal"
+                            data-target="#config_model<?= $fvf_main_form_id; ?>" class="btn"
+                            title="Create Open Url"><img src="<?= site_url(); ?>assets/image_used/link.svg"
+                                style="height:40px;width: 40px;" alt="no img" />
+                            <h5>Open URL</h5>
+                        </a>
+                    </div>
+
                     <?php
                     if ($is_secondary == 0) {
                         //@mitesh@06012026#SecondaryFormCheckSheetStyle
                         ?>
-                        <div class="sf-vc-control-tile controls_btn">
-                            <a href="javascript:void(0);" data-toggle="modal"
-                                data-target="#config_model<?= $fvf_main_form_id; ?>" class="btn"
-                                title="Create Open Url"><img src="<?= site_url(); ?>assets/image_used/link.svg"
-                                    style="height:40px;width: 40px;" alt="no img" />
-                                <h5>Open URL</h5>
-                            </a>
-                        </div>
-
                         <div class="sf-vc-control-tile controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=area"
                                 class="btn">
