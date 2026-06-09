@@ -583,8 +583,8 @@
         font-size: 10.5px;
         font-weight: 600;
         color: #B45309;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: 1.35;
     }
     .submission-card.is-completed .card-stack-field .meta-label {
@@ -751,8 +751,8 @@
         font-size: 10.5px;
         font-weight: 600;
         color: #B45309;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: 1.35;
     }
     .submission-card.is-completed .card-meta-item .meta-label {

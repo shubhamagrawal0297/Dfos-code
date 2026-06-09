@@ -311,8 +311,8 @@
         font-size: 11.5px;
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
     }
     .activity-detail-portlet .m-accordion__item-title .activity-detail-meta-row .activity-detail-meta-value {
         font-size: 13px;
@@ -495,8 +495,8 @@
         font-size: 12px;
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: 1.35;
     }
     .activity-detail-portlet .activity-detail-infra-item .meta-value {
@@ -524,8 +524,8 @@
         font-size: 10.5px;
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        text-transform: none;
+        letter-spacing: normal;
         margin-bottom: 2px;
     }
     .activity-detail-portlet .detailblock .col-md-2 {
@@ -582,8 +582,8 @@
         font-size: 11px;
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
     }
     .activity-detail-portlet #m_accordion_7 .m-accordion__item-body {
         padding: 0 14px 14px !important;
@@ -704,8 +704,8 @@
         font-size: 11.5px;
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
     }
     .activity-detail-portlet {
         --activity-detail-qna-prefix-size: 13px;
@@ -800,8 +800,8 @@
         font-size: var(--activity-detail-qna-label-size);
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: var(--activity-detail-qna-line-height);
         white-space: nowrap;
     }
@@ -888,8 +888,8 @@
         font-size: var(--activity-detail-qna-label-size);
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: var(--activity-detail-qna-line-height);
         margin-bottom: 4px;
     }
@@ -903,8 +903,8 @@
         font-size: var(--activity-detail-qna-prefix-size);
         font-weight: 600;
         color: #059669;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: var(--activity-detail-qna-line-height);
         flex-shrink: 0;
     }
@@ -1050,8 +1050,8 @@
         color: #991B1B;
         font-size: 11px;
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        text-transform: none;
+        letter-spacing: normal;
         padding: 10px 14px;
         border: none !important;
         border-bottom: 1px solid #FECACA !important;
@@ -1324,6 +1324,18 @@
         justify-content: flex-end;
         margin-top: 12px;
         text-decoration: none;
+    }
+    .activity-detail-portlet .activity-detail-section-repeat {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        padding: 14px 0 4px;
+        margin-top: 4px;
+        border-top: 1px solid #E5E7EB;
+        clear: both;
+    }
+    .activity-detail-portlet .activity-detail-section-repeat .activity-detail-repeat-link {
+        margin-top: 0;
     }
     .activity-detail-portlet .activity-detail-repeat-link:hover {
         text-decoration: none;

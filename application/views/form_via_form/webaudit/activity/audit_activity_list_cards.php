@@ -377,7 +377,7 @@
                     if($data->enable_audit_resubmission == 1):
                         $resubmitUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     ?>
-                        <a target="_blank" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="clone-icon-btn card-action-btn card-no-nav" onclick="event.stopPropagation();">
+                        <a target="_blank" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="clone-icon-btn card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="1 4 1 10 7 10"/>
                                 <path d="M3.51 15a9 9 0 1 0 .49-3.89"/>

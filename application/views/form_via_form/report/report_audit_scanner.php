@@ -341,7 +341,7 @@ $auditQRcode = "";
                 </span>
                 <div class="qr-header-text">
                     <p class="qr-header-title">Audit QR Detail</p>
-                    <p class="qr-header-subtitle">Scan result — submission information</p>
+                    <p class="qr-header-subtitle"></p>
                 </div>
             </div>
             <div class="qr-audit-id-badge">

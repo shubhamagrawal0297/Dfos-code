@@ -554,8 +554,12 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
             <div class="m-accordion__item-body collapse<?= $sectionBodyShowClass ?>" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" role="tabpanel"
                 aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6">
                 <?php
-                $lastIndex = is_array($audit_data->question_answers) ? (count($audit_data->question_answers) - 1) : 0;
-                $currentIndex = 0;
+                //@mitesh@27052025#AllowEditSecondaryForm — repeat section button visibility (audit screen hides it)
+                $showRepeatButton = true;
+                $call_from_screen = isset($call_from) ? $call_from : '';
+                if ($call_from_screen == 'audit_screen') {
+                    $showRepeatButton = false;
+                }
                 // // @Nilesh@29052026## - Show NA and RNC count at section level
                 if ($showQuestionFlagCount && ($showSectionRncCount || $showSectionNaCount)) :
                 ?>
@@ -1066,36 +1070,6 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                                 </div>
                             <?php endif; ?>
 
-                            <?php
-                            //@mitesh@27052025#AllowEditSecondaryForm
-                            
-                            //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
-                            /**
-                             * repeat section button is also visible on question listing screen 
-                             * when repeat seciton is on and when we show previously filled section details 
-                             * so make it conditional like if this common page called from audit_list scren 
-                             * then dont show repeat section button
-                             */
-                            $showRepeatButton = true;
-                            $call_from_screen = isset($call_from) ? $call_from : '';
-                            if($call_from_screen == 'audit_screen')
-                            {
-                                $showRepeatButton = false;
-                            }
-                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && $audit_data->is_repeat_section == 1 && ($currentIndex === $lastIndex) && $showRepeatButton)
-                            {
-                                $repeatLabel = $audit_data->is_repeat_label??'Repeat Section'; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
-                                $last_section_repeat_id = $audit_data->last_section_repeat_id;
-                                //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id
-                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);
-                                ?>
-                                <a class="activity-detail-repeat-link" href="<?=$redirectionUrl?>">
-                                    <button type="button" class="activity-detail-repeat-btn"><i class="fa fa-plus" aria-hidden="true"></i><span><?=$repeatLabel?></span></button>
-                                </a>
-                                <?php
-                            }
-                            ?>
-
                             <?php if ($value->is_qty_apr_btn) : ?>
                                 <form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store"
                                     enctype="multipart/form-data">
@@ -1177,9 +1151,27 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                         <hr />
                         <?php } ?>
                     </div>
-                <?php 
-                $currentIndex++;
-                } ?>
+                <?php
+                }
+                //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+                if (
+                    isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1
+                    && $audit_data->is_repeat_section == 1
+                    && $showRepeatButton
+                    && !empty($audit_data->question_answers)
+                ) {
+                    $repeatLabel = $audit_data->is_repeat_label ?? 'Repeat Section';
+                    $last_section_repeat_id = $audit_data->last_section_repeat_id;
+                    $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id . "&fvf_main_audit_id=" . $auditId . "&fvf_section_id=" . $audit_data->fvf_section_id . "&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=" . $last_section_repeat_id . "&repeat_section=1&backbtn=" . ($current_url);
+                ?>
+                <div class="activity-detail-section-repeat">
+                    <a class="activity-detail-repeat-link activity-detail-repeat-link--section" href="<?= $redirectionUrl ?>">
+                        <button type="button" class="activity-detail-repeat-btn"><i class="fa fa-plus" aria-hidden="true"></i><span><?= $repeatLabel ?></span></button>
+                    </a>
+                </div>
+                <?php
+                }
+                ?>
             </div>
         </div>
     <?php } ?>

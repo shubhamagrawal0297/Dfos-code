@@ -373,8 +373,8 @@
         background: #F9FAFB;
         font-size: 11px;
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
+        text-transform: none;
+        letter-spacing: normal;
         color: #6B7280;
         padding: 13px 16px;
         border: none;
@@ -474,8 +474,8 @@
         font-size: 10.5px;
         font-weight: 600;
         color: #9CA3AF;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        text-transform: none;
+        letter-spacing: normal;
         line-height: 1.3;
     }
     .activity-table .meta-value {
