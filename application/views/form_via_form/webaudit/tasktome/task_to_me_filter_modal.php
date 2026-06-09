@@ -153,8 +153,8 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     font-size: 11px;
     font-weight: 700;
     color: #6B7280;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none;
+    letter-spacing: normal;
 }
 #exampleModal .fm-input-wrap {
     position: relative;
