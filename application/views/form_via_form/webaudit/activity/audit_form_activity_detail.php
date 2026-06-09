@@ -649,8 +649,11 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
                             {
                                 $repeatLabel = $audit_data->is_repeat_label??'Repeat Section'; //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
-                                //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id
-                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $audit_data->linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);
+                                //@mitesh@09062026#RepeatSectionIssue - Use audit-level linked_mainaudit_id from other_data; set reference_screen_name and redirect based on is_secondary for main vs secondary form repeat section URL
+                                $repeatLinkedMainAuditId = !empty($other_data->linked_mainaudit_id) ? $other_data->linked_mainaudit_id : $audit_data->linked_mainaudit_id;
+                                $repeatReferenceScreen = !empty($other_data->is_secondary) ? 'secondary_form' : 'audit_detail';
+                                $repeatRedirect = !empty($other_data->is_secondary) ? 'tasktome_secondary' : 'tasktome';
+                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $repeatLinkedMainAuditId."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=".$repeatReferenceScreen."&is_detailbtn_form=1&redirect=".$repeatRedirect."&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url);
                                 ?>
                                 <p>
                                 <div class="row">
