@@ -11,10 +11,16 @@
 
     $isCompleted    = ($data->process_cate_auditcolor == '' && $data->audit_workflow_status == '2');
     $hasCustomColor = ($data->process_cate_auditcolor != '');
+    $processCateTone = $hasCustomColor ? activity_process_cate_tone($data->process_cate_auditcolor) : '';
     /* Pending (incl. draft list): default yellow — same as My Submission. Green only when completed. */
     $cardClasses = 'submission-card'
         . ($isCompleted    ? ' is-completed'    : '')
-        . ($hasCustomColor ? ' card-custom-color' : '');
+        . ($hasCustomColor ? ' card-custom-color' : '')
+        . ($processCateTone === 'pass' ? ' card-cate-pass' : '')
+        . ($processCateTone === 'fail' ? ' card-cate-fail' : '');
+    $cardAccentStyle = $hasCustomColor
+        ? 'style="--card-accent-color:' . htmlspecialchars($data->process_cate_auditcolor, ENT_QUOTES, 'UTF-8') . ';"'
+        : '';
 
     $dynamicAnswerCount = 0;
     if($data->answer_json){
@@ -49,11 +55,11 @@
 ?>
 <div class="col-md-6">
     <div class="card-link">
-        <div class="<?=$cardClasses?>">
+        <div class="<?=$cardClasses?>" <?=$cardAccentStyle?>>
 
-            <div class="card-status-strip" <?=($data->process_cate_auditcolor != "" ? "style='background:$data->process_cate_auditcolor;'" : "")?>></div>
+            <div class="card-status-strip"></div>
 
-            <div class="card-inner" <?=($data->process_cate_auditcolor != "" ? "style='--card-accent-color:$data->process_cate_auditcolor'" : "")?>>
+            <div class="card-inner">
 
                 <!-- Header: icon + title + status -->
                 <div class="card-header-row">

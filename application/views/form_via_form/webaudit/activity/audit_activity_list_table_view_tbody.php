@@ -2,7 +2,21 @@
 <?php if(!empty($activity_list)): ?>
     <?php foreach($activity_list as $data): ?>
         
-        <tr class="<?=($data->process_cate_auditcolor != "" ? 'row-custom-color' : '')?>" style='<?=($data->process_cate_auditcolor != ""? "background-color:$data->process_cate_auditcolor;":"")?>'>
+        <?php
+            $rowCustomClasses = [];
+            $rowCustomStyle = '';
+            if ($data->process_cate_auditcolor != '') {
+                $rowCustomClasses[] = 'row-custom-color';
+                $processCateTone = activity_process_cate_tone($data->process_cate_auditcolor);
+                if ($processCateTone === 'pass') {
+                    $rowCustomClasses[] = 'row-cate-pass';
+                } elseif ($processCateTone === 'fail') {
+                    $rowCustomClasses[] = 'row-cate-fail';
+                }
+                $rowCustomStyle = 'style="--row-accent-color:' . htmlspecialchars($data->process_cate_auditcolor, ENT_QUOTES, 'UTF-8') . ';"';
+            }
+        ?>
+        <tr class="<?=implode(' ', $rowCustomClasses)?>" <?=$rowCustomStyle?>>
             <td class="td-form-name">
                 <?php
                 $statusClass = $data->process_cate_auditcolor == '' 

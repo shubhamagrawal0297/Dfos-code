@@ -526,11 +526,26 @@
     .activity-table tbody tr.row-custom-color b {
         color: inherit;
     }
+    .activity-table tbody tr.row-cate-pass td {
+        background-color: #F0FDF4 !important;
+    }
+    .activity-table tbody tr.row-cate-fail td {
+        background-color: #FEF2F2 !important;
+    }
+    .activity-table tbody tr.row-custom-color td:first-child {
+        box-shadow: inset 4px 0 0 var(--row-accent-color, #10B981);
+    }
     .activity-table tbody tr:not(.row-custom-color):hover td {
         background: #FAFBFC;
     }
     .activity-table tbody tr.row-custom-color:hover td {
-        background: transparent;
+        background-color: inherit;
+    }
+    .activity-table tbody tr.row-cate-pass:hover td {
+        background-color: #ECFDF5 !important;
+    }
+    .activity-table tbody tr.row-cate-fail:hover td {
+        background-color: #FEE2E2 !important;
     }
     .activity-table tbody tr:last-child td {
         border-bottom: none;

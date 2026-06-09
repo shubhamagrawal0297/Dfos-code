@@ -1193,7 +1193,6 @@
     .dt-more-container { display: none !important; }
 
     /* ── Custom-color card variant (process_cate_auditcolor) ── */
-    /* Card stays white; accent color shows on icon, strip, border, and labels. */
     .submission-card.card-custom-color {
         background-color: #ffffff !important;
         border: 1px solid #E9EAEC !important;
@@ -1201,14 +1200,42 @@
         border-left-color: var(--card-accent-color, #10B981) !important;
         box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04) !important;
     }
+    .submission-card.card-custom-color.card-cate-pass {
+        background-color: #F0FDF4 !important;
+        border-color: #D1FAE5 !important;
+        border-left-color: var(--card-accent-color, #10B981) !important;
+    }
+    .submission-card.card-custom-color.card-cate-fail {
+        background-color: #FEF2F2 !important;
+        border-color: #FECACA !important;
+        border-left-color: var(--card-accent-color, #EF4444) !important;
+    }
     .submission-card.card-custom-color .card-inner {
-        background: #ffffff !important;
+        background: transparent !important;
     }
     .submission-card.card-custom-color .card-status-strip {
         background: var(--card-accent-color, #10B981) !important;
     }
     .submission-card.card-custom-color .card-divider {
         background: color-mix(in srgb, var(--card-accent-color) 45%, #ffffff) !important;
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-title-marquee::before {
+        background: linear-gradient(to right, #F0FDF4 15%, rgba(240,253,244,0));
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-title-marquee::after {
+        background: linear-gradient(to left, #F0FDF4 15%, rgba(240,253,244,0));
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-title-marquee::before {
+        background: linear-gradient(to right, #FEF2F2 15%, rgba(254,242,242,0));
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-title-marquee::after {
+        background: linear-gradient(to left, #FEF2F2 15%, rgba(254,242,242,0));
+    }
+    .submission-card.card-custom-color.card-cate-pass .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
+        background: linear-gradient(to bottom, rgba(240,253,244,0), rgba(240,253,244,0.96));
+    }
+    .submission-card.card-custom-color.card-cate-fail .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
+        background: linear-gradient(to bottom, rgba(254,242,242,0), rgba(254,242,242,0.96));
     }
     @media (max-width: 768px) {
         .m-portlet.activity-portlet {
