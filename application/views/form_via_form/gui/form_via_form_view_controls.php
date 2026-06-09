@@ -7,94 +7,19 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $this->load->view("layout/header");
 ?>
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
 <style type="text/css">
-    .controls_btn a i,
-    .controls_btn a img {
-        /* scale: 1.3; */
-        height: 30px;
-        width: 30px;
-        color: #74777b !important;
-    }
-
-    .controls_btn {
-        background-color: white;
-        border: 2px solid #f3efef;
-        padding: 12px;
-        text-align: center !important;
-    }
-
-
-    .controls_btn a h5,
-    .controls_btn h5 {
-        color: black !important;
-        margin-top: 10px !important;
-    }
-
     /* @maulik@27092024 */
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
 
-    .ml-23{
-        margin-left:23px;
-    }
-    
-</style>
-<style id="n33qv4">
-    /* @mitesh@08052026#AuditScreenSettings */
-    .custom-switch{
-        position: relative;
-        display: inline-block;
-        width: 54px;
-        height: 28px;
-    }
-
-    .custom-switch input{
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
-
-    .switch-slider{
-        position: absolute;
-        cursor: pointer;
-        inset: 0;
-        background-color: #dcdcdc;
-        transition: .3s;
-        border-radius: 34px;
-    }
-
-    .switch-slider:before{
-        position: absolute;
-        content: "";
-        height: 22px;
-        width: 22px;
-        left: 3px;
-        bottom: 3px;
-        background-color: white;
-        transition: .3s;
-        border-radius: 50%;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
-
-    .custom-switch input:checked + .switch-slider{
-        background-color: #5867dd;
-    }
-
-    .custom-switch input:checked + .switch-slider:before{
-        transform: translateX(26px);
-    }
-    .box-radius{
-        border:1px solid #e2e5ec;border-radius:10px;background:#fafafa;
-    }
-    .input-border{
-        border:1px solid #e2e5ec;background:#fafafa;gap:20px;
+    .ml-23 {
+        margin-left: 23px;
     }
 </style>
-<div class="m-content">
-    <?php $this->load->view("layout/flash_messages"); ?>
-    <!--@maulik@02092024 - ##userpersona-  add backurl so that if i open view controls from listing then backurl is listing page and if i open view controls page form section listing then backurl is section listing page -->
-    <?php
+<?php
+    /* @maulik@02092024 - ##userpersona-  add backurl so that if i open view controls from listing then backurl is listing page and if i open view controls page form section listing then backurl is section listing page */
     $screen = isset($_GET['screen']) ? $_GET['screen'] : '';
     $referenceId = isset($_GET['reference_form_id']) ? $_GET['reference_form_id'] : false;
     if ($screen == 'section_list') {
@@ -106,76 +31,95 @@ $this->load->view("layout/header");
     } else {
         $backURL = site_url() . "admin/formviaform/gui/flow";
     }
-    ?>
-    <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a> -->
-    <a href="<?= $backURL ?>" class="mt-2 btn btn-white mb-2 ml-0">BACK</a>
+?>
+<div class="m-content sf-flow-page">
+    <div class="m-portlet m-portlet--mobile bg-white rounded-12 sf-list-page-header-card sf-vc-page-header-card">
+        <div class="m-portlet__head sf-list-page-head">
+            <div class="m-portlet__head-caption sf-list-page-head__inner">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text sf-page-head sf-vc-page-head">
+                        <span class="sf-page-head__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/checksheet-control.svg" alt="">
+                        </span>
+                        <span class="sf-vc-page-head__text-wrap">
+                            <span class="sf-vc-page-head__label">Manage Control</span>
+                            <span class="sf-vc-page-head__form-name" title="<?= htmlspecialchars($fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">(<?= htmlspecialchars($fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>)</span>
+                        </span>
+                    </h3>
+                </div>
+                <a href="<?= $backURL ?>" class="btn btn-white sf-page-back-btn">
+                    <i class="la la-angle-left sf-page-back-btn__icon" aria-hidden="true"></i>
+                    <span>Back</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- end@maulik -->
 
 
 
     <!-- Unique number model -->
-    <div class="modal fade" id="unique_number_model<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
+    <div class="modal fade sf-formname-modal" id="unique_number_model<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
         aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Unique Number</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+            <div class="modal-content sf-formname-modal__content">
+                <div class="modal-header sf-formname-modal__header">
+                    <div class="sf-formname-modal__header-inner">
+                        <div class="sf-formname-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/notification-status.svg" width="20" alt="">
+                        </div>
+                        <div>
+                            <h3 class="modal-title sf-formname-modal__title" id="exampleModalLabel">Unique Number</h3>
+                            <p class="sf-formname-modal__subtitle">Checksheet unique identification number</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-formname-modal__close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body pb-0">
+                <div class="modal-body sf-formname-modal__body pb-0">
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/addUniqueNumber'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="form-group m-form__group ">
-                                        <label>Checksheet Unique Number</label>
-                                        <div class="form-group">
-                                            <input type="textbox" class="form-control" name="form_unique_number"
-                                                value="<?= $form_unique_number; ?>">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="sf-formname-modal__field">
+                            <label for="form_unique_number_<?= $fvf_main_form_id; ?>">Checksheet Unique Number</label>
+                            <input type="textbox" class="form-control m-input" id="form_unique_number_<?= $fvf_main_form_id; ?>" name="form_unique_number"
+                                value="<?= $form_unique_number; ?>">
                         </div>
-                        <div class="m-portlet__foot m-portlet__foot--fit">
-                            <div class="m-form__actions">
-                                <div class="row">
-                                    <div class="col-12">
-                                        <button type="Submit" class="btn btn-success">
-                                            Submit
-                                        </button>
-                                        <button type="button" class="btn btn-secondary"
-                                            data-dismiss="modal">Cancel</button>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="sf-formname-modal__footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="Submit" class="btn btn-success">Submit</button>
                         </div>
                     </form>
                 </div>
             </div>
-
         </div>
     </div>
     <!--  end  -->
 
 
     <!-- Config Modal -->
-    <div class="modal fade" id="config_model<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
+    <div class="modal fade sf-formname-modal sf-open-url-modal" id="config_model<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
         aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Create Open Url</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content sf-formname-modal__content">
+                <div class="modal-header sf-formname-modal__header">
+                    <div class="sf-formname-modal__header-inner">
+                        <div class="sf-formname-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/link.svg" width="20" alt="">
+                        </div>
+                        <div>
+                            <h3 class="modal-title sf-formname-modal__title" id="exampleModalLabel">Create Open Url</h3>
+                            <p class="sf-formname-modal__subtitle">Configure open URL and callback settings</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-formname-modal__close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body sf-formname-modal__body">
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -260,29 +204,25 @@ $this->load->view("layout/header");
                                                 style="opacity: 1;z-index: 100;margin-top: 0px;" rows="3"
                                                 placeholder="Enter callback/redirection url "><?= $nc_form_redirect_url; ?></textarea>
                                         </div>
-                                        <div>
-                                            <a class="btn btn-success btn-md mt-2 submit-btn"
-                                                style="background-color: #5570F1;cursor:pointer;color:white;"
-                                                onclick="submitRedirectionURL(<?= $fvf_main_form_id; ?>)"
-                                                style="color:#f3efef;">Submit</a>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                             <!-- end@maulik -->
 
                             <div class="row">
-                                <div class="col-12 modal-footer">
+                                <div class="col-12 sf-open-url-modal__actions">
+                                    <div class="demo-class sf-open-url-modal__actions-left"
+                                        style="<?= ($is_redirection_url == '1' ? '' : 'display:none;'); ?>">
+                                        <button type="button" class="btn btn-secondary sf-open-url-action-btn"
+                                            onclick="submitRedirectionURL(<?= $fvf_main_form_id; ?>)">Submit</button>
+                                    </div>
                                     <input type="hidden" id="datasrcnew_<?= $fvf_main_form_id; ?>"
                                         value="<?php echo $nc_form_open_url; ?>">
-                                    <button class="btn btn-secondary"
-                                        style="background-color: #5570F1;cursor:pointer;color:white;"
+                                    <button type="button" class="btn btn-success sf-open-url-action-btn sf-open-url-copy-btn"
                                         id="datacopy_<?= $fvf_main_form_id; ?>"
-                                        onclick="copyText('<?= $fvf_main_form_id; ?>')">
-                                        <?php
-                                        if ($open_url_status == '1') { ?>
-                                            Click here to copy open url
-                                        <?php } ?>
+                                        onclick="copyText('<?= $fvf_main_form_id; ?>')"
+                                        <?= ($open_url_status == '1' ? '' : 'style="display:none;"'); ?>>
+                                        Click here to copy open url
                                     </button>
                                     <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                            Click to render open url
@@ -300,105 +240,113 @@ $this->load->view("layout/header");
         </div>
     </div>
 
-    <div class="modal fade" id="consumption_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">
-                        Email Notification Setting
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">
-                            &times;
-                        </span>
+    <div class="modal fade sf-formname-modal" id="consumption_model" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content sf-formname-modal__content">
+                <div class="modal-header sf-formname-modal__header">
+                    <div class="sf-formname-modal__header-inner">
+                        <div class="sf-formname-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/notification-status.svg" width="20" alt="">
+                        </div>
+                        <div>
+                            <h3 class="modal-title sf-formname-modal__title" id="exampleModalLabel">Email Notification Setting</h3>
+                            <p class="sf-formname-modal__subtitle">Configure email notification preferences</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-formname-modal__close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body sf-formname-modal__body">
                     <div class="consumption_div">
 
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Close
-                    </button>
+                    <div class="sf-formname-modal__footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="secondary_form_model" role="dialog" aria-labelledby="exampleModalLabel"
+    <div class="modal fade sf-formname-modal" id="secondary_form_model" role="dialog" aria-labelledby="exampleModalLabel"
         aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 class="modal-title" id="exampleModalLabel">
-                        Secondary Forms
-                    </h3>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">
-                            &times;
-                        </span>
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content sf-formname-modal__content">
+                <div class="modal-header sf-formname-modal__header">
+                    <div class="sf-formname-modal__header-inner">
+                        <div class="sf-formname-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/document-text.svg" width="20" alt="">
+                        </div>
+                        <div>
+                            <h3 class="modal-title sf-formname-modal__title" id="exampleModalLabel">Secondary Forms</h3>
+                            <p class="sf-formname-modal__subtitle">View linked secondary forms</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-formname-modal__close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body sf-formname-modal__body">
                     <div class="secondary_form_model_div">
 
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Close
-                    </button>
+                    <div class="sf-formname-modal__footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="feature_mqtt_setting_model" role="dialog" aria-labelledby="exampleModalLabel"
+    <div class="modal fade sf-formname-modal" id="feature_mqtt_setting_model" role="dialog" aria-labelledby="exampleModalLabel"
         aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">
-                        MQTT Setting
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">
-                            &times;
-                        </span>
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content sf-formname-modal__content">
+                <div class="modal-header sf-formname-modal__header">
+                    <div class="sf-formname-modal__header-inner">
+                        <div class="sf-formname-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/folder-2.svg" width="20" alt="">
+                        </div>
+                        <div>
+                            <h3 class="modal-title sf-formname-modal__title" id="exampleModalLabel">MQTT Setting</h3>
+                            <p class="sf-formname-modal__subtitle">Configure MQTT integration settings</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-formname-modal__close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body sf-formname-modal__body">
                     <div class="feature_mqtt_setting_div">
 
                     </div>
                 </div>
-                <!-- <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
-            </div> -->
             </div>
         </div>
     </div>
 
     <!-- Setting-model@kiran@25122023 -->
-    <div class="modal fade" id="checksheet_setting_model" role="dialog" aria-labelledby="exampleModalLabel"
+    <div class="modal fade sf-clone-modal sf-settings-modal" id="checksheet_setting_model" role="dialog" aria-labelledby="exampleModalLabel"
         aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">
-                        Settings
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">
-                            &times;
-                        </span>
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content sf-clone-modal__content">
+                <div class="modal-header sf-clone-modal__header">
+                    <div class="sf-clone-modal__header-inner">
+                        <div class="sf-clone-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/category.svg" width="20" alt="">
+                        </div>
+                        <div class="sf-clone-modal__header-text">
+                            <h3 class="modal-title sf-clone-modal__title" id="exampleModalLabel">Settings</h3>
+                            <p class="sf-clone-modal__subtitle">Checksheet style and audit screen options</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-clone-modal__close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body sf-clone-modal__body">
+                    <div class="sf-clone-modal__card">
                     <form method="post"
                         action="<?= site_url('admin/save-checksheet-setting'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -413,7 +361,7 @@ $this->load->view("layout/header");
                                         <label class="font-weight-bold mb-3 d-block" style="font-size:16px;">
                                             Checksheet Style
                                         </label>
-                                        <div class="d-flex flex-wrap align-items-center checksheet-style-wrapper p-3 box-radius">
+                                        <div class="sf-checksheet-style-row checksheet-style-wrapper p-3 box-radius">
                                             <label class="m-radio checksheet-style-card">
                                                 <input type="radio" name="fvf_main_form_style" value="1"
                                                     <?= (!empty($fvf_main_form_style) && $fvf_main_form_style == '1' ? 'checked' : ''); ?>>
@@ -537,26 +485,13 @@ $this->load->view("layout/header");
                                 </div>
                             </div>
                         </div>
-                        <div class="m-portlet__foot m-portlet__foot--fit">
-                            <div class="m-form__actions">
-                                <div class="row">
-                                    <div class="col-12">
-                                        <button type="Submit" class="btn btn-success">
-                                            Submit
-                                        </button>
-                                        <button type="button" class="btn btn-secondary"
-                                            data-dismiss="modal">Cancel</button>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="sf-clone-modal__footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="Submit" class="btn btn-success">Submit</button>
                         </div>
                     </form>
+                    </div>
                 </div>
-                <!-- <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Close
-                    </button>
-                </div> -->
             </div>
         </div>
     </div>
@@ -564,30 +499,30 @@ $this->load->view("layout/header");
 
     <!-- @maulik@17062024 - Workflow Update status add 3 more status-->
     <!-- @maulik@21112024 - Workflow approval status add 3 new status-->
-    <div class="modal fade " id="workflowApproval<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
+    <div class="modal fade sf-clone-modal sf-workflow-status-modal" id="workflowApproval<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog"
         aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Change workflow status</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content sf-clone-modal__content">
+                <div class="modal-header sf-clone-modal__header">
+                    <div class="sf-clone-modal__header-inner">
+                        <div class="sf-clone-modal__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/programming-arrow.svg" width="20" alt="">
+                        </div>
+                        <div class="sf-clone-modal__header-text">
+                            <h3 class="modal-title sf-clone-modal__title" id="exampleModalLabel">Change workflow status</h3>
+                            <p class="sf-clone-modal__subtitle">How do you want to proceed with this workflow?</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close sf-clone-modal__close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body pb-0">
-                    <div class="m-portlet__body p-4">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group m-form__group ">
-                                    <span>How do you want to proceed with this workflow?</span>
-                                </div>
-                            </div>
-                        </div>
-
+                <div class="modal-body sf-clone-modal__body pb-0">
+                    <div class="sf-clone-modal__card">
+                    <div class="m-portlet__body p-0 sf-workflow-status-options">
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group m-form__group" style="margin-left: 15px;">
-                                    <label class="form-label d-block mb-2">Workflow Status</label>
+                                <div class="form-group m-form__group">
                                     <div class="m-radio-list">
                                         <label class="m-radio d-block mb-1">
                                             <input type="radio" name="workflow_status" value="0"
@@ -637,9 +572,7 @@ $this->load->view("layout/header");
 
 
                             <div class="col-md-6">
-                                <div class="form-group m-form__group" style="margin-left: 15px;">
-                                    <label class="form-label d-block mb-2">&nbsp;</label>
-                                    <!-- Spacer to align with the first column -->
+                                <div class="form-group m-form__group">
                                     <div class="m-radio-list">
                                         <label class="m-radio d-block mb-1">
                                             <input type="radio" name="workflow_status" value="6"
@@ -684,40 +617,24 @@ $this->load->view("layout/header");
                         </div>
 
                     </div>
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
-                            <div class="row">
-                                <div class="col-12">
-                                    <button type="button" class="btn btn-success"
-                                        onClick="submitWorkflowStatus(<?= $fvf_main_form_id; ?>)">
-                                        Submit
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="sf-clone-modal__footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-success"
+                            onClick="submitWorkflowStatus(<?= $fvf_main_form_id; ?>)">
+                            Submit
+                        </button>
                     </div>
-
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text"><b>Controls</b> : <?= $fvf_main_form_name ?></h3>
-                </div>
-                <!-- <div style="float: right; margin-top: -50px;">
-                    <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="btn btn-secondary">Back</a>
-                </div> -->
-            </div>
-        </div>
+    <div class="m-portlet m-portlet--mobile bg-white rounded-12 sf-vc-controls-card">
         <div class="m-portlet__body">
 
             <div class="container-fluid gui_controls">
-                <div class="row col-md-12 mt-4 mb-4 ml-0">
+                <div class="sf-vc-controls-grid">
                     <!-- @kiran@23042025 <div class="col-2 controls_btn">
                 <a href="<?= site_url(); ?>admin/formviaform/qrcode/list/<?= $fvf_main_form_id; ?>?form_type=main" class="btn" title="Resource Material Mapping"><img src="<?= site_url(); ?>assets/image_used/material_mapping.svg" alt="no img" />
                     <h5>Material Mapping</h5>
@@ -725,7 +642,7 @@ $this->load->view("layout/header");
             </div> -->
                     <!-- <?php if ($fvf_main_qrcode): ?> -->
                         <?php if (file_exists('uploads/form_via_form/qrcodes/' . $fvf_main_qrcode)): ?>
-                            <div class="col-md-2 controls_btn">
+                            <div class="sf-vc-control-tile controls_btn">
                                 <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>" class="btn"
                                     target="_blank" title="QR code">
                                     <img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>"
@@ -747,7 +664,7 @@ $this->load->view("layout/header");
                     if ($is_secondary == 0) {
                         //@mitesh@06012026#SecondaryFormCheckSheetStyle
                         ?>
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile controls_btn">
                             <a href="javascript:void(0);" data-toggle="modal"
                                 data-target="#unique_number_model<?= $fvf_main_form_id; ?>" class="btn"
                                 title="Unique Identification Number"><img
@@ -759,7 +676,7 @@ $this->load->view("layout/header");
                         <?php
                     }
                     ?>
-                    <div class="col-md-2 controls_btn">
+                    <div class="sf-vc-control-tile controls_btn">
                         <a class="btn checksheet_setting" rel="<?= $fvf_main_form_id; ?>" title="Setting">
                             <img src="<?= site_url(); ?>assets/image_used/category.svg" style="height:40px;width: 40px;"
                                 alt="no img" />
@@ -770,7 +687,7 @@ $this->load->view("layout/header");
                     if ($is_secondary == 0) {
                         //@mitesh@06012026#SecondaryFormCheckSheetStyle
                         ?>
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile controls_btn">
                             <a href="javascript:void(0);" data-toggle="modal"
                                 data-target="#config_model<?= $fvf_main_form_id; ?>" class="btn"
                                 title="Create Open Url"><img src="<?= site_url(); ?>assets/image_used/link.svg"
@@ -779,7 +696,7 @@ $this->load->view("layout/header");
                             </a>
                         </div>
 
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=area"
                                 class="btn">
                                 <img src="<?= site_url(); ?>assets/image_used/finger-scan.svg"
@@ -787,7 +704,7 @@ $this->load->view("layout/header");
                                 <h5>Area Qrcodes</h5>
                             </a>
                         </div>
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=resource"
                                 class="btn">
                                 <img src="<?= site_url(); ?>assets/image_used/scanning.svg" style="height:40px;width: 40px;"
@@ -795,7 +712,7 @@ $this->load->view("layout/header");
                                 <h5>Resource Qrcodes</h5>
                             </a>
                         </div>
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile controls_btn">
                             <a href="javascript:void(0);" data-toggle="modal"
                                 data-target="#workflowApproval<?= $fvf_main_form_id; ?>" title="Workflow Status"
                                 class="btn">
@@ -805,7 +722,7 @@ $this->load->view("layout/header");
                             </a>
                         </div>
                         <?php if (false) { ?>
-                            <div class="col-md-2 controls_btn">
+                            <div class="sf-vc-control-tile controls_btn">
                                 <input data-switch="true" class="cronjob_status make-switch" rel="<?= $fvf_main_form_id; ?>"
                                     type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($cronjob_status) && $cronjob_status == 1) { ?> checked="checked" <?php } ?>
                                     data-on-color="brand">
@@ -872,7 +789,7 @@ $this->load->view("layout/header");
                             </div>
                         <?php } ?>
 
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile controls_btn">
                             <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>">
                                 <img src="<?= site_url(); ?>assets/image_used/scan-barcode.svg"
                                     style="height:40px;width: 40px;" alt="no img" />
@@ -891,7 +808,7 @@ $this->load->view("layout/header");
                     <h5>MQTT Setting</h5>
                 </a>
             </div> -->
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile sf-vc-control-tile--switch controls_btn">
 
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
@@ -906,7 +823,7 @@ $this->load->view("layout/header");
                         </div>
 
 
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile sf-vc-control-tile--switch controls_btn">
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
                                     <input type="checkbox" class="is_schedule_audit_form resource_status"
@@ -920,7 +837,7 @@ $this->load->view("layout/header");
 
                         </div>
                         <!-- @maulik@27012025 ## is_allow_share_report -->
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile sf-vc-control-tile--switch controls_btn">
 
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
@@ -936,7 +853,7 @@ $this->load->view("layout/header");
                         <!-- end@maulik -->
 
                         <!-- @shraddha@03062024 -->
-                        <div class="col-md-2 controls_btn">
+                        <div class="sf-vc-control-tile sf-vc-control-tile--switch controls_btn">
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
                                     <input type="checkbox" class="fvf_main_form_status resource_status"
@@ -952,7 +869,7 @@ $this->load->view("layout/header");
 
 
                         <?php if ($user_role == 2 or $user_role == 5): ?>
-                            <div class="col-md-2 controls_btn">
+                            <div class="sf-vc-control-tile controls_btn">
                                 <a class="btn checksheet_setting"
                                     href="<?= site_url(); ?>admin/formviaform/digitalaudit/add/<?= $fvf_main_form_id; ?>"
                                     title="Setting">
@@ -970,13 +887,13 @@ $this->load->view("layout/header");
 
                         <?php if (!$reference_form_id): //@kiran@19062024
                                     ?>
-                            <div class="col-md-2 controls_btn">
-                                <form action="<?= site_url('admin/formviaform/main/delete'); ?>" method="POST"
-                                    onsubmit="return confirm('Are you sure you want to delete?')" style="display:inline;">
+                            <div class="sf-vc-control-tile controls_btn">
+                                <form class="sf-vc-delete-form" action="<?= site_url('admin/formviaform/main/delete'); ?>" method="POST"
+                                    style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
                                     <input type="hidden" name="fvf_main_form_id"
                                         value="<?= $this->Sitefunction->encrypt($fvf_main_form_id) ?>">
-                                    <button type="submit" class="btn" title="Delete"
+                                    <button type="submit" class="btn sf-vc-delete-btn" title="Delete"
                                         style="border: none; background: none; cursor: pointer;">
                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg"
                                             style="height:40px;width:40px;" alt="Delete Icon" />
@@ -989,10 +906,6 @@ $this->load->view("layout/header");
                         <?php
                     }
                     ?>
-
-                    <div class="col-md-12 ">
-                        &nbsp;
-                    </div>
                 </div>
             </div>
         </div>
@@ -1020,6 +933,36 @@ $this->load->view("layout/header");
         //        $(".fvf_main_form_status").bootstrapSwitch(); //@shraddha@06032024- check sheet status display
         //      $(".subform_enabledisable").bootstrapSwitch();
         //    $(".is_allow_share_report").bootstrapSwitch(); // @maulik@27012025 ## is_allow_share_report
+
+        $(document).on('submit', '.sf-vc-delete-form', function(e) {
+            e.preventDefault();
+            var form = this;
+            var popupHtml = ''
+                + '<div class="sf-status-popup">'
+                + '  <div class="sf-status-popup__icon is-disable">&#9888;</div>'
+                + '  <span class="sf-status-popup__badge is-disable">Delete</span>'
+                + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
+                + '  <p class="sf-status-popup__text">Are you sure you want to delete?</p>'
+                + '</div>';
+
+            Swal.fire({
+                html: popupHtml,
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#94a3b8',
+                allowOutsideClick: false,
+                focusConfirm: false,
+                customClass: {
+                    popup: 'sf-status-swal sf-status-swal-confirm'
+                }
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
     });
     //@pravesh@24052024 - Workflow Update status
     // function workflowStatus(status,fvf_main_form_id){ 
@@ -1190,47 +1133,115 @@ $this->load->view("layout/header");
         }
     });
 
-    // form_only_access_qrcode handle event
-    $('.gui_controls').on('change', '.form_only_access_qrcode', function () {
-        var status = $(this).is(':checked') ? 'Enable' : 'Disable';
-        var fvf_main_form_id = $(this).attr("rel");
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+    function showControlStatusConfirmSwal(config) {
+        var statusAction = config.isEnable ? 'Enable' : 'Disable';
+        var confirmColor = config.isEnable ? '#10b981' : '#f59e0b';
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon ' + (config.isEnable ? 'is-enable' : 'is-disable') + '">'
+            + (config.isEnable ? '&#10003;' : '&#9888;')
+            + '  </div>'
+            + '  <span class="sf-status-popup__badge ' + (config.isEnable ? 'is-enable' : 'is-disable') + '">' + config.badgeLabel + '</span>'
+            + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
+            + '  <p class="sf-status-popup__text">' + config.message + '</p>'
+            + '</div>';
 
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, ' + statusAction,
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: confirmColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    function executeControlStatusUpdate(config) {
         $.ajax({
             type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                csrf_token: csrf_token
+            url: config.url,
+            data: config.data,
+            beforeSend: function () {
+                $("#loading_ajax").show();
             },
-            success: function (data) {
+            success: function () {
                 location.reload();
+            },
+            error: function () {
+                config.$checkbox.prop('checked', config.previousChecked);
+                $("#loading_ajax").hide();
+            }
+        });
+    }
+
+    // form_only_access_qrcode handle event
+    $('.gui_controls').on('change', '.form_only_access_qrcode', function () {
+        var $this = $(this);
+        var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Enable' : 'Disable';
+        var isEnable = statusAction === 'Enable';
+
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Access Via QR Code',
+            message: 'Do you really want to change QR code access status?',
+            isEnable: isEnable
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var fvf_main_form_id = $this.attr("rel");
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
+                executeControlStatusUpdate({
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        csrf_token: csrf_token
+                    },
+                    $checkbox: $this,
+                    previousChecked: previousChecked
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
 
 
     // is_schedule_audit_form handle event
-
-
     $('.gui_controls').on('change', '.is_schedule_audit_form', function (e) {
-        var status = $(this).is(':checked');
-        var fvf_main_form_id = $(this).attr("rel");
+        var $this = $(this);
+        var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Enable' : 'Disable';
+        var isEnable = statusAction === 'Enable';
 
-        status = status ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Allow Only Calendar',
+            message: 'Do you really want to change calendar access status?',
+            isEnable: isEnable
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var fvf_main_form_id = $this.attr("rel");
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
-            },
-            success: function (data) {
-                location.reload();
+                executeControlStatusUpdate({
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        'csrf_token': csrf_token
+                    },
+                    $checkbox: $this,
+                    previousChecked: previousChecked
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
@@ -1256,21 +1267,33 @@ $this->load->view("layout/header");
 
     // @shraddha@03062024 - check sheet status display(update status)
     $(document).on('change', '.fvf_main_form_status', function () {
-        var status = this.checked;
-        var fvf_main_form_id = $(this).attr("rel");
-        status = status ? 'Disable' : 'Enable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        var $this = $(this);
+        var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Disable' : 'Enable';
+        var isEnable = statusAction === 'Enable';
 
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
-            data: {
-                status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
-            },
-            success: function (data) {
-                location.reload();
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Check Sheet Display Status',
+            message: 'Do you really want to change check sheet display status?',
+            isEnable: isEnable
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var fvf_main_form_id = $this.attr("rel");
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
+                executeControlStatusUpdate({
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
+                    data: {
+                        status: statusAction,
+                        id: fvf_main_form_id,
+                        'csrf_token': csrf_token
+                    },
+                    $checkbox: $this,
+                    previousChecked: previousChecked
+                });
+            } else {
+                $this.prop('checked', previousChecked);
             }
         });
     });
@@ -1322,44 +1345,35 @@ $this->load->view("layout/header");
 
 <!-- @maulik@27012025 ## is_allow_share_report -->
 <script type="text/javascript">
-    // is_schedule_audit_form handle event
     $(document).on('change', '.is_allow_share_report', function () {
         var $this = $(this);
         var state = this.checked;
+        var previousChecked = !state;
+        var statusAction = state ? 'Enable' : 'Disable';
+        var isEnable = statusAction === 'Enable';
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change report sharing status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes'
-        }).then((result) => {
+        showControlStatusConfirmSwal({
+            badgeLabel: 'Share Report',
+            message: 'Do you really want to change report sharing status?',
+            isEnable: isEnable
+        }).then(function(result) {
             if (result.isConfirmed) {
-                var status = state ? 'Enable' : 'Disable';
+                var status = statusAction;
                 var fvf_main_form_id = $this.attr("rel");
                 var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-                $.ajax({
-                    type: 'POST',
+                executeControlStatusUpdate({
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/isAllowShareReport',
                     data: {
                         status: status,
                         id: fvf_main_form_id,
                         'csrf_token': csrf_token
                     },
-                    success: function (data) {
-                        Swal.fire('Updated!', 'Report Sharing is ' + status, 'success');
-                    },
-                    error: function () {
-                        Swal.fire('Error!', 'An unexpected error occurred.', 'error');
-                        $this.prop('checked', !state); // revert on error
-                    }
+                    $checkbox: $this,
+                    previousChecked: previousChecked
                 });
             } else {
-                $this.prop('checked', !state); // revert on cancel
+                $this.prop('checked', previousChecked);
             }
         });
     });
