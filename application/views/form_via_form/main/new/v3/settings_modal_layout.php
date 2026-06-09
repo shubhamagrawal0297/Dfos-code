@@ -221,8 +221,9 @@
         return isValid;
     }
 
-    $(".remove-option-row").on('click',function(e) {
-        let option_id = $(this).data('option-id');
+    $(document).off('click.removeOptionRow', '.remove-option-row').on('click.removeOptionRow', '.remove-option-row', function(e) {
+        var $btn = $(this);
+        var option_id = $btn.data('option-id');
         
         Swal.fire({
             title: 'Are you sure?',
@@ -235,24 +236,19 @@
             confirmButtonText: 'Yes',
         }).then((result) => {
             if (result.isConfirmed) {
-                // Find or create the removed_option_ids container
-                let $form = $(this).closest('form');
-                let $removedContainer = $form.find('[name="removed_option_ids[]"]');
+                var $form = $btn.closest('form');
+                var $removedContainer = $form.find('[name="removed_option_ids"]');
                 
-                // Get current values and add the new option_id
-                let currentValue = $removedContainer.val();
-                let removedIds = currentValue ? currentValue.split(',') : [];
+                var currentValue = $removedContainer.val();
+                var removedIds = currentValue ? currentValue.split(',') : [];
                 
-                // Add the option_id if it's not already in the array
                 if (option_id && removedIds.indexOf(option_id.toString()) === -1) {
                     removedIds.push(option_id.toString());
                     $removedContainer.val(removedIds.join(','));
                 }
                 
-                // Remove the closest tr from UI - use the stored reference
-                $(this).closest('tr').remove();
+                $btn.closest('tr').remove();
                 
-                // Optional: Show success message
                 Swal.fire({
                     icon: 'success',
                     title: 'Deleted!',
