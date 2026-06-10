@@ -1,155 +1,138 @@
 <style>
-    .active_btn {
-        background: #007bff !important;
-        color: #fff;
-        border-color: #343a40 !important;
+    .activity-page-header__bottom {
+        display: contents;
     }
-
-    .btn.btn-secondary {
-        background: white;
-        border-color: #b0b2b7;
-        margin-right: 5px;
+    .activity-page-header__bottom .ttm-tab-group {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 0;
     }
-
-    label {
-        margin-bottom: inherit;
+    .ttm-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 16px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        color: #6B7280;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        text-decoration: none;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
-
-    .btn.active {
-        border: 2px solid #000 !important;
+    .ttm-tab:hover:not(.active) {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #374151;
+        text-decoration: none;
     }
-
-    input[type="radio"] {
-        display: none;
-        /* Hide the default radio button */
+    .ttm-tab.active {
+        background: #EEF2FF;
+        border-color: #818CF8;
+        color: #1E40AF;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(79,70,229,0.14);
     }
-
-    /* input[type="radio"] + label {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: #ccc;
-    border: 1px solid #999;
-    cursor: pointer;
-    border-radius: 5px;
-} */
-
-    input[type="radio"]:checked+label {
-        /* background-color: #bbb; Change background color when checked */
-        border: 2px solid #000;
+    .status-filter-btn.rejected {
+        border-color: #FECACA;
+        color: #991B1B;
     }
-</style>
-<style>
-    a {
-        color: inherit;
+    .status-filter-btn.rejected .filter-dot { background: #EF4444; }
+    .status-filter-btn.rejected.active {
+        background: #FEF2F2;
+        border-color: #F87171;
+        color: #991B1B;
     }
-
-    .card-title {
-        color: black;
-    }
-
-    a:hover {
-        color: #575962;
-    }
-
-    .card:hover {
-        /* padding: 10px; */
-        box-shadow: 0px 1px 7px -1px black;
-        cursor: pointer;
-        /* margin-bottom: 15px; */
-    }
-
-    .card {
-        min-height: 200px
-    }
-
-    .pending {
-        border-top: 3px solid #ffc107;
-    }
-
-    .completed {
-        border-top: 3px solid #28a745;
-    }
-
-    .rejected {
-        border-top: 3px solid #c90303;
-    }
-
-    .disable {
-        border-top: 3px solid #777;
-    }
-
-    .modal-header .close {
-        cursor: pointer;
-    }
-
-    .ttm-btn a {
-        min-width: 15%;
-        margin-top:10px;
-    }
-
-    /* @mitesh@10062025#Activity_List_Image_Preview */
-    strong,b{
-        color: #000000bd;
+    .ttm-card-anchor { display: block; text-decoration: none; color: inherit; }
+    .ttm-card-anchor:hover { text-decoration: none; color: inherit; }
+    @media (max-width: 767px) {
+        .ttm-page-ui .activity-page-header__bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        .ttm-page-ui .activity-page-header__bottom .ttm-tab-group {
+            grid-column: auto;
+            grid-row: auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .ttm-page-ui .ttm-tab {
+            flex: none;
+            width: 100%;
+            min-height: 40px;
+            height: auto;
+            padding: 8px 10px;
+            justify-content: center;
+            min-width: 0;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .ttm-page-ui .ttm-tab-group .ttm-tab:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
     }
 </style>
-<div class="filter row">
-    <?php if ($no_header_enable == 1) {
-        exit();
-    } ?>
-    <div class="col-md-12 pl-0 ttm-btn">
+<?php if (!empty($no_header_enable) && (int) $no_header_enable === 1) { return; } ?>
+<div class="activity-page-header__bottom">
+    <div class="ttm-tab-group">
         <?php if (isset($dynamic_labels->tab_nc)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="btn btn-secondary <?= $activebtn == 'nc-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="ttm-tab <?= $activebtn == 'nc-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_secondaryform)) { ?>
-            <?php 
-            //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+            <?php
             $secondary_form_view_type = $this->session->userdata('secondary_form_view_type');
-            $secondary_form_url = site_url()."admin/web/formviaform/tasktome/secondary-form-list";
-            if($secondary_form_view_type && $secondary_form_view_type == "table_view"){
-                $secondary_form_url = site_url()."admin/web/formviaform/tasktome/secondary-form-list-table-view";   
+            $secondary_form_url = site_url() . "admin/web/formviaform/tasktome/secondary-form-list";
+            if ($secondary_form_view_type && $secondary_form_view_type == "table_view") {
+                $secondary_form_url = site_url() . "admin/web/formviaform/tasktome/secondary-form-list-table-view";
             }
-            //@end@kiran@11022026
             ?>
-            <a href="<?= $secondary_form_url; ?>" class="btn btn-secondary <?= $activebtn == 'secondary-form-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_secondaryform ?></a>
+            <a href="<?= $secondary_form_url; ?>" class="ttm-tab <?= $activebtn == 'secondary-form-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_secondaryform ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_subform)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/sub-form-list" class="btn btn-secondary <?= $activebtn == 'sub-form-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_subform ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/sub-form-list" class="ttm-tab <?= $activebtn == 'sub-form-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_subform ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_nc_audit)) { ?>
             <?php
-            //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
             $nc_audit_view_type = $this->session->userdata('nc_audit_view_type');
-            $nc_audit_url = site_url()."admin/web/formviaform/tasktome/nc-audit-list";
-            if($nc_audit_view_type && $nc_audit_view_type == "table_view"){
-                $nc_audit_url = site_url()."admin/web/formviaform/tasktome/nc-audit-list-table-view";   
+            $nc_audit_url = site_url() . "admin/web/formviaform/tasktome/nc-audit-list";
+            if ($nc_audit_view_type && $nc_audit_view_type == "table_view") {
+                $nc_audit_url = site_url() . "admin/web/formviaform/tasktome/nc-audit-list-table-view";
             }
-            //@end@kiran@11022026
             ?>
-            <a href="<?= $nc_audit_url; ?>" class="btn btn-secondary <?= $activebtn == 'nc-audit-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_audit ?></a>
+            <a href="<?= $nc_audit_url; ?>" class="ttm-tab <?= $activebtn == 'nc-audit-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_audit ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_audit_approval)) { ?>
-            <?php   
-            //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+            <?php
             $audit_approval_view_type = $this->session->userdata('audit_approval_view_type');
-            $audit_approval_url = site_url()."admin/web/formviaform/tasktome/approval/audit-list";
-            if($audit_approval_view_type && $audit_approval_view_type == "table_view"){
-                $audit_approval_url = site_url()."admin/web/formviaform/tasktome/approval/audit-list-table-view";   
+            $audit_approval_url = site_url() . "admin/web/formviaform/tasktome/approval/audit-list";
+            if ($audit_approval_view_type && $audit_approval_view_type == "table_view") {
+                $audit_approval_url = site_url() . "admin/web/formviaform/tasktome/approval/audit-list-table-view";
             }
-            //@end@kiran@11022026
             ?>
-            <a href="<?= $audit_approval_url; ?>" class="btn btn-secondary <?= $activebtn == 'audit_approvals' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_audit_approval ?></a>
+            <a href="<?= $audit_approval_url; ?>" class="ttm-tab <?= $activebtn == 'audit_approvals' ? 'active' : '' ?>"><?= $dynamic_labels->tab_audit_approval ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_nc_approval)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-approval-list" class="btn btn-secondary <?= $activebtn == 'nc_approvals' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_approval ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-approval-list" class="ttm-tab <?= $activebtn == 'nc_approvals' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_approval ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_nc_audit_approval)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list" class="btn btn-secondary <?= $activebtn == 'nc-audit-approval-list' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_audit_approval ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list" class="ttm-tab <?= $activebtn == 'nc-audit-approval-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_audit_approval ?></a>
         <?php } ?>
-        
-        <!-- @kiran@09092025#ncassigntab_itc -->
         <?php if (isset($dynamic_labels->tab_nc_assign)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-assign-audit-list" class="btn btn-secondary <?= $activebtn == 'tab_nc_assign' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-assign-list" class="ttm-tab <?= $activebtn == 'nc-assign-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
         <?php } ?>
-        <!-- @end@kiran -->
-
     </div>
+</div>

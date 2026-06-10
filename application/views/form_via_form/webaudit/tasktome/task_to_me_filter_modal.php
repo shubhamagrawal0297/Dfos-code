@@ -788,6 +788,13 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		window.history.pushState({ path: newUrl }, '', newUrl);
 	}
 
+	function showClearFilterButton()
+	{
+		if ($('#clear_filter').length) {
+			$('#clear_filter').css('display', 'inline-flex');
+		}
+	}
+
 	function shouldHideClearFilterForGeneralSearch(filledFields)
 	{
 		if (!$('#activityQuickSearch').length) {
@@ -863,7 +870,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 
 		if ($('#activityQuickSearch').length && isActivityMobileView()) {
 			if (hasActivityModalFilterFields(filledFields)) {
-				$('#clear_filter').show();
+				showClearFilterButton();
 			} else {
 				$('#clear_filter').hide();
 				setClearFilterQueryParam(0);
@@ -880,12 +887,16 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			return;
 		}
 
-		$('#clear_filter').show();
+		showClearFilterButton();
 	}
 
 	function hideClearButton(formDataArray) {
 		if ($('#activityQuickSearch').length && typeof updateActivityClearFilterVisibility === 'function') {
 			updateActivityClearFilterVisibility(formDataArray);
+			return;
+		}
+
+		if (!$('#clear_filter').length) {
 			return;
 		}
 
@@ -907,7 +918,10 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		) {
 			$('#clear_filter').hide();
 			setClearFilterQueryParam(0);
+			return;
 		}
+
+		showClearFilterButton();
 	}
 
 	$(document).on('change', '[name="area"]', function(){
