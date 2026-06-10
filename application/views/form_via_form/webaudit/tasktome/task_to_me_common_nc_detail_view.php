@@ -88,11 +88,19 @@
                 <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab" id="m_accordion_nclist_item_nc_tab_head" data-toggle="collapse" href="#m_accordion_nclist_item_nc_tab_body" aria-expanded="false">
                     <span class="m-accordion__item-title detail-<?=$value->task_status?>">
                         <h4><?= $value->fvf_main_form_name; ?></h4>
+                        <?php if (isset($screen) && $screen === 'task_to_me') { ?>
+                        <div class="activity-detail-nc-header-stack">
+                            <?php ttm_nc_detail_render_header_field('Section Name', $value->fvf_section_name, 'section'); ?>
+                            <?php ttm_nc_detail_render_header_field($dynamicLabel->app_question, $value->fvf_main_field_name, 'question'); ?>
+                            <?php ttm_nc_detail_render_header_field($dynamicLabel->app_answer, $value->answer, 'answer'); ?>
+                        </div>
+                        <?php } else { ?>
                         Section Name : <?= $value->fvf_section_name; ?><br>
                         <b><?= $dynamicLabel->app_question ?> <?= $value->fvf_main_field_name; ?></b>
                         <br>
                         <b><?= $dynamicLabel->app_answer ?></b> <?= $value->answer; ?>
                         <br>
+                        <?php } ?>
                     </span>
                     <span class="m-accordion__item-mode">
                         <i class="la la-plus" style="color:#575962"></i>
@@ -112,6 +120,61 @@
                         <!-- end@maulik -->
 
                         <div class="row col-md-12">
+                            <?php if (isset($screen) && $screen === 'task_to_me') { ?>
+                            <div class="activity-detail-infra-grid col-md-12">
+                                <?php if (!empty($other_data->infra_object)) : ?>
+                                    <?php foreach ($other_data->infra_object as $infraKey => $infraValue) :
+                                        ttm_nc_detail_render_field($infraKey, $infraValue);
+                                    endforeach; ?>
+                                <?php endif; ?>
+
+                                <?php if ($value->answer_remark) :
+                                    $remarkLabel = $value->answer_remark_label ? $value->answer_remark_label : 'Remark';
+                                    ttm_nc_detail_render_field($remarkLabel, $value->answer_remark, ['icon' => 'remark']);
+                                endif; ?>
+
+                                <?php
+                                ttm_nc_detail_render_field('Task Remark', $value->task_remark, ['icon' => 'remark']);
+                                ttm_nc_detail_render_field('Task Status', $value->task_status_name, ['icon' => 'status']);
+                                ttm_nc_detail_render_field('Task Responsibility', $value->task_responsibility_name, ['icon' => 'user']);
+                                ttm_nc_detail_render_field('Task Assigned By', $value->task_assigned_by, ['icon' => 'user']);
+                                ttm_nc_detail_render_field('Task Target Date', $value->task_target_date, ['icon' => 'calendar']);
+                                ?>
+
+                                <?php if ($value->answer_image_url) :
+                                    ob_start();
+                                    $multi_ans = explode(',', $value->answer_image_url);
+                                    foreach ($multi_ans as $img_url) {
+                                        echo '<img src="' . htmlspecialchars($img_url, ENT_QUOTES, 'UTF-8') . '" width="100" alt="">';
+                                    }
+                                    ttm_nc_detail_render_field('Answer Image', ob_get_clean(), ['icon' => 'image', 'allow_html' => true, 'images' => true, 'full_width' => true]);
+                                endif; ?>
+
+                                <?php if ($value->task_status == 2) :
+                                    ttm_nc_detail_render_field('Task Completion Date', $value->task_completion_date, ['icon' => 'calendar']);
+                                    if ($value->task_completion_image) :
+                                        ob_start();
+                                ?>
+                                        <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank">
+                                            <img style="border: 1px solid #E9EAEC;margin-top:8px;border-radius:6px" src="<?= $value->task_completion_image; ?>" width="100" height="100" alt="">
+                                        </a>
+                                <?php
+                                        ttm_nc_detail_render_field('Task Completion Image', ob_get_clean(), ['icon' => 'image', 'allow_html' => true, 'images' => true, 'full_width' => true]);
+                                    endif;
+                                endif; ?>
+
+                                <?php if (!empty(get_object_vars($value->nc_approve_data))) :
+                                    ttm_nc_detail_render_field('NC approval status', $value->nc_approve_data->nc_approve_status_name, ['icon' => 'status']);
+                                    ttm_nc_detail_render_field('NC approval remark', $value->nc_approve_data->nc_approver_remark, ['icon' => 'remark']);
+                                    ttm_nc_detail_render_field('NC approved/rejected by', $value->nc_approve_data->nc_approved_by, ['icon' => 'user']);
+                                endif; ?>
+
+                                <?php if ($value->ncform_obj->is_nc_detail_btn && $value->ncform_obj->is_allow_multiple_audit) :
+                                    ttm_nc_detail_render_field('Closure Form Name', $value->ncform_obj->nc_form_name, ['icon' => 'document']);
+                                    ttm_nc_detail_render_field('Total Submission', $value->ncform_obj->total_audit, ['icon' => 'default']);
+                                endif; ?>
+                            </div>
+                            <?php } else { ?>
 
                             <?php if (!empty($other_data->infra_object)): ?>
                                 <?php foreach ($other_data->infra_object as $infraKey => $infraValue): ?>
@@ -120,18 +183,10 @@
                                 <hr />
                             <?php endif; ?>
 
-                            <!-- @kiran@03072025#feature_answer_remark_label_web - code commented
-                              <?php if ($value->answer_remark) : ?>
-                                <p class="col-md-6"><strong>Remark : </strong><?= $value->answer_remark; ?></p>
-                                <br>
-                            <?php endif; ?> -->
-
-                            <!-- //@kiran@03072025#feature_answer_remark_label_web -->
                             <?php if ($value->answer_remark) : ?>
                                 <p class="col-md-6"><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
                                 <br>
                             <?php endif; ?>
-                            <!-- end -->
 
                             <?php if ($value->task_remark) : ?>
                                 <p class="col-md-6"><strong>Task Remark : </strong><?= $value->task_remark; ?></p>
@@ -156,8 +211,7 @@
                                 <p class="col-md-6"><strong>Task Target Date : </strong><?= $value->task_target_date; ?></p>
                                 <br>
                             <?php endif; ?>
-                            <?php if ($value->answer_image_url) : //@kiran@13062024 answer image show issue 
-                            ?>
+                            <?php if ($value->answer_image_url) : ?>
                                 <p class="col-md-6">
                                     <strong>Answer Image : </strong><br>
                                     <?php
@@ -172,21 +226,16 @@
                                 <br>
                             <?php endif; ?>
 
-                            <?php
-                            if ($value->task_status == 2) : ?>
+                            <?php if ($value->task_status == 2) : ?>
                                 <p class="col-md-6"><strong>Task Completion Date : </strong><?= $value->task_completion_date; ?>
                                     <br>
                                 </p>
 
-                                <?php
-                                if ($value->task_completion_image) {
-                                ?>
+                                <?php if ($value->task_completion_image) { ?>
                                     <p class="col-md-12"><strong>Task Completion Image : </strong><br>
-                                        <?php if ($value->task_completion_image) : ?>
-                                            <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank">
-                                                <img style="border: 1px solid black;margin-top:8px" src="<?= $value->task_completion_image; ?>" width="100" height="100">
-                                            </a>
-                                        <?php endif; ?>
+                                        <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank">
+                                            <img style="border: 1px solid black;margin-top:8px" src="<?= $value->task_completion_image; ?>" width="100" height="100">
+                                        </a>
                                         <br>
                                     </p>
                             <?php
@@ -210,6 +259,7 @@
                                     </div>
                                 <?php endif; ?>
                             <?php endif; ?>
+                            <?php } ?>
 
                             <?php if ($value->is_task_release_btn) : ?>
                                 <div class="col-md-12">
@@ -370,7 +420,7 @@
         if (isset($screen) && $screen == 'task_to_me') {
             //@mitesh@25062024-Old view that to be shown on click of completed nc card
 ?>
-    <div class="detailblock">
+    <div class="detailblock ttm-nc-submit-panel detail-<?= $value->task_status ?>">
 
         <?php if ($value->is_task_release_btn) : ?>
             <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/release">
@@ -397,7 +447,6 @@
         <?php endif; ?>
 
         <?php if ($value->is_task_submit) : ?>
-            <hr>
             <form method="post" action="<?= site_url(); ?>admin/web/formviaform/task/insert" enctype="multipart/form-data">
 
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -405,7 +454,7 @@
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                 <input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
                 <input type="hidden" name="form_type" value="main_form">
-                <div class="col-md-12">
+                <div class="col-md-12 ttm-nc-task-form-wrap">
                     <div class="row pb-2">
                         <label>Task Completion Image</label>
                         <input type="file" accept="image/*" name="task_completion_image" class="form-control" onchange="readImageUpload(this);" <?= $value->is_task_completion_image_required ? "required" : ""; ?>>
@@ -419,10 +468,10 @@
                         <label>Task Completion Date</label>
                         <input autocomplete="off" type="text" class="form-control m_datepicker_completiondate" name="task_completion_date" required="" <?= $value->is_dynamic_completion_date ? "value='" . date('Y-m-d') . "'" : ''; ?>>
                     </div>
-                    <div class="row">
+                    <div class="ttm-nc-form-actions">
                         <button type="Submit" class="btn btn-success">Submit</button>
-                        <div>
-                        </div>
+                    </div>
+                </div>
             </form>
         <?php endif; ?>
     </div>
