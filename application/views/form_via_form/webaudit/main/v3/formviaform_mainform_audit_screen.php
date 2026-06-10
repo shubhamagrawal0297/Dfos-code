@@ -619,24 +619,47 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     calculateTotalScore();
 
     function calculateTotalScore() { //@kiran@23102023
-        const elements = document.querySelectorAll('[data-slider-max], [maxqnum]');
+        const processedQuestionIds = {};
         let totalSum = 0;
-        let element_name = '';
-        elements.forEach(element => {
-            const dataSliderMaxValue = parseFloat(element.getAttribute('data-slider-max'));
-            const maxqnumValue = parseFloat(element.getAttribute('maxqnum'));
-            const elementnameValue = element.getAttribute('name');
-            // Check if the values are not NaN and add them to the totalSum
-            if (elementnameValue != element_name) {
-                if (!isNaN(dataSliderMaxValue)) {
-                    totalSum += dataSliderMaxValue;
+
+        document.querySelectorAll('.preview-tag-meta[question-unique-id]').forEach(function(element) {
+            const questionUniqueId = element.getAttribute('question-unique-id');
+            if (!questionUniqueId || processedQuestionIds[questionUniqueId]) {
+                return;
+            }
+            processedQuestionIds[questionUniqueId] = true;
+
+            if (isQuestionNAMarked(questionUniqueId)) {
+                return;
+            }
+
+            const $meta = $(element);
+            const $questionItem = $meta.closest('[class*="question_item_"]');
+            const fieldType = ($meta.attr('data-field-type') || '').trim();
+            let maxScore = parseFloat($meta.attr('data-max-score'));
+
+            if (fieldType === 'Scoring') {
+                const sliderMax = parseFloat($questionItem.find('.range_slider').attr('data-slider-max'));
+                if (!isNaN(sliderMax) && sliderMax > 0) {
+                    maxScore = sliderMax;
                 }
-                if (!isNaN(maxqnumValue)) {
-                    totalSum += maxqnumValue;
+            } else if (fieldType === 'Dropdown') {
+                const dropdownMax = parseFloat($questionItem.find('select[maxqnum]').attr('maxqnum'));
+                if (!isNaN(dropdownMax) && dropdownMax > 0) {
+                    maxScore = dropdownMax;
+                }
+            } else if (fieldType === 'Radio') {
+                const radioMax = parseFloat($questionItem.find('input[type="radio"][maxqnum]').first().attr('maxqnum'));
+                if (!isNaN(radioMax) && radioMax > 0) {
+                    maxScore = radioMax;
                 }
             }
-            element_name = elementnameValue;
+
+            if (!isNaN(maxScore) && maxScore > 0) {
+                totalSum += maxScore;
+            }
         });
+
         totalScoreSum = totalSum;
         calculateTotalScoreValue();
     }
@@ -1253,6 +1276,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
             $("#answer_file_ma_"+questionSelector).attr("required",true);//@mitesh@24112025#NA_In_MultipleImageAnswerType
             hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+            calculateTotalScore();
         } else {
 
             naValueSelector.val(1);
@@ -2349,7 +2373,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         delete totalScoreGivenAr[questionSelector];
         delete totalScoreAr[questionSelector];
-        calculateTotalScoreValue();
+        calculateTotalScore();
     }
 
     function calculateTotalScoreValue() {
