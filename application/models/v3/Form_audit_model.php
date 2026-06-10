@@ -976,7 +976,7 @@ class Form_audit_model extends CI_Model
         $totalScoreMax = [];
         //end@kiran
 
-        //@kiran@03062026#sectionwisescoredetail - Section-wise score for Scoring answer type in audit detail
+        //@kiran@03062026#sectionwisescoredetail - Section-wise score using same logic as obtained score (Scoring + fvf_max_question_number)
         $showSectionwiseScoreDetail = !empty($auditData->is_sectionwise_score_detail);
         //end@kiran
         
@@ -1002,9 +1002,9 @@ class Form_audit_model extends CI_Model
 
             foreach ($question_answers as $value) {
 
-                //@kiran@03062026#sectionwisescoredetail - Capture raw Scoring answer before display formatting
+                //@kiran@03062026#sectionwisescoredetail - Capture raw numeric answer before display formatting (all answer types)
                 $scoringAnswerRaw = null;
-                if ($value->fvf_main_field_type == 'Scoring' && empty($value->is_na) && empty($value->is_not_audited) && $value->answer !== '' && is_numeric($value->answer)) {
+                if (empty($value->is_na) && empty($value->is_not_audited) && $value->answer !== '' && is_numeric($value->answer)) {
                     $scoringAnswerRaw = (float) $value->answer;
                 }
                 //end@kiran
@@ -1341,20 +1341,26 @@ class Form_audit_model extends CI_Model
                     $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
                 
-                //@kiran@07102025#ncassigntab_itc - Total score from Scoring answer type only
-                if($value->fvf_main_field_type == 'Scoring'){
-                    $totalScoreMax[] = $value->scoring_max_range;
-                }else{
-                    $totalScoreMax[] = $value->fvf_max_question_number;
+                //@kiran@07102025#ncassigntab_itc - Total score: Scoring uses scoring_max_range, others use fvf_max_question_number; exclude NA / Not Audited from max
+                if (empty($value->is_na) && empty($value->is_not_audited)) {
+                    if ($value->fvf_main_field_type == 'Scoring') {
+                        $totalScoreMax[] = $value->scoring_max_range;
+                    } else {
+                        $totalScoreMax[] = $value->fvf_max_question_number;
+                    }
+                    $totalScoreObtain[] = $value->answer;
                 }
-                $totalScoreObtain[] = $value->answer;
                 //end@kiran
 
-                //@kiran@03062026#sectionwisescoredetail - Sum Scoring answer type values per section
+                //@kiran@03062026#sectionwisescoredetail - Sum section score using same logic as obtained score
                 if ($showSectionwiseScoreDetail && $scoringAnswerRaw !== null) {
                     $sectionScoreObtain += $scoringAnswerRaw;
-                    if ($value->scoring_max_range !== '' && $value->scoring_max_range !== null && is_numeric($value->scoring_max_range)) {
-                        $sectionScoreMax += (float) $value->scoring_max_range;
+                    if ($value->fvf_main_field_type == 'Scoring') {
+                        if ($value->scoring_max_range !== '' && $value->scoring_max_range !== null && is_numeric($value->scoring_max_range)) {
+                            $sectionScoreMax += (float) $value->scoring_max_range;
+                        }
+                    } elseif ($value->fvf_max_question_number !== '' && $value->fvf_max_question_number !== null && is_numeric($value->fvf_max_question_number)) {
+                        $sectionScoreMax += (float) $value->fvf_max_question_number;
                     }
                 }
                 //end@kiran
@@ -1469,19 +1475,22 @@ class Form_audit_model extends CI_Model
 
         $sectionScoreObtain = 0;
         $sectionScoreMax = 0;
-        $this->db->select('a.answer, a.is_na, a.is_not_audited, qn.scoring_max_range')
+        $this->db->select('a.answer, a.is_na, a.is_not_audited, a.fvf_main_field_type, qn.scoring_max_range, qn.fvf_max_question_number')
             ->from('form_via_form_main_audit_answers a')
             ->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id')
             ->where('a.fvf_main_audit_id', $fvf_main_audit_id)
             ->where('a.fvf_section_id', $fvf_section_id)
-            ->where('a.fvf_main_field_type', 'Scoring')
             ->where('a.deleted_at', '0000-00-00 00:00:00');
         $answers = $this->db->get()->result();
         foreach ($answers as $row) {
             if (empty($row->is_na) && empty($row->is_not_audited) && $row->answer !== '' && is_numeric($row->answer)) {
                 $sectionScoreObtain += (float) $row->answer;
-                if ($row->scoring_max_range !== '' && $row->scoring_max_range !== null && is_numeric($row->scoring_max_range)) {
-                    $sectionScoreMax += (float) $row->scoring_max_range;
+                if ($row->fvf_main_field_type == 'Scoring') {
+                    if ($row->scoring_max_range !== '' && $row->scoring_max_range !== null && is_numeric($row->scoring_max_range)) {
+                        $sectionScoreMax += (float) $row->scoring_max_range;
+                    }
+                } elseif ($row->fvf_max_question_number !== '' && $row->fvf_max_question_number !== null && is_numeric($row->fvf_max_question_number)) {
+                    $sectionScoreMax += (float) $row->fvf_max_question_number;
                 }
             }
         }

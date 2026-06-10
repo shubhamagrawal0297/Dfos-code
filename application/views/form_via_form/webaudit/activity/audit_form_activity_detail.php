@@ -124,29 +124,14 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
     .section-count-na .section-count-number {
         background: #ff6b1a;
     }
-    #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode.section-score-mode {
-        white-space: nowrap;
-        padding-right: 20px;
-        text-align: right;
-        vertical-align: middle;
+    .section-count-score {
+        background: #f4f5f8;
+        border-color: #e2e5ec;
+        color: #45464e;
     }
-    #m_accordion_6 .m-accordion__item-head .section-score-detail-badge {
-        display: inline-block;
-        vertical-align: middle;
-        margin-right: 12px;
-        font-size: 13px;
+    .section-count-score-label {
+        color: #059669;
         font-weight: 600;
-        color: #575962;
-        line-height: 1.4;
-    }
-    #m_accordion_6 .m-accordion__item-head.ncRed .section-score-detail-badge,
-    #m_accordion_6 .m-accordion__item-head.ncGreen .section-score-detail-badge {
-        color: #fff;
-    }
-    #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode.section-score-mode > i {
-        display: inline-block;
-        vertical-align: middle;
-        margin-right: 0;
     }
 </style>
 
@@ -563,6 +548,8 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
         $showSectionRncCount = $sectionHasRncQuestion && count($sectionRncUniqueLabels) == 1;
         $sectionRncCountLabel = $showSectionRncCount && $sectionRncUniqueLabels[0] !== '' ? $sectionRncUniqueLabels[0] : 'RNC';
         // end of @Nilesh@29052026
+
+        $showSectionScoreDetail = !empty($other_data->is_sectionwise_score_detail) && !empty($audit_data->section_score_display);
     ?>
         <div class="m-accordion__item">
             <div class="m-accordion__item-head <?= $sectionHeadCollapsedClass ?> <?= $sectionColorClass ?>" role="tab" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" onclick="scrollToOpenedHeader(this)" data-toggle="collapse"
@@ -570,10 +557,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                 <span class="m-accordion__item-title">
                     <?= $audit_data->fvf_section_name; ?>
                 </span>
-                <span class="m-accordion__item-mode section-score-mode">
-                    <?php if (!empty($other_data->is_sectionwise_score_detail) && !empty($audit_data->section_score_display)) { ?>
-                        <span class="section-score-detail-badge" title="Section obtained score"><?= htmlspecialchars($audit_data->section_score_display, ENT_QUOTES, 'UTF-8'); ?></span>
-                    <?php } ?>
+                <span class="m-accordion__item-mode">
                     <i class="la la-plus <?= $iconClass ?>"></i>
                 </span>
             </div>
@@ -588,7 +572,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                     $showRepeatButton = false;
                 }
                 // // @Nilesh@29052026## - Show NA and RNC count at section level
-                if ($showQuestionFlagCount && ($showSectionRncCount || $showSectionNaCount)) :
+                if (($showQuestionFlagCount && ($showSectionRncCount || $showSectionNaCount)) || $showSectionScoreDetail) :
                 ?>
                     <div class="section-count-actions">
                         <?php if ($showSectionRncCount) : ?>
@@ -600,6 +584,12 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                             <button type="button" class="section-count-btn section-count-na">
                                 <?= htmlspecialchars($sectionNaCountLabel, ENT_QUOTES, 'UTF-8'); ?><span class="section-count-number"><?= $sectionNaCount; ?></span>
                             </button>
+                        <?php endif; ?>
+                        <?php if ($showSectionScoreDetail) : ?>
+                            <span class="section-count-btn section-count-score" title="Section obtained score">
+                                <span class="section-count-score-label">Score :</span>
+                                <?= htmlspecialchars($audit_data->section_score_display, ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
                         <?php endif; ?>
                     </div>
                 <?php
