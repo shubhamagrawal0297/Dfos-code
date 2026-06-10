@@ -69,14 +69,24 @@ $this->load->view("layout/header");
         color: #fff !important;
     }
 
-    .bg-img{
-        background-repeat: no-repeat;
-        background-size: contain;
-        background-position: center;
-        /* aspect-ratio: 16 / 9; */
+    .highlight-card img {
+        display: block;
+        width: 100%;
+        height: auto;
     }
-    .grid-div{
-        min-height: 175px;
+
+    .dashboard-highlights-section {
+        margin-bottom: 12px;
+    }
+
+    .dashboard-insights-section {
+        margin-top: 0;
+    }
+
+    @media (min-width: 1024px) {
+        .dashboard-highlights-section {
+            margin-bottom: 20px;
+        }
     }
 
 
@@ -115,10 +125,10 @@ $this->load->view("layout/header");
             if($highlights)
             {
             ?>
-            <div class="py-[7px] lg:py-[8px]">
+            <div class="dashboard-highlights-section">
                 <?php $count = count($highlights); 
                 ?>
-                <div class="grid-div grid gap-4 <?= $count == 1 ? 'grid-cols-1' : ($count == 2 ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3 xl:grid-cols-3') ?>">
+                <div class="grid gap-4 <?= $count == 1 ? 'grid-cols-1' : ($count == 2 ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3 xl:grid-cols-3') ?>">
                     <?php foreach($highlights as $item): ?>
                         <?php
                         $backgroundImage = site_url(IMAGES_UPLOAD_DISPLAY_PATH."dashboard_highlights/".$item->background_image);  
@@ -127,18 +137,20 @@ $this->load->view("layout/header");
                         $buttonUrl = $item->button_url; 
                         $textColor = $item->text_color; 
                         ?>
-                        <div class="bg-white p-4 shadow rounded flex flex-col justify-between bg-img" style="background-image: url('<?= $backgroundImage ?>');">
-                            <!-- your item content -->
-                            <h3 class="font-extrabold" style="color:<?= $textColor ?> !important"><?= $item->title ?></h3>
-                            <p style="color:<?= $textColor ?> !important"><?= $item->description ?></p>
-                            <?php
-                            if($buttonEnabled)
-                            {
-                                ?>
-                                <a target="_blank" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
+                        <div class="relative overflow-hidden rounded shadow highlight-card">
+                            <img src="<?= $backgroundImage ?>" alt="<?= htmlspecialchars($item->title, ENT_QUOTES, 'UTF-8') ?>">
+                            <div class="absolute inset-0 flex flex-col justify-between p-4">
+                                <h3 class="font-extrabold" style="color:<?= $textColor ?> !important"><?= $item->title ?></h3>
+                                <p style="color:<?= $textColor ?> !important"><?= $item->description ?></p>
                                 <?php
-                            }
-                            ?>
+                                if($buttonEnabled)
+                                {
+                                    ?>
+                                    <a target="_blank" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
+                                    <?php
+                                }
+                                ?>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -147,7 +159,7 @@ $this->load->view("layout/header");
             }
             ?>
             <!-- Factory Insights -->
-            <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[5px] py-[7px] lg:py-[15px]">
+            <div class="bg-white w-full rounded-[5px] dashboard-insights-section <?= empty($highlights) ? 'mt-[10px] lg:mt-[5px]' : '' ?> py-[7px] lg:py-[15px]">
                 <div class="">
                     <div class="flex items-center justify-between w-full ">
                         <!-- LEFT: Insights -->

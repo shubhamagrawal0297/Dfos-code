@@ -22,7 +22,7 @@ $this->load->view("layout/flash_messages"); ?>
                     foreach($dynamicLabel as $key => $value): ?>
                 <tr>
                     <input type="hidden" name="id[]" value="<?=$value->id;?>">
-                    <td><?=$value->label_name;?><?=(strpos($value->label_slug, 'pdf_') !== false)?' (PDF)':''?></td>
+                    <td><?=$value->label_name;?><?=(strpos($value->label_slug, 'pdf_') !== false)?' (PDF)':''?><?=($value->label_slug === 'main_form_answer')?' (For Filter Popup)':''?></td>
                     <td>
                         <input type="text" class="form-control m-input" name="web_name[<?=$value->id;?>]" value="<?=($value->web_name !== NULL) ? $value->web_name : $value->label_name;?>">
                     </td>

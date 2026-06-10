@@ -73,11 +73,12 @@ if(isset($call_from) && $call_from == "audit_screen")
 {
     $autoOpen = false;
 }
+$useActivityDetailUi = (isset($page_screen) && $page_screen === 'audit_detail');
 
 if (!empty($main_form)) {
 ?>
     <div class="m-accordion__item lineno-78 main_form_accordian">
-        <?php if(isset($showExpandIcon) && $showExpandIcon){ ?>
+        <?php if(isset($showExpandIcon) && $showExpandIcon && !$useActivityDetailUi){ ?>
         <div style="position:absolute; margin-top:15px; right:80px; top:12px;">
             <div class="btn btn-default expandAll expCollbtn" style="background-color:#F8FAFC">
                 <text>Expand All</text>
@@ -93,13 +94,20 @@ if (!empty($main_form)) {
             onclick="getFormData(<?= $main_form->fvf_main_form_id; ?>,<?= $main_form->lastAuditData->fvf_main_audit_id ?>)">
             <span class="m-accordion__item-title detail-success">
                 <h4><?= $main_form->fvf_main_form_name; ?></h4>
-                <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                    <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $main_form->lastAuditData->audited_by ?><br>
-                <?php } ?>
-                <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                    <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($main_form->lastAuditData->created_at))->format('d F, Y | h:i a') ?>
-                    <br>
-                <?php }
+                <?php if (isset($dynamic_labels->submitted_by_details)) {
+                    $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                        'icon' => 'user',
+                        'label' => $dynamic_labels->submitted_by_details,
+                        'value' => $main_form->lastAuditData->audited_by,
+                    ]);
+                } ?>
+                <?php if (isset($dynamic_labels->audit_date_details)) {
+                    $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                        'icon' => 'calendar',
+                        'label' => $dynamic_labels->audit_date_details,
+                        'value' => (new DateTime($main_form->lastAuditData->created_at))->format('d F, Y | h:i a'),
+                    ]);
+                }
                 ?>
             </span>
             <?php
@@ -111,25 +119,40 @@ if (!empty($main_form)) {
             <?php
             }
             ?>
-            <span class="m-accordion__item-mode">
-                <?php
-                if (isset($ncFormObject) && $ncFormObject && $ncFormObject->is_allow_multiple_audit && $screen == "task_to_me" && isset($showPlusSignForMF) && $showPlusSignForMF) {
-                    //@mitesh@11122024 - To show plus icon innfront of colsureform in case of multiple allow
-                    $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $ncFormObject->nc_form_id . '?nc_id=' . $ncFormObject->nc_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $ncAuditId . "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
-                ?>
+            <?php
+            if (isset($ncFormObject) && $ncFormObject && $ncFormObject->is_allow_multiple_audit && $screen == "task_to_me" && isset($showPlusSignForMF) && $showPlusSignForMF) {
+                //@mitesh@11122024 - To show plus icon innfront of colsureform in case of multiple allow
+                $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $ncFormObject->nc_form_id . '?nc_id=' . $ncFormObject->nc_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $ncAuditId . "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+            ?>
+                <span class="m-accordion__item-mode">
                     <a title="Click here to open form" href="<?= $redirectUrl; ?>"><i class="fa fa-plus-circle no-expand" style="margin-top: 0px;margin-left: -87%;font-size: 30px;color: black;vertical-align: middle;padding-right:21px"></i></a>
-                <?php
-
-                }
-                ?>
+                </span>
+            <?php
+            }
+            ?>
+            <?php if(isset($showExpandIcon) && $showExpandIcon && $useActivityDetailUi){ ?>
+            <div class="activity-detail-head-end">
+                <div class="activity-detail-head-actions">
+                    <button type="button" class="btn btn-default expandAll expCollbtn" onclick="activityDetailExpCollBtnClick(event);">
+                        <span class="expCollbtn__label">Expand All</span>
+                        <i class="la la-plus" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <span class="activity-detail-chevron-wrap m-accordion__item-mode activity-detail-chevron-mode" aria-hidden="true">
+                    <i class="la la-plus"></i>
+                </span>
+            </div>
+            <?php } else { ?>
+            <span class="m-accordion__item-mode activity-detail-chevron-mode">
                 <i class="la la-plus" style="color:#575962"></i>
             </span>
+            <?php } ?>
         </div>
         <div class="m-accordion__item-body collapse"
             id="m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_<?= $main_form->lastAuditData->fvf_main_audit_id ?>_body"
-            class=" " role="tabpanel"
+            role="tabpanel"
             aria-labelledby="m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_head"
-            data-parent="#m_accordion_5" style="margin:10px;">
+            data-parent="#m_accordion_5">
             Loading ...
         </div>
     </div>
@@ -170,13 +193,20 @@ if (!empty($secondary_forms)) {
                     onclick="<?= $onclick ?>">
                     <span class="m-accordion__item-title <?= !$isHideSuccessBorder ? 'detail-success' : ''; ?>">
                         <h4><?= $secondary_form->fvf_main_form_name; ?></h4>
-                        <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                            <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $secondary_form->audited_by ?> <br>
-                        <?php } ?>
-                        <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                            <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($secondary_form->created_at))->format('d F, Y | h:i a') ?>
-                            <br>
-                        <?php } ?>
+                        <?php if (isset($dynamic_labels->submitted_by_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'user',
+                                'label' => $dynamic_labels->submitted_by_details,
+                                'value' => $secondary_form->audited_by,
+                            ]);
+                        } ?>
+                        <?php if (isset($dynamic_labels->audit_date_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'calendar',
+                                'label' => $dynamic_labels->audit_date_details,
+                                'value' => (new DateTime($secondary_form->created_at))->format('d F, Y | h:i a'),
+                            ]);
+                        } ?>
                     </span>
                     <?php
                     if ($secondary_form->activity_tabstatus_code) {
@@ -248,13 +278,20 @@ if (!empty($secondary_forms)) {
                     onclick="<?= $onclick ?>">
                     <span class="m-accordion__item-title <?= !$isHideSuccessBorder ? 'detail-success' : ''; ?>">
                         <h4><?= $secondary_form->fvf_main_form_name; ?></h4>
-                        <?php if (isset($dynamic_labels->submitted_by_details)) { ?>
-                            <strong><?= $dynamic_labels->submitted_by_details ?></strong> <?= $secondary_form->lastAuditData->audited_by ?> <br>
-                        <?php } ?>
-                        <?php if (isset($dynamic_labels->audit_date_details)) { ?>
-                            <strong><?= $dynamic_labels->audit_date_details ?></strong> <?= (new DateTime($secondary_form->lastAuditData->created_at))->format('d F, Y | h:i a') ?>
-                            <br>
-                        <?php } ?>
+                        <?php if (isset($dynamic_labels->submitted_by_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'user',
+                                'label' => $dynamic_labels->submitted_by_details,
+                                'value' => $secondary_form->lastAuditData->audited_by,
+                            ]);
+                        } ?>
+                        <?php if (isset($dynamic_labels->audit_date_details)) {
+                            $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                'icon' => 'calendar',
+                                'label' => $dynamic_labels->audit_date_details,
+                                'value' => (new DateTime($secondary_form->lastAuditData->created_at))->format('d F, Y | h:i a'),
+                            ]);
+                        } ?>
                     </span>
                     <?php
                     if ($secondary_form->activity_tabstatus_code) {
@@ -369,11 +406,13 @@ if (!empty($secondary_forms)) {
     ?>
     //start@mitesh@08052025#DefaultFirstSectionOpen
     document.addEventListener('DOMContentLoaded', function() {
-        const firstMainAccordionHead = document.querySelector('.m-accordion__item .m-accordion__item-head');
+        const firstMainAccordionHead = document.querySelector('.main_form_accordian > .m-accordion__item-head');
 
         if (firstMainAccordionHead) {
-            // Click to open the first accordion item
             firstMainAccordionHead.click();
+        }
+        if (typeof activityDetailUpdateExpCollBtnVisibility === 'function') {
+            setTimeout(activityDetailUpdateExpCollBtnVisibility, 400);
         }
     });
     //end@mitesh@08052025#DefaultFirstSectionOpen
@@ -411,16 +450,29 @@ if (!empty($secondary_forms)) {
                         xhr.abort();
                         return;
                     }
-                    $('#m_accordion_5_item_' + form_id + '_' + audit_id + '_body').html(data);
+                    var $loadedBody = $('#m_accordion_5_item_' + form_id + '_' + audit_id + '_body');
+                    $loadedBody.html(data);
+                    if (typeof activityDetailFixSectionCollapseMarkup === 'function') {
+                        activityDetailFixSectionCollapseMarkup($loadedBody);
+                    }
                     
                     //start@mitesh@08052025#DefaultFirstSectionOpen
-                    const firstMainAccordionItem = $('#m_accordion_5_item_' + form_id + '_' + audit_id + '_body').closest('.m-accordion__item');
-                    const firstNestedAccordionHead = firstMainAccordionItem.find('.m-accordion__item-body .m-accordion .m-accordion__item-head').first();
-
-                    if (firstNestedAccordionHead.length) {
-                        firstNestedAccordionHead.click();
+                    <?php if ($useActivityDetailUi) { ?>
+                    if (typeof activityDetailOpenFirstSectionOnly === 'function') {
+                        activityDetailOpenFirstSectionOnly($loadedBody);
                     }
+                    <?php } else { ?>
+                    const firstMainAccordionItem = $loadedBody.closest('.m-accordion__item');
+                    const firstNestedAccordionHead = firstMainAccordionItem.find('#m_accordion_6 > .m-accordion__item > .m-accordion__item-head').first();
+
+                    if (firstNestedAccordionHead.length && firstNestedAccordionHead.hasClass('collapsed')) {
+                        firstNestedAccordionHead.trigger('click');
+                    }
+                    <?php } ?>
                     //end@mitesh@08052025#DefaultFirstSectionOpen
+                    if (typeof activityDetailUpdateExpCollBtnVisibility === 'function') {
+                        setTimeout(activityDetailUpdateExpCollBtnVisibility, 350);
+                    }
                 }
             });
         }

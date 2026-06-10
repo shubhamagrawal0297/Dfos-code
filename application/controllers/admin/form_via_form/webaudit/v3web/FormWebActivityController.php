@@ -51,7 +51,8 @@ class FormWebActivityController extends CI_Controller{
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
         }
         //vipin@11Apr2024
@@ -143,7 +144,11 @@ class FormWebActivityController extends CI_Controller{
         $activity_type = $this->input->post('activity_type');
         $filter = json_encode($this->input->post('filter'));
         $filter = $filter && $filter !="null" ? $filter : '';
+        $general_search = trim((string) $this->input->post('general_search'));
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
+        if ($general_search !== '') {
+            $post_data['general_search'] = $general_search;
+        }
         $tableView = $this->input->post('tableView');
 
         //@kiran@18022026 - Page showing json content while back press

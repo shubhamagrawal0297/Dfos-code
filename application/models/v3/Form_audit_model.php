@@ -532,8 +532,9 @@ class Form_audit_model extends CI_Model
             $this->db->where("a.is_secondary_audit", 0);
         }
 
-        /* Apply Advanced Filter */
-        $this->applyActivityAdvancedFilter($arg->filter_json);
+        /* Apply modal filter + optional listing general_search (independent params) */
+        $general_search = isset($arg->general_search) ? trim((string) $arg->general_search) : '';
+        $this->applyActivityAdvancedFilter($arg->filter_json, $arg->activity_type, $general_search, $arg->module_id);
 
         $this->db->order_by("a.created_at", "desc");
 
@@ -549,21 +550,52 @@ class Form_audit_model extends CI_Model
 
         return $res->result();
     }
-    function applyActivityAdvancedFilter($filter_json)
+    function applyActivityAdvancedFilter($filter_json, $activity_type = null, $general_search = '', $module_id = 0)
     {
-        if (!$filter_json) return;
+        $filter_json_ex = ($filter_json && ($filter_json = json_decode($filter_json))) ? $filter_json : null;
+        $general_search = trim((string) $general_search);
+        $hasGeneralSearch = ($general_search !== '');
 
-        $filter_json_ex = json_decode($filter_json);
-        if (!$filter_json_ex) return;
+        if (!$filter_json_ex && !$hasGeneralSearch) {
+            return;
+        }
 
-        /* ✅ Workflow Status Filter */
-        if (!empty($filter_json_ex->filter_status) 
+        /* Listing-page general search (independent from modal filter fields) */
+        if ($hasGeneralSearch) {
+            $this->applyActivityGeneralSearch($general_search, $module_id, $activity_type);
+        }
+
+        if (!$filter_json_ex) {
+            return;
+        }
+
+        /* ✅ Workflow Status Filter — not applied on draft list (activity_type 2) */
+        if ((int)$activity_type !== 2
+            && !empty($filter_json_ex->filter_status)
             && $filter_json_ex->filter_status != 4) {
 
             $this->db->having(
-                'audit_workflow_status', 
+                'audit_workflow_status',
                 (int)$filter_json_ex->filter_status
             );
+        }
+
+        /* Audit date filter — form_via_form_main_audits.created_at */
+        if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+            $fromDate = date('Y-m-d', strtotime($filter_json_ex->audit_from_date));
+            $toDate = date('Y-m-d', strtotime($filter_json_ex->audit_to_date));
+            if ($fromDate > $toDate) {
+                $tmp = $fromDate;
+                $fromDate = $toDate;
+                $toDate = $tmp;
+            }
+            $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'", null, false);
+        } elseif (!empty($filter_json_ex->audit_from_date)) {
+            $fromDate = date('Y-m-d', strtotime($filter_json_ex->audit_from_date));
+            $this->db->where("DATE(a.created_at) >= '{$fromDate}'", null, false);
+        } elseif (!empty($filter_json_ex->audit_to_date)) {
+            $toDate = date('Y-m-d', strtotime($filter_json_ex->audit_to_date));
+            $this->db->where("DATE(a.created_at) <= '{$toDate}'", null, false);
         }
 
         /* Other Filters */
@@ -586,53 +618,271 @@ class Form_audit_model extends CI_Model
         if (!$hasFilter) return;
 
         $this->db->group_start();
+        $filterOrStarted = false;
 
         if (!empty($filter_json_ex->checksheet_name)) {
-            $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
-            $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+            if (!$filterOrStarted) {
+                $this->db->group_start();
+                $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
+                $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+                $this->db->group_end();
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_group_start();
+                $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
+                $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+                $this->db->group_end();
+            }
         }
 
         if (!empty($filter_json_ex->ticket_no)) {
-            $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+            if (!$filterOrStarted) {
+                $this->db->where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+            }
         }
 
         if (!empty($filter_json_ex->auditor_name)) {
-            $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
+            if (!$filterOrStarted) {
+                $this->db->like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name, 'both', false);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
+            }
         }
 
         if (!empty($filter_json_ex->resource_name)) {
-            $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
+            if (!$filterOrStarted) {
+                $this->db->like('la.location_name', $filter_json_ex->resource_name);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
+            }
         }
 
         if (!empty($filter_json_ex->unique_no)) {
-            $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
+            if (!$filterOrStarted) {
+                $this->db->like('a.form_unique_number', $filter_json_ex->unique_no);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
+            }
         }
 
         if (!empty($filter_json_ex->main_answer)) :
             $search = $this->db->escape_like_str($filter_json_ex->main_answer);
-            $this->db->group_start();
-                /* ✅ Main Audit Answers */
-                $this->db->where("EXISTS (
-                    SELECT 1 
-                    FROM form_via_form_main_audit_answers ans
-                    WHERE ans.deleted_at = 0
-                    AND ans.answer LIKE '%{$search}%'
-                    AND FIND_IN_SET(ans.fvf_main_field_id, f.fvf_form_main_question)
-                    AND ans.fvf_main_audit_id = a.fvf_main_audit_id
-                )", NULL, FALSE);
-                /* ✅ Secondary Audit Answers */
-                $this->db->or_where("EXISTS (
-                    SELECT 1 
-                    FROM form_via_form_main_audit_answers ans2
-                    WHERE ans2.deleted_at = 0
-                    AND ans2.answer LIKE '%{$search}%'
-                    AND FIND_IN_SET(ans2.fvf_main_field_id, f.fvf_form_main_question)
-                    AND ans2.linked_mainaudit_id = a.fvf_main_audit_id
-                )", NULL, FALSE);
-            $this->db->group_end();
+            $questionMatch = $this->activityFilterCsvIdMatchSql('f.fvf_form_main_question', 'ans.fvf_main_field_id');
+            $mainAnswerExists = "EXISTS (
+                SELECT 1
+                FROM form_via_form_main_audit_answers ans
+                WHERE (ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+                AND ans.answer LIKE '%{$search}%'
+                AND {$questionMatch}
+                AND (
+                    ans.fvf_main_audit_id = a.fvf_main_audit_id
+                    OR ans.linked_mainaudit_id = a.fvf_main_audit_id
+                )
+            )";
+            if (!$filterOrStarted) {
+                $this->db->where($mainAnswerExists, NULL, FALSE);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_where($mainAnswerExists, NULL, FALSE);
+            }
         endif;
 
         $this->db->group_end();
+    }
+
+    /**
+     * CSV field-id match helper (spaces in f.fvf_form_main_question break FIND_IN_SET).
+     */
+    private function activityFilterCsvIdMatchSql($csvColumn, $idColumn)
+    {
+        return "(
+            TRIM(IFNULL({$csvColumn}, '')) <> ''
+            AND CONCAT(',', REPLACE(REPLACE(IFNULL({$csvColumn}, ''), ' ', ''), ',,', ','), ',')
+                LIKE CONCAT('%,', {$idColumn}, ',%')
+        )";
+    }
+
+    /**
+     * Same answer filter as modal "Main Form Answer" — used in general search subqueries.
+     */
+    private function activityMainAnswerMatchSql($likeLiteral)
+    {
+        $questionMatch = $this->activityFilterCsvIdMatchSql('f_sub.fvf_form_main_question', 'ans.fvf_main_field_id');
+
+        return "(ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+            AND ans.answer LIKE {$likeLiteral}
+            AND {$questionMatch}";
+    }
+
+    /**
+     * SQL scope for general-search subqueries — mirrors auditsListApi base audit filters.
+     */
+    private function activityGeneralSearchAuditScopeSql($alias, $moduleId, $activityType)
+    {
+        $moduleId = (int) $moduleId;
+        $activityType = (int) $activityType;
+        $parts = [
+            "{$alias}.module_id = {$moduleId}",
+            "({$alias}.deleted_at = 0 OR {$alias}.deleted_at = '0000-00-00 00:00:00')",
+            "{$alias}.nc_id IS NULL",
+            "{$alias}.is_secondary_audit = 0",
+        ];
+
+        if ($activityType === 2) {
+            $parts[] = "{$alias}.is_draft_save = 1";
+        } else {
+            $parts[] = "{$alias}.is_draft_save != 1";
+        }
+
+        return implode(' AND ', $parts);
+    }
+
+    /**
+     * SQL scope for general-search form joins — mirrors auditsListApi form filters.
+     */
+    private function activityGeneralSearchFormScopeSql($alias = 'f_sub')
+    {
+        return "{$alias}.deleted_at = 0 AND {$alias}.is_informationform = 0";
+    }
+
+    /**
+     * Resolve matching audit IDs for listing general search (module-scoped, separate branches).
+     */
+    private function resolveActivityGeneralSearchAuditIds($search, $moduleId, $activityType)
+    {
+        $search = trim((string) $search);
+        $moduleId = (int) $moduleId;
+        if ($search === '' || $moduleId <= 0) {
+            return [];
+        }
+
+        $escaped = $this->db->escape_like_str($search);
+        $likeLiteral = $this->db->escape('%' . $escaped . '%');
+        $auditScope = $this->activityGeneralSearchAuditScopeSql('a_sub', $moduleId, $activityType);
+        $formScope = $this->activityGeneralSearchFormScopeSql('f_sub');
+        $ids = [];
+
+        if (ctype_digit($search)) {
+            $ids[] = (int) $search;
+        }
+
+        $titleRows = $this->db->query("
+            SELECT a_sub.fvf_main_audit_id AS aid
+            FROM form_via_form_main_audits a_sub
+            INNER JOIN form_via_form_main_forms f_sub
+                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
+                AND {$formScope}
+            WHERE {$auditScope}
+            AND (
+                f_sub.fvf_main_form_name LIKE {$likeLiteral}
+                OR f_sub.checksheet_masking_name LIKE {$likeLiteral}
+            )
+        ")->result();
+        foreach ($titleRows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
+        }
+
+        $userRows = $this->db->query("
+            SELECT user_id
+            FROM users
+            WHERE CONCAT(firstname, ' ', lastname) LIKE {$likeLiteral}
+            LIMIT 500
+        ")->result();
+        if ($userRows) {
+            $userIds = array_values(array_unique(array_filter(array_map(function ($user) {
+                return (int) $user->user_id;
+            }, $userRows))));
+            if ($userIds) {
+                $auditorRows = $this->db->query("
+                    SELECT a_sub.fvf_main_audit_id AS aid
+                    FROM form_via_form_main_audits a_sub
+                    WHERE {$auditScope}
+                    AND a_sub.user_id IN (" . implode(',', $userIds) . ")
+                ")->result();
+                foreach ($auditorRows as $row) {
+                    if (!empty($row->aid)) {
+                        $ids[] = (int) $row->aid;
+                    }
+                }
+            }
+        }
+
+        $ids = array_merge(
+            $ids,
+            $this->collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, false),
+            $this->collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, true)
+        );
+
+        $ids = array_values(array_unique(array_filter($ids, function ($id) {
+            return (int) $id > 0;
+        })));
+
+        return $ids;
+    }
+
+    /**
+     * Card-answer matches for general search (main audit or linked secondary audit).
+     */
+    private function collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, $linkedOnly = false)
+    {
+        $questionMatch = $this->activityFilterCsvIdMatchSql('f_sub.fvf_form_main_question', 'ans.fvf_main_field_id');
+        if ($linkedOnly) {
+            $answerJoin = "ans.linked_mainaudit_id = a_sub.fvf_main_audit_id
+                AND ans.linked_mainaudit_id > 0";
+        } else {
+            $answerJoin = 'ans.fvf_main_audit_id = a_sub.fvf_main_audit_id';
+        }
+
+        $rows = $this->db->query("
+            SELECT DISTINCT a_sub.fvf_main_audit_id AS aid
+            FROM form_via_form_main_audits a_sub USE INDEX (idx_main_audit_module)
+            INNER JOIN form_via_form_main_forms f_sub
+                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
+                AND {$formScope}
+            INNER JOIN form_via_form_main_audit_answers ans
+                ON {$answerJoin}
+                AND (ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+                AND ans.answer LIKE {$likeLiteral}
+            WHERE {$auditScope}
+            AND {$questionMatch}
+        ")->result();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Listing-page general search — pre-resolve audit IDs within the current module/list scope.
+     */
+    private function applyActivityGeneralSearch($search, $moduleId = 0, $activityType = 1)
+    {
+        $ids = $this->resolveActivityGeneralSearchAuditIds($search, $moduleId, $activityType);
+        if (empty($ids)) {
+            $this->db->where('a.fvf_main_audit_id', 0);
+            return;
+        }
+
+        if (count($ids) > 2000) {
+            $idList = implode(',', $ids);
+            $this->db->where("a.fvf_main_audit_id IN ({$idList})", null, false);
+            return;
+        }
+
+        $this->db->where_in('a.fvf_main_audit_id', $ids);
     }
     //@kiran@17022026#activityworkflowfilter
 
@@ -1200,7 +1450,8 @@ class Form_audit_model extends CI_Model
         }
         //end
 
-        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name,"is_audit_question_flag_count" => $auditData->is_audit_question_flag_count, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at, "is_sectionwise_score_detail" => $auditData->is_sectionwise_score_detail ?? 0); // @maulik@27012025 ## is_allow_share_report //@kiran@03062026#sectionwisescoredetail
+        //@mitesh@09062026#RepeatSectionIssue - Added linked_mainaudit_id and is_secondary in other_data for correct repeat-section redirect URL on audit detail screen
+        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name,"is_audit_question_flag_count" => $auditData->is_audit_question_flag_count, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "linked_mainaudit_id" => $auditData->linked_mainaudit_id, "is_secondary" => $auditData->is_secondary, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at, "is_sectionwise_score_detail" => $auditData->is_sectionwise_score_detail ?? 0); // @maulik@27012025 ## is_allow_share_report //@kiran@03062026#sectionwisescoredetail
 
         return ['audit_detail' => $detailData, 'other_data' => $other_data];
     }
