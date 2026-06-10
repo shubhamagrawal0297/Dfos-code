@@ -18,87 +18,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 
 ?>
 <?php $this->load->view("layout/header");?>
-<style>
-    /* // @maulik@20122024 ## raise ticket ajax pagination */
-    .image-cell {
-        display: flex;
-        align-items: center;
-        max-width:300px!important;
-        overflow: scroll!important;
-    }
-    .dt-buttons {
-        margin-left: 5px;
-    }
-
-    .btn-success {
-        background-color: #5670F1 !important;
-        border-color: transparent !important;
-    }
-
-    /* 1. Base Setup */
-    .rating-wrapper {
-        display: flex;
-        flex-direction: row-reverse;
-        justify-content: flex-end;
-    }
-
-    .rating-wrapper input {
-        display: none;
-    }
-
-    .rating-wrapper label {
-        width: 40px;
-        height: 40px;
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ccc' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: 70%;
-        transition: .3s;
-        cursor: pointer;
-    }
-
-    /* 2. Persistent Selection (Stays gold if checked) */
-    .rating-wrapper input:checked ~ label {
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-    }
-
-    /* 3. Hover Effect - ONLY IF NOT READONLY */
-    /* This prevents the "gold flash" on mouseover in view mode */
-    .rating-wrapper:not(.readonly) label:hover,
-    .rating-wrapper:not(.readonly) label:hover ~ label {
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffc107' d='M50 2.5l12.9 39.5h41.5L70.9 66.2 83.8 105.7 50 81.2l-33.8 24.5 12.9-39.5L2.6 42h41.5z'/%3E%3C/svg%3E");
-    }
-
-    /* 4. View Mode (Readonly) Adjustments */
-    .rating-wrapper.readonly label {
-        cursor: default !important;
-        pointer-events: none; /* This kills ALL mouse interactions (hover/click) */
-    }
-    /* @Nilesh@16042026##radio button design */
-    /* Increase the scale of the radio button */
-        .big-radio {
-            width: 20px;
-            height: 20px;
-            cursor: pointer;
-            vertical-align: middle;
-            margin-top: 0px !important; /* Fix for Bootstrap alignment */
-        }
-
-        /* Adjust the label to align with the bigger button */
-        .form-check-label {
-            font-size: 1.1rem; /* Make text slightly bigger to match */
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
-
-        /* Optional: Change color when selected (Bootstrap primary color) */
-        .big-radio:checked {
-            background-color: #007bff;
-            border-color: #007bff;
-        }
-    /* @end@Nilesh */
-</style>
+<?php $this->load->view('raise_ticket/service_ticket_css'); ?>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -117,162 +37,233 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 </div>
 <!-- end -->
 <div class="m-content">
+
     <!-- @Nilesh New Ui desgin start -->
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text">Raise Ticket</h3>
-                </div>
+    <div class="support-ticket-system">
+        <div class="support-banner">
+            <div class="support-banner-content">
+                <h1>How can we help?</h1>
+                <p>Our support team is ready to assist you. Fill out the form below and we'll get started on your request right away.</p>
+            </div>
+            <div class="support-banner-graphic-wrapper d-none d-md-block">
+                <svg class="support-banner-graphic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M16 32 C16 16, 48 16, 48 32" stroke-linecap="round"/>
+                    <rect x="12" y="28" width="8" height="12" rx="4" fill="currentColor" opacity="0.2"/>
+                    <rect x="12" y="28" width="8" height="12" rx="4" stroke="currentColor"/>
+                    <rect x="44" y="28" width="8" height="12" rx="4" fill="currentColor" opacity="0.2"/>
+                    <rect x="44" y="28" width="8" height="12" rx="4" stroke="currentColor"/>
+                    <path d="M48 36 L52 42 L48 44" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="32" cy="34" r="12" stroke="currentColor"/>
+                    <path d="M22 28 C26 22, 38 22, 42 28" stroke-linecap="round"/>
+                </svg>
             </div>
         </div>
+
         <?php $this->load->view("layout/flash_messages"); ?>
-        <div class="m-portlet__body">
-            <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
-                <div class="m-portlet__body">
-                    <div class="row">
-                        <?php if(in_array($user_role,array(7))) : ?>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label class="form-label">On Behalf of:</label>
-                                    <div class="radio-group ml-4 mt-2">
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input big-radio" type="radio" name="onbehalf" id="self" value="self" checked  >
-                                            <label class="form-check-label pl-2 font-weight-bold" for="self">Self</label>
+
+        <form class="m-form" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id="ticketForm">
+            <div class="support-grid">
+                <!-- Left side: Form -->
+                <div class="support-left-col">
+                    <!-- Ticket Information Card -->
+                    <div class="support-card">
+                        <div class="support-card-header">
+                            <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <h3>Ticket Information</h3>
+                        </div>
+                        <div class="support-card-body">
+                            <div class="support-form-row">
+                                <?php if(in_array($user_role,array(7))) : ?>
+                                    <div class="support-form-group">
+                                        <label class="support-label">On Behalf of:</label>
+                                        <div class="support-radio-group">
+                                            <label class="support-radio-label" for="self">
+                                                <input class="support-radio-input" type="radio" name="onbehalf" id="self" value="self" checked>
+                                                Self
+                                            </label>
+                                            <label class="support-radio-label" for="other">
+                                                <input class="support-radio-input" type="radio" name="onbehalf" id="other" value="other">
+                                                Other
+                                            </label>
                                         </div>
-                                        <div class="form-check form-check-inline ml-4">
-                                            <input class="form-check-input big-radio" type="radio" name="onbehalf" id="other" value="other">
-                                            <label class="form-check-label pl-2 font-weight-bold" for="other">Other</label>
+                                    </div>
+                                    <div class="support-form-group optionUserSelect" style="display:none;" >
+                                        <label class="support-label">Name<span class="support-required">*</span></label>
+                                        <input type="hidden" name="username" value="">
+                                        <select class="support-select" id="user_id" name="user_id" style="width: 100%;">
+                                            <option value="">Select User</option>    
+                                            <?php foreach ($user_list as $value) { ?>
+                                            <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
+                                            <?php } ?>                                        
+                                        </select>
+                                    </div>
+                                <?php endif; ?>
+
+                                <div class="support-form-group userNameSelected" style="display:block;" >
+                                    <label class="support-label">Name<span class="support-required">*</span></label>
+                                    <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
+                                </div>
+
+                                <div class="support-form-group">
+                                    <label class="support-label">Contact Number</label>
+                                    <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
+                                    <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
+                                </div>
+
+                                <div class="support-form-group">
+                                    <input type="hidden" name="module_name">
+                                    <input type="hidden" name="module_type">
+                                    <label class="support-label">Module Name<span class="support-required">*</span></label>
+                                    <select class="support-select" id="sel1" name="module_id" required >
+                                        <option value="">Select Module</option>    
+                                        <?php foreach ($module_list as $value) { ?>
+                                        <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
+                                        <?php } ?>                                        
+                                        <option value="0">Others</option>
+                                    </select>
+                                </div>
+
+                                <div class="support-form-group full-width">
+                                    <label class="support-label">Subject<span class="support-required">*</span></label>
+                                    <input type="text" name="subject" required class="support-input" placeholder="What's the issue about?" >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Issue Description Card -->
+                    <div class="support-card">
+                        <div class="support-card-header">
+                            <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <h3>Issue Description</h3>
+                        </div>
+                        <div class="support-card-body">
+                            <div class="support-form-group">
+                                <label class="support-label">Describe the problem in detail<span class="support-required">*</span></label>
+                                <textarea name="description" class="support-textarea" required placeholder="Include steps to reproduce, error messages, and any other relevant details..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Severity & Attachments Grid -->
+                    <div class="support-form-row">
+                        <!-- Severity Card -->
+                        <div class="support-card" style="margin-bottom:0;">
+                            <div class="support-card-header">
+                                <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <h3>Severity</h3>
+                            </div>
+                            <div class="support-card-body">
+                                <div class="support-form-group" style="margin-bottom:16px;">
+                                    <label class="support-label">Category<span class="support-required">*</span></label>
+                                    <select class="support-select" id="category_id" name="category_id" required style="width: 100%;">  
+                                        <option value="">Select category</option>
+                                        <?php foreach($severity_category as $value){ ?>
+                                            <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_name;?>" ><?=$value->category_name?></option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="support-form-group">
+                                    <label class="support-label">Severity Level</label>
+                                    <input type="text" name="severity" id="severity_input" class="support-input" placeholder="Severity" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Attachments Card -->
+                        <div class="support-card" style="margin-bottom:0;">
+                            <div class="support-card-header">
+                                <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                </svg>
+                                <h3>Attachments</h3>
+                            </div>
+                            <div class="support-card-body">
+                                <div class="support-form-group">
+                                    <div class="custom-file-upload">
+                                        <label for="imgInp" class="support-upload-zone">
+                                            <div class="support-upload-icon-wrapper">
+                                                <svg class="support-upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                                </svg>
+                                            </div>
+                                            <div class="support-upload-text">Drag & drop or <span class="support-upload-browse">browse</span></div>
+                                            <div class="support-upload-note">Support png, jpeg, gif files</div>
+                                        </label>
+                                        <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg" multiple style="display: none;" id="imgInp">
+                                        <div id="file-list-preview" class="d-flex flex-wrap mt-2">
+                                            <img id="blah" src="#" width="100PX" alt="" style="display:none;" />
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 optionUserSelect" style="display:none;" >
-                                <div class="form-group">
-                                    <label for="example-text-input" class="form-label">
-                                        Name<span id="alert">*</span>
-                                    </label>
-                                    <input type="hidden" name="username" class="form-control m-input" value="">
-                                    <select class="form-control m-input" id="user_id" name="user_id" style="width: 100%;">
-                                        <option value="">Select User</option>    
-                                        <?php foreach ($user_list as $value) { ?>
-                                        <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
-                                        <?php } ?>                                        
-                                    </select>
-                                </div>
-                            </div>
-                        <?php endif; ?>
-                        <div class="col-md-4 userNameSelected" style="display:block;" >
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Name<span id="alert">*</span>
-                                </label>
-                                <input required type="text" name="name" class="form-control m-input" value="<?= $username ?>" readonly> <!-- @maulik@30102024 - ## show logged in user name -->
-                            </div>
-                        </div>       
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Contact Number
-                                </label>
-                                <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()" placeholder="Contact Number">
-                                <div id="contactNoError" class="error"></div>
-                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <!-- //@mitesh@24102024 Add hidden values for mixpanel  -->
-                                <input type="hidden" name="module_name">
-                                <input type="hidden" name="module_type">
+                    </div>
 
-                                <label for="example-text-input" class="form-label">
-                                    Module Name<span id="alert">*</span>
-                                </label>
-                                <select class="form-control m-input" id="sel1" name="module_id" required >
-                                    <option value="">Select Module</option>    
-                                    <?php foreach ($module_list as $value) { ?>
-                                    <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
-                                    <?php } ?>                                        
-                                    <option value="0">Others</option>
-                                </select>
-                            </div>
+            </div>
+
+            <!-- Right side: Info Panels -->
+            <div class="support-right-col">
+                <!-- Live Support Hours -->
+                <!-- <div class="support-card">
+                    <div class="support-card-header">
+                        <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h3>Live Support Hours</h3>
+                    </div>
+                    <div class="support-card-body">
+                        <div class="hours-time">Mon - Fri: 9AM - 6PM EST</div>
+                        <div class="hours-status">
+                            <span class="status-dot"></span>
+                            Team is Online
                         </div>
-                        <!-- <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Severity<span id="alert">*</span>
-                                </label>
-                                <select class="form-control m-input" id="severity" name="severity" required >  
-                                    <option value="">Select Severity</option>
-                                    <option value="Critical">Critical</option>
-                                    <option value="High">High</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="Low">Low</option>
-                                </select>
-                            </div>
-                        </div> -->
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Category<span id="alert">*</span>
-                                </label>
-                                <select class="form-control m-input" id="category_id" name="category_id" required >  
-                                    <option value="">Select category</option>
-                                    <?php foreach($severity_category as $value){ ?>
-                                        <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_name;?>" ><?=$value->category_name?></option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Severity<span id="alert">*</span>
-                                </label>
-                                <input type="text" name="severity" id="severity_input" class="form-control m-input" placeholder="Severity" readonly>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Subject<span id="alert">*</span>
-                                </label>
-                                <input type="text" name="subject" required class="form-control m-input" placeholder="Subject" >
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Description<span id="alert">*</span>
-                                </label>
-                                <textarea name="description" class="form-control m-input" rows="3" required placeholder="Description"></textarea>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="example-text-input" class="form-label">
-                                    Image
-                                </label>
-                                <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control m-input" id="imgInp">
-                                <img id="blah" src="#" width="100PX" alt="" />
-                            </div>
+                    </div>
+                </div> -->
+
+                <!-- Resolution Timeline -->
+                <div class="support-card resolution-timeline-card">
+                    <div class="support-card-header">
+                        <h3>Resolution Timeline:</h3>
+                    </div>
+                    <div class="support-card-body">
+                        <!-- <h4 class="resolution-title">Resolution Timeline:</h4> -->
+                        <p class="resolution-intro">The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
+                        <ul class="resolution-list">
+                            <li><strong>Critical:</strong> 4 working hours</li>
+                            <li><strong>High:</strong> 16 working hours</li>
+                            <li><strong>Medium:</strong> 24 working hours</li>
+                            <li><strong>Low:</strong> 32 working hours</li>
+                        </ul>
+                        <p class="resolution-footer">Working hours: Monday to Saturday, 9:30 AM to 6:30 PM.</p>
+                    </div>
+                </div>
+
+                <!-- Specialists Banner -->
+                <div class="specialists-banner" style="background-image: url('<?= site_url(); ?>assets/image_used/support_specialists.png');">
+                    <div class="specialists-banner-text">
+                        Your request will be handled by specialists
+                    </div>
+                </div>
+
+                <!-- Actions Card -->
+                <div class="support-card" style="margin-top: 24px;">
+                    <div class="support-card-body" style="padding: 20px;">
+                        <div class="support-sidebar-actions">
+                            <button type="Submit" class="support-btn-primary" id="submitBtn">Submit</button>
+                            <button type="button" onclick="resetForm();" class="support-btn-secondary">Cancel</button>
                         </div>
                     </div>
                 </div>
-                <div class="m-portlet__foot m-portlet__foot--fit">
-                    <div class="m-form__actions">
-                        <div class="row">
-                            <div class="col-12 text-right">
-                                <button type="Submit" class="btn btn-success" id="submitBtn" >Submit</button>
-                                <button type="button" onclick="resetForm();" class="btn btn-secondary">Cancel</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
+            </div>
         </div>
+    </form>
     </div>
     <!-- end -->
 
@@ -1131,12 +1122,41 @@ function resetForm() {
             
             $('#view_reopen_images_container').html(imageHtml);
 
-            // 5. Open the Modal
             $('#viewReOpenModal').modal('show');
         } else {
             console.error("DataTables row data could not be found.");
         }
     });
 
-    
+    // Custom File Upload Preview and Interaction
+    $(document).ready(function() {
+        $('#imgInp').on('change', function() {
+            const previewContainer = $('#file-list-preview');
+            // Clear existing previews except the original hidden #blah if it's there
+            previewContainer.find('img:not(#blah)').remove();
+            
+            const files = this.files;
+            if (files && files.length > 0) {
+                $('.support-upload-text').html('Selected <span class="support-upload-browse">' + files.length + ' file(s)</span>');
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imgWrapper = $('<div>').addClass('position-relative m-1');
+                        const img = $('<img>')
+                            .attr('src', e.target.result)
+                            .addClass('img-thumbnail')
+                            .css({width: '70px', height: '70px', objectFit: 'cover'});
+                        
+                        imgWrapper.append(img);
+                        previewContainer.append(imgWrapper);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            } else {
+                $('.support-upload-text').html('Drag & drop or <span class="support-upload-browse">browse</span>');
+            }
+        });
+    });
 </script>
