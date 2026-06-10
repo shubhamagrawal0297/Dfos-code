@@ -6576,15 +6576,14 @@ class DashboardController extends CI_Controller
     //@mitesh@15112024#notificationCountViaAjax
     public function getNotificationCount()
     {
-        $count_url  = site_url() . "api/v3/formviaform/task-count?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&count_type=task_count";
-        $count_data = $this->Sitefunction->callAPI("GET", $count_url, "", $this->Authorization);
-
         $count = 0;
-        if ($count_data) {
-            if ($count_data->pending_task > 99) {
-                $count =  "99+";
-            } else {
-                $count = $count_data->pending_task;
+        if (!empty($this->module_id)) {
+            $this->load->model('v3/Form_task_model');
+            $pending_task = $this->Form_task_model->resolveSidebarPendingTaskCount($this->user_id, $this->module_id);
+            if ($pending_task > 99) {
+                $count = "99+";
+            } elseif ($pending_task > 0) {
+                $count = $pending_task;
             }
         }
         echo $count;

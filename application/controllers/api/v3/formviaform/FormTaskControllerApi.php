@@ -1294,23 +1294,7 @@ class FormTaskControllerApi extends REST_Controller {
 
             $taskCount = "0";
             if($count_type == 'task_count'):
-                
-                $arg = (object) array("user_id"=>$user_id,"module_id"=>$module_id);
-
-                //@kiran@05092024#showsecondarycount
-                $checkNCaudiTab = $this->db->query("SELECT `nd`.`label_slug` FROM `new_dynamic_label` `nd` LEFT JOIN `new_dynamic_label_modulwise` `ndm` ON `ndm`.`dynamic_label_id` = `nd`.`id` AND `module_id` = {$module_id} WHERE (`ndm`.`module_id` = {$module_id} OR `ndm`.`module_id` IS NULL) AND `nd`.`label_type` = 2 AND (`ndm`.`is_column_display` = 1 OR `ndm`.`is_column_display` IS NULL OR `nd`.`is_on_off` =0) AND nd.label_slug = 'tab_nc_audit' ORDER BY `nd`.`created_at` DESC LIMIT 1")->row();
-                $is_ncaudit_tab = $checkNCaudiTab && $checkNCaudiTab->label_slug ? 1 : 0;
-                $arg->is_ncaudit_tab = $is_ncaudit_tab;
-                //End@kiran
-
-                $taskCount = $this->Form_task_model->getCountsApi($arg);
-
-                //@kiran@05092024#showsecondarycount - Feature - Task to me count be shown of secondary form in Side Bar
-                $arg = (object) array("user_id"=>$user_id,"module_id"=>$module_id);
-                $secondaryMainAuditCount = $this->Form_task_model->getSecondaryCountsApi($arg);
-                $taskCount = (string)((int)$taskCount + (int)$secondaryMainAuditCount);
-                //End@kiran
-
+                $taskCount = (string) $this->Form_task_model->resolveSidebarPendingTaskCount($user_id, $module_id);
             endif;
 
             $countData = (object)array(
