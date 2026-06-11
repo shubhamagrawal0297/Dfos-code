@@ -4371,7 +4371,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         var obtainedScore = getPreviewQuestionObtainedScore($meta);
         if (obtainedScore === null) {
-            return null;
+            obtainedScore = 0;
         }
 
         return { obtained: obtainedScore, max: maxScore };

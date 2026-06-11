@@ -171,10 +171,23 @@
                     }
                 }
 
-                if($question_obtained_score !== null)
+                //@kiran@11062026#previewtotalscore - Max from all scorable questions; obtained only from filled numeric answers (same as audit form total score)
+                $skip_for_na = false;
+                if(isset($count_question->answer_object) && $count_question->answer_object)
                 {
-                    $section_score_obtained += $question_obtained_score;
+                    if(!empty($count_question->answer_object->is_na) || !empty($count_question->answer_object->is_not_audited))
+                    {
+                        $skip_for_na = true;
+                    }
+                }
+
+                if(!$skip_for_na)
+                {
                     $section_score_max += $question_max_score;
+                    if($question_obtained_score !== null)
+                    {
+                        $section_score_obtained += $question_obtained_score;
+                    }
 
                     $question_tag_id = isset($count_question->universal_tag_id) ? trim((string)$count_question->universal_tag_id) : '';
                     if($question_tag_id === '' && isset($count_question->universal_tag_question))
@@ -210,8 +223,11 @@
                         {
                             $section_grouped_tag_score[$question_tag_id]['tag_name'] = $question_tag_name;
                         }
-                        $section_grouped_tag_score[$question_tag_id]['obtained'] += $question_obtained_score;
                         $section_grouped_tag_score[$question_tag_id]['max'] += $question_max_score;
+                        if($question_obtained_score !== null)
+                        {
+                            $section_grouped_tag_score[$question_tag_id]['obtained'] += $question_obtained_score;
+                        }
                     }
                 }
             }
