@@ -517,27 +517,33 @@
 
 <!-- @bhavesh@01122025 - ## Predco redirection with quthentication token code -->
 <script>
-	// Example button click to trigger redirection with secure token
-	document.getElementById('redirectPredcoUrl').addEventListener('click', async function() {
-		// Fetch the secure token from your server.
-		const token = document.getElementById('authToken').value;
-		if (!token) {
-			alert('Authentication token is missing.');
-			return;
+	(function() {
+		var redirectPredcoBtn = document.getElementById('redirectPredcoUrl');
+		if (redirectPredcoBtn) {
+			redirectPredcoBtn.addEventListener('click', async function() {
+				const token = document.getElementById('authToken') ? document.getElementById('authToken').value : '';
+				if (!token) {
+					alert('Authentication token is missing.');
+					return;
+				}
+				var predcoForm = document.getElementById('clientRedirectPredcoForm');
+				if (predcoForm) {
+					predcoForm.submit();
+				}
+			});
 		}
-		// Submit form to open client URL in new tab
-		document.getElementById('clientRedirectPredcoForm').submit();
-	});
+	})();
 </script>
 <!-- end -->
 <!-- @bhavesh@01012026 - ## Dfos chat AI with quthentication token code -->
 <script>
-	// Example button click to trigger redirection with secure token
-	document.getElementById('redirectDfosChatAiUrl').addEventListener('click', async function(e) {
+	(function() {
+		var redirectChatBtn = document.getElementById('redirectDfosChatAiUrl');
+		if (!redirectChatBtn) return;
+		redirectChatBtn.addEventListener('click', async function(e) {
 		e.preventDefault();
 
-		// Fetch the secure token from your server.
-		const token = document.getElementById('authToken').value;
+		const token = document.getElementById('authToken') ? document.getElementById('authToken').value : '';
 		if (!token) {
 			alert('Authentication token is missing.');
 			return;
@@ -563,8 +569,11 @@
             return;
         }
 
-		// Submit form to open client URL in new tab
-		document.getElementById('clientRedirectDfosChat').submit();
+		var chatForm = document.getElementById('clientRedirectDfosChat');
+		if (chatForm) {
+			chatForm.submit();
+		}
 	});
+	})();
 </script>
 <!-- end -->

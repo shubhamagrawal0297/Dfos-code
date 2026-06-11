@@ -8,6 +8,9 @@ $is_secondary = !empty($other_data) ? $other_data->is_secondary : ''; #For secon
 $rererenceAnswerId = (isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : '';
 #Load CSS File
 $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
+if (!empty($is_detailbtn_form) && isset($reference_screen_name) && $reference_screen_name == 'secondary_form') {
+    $this->load->view("form_via_form/webaudit/activity/audit_embed_detail_styles");
+}
 
 $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id ? ($last_section_repeat_id + 1) : ($uniqueSectionCount + 1);
 $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && $other_data->is_audit_question_flag_count == 1;
@@ -191,7 +194,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                         <?php
                         if ($reference_screen_name == 'secondary_form' && $is_detailbtn_form) {
                         ?>
-                            <div class="col-md-12">
+                            <div class="col-md-12 audit-embed-detail-panel">
                                 <div class="row">
                                     <div class="col-lg-12 mt-4">
                                         <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5"

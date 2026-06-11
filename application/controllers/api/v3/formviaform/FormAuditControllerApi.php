@@ -202,6 +202,7 @@ class FormAuditControllerApi extends REST_Controller
             $activity_type = $this->input->post("activity_type");
             $is_totalaudit = $this->input->post("is_totalaudit");
             $filter_json = $this->input->post("filter_json"); //@kiran@28032024#activityadvancedfilter
+            $general_search = $this->input->post("general_search");
 
             $param_req = ['module_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, "POST");
@@ -219,7 +220,7 @@ class FormAuditControllerApi extends REST_Controller
             endif;
 
             $pagelimit = 10;
-            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version);
+            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "general_search" => $general_search ? trim($general_search) : '', "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version);
             $audits = $this->Form_audit_model->auditsListApi($arg);
             if (!$audits):
                 $response = [

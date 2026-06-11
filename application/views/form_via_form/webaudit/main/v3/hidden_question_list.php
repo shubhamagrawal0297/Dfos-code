@@ -1,18 +1,18 @@
-<div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= $value_op->fvf_main_field_option_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+<div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= isset($value_op) && $value_op ? $value_op->fvf_main_field_option_id : 0; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
     <hr>
     <?php 
     //@mitesh@06082025#RemoveQuestionWhichDontHaveAnyOptions - From Checkbox, Radio and Dropdown questions, if there are no options then don't show the question
     foreach ($option_questions as $key_oqqn => $value_opqn_qn) : $numberidqop = $key_oqqn + 1; 
     ?>
-        <div class="question-div mt-4">
+        <div class="question-div mt-4 submission-edit-hidden-q">
 
             <input type="hidden" name="opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_id; ?>">
             <input type="hidden" name="opt_question_name[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_name; ?>">
             <input type="hidden" name="answer_type[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->answer_type; ?>">
 
             <div class="question-name">
-                <label class="form-label" style="width: 100%;text-align: left;">
-                    <strong><?= $numberidqop; ?>:&nbsp;<?= $value_opqn_qn->opt_question_name; ?></strong>
+                <label class="form-label submission-edit-hidden-q__label" style="width: 100%;text-align: left;">
+                    <strong><?= $numberidqop; ?>: <?= $value_opqn_qn->opt_question_name; ?></strong>
                     <?php
                     //@mitesh@25052026#DateTimeManualChangesAndValidation
                     if ($value_opqn_qn->answer_type == "DateTime") {
@@ -32,7 +32,7 @@
                     ?>
                 </label>
             </div>
-            <div class="question-ans-options ml-3">
+            <div class="question-ans-options submission-edit-hidden-q__field ml-3">
                 <?php
                 $optQueAns = "";
                 $optQueId = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
@@ -319,8 +319,7 @@
 
             </div>
 
-            <div class="answer-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?> p-3">
-            </div>
+            <div class="answer-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?> submission-edit-hidden-q__children"></div>
         </div>
     <?php endforeach; ?>
 </div>
