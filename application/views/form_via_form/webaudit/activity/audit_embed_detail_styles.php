@@ -1228,6 +1228,64 @@
         margin-top: 12px;
         margin-bottom: 10px;
     }
+    .audit-embed-detail-panel .activity-detail-repeat-link {
+        display: inline-flex;
+        justify-content: flex-end;
+        margin-top: 0;
+        text-decoration: none;
+    }
+    .audit-embed-detail-panel .activity-detail-section-repeat {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        padding: 14px 0 4px;
+        margin-top: 4px;
+        border-top: 1px solid #E5E7EB;
+        clear: both;
+    }
+    .audit-embed-detail-panel .activity-detail-section-repeat .activity-detail-repeat-link {
+        margin-top: 0;
+    }
+    .audit-embed-detail-panel .activity-detail-repeat-link:hover {
+        text-decoration: none;
+    }
+    .audit-embed-detail-panel #m_accordion_6 .m-accordion__item-body > .col-md-12 > div:has(.edit_icon) .activity-detail-repeat-link {
+        position: absolute;
+        top: 12px;
+        right: 52px;
+        margin-top: 0;
+        z-index: 2;
+    }
+    .audit-embed-detail-panel .activity-detail-repeat-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid #A7F3D0 !important;
+        background: #ECFDF5 !important;
+        color: #047857 !important;
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        box-shadow: none;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .audit-embed-detail-panel .activity-detail-repeat-btn:hover {
+        background: #D1FAE5 !important;
+        border-color: #6EE7B7 !important;
+        color: #065F46 !important;
+    }
+    .audit-embed-detail-panel .activity-detail-repeat-btn i {
+        font-size: 12px;
+        line-height: 1;
+        color: #047857 !important;
+    }
+    .audit-embed-detail-panel .activity-detail-qna-actions .activity-detail-repeat-link {
+        margin-left: auto;
+    }
 
     /* Embed context overrides (formfields + audit screen) */
     .audit-embed-detail-panel {
@@ -1237,14 +1295,18 @@
     .audit-embed-detail-panel .main_form_accordian {
         border: 1px solid #E9EAEC !important;
     }
-    .audit-embed-detail-panel button,
+    .audit-embed-detail-panel button:not(.activity-detail-repeat-btn),
     .audit-embed-detail-panel .activity-detail-hidden-view-btn,
     .audit-embed-detail-panel a.btn,
-    .audit-embed-detail-panel .btn {
+    .audit-embed-detail-panel .btn:not(.activity-detail-repeat-btn) {
         pointer-events: auto !important;
         cursor: pointer !important;
         position: relative;
         z-index: 2;
+    }
+    .audit-embed-detail-panel .activity-detail-repeat-btn {
+        pointer-events: auto !important;
+        cursor: pointer !important;
     }
     .audit-embed-detail-panel .activity-detail-qna-actions {
         pointer-events: auto;
