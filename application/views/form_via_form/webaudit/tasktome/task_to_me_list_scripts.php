@@ -36,6 +36,14 @@
     var hasMoreData = <?= json_encode(!empty($is_more_data)) ?>;
     var xhr;
 
+    function _shimmerLoadingMessageHTML(message) {
+        return '<div class="col-12 shimmer-loading-message-col">'
+            + '<div class="shimmer-loading-message" role="status" aria-live="polite">'
+            +   '<span class="shimmer-loading-message__text">' + message + '</span>'
+            +   '<span class="shimmer-loading-message__dots" aria-hidden="true"><span></span><span></span><span></span></span>'
+            + '</div></div>';
+    }
+
     function _shimmerCardHTML() {
         return '<div class="col-md-6 shimmer-card-col">'
             + '<div class="shimmer-card">'
@@ -59,14 +67,17 @@
             + '</div></div>';
     }
 
-    function showShimmer(count) {
+    function showShimmer(count, message) {
         var html = '';
+        if (message) {
+            html += _shimmerLoadingMessageHTML(message);
+        }
         for (var i = 0; i < count; i++) { html += _shimmerCardHTML(); }
         document.querySelector(listRowSelector).insertAdjacentHTML('beforeend', html);
     }
 
     function removeShimmers() {
-        document.querySelectorAll('.shimmer-card-col').forEach(function(el) { el.remove(); });
+        document.querySelectorAll('.shimmer-card-col, .shimmer-loading-message-col').forEach(function(el) { el.remove(); });
     }
 
     function formList() {
@@ -81,7 +92,10 @@
         }
 
         isLoading = true;
-        showShimmer(offset == 0 ? 4 : 2);
+        showShimmer(
+            offset == 0 ? 4 : 2,
+            offset == 0 ? 'Loading records' : 'Loading more records'
+        );
 
         var formDataArray = $('#filter').serializeArray();
         var formDataObject = {};
@@ -95,9 +109,11 @@
 
         xhr = $.ajax({
             type: 'POST',
+            global: false,
             url: filterAjaxUrl,
             data: { offset: offset, filter: formDataObject, newUrl: newUrl },
             success: function(data) {
+                $("#loading_ajax").hide();
                 if (typeof makeFilterBtnActive === 'function') {
                     makeFilterBtnActive();
                 }
@@ -134,6 +150,7 @@
                 }
             },
             error: function() {
+                $("#loading_ajax").hide();
                 removeShimmers();
                 isLoading = false;
             }

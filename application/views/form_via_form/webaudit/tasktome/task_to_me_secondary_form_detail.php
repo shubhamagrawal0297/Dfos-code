@@ -4,6 +4,8 @@ $backUrl = get_ttm_previous_url_cookie();
 if (!$backUrl) {
     $backUrl = site_url().'admin/web/formviaform/tasktome/secondary-form-list';
 }
+$this->load->view('form_via_form/webaudit/activity/activity_detail_portlet_styles');
+$this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 ?>
 <style>
     .m-body .m-content.ttm-secondary-detail-page {
@@ -123,11 +125,6 @@ if (!$backUrl) {
         line-height: 1.2;
         white-space: nowrap;
     }
-    .ttm-secondary-detail-portlet #m_accordion_5 {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
     .ttm-secondary-detail-portlet .subFormBtn {
         display: block;
         width: 100%;
@@ -177,9 +174,9 @@ if (!$backUrl) {
     }
 </style>
 
-<div class="m-content ttm-secondary-detail-page">
-    <div class="m-portlet m-portlet--mobile ttm-secondary-detail-portlet">
-        <div class="m-portlet__head ttm-secondary-detail-head">
+<div class="m-content activity-detail-page-content ttm-secondary-detail-page">
+    <div class="m-portlet m-portlet--mobile activity-detail-portlet ttm-secondary-detail-portlet">
+        <div class="m-portlet__head activity-detail-head ttm-secondary-detail-head">
             <div class="m-portlet__head-caption">
                 <div class="ttm-secondary-detail-header">
                     <div class="ttm-secondary-detail-header__text">
@@ -193,7 +190,7 @@ if (!$backUrl) {
                 </div>
             </div>
         </div>
-        <div class="m-portlet__body ttm-secondary-detail-body">
+        <div class="m-portlet__body activity-detail-body ttm-secondary-detail-body">
             <?php if (!empty($secondary_dynamic_buttons)) : ?>
             <div class="ttm-secondary-detail-dynamic-actions">
             <div class="dynamic-buttons">
@@ -215,13 +212,18 @@ if (!$backUrl) {
             <?php endif; ?>
 
             <?php if ($filter_status != 1) { ?>
-            <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5" role="tablist">
-                <?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
-                    'main_form' => $main_form,
-                    'secondary_forms' => $secondaryFormList,
-                    'dynamic_labels' => $dynamic_labels,
-                    'page_screen' => 'task_to_me_secondary'
-                ]); ?>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5" role="tablist">
+                        <?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
+                            'main_form' => $main_form,
+                            'secondary_forms' => $secondaryFormList,
+                            'dynamic_labels' => $dynamic_labels,
+                            'page_screen' => 'task_to_me_secondary',
+                            'showExpandIcon' => true
+                        ]); ?>
+                    </div>
+                </div>
             </div>
             <?php } else {
                 foreach ($secondaryFormList as $value) {
@@ -305,6 +307,8 @@ if (!$backUrl) {
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_detail_portlet_scripts'); ?>
+<?php $this->load->view('layout/image_preview'); ?>
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/dynamic-variable.js"></script>
 <script>
     var dynamicVariables = {
@@ -324,3 +328,13 @@ if (!$backUrl) {
         });
     });
 </script>
+<?php if ($filter_status != 1 && !empty($main_form) && !empty($main_form->lastAuditData)) { ?>
+<script>
+    $(function() {
+        var $head = $('#m_accordion_5_item_<?= (int) $main_form->fvf_main_form_id; ?>_<?= (int) $main_form->lastAuditData->fvf_main_audit_id; ?>_head');
+        if ($head.length && $head.hasClass('collapsed')) {
+            $head.trigger('click');
+        }
+    });
+</script>
+<?php } ?>

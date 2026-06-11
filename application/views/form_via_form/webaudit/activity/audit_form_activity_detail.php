@@ -128,7 +128,10 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
 
 <?php
 $isAuditEmbedUi = (isset($call_from) && $call_from === 'audit_screen');
-$isAuditDetailUi = ((isset($page_screen) && $page_screen === 'audit_detail') || $isAuditEmbedUi);
+$isAuditDetailUi = (
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary'))
+    || $isAuditEmbedUi
+);
 if (!function_exists('activity_detail_question_label')) {
     function activity_detail_question_label($labelData)
     {

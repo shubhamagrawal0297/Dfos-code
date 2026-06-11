@@ -73,7 +73,10 @@ if(isset($call_from) && $call_from == "audit_screen")
 {
     $autoOpen = false;
 }
-$useActivityDetailUi = ((isset($page_screen) && $page_screen === 'audit_detail') || (isset($call_from) && $call_from === 'audit_screen'));
+$useActivityDetailUi = (
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary'))
+    || (isset($call_from) && $call_from === 'audit_screen')
+);
 
 if (!empty($main_form)) {
 ?>

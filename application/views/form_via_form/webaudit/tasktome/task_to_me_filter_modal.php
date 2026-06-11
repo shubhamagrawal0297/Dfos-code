@@ -727,7 +727,6 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			window.activityFilterAppliedViaPopup = false;
 			// Set value + notify Select2 to update its display
 			$("#filter [name='filter_status']").val($(this).data('value')).trigger('change');
-			$("#loading_ajax").show();
 			var activityType = (typeof activityListType !== 'undefined') ? activityListType : undefined;
 			searchFilter(activityType);
 		});

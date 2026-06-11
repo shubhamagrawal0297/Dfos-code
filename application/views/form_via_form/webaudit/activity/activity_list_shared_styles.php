@@ -1271,6 +1271,47 @@
     .sh-meta  { height: 34px; border-radius: 6px; }
     .sh-fixed { height: 72px; width: 140px; border-radius: 6px; flex-shrink: 0; }
     .sh-btn   { height: 32px; width: 78px; border-radius: 8px; }
+    .nc_list > .shimmer-loading-message-col,
+    .ttm-card-list > .shimmer-loading-message-col {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding-top: 6px;
+        padding-bottom: 2px;
+    }
+    .shimmer-loading-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid #E9EAEC;
+    }
+    .shimmer-loading-message__text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748B;
+        letter-spacing: 0.02em;
+    }
+    .shimmer-loading-message__dots {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+    }
+    .shimmer-loading-message__dots span {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #94A3B8;
+        animation: shimmer-loading-dot 1.2s ease-in-out infinite;
+    }
+    .shimmer-loading-message__dots span:nth-child(2) { animation-delay: 0.15s; }
+    .shimmer-loading-message__dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes shimmer-loading-dot {
+        0%, 80%, 100% { opacity: 0.35; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-2px); }
+    }
 
     /* ── Infinite-scroll sentinel ── */
     #scrollSentinel { height: 1px; }

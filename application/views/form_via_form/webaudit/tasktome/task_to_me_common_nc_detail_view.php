@@ -417,7 +417,10 @@
             #../NewAPICall - @mitesh@19092024
         }
 
-        if (isset($screen) && $screen == 'task_to_me') {
+        if (
+            isset($screen) && $screen == 'task_to_me'
+            && ($value->is_task_release_btn || $value->is_task_accept_btn || $value->is_task_submit)
+        ) {
             //@mitesh@25062024-Old view that to be shown on click of completed nc card
 ?>
     <div class="detailblock ttm-nc-submit-panel detail-<?= $value->task_status ?>">
