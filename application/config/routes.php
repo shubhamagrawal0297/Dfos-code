@@ -4049,4 +4049,8 @@ $route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProd
 // end
 // @Nilesh@02062026##-service ticket get api for bot
 $route['api/v4/service/ticket/get'] = "api/v4/OpenApiController/getServiceTicketDataForBot";
+// @Nilesh@04062026## - picl production data report
+$route['admin/production/data/report'] = 'admin/things_connect/ThingsConnectReportController/productionDataReport';
+$route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionDataReportFilter';
+// end
 ?>
