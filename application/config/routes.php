@@ -4053,4 +4053,7 @@ $route['api/v4/service/ticket/get'] = "api/v4/OpenApiController/getServiceTicket
 $route['admin/production/data/report'] = 'admin/things_connect/ThingsConnectReportController/productionDataReport';
 $route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionDataReportFilter';
 // end
+// @Nilesh@11062026##- service ticket history data get 
+$route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController/serviceTicketHistory';
+// end
 ?>
