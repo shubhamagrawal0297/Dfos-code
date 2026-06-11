@@ -127,7 +127,8 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
 </style>
 
 <?php
-$isAuditDetailUi = (isset($page_screen) && $page_screen === 'audit_detail');
+$isAuditEmbedUi = (isset($call_from) && $call_from === 'audit_screen');
+$isAuditDetailUi = ((isset($page_screen) && $page_screen === 'audit_detail') || $isAuditEmbedUi);
 if (!function_exists('activity_detail_question_label')) {
     function activity_detail_question_label($labelData)
     {
@@ -333,6 +334,16 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
     <div class="row detailblock<?= $isAuditDetailUi ? ' activity-detail-infra-panel' : '' ?>">
         <div class="<?= $isAuditDetailUi ? 'activity-detail-infra-grid' : 'row col-md-10' ?>">
             <?php foreach ($other_data->infra_object as $infra_key => $infra_value) { ?>
+                <?php
+                if ($isAuditDetailUi
+                    && (
+                        (!empty($labelData->submitted_by_details) && $infra_key === $labelData->submitted_by_details)
+                        || (!empty($labelData->audit_date_details) && $infra_key === $labelData->audit_date_details)
+                    )
+                ) {
+                    continue;
+                }
+                ?>
                 <?php if ($isAuditDetailUi) {
                     $iconType = activity_detail_infra_icon_type($infra_key);
                     $itemClass = activity_detail_infra_item_class($infra_key, $labelData);
@@ -1267,10 +1278,14 @@ $this->load->view("layout/image_preview");
         event.stopPropagation();
         var $panel = $("#optionaudit" + id);
         var $btn = $(event.currentTarget);
-        $panel.toggleClass('is-open');
-        var isOpen = $panel.hasClass('is-open');
-        $btn.toggleClass('is-expanded', isOpen);
-        $btn.find('.activity-detail-hidden-view-btn__label').text(isOpen ? 'View less' : 'View');
+        if ($panel.hasClass('activity-detail-hidden-answers-panel')) {
+            $panel.toggleClass('is-open');
+            var isOpen = $panel.hasClass('is-open');
+            $btn.toggleClass('is-expanded', isOpen);
+            $btn.find('.activity-detail-hidden-view-btn__label').text(isOpen ? 'View less' : 'View');
+        } else {
+            $panel.toggle();
+        }
         return false;
     }
 
