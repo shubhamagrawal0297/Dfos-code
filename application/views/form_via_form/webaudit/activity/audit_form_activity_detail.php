@@ -127,7 +127,8 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
 </style>
 
 <?php
-$isAuditDetailUi = (isset($page_screen) && $page_screen === 'audit_detail');
+$isAuditEmbedUi = (isset($call_from) && $call_from === 'audit_screen');
+$isAuditDetailUi = ((isset($page_screen) && $page_screen === 'audit_detail') || $isAuditEmbedUi);
 if (!function_exists('activity_detail_question_label')) {
     function activity_detail_question_label($labelData)
     {
@@ -1277,10 +1278,14 @@ $this->load->view("layout/image_preview");
         event.stopPropagation();
         var $panel = $("#optionaudit" + id);
         var $btn = $(event.currentTarget);
-        $panel.toggleClass('is-open');
-        var isOpen = $panel.hasClass('is-open');
-        $btn.toggleClass('is-expanded', isOpen);
-        $btn.find('.activity-detail-hidden-view-btn__label').text(isOpen ? 'View less' : 'View');
+        if ($panel.hasClass('activity-detail-hidden-answers-panel')) {
+            $panel.toggleClass('is-open');
+            var isOpen = $panel.hasClass('is-open');
+            $btn.toggleClass('is-expanded', isOpen);
+            $btn.find('.activity-detail-hidden-view-btn__label').text(isOpen ? 'View less' : 'View');
+        } else {
+            $panel.toggle();
+        }
         return false;
     }
 
