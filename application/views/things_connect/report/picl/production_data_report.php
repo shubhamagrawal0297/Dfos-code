@@ -166,6 +166,37 @@ $this->load->view("layout/image_preview");
             functionReportDrow();
         });
 
+        $(document).on('click', '.edit-row', function(e) {
+
+            e.preventDefault(); // Prevent immediate toggle
+            const row_id = $(this).attr('rel');
+            if (row_id) {
+
+                $.ajax({
+                    type: 'GET',
+                    url: '<?= site_url('admin/things_connect/ThingsConnectReportController/getProductionLossData'); ?>',
+                    data: {
+                        row_id: row_id,
+                    },
+                    success: function(response) {
+                        //console.log(response);
+                        if (response) {
+                            $(".loss_data_model_div").html(response);
+                            $("#editRowModal").modal('toggle');
+                            // $("#editRowModal").removeAttr('aria-hidden');
+                        } else {
+                            alert("Failed to load ticket details.");
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error: " + error);
+                    }
+                });
+            }
+                           
+            // $('#editRowModal').modal('show');
+        });
+
         function functionReportDrow(){
               var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
             var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
@@ -240,37 +271,6 @@ $this->load->view("layout/image_preview");
                         }
                     }
                 ],
-            });
-
-            $(document).on('click', '.edit-row', function(e) {
-
-                e.preventDefault(); // Prevent immediate toggle
-                const row_id = $(this).attr('rel');
-                if (row_id) {
-
-                    $.ajax({
-                        type: 'GET',
-                        url: '<?= site_url('admin/things_connect/ThingsConnectReportController/getProductionLossData'); ?>',
-                        data: {
-                            row_id: row_id,
-                        },
-                        success: function(response) {
-                            //console.log(response);
-                            if (response) {
-                                $(".loss_data_model_div").html(response);
-                                $("#editRowModal").modal('toggle');
-                                // $("#editRowModal").removeAttr('aria-hidden');
-                            } else {
-                                alert("Failed to load ticket details.");
-                            }
-                        },
-                        error: function(xhr, status, error) {
-                            console.error("AJAX Error: " + error);
-                        }
-                    });
-                }
-                               
-                // $('#editRowModal').modal('show');
             });
         }
     });
