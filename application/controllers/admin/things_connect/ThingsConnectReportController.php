@@ -1740,13 +1740,20 @@
 
         // @Nilesh@04062026## - production data report for picl 
         public function productionDataReport(){
+            $this->data['line_list'] = [
+                (object) ['line_value'=>'PSC_Assembly_Line_1','disp_name' => 'Assembly Line 1'],
+                (object) ['line_value'=>'PSC_Assembly_Line_2','disp_name' => 'Assembly Line 2'],
+                (object) ['line_value'=>'PSC_Assembly_Line_3','disp_name' => 'Assembly Line 3'],
+                (object) ['line_value'=>'PSC_Assembly_Line_4','disp_name' => 'Assembly Line 4'],
+                (object) ['line_value'=>'PSC_Assembly_Line_5','disp_name' => 'Assembly Line 5'],
+                (object) ['line_value'=>'PSC_Assembly_Line_6','disp_name' => 'Assembly Line 6'],
+                (object) ['line_value'=>'PSC_Assembly_Line_7','disp_name' => 'Assembly Line 7'],
+                (object) ['line_value'=>'PSC_Assembly_Line_8','disp_name' => 'Assembly Line 8'],
+                (object) ['line_value'=>'PSC_Assembly_Line_9','disp_name' => 'Assembly Line 9'],
+                (object) ['line_value'=>'PSC_Assembly_Line_10','disp_name' => 'Assembly Line 10']
+            ];
 
-            $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
-
-            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220864,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
-
-            $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
-
+            // echo "<pre>";print_r($this->data['line_list']);exit;
             $this->load->view('things_connect/report/picl/production_data_report', $this->data);
         }
 
@@ -1760,7 +1767,7 @@
             $searchValue = $postData['search']['value'] ?? '';
             $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : '';
             $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
-
+            $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
             $columnMap = [
                 'Production_date',
                 'cus_shift',
@@ -1777,6 +1784,7 @@
             $arg_total = [
                 'fromdate' => $fromdate,
                 'todate' => $todate,
+                'line_id' => $line_id,
                 'is_total' => 1,
                 'is_limit' => 0,
                 'searchValue' => ''
@@ -1786,6 +1794,7 @@
             $arg = [
                 'fromdate' => $fromdate,
                 'todate' => $todate,
+                'line_id' => $line_id,
                 'searchValue' => $searchValue,
                 'orderColumn' => $orderColumn,
                 'orderDir' => $orderDir,

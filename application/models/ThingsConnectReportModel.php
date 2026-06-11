@@ -1680,6 +1680,7 @@ Class ThingsConnectReportModel extends CI_Model
     public function productionDataReportData($arg) {
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
+        $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
         $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
         $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'Production_date';
         $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
@@ -1705,6 +1706,11 @@ Class ThingsConnectReportModel extends CI_Model
         if (!empty($searchValue)) {
             $searchValueEscaped = $this->db->escape_like_str($searchValue);
             $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
+        }
+
+        if (!empty($line_id)) {
+            $line_id = $this->db->escape_str($line_id);
+            $where .= " AND line_name = '" . $line_id . "'";
         }
 
         // --- CASE 1: OPTIMIZED COUNT FOR TOTALS ---
@@ -1811,6 +1817,9 @@ Class ThingsConnectReportModel extends CI_Model
 
         $res = $this->db->query($sql);
         $result = $res->num_rows() > 0 ? $res->result() : [];
+
+        // echo $this->db->last_query();die;
+
         $data = [];
         foreach ($result as $key => $value) {
 

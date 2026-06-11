@@ -6,8 +6,8 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
-            <div class="col-md-4 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
+            <div class="col-md-6 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+                <div class="form-group col-md-6 pl-0 mb-0 moduleSelect">
                     <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
 					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
 					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px;border-radius: 4px !important; width: 100%">
@@ -15,6 +15,16 @@ $this->load->view("layout/header");
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
                 </div> 
+                <div class="form-group col-md-4 pl-0 mb-0">
+                    <select class="form-control m-input" id="line_id" name="line_id">
+                        <option value="">Select Line</option>
+                        <?php if(!empty($line_list)): ?>
+                            <?php foreach($line_list as $line): ?>
+                                <option value="<?=$line->line_value?>"  ><?=$line->disp_name?></option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
                 
                 <div>
                     <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
@@ -129,6 +139,12 @@ $this->load->view("layout/image_preview");
     }
 </style>
 <script>
+
+    $("#line_id").select2({
+        placeholder:"Select Line",
+        allowClear: true
+    });
+
     var start = moment().subtract('days');
     // var start = moment().subtract(6, 'days');
     var end = moment().set('hour', 23);
@@ -200,6 +216,9 @@ $this->load->view("layout/image_preview");
         function functionReportDrow(){
               var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
             var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
+            var line_id = $("#line_id").find("option:selected").val();
+
             if ($.fn.DataTable.isDataTable('#sample_1')) {
                 productionTable.clear().destroy();
             }
@@ -234,6 +253,7 @@ $this->load->view("layout/image_preview");
                 'ajax': {
                     'url': site_url + 'admin/production/data/report/filter',
                     'data': function(data) {
+                        data.line_id = line_id;
                         data.fromdate = $('input[name="fromdate"]').val();
                         data.todate = $('input[name="todate"]').val();
                         data[csrf_name] = csrf_token;
