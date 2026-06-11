@@ -575,12 +575,12 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                 if (($showQuestionFlagCount && ($showSectionRncCount || $showSectionNaCount)) || $showSectionScoreDetail) :
                 ?>
                     <div class="section-count-actions">
-                        <?php if ($showSectionRncCount) : ?>
+                        <?php if ($showQuestionFlagCount && $showSectionRncCount) : ?>
                             <button type="button" class="section-count-btn section-count-rnc">
                                 <?= htmlspecialchars($sectionRncCountLabel, ENT_QUOTES, 'UTF-8'); ?><span class="section-count-number"><?= $sectionRncCount; ?></span>
                             </button>
                         <?php endif; ?>
-                        <?php if ($showSectionNaCount) : ?>
+                        <?php if ($showQuestionFlagCount && $showSectionNaCount) : ?>
                             <button type="button" class="section-count-btn section-count-na">
                                 <?= htmlspecialchars($sectionNaCountLabel, ENT_QUOTES, 'UTF-8'); ?><span class="section-count-number"><?= $sectionNaCount; ?></span>
                             </button>
