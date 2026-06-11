@@ -333,6 +333,16 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
     <div class="row detailblock<?= $isAuditDetailUi ? ' activity-detail-infra-panel' : '' ?>">
         <div class="<?= $isAuditDetailUi ? 'activity-detail-infra-grid' : 'row col-md-10' ?>">
             <?php foreach ($other_data->infra_object as $infra_key => $infra_value) { ?>
+                <?php
+                if ($isAuditDetailUi
+                    && (
+                        (!empty($labelData->submitted_by_details) && $infra_key === $labelData->submitted_by_details)
+                        || (!empty($labelData->audit_date_details) && $infra_key === $labelData->audit_date_details)
+                    )
+                ) {
+                    continue;
+                }
+                ?>
                 <?php if ($isAuditDetailUi) {
                     $iconType = activity_detail_infra_icon_type($infra_key);
                     $itemClass = activity_detail_infra_item_class($infra_key, $labelData);
