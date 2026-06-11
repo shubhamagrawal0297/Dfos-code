@@ -1359,16 +1359,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
             //     rangeslidervalue();
             // }
-            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
+            //@kiran@11062026#nascoringreset - On NA, reset Scoring slider to 0 (not answered), same as section Mark All NA
             if ($("#vrange_slider_" + questionSelector).length) {
                 var sliderElem = $('#vrange_slider_' + questionSelector);
-                var sliderData = sliderElem.data('slider');
-                if (sliderData && typeof sliderData.min !== 'undefined') {
-                    var minval = sliderData.min;
-                    sliderElem.slider('setValue', minval);
-                    sliderElem.removeClass('slide_changed');
-                    sliderElem.trigger('slideStart');
-                }
+                sliderElem.slider('setValue', 0);
+                sliderElem.val("");
+                sliderElem.removeClass('slide_changed');
             }
             clearQuestionScoreFromTotal(questionSelector);
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
@@ -1508,18 +1504,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
             //     rangeslidervalue();
             // }
-            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
+            //@kiran@11062026#nascoringreset - On Not Audited, reset Scoring slider to 0 (not answered)
             if ($("#vrange_slider_" + questionSelector).length) {
                 var sliderElem = $('#vrange_slider_' + questionSelector);
-                var sliderData = sliderElem.data('slider');
-                if (sliderData && typeof sliderData.min !== 'undefined') {
-                    var minval = sliderData.min;
-                    sliderElem.slider('setValue', minval);
-                    sliderElem.removeClass('slide_changed');
-                    sliderElem.trigger('slideStart');
-                    rangeslidervalue();
-                }
+                sliderElem.slider('setValue', 0);
+                sliderElem.val("");
+                sliderElem.removeClass('slide_changed');
             }
+            clearQuestionScoreFromTotal(questionSelector);
 
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
             $("#fvf_main_field_option_value_"+questionSelector).val('');//Clear the checkbox option values if any set in hidden
