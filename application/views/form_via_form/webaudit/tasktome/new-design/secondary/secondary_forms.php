@@ -1,253 +1,340 @@
 <!-- @kiran@06022026#secondaryformnewui -->
 
 <style>
-/* ===============================
-   FORM STATUS BOARD – FINAL UI
-   =============================== */
-
-/* Card Container */
-.form-board-card {
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 8px 0;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-}
-
-/* Table */
-.form-status-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin: 0;
-}
-
-/* Header */
-.form-status-table thead th {
-    background: #f8fafc;
-    font-size: 13px;
-    font-weight: 600;
-    color: #6b7280;
-    padding: 16px 20px;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-/* Rows */
-.form-status-table tbody tr {
-    height: 78px;
-}
-
-.row-pending {
-    background: #fffbea;
-}
-
-.row-normal {
-    background: #ffffff;
-}
-
-/* Cells */
-.form-status-table td {
-    padding: 18px 20px;
-    vertical-align: middle;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-/* Form Name Cell */
-.form-name-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.form-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1f2937;
-}
-
-/* Icon Tile */
-.form-icon {
-    width: 35px;
-    height: 35px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-}
-
-.form-icon > img{
-    width: 20px;
-    height: 20px;
-}
-.form-icon > i{
-    font-size: 18px;
-}
-
-/* Icon Colors */
-.form-icon.badge-pending {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.form-icon.badge-completed {
-    background: #dcfce7;
-    color: #065f46;
-}
-
-.form-icon.badge-disabled {
-    background: #f1f5f9;
-    color: #6b7280;
-}
-
-/* Status Badge */
-.status-badge {
-    padding: 8px 18px;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 999px;
-    display: inline-block;
-}
-
-.badge-pending {
-    background: #fde68a;
-    color: #92400e;
-}
-
-.badge-completed {
-    background: #bbf7d0;
-    color: #065f46;
-}
-
-.badge-disabled {
-    background: #e5e7eb;
-    color: #6b7280;
-}
-
-.badge-partially-saved{
-    background: #b5e2ff;
-    color: #000000;
-}
-
-/* Action Button */
-.btn-open-form {
-    background: #1e40af;
-    color: #fff;
-    padding: 8px 18px;
-    font-size: 13px;
-    border-radius: 6px;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.btn-open-form:hover {
-    background: #1e3a8a;
-    color: #fff;
-}
-
-/* ===============================
-   HEADER ROW (TITLE + SEARCH)
-   =============================== */
-
-.form-board-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.form-board-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1f2937;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* DataTable Search */
-.dataTables_filter {
-    margin: 0;
-}
-
-.dataTables_filter label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0;
-}
-
-.dataTables_filter input {
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 13px;
-    width: 240px;
-    outline: none;
-}
-
-table.dataTable thead th, table.dataTable thead td , tbody tr{
-    border-bottom: 1px solid #e5e7eb !important;
-}
-table.dataTable.no-footer{
-    border-bottom: 1px solid #e5e7eb !important;
-}
-table.form-status-table td:first-child {
-    padding-left: 15px !important;
-}
-
-/* Clickable Row */
-.clickable-row {
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.clickable-row:hover {
-    background: #f1f5f9 !important;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .form-board-header {
-        flex-direction: column;
-        align-items: stretch;
+    .ttm-secondary-form-board {
+        background: #ffffff;
+        border: 1px solid #E9EAEC;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .ttm-secondary-form-board__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 20px;
+        border-bottom: 1px solid #E9EAEC;
+        background: #ffffff;
+        flex-wrap: wrap;
+    }
+    .ttm-secondary-form-board__title {
+        display: flex;
+        align-items: center;
         gap: 12px;
+        min-width: 0;
+        flex: 1;
     }
-
-    .dataTables_filter input {
+    .ttm-secondary-form-board__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #EFF6FF;
+        color: #2563EB;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .ttm-secondary-form-board__icon svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+    }
+    .ttm-secondary-form-board__name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+    .ttm-secondary-form-board .datatable-search-wrapper {
+        flex-shrink: 0;
+    }
+    .ttm-secondary-form-board .dataTables_filter {
+        margin: 0;
+    }
+    .ttm-secondary-form-board .dataTables_filter label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748B;
+    }
+    .ttm-secondary-form-board .dataTables_filter input {
+        border: 1px solid #E9EAEC;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        width: 220px;
+        outline: none;
+        margin-left: 0;
+    }
+    .ttm-secondary-form-board .dataTables_filter input:focus {
+        border-color: #5570F1;
+        box-shadow: 0 0 0 3px rgba(85, 112, 241, 0.12);
+    }
+    .ttm-secondary-form-status-table {
         width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 0;
     }
-}
+    .ttm-secondary-form-status-table thead th {
+        background: #F8FAFC;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 12px 20px;
+        border-bottom: 1px solid #E9EAEC;
+    }
+    .ttm-secondary-form-status-table tbody tr {
+        transition: background 0.15s ease;
+    }
+    .ttm-secondary-form-status-table tbody tr.row-pending {
+        background: #FFFBEB;
+    }
+    .ttm-secondary-form-status-table tbody tr.row-normal {
+        background: #ffffff;
+    }
+    .ttm-secondary-form-status-table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        border-bottom: 1px solid #F1F5F9;
+        font-size: 13px;
+        color: #374151;
+    }
+    .ttm-secondary-form-status-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .ttm-secondary-form-name-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+    .ttm-secondary-form-row-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .ttm-secondary-form-row-icon img {
+        width: 18px;
+        height: 18px;
+    }
+    .ttm-secondary-form-row-icon i {
+        font-size: 16px;
+    }
+    .ttm-secondary-form-row-icon.badge-pending {
+        background: #FEF3C7;
+        color: #D97706;
+    }
+    .ttm-secondary-form-row-icon.badge-completed {
+        background: #D1FAE5;
+        color: #059669;
+    }
+    .ttm-secondary-form-row-icon.badge-disabled {
+        background: #F1F5F9;
+        color: #64748B;
+    }
+    .ttm-secondary-form-row-icon.badge-partially-saved {
+        background: #DBEAFE;
+        color: #2563EB;
+    }
+    .ttm-secondary-form-row-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.4;
+    }
+    .ttm-secondary-form-status-badge {
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 999px;
+        display: inline-block;
+        line-height: 1.2;
+    }
+    .ttm-secondary-form-status-badge.badge-pending {
+        background: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FDE68A;
+    }
+    .ttm-secondary-form-status-badge.badge-completed {
+        background: #D1FAE5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+    }
+    .ttm-secondary-form-status-badge.badge-disabled {
+        background: #F1F5F9;
+        color: #64748B;
+        border: 1px solid #E2E8F0;
+    }
+    .ttm-secondary-form-status-badge.badge-partially-saved {
+        background: #DBEAFE;
+        color: #1E40AF;
+        border: 1px solid #BFDBFE;
+    }
+    .ttm-secondary-form-status-table thead th:nth-child(2),
+    .ttm-secondary-form-status-table tbody td:nth-child(2) {
+        text-align: center;
+    }
+    .ttm-secondary-form-status-table thead th:nth-child(3),
+    .ttm-secondary-form-status-table tbody td:nth-child(3) {
+        text-align: center;
+    }
+    .ttm-secondary-form-action-cell {
+        text-align: center;
+        vertical-align: middle;
+    }
+    .ttm-secondary-form-open-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: #1E293B;
+        color: #ffffff;
+        padding: 6px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 999px;
+        text-decoration: none;
+        border: 1px solid #1E293B;
+        line-height: 1.2;
+        white-space: nowrap;
+        transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .ttm-secondary-form-open-btn:hover {
+        background: #334155;
+        border-color: #334155;
+        color: #ffffff;
+        text-decoration: none;
+    }
+    .ttm-secondary-form-status-table .clickable-row {
+        cursor: pointer;
+    }
+    .ttm-secondary-form-status-table .clickable-row:hover {
+        background: #FEF3C7 !important;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .bottom {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 12px 20px 16px;
+        border-top: 1px solid #F1F5F9;
+        clear: both;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .dataTables_paginate {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: right;
+        line-height: 1;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .dataTables_paginate .paginate_button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        margin: 0 !important;
+        padding: 0 10px !important;
+        float: none !important;
+        border-radius: 6px !important;
+        border: 1px solid #E9EAEC !important;
+        color: #374151 !important;
+        background: #ffffff !important;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1 !important;
+        vertical-align: middle;
+        box-sizing: border-box;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .dataTables_paginate .paginate_button.previous,
+    .ttm-secondary-form-board .dataTables_wrapper .dataTables_paginate .paginate_button.next {
+        min-width: 32px;
+        padding: 0 !important;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: #EFF6FF !important;
+        border-color: #BFDBFE !important;
+        color: #1D4ED8 !important;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+    table.dataTable.no-footer {
+        border-bottom: none !important;
+    }
+    @media (max-width: 767px) {
+        .ttm-secondary-form-board__header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .ttm-secondary-form-board .dataTables_filter input {
+            width: 100%;
+        }
+        .ttm-secondary-form-status-table thead {
+            display: none;
+        }
+        .ttm-secondary-form-status-table tbody tr {
+            display: block;
+            padding: 12px 16px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .ttm-secondary-form-status-table td {
+            display: block;
+            padding: 6px 0;
+            border: none;
+        }
+        .ttm-secondary-form-status-table td:last-child {
+            padding-top: 10px;
+            text-align: center;
+        }
+    }
 </style>
 
-<div class="form-board-card">
-    <!-- Table Header -->
-    <div class="form-board-header">
-        <div class="form-board-title">
-            <div class="form-title form-icon" style="background: #3883F6;color: #fff">
-                <i class="fa fa-bar-chart"></i>
-            </div>
-            <?=$main_form->fvf_main_form_name?>
+<div class="ttm-secondary-form-board">
+    <div class="ttm-secondary-form-board__header">
+        <div class="ttm-secondary-form-board__title">
+            <span class="ttm-secondary-form-board__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+            </span>
+            <span class="ttm-secondary-form-board__name"><?= htmlspecialchars($main_form->fvf_main_form_name, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
-        <!-- DataTable search will move here automatically -->
         <div class="datatable-search-wrapper"></div>
     </div>
-    <table id="formStatusTable" class="table form-status-table align-middle">
+
+    <table id="formStatusTable" class="table ttm-secondary-form-status-table align-middle">
         <thead>
             <tr>
-                <th style="width:55%">FORM NAME</th>
-                <th style="width:20%">STATUS</th>
-                <th style="width:25%">ACTION</th>
+                <th style="width:55%">Form Name</th>
+                <th style="width:20%">Status</th>
+                <th style="width:25%">Action</th>
             </tr>
         </thead>
         <tbody>
-
         <?php foreach ($secondaryFormList as $value): ?>
-
         <?php
-        $status = (string)$value->secondary_audit_status;
+        $status = (string) $value->secondary_audit_status;
 
         if ($status === '1') {
             $statusText  = ($value->is_draft_save == 1) ? 'Partially Saved' : 'Pending';
@@ -263,10 +350,8 @@ table.form-status-table td:first-child {
             $rowClass    = 'row-normal';
         }
 
-        /* Generate Pending URL */
         $pendingUrl = '';
         if ($status === '1') {
-
             set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 
             $pendingUrl = site_url(
@@ -275,14 +360,12 @@ table.form-status-table td:first-child {
             "&redirect=tasktome_secondary&is_detailbtn_form=1";
 
             if ($value->is_section_wise_audit) {
-
                 if ($value->is_section_show) {
                     $pendingUrl = site_url(
                         "admin/web/formviaform/main/section/".$value->fvf_main_form_id
                     )."?linked_mainaudit_id=".$value->linked_mainaudit_id.
                     "&redirect=tasktome_secondary&is_detailbtn_form=1";
                 }
-
                 if ($value->fvf_section_id && !$value->is_section_show) {
                     $pendingUrl .= "&fvf_section_id=".$value->fvf_section_id;
                 }
@@ -295,48 +378,32 @@ table.form-status-table td:first-child {
             $pendingUrl .= "&backbtn=".base64_encode(current_url().'?'.$_SERVER['QUERY_STRING']);
         }
         ?>
-
         <tr class="<?= $rowClass ?> <?= ($status === '1') ? 'clickable-row' : '' ?>"
             <?= ($status === '1') ? 'data-href="'.$pendingUrl.'"' : '' ?>>
-
-            <!-- FORM NAME -->
             <td>
-                <div class="form-name-wrapper">
-                    <div class="form-icon <?= $statusClass ?>">
+                <div class="ttm-secondary-form-name-wrap">
+                    <span class="ttm-secondary-form-row-icon <?= $statusClass ?>">
                         <?php if ($status === '1'): ?>
-                            <img src="<?= base_url() ?>assets/image_used/calendar-clock.png">
+                            <img src="<?= base_url() ?>assets/image_used/calendar-clock.png" alt="">
                         <?php elseif ($status === '2'): ?>
                             <i class="fa fa-check-circle"></i>
                         <?php else: ?>
                             <i class="fa fa-lock"></i>
                         <?php endif; ?>
-                    </div>
-
-                    <div class="form-title">
-                        <?= $value->fvf_main_form_name ?>
-                    </div>
+                    </span>
+                    <span class="ttm-secondary-form-row-title"><?= htmlspecialchars($value->fvf_main_form_name, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </td>
-
-            <!-- STATUS -->
             <td>
-                <span class="status-badge <?= $statusClass ?>">
-                    <?= $statusText ?>
-                </span>
+                <span class="ttm-secondary-form-status-badge <?= $statusClass ?>"><?= $statusText ?></span>
             </td>
-
-            <!-- ACTION -->
-            <td>
-
+            <td class="ttm-secondary-form-action-cell">
             <?php if ($status === '1'): ?>
-
-                <a href="<?= $pendingUrl ?>" class="btn-open-form">
+                <a href="<?= $pendingUrl ?>" class="ttm-secondary-form-open-btn">
                     <i class="fa fa-arrow-up-right-from-square"></i>
                     Open Form
                 </a>
-
             <?php elseif ($status === '2'): ?>
-
                 <?php
                 $url_completed = site_url(
                     "admin/web/formviaform/main/auditedform/list/detail/".
@@ -349,24 +416,13 @@ table.form-status-table td:first-child {
                     )."?linked_mainaudit_id=".$value->linked_mainaudit_id;
                 }
                 ?>
-
-                <a href="<?= $url_completed ?>" target="_blank" class="btn-open-form">
-                    View
-                </a>
-
+                <a href="<?= $url_completed ?>" target="_blank" class="ttm-secondary-form-open-btn">View</a>
             <?php else: ?>
                 <span class="text-muted">—</span>
             <?php endif; ?>
-
             </td>
-
         </tr>
-
         <?php endforeach; ?>
-
-        </tbody>
-
-
         </tbody>
     </table>
 </div>

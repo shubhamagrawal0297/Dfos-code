@@ -1,54 +1,194 @@
 <!-- @kiran@06022026#secondaryformnewui -->
 <?php $this->load->view("layout/header"); ?>
-
+<?php
+$backUrl = get_ttm_previous_url_cookie();
+if (!$backUrl) {
+    $backUrl = site_url().'admin/web/formviaform/tasktome/secondary-form-list';
+}
+$buttonData = [
+    'module_id' => $module_id ?? '',
+    'form_id'   => $form_id ?? '',
+    'audit_id'  => $audit_id ?? '',
+    'nc_id'     => $nc_id ?? '',
+    'section_id' => $section_id ?? ''
+];
+?>
 <style>
-    .dynamic-buttons > a {
-        margin-right: 5px;
+    .m-body .m-content.ttm-secondary-detail-page {
+        padding: 24px 24px 20px;
+        background: #F8FAFC;
+    }
+    .m-portlet.ttm-secondary-detail-portlet {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        margin-bottom: 0;
+        border: 1px solid #E9EAEC;
+    }
+    .m-portlet.ttm-secondary-detail-portlet > .m-portlet__head.ttm-secondary-detail-head {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 24px 28px 20px !important;
+        border-bottom: 1px solid #E9EAEC;
+        background: #ffffff;
+    }
+    .m-portlet.ttm-secondary-detail-portlet > .m-portlet__head .m-portlet__head-caption {
+        display: block !important;
+        width: 100%;
+        padding: 0 !important;
+    }
+    .ttm-secondary-detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .ttm-secondary-detail-header__text {
+        min-width: 0;
+        flex: 1;
+        order: 1;
+    }
+    .ttm-secondary-detail-header__title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1E293B;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+    .ttm-secondary-detail-header__id {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1E293B;
+        letter-spacing: 0.01em;
+    }
+    .ttm-secondary-detail-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 12px;
+        min-height: 32px;
+        border-radius: 6px;
+        border: 1px solid #5570F1;
+        background: transparent;
+        color: #5570F1;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        flex-shrink: 0;
+        margin-left: auto;
+        order: 2;
+    }
+    .ttm-secondary-detail-back-btn:hover {
+        background: rgba(85, 112, 241, 0.06);
+        border-color: #5570F1;
+        color: #4461E8;
+        text-decoration: none;
+    }
+    .ttm-secondary-detail-back-btn__chev {
+        font-size: 15px;
+        line-height: 1;
+        font-weight: 400;
+    }
+    .m-portlet.ttm-secondary-detail-portlet > .m-portlet__body.ttm-secondary-detail-body {
+        padding: 20px 28px 28px !important;
+        background: #F8FAFC;
+    }
+    .ttm-secondary-detail-portlet .ttm-secondary-detail-dynamic-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 16px;
+    }
+    .ttm-secondary-detail-portlet .dynamic-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+    }
+    .ttm-secondary-detail-portlet .dynamic-buttons .btn-dynamic,
+    .ttm-secondary-detail-portlet .dynamic-buttons .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        padding: 6px 14px;
+        margin: 0 !important;
+        float: none !important;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        box-shadow: none;
+    }
+    @media (max-width: 767px) {
+        .m-body .m-content.ttm-secondary-detail-page {
+            padding: 16px 12px;
+        }
+        .m-portlet.ttm-secondary-detail-portlet > .m-portlet__head.ttm-secondary-detail-head {
+            padding: 18px 16px 16px !important;
+        }
+        .m-portlet.ttm-secondary-detail-portlet > .m-portlet__body.ttm-secondary-detail-body {
+            padding: 16px !important;
+        }
+        .ttm-secondary-detail-header__title {
+            font-size: 20px;
+        }
+        .ttm-secondary-detail-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .ttm-secondary-detail-header__text {
+            order: 1;
+        }
+        .ttm-secondary-detail-back-btn {
+            order: 2;
+            margin-left: 0;
+            align-self: flex-start;
+        }
+        .ttm-secondary-detail-portlet .ttm-secondary-detail-dynamic-actions,
+        .ttm-secondary-detail-portlet .dynamic-buttons {
+            justify-content: flex-start;
+        }
     }
 </style>
 
-<div class="m-content">
-    
-    <!-- Back button -->
-    <div class="m-portlet__head mb-3">
-        <div class="m-portlet__head-caption">
-            <div class="m-portlet__head-title">
-                <h3 class="m-portlet__head-text">
-                    <?php
-                    $backUrl = get_ttm_previous_url_cookie();
-                    if (!$backUrl) {
-                        $backUrl = site_url().'admin/web/formviaform/tasktome/secondary-form-list';
-                    }
-                    ?>
-                    <a href="<?= $backUrl; ?>" class="btn btn-secondary" style="background:#E3E9F0;font-weight:bold;">
-                        BACK
+<div class="m-content ttm-secondary-detail-page">
+    <div class="m-portlet m-portlet--mobile ttm-secondary-detail-portlet">
+        <div class="m-portlet__head ttm-secondary-detail-head">
+            <div class="m-portlet__head-caption">
+                <div class="ttm-secondary-detail-header">
+                    <div class="ttm-secondary-detail-header__text">
+                        <h1 class="ttm-secondary-detail-header__title">Secondary Form List</h1>
+                        <span class="ttm-secondary-detail-header__id">#<?= $audit_id ?></span>
+                    </div>
+                    <a href="<?= $backUrl; ?>" class="ttm-secondary-detail-back-btn">
+                        <span class="ttm-secondary-detail-back-btn__chev" aria-hidden="true">&lt;</span>
+                        Back
                     </a>
-                    <span class="ml-2" style="font-size: 18px;font-weight: 600;">Secondary Form List #<?= $audit_id ?></span>
-                </h3>
+                </div>
             </div>
         </div>
-    </div>
-    <!-- End back button -->
-
-    <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__body p-0">
-
-            <!-- Dynamic Buttons -->
+        <div class="m-portlet__body ttm-secondary-detail-body">
             <?php $this->load->view(
                 "form_via_form/webaudit/tasktome/new-design/secondary/secondary_dynamic_button",
-                compact('secondary_dynamic_buttons','linked_mainaudit_id','fvf_main_audit_id')
+                compact('secondary_dynamic_buttons', 'linked_mainaudit_id', 'fvf_main_audit_id')
             ); ?>
 
-            <!-- Secondary Forms -->
-            <?php
-            $buttonData = [
-                'module_id' => $module_id ?? '',
-                'form_id'   => $form_id ?? '',
-                'audit_id'  => $audit_id ?? '',
-                'nc_id'     => $nc_id ?? '',
-                'section_id' => $section_id ?? ''
-            ];
-            if($filter_status ==  1){
+            <?php if ($filter_status == 1) {
                 $this->load->view(
                     "form_via_form/webaudit/tasktome/new-design/secondary/secondary_forms",
                     compact(
@@ -58,10 +198,8 @@
                         'dynamic_labels',
                         'other_data'
                     )
-                ); 
-            }
-            ?>
-
+                );
+            } ?>
         </div>
     </div>
 </div>
@@ -70,7 +208,6 @@
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script src="<?= site_url(); ?>assets/externaljscss/dynamic-variable.js"></script>
-
 <script>
 var dynamicVariables = {
     module_id  : <?= json_encode($buttonData['module_id']) ?>,
@@ -79,7 +216,6 @@ var dynamicVariables = {
     nc_id      : <?= json_encode($buttonData['nc_id']) ?>,
     section_id : <?= json_encode($buttonData['section_id']) ?>
 };
-
 replaceDynamicVariable(dynamicVariables);
 
 $(document).ready(function () {
@@ -87,18 +223,23 @@ $(document).ready(function () {
         callAPI($(this).data('url'));
     });
 });
-</script>
 
-<script>
 $(document).ready(function () {
     $(document).on('click', '.clickable-row', function (e) {
+        if ($(e.target).closest('a, button').length) {
+            return;
+        }
         var url = $(this).data('href');
         if (url) {
             window.location.href = url;
         }
     });
 });
+
 $(document).ready(function () {
+    if (!$('#formStatusTable').length) {
+        return;
+    }
     var table = $('#formStatusTable').DataTable({
         responsive: true,
         searching: true,
@@ -109,8 +250,6 @@ $(document).ready(function () {
         pageLength: 100,
         dom: '<"top"f>rt<"bottom"p>'
     });
-    // Move default search box to custom container
     $('.datatable-search-wrapper').append($('.dataTables_filter'));
 });
-
 </script>
