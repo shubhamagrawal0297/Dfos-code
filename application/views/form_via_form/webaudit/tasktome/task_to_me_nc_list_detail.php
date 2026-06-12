@@ -1,16 +1,20 @@
-<?php $this->load->view("layout/header"); ?>
-
+<?php
+//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
+$backUrl = get_ttm_previous_url_cookie();
+if (!$backUrl) {
+	$backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list';
+} else {
+	$backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list';
+}
+$this->load->view('layout/header');
+$this->load->view('form_via_form/webaudit/activity/activity_list_shared_styles');
+$this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
+?>
 <style>
 	.active_btn {
 		background: #007bff !important;
 		color: #fff;
 		border-color: #343a40 !important;
-	}
-
-	.btn.btn-secondary {
-		background: white;
-		border-color: #b0b2b7;
-		margin-right: 5px;
 	}
 
 	label {
@@ -23,10 +27,8 @@
 
 	input[type="radio"] {
 		display: none;
-		/* Hide the default radio button */
 	}
 
-	/* @Maulik@12062024 */
 	.hidden {
 		display: none;
 	}
@@ -35,128 +37,165 @@
 		margin-bottom: 5px !important;
 	}
 
-	/* input[type="radio"] + label {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: #ccc;
-    border: 1px solid #999;
-    cursor: pointer;
-    border-radius: 5px;
-} */
-
 	input[type="radio"]:checked+label {
-		/* background-color: #bbb; Change background color when checked */
 		border: 2px solid #000;
 	}
-</style>
-<style>
-	a {
-		color: inherit;
+
+	.ttm-nc-detail-page .ttm-nc-detail-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+		width: 100%;
+		padding-bottom: 14px;
+		border-bottom: 1px solid #F1F5F9;
 	}
 
-	.card-title {
-		color: black;
+	.ttm-nc-detail-page .ttm-nc-detail-header__text {
+		min-width: 0;
+		flex: 1;
 	}
 
-	a:hover {
-		color: #575962;
+	.ttm-nc-detail-page .ttm-nc-detail-header__title {
+		margin: 0;
+		font-size: 22px;
+		font-weight: 700;
+		color: #1E293B;
+		line-height: 1.25;
+		letter-spacing: -0.02em;
 	}
 
-	.card:hover {
-		/* padding: 10px; */
-		box-shadow: 0px 1px 7px -1px black;
+	.ttm-nc-detail-page .ttm-nc-detail-header__actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 8px;
+		flex-wrap: wrap;
+		flex-shrink: 0;
+		margin-left: auto;
+	}
+
+	.ttm-nc-detail-page .dt-more-container {
+		display: none !important;
+	}
+
+	.ttm-nc-detail-page .submission-card .card-next-nc-secondary-btn {
+		background: #ffc107;
+		border-color: #e0a800;
+		color: #212529;
+	}
+
+	.ttm-nc-detail-page .ttm-card-list .submission-card {
+		cursor: default;
+	}
+
+	.ttm-nc-detail-page .nc-detail-action-report-btn {
+		display: inline-flex;
+		align-items: center;
+		height: 38px;
+		padding: 0 14px;
+		border-radius: 9px;
+		border: 1.5px solid #5570F1;
+		background: #5570F1;
+		color: #fff;
+		font-size: 13.5px;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.ttm-nc-detail-page .nc-detail-action-report-btn:hover {
+		background: #4461E8;
+		border-color: #4461E8;
+		color: #fff;
+		text-decoration: none;
+	}
+
+	.ttm-nc-detail-page .nc-detail-tabular-toggle-btn {
+		display: inline-flex;
+		align-items: center;
+		height: 38px;
+		padding: 0 14px;
+		border-radius: 9px;
+		border: 1.5px solid #5570F1;
+		background: #fff;
+		color: #5570F1;
+		font-size: 13.5px;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
 		cursor: pointer;
-		/* margin-bottom: 15px; */
 	}
 
-	.card {
-		min-height: 200px
+	.ttm-nc-detail-page .nc-detail-tabular-toggle-btn:hover {
+		background: rgba(85, 112, 241, 0.06);
+		color: #4461E8;
+		text-decoration: none;
 	}
 
-	.pending {
-		border-top: 3px solid #ffc107;
+	#tabular-view .card-title {
+		color: #111827;
 	}
 
-	.completed {
-		border-top: 3px solid #28a745;
-	}
-
-	.disable {
-		border-top: 3px solid #777;
+	#tabular-view a:hover {
+		color: #283da7;
 	}
 
 	.modal-header .close {
 		cursor: pointer;
 	}
 </style>
-<div class="m-content">
-	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__head">
+<script>document.body.classList.add('activity-page-ui', 'ttm-page-ui', 'ttm-nc-detail-page');</script>
+<div class="m-content activity-page-content">
+	<div class="m-portlet m-portlet--mobile activity-portlet">
+		<div class="m-portlet__head activity-page-head">
 			<div class="m-portlet__head-caption">
-				<div class="float-left mt-3 mr-3">
-					<?php
-					//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-					// Get the previous URL from the cookie
-					$backUrl = get_ttm_previous_url_cookie();
-					// Check if the cookie exists and set a default value if it doesn't
-					if (!$backUrl) {
-						$backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list';
-					}
-					else
-					{
-						$backUrl = site_url().'admin/web/formviaform/tasktome/nc-audit-list';
-					}
-					?>
-					<a type="button" class="btn btn-secondary" href="<?= $backUrl ?>">Back</a>
-				</div>
-				<div class="m-portlet__head-title float-left">
-					<h3 class="m-portlet__head-text">
-						NC Audit List Details
-					</h3>
-				</div>
-				<div class="float-right mt-3 mr-3">
-					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
-					<?php
-					if($_SERVER['HTTP_HOST'] == HERO_URL)
-					{
-						$selectedModuleId = $this->module_id;
-						$moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ($selectedModuleId)")->row();
-						if($moduleDepartment)
-						{
-							$modDept = $moduleDepartment->module_department;
-							if(in_array($modDept, [2]))
-							{
-								?>
-								<a style="" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
-								<?php
+				<div class="ttm-nc-detail-header">
+					<div class="ttm-nc-detail-header__text">
+						<h1 class="ttm-nc-detail-header__title">NC Audit List Details</h1>
+					</div>
+					<div class="ttm-nc-detail-header__actions">
+						<?php
+						if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+							$selectedModuleId = $this->module_id;
+							$moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ($selectedModuleId)")->row();
+							if ($moduleDepartment) {
+								$modDept = $moduleDepartment->module_department;
+								if (in_array($modDept, [2])) {
+						?>
+									<a target="_blank" class="nc-detail-action-report-btn" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+						<?php
+								}
 							}
 						}
-					}
-					?>
-					
-					<?php
-						//@kiran@23092025#ncassigntab_itc - Added condition to show this button in hero url only
-						if($_SERVER['HTTP_HOST'] == HERO_URL): 
-					?>
-						<a type="button" class="btn btn-primary text-white" id="table_view">Switch to Tabular View</a>
-					<?php endif; ?>
+						if ($_SERVER['HTTP_HOST'] == HERO_URL):
+						?>
+							<a type="button" class="nc-detail-tabular-toggle-btn" id="table_view">Switch to Tabular View</a>
+						<?php endif; ?>
+						<a href="<?= $backUrl ?>" class="activity-detail-back-btn">
+							<span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>
+							Back
+						</a>
+					</div>
 				</div>
-
 			</div>
 		</div>
 		<div class="m-portlet__body">
+			<?php $this->load->view('layout/flash_messages'); ?>
 			<div id="origional-view" style="<?= ($screen === 'tabular_view') ? 'display:none;' : '' ?>">
-				<div class="row nc_list">
-					<?php 
-					//@gunjan@23092024 - fixed NC page view load page error form_via_form/webaudit/tasktome/nc.php
+				<div class="row ttm-card-list nc_list">
+					<?php
 					$this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail_data', [
-						'nc_list' => $nc_list
+						'nc_list' => $nc_list,
+						'dynamic_labels' => $dynamic_labels,
 					]);
 					?>
 				</div>
 				<div class="dt-more-container mt-2">
-					<center><button class="loadMore btn btn-primary" style="<?= (!$is_more_data) ? 'display:none;' : '' ?>" onclick='formList()' rel=<?= $offset ?>>Load More</button></center>
+					<center><button class="loadMore btn btn-primary" style="<?= (!$is_more_data) ? 'display:none;' : '' ?>" onclick="formList()" rel="<?= (int) $offset ?>">Load More</button></center>
 				</div>
+				<div id="scrollSentinel"></div>
 			</div>
 			<?php //$this->load->view("layout/flash_messages"); //@kiran@27062024 
 			?>
@@ -350,102 +389,25 @@
 	</div>
 </div>
 
-<!-- Filter Modal -->
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => false]); ?>
-<!-- /.Filter Modal -->
-
-<?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
+<?php $this->load->view('layout/footer'); ?>
+<?php $this->load->view('layout/DatatableJsCss'); ?>
 
 <script>
-	//$('#approveAudit').on('click', function(e) {
 	function checkBox() {
 		$('#approvalButton').show();
 	}
 	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
-
-	function searchFilter() {
-		var filter_search = $('.search_filter').val(); //$('.search_filter').checked();
-		if (filter_search != undefined || filter_search != '') {
-			var offset = 0;
-		}
-		$('.loadMore').attr('rel', 0)
-		formList();
-	}
-
-	var xhr;
-
-	function formList() {
-		if (xhr && xhr.readyState !== 4) {
-			// If so, abort it
-			xhr.abort();
-		}
-		var filter_status = $('.search_filter').val();
-		var offset = $('.loadMore').attr('rel');
-		if (offset == 0) {
-			document.querySelector('.nc_list').innerHTML = '';
-		}
-
-		//FilterData
-		var formDataArray = $('#filter').serializeArray();
-		var formDataObject = {};
-		$.each(formDataArray, function(index, item) {
-			formDataObject[item.name] = item.value;
-		});
-		//FilterData
-
-		// Append query string @mitesh-04062024
-		var queryString = $.param(formDataObject);
-		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
-		// Update the Browser URL
-		window.history.pushState({ path: newUrl }, '', newUrl);
-		//End-@mitesh-04062024 - Bind filter data in URL
-
-		// $('.loadMore').hide();
-		xhr = $.ajax({
-			type: 'POST',
-			url: site_url + 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAuditTaskListDetailFilter',
-			data: {
-				audit_id: <?= $data->audit_id ?>,
-				offset: offset,
-				filter: formDataObject,
-				newUrl:newUrl
-			},
-			success: function(data) {
-				// console.log(filter_status);
-				data = JSON.parse(data);
-				document.querySelector('.nc_list').insertAdjacentHTML('beforeend', data.view); //@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
-
-				$('.loadMore').attr('rel', data.offset);
-				if (!data.is_more_data) {
-					$('.loadMore').hide()
-				} else {
-					$('.loadMore').show()
-				}
-				if (formDataObject) {
-					$('#clear_filter').show();
-				}
-				$('#exampleModal').modal('hide');
-			}
-		});
-
-	}
-
-
-	window.addEventListener('pageshow', function() {
-		if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
-			var filter_status = $('.search_filter').val();
-			if (filter_status == 2) {
-				searchFilter();
-				$('.search_filter').val(filter_status).trigger('change');
-			}
-		}
-	});
-
-	// $('.search_filter').select2({
-	// 	minimumResultsForSearch: Infinity
-	// });
 </script>
+
+<?php
+$this->load->view('form_via_form/webaudit/tasktome/task_to_me_list_scripts', [
+	'filter_ajax_path' => 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAuditTaskListDetailFilter',
+	'list_row_class' => 'nc_list',
+	'is_more_data' => $is_more_data,
+	'ajax_extra_data' => ['audit_id' => (int) $audit_id],
+]);
+$this->load->view('layout/image_preview');
+?>
 
 <!-- @Maulik@12062024 - Tabular view -->
 <script>

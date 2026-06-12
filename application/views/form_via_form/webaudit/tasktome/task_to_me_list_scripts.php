@@ -2,6 +2,7 @@
 (function() {
     var listRowSelector = '.<?= htmlspecialchars($list_row_class ?? 'nc_list', ENT_QUOTES, 'UTF-8') ?>';
     var filterAjaxUrl = '<?= site_url($filter_ajax_path ?? '') ?>';
+    var ajaxExtraData = <?= json_encode(isset($ajax_extra_data) && is_array($ajax_extra_data) ? $ajax_extra_data : []) ?>;
 
     $(function() {
         <?php if (isset($_GET['clearfilter']) && $_GET['clearfilter'] == 1) { ?>
@@ -111,7 +112,7 @@
             type: 'POST',
             global: false,
             url: filterAjaxUrl,
-            data: { offset: offset, filter: formDataObject, newUrl: newUrl },
+            data: $.extend({ offset: offset, filter: formDataObject, newUrl: newUrl }, ajaxExtraData),
             success: function(data) {
                 $("#loading_ajax").hide();
                 if (typeof makeFilterBtnActive === 'function') {

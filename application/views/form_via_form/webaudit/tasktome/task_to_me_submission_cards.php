@@ -21,6 +21,8 @@ foreach ($ttm_items as $data) {
     $secondaryFormBtnLabel = '';
     $showNcCardColorBtn = false;
     $ncCardColor = '';
+    $showNextNcSecondaryBtn = false;
+    $nextNcSecondaryLabel = '';
 
     switch ($ttm_card_mode) {
         case 'nc':
@@ -48,6 +50,37 @@ foreach ($ttm_items as $data) {
             $hasAnswerRemark = !empty($data->answer_remark);
             $answerRemarkLabel = $data->answer_remark_label ? $data->answer_remark_label : 'Remark - ';
             $imageScreenName = 'TTM - NC List Screen';
+            break;
+
+        case 'nc_audit_detail':
+            $redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-detail?audit_id=' . $data->audit_id . '&nc_id=' . $data->answer_id . '&nc_audit_id=' . $data->audit_id . '&screen=nc-audit-list-detail';
+            if (isset($data->is_closureform_pending) && $data->is_closureform_pending == 1 && $data->task_status == 1) {
+                $backBtnUrlEncoded = isset($backBtnUrl) ? base64_encode($backBtnUrl) : (base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']));
+                $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id . '&backbtn=' . $backBtnUrlEncoded;
+            }
+            $title = $data->form_name;
+            $ticket = $data->audit_id;
+            $auditDate = $data->audit_date;
+            if ($data->task_status == '2') {
+                $statusLabel = 'Completed';
+                $statusBadgeClass = 'badge-completed';
+            } elseif ($data->task_status == '3') {
+                $statusLabel = 'Disabled';
+                $statusBadgeClass = 'badge-pending';
+            } else {
+                $statusLabel = 'Pending';
+                $statusBadgeClass = 'badge-pending';
+            }
+            $isCompleted = ($data->process_cate_auditcolor == '' && $data->task_status == '2');
+            $hasQuestion = !empty($dynamic_labels->app_question);
+            $questionValue = $data->question_name;
+            $hasAnswerRemark = !empty($data->answer_remark);
+            $answerRemarkLabel = $data->answer_remark_label ? $data->answer_remark_label : 'Remark - ';
+            $imageScreenName = 'TTM - NC Audit List Detail Screen';
+            if (!empty($data->next_ncsecondary_name)) {
+                $showNextNcSecondaryBtn = true;
+                $nextNcSecondaryLabel = '<b>' . $dynamic_labels->next_formname_label . '</b> ' . $data->next_ncsecondary_name;
+            }
             break;
 
         case 'secondary':
@@ -529,6 +562,11 @@ foreach ($ttm_items as $data) {
                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                                 <polyline points="22 4 12 14.01 9 11.01"/>
                             </svg>
+                        </span>
+                    <?php } ?>
+                    <?php if ($showNextNcSecondaryBtn) { ?>
+                        <span class="card-action-btn card-no-nav card-secondary-form-btn card-next-nc-secondary-btn" onclick="event.preventDefault();event.stopPropagation();">
+                            <span><?=$nextNcSecondaryLabel?></span>
                         </span>
                     <?php } ?>
                     </div>
