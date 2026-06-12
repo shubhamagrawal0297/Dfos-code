@@ -212,16 +212,10 @@ Class ServiceTicketModel extends CI_Model
 			}
 
 			$value->is_reopen_ticket = 0;
-			if(isset($arg['platFormType']) && $arg['platFormType'] == 'admin'){
-				if(in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
-					$value->is_reopen_ticket = 1;
-				}
-			}else{
-				if(in_array($value->status,[2]) && $value->user_id == $arg['user_id'] && $value->is_reopen_data == 0 ){
-					$value->is_reopen_ticket = 1;
-				}
+			if(in_array($value->status,[2]) && $value->user_id == $arg['user_id']){
+				$value->is_reopen_ticket = 1;
 			}
-
+			
             if($value->closed_by):
                 $closed_user = $this->User->getUserdataFromId($value->closed_by);
                 $value->closed_by = $closed_user->name ?? "";

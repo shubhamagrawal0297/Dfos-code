@@ -336,7 +336,7 @@ class TicketController extends CI_Controller
         }
 
         // Call API for paginated data
-        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) ."&filter_status=".$filter_status."&fromdate=".$fromdate."&todate=".$todate."&platform_type=admin";
+        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) ."&filter_status=".$filter_status."&fromdate=".$fromdate."&todate=".$todate;
         $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         // echo "<pre>"; print_r($apiResponse);exit;
         if($apiResponse){
