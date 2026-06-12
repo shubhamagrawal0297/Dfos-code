@@ -400,10 +400,6 @@ $this->load->view("layout/header");
             width: calc(25vw) !important;
         } */
 
-        button.dt-button.buttons-excel{
-            padding: 7px 7px !important;
-            width: 100px !important;
-        }
         div.dt-buttons{
             float: right !important;
         }
@@ -923,10 +919,6 @@ $this->load->view("layout/header");
             width: calc(25vw) !important;
         } */
 
-        button.dt-button.buttons-excel{
-            padding: 7px 7px !important;
-            width: 100px !important;
-        }
         div.dt-buttons{
             float: right !important;
             margin-bottom: 10px;

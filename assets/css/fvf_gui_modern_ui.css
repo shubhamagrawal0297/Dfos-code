@@ -2270,24 +2270,50 @@ a.sf-action-btn:hover {
     display: inline-flex !important;
 }
 
-/* Override legacy datatable_custom blue buttons inside flow page */
+/* Override legacy datatable_custom / newDesignJsCss buttons — match sf-action-btn (QR Code PDF) */
 .sf-flow-page .dt-buttons button.dt-button,
-.sf-flow-page .dt-buttons a.dt-button {
-    background: #ffffff !important;
-    color: #334155 !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
+.sf-flow-page .dt-buttons a.dt-button,
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn,
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.buttons-excel {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    width: auto !important;
+    min-width: auto !important;
+    height: 38px !important;
     padding: 8px 16px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #E2E2E2 !important;
+    background: #F8F8F8 !important;
+    color: #757575 !important;
     font-size: 13px !important;
     font-weight: 600 !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    line-height: 1 !important;
+    text-align: center !important;
+    box-shadow: none !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .sf-flow-page .dt-buttons button.dt-button:hover:not(.disabled),
-.sf-flow-page .dt-buttons a.dt-button:hover:not(.disabled) {
-    background: #f8fafc !important;
-    border-color: #cbd5e1 !important;
-    color: #1f2937 !important;
+.sf-flow-page .dt-buttons a.dt-button:hover:not(.disabled),
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn:hover:not(.disabled),
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.buttons-excel:hover:not(.disabled) {
+    background: #EFEFEF !important;
+    border-color: #BDBDBD !important;
+    color: #424242 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10) !important;
+}
+
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn img,
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.buttons-excel img {
+    width: 16px;
+    height: 16px;
+    margin: 0 !important;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
 }
 
 /* Workflow Status pill (uses existing color classes from new_design.css) */
