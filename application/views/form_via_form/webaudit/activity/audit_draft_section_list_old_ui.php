@@ -215,8 +215,8 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 				data-showalert="<?=$showAlert?>"
 				data-alert-message="<?=$alertMessage?>"
 				 >
-					<div class="AuditView <?=$value->section_audit_status;?>">
-						<strong style="font-size: 16px;">
+					<div class="AuditView <?=$value->section_audit_status;?>" style="display:flex;align-items:center;">
+						<strong style="font-size: 16px;flex:1;">
 							<?php
 							if($value->section_image)
 							{
@@ -227,6 +227,10 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							?>	
 							<?=$value->fvf_section_name;?>
 						</strong>
+
+						<?php if (!empty($is_sectionwise_score_detail) && !empty($value->section_score_display)) { ?>
+							<span style="font-size:14px;font-weight:600;color:#45464E;margin-right:16px;white-space:nowrap;"><?= htmlspecialchars($value->section_score_display, ENT_QUOTES, 'UTF-8'); ?></span>
+						<?php } ?>
 
 						<!-- @Nilesh@15052026##show na button section wise if all questions are marked as N/A -->
 						<?php

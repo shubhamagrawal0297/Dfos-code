@@ -13,6 +13,7 @@ class MicroservicesApiController extends REST_Controller
         $this->load->model('FormViaFormScheduleModel');
         $this->load->model('FormViaFormMainModel');
         $this->load->model('Sitefunction');
+        $this->load->model('v3/BotModel');
         $techfiles = array();
     }
 
@@ -975,32 +976,71 @@ class MicroservicesApiController extends REST_Controller
                 $this->response($param_error, 403);
             endif;
 
+            //@Nilesh@03062026## - Static Authorization Check
+            $static_token = $this->Sitefunction->getSecretApiKey();
+            $headers = $this->input->request_headers();
+            $auth_header = $headers['Authorization'] ?? $headers['authorization'] ?? "";
+
+            if (empty($auth_header)) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'Authorization header is missing',
+                    'Root'    => []
+                ], 200);
+            }
+
+            if ($auth_header !== $static_token) {
+                return $this->response([
+                    'status'  => 'invalid',
+                    'message' => 'Unauthorized access or session expired',
+                    'Root'    => []
+                ], 200);
+            }
+
             if ($service_id != '' && $user_id != '') {
-                $headers = $this->input->request_headers();
-                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+                // Fetch service ticket details based on user_id and ticket_id if necessary
+                $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","service_ticket_no",$service_id)[0] ?? [];
 
-                if (!empty($headers['Authorization'])) {
-                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
-                    if ($decodedToken) {
-                        $update_data = array(
-                            "status" => 2,
-                            "closed_remark" => $closed_remark,
-                            "bau_username" => $bau_username,
-                            "closed_at" => date("Y-m-d H:i:s", strtotime($closed_at)),
-                            "updated_at" => date("Y-m-d H:i:s", strtotime($updated_at))
-                        );
+                $service_ticket_id = $ticket_details->id ?? 0;  
 
-                        $this->Sitefunction->updateData("service_tickets", "service_ticket_no", $service_id, $update_data);
-                        $status = "success";
-                        $message = "Updated Sucessfully.";
-                    } else {
-                        $status = "invalid";
-                        $message = SESSION_EXPIRE_MSG;
-                    }
-                } else {
-                    $status = "error";
-                    $message = "header request failed";
+                $update_data = array(
+                    "status" => 2,
+                    "closed_by" => $user_id,
+                    "closed_remark" => $closed_remark,
+                    "bau_username" => $bau_username,
+                    "closed_at" => date("Y-m-d H:i:s", strtotime($closed_at)),
+                    "updated_at" => date("Y-m-d H:i:s", strtotime($updated_at))
+                );
+
+                $this->Sitefunction->updateData("service_tickets", "id", $service_ticket_id, $update_data);
+
+                // echo $this->db->last_query();exit;
+
+                // @Nilesh@02062026## - Bot integration for closed ticket
+                $botdataarg = array(
+                    "ticket_id" => $ticket_details->id ?? '',
+                    "service_ticket_no" => $service_id,
+                    "created_at" => CURRENT_DATETIME,
+                    "ticket_status" => "Closed",
+                    "url" => site_url()
+                );
+                $this->BotModel->raisedTicketBot($botdataarg);
+
+                $service_ticket_history_id = $this->SitefunctionIot->get_data_by_id("service_ticket_history","tickets_id",$service_ticket_id,"id",array("ticket_status"=>1),"id","DESC","","row")->id ?? 0;
+
+                if($service_ticket_history_id){
+                    $update_history_data = array(
+                        "close_description" => $closed_remark ?? '',
+                        // "close_images" => $closure_attachment ?? null,
+                        "ticket_status" => 2, // 1 as reopen, 2 as closed
+                        "updated_at" => CURRENT_DATETIME
+                    );
+                    $this->SitefunctionIot->updateData("service_ticket_history","id",$service_ticket_history_id,$update_history_data);
                 }
+                // end@Nilesh
+
+                $status = "success";
+                $message = "Updated Sucessfully.";
             } else {
                 $status = "error";
                 $message = "Something went wrong.Try again later";

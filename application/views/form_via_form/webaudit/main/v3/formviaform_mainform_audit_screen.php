@@ -8,8 +8,12 @@ $is_secondary = !empty($other_data) ? $other_data->is_secondary : ''; #For secon
 $rererenceAnswerId = (isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : '';
 #Load CSS File
 $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
+if (!empty($is_detailbtn_form) && isset($reference_screen_name) && $reference_screen_name == 'secondary_form') {
+    $this->load->view("form_via_form/webaudit/activity/audit_embed_detail_styles");
+}
 
 $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id ? ($last_section_repeat_id + 1) : ($uniqueSectionCount + 1);
+$show_question_flag_count = isset($other_data->is_audit_question_flag_count) && $other_data->is_audit_question_flag_count == 1;
 ?>
 <div class="m-content">
     <!-- Row 1 -->
@@ -190,7 +194,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                         <?php
                         if ($reference_screen_name == 'secondary_form' && $is_detailbtn_form) {
                         ?>
-                            <div class="col-md-12">
+                            <div class="col-md-12 audit-embed-detail-panel">
                                 <div class="row">
                                     <div class="col-lg-12 mt-4">
                                         <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5"
@@ -351,7 +355,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 ?>
                                     <!-- Section Div Start -->
                                      <!-- @mitesh@02032026#SectionWiseNA -- Added a class section-<?=$value_sec->fvf_section_id?> below-->
-                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-flag-count-show="<?= $show_question_flag_count ? 1 : 0 ?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-id="<?= htmlspecialchars(isset($value_sec->universal_tag_id) ? trim((string)$value_sec->universal_tag_id) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-name="<?= htmlspecialchars(isset($other_data->fvf_main_question_specification_first) ? trim((string)$other_data->fvf_main_question_specification_first) : '', ENT_QUOTES, 'UTF-8') ?>">
                                     <?php
                                 }
                                     ?>
@@ -618,24 +622,47 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     calculateTotalScore();
 
     function calculateTotalScore() { //@kiran@23102023
-        const elements = document.querySelectorAll('[data-slider-max], [maxqnum]');
+        const processedQuestionIds = {};
         let totalSum = 0;
-        let element_name = '';
-        elements.forEach(element => {
-            const dataSliderMaxValue = parseFloat(element.getAttribute('data-slider-max'));
-            const maxqnumValue = parseFloat(element.getAttribute('maxqnum'));
-            const elementnameValue = element.getAttribute('name');
-            // Check if the values are not NaN and add them to the totalSum
-            if (elementnameValue != element_name) {
-                if (!isNaN(dataSliderMaxValue)) {
-                    totalSum += dataSliderMaxValue;
+
+        document.querySelectorAll('.preview-tag-meta[question-unique-id]').forEach(function(element) {
+            const questionUniqueId = element.getAttribute('question-unique-id');
+            if (!questionUniqueId || processedQuestionIds[questionUniqueId]) {
+                return;
+            }
+            processedQuestionIds[questionUniqueId] = true;
+
+            if (isQuestionNAMarked(questionUniqueId)) {
+                return;
+            }
+
+            const $meta = $(element);
+            const $questionItem = $meta.closest('[class*="question_item_"]');
+            const fieldType = ($meta.attr('data-field-type') || '').trim();
+            let maxScore = parseFloat($meta.attr('data-max-score'));
+
+            if (fieldType === 'Scoring') {
+                const sliderMax = parseFloat($questionItem.find('.range_slider').attr('data-slider-max'));
+                if (!isNaN(sliderMax) && sliderMax > 0) {
+                    maxScore = sliderMax;
                 }
-                if (!isNaN(maxqnumValue)) {
-                    totalSum += maxqnumValue;
+            } else if (fieldType === 'Dropdown') {
+                const dropdownMax = parseFloat($questionItem.find('select[maxqnum]').attr('maxqnum'));
+                if (!isNaN(dropdownMax) && dropdownMax > 0) {
+                    maxScore = dropdownMax;
+                }
+            } else if (fieldType === 'Radio') {
+                const radioMax = parseFloat($questionItem.find('input[type="radio"][maxqnum]').first().attr('maxqnum'));
+                if (!isNaN(radioMax) && radioMax > 0) {
+                    maxScore = radioMax;
                 }
             }
-            element_name = elementnameValue;
+
+            if (!isNaN(maxScore) && maxScore > 0) {
+                totalSum += maxScore;
+            }
         });
+
         totalScoreSum = totalSum;
         calculateTotalScoreValue();
     }
@@ -1252,6 +1279,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
             $("#answer_file_ma_"+questionSelector).attr("required",true);//@mitesh@24112025#NA_In_MultipleImageAnswerType
             hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+            calculateTotalScore();
         } else {
 
             naValueSelector.val(1);
@@ -1334,18 +1362,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
             //     rangeslidervalue();
             // }
-            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
+            //@kiran@11062026#nascoringreset - On NA, reset Scoring slider to 0 (not answered), same as section Mark All NA
             if ($("#vrange_slider_" + questionSelector).length) {
                 var sliderElem = $('#vrange_slider_' + questionSelector);
-                var sliderData = sliderElem.data('slider');
-                if (sliderData && typeof sliderData.min !== 'undefined') {
-                    var minval = sliderData.min;
-                    sliderElem.slider('setValue', minval);
-                    sliderElem.removeClass('slide_changed');
-                    sliderElem.trigger('slideStart');
-                    rangeslidervalue();
-                }
+                sliderElem.slider('setValue', 0);
+                sliderElem.val("");
+                sliderElem.removeClass('slide_changed');
             }
+            clearQuestionScoreFromTotal(questionSelector);
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
             $(".number_input_field_" + question_id + "_" + cloneId).val("");
         }
@@ -1483,18 +1507,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
             //     rangeslidervalue();
             // }
-            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
+            //@kiran@11062026#nascoringreset - On Not Audited, reset Scoring slider to 0 (not answered)
             if ($("#vrange_slider_" + questionSelector).length) {
                 var sliderElem = $('#vrange_slider_' + questionSelector);
-                var sliderData = sliderElem.data('slider');
-                if (sliderData && typeof sliderData.min !== 'undefined') {
-                    var minval = sliderData.min;
-                    sliderElem.slider('setValue', minval);
-                    sliderElem.removeClass('slide_changed');
-                    sliderElem.trigger('slideStart');
-                    rangeslidervalue();
-                }
+                sliderElem.slider('setValue', 0);
+                sliderElem.val("");
+                sliderElem.removeClass('slide_changed');
             }
+            clearQuestionScoreFromTotal(questionSelector);
 
             $(".checkboxquestionvalue_"+questionSelector).val('');//Clear the checkbox values if any set in hidden
             $("#fvf_main_field_option_value_"+questionSelector).val('');//Clear the checkbox option values if any set in hidden
@@ -1695,7 +1715,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let max_number = parseFloat(selectedDropdown.attr("maxqnum"));
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
-        if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
+        if (isQuestionNAMarked(questionSelector)) {
+            clearQuestionScoreFromTotal(questionSelector);
+        } else if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
             totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
             totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
@@ -2336,15 +2358,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return optionHtml;
     }
 
+    function isQuestionNAMarked(questionSelector) {
+        return $('#is_na_id_' + questionSelector).val() == '1';
+    }
+
+    function clearQuestionScoreFromTotal(questionSelector) {
+        if (!questionSelector) {
+            return;
+        }
+        delete totalScoreGivenAr[questionSelector];
+        delete totalScoreAr[questionSelector];
+        calculateTotalScore();
+    }
+
     function calculateTotalScoreValue() {
         // Loop through the object keys
         for (let key in totalScoreGivenAr) { //@mitesh@29012025 #TotalScroreRepeatSection
             // Check if an element with the current question-unique-id exists in the DOM
             let elementExists = document.querySelector(`[question-unique-id="${key}"]`);
 
-            if (!elementExists) {
+            if (!elementExists || isQuestionNAMarked(key)) {
                 // If the element does not exist, remove the corresponding key-value pair from the object
                 delete totalScoreGivenAr[key];
+                delete totalScoreAr[key];
             }
         }
         let totalScoreGivenSum = Object.values(totalScoreGivenAr).reduce((sum, current) => sum + current, 0);
@@ -2930,7 +2966,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $('#fvf_main_field_option_value_' + questionSelector).val(scoreradio_value); //@mitesh@01102025
         }
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
-        if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
+        if (isQuestionNAMarked(questionSelector)) {
+            clearQuestionScoreFromTotal(questionSelector);
+        } else if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
             totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
             totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
@@ -2964,11 +3002,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function rangeslidervalue(thiselement, setMinValue = false) {
+        if (!thiselement) {
+            return;
+        }
         let selectedId = $(thiselement).attr('id');
-        $(thiselement).addClass('slide_changed');
-        $(thiselement).trigger('keyup');
+        if (!selectedId) {
+            return;
+        }
         // let qid = $(thiselement).attr('question-id'); // @Maulik@14062024
         let qid = $(thiselement).attr('question-unique-id'); //@mitesh@29012025 #TotalScroreRepeatSection
+        if (qid && isQuestionNAMarked(qid)) {
+            clearQuestionScoreFromTotal(qid);
+            return;
+        }
+        $(thiselement).addClass('slide_changed');
+        $(thiselement).trigger('keyup');
         var scoresar = $("#" + selectedId + ".slide_changed").map(function() {
             return parseInt(setMinValue ? $(this).attr('data-slider-value') : $(this).val()); //#@mitesh@30012025 - #TotalScroreRepeatSection
         }).get();
@@ -2977,10 +3025,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             totalScoreGivenAr[qid] = scoresar.reduce((partialSum, a) => partialSum + a, 0);
         }
 
-        var totalar = $(".slide_changed").map(function() {
-            return parseInt($(this).attr('data-slider-max'));
-        }).get();
-        totalScoreAr[qid] = totalar.reduce((partialSum, a) => partialSum + a, 0);
+        var maxScore = parseInt($(thiselement).attr('data-slider-max'));
+        if (!isNaN(maxScore)) {
+            totalScoreAr[qid] = maxScore;
+        }
         calculateTotalScoreValue();
     }
 
@@ -3896,6 +3944,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function getPreviewHtml()
     {
         let previewHtml = '';
+        const showQuestionFlagCount = <?= $show_question_flag_count ? 'true' : 'false'; ?>;
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
             const sectionName = $(this).find('.section-name span').text().trim();
@@ -3905,6 +3954,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             const sectionNaCountMeta = getSectionNaCountMeta($(this));
             const sectionRncCountMeta = getSectionRncCountMeta($(this));
+            const sectionTotalScore = getSectionTotalScore($(this));
             // end@Nilesh
             // #d6eded
             previewHtml += `
@@ -3916,6 +3966,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         </div>
                     </div>
                     <div class="preview-section-body p-3 bg-light">
+                        ${showQuestionFlagCount ? `
                         <div class="preview-section-counts">
                             ${sectionRncCountMeta.show ? `
                                 <span class="preview-count-badge preview-count-rnc">
@@ -3929,7 +3980,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                     <span class="count-value">${sectionNaCount}</span>
                                 </span>
                             ` : ``}
-                        </div>`;
+                            ${sectionTotalScore.show ? `
+                                <span class="preview-count-badge preview-count-total preview-total-score-badge" data-fixed-score="1">
+                                    <span class="count-label">Total Score:</span>
+                                    <span class="count-value preview-total-score-value">${escapePreviewHtml(sectionTotalScore.text)}</span>
+                                </span>
+                            ` : ``}
+                        </div>
+                        ${getSectionTagScoreHtml($(this))}
+                        ` : ``}`;
 
                 // 2. Target the actual question rows inside the section
                 $(this).find('.sectionQuestions .form-group').each(function() {
@@ -4204,6 +4263,216 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             show: show,
             label: escapePreviewHtml(label)
         };
+    }
+
+    function getSectionTagScoreHtml($section)
+    {
+        var groupedTagScores = getSectionGroupedTagScores($section);
+        if (!groupedTagScores.length) {
+            return '';
+        }
+
+        var itemsHtml = groupedTagScores.map(function(group) {
+            var tagLabel = group.tagName ? group.tagName : ('Tag ' + group.tagId);
+            return `
+                <span class="preview-tag-score-item">
+                    <span class="tag-label">${escapePreviewHtml(tagLabel)}:</span>
+                    <span class="tag-value">${escapePreviewHtml(formatPreviewScoreText(group.obtained, group.max))}</span>
+                </span>
+            `;
+        }).join('');
+
+        return `<div class="preview-tag-score-list">${itemsHtml}</div>`;
+    }
+
+    function getPreviewQuestionItem($meta)
+    {
+        var $questionItem = $meta.closest('[class*="question_item_"]');
+        return $questionItem.length ? $questionItem : $meta.parent();
+    }
+
+    function getPreviewQuestionMaxScore($meta)
+    {
+        var $questionItem = getPreviewQuestionItem($meta);
+        var fieldType = $.trim($meta.attr('data-field-type') || '');
+        var maxScore = parseFloat($meta.attr('data-max-score'));
+
+        if (fieldType === 'Scoring') {
+            var sliderMax = parseFloat($questionItem.find('.range_slider').attr('data-slider-max'));
+            if (!isNaN(sliderMax) && sliderMax > 0) {
+                maxScore = sliderMax;
+            }
+        } else if (fieldType === 'Dropdown') {
+            var dropdownMax = parseFloat($questionItem.find('select[maxqnum]').attr('maxqnum'));
+            if (!isNaN(dropdownMax) && dropdownMax > 0) {
+                maxScore = dropdownMax;
+            }
+        } else if (fieldType === 'Radio') {
+            var radioMax = parseFloat($questionItem.find('input[type="radio"][maxqnum]').first().attr('maxqnum'));
+            if (!isNaN(radioMax) && radioMax > 0) {
+                maxScore = radioMax;
+            }
+        }
+
+        return (!isNaN(maxScore) && maxScore > 0) ? maxScore : null;
+    }
+
+    function getPreviewQuestionObtainedScore($meta)
+    {
+        var $questionItem = getPreviewQuestionItem($meta);
+        var fieldType = $.trim($meta.attr('data-field-type') || '');
+        var questionUniqueId = $.trim($meta.attr('question-unique-id') || '');
+        var obtainedScore = NaN;
+
+        if (fieldType === 'Scoring') {
+            var $slider = $questionItem.find('.range_slider[question-unique-id="' + questionUniqueId + '"]');
+            obtainedScore = parseFloat($slider.val());
+        } else if (fieldType === 'Dropdown') {
+            var $selected = $questionItem.find('select[maxqnum] option:selected');
+            obtainedScore = parseFloat($selected.attr('dropdownvalue'));
+            if (isNaN(obtainedScore)) {
+                var hiddenOptionValue = parseFloat($questionItem.find('[id^="fvf_main_field_option_value_"]').val());
+                if (!isNaN(hiddenOptionValue)) {
+                    obtainedScore = hiddenOptionValue;
+                }
+            }
+        } else if (fieldType === 'Radio') {
+            var $checked = $questionItem.find('input[type="radio"]:checked');
+            obtainedScore = parseFloat($checked.attr('radiovalue'));
+            if (isNaN(obtainedScore)) {
+                var hiddenOptionValue = parseFloat($questionItem.find('[id^="fvf_main_field_option_value_"]').val());
+                if (!isNaN(hiddenOptionValue)) {
+                    obtainedScore = hiddenOptionValue;
+                }
+            }
+        } else if (questionUniqueId && (questionUniqueId in totalScoreGivenAr)) {
+            obtainedScore = parseFloat(totalScoreGivenAr[questionUniqueId]);
+        }
+
+        return isNaN(obtainedScore) ? null : obtainedScore;
+    }
+
+    function getPreviewQuestionScores($meta)
+    {
+        var questionUniqueId = $.trim($meta.attr('question-unique-id') || '');
+        if (questionUniqueId && isQuestionNAMarked(questionUniqueId)) {
+            return null;
+        }
+
+        var maxScore = getPreviewQuestionMaxScore($meta);
+        if (maxScore === null) {
+            return null;
+        }
+
+        var obtainedScore = getPreviewQuestionObtainedScore($meta);
+        if (obtainedScore === null) {
+            obtainedScore = 0;
+        }
+
+        return { obtained: obtainedScore, max: maxScore };
+    }
+
+    function getSectionGroupedTagScores($section)
+    {
+        var grouped = {};
+        var processedQuestionIds = {};
+
+        $section.find('.preview-tag-meta[question-unique-id]').each(function() {
+            var $element = $(this);
+            var questionUniqueId = $.trim($element.attr('question-unique-id') || '');
+            if (!questionUniqueId || processedQuestionIds[questionUniqueId]) {
+                return;
+            }
+            processedQuestionIds[questionUniqueId] = true;
+
+            var tagId = $.trim($element.attr('data-universal-tag-id') || '');
+            if (tagId === '') {
+                tagId = $.trim($section.attr('data-preview-section-tag-id') || '');
+            }
+            if (tagId === '') {
+                return;
+            }
+
+            var tagName = $.trim($element.attr('data-tag-name') || '');
+            if (tagName === '') {
+                tagName = $.trim($section.attr('data-preview-section-tag-name') || '');
+            }
+
+            var questionScores = getPreviewQuestionScores($element);
+            if (!questionScores) {
+                return;
+            }
+
+            if (!grouped[tagId]) {
+                grouped[tagId] = { tagId: tagId, tagName: tagName, obtained: 0, max: 0 };
+            } else if (!grouped[tagId].tagName && tagName) {
+                grouped[tagId].tagName = tagName;
+            }
+
+            grouped[tagId].obtained += questionScores.obtained;
+            grouped[tagId].max += questionScores.max;
+        });
+
+        return Object.keys(grouped).sort(function(a, b) {
+            var an = parseFloat(a);
+            var bn = parseFloat(b);
+            if (!isNaN(an) && !isNaN(bn)) {
+                return an - bn;
+            }
+            return a.localeCompare(b);
+        }).map(function(tagId) {
+            return grouped[tagId];
+        });
+    }
+
+    function getSectionTotalScore($section)
+    {
+        var processedQuestionIds = {};
+        var obtained = 0;
+        var max = 0;
+
+        $section.find('.preview-tag-meta[question-unique-id]').each(function() {
+            var $meta = $(this);
+            var questionUniqueId = $.trim($meta.attr('question-unique-id') || '');
+            if (!questionUniqueId || processedQuestionIds[questionUniqueId]) {
+                return;
+            }
+            processedQuestionIds[questionUniqueId] = true;
+
+            var questionScores = getPreviewQuestionScores($meta);
+            if (!questionScores) {
+                return;
+            }
+
+            obtained += questionScores.obtained;
+            max += questionScores.max;
+        });
+
+        if (max <= 0) {
+            return { show: false, text: '' };
+        }
+
+        return { show: true, text: formatPreviewScoreText(obtained, max) };
+    }
+
+    function formatPreviewScoreText(obtainedScore, maxScore)
+    {
+        var safeObtained = !isNaN(obtainedScore) ? obtainedScore : 0;
+        var safeMax = !isNaN(maxScore) ? maxScore : 0;
+        var percentage = safeMax > 0 ? ((safeObtained / safeMax) * 100).toFixed(2) : '0.00';
+        return formatPreviewScoreNumber(safeObtained) + '/' + formatPreviewScoreNumber(safeMax) + '(' + percentage + '%)';
+    }
+
+    function formatPreviewScoreNumber(value)
+    {
+        var parsedValue = parseFloat(value);
+        if (isNaN(parsedValue)) {
+            return '0';
+        }
+        if (Number.isInteger(parsedValue)) {
+            return parsedValue.toString();
+        }
+        return parseFloat(parsedValue.toFixed(2)).toString();
     }
 
     function escapePreviewHtml(value)

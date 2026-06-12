@@ -4004,6 +4004,8 @@ $route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewCont
 $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
 //@Nilesh@20032026#secondaryFormListView
 $route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
+//@mitesh@26052026#secondaryFormStatusUpdate
+$route['admin/formviaform/secondary/form/status'] = 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction';
 // @Nilesh@31032026##raised-ticket-get-data-api
 $route['api/v2/service/ticket/data'] = 'api/v2/ServiceTicketApiController/serviceTicketsData';
 // @Nilesh@30032026#service ticket feedback store
@@ -4016,6 +4018,7 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 //@Nilesh@27042026#analytics api for hero & minda
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
+
 // end@nilesh
 
 //@bhavesh@14052026 - SJOT user forcefully login based on token
@@ -4043,5 +4046,13 @@ $route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaForm
 //end@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
 // @Nilesh@28052026##machine Production data API
 $route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProductionData';
+// end
+// @Nilesh@01062026## - question date type option update
+$route['admin/formviaform/option/question/date-option/update'] = "admin/form_via_form/FormViaFormMainQuestionOptionController/updateDateOption";
+// @Nilesh@02062026##-service ticket get api for bot
+$route['api/v4/service/ticket/get'] = "api/v4/OpenApiController/getServiceTicketDataForBot";
+// @Nilesh@04062026## - picl production data report
+$route['admin/production/data/report'] = 'admin/things_connect/ThingsConnectReportController/productionDataReport';
+$route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionDataReportFilter';
 // end
 ?>

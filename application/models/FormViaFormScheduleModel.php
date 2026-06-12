@@ -718,7 +718,10 @@ Class FormViaFormScheduleModel extends CI_Model
             $this->db->group_end();
             //end@kiran
         endif;
-        if($filter_status == 2): $this->db->where("sdinter.audit_id > ",0); endif;
+        if($filter_status == 2): 
+            $this->db->where("sdinter.audit_id > ",0);
+            $this->db->where("sdinter.audit_id NOT IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00')"); //@kiran@03062026 - Show only completed audit schedules
+        endif;
         if($offset !==''):
             $this->db->limit(50, $offset);
         endif;

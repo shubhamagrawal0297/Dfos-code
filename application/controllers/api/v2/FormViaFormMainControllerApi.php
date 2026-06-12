@@ -1019,6 +1019,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $user_id = $this->input->get("user_id");
         $type = $this->input->get("type"); //@kiran@16012026#qrscansecondaryform
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id"); //@kiran@16012026#qrscansecondaryform
+        //@mitesh@09062026#RepeatSectionIssue - Added fvf_main_audit_id and repeat_section GET params to identify repeat-section flow on submitted audit
+        $fvf_main_audit_id = trim($this->input->get("fvf_main_audit_id"));
+        $repeat_section = trim($this->input->get("repeat_section"));
 
         if(!$fvf_main_form_id || !$user_id)
         {
@@ -1049,7 +1052,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
         //@kiran@27052025 - new code added with deleted_at check and status check //@kiran@14102025#checksheetofflineapi
-        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit')
+        //@mitesh@09062026#RepeatSectionIssue - Added fv.enable_edit_auditing in select to allow repeat section when edit auditing is enabled
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit,fv.enable_edit_auditing')
             ->from('form_via_form_main_forms fv')
             ->where('fvf_main_form_id', $fvf_main_form_id)
             ->where('deleted_at','0000-00-00 00:00:00')
@@ -1196,10 +1200,19 @@ class FormViaFormMainControllerApi extends REST_Controller {
                     $formdata->is_section_show = "1";
                 }else{
                     if(!$formdata->is_allow_multiple_audit){
-                        $status = "error";
-                        $message = "This audit has already been submitted.";
-                        $techfiles = (object) array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        //@mitesh@09062026#RepeatSectionIssue - Skip "already submitted" error when repeat_section=1 or enable_edit_auditing=1 and fvf_main_audit_id matches existing audit; set audit id for continuation
+                        $isRepeatSectionRequest = ($repeat_section == 1 || $formdata->enable_edit_auditing == 1);
+                        $isContinuingExistingAudit = $fvf_main_audit_id && (int)$fvf_main_audit_id === (int)$audit->fvf_main_audit_id;
+                        if($isRepeatSectionRequest && $isContinuingExistingAudit){
+                            $formdata->fvf_main_audit_id = $audit->fvf_main_audit_id;
+                            $formdata->is_section_wise_audit = "1";
+                            $formdata->is_section_show = "1";
+                        }else{
+                            $status = "error";
+                            $message = "This audit has already been submitted.";
+                            $techfiles = (object) array();
+                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        }
                     }
                 }
             }
@@ -2396,7 +2409,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$hideans_data->opt_question_id),"image_attachment_mandatory,is_value_operation,is_value,question_material,scoring_step_range,scoring_max_range,scoring_min_range,")[0] ?? "";
+        // @Nilesh@04062026## - added past_days,future_days for date question type in hide answer view
+        $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$hideans_data->opt_question_id),"image_attachment_mandatory,is_value_operation,is_value,question_material,scoring_step_range,scoring_max_range,scoring_min_range,past_days,future_days")[0] ?? "";
         // Convert objects to arrays
         $hideans_data = (array) $hideans_data;
         $question_data = (array) $question_data;
