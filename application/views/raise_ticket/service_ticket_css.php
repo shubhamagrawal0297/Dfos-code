@@ -209,7 +209,8 @@
                 "module category"
                 "subject severity"
                 "description attachments";
-            gap: 24px 20px;
+            gap: 16px 20px;
+            align-content: start;
         }
 
         .support-form-grid.role-7 {
@@ -579,10 +580,14 @@
             cursor: pointer;
             transition: all 0.2s;
             box-shadow: 0 4px 12px rgba(30, 96, 235, 0.15);
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .support-btn-primary:hover {
-            background-color: #0c42be;
+            background-color: #1e60eb;
             box-shadow: 0 4px 16px rgba(12, 66, 190, 0.2);
             transform: translateY(-1px);
         }
@@ -653,5 +658,211 @@
         .support-ticket-system .select2-container.select2-is-invalid.select2-container--focus .select2-selection--single {
             border-color: #ef4444 !important;
             box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+        }
+
+        /* Premium modernization overrides for Raised Ticket Table controls */
+        .sf-flow-page .status-dropdown-filter {
+            height: 40px !important;
+            /* border: 1px solid #dbe3ee !important; */
+            border: 1.5px solid #E2E2E2 !important;
+            border-radius: 10px !important;
+            padding: 0 12px !important;
+            font-size: 14px !important;
+            color: #575962 !important;
+            font-weight: 600 !important;
+            background-color: #F8F8F8 !important;
+            margin: 0 !important;
+            width: 150px !important;
+            outline: none;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 10px center !important;
+            background-size: 12px !important;
+            padding-right: 30px !important;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sf-flow-page .status-dropdown-filter:hover {
+            border-color: #cbd5e1 !important;
+        }
+        .sf-flow-page .status-dropdown-filter:focus {
+            border-color: #93c5fd !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12) !important;
+        }
+
+        .sf-flow-page .date_filter {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 8px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .sf-flow-page .date_filter .moduleSelect {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 260px !important;
+        }
+        .sf-flow-page #datepicker_todate {
+
+            color: #575962 !important;
+            background-color: #F8F8F8 !important;
+
+            /* background: #fff !important; */
+            border: 1px solid #dbe3ee !important;
+            border-radius: 10px !important;
+            padding: 9px 14px !important;
+            font-size: 14px !important;
+            /* color: #1f2937 !important; */
+            font-weight: 600 !important;
+            height: 40px !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: space-between;
+            width: 100% !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sf-flow-page #datepicker_todate:hover {
+            border-color: #cbd5e1 !important;
+        }
+        .sf-flow-page .applydatefilter {
+            height: 40px !important;
+            background-color: #1e60eb !important;
+            border-color: transparent !important;
+            border-radius: 8px !important;
+            color: #fff !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            padding: 0 20px !important;
+            margin: 0 !important;
+            box-shadow: 0 4px 12px rgba(30, 96, 235, 0.15) !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sf-flow-page .applydatefilter:hover {
+            background-color: #0c42be !important;
+            transform: translateY(-1px);
+        }
+
+        /* Search input styling override to display the search icon */
+        .sf-flow-page #sample_1_filter input[type="search"] {
+            background-image: url("<?= site_url(); ?>assets/image_used/Search.svg") !important;
+        }
+        
+        /* Ensure table padding and formatting fits nicely */
+        .sf-flow-page .table-image-scroll-container {
+            display: inline-flex !important;
+            align-items: center;
+            max-width: 250px !important;
+            overflow-x: auto !important;
+            gap: 6px;
+            padding: 2px 0;
+            vertical-align: middle;
+        }
+        /* Custom scrollbar for table-image-scroll-container */
+        .sf-flow-page .table-image-scroll-container::-webkit-scrollbar {
+            height: 5px;
+        }
+        .sf-flow-page .table-image-scroll-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .sf-flow-page .table-image-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* Force direct children of the flex toolbar to have zero margin so they use the flex gap exclusively */
+        .sf-flow-page .sf-flow-dt-buttons > * {
+            margin: 0 !important;
+        }
+
+        /* Flexbox styling for the top toolbar filters row */
+        .sf-flow-page .dataTables_wrapper > .d-flex {
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            width: 100% !important;
+        }
+        .sf-flow-page .dataTables_wrapper > .d-flex > .dt-buttons {
+            margin-left: auto !important;
+        }
+
+        /* Left toolbar container grouping filters */
+        .sf-flow-page .sf-flow-toolbar-left {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            flex-wrap: wrap !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .sf-flow-page .sf-flow-toolbar-left > .dataTables_filter {
+            margin: 0 !important;
+        }
+
+        /* Override .hidden utility to use display: none for collapsing layout space */
+        .support-ticket-system .hidden, .sf-flow-page .hidden {
+            display: none !important;
+        }
+
+        /* Support Availability Card Styling */
+        .support-availability-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+        }
+        .support-availability-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .support-availability-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+        .support-availability-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .support-availability-text {
+            font-size: 13.5px;
+            font-style: italic;
+            color: #475569;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Excel Download Button Premium Styling Override */
+        .sf-flow-page .dt-buttons button.dt-button.buttons-excel {
+           border: 1.5px solid #66BB6A !important;
+            background: #E8F5E9 !important;
+            color: #2E7D32 !important;
+            border-radius: 10px !important;
+            padding: 8px 16px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            height: 40px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: all 0.18s ease-in-out !important;
+        }
+        .sf-flow-page .dt-buttons button.dt-button.buttons-excel:hover:not(.disabled) {
+            background: #DCEDC8 !important;
+            border-color: #43A047 !important;
+            color: #1B5E20 !important;
+            box-shadow: 0 2px 6px rgba(76, 175, 80, 0.20) !important;
         }
     </style>

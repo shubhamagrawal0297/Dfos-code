@@ -73,7 +73,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                             </svg>
                             <h3>Ticket Information</h3>
                         </div>
-                        <div class="support-card-body">
+                        <div class="support-card-body pt-2">
                             <div class="support-form-grid <?= in_array($user_role, array(7)) ? 'role-7' : '' ?>">
                                 <?php if(in_array($user_role,array(7))) : ?>
                                     <div class="support-form-group" style="grid-area: onbehalf;">
@@ -92,7 +92,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <?php endif; ?>
 
                                 <?php if(in_array($user_role,array(7))) : ?>
-                                    <div class="support-form-group optionUserSelect" style="display:none; grid-area: name;" >
+                                    <div class="support-form-group optionUserSelect hidden" style="grid-area: name;" >
                                         <label class="support-label">Name<span class="support-required">*</span></label>
                                         <input type="hidden" name="username" value="">
                                         <select class="support-select" id="user_id" name="user_id" style="width: 100%;">
@@ -104,7 +104,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="support-form-group userNameSelected" style="display:block; grid-area: name;" >
+                                <div class="support-form-group userNameSelected" style="grid-area: name;" >
                                     <label class="support-label">Name<span class="support-required">*</span></label>
                                     <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
                                 </div>
@@ -194,8 +194,22 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <li><strong>Medium:</strong> 24 working hours</li>
                                 <li><strong>Low:</strong> 32 working hours</li>
                             </ul>
-                            <p class="resolution-footer">Working hours: Monday to Saturday, 9:30 AM to 6:30 PM.</p>
+                            <p class="resolution-footer">&nbsp;</p>
                         </div>
+                    </div>
+
+                    <!-- Support Availability Box -->
+                    <div class="support-availability-card">
+                        <div class="support-availability-header">
+                            <svg class="support-availability-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="9" stroke="#4b5563" stroke-width="2.2" fill="#fff"/>
+                                <path d="M12 7V12" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 12L15 14" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
+                                <circle cx="12" cy="12" r="1.2" fill="#1f2937"/>
+                            </svg>
+                            <h3>Support Availability</h3>
+                        </div>
+                        <p class="support-availability-text">Monday to Saturday, 9:30 AM to 6:30 PM.</p>
                     </div>
 
                     <!-- Specialists Banner -->
@@ -212,54 +226,59 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
     </div>
     <!-- end -->
 
-    <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__body">
-            <div class="col-md-4 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
-                    <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
-					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
-					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px;border-radius: 4px !important; width: 100%">
-					    <i class="fa fa-calendar"></i>&nbsp;
-					    <span></span> <i class="fa fa-caret-down"></i>
-					</div>
-                </div> 
-                
-                <div>
-                    <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
+    <div class="sf-flow-page mt-4 p-0">
+        <div class="m-portlet m-portlet--mobile" style="border: none !important; box-shadow: none !important; background: transparent !important;">
+            <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container" style="padding: 0 !important;">
+                <div id="sf_flow_table_skeleton" class="sf-flow-table-skeleton" aria-hidden="true" style="border-radius: 14px;">
+                    <div class="sf-flow-table-skeleton__row"></div>
+                    <div class="sf-flow-table-skeleton__row"></div>
+                    <div class="sf-flow-table-skeleton__row"></div>
+                    <div class="sf-flow-table-skeleton__row"></div>
+                    <div class="sf-flow-table-skeleton__row"></div>
                 </div>
-                
+                <div class="hidden date_filter">
+                    <div class="moduleSelect">
+                        <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
+                        <input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
+                        <div id="datepicker_todate">
+                            <i class="fa fa-calendar"></i>&nbsp;
+                            <span></span> <i class="fa fa-caret-down"></i>
+                        </div>
+                    </div> 
+                    <button class="btn btn-success applydatefilter" type="button">Apply</button>
+                </div>
+                <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+                    <thead>
+                        <tr>
+                           
+                            <th>TICKET NO </th>
+                            <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
+                            <!-- <th>NAME</th> -->
+                            <th>SUBJECT</th>
+                            <!-- <th>TYPE</th> -->
+                            <th>MODULE</th>
+                            <th>REMARK</th>
+                            <th>IMAGE</th>
+                            <th>Severity</th>
+                            <th>Category</th>
+                            <th>STATUS</th>
+                            <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
+                            <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+                            <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+                            <th>RAISED ON</th>
+                            <th>CLOSED ON</th>
+                            <th>Feedback</th>
+                            <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
+                            <th class="action-column" >ACTION</th>
+                            <!-- @Nilesh@06042026##remove action column access all user hase access action column style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>" -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    </tbody>
+                </table>
+                <!--end: Datatable -->
             </div>
-            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
-                <thead>
-                    <tr>
-                       
-                        <th>TICKET NO </th>
-                        <th>Raised By</th> <!-- @Nilesh@30032026##Username to Raised by  -->
-                        <!-- <th>NAME</th> -->
-                        <th>SUBJECT</th>
-                        <!-- <th>TYPE</th> -->
-                        <th>MODULE</th>
-                        <th>REMARK</th>
-                        <th>IMAGE</th>
-                        <th>Severity</th>
-                        <th>Category</th>
-                        <th>STATUS</th>
-                        <th>Issue Related to</th> <!-- @Nilesh@25032026## issue related to column add -->
-                        <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
-                        <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
-                        <th>RAISED ON</th>
-                        <th>CLOSED ON</th>
-                        <th>Feedback</th>
-                        <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
-                        <th class="action-column" >ACTION</th>
-                        <!-- @Nilesh@06042026##remove action column access all user hase access action column style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>" -->
-                    </tr>
-                </thead>
-                <tbody>
-                    
-                </tbody>
-            </table>
-            <!--end: Datatable -->
         </div>
     </div>
 </div>
@@ -419,6 +438,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 
 <?php $this->load->view("layout/footer");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
 <?php $this->load->view("layout/DatatableJsCss");?>
 <?php
 //@mitesh@02062025#RaiseTicketImagePreview
@@ -544,6 +564,87 @@ $this->load->view("layout/image_preview");
     $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
     $('#todate').attr('value', end.format('MM/DD/YYYY'));
     
+    var currentStatusFilter = "";
+    var sfFlowTableSkeletonHidden = false;
+
+    function hideSfFlowTableSkeleton() {
+        if (sfFlowTableSkeletonHidden) {
+            return;
+        }
+        sfFlowTableSkeletonHidden = true;
+        $('#sf_flow_table_skeleton').remove();
+        $('#sf_flow_table_container').removeClass('sf-flow-table-area--loading');
+        $('#sample_1').removeClass('hidden');
+        $('.date_filter').removeClass('hidden');
+        
+        // Adjust column sizes now that the container is visible and has width
+        setTimeout(function() {
+            var table = $('#sample_1').DataTable();
+            table.columns.adjust();
+        }, 150);
+    }
+
+    function wrapSfDataTableFooter(tableSelector) {
+        var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
+        if (!$wrapper.length) {
+            return;
+        }
+
+        var $scroll = $wrapper.children('.dataTables_scroll').first();
+        if ($scroll.length && !$scroll.parent().hasClass('sf-dt-table-panel')) {
+            $scroll.wrap('<div class="sf-dt-table-panel"></div>');
+        }
+
+        var $main = $wrapper.children('.sf-flow-table-main').first();
+        if (!$main.length) {
+            $main = $('<div class="sf-flow-table-main"></div>');
+            $wrapper.prepend($main);
+        }
+
+        $wrapper.children('.d-flex').appendTo($main);
+        $wrapper.children('.sf-dt-table-panel').appendTo($main);
+
+        var $footer = $wrapper.children('.sf-dt-footer').first();
+        if (!$footer.length) {
+            $footer = $('<div class="sf-dt-footer" aria-label="Table pagination"></div>');
+            $wrapper.append($footer);
+        }
+
+        var $meta = $footer.children('.sf-dt-footer__meta').first();
+        if (!$meta.length) {
+            $meta = $('<div class="sf-dt-footer__meta"></div>');
+            $footer.prepend($meta);
+        }
+
+        $wrapper.children('.dataTables_length').appendTo($meta);
+        $wrapper.children('.dataTables_info').appendTo($meta);
+        $wrapper.children('.dataTables_paginate').appendTo($footer);
+
+        $wrapper.find('.dataTables_processing').appendTo($main.find('.sf-dt-table-panel').first().length
+            ? $main.find('.sf-dt-table-panel').first()
+            : $main);
+    }
+
+    function syncSfFlowTableHorizontalScroll(tableSelector) {
+        var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
+        if (!$wrapper.length) {
+            return;
+        }
+
+        var $scrollBody = $wrapper.find('.dataTables_scrollBody');
+        var $scrollHead = $wrapper.find('.dataTables_scrollHead');
+
+        if (!$scrollBody.length || !$scrollHead.length) {
+            return;
+        }
+
+        $scrollHead.scrollLeft($scrollBody.scrollLeft());
+
+        $scrollBody.off('scroll.sfFlowSync').on('scroll.sfFlowSync', function() {
+            $scrollHead.scrollLeft(this.scrollLeft);
+        });
+    }
+
     $(document).ready(function() {
 
         functionReportDrow();
@@ -555,10 +656,16 @@ $this->load->view("layout/image_preview");
         function functionReportDrow(){
             var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
             var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+            
+            // Save date filter before destroying DataTable so it isn't deleted from DOM
+            if ($('.date_filter').length) {
+                $('#sf_flow_table_container').prepend($('.date_filter'));
+            }
+
             $('#sample_1').DataTable().clear().destroy();
             $('#sample_1').dataTable({
                 order: [],
-                dom: 'fBrtlip',
+                dom: '<"d-flex justify-content-between align-items-center"fB>rtlip',
                 scrollX: true,
                 buttons: [
                     //'excel'
@@ -573,7 +680,7 @@ $this->load->view("layout/image_preview");
                     },
                 ],
                 "language": {
-                    "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                    "search": "",
                     "searchPlaceholder": "Search",
                     "lengthMenu": '_MENU_ items per page',
                     "info": '_START_ - _END_ of _TOTAL_ items',
@@ -591,29 +698,59 @@ $this->load->view("layout/image_preview");
                         data.fromdate = $('input[name=fromdate').val();
                         data.todate = $('input[name=todate]').val();
                         data[csrf_name] = csrf_token;
-                        data.status_filter = $('#status_filter').val();
+                        data.status_filter = currentStatusFilter;
                     },
 
                 },
-                initComplete: function() {
-                    // Define your dropdown HTML
-                    var filterHtml = `
-                        <select id="status_filter" class="form-control status-dropdown-filter" style="width:140px;" >
-                            <option value="">All Tickets</option> 
-                            <option value="1">Pending</option>
-                            <option value="2">Closed</option>
-                            <option value="3">Escalated</option>
-                            <option value="4">Reopened</option>
-                        </select>`;
+                initComplete: function(settings, json) {
+                    var $searchInput = $('#sample_1_filter input[type="search"]');
+                    $('#sample_1_filter img').remove();
+                    $searchInput.attr('placeholder', 'Search');
 
-                    // Prepend it to the DataTables button container (.dt-buttons)
-                    // This places it exactly before the Excel button
-                    $('.dt-buttons').prepend(filterHtml);
+                    let $btnContainer = $(".dt-buttons");
+                    $btnContainer.addClass('sf-flow-dt-buttons');
 
-                    // Optional: Trigger table redraw on change
-                    $('#status_filter').on('change', function() {
-                        $('#sample_1').DataTable().draw();
-                    });
+                    let $topRow = $('#sample_1_filter').parent();
+                    let $leftWrapper = $topRow.find('.sf-flow-toolbar-left');
+                    if (!$leftWrapper.length) {
+                        $leftWrapper = $('<div class="sf-flow-toolbar-left"></div>');
+                        $topRow.prepend($leftWrapper);
+                    }
+
+                    // Move search filter container into the left wrapper
+                    $('#sample_1_filter').appendTo($leftWrapper);
+                    
+                    // Move status filter dropdown after search filter container inside the left wrapper
+                    if (!$('#status_filter').length) {
+                        var filterHtml = `
+                            <select id="status_filter" class="form-control status-dropdown-filter" style="width:140px;" >
+                                <option value="">All Tickets</option> 
+                                <option value="1">Pending</option>
+                                <option value="2">Closed</option>
+                                <option value="3">Escalated</option>
+                                <option value="4">Reopened</option>
+                            </select>`;
+                        $leftWrapper.append(filterHtml);
+                        
+                        if (currentStatusFilter) {
+                            $('#status_filter').val(currentStatusFilter);
+                        }
+
+                        $('#status_filter').on('change', function() {
+                            currentStatusFilter = $(this).val();
+                            $('#sample_1').DataTable().draw();
+                        });
+                    } else {
+                        $('#status_filter').appendTo($leftWrapper);
+                    }
+
+                    // Move date filter inside the left wrapper
+                    $('.date_filter').appendTo($leftWrapper);
+                },
+                drawCallback: function(settings) {
+                    hideSfFlowTableSkeleton();
+                    wrapSfDataTableFooter('#sample_1');
+                    syncSfFlowTableHorizontalScroll('#sample_1');
                 },
                 'deferRender': true,
                 'columns': [
@@ -626,21 +763,16 @@ $this->load->view("layout/image_preview");
                     { 
                         data: null, title: 'IMAGE',
                         render: function(data, type, detail, meta) {
-                            if (detail.service_image && Array.isArray(detail.service_image)) {
-                                // Generate HTML for each image
-                                return detail.service_image.map(url => 
+                            if (detail.service_image && Array.isArray(detail.service_image) && detail.service_image.length > 0) {
+                                // Generate HTML for each image wrapped in a flex container
+                                var imagesHtml = detail.service_image.map(url => 
                                     //@mitesh@02062025#RaiseTicketImagePreview
-                                    `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
+                                    `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px; flex-shrink: 0; border-radius: 6px; object-fit: cover;">`
                                 ).join('');
+                                return `<div class="table-image-scroll-container">${imagesHtml}</div>`;
                             }
                             return ''; // Fallback if no images are available
-                        },
-                        createdCell: function(td, cellData, rowData, row, col) {
-                            if (rowData.service_image && Array.isArray(rowData.service_image) && rowData.service_image.length > 0) {
-                                $(td).addClass('image-cell'); // Add the custom class only if images exist
-                            }
                         }
-                        
                     },
                     { data: 'service_severity'},
                     { data: 'service_category'},
@@ -1022,16 +1154,18 @@ function resetForm() {
         function toggleUserSelection() {
             const selectedValue = $('input[name="onbehalf"]:checked').val();
             if (selectedValue === 'self') {
-                $('.userNameSelected').show();    // Show the readonly input
-                $('.optionUserSelect').hide();    // Hide the dropdown
+                $('.userNameSelected').removeClass('hidden');    // Show the readonly input
+                $('.optionUserSelect').addClass('hidden');       // Hide the dropdown
+                $('#user_id').val('').trigger('change');        // Clear selected user value
                 $('#user_id').prop('required', false); // Optional: remove required from hidden field
             } else if(selectedValue === 'other' ) {
-                $('.userNameSelected').hide();    // Hide the readonly input
-                $('.optionUserSelect').show();    // Show the dropdown
+                $('.userNameSelected').addClass('hidden');       // Hide the readonly input
+                $('.optionUserSelect').removeClass('hidden');    // Show the dropdown
                 $('#user_id').prop('required', true);  // Optional: make dropdown required
             }else{
-                $('.userNameSelected').show();     // Show the readonly input
-                $('.optionUserSelect').hide();    // Hide the dropdown
+                $('.userNameSelected').removeClass('hidden');     // Show the readonly input
+                $('.optionUserSelect').addClass('hidden');       // Hide the dropdown
+                $('#user_id').val('').trigger('change');        // Clear selected user value
                 $('#user_id').prop('required', false); // Optional: remove required from hidden field
             }
         }
