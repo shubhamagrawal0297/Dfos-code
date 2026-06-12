@@ -1142,6 +1142,12 @@ $this->load->view("layout/header");
         var offset_start = 0;
 	    var page_limit = 10;
 
+        // Apply saved sort before first server request (sort is server-side via ajax.data)
+        var sortOrderCookie = getCookie('sort_order_cookie');
+        if (sortOrderCookie) {
+            $('#sort_order').val(sortOrderCookie);
+        }
+
         function getTableScrollY() {
             return (window.innerHeight - 300) + 'px';
         }
@@ -1794,16 +1800,13 @@ $this->load->view("layout/header");
         // $('#sample_1_filter').appendTo('#customSearchContainer');
 
 
-        // @maulik@26-09-2024 modified sorting function
-        $('#sort_order').change(function() {
-            let sortOrder = $(this).val(); // Get selected sort order
-            setCookie('sort_order_cookie', sortOrder, 365); // Save sort order in cookie
-
-            // Determine sorting direction: 'asc' or 'desc'
-            let direction = sortOrder === 'asc' ? 'asc' : 'desc';
-            console.log('direction', direction)
-            // Apply sorting to the first column (0 index) or any specific column index as needed
-            dataTable.order([0, direction]).draw();
+        // @maulik@26-09-2024 modified sorting function — server-side sort via ajax.data.sort_order
+        $('#sort_order').on('change', function() {
+            var sortOrder = $(this).val();
+            setCookie('sort_order_cookie', sortOrder, 365);
+            if (dataTable) {
+                dataTable.page('first').draw(false);
+            }
         });
 
         // @maulik- 30-04-2024 add asc and desc option for mainform list
