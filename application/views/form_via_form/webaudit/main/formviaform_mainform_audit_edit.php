@@ -664,6 +664,11 @@
         transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         user-select: none;
     }
+    /* Respect server-side flag visibility (inline display:none must win over inline-flex above) */
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag[style*="display: none"],
+    .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag[style*="display:none"] {
+        display: none !important;
+    }
     .submission-edit-modal .submission-edit-new-answer .question-flags-icons .icon-flag:hover {
         background: #F8FAFC;
         border-color: #94A3B8;

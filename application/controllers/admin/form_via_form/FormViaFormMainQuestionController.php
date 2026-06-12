@@ -1975,6 +1975,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         // add is_approval_required #Maulik@15March2024
         // add is_min_max_sku #Vipin@29March2024
         // add answer_prefix #Maulik@01April2024
+        // @Nilesh@01062026##-is_watermark_datetime,is_watermark_location added.
+        //@mitesh@05052026#PreviewMandatoryFlag
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", 
         array("fvf_main_form_id" => $fvf_main_form_id), 
         "fvf_main_form_name,
@@ -2066,9 +2068,10 @@ class FormViaFormMainQuestionController extends CI_Controller
         sap_id,
         allow_main_auditor_secondary_edit,
         is_preview_mandatory,
-        is_audit_question_flag_count
+        is_audit_question_flag_count,
+        is_watermark_datetime,
+        is_watermark_location
         ")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
-        //@mitesh@05052026#PreviewMandatoryFlag
 
         // @Nilesh@29052026 - Added is_audit_question_flag_count column to show count of questions with flag in audit detail card
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query

@@ -580,6 +580,10 @@ class FormViaFormMainController extends CI_Controller
         //@mitesh@05052026#PreviewMandatoryFlag
         $is_preview_mandatory = $this->input->post("is_preview_mandatory");
 
+        // @Nilesh@01062026## - watermark for date time and location
+        $is_watermark_datetime = $this->input->post("is_watermark_datetime");
+        $is_watermark_location = $this->input->post("is_watermark_location");
+        // end@Nilesh@01062026##
         // @Nilesh@29052026##-question count flag added
         $is_audit_question_flag_count = $this->input->post("is_audit_question_flag_count");
 
@@ -662,6 +666,9 @@ class FormViaFormMainController extends CI_Controller
             
             //@mitesh@05052026#PreviewMandatoryFlag
             $array_up['is_preview_mandatory'] = $is_preview_mandatory ? 1 : 0;
+
+            $array_up['is_watermark_datetime'] = $is_watermark_datetime ? 1 : 0;
+            $array_up['is_watermark_location'] = $is_watermark_location ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {
