@@ -1737,5 +1737,132 @@
             exit;
         }
         #end
+
+        // @Nilesh@04062026## - production data report for picl 
+        public function productionDataReport(){
+            $this->data['line_list'] = [
+                (object) ['line_value'=>'PSC_Assembly_Line_1','disp_name' => 'Assembly Line 1'],
+                (object) ['line_value'=>'PSC_Assembly_Line_2','disp_name' => 'Assembly Line 2'],
+                (object) ['line_value'=>'PSC_Assembly_Line_3','disp_name' => 'Assembly Line 3'],
+                (object) ['line_value'=>'PSC_Assembly_Line_4','disp_name' => 'Assembly Line 4'],
+                (object) ['line_value'=>'PSC_Assembly_Line_5','disp_name' => 'Assembly Line 5'],
+                (object) ['line_value'=>'PSC_Assembly_Line_6','disp_name' => 'Assembly Line 6'],
+                (object) ['line_value'=>'PSC_Assembly_Line_7','disp_name' => 'Assembly Line 7'],
+                (object) ['line_value'=>'PSC_Assembly_Line_8','disp_name' => 'Assembly Line 8'],
+                (object) ['line_value'=>'PSC_Assembly_Line_9','disp_name' => 'Assembly Line 9'],
+                (object) ['line_value'=>'PSC_Assembly_Line_10','disp_name' => 'Assembly Line 10']
+            ];
+
+            // echo "<pre>";print_r($this->data['line_list']);exit;
+            $this->load->view('things_connect/report/picl/production_data_report', $this->data);
+        }
+
+        public function productionDataReportFilter(){
+            $postData = $this->input->post();
+            $draw = intval($postData['draw'] ?? 0);
+            $start = intval($postData['start'] ?? 0);
+            $rowperpage = intval($postData['length'] ?? 10);
+            $orderColumnIndex = intval($postData['order'][0]['column'] ?? 0);
+            $orderDir = $postData['order'][0]['dir'] ?? 'asc';
+            $searchValue = $postData['search']['value'] ?? '';
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : '';
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
+            $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
+            $columnMap = [
+                'Production_date',
+                'cus_shift',
+                'section',
+                'line_name',
+                'model',
+                'customer_label',
+                'loss_start_time',
+                'loss_end_time',
+                'total_loss_time'
+            ];
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'Production_date';
+
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->productionDataReportData($arg_total);
+
+            $arg = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'searchValue' => $searchValue,
+                'orderColumn' => $orderColumn,
+                'orderDir' => $orderDir,
+                'is_limit' => 1,
+                'rowperpage' => $rowperpage,
+                'start' => $start
+            ];
+            $records = $this->ThingsConnectReportModel->productionDataReportData($arg);
+
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->productionDataReportData($arg);
+
+            $response = [
+                'draw' => $draw,
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecordsWithFilter,
+                'aaData' => $records
+            ];
+
+            echo json_encode($response);
+        }
+
+        public function getProductionLossData(){
+            $row_id = $this->input->get('row_id');
+            $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220864,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+            $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$row_id)[0] ?? [];
+            $this->data['row_id'] = $row_id;
+            // echo "<pre>";print_r($this->data);exit;
+            $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
+           
+        }
+
+        public function productionLossUpdate(){
+            $postData = $this->input->post();
+            $row_id = $postData['row_id'];
+            if(!$row_id){
+                $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
+                redirect('admin/production/data/report');
+            }
+
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id)[0] ?? null;
+
+            $updateData = [
+                'downtime_id' => $row_id,
+                'loss_category' => $postData['loss_category'],
+                'loss_reason' => $postData['loss_reason'],
+                'department' => $postData['department'],
+                'remark' => $postData['remarks'],
+                'updated_at' => CURRENT_DATETIME
+            ];
+
+            if(!empty($alreadyExists) && $alreadyExists->id){
+                $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
+                $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            }else{
+                $updateData['created_at'] = CURRENT_DATETIME;
+                $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
+                $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            }
+            redirect('admin/production/data/report');
+        }
+
+        // end
     }
 ?>

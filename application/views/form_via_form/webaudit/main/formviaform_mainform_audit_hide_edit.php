@@ -42,8 +42,26 @@
 
 		<?php if($audit_data->answer_type == "Date") {
 		//@mitesh@23042025#DateAndSliderInAuditEdit
+		// @Nilesh@04052026## - Handle date range for date type question in audit edit form
+		$pastDays = isset($audit_data->past_days) ? (int) $audit_data->past_days : 0;
+		$futureDays = isset($audit_data->future_days) ? (int) $audit_data->future_days : 0;
+		$minDate = "";
+		$maxDate = "";
+		$currentDate = date('Y-m-d');
+		if ($pastDays === 1 && $futureDays === 1) {
+			$minDate = $currentDate;
+			$maxDate = $currentDate;
+		} elseif ($pastDays === 0 && $futureDays > 0) {
+			$maxDate = date('Y-m-d', strtotime("+{$futureDays} days"));
+		} elseif ($futureDays === 0 && $pastDays > 0) {
+			$minDate = date('Y-m-d', strtotime("-{$pastDays} days"));
+		} elseif ($pastDays > 0 && $futureDays > 0) {
+			$minDate = date('Y-m-d', strtotime("-{$pastDays} days"));
+			$maxDate = date('Y-m-d', strtotime("+{$futureDays} days"));
+		}
+		// end @Nilesh@04052026##
 		?>
-			<input type="text" name="answer" value="<?=$audit_data->answer;?>" class="form-control m_datetimepicker_date test" required readonly>
+			<input type="text" name="answer" value="<?=$audit_data->answer;?>" class="form-control m_datetimepicker_date test" data-start-date="<?= $minDate ?>" data-end-date="<?= $maxDate ?>" placeholder="yyyy-mm-dd" required readonly>
 		<?php 
 			}
 		?>
@@ -166,11 +184,25 @@
             return; // already initialized
         }
 
-        $this.datepicker({
+        var options = {
             format: 'yyyy-mm-dd',
             todayHighlight: true,
             autoclose: true
-        });
+        };
+		// @Nilesh@04052026## - Get date range for date type question in audit edit form
+        var startDate = $this.attr('data-start-date');
+        var endDate = $this.attr('data-end-date');
+
+        if (startDate) {
+            options.startDate = startDate;
+        }
+
+        if (endDate) {
+            options.endDate = endDate;
+        }
+		// end @Nilesh@04052026
+
+        $this.datepicker(options);
     });
 </script>
 

@@ -2409,7 +2409,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$hideans_data->opt_question_id),"image_attachment_mandatory,is_value_operation,is_value,question_material,scoring_step_range,scoring_max_range,scoring_min_range,")[0] ?? "";
+        // @Nilesh@04062026## - added past_days,future_days for date question type in hide answer view
+        $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$hideans_data->opt_question_id),"image_attachment_mandatory,is_value_operation,is_value,question_material,scoring_step_range,scoring_max_range,scoring_min_range,past_days,future_days")[0] ?? "";
         // Convert objects to arrays
         $hideans_data = (array) $hideans_data;
         $question_data = (array) $question_data;

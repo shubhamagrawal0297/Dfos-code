@@ -86,6 +86,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $scoring_min_range = $this->input->post("scoring_min_range");
         $scoring_max_range = $this->input->post("scoring_max_range");
         $scoring_step_range = $this->input->post("scoring_step_range");
+        $past_days = $this->input->post("past_days");
+        $future_days = $this->input->post("future_days");
         $ans_option_value = $this->input->post("ans_option_value");
         $ans_option_id = $this->input->post("ans_option_id");
         $answer_option = $this->input->post("answer_option");
@@ -125,6 +127,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             "scoring_min_range"=>!empty($scoring_min_range) ? $scoring_min_range : "",
             "scoring_max_range"=>!empty($scoring_max_range) ? $scoring_max_range : "",
             "scoring_step_range"=>!empty($scoring_step_range) ? $scoring_step_range : "",
+            "past_days"=>!empty($past_days) ? (int)$past_days : 0,
+            "future_days"=>!empty($future_days) ? (int)$future_days : 0,
             "opt_question_status"=>0,
             "image_attachment_mandatory"=>$image_attachment_mandatory ? 1 : 0,
             "remark_label"=>$remark_label ? $remark_label : "" //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
@@ -238,6 +242,49 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
 
         redirect($url);
     }
+
+    // @Nilesh@01062026## - option question date type config update
+    public function updateDateOption()
+    {
+        $opt_question_id = $this->input->post("opt_question_id");
+        $past_days = (int)$this->input->post("past_days");
+        $future_days = (int)$this->input->post("future_days");
+
+        if (!$opt_question_id || $past_days < 0 || $future_days < 0) {
+            echo json_encode(array(
+                "status" => false,
+                "message" => "Invalid date option data.",
+                "csrf_token" => $this->security->get_csrf_hash(),
+            ));
+            return;
+        }
+
+        $question_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions", "opt_question_id", $opt_question_id);
+        if (!$question_data || $question_data->answer_type != "Date") {
+            echo json_encode(array(
+                "status" => false,
+                "message" => "Date option is available only for date questions.",
+                "csrf_token" => $this->security->get_csrf_hash(),
+            ));
+            return;
+        }
+
+        $update_data = array(
+            "past_days" => $past_days,
+            "future_days" => $future_days,
+            "updated_at" => CURRENT_DATETIME,
+        );
+        $this->Sitefunction->updateData("form_via_form_main_fields_opt_questions", "opt_question_id", $opt_question_id, $update_data);
+
+        echo json_encode(array(
+            "status" => true,
+            "message" => "Date option updated successfully.",
+            "past_days" => $past_days,
+            "future_days" => $future_days,
+            "csrf_token" => $this->security->get_csrf_hash(),
+        ));
+    }
+    // end@Nilesh
     public function optionQuestionDelete($opt_question_id){
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("form_via_form_main_fields_opt_questions","opt_question_id",$opt_question_id,$deleteUp);
