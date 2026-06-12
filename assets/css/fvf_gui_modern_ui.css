@@ -1744,7 +1744,7 @@
     width: 140px !important;
 }
 
-/* Toolbar action button (All-Schedules / Create New flow / Excel / QR Code PDF / dynamic buttons) */
+/* Toolbar action button — matches .form-rename-icon (Form Name edit) */
 .sf-action-btn,
 button.dt-button.sf-action-btn,
 a.sf-action-btn {
@@ -1758,9 +1758,9 @@ a.sf-action-btn {
     padding: 8px 16px !important;
     margin: 0 8px 8px 0 !important;
     border-radius: 10px !important;
-    border: 1.5px solid #E2E2E2 !important;
-    background: #F8F8F8 !important;
-    color: #757575 !important;
+    border: 1.5px solid #90BCE8 !important;
+    background: #EBF3FB !important;
+    color: #1E6BAD !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     line-height: 1 !important;
@@ -1773,17 +1773,23 @@ a.sf-action-btn {
 .sf-action-btn:hover,
 button.dt-button.sf-action-btn:hover,
 a.sf-action-btn:hover {
-    border-color: #BDBDBD !important;
-    background: #EFEFEF !important;
-    color: #424242 !important;
+    border-color: #1E6BAD !important;
+    background: #D6E9F8 !important;
+    color: #145591 !important;
     text-decoration: none !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+    box-shadow: 0 2px 6px rgba(30, 107, 173, 0.18);
 }
 
-.sf-action-btn:focus,
+.sf-action-btn:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(30, 107, 173, 0.18) !important;
+}
+
 .sf-action-btn:active {
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16) !important;
+    background: #D6E9F8 !important;
+    border-color: #1E6BAD !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10) !important;
 }
 
 .sf-action-btn img {
@@ -1793,11 +1799,64 @@ a.sf-action-btn:hover {
     flex-shrink: 0;
 }
 
-.sf-action-btn--excel:hover,
-.sf-action-btn--qr:hover {
+/* Dynamic module URL buttons (API / New TAB / Redirection) — gray like Controls Edit Form Users */
+.sf-flow-toolbar__right .sf-action-btn,
+.sf-flow-toolbar__right a.sf-action-btn {
+    border: 1.5px solid #E2E2E2 !important;
+    background: #F8F8F8 !important;
+    color: #757575 !important;
+}
+
+.sf-flow-toolbar__right .sf-action-btn:hover,
+.sf-flow-toolbar__right a.sf-action-btn:hover {
     border-color: #BDBDBD !important;
     background: #EFEFEF !important;
     color: #424242 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10) !important;
+}
+
+.sf-flow-toolbar__right .sf-action-btn:focus {
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08) !important;
+}
+
+.sf-flow-toolbar__right .sf-action-btn:active {
+    background: #EFEFEF !important;
+    border-color: #BDBDBD !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Excel & QR Code PDF — green like Controls column view (ctrl-icon--active) */
+.sf-action-btn--excel,
+.sf-action-btn--qr,
+a.sf-action-btn.sf-action-btn--qr,
+button.dt-button.sf-action-btn.sf-action-btn--excel,
+button.dt-button.buttons-excel {
+    border: 1.5px solid #66BB6A !important;
+    background: #E8F5E9 !important;
+    color: #2E7D32 !important;
+}
+
+.sf-action-btn--excel:hover,
+.sf-action-btn--qr:hover,
+a.sf-action-btn.sf-action-btn--qr:hover,
+button.dt-button.sf-action-btn.sf-action-btn--excel:hover:not(.disabled),
+button.dt-button.buttons-excel:hover:not(.disabled) {
+    border-color: #43A047 !important;
+    background: #DCEDC8 !important;
+    color: #1B5E20 !important;
+    box-shadow: 0 2px 6px rgba(76, 175, 80, 0.20) !important;
+}
+
+.sf-action-btn--excel:focus,
+.sf-action-btn--qr:focus {
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.20) !important;
+}
+
+.sf-action-btn--excel:active,
+.sf-action-btn--qr:active {
+    background: #DCEDC8 !important;
+    border-color: #43A047 !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10) !important;
 }
 
 /* DataTable buttons row — keeps Assign / Remove / Excel / QR Code PDF on the
@@ -2270,7 +2329,7 @@ a.sf-action-btn:hover {
     display: inline-flex !important;
 }
 
-/* Override legacy datatable_custom / newDesignJsCss buttons — match sf-action-btn (QR Code PDF) */
+/* Override legacy datatable_custom / newDesignJsCss buttons — match sf-action-btn / form-rename-icon */
 .sf-flow-page .dt-buttons button.dt-button,
 .sf-flow-page .dt-buttons a.dt-button,
 .sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn,
@@ -2285,9 +2344,9 @@ a.sf-action-btn:hover {
     padding: 8px 16px !important;
     margin: 0 !important;
     border-radius: 10px !important;
-    border: 1.5px solid #E2E2E2 !important;
-    background: #F8F8F8 !important;
-    color: #757575 !important;
+    border: 1.5px solid #90BCE8 !important;
+    background: #EBF3FB !important;
+    color: #1E6BAD !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     line-height: 1 !important;
@@ -2300,10 +2359,10 @@ a.sf-action-btn:hover {
 .sf-flow-page .dt-buttons a.dt-button:hover:not(.disabled),
 .sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn:hover:not(.disabled),
 .sf-flow-page .sf-flow-dt-buttons button.dt-button.buttons-excel:hover:not(.disabled) {
-    background: #EFEFEF !important;
-    border-color: #BDBDBD !important;
-    color: #424242 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10) !important;
+    background: #D6E9F8 !important;
+    border-color: #1E6BAD !important;
+    color: #145591 !important;
+    box-shadow: 0 2px 6px rgba(30, 107, 173, 0.18) !important;
 }
 
 .sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn img,
@@ -2314,6 +2373,26 @@ a.sf-action-btn:hover {
     flex-shrink: 0;
     display: inline-block;
     vertical-align: middle;
+}
+
+/* Excel & QR in table toolbar — green override (after generic dt-button blue rules) */
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.buttons-excel,
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn--excel,
+.sf-flow-page .sf-flow-dt-buttons a.sf-action-btn--qr,
+.sf-flow-page .sf-flow-dt-buttons #qrcode-btn {
+    border: 1.5px solid #66BB6A !important;
+    background: #E8F5E9 !important;
+    color: #2E7D32 !important;
+}
+
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.buttons-excel:hover:not(.disabled),
+.sf-flow-page .sf-flow-dt-buttons button.dt-button.sf-action-btn--excel:hover:not(.disabled),
+.sf-flow-page .sf-flow-dt-buttons a.sf-action-btn--qr:hover,
+.sf-flow-page .sf-flow-dt-buttons #qrcode-btn:hover {
+    background: #DCEDC8 !important;
+    border-color: #43A047 !important;
+    color: #1B5E20 !important;
+    box-shadow: 0 2px 6px rgba(76, 175, 80, 0.20) !important;
 }
 
 /* Workflow Status pill (uses existing color classes from new_design.css) */
