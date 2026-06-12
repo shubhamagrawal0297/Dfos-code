@@ -74,9 +74,9 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                             <h3>Ticket Information</h3>
                         </div>
                         <div class="support-card-body">
-                            <div class="support-form-row">
+                            <div class="support-form-grid <?= in_array($user_role, array(7)) ? 'role-7' : '' ?>">
                                 <?php if(in_array($user_role,array(7))) : ?>
-                                    <div class="support-form-group">
+                                    <div class="support-form-group" style="grid-area: onbehalf;">
                                         <label class="support-label">On Behalf of:</label>
                                         <div class="support-radio-group">
                                             <label class="support-radio-label" for="self">
@@ -89,7 +89,10 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="support-form-group optionUserSelect" style="display:none;" >
+                                <?php endif; ?>
+
+                                <?php if(in_array($user_role,array(7))) : ?>
+                                    <div class="support-form-group optionUserSelect" style="display:none; grid-area: name;" >
                                         <label class="support-label">Name<span class="support-required">*</span></label>
                                         <input type="hidden" name="username" value="">
                                         <select class="support-select" id="user_id" name="user_id" style="width: 100%;">
@@ -101,18 +104,18 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="support-form-group userNameSelected" style="display:block;" >
+                                <div class="support-form-group userNameSelected" style="display:block; grid-area: name;" >
                                     <label class="support-label">Name<span class="support-required">*</span></label>
                                     <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
                                 </div>
 
-                                <div class="support-form-group">
+                                <div class="support-form-group" style="grid-area: contact;">
                                     <label class="support-label">Contact Number</label>
                                     <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
                                     <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
                                 </div>
 
-                                <div class="support-form-group">
+                                <div class="support-form-group" style="grid-area: module;">
                                     <input type="hidden" name="module_name">
                                     <input type="hidden" name="module_type">
                                     <label class="support-label">Module Name<span class="support-required">*</span></label>
@@ -125,42 +128,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </select>
                                 </div>
 
-                                <div class="support-form-group full-width">
-                                    <label class="support-label">Subject<span class="support-required">*</span></label>
-                                    <input type="text" name="subject" required class="support-input" placeholder="What's the issue about?" >
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Issue Description Card -->
-                    <div class="support-card">
-                        <div class="support-card-header">
-                            <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <h3>Issue Description</h3>
-                        </div>
-                        <div class="support-card-body">
-                            <div class="support-form-group">
-                                <label class="support-label">Describe the problem in detail<span class="support-required">*</span></label>
-                                <textarea name="description" class="support-textarea" required placeholder="Include steps to reproduce, error messages, and any other relevant details..."></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Severity & Attachments Grid -->
-                    <div class="support-form-row">
-                        <!-- Severity Card -->
-                        <div class="support-card" style="margin-bottom:0;">
-                            <div class="support-card-header">
-                                <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                </svg>
-                                <h3>Severity</h3>
-                            </div>
-                            <div class="support-card-body">
-                                <div class="support-form-group" style="margin-bottom:16px;">
+                                <div class="support-form-group" style="grid-area: category;">
                                     <label class="support-label">Category<span class="support-required">*</span></label>
                                     <select class="support-select" id="category_id" name="category_id" required style="width: 100%;">  
                                         <option value="">Select category</option>
@@ -169,23 +137,24 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                         <?php } ?>
                                     </select>
                                 </div>
-                                <div class="support-form-group">
+
+                                <div class="support-form-group" style="grid-area: severity;">
                                     <label class="support-label">Severity Level</label>
                                     <input type="text" name="severity" id="severity_input" class="support-input" placeholder="Severity" readonly>
                                 </div>
-                            </div>
-                        </div>
 
-                        <!-- Attachments Card -->
-                        <div class="support-card" style="margin-bottom:0;">
-                            <div class="support-card-header">
-                                <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                </svg>
-                                <h3>Attachments</h3>
-                            </div>
-                            <div class="support-card-body">
-                                <div class="support-form-group">
+                                <div class="support-form-group" style="grid-area: subject;">
+                                    <label class="support-label">Subject<span class="support-required">*</span></label>
+                                    <input type="text" name="subject" required class="support-input" placeholder="What's the issue about?" >
+                                </div>
+
+                                <div class="support-form-group" style="grid-area: description;">
+                                    <label class="support-label">Description<span class="support-required">*</span></label>
+                                    <textarea name="description" class="support-textarea" required placeholder="Include steps to reproduce, error messages, and any other relevant details..."></textarea>
+                                </div>
+
+                                <div class="support-form-group" style="grid-area: attachments;">
+                                    <label class="support-label">Add attachments</label>    
                                     <div class="custom-file-upload">
                                         <label for="imgInp" class="support-upload-zone">
                                             <div class="support-upload-icon-wrapper">
@@ -203,67 +172,43 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </div>
                                 </div>
                             </div>
+                            <div class="support-form-actions">
+                                <button type="Submit" class="support-btn-primary" id="submitBtn">Submit</button>
+                            </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Right side: Info Panels -->
+                <div class="support-right-col">
+                    <!-- Resolution Timeline -->
+                    <div class="support-card resolution-timeline-card">
+                        <div class="support-card-header">
+                            <h3>Resolution Timeline:</h3>
+                        </div>
+                        <div class="support-card-body">
+                            <p class="resolution-intro">The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
+                            <ul class="resolution-list">
+                                <li><strong>Critical:</strong> 4 working hours</li>
+                                <li><strong>High:</strong> 16 working hours</li>
+                                <li><strong>Medium:</strong> 24 working hours</li>
+                                <li><strong>Low:</strong> 32 working hours</li>
+                            </ul>
+                            <p class="resolution-footer">Working hours: Monday to Saturday, 9:30 AM to 6:30 PM.</p>
+                        </div>
+                    </div>
+
+                    <!-- Specialists Banner -->
+                    <div class="specialists-banner" style="background-image: url('<?= site_url(); ?>assets/image_used/support_specialists.png');">
+                        <div class="specialists-banner-text">
+                            Your request will be handled by specialists
+                        </div>
+                    </div>
+                </div>
+
 
             </div>
-
-            <!-- Right side: Info Panels -->
-            <div class="support-right-col">
-                <!-- Live Support Hours -->
-                <!-- <div class="support-card">
-                    <div class="support-card-header">
-                        <svg class="support-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <h3>Live Support Hours</h3>
-                    </div>
-                    <div class="support-card-body">
-                        <div class="hours-time">Mon - Fri: 9AM - 6PM EST</div>
-                        <div class="hours-status">
-                            <span class="status-dot"></span>
-                            Team is Online
-                        </div>
-                    </div>
-                </div> -->
-
-                <!-- Resolution Timeline -->
-                <div class="support-card resolution-timeline-card">
-                    <div class="support-card-header">
-                        <h3>Resolution Timeline:</h3>
-                    </div>
-                    <div class="support-card-body">
-                        <!-- <h4 class="resolution-title">Resolution Timeline:</h4> -->
-                        <p class="resolution-intro">The resolution timeline for your ticket will depend on the severity of the issue, as defined below:</p>
-                        <ul class="resolution-list">
-                            <li><strong>Critical:</strong> 4 working hours</li>
-                            <li><strong>High:</strong> 16 working hours</li>
-                            <li><strong>Medium:</strong> 24 working hours</li>
-                            <li><strong>Low:</strong> 32 working hours</li>
-                        </ul>
-                        <p class="resolution-footer">Working hours: Monday to Saturday, 9:30 AM to 6:30 PM.</p>
-                    </div>
-                </div>
-
-                <!-- Specialists Banner -->
-                <div class="specialists-banner" style="background-image: url('<?= site_url(); ?>assets/image_used/support_specialists.png');">
-                    <div class="specialists-banner-text">
-                        Your request will be handled by specialists
-                    </div>
-                </div>
-
-                <!-- Actions Card -->
-                <div class="support-card" style="margin-top: 24px;">
-                    <div class="support-card-body" style="padding: 20px;">
-                        <div class="support-sidebar-actions">
-                            <button type="Submit" class="support-btn-primary" id="submitBtn">Submit</button>
-                            <button type="button" onclick="resetForm();" class="support-btn-secondary">Cancel</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </form>
+        </form>
     </div>
     <!-- end -->
 
@@ -886,6 +831,32 @@ function resetForm() {
             btn.innerHTML = 'Processing...'; // Optional: Change text to show progress
             return true; // Allow the form to actually submit
         };
+
+        $(document).ready(function() {
+            // Select2 HTML5 Validation Handling
+            $(document).on('invalid', 'select[required]', function(e) {
+                e.preventDefault(); // Suppress native tooltip
+                var select2Container = $(this).next('.select2-container');
+                select2Container.addClass('select2-is-invalid');
+                
+                // Focus and open the select2 dropdown for the first invalid element
+                var firstInvalid = $('select[required]:invalid').first();
+                if (firstInvalid.length && firstInvalid[0] === this) {
+                    // Open the dropdown
+                    $(this).select2('open');
+                    // Scroll to it
+                    $('html, body').animate({
+                        scrollTop: select2Container.offset().top - 100
+                    }, 200);
+                }
+            });
+
+            $(document).on('change', 'select[required]', function() {
+                if ($(this).val()) {
+                    $(this).next('.select2-container').removeClass('select2-is-invalid');
+                }
+            });
+        });
     </script>
 <!-- end -->
 <script>

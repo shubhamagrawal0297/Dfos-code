@@ -201,9 +201,34 @@
             margin-bottom: 20px;
         }
 
+        .support-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas:
+                "name contact"
+                "module category"
+                "subject severity"
+                "description attachments";
+            gap: 24px 20px;
+        }
+
+        .support-form-grid.role-7 {
+            grid-template-areas:
+                "onbehalf name"
+                "contact module"
+                "category severity"
+                "subject attachments"
+                "description attachments";
+        }
+
         @media (max-width: 767px) {
             .support-form-row {
                 grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .support-form-grid {
+                display: flex;
+                flex-direction: column;
                 gap: 16px;
             }
         }
@@ -271,7 +296,7 @@
             font-size: 14px;
             border: 1px solid #d1d5db;
             border-radius: 8px;
-            min-height: 140px;
+            min-height: 100px;
             resize: vertical;
             transition: all 0.2s;
         }
@@ -340,7 +365,7 @@
         .support-upload-zone {
             border: 2px dashed #d1d5db;
             border-radius: 8px;
-            padding: 24px;
+            padding: 8px;
             text-align: center;
             background: #f9fafb;
             cursor: pointer;
@@ -348,7 +373,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            /* gap: 8px; */
             margin-bottom: 0;
         }
 
@@ -507,6 +532,11 @@
             font-style: italic;
         }
 
+        .support-actions-row {
+            grid-column: span 2;
+            margin-top: 24px;
+        }
+
         /* Form action buttons */
         .support-form-actions {
             display: flex;
@@ -521,6 +551,21 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+        }
+
+        .support-actions-full-width {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .support-actions-full-width button {
+            flex: 1;
+            height: 46px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .support-btn-primary {
@@ -599,5 +644,14 @@
         .support-ticket-system .select2-container--default.select2-container--focus .select2-selection--single {
             border-color: #1e60eb !important;
             box-shadow: 0 0 0 3px rgba(30, 96, 235, 0.12) !important;
+        }
+
+        .support-ticket-system .select2-container.select2-is-invalid .select2-selection--single {
+            border-color: #ef4444 !important;
+        }
+
+        .support-ticket-system .select2-container.select2-is-invalid.select2-container--focus .select2-selection--single {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
         }
     </style>
