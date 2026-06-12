@@ -443,12 +443,6 @@ $this->load->view("layout/header");
                             <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="sf-action-btn hidden"><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" alt=""><span>Create New flow</span></a>
                         <?php endif; ?>
                     <?php } ?>
-                    <div class="sort-option sf-flow-sort">
-                        <select class="m-input form-control hidden" id="sort_order">
-                            <option value="asc" selected>ASC</option>
-                            <option value="desc">DESC</option>
-                        </select>
-                    </div>
                 </div>
                 <?php if (!empty($workflow_buttons)) : ?>
                     <div class="sf-flow-toolbar__right button-div">
@@ -495,6 +489,14 @@ $this->load->view("layout/header");
                 }
                 ?>
                 <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
+                    <div class="sf-flow-sort-host hidden" aria-hidden="true">
+                        <div class="sort-option sf-flow-sort">
+                            <select class="m-input form-control" id="sort_order">
+                                <option value="asc" selected>ASC</option>
+                                <option value="desc">DESC</option>
+                            </select>
+                        </div>
+                    </div>
                     <div id="sf_flow_table_skeleton" class="sf-flow-table-skeleton" aria-hidden="true">
                         <div class="sf-flow-table-skeleton__row"></div>
                         <div class="sf-flow-table-skeleton__row"></div>
@@ -849,12 +851,27 @@ $this->load->view("layout/header");
         padding-left: var(--sf-flow-row-gutter) !important;
     }
 
+    .sf-flow-page .sf-flow-search-group {
+        flex-wrap: nowrap !important;
+    }
+
+    .sf-flow-page .sf-flow-search-group #sample_1_filter,
+    .sf-flow-page .sf-flow-search-group .dataTables_filter {
+        width: auto !important;
+        float: none !important;
+    }
+
     .sf-flow-page #sample_1_filter label {
         position: relative !important;
         display: block !important;
         width: 100%;
         max-width: 320px;
         margin-bottom: 0 !important;
+    }
+
+    .sf-flow-page .sf-flow-search-group #sample_1_filter label {
+        width: auto !important;
+        max-width: none !important;
     }
 
     .sf-flow-page #sample_1_filter img {
@@ -935,6 +952,32 @@ $this->load->view("layout/header");
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 
 <script type="text/javascript">
+    function mountSfFlowSortBesideSearch() {
+        var $filter = $('#sample_1_filter');
+        var $sort = $('.sf-flow-sort');
+        if (!$filter.length || !$sort.length || $sort.data('sf-mounted')) {
+            return;
+        }
+
+        var $searchGroup = $('<div class="sf-flow-search-group"></div>');
+        $filter.before($searchGroup);
+        $searchGroup.append($filter);
+        $searchGroup.append($sort);
+        $sort.closest('.sf-flow-sort-host').removeAttr('aria-hidden');
+        $sort.data('sf-mounted', true);
+
+        var sortOrderCookie = getCookie('sort_order_cookie');
+        if (sortOrderCookie) {
+            $('#sort_order').val(sortOrderCookie);
+        }
+        if (!$('#sort_order').hasClass('select2-hidden-accessible')) {
+            $('#sort_order').select2({
+                minimumResultsForSearch: Infinity,
+                width: '100px'
+            });
+        }
+    }
+
     function wrapSfDataTableFooter(tableSelector) {
         var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
         if (!$wrapper.length) {
@@ -1034,14 +1077,7 @@ $this->load->view("layout/header");
         });
 
         var refvar = '<?= $refvar; ?>';
-        $('.sort-option').show();
         $('.destinationFD').css("display", "none"); // @maulik@24062024
-        // Check if the cookie exists and set the dropdown value
-        var sort_order_cookie = getCookie('sort_order_cookie');
-        if (sort_order_cookie) {
-            $('#sort_order').val(sort_order_cookie);
-            $("#sort_order").select2(); // @maulik@23072024 - load select 2 dropdown for sorting
-        }
         // $(document).on('change', "#select_option", function() {
         //     $(".select_error").html("");
         //     if (this.value == 'without_question') {
@@ -1211,6 +1247,7 @@ $this->load->view("layout/header");
                 //end@mitesh@04052026#BulkAddRemoveMainFormUsers
 
                 wrapSfDataTableFooter('#sample_1');
+                mountSfFlowSortBesideSearch();
 
                 var $searchInput = $('#sample_1_filter input[type="search"]');
                 $('#sample_1_filter img').remove();
@@ -1737,6 +1774,7 @@ $this->load->view("layout/header");
             "drawCallback": function(settings) {
                 hideSfFlowTableSkeleton();
                 wrapSfDataTableFooter('#sample_1');
+                mountSfFlowSortBesideSearch();
                 syncSfFlowTableHorizontalScroll('#sample_1');
                 $(".form_only_access_qrcode").bootstrapSwitch();
                 $(".is_schedule_audit_form").bootstrapSwitch();
