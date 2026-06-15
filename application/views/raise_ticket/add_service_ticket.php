@@ -1235,33 +1235,66 @@ function resetForm() {
 
     // Custom File Upload Preview and Interaction
     $(document).ready(function() {
+        let dt = new DataTransfer(); // Holds the actual files
+
         $('#imgInp').on('change', function() {
+            // Reset the DataTransfer object with the newly selected files
+            dt = new DataTransfer();
+            for (let i = 0; i < this.files.length; i++) {
+                dt.items.add(this.files[i]);
+            }
+            updateFilesAndPreviews();
+        });
+
+        function updateFilesAndPreviews() {
             const previewContainer = $('#file-list-preview');
-            // Clear existing previews except the original hidden #blah if it's there
-            previewContainer.find('img:not(#blah)').remove();
+            // Clear existing previews
+            previewContainer.find('.preview-wrapper').remove();
             
-            const files = this.files;
+            // Update the input element's files
+            document.getElementById('imgInp').files = dt.files;
+            
+            const files = dt.files;
             if (files && files.length > 0) {
                 $('.support-upload-text').html('Selected <span class="support-upload-browse">' + files.length + ' file(s)</span>');
                 
                 for (let i = 0; i < files.length; i++) {
                     const file = files[i];
                     const reader = new FileReader();
-                    reader.onload = function(e) {
-                        const imgWrapper = $('<div>').addClass('position-relative m-1');
-                        const img = $('<img>')
-                            .attr('src', e.target.result)
-                            .addClass('img-thumbnail')
-                            .css({width: '70px', height: '70px', objectFit: 'cover'});
-                        
-                        imgWrapper.append(img);
-                        previewContainer.append(imgWrapper);
-                    }
+                    
+                    // Closure to keep the correct index
+                    reader.onload = (function(index) {
+                        return function(e) {
+                            const imgWrapper = $(`<div class="preview-wrapper" style="position: relative !important; display: inline-block !important; width: 70px !important; height: 70px !important; margin: 6px !important;"></div>`);
+                            const img = $(`<img src="${e.target.result}" class="img-thumbnail" style="width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important;" />`);
+                            const removeBtn = $(`<span class="remove-img-btn" data-index="${index}" style="position: absolute !important; top: 2px !important; right: 2px !important; background-color: #ef4444 !important; color: #ffffff !important; width: 20px !important; height: 20px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; font-size: 11px !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important; z-index: 9999 !important;"><i class="fa fa-times"></i></span>`);
+                            
+                            imgWrapper.append(img);
+                            imgWrapper.append(removeBtn);
+                            previewContainer.append(imgWrapper);
+                        };
+                    })(i);
+                    
                     reader.readAsDataURL(file);
                 }
             } else {
                 $('.support-upload-text').html('Drag & drop or <span class="support-upload-browse">browse</span>');
             }
+        }
+
+        // Event delegation for the remove button
+        $('#file-list-preview').on('click', '.remove-img-btn', function() {
+            const indexToRemove = parseInt($(this).attr('data-index'));
+            const newDt = new DataTransfer();
+            
+            const files = dt.files;
+            for (let i = 0; i < files.length; i++) {
+                if (i !== indexToRemove) {
+                    newDt.items.add(files[i]);
+                }
+            }
+            dt = newDt;
+            updateFilesAndPreviews();
         });
     });
 </script>
