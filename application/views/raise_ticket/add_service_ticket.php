@@ -247,7 +247,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                     </div> 
                     <button class="btn btn-success applydatefilter" type="button">Apply</button>
                 </div>
-                <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+                <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                     <thead>
                         <tr>
                            
