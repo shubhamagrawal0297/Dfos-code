@@ -62,6 +62,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
         <?php $this->load->view("layout/flash_messages"); ?>
 
         <form class="m-form" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id="ticketForm">
+            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
             <div class="support-grid">
                 <!-- Left side: Form -->
                 <div class="support-left-col">
@@ -436,6 +437,153 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 </div>
 <!-- @end@nilesh -->
 
+<!-- Modal for viewing all ticket images -->
+<div class="modal fade" id="viewImagesModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <style>
+        .ticket-images-slider-wrapper {
+            position: relative;
+            padding: 0 45px;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .ticket-images-slider-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            gap: 16px;
+            padding: 10px 0;
+            width: 100%;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .ticket-images-slider-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .ticket-images-slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            border: 1px solid #E1E2E9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background-color 0.2s, transform 0.2s, opacity 0.2s;
+            padding: 0;
+            outline: none;
+        }
+
+        .ticket-images-slider-btn:hover {
+            background-color: #F8FAFC;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .ticket-images-slider-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .ticket-images-slider-btn.prev-btn {
+            left: 0;
+        }
+
+        .ticket-images-slider-btn.next-btn {
+            right: 0;
+        }
+
+        .ticket-image-card {
+            flex: 0 0 auto;
+            width: 240px;
+            background: #ffffff;
+            border: 1px solid #E1E2E9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(17, 24, 39, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 4px 0;
+        }
+
+        .ticket-image-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12);
+        }
+
+        .ticket-image-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .ticket-image-card-footer {
+            padding: 10px 14px;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .ticket-image-card-footer a {
+            font-size: 13px;
+            color: #5570F1;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .ticket-image-card-footer a:hover {
+            color: #4338CA;
+        }
+    </style>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: none;">
+            <div class="modal-header" style="border-bottom: 1px solid #E1E2E9; padding: 16px 24px; background-color: #fff;">
+                <h5 class="modal-title" style="font-weight: 600; font-size: 16px; color: #2C2D33;">Service Ticket Images</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background-color: #F8FAFC; border-radius: 8px; padding: 8px 12px; margin-top: -4px;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 24px; background-color: #F8FAFC; overflow: hidden;">
+                <div class="ticket-images-slider-wrapper">
+                    <!-- Left Arrow Button -->
+                    <button type="button" class="ticket-images-slider-btn prev-btn" id="sliderPrevBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2.5" style="width: 18px; height: 18px;">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    
+                    <!-- Slider Container -->
+                    <div id="modal_ticket_images_container" class="ticket-images-slider-container">
+                        <!-- Images will be dynamically loaded here -->
+                    </div>
+                    
+                    <!-- Right Arrow Button -->
+                    <button type="button" class="ticket-images-slider-btn next-btn" id="sliderNextBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2.5" style="width: 18px; height: 18px;">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid #E1E2E9; padding: 16px 24px; background-color: #fff;">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" style="width: 100px; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; background-color: #F8FAFC; color: #6C7D91; border: 1px solid #E1E2E9;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php $this->load->view("layout/footer");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
@@ -764,12 +912,8 @@ $this->load->view("layout/image_preview");
                         data: null, title: 'IMAGE',
                         render: function(data, type, detail, meta) {
                             if (detail.service_image && Array.isArray(detail.service_image) && detail.service_image.length > 0) {
-                                // Generate HTML for each image wrapped in a flex container
-                                var imagesHtml = detail.service_image.map(url => 
-                                    //@mitesh@02062025#RaiseTicketImagePreview
-                                    `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px; flex-shrink: 0; border-radius: 6px; object-fit: cover;">`
-                                ).join('');
-                                return `<div class="table-image-scroll-container">${imagesHtml}</div>`;
+                                var imagesJson = encodeURIComponent(JSON.stringify(detail.service_image));
+                                return `<button type="button" class="btn btn-sm view-service-images-btn" data-images="${imagesJson}" style="background-color: #E4E8FD; color: #5570F1; border-radius: 6px; padding: 6px 12px; font-weight: 500; font-size: 12px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">View Images</button>`;
                             }
                             return ''; // Fallback if no images are available
                         }
@@ -889,6 +1033,64 @@ $this->load->view("layout/image_preview");
         // Redraw table when dropdown changes
         $('#status_filter').on('change', function() {
             functionReportDrow();
+        });
+
+        // View images popup modal handler
+        $("#sample_1").on("click", ".view-service-images-btn", function() {
+            var imagesJson = $(this).attr('data-images');
+            if (imagesJson) {
+                var images = JSON.parse(decodeURIComponent(imagesJson));
+                var imageHtml = '';
+                if (images && images.length > 0) {
+                    images.forEach((url, index) => {
+                        imageHtml += `
+                            <div class="ticket-image-card">
+                                <img src="${url}" alt="Service Image ${index + 1}" onclick="showDetails('${url}')">
+                                <div class="ticket-image-card-footer">
+                                    <a href="${url}" download>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="7 10 12 15 17 10"></polyline>
+                                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                                        </svg> Download
+                                    </a>
+                                </div>
+                            </div>`;
+                    });
+                } else {
+                    imageHtml = '<p class="text-muted p-2">No images available.</p>';
+                }
+                $('#modal_ticket_images_container').html(imageHtml);
+                $('#viewImagesModal').modal('show');
+                
+                // Show/hide navigation buttons based on scroll width vs client width after modal is shown
+                setTimeout(function() {
+                    var container = $('#modal_ticket_images_container')[0];
+                    if (container) {
+                        if (container.scrollWidth > container.clientWidth) {
+                            $('#sliderPrevBtn, #sliderNextBtn').show();
+                        } else {
+                            $('#sliderPrevBtn, #sliderNextBtn').hide();
+                        }
+                    }
+                }, 300);
+            }
+        });
+
+        // Slider Navigation button click handlers
+        $('#sliderPrevBtn').off('click').on('click', function() {
+            var container = $('#modal_ticket_images_container');
+            container.animate({
+                scrollLeft: '-=260'
+            }, 300);
+        });
+
+        // Slider Navigation button click handlers
+        $('#sliderNextBtn').off('click').on('click', function() {
+            var container = $('#modal_ticket_images_container');
+            container.animate({
+                scrollLeft: '+=260'
+            }, 300);
         });
     });
 </script>
