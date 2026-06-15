@@ -1342,6 +1342,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_field_name = $this->input->post("fvf_main_field_name");
         $fvf_main_field_type = $this->input->post("fvf_main_field_type");
         $question_repeat_id = $this->input->post("question_repeat_id");//@mitesh@18092025#PassRepeatQuestionId
+        $is_question_disabled = $this->input->post("is_question_disabled");//@mitesh@15062026#MultiUserSecondaryForm - Receive disabled-question flag from form to preserve draft answer owner on submit
         $answer = $this->input->post("answer");
 
         $audit_temp_image = $this->input->post("audit_temp_image");
@@ -1516,6 +1517,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
                             "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
                             "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "is_question_disabled" => $is_question_disabled[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@15062026#MultiUserSecondaryForm - Pass disabled flag in answer JSON for section-wise submit API
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
                             "fvf_main_field_option_value" => isset($fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@01102025
                             "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially

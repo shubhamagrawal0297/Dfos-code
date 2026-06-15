@@ -1272,6 +1272,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
                         );
 
+                        //@mitesh@15062026#MultiUserSecondaryForm - Skip user_id update for disabled draft answers so original draft saver remains unchanged
+                        if($value->is_question_disabled == 1):
+                            unset($insert_ar['user_id']);
+                        endif;
+                        //end@mitesh@15062026
+
                         if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
                             $array_op = array("fvf_main_field_id"=>$value->fvf_main_field_id,"field_answer"=>$value->answer);
                             $option_data = $this->FormViaFormMainModel->getAnsOptionId($array_op);
