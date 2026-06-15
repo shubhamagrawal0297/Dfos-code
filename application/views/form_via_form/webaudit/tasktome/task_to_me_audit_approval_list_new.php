@@ -14,6 +14,7 @@ $ttm_page_config = [
         'filter_status' => $filter_status ?? 1,
     ],
     'filter_modal' => [
+        'showAuditStatus' => true,
         'showAnserFilter' => true,
         'showResourceFilter' => true,
         'showLineFilter' => $showLineFilter ?? false,

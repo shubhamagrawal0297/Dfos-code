@@ -76,6 +76,7 @@ if(isset($call_from) && $call_from == "audit_screen")
 $useActivityDetailUi = (
     (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary'))
     || (isset($call_from) && $call_from === 'audit_screen')
+    || !empty($activity_detail_ui)
 );
 
 if (!empty($main_form)) {
@@ -442,7 +443,8 @@ if (!empty($secondary_forms)) {
                     page_screen: "<?= isset($page_screen) ? $page_screen : ''; ?>",
                     current_url: "<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>",
                     call_from: "<?= isset($call_from) ? $call_from : ''; ?>",
-                    is_open_url: "<?= isset($is_open_url) ? $is_open_url : ''; ?>" //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails -- Passed is_open_url
+                    is_open_url: "<?= isset($is_open_url) ? $is_open_url : ''; ?>", //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails -- Passed is_open_url
+                    activity_detail_ui: <?= !empty($useActivityDetailUi) ? 1 : 0; ?>
                 }, //@kiran@08052024 //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- added call_from above
                 success: function(data) {
 

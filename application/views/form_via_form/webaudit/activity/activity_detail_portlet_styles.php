@@ -342,7 +342,7 @@
     }
     .activity-detail-portlet .detailblock.activity-detail-infra-panel {
         margin: 0 !important;
-        padding: 18px !important;
+        padding: 20px !important;
         display: flex;
         flex-wrap: nowrap;
         align-items: flex-start;
@@ -367,7 +367,7 @@
     .activity-detail-portlet .activity-detail-infra-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px 28px;
+        gap: 16px 24px;
         width: 100%;
         margin: 0;
         padding: 0;
@@ -385,7 +385,8 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        margin-bottom: 4px;
+        margin: 0 0 4px;
+        padding: 0;
     }
     .activity-detail-portlet .activity-detail-infra-item .card-field-icon {
         display: inline-flex;
@@ -410,6 +411,8 @@
     }
     .activity-detail-portlet .activity-detail-infra-item .meta-value {
         display: block;
+        margin: 0;
+        padding: 0 0 0 18px;
         font-size: 13px;
         font-weight: 700;
         color: #111827;

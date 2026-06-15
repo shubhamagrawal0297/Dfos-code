@@ -619,10 +619,10 @@ class FormWebTaskToMeController extends CI_Controller
         );
         //@end@kiran@11022026
 
-        $activebtn = 0; #Pending
+        $filter_status = (isset($_GET['filter_status']) && $_GET['filter_status'] !== '') ? $_GET['filter_status'] : 1;
         $offset = 0;
 
-        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $activebtn . "&offset=" . $offset;
+        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
         $lineFilterLabel = 'Line';
@@ -835,10 +835,10 @@ class FormWebTaskToMeController extends CI_Controller
         );
         //@end@kiran@11022026
 
-        $activebtn = 0; #Pending
+        $filter_status = (isset($_GET['filter_status']) && $_GET['filter_status'] !== '') ? $_GET['filter_status'] : 1;
         $offset = 0;
 
-        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $activebtn . "&offset=" . $offset;
+        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
         $lineFilterLabel = 'Line';
