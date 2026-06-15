@@ -135,10 +135,40 @@ if (!function_exists('ttm_nc_detail_clean_label')) {
     }
 }
 
+if (!function_exists('ttm_nc_detail_status_pill_class')) {
+    function ttm_nc_detail_status_pill_class($value, $statusCode = null)
+    {
+        if ($statusCode !== null && $statusCode !== '') {
+            switch ((int) $statusCode) {
+                case 1:
+                    return 'ttm-nc-status-pill--approved';
+                case 2:
+                    return 'ttm-nc-status-pill--rejected';
+                case 3:
+                    return 'ttm-nc-status-pill--return';
+                default:
+                    return 'ttm-nc-status-pill--pending';
+            }
+        }
+        $key = strtolower(trim((string) $value));
+        if (strpos($key, 'approv') !== false && strpos($key, 'reject') === false) {
+            return 'ttm-nc-status-pill--approved';
+        }
+        if (strpos($key, 'reject') !== false) {
+            return 'ttm-nc-status-pill--rejected';
+        }
+        if (strpos($key, 'return') !== false) {
+            return 'ttm-nc-status-pill--return';
+        }
+        return 'ttm-nc-status-pill--pending';
+    }
+}
+
 if (!function_exists('ttm_nc_detail_render_field')) {
     function ttm_nc_detail_render_field($label, $value, $options = [])
     {
-        if ($value === null || $value === '') {
+        $allowEmpty = !empty($options['allow_empty']);
+        if (!$allowEmpty && ($value === null || $value === '')) {
             return;
         }
         $label = ttm_nc_detail_clean_label($label);
@@ -148,15 +178,26 @@ if (!function_exists('ttm_nc_detail_render_field')) {
         $icon = ttm_nc_detail_icon_for_label($label, isset($options['icon']) ? $options['icon'] : null);
         $fullWidth = !empty($options['full_width']);
         $allowHtml = !empty($options['allow_html']);
+        $statusPill = !empty($options['status_pill']);
         $itemClass = $fullWidth ? ' activity-detail-infra-item--full' : '';
+        if (!empty($options['duration'])) {
+            $itemClass .= ' activity-detail-infra-item--duration';
+        }
         ?>
         <div class="activity-detail-infra-item<?= $itemClass ?>">
             <div class="card-label-row">
                 <?= ttm_nc_detail_icon_svg($icon) ?>
                 <span class="meta-label"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
             </div>
-            <span class="meta-value<?= !empty($options['images']) ? ' meta-value--images' : '' ?>">
-                <?php if ($allowHtml) {
+            <span class="meta-value<?= !empty($options['images']) ? ' meta-value--images' : '' ?><?= $statusPill ? ' meta-value--status-pill' : '' ?>">
+                <?php if ($statusPill) {
+                    $pillClass = ttm_nc_detail_status_pill_class(
+                        $value,
+                        isset($options['status_code']) ? $options['status_code'] : null
+                    );
+                    ?>
+                <span class="ttm-nc-status-pill <?= $pillClass ?>"><?= htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') ?></span>
+                <?php } elseif ($allowHtml) {
                     echo $value;
                 } else {
                     echo htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

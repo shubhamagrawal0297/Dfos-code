@@ -15,6 +15,16 @@ if (!$backUrl) {
 
 $linked_mainaudit_id = !empty($approval_data->linked_mainaudit_id) ? $approval_data->linked_mainaudit_id : $fvf_main_audit_id;
 $viewDetailsUrl = site_url() . 'admin/web/formviaform/main/auditedform/list/detail/' . $linked_mainaudit_id . '?is_screen=audit_approval';
+
+$approvalStatusTone = 'pending';
+if (isset($approval_data->approve_status)) {
+    $approveStatus = (int) $approval_data->approve_status;
+    if ($approveStatus === 1) {
+        $approvalStatusTone = 'approved';
+    } elseif ($approveStatus === 2) {
+        $approvalStatusTone = 'rejected';
+    }
+}
 ?>
 <style>
     .m-body .m-content.activity-detail-page-content.audit-approval-detail-page {
@@ -191,6 +201,39 @@ $viewDetailsUrl = site_url() . 'admin/web/formviaform/main/auditedform/list/deta
         border: 1px solid #E9EAEC;
         border-radius: 12px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--pending {
+        border-left: 4px solid #F59E0B;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--approved {
+        border-left: 4px solid #10B981;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--rejected {
+        border-left: 4px solid #EF4444;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--pending .activity-detail-infra-item .meta-label,
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--pending .ttm-nc-form-label-row .meta-label {
+        color: #B45309;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--pending .activity-detail-infra-item .card-field-icon,
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--pending .ttm-nc-form-label-row .card-field-icon {
+        color: #D97706;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--approved .activity-detail-infra-item .meta-label,
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--approved .ttm-nc-form-label-row .meta-label {
+        color: #059669;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--approved .activity-detail-infra-item .card-field-icon,
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--approved .ttm-nc-form-label-row .card-field-icon {
+        color: #059669;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--rejected .activity-detail-infra-item .meta-label,
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--rejected .ttm-nc-form-label-row .meta-label {
+        color: #B91C1C;
+    }
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--rejected .activity-detail-infra-item .card-field-icon,
+    .audit-approval-detail-portlet .detailblock.audit-approval-detailblock--rejected .ttm-nc-form-label-row .card-field-icon {
+        color: #DC2626;
     }
     .audit-approval-detail-portlet .activity-detail-infra-grid {
         display: grid;
@@ -394,7 +437,7 @@ $viewDetailsUrl = site_url() . 'admin/web/formviaform/main/auditedform/list/deta
                     </div>
                 <?php endif; ?>
 
-                <div class="detailblock">
+                <div class="detailblock audit-approval-detailblock audit-approval-detailblock--<?= htmlspecialchars($approvalStatusTone, ENT_QUOTES, 'UTF-8') ?>">
                     <div class="activity-detail-infra-grid">
                         <?php
                         ttm_nc_detail_render_field('Form', $approval_data->fvf_main_form_name, ['icon' => 'document']);

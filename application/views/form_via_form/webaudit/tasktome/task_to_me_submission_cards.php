@@ -10,6 +10,7 @@ foreach ($ttm_items as $data) {
     $statusLabel     = 'Pending';
     $statusBadgeClass = 'badge-pending';
     $isCompleted     = false;
+    $isRejected      = false;
     $imageScreenName = 'TTM - NC List Screen';
     $hasQuestion     = false;
     $questionValue   = '';
@@ -167,7 +168,8 @@ foreach ($ttm_items as $data) {
                 $statusBadgeClass = 'badge-completed';
             } elseif ($data->approve_status == 2) {
                 $statusLabel = 'Rejected';
-                $statusBadgeClass = 'badge-pending';
+                $statusBadgeClass = 'badge-rejected';
+                $isRejected = true;
             }
             $isCompleted = ($data->approve_status == 1);
             $imageScreenName = 'TTM - Audit Approval Screen';
@@ -227,6 +229,7 @@ foreach ($ttm_items as $data) {
     $processCateTone = $hasCustomColor ? activity_process_cate_tone($data->process_cate_auditcolor) : '';
     $cardClasses = 'submission-card'
         . ($isCompleted ? ' is-completed' : '')
+        . ($isRejected ? ' is-rejected' : '')
         . ($hasCustomColor ? ' card-custom-color' : '')
         . ($processCateTone === 'pass' ? ' card-cate-pass' : '')
         . ($processCateTone === 'fail' ? ' card-cate-fail' : '');

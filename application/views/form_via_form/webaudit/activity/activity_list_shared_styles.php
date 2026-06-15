@@ -390,6 +390,9 @@
     .submission-card.is-completed {
         border-left-color: #10B981;
     }
+    .submission-card.is-rejected {
+        border-left-color: #EF4444;
+    }
     .submission-card.is-draft {
         border-left-color: #10B981;
     }
@@ -414,6 +417,9 @@
     .submission-card.is-completed .card-status-strip {
         background: linear-gradient(90deg, #10B981, #34D399);
     }
+    .submission-card.is-rejected .card-status-strip {
+        background: linear-gradient(90deg, #EF4444, #F87171);
+    }
     .submission-card.is-draft .card-status-strip {
         background: linear-gradient(90deg, #10B981, #6EE7B7);
     }
@@ -429,6 +435,9 @@
     }
     .submission-card.is-completed .card-inner {
         background: #ffffff;
+    }
+    .submission-card.is-rejected .card-inner {
+        background: #FEF2F2;
     }
     /* Header row */
     .card-header-row {
@@ -470,6 +479,12 @@
     }
     .submission-card.is-draft .card-title-marquee::after {
         background: linear-gradient(to left, #F0FDF4 15%, rgba(240,253,244,0));
+    }
+    .submission-card.is-rejected .card-title-marquee::before {
+        background: linear-gradient(to right, #FEF2F2 15%, rgba(254,242,242,0));
+    }
+    .submission-card.is-rejected .card-title-marquee::after {
+        background: linear-gradient(to left, #FEF2F2 15%, rgba(254,242,242,0));
     }
     .submission-card.card-custom-color .card-title-marquee::before {
         background: linear-gradient(to right, #ffffff 15%, rgba(255,255,255,0));
@@ -600,6 +615,9 @@
     }
     .submission-card.is-completed .card-stack-field .meta-label {
         color: #059669;
+    }
+    .submission-card.is-rejected .card-stack-field .meta-label {
+        color: #B91C1C;
     }
     .submission-card.is-draft .card-stack-field .meta-label {
         color: #059669;
@@ -775,6 +793,9 @@
     .submission-card.is-completed .card-meta-item .meta-label {
         color: #059669;
     }
+    .submission-card.is-rejected .card-meta-item .meta-label {
+        color: #B91C1C;
+    }
     .submission-card.is-draft .card-meta-item .meta-label {
         color: #059669;
     }
@@ -813,6 +834,10 @@
     .submission-card.is-completed .card-form-icon {
         background: #D1FAE5;
         color: #059669;
+    }
+    .submission-card.is-rejected .card-form-icon {
+        background: #FEE2E2;
+        color: #DC2626;
     }
     .submission-card.is-draft .card-form-icon {
         background: #D1FAE5;
@@ -861,6 +886,8 @@
     .badge-pending .badge-dot { background: #F59E0B; }
     .badge-completed { background: #D1FAE5; color: #065F46; }
     .badge-completed .badge-dot { background: #10B981; }
+    .badge-rejected { background: #FEE2E2; color: #991B1B; }
+    .badge-rejected .badge-dot { background: #EF4444; }
     .card-ticket-duration-row {
         display: flex;
         flex-direction: column;
@@ -1034,6 +1061,11 @@
     .submission-card.is-completed .card-meta-item .card-field-icon {
         color: #059669;
     }
+    .submission-card.is-rejected .card-field-icon,
+    .submission-card.is-rejected .card-stack-field .card-field-icon,
+    .submission-card.is-rejected .card-meta-item .card-field-icon {
+        color: #DC2626;
+    }
     .submission-card.is-draft .card-field-icon,
     .submission-card.is-draft .card-stack-field .card-field-icon,
     .submission-card.is-draft .card-meta-item .card-field-icon {
@@ -1122,12 +1154,16 @@
         margin: 12px 0 14px;
     }
     /* Pending cards — amber divider below header */
-    .submission-card:not(.is-completed):not(.is-draft):not(.card-custom-color) .card-divider {
+    .submission-card:not(.is-completed):not(.is-draft):not(.is-rejected):not(.card-custom-color) .card-divider {
         background: #FCD34D;
     }
     /* Completed cards — green divider */
     .submission-card.is-completed .card-divider {
         background: #A7F3D0;
+    }
+    /* Rejected cards — red divider */
+    .submission-card.is-rejected .card-divider {
+        background: #FECACA;
     }
     /* Draft cards — green divider */
     .submission-card.is-draft .card-divider {
