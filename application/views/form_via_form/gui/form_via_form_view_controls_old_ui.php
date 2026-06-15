@@ -129,11 +129,14 @@ $this->load->view("layout/header");
                                     </div>
 
                                 </div>
+                                <?php if ($is_secondary == 0) { ?>
                                 <span id="qrcode_<?= $fvf_main_form_id; ?>"> <?php
                                   if ($open_url_status == '1') { ?> (For
                                         scanning click on the generated QR code)
                                     <?php } ?></span>
+                                <?php } ?>
                             </div>
+                            <?php if ($is_secondary == 0) { ?>
                             <div class="col-md-6">
                                 <?php $src = site_url() . QR_CODE_PATH . 'openurlform/' . $fvf_main_form_id . '/' . $openurl_qr_code; ?>
                                 <div class="form-group m-form__group ">
@@ -151,7 +154,9 @@ $this->load->view("layout/header");
                                     </div>
                                 </div>
                             </div>
+                            <?php } ?>
                         </div>
+                        <?php if ($is_secondary == 0) { ?>
                         <!-- @maulik@01082024 - add redirection url-->
                         <div class="row mt-2">
                             <div class="col-md-6">
@@ -207,6 +212,7 @@ $this->load->view("layout/header");
                                                          </a> -->
                             </div>
                         </div>
+                        <?php } ?>
                     </form>
                 </div>
                 <!-- <div class="modal-footer">

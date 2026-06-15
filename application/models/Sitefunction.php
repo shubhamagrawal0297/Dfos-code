@@ -2375,8 +2375,16 @@ class SiteFunction extends CI_Model
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
+        } elseif (is_object($labelData) && empty($labelData->main_form_answer) && $module_id) {
+            $mainFormAnswerLabel = $this->dynamicLabelWithDisplay([
+                'labelKey' => 'main_form_answer',
+                'module_id' => $module_id,
+                'company_id' => $this->session->userdata('company_data')['company_id'] ?? 0
+            ]);
+            $labelData->main_form_answer = !empty($mainFormAnswerLabel->label_name) ? $mainFormAnswerLabel->label_name : 'Main Form Answer';
         }
         return $labelData;
     }

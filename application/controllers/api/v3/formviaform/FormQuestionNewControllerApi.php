@@ -766,6 +766,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "is_section_shift_audit" => $formData->is_section_shift_audit ?? '0',
                 "is_secondary" => $formData->is_secondary ?? '0',
                 "is_watermark" => $formData->is_watermark ?? '0',
+                "is_watermark_datetime" => $formData->is_watermark_datetime ?? '0', //@Nilesh@01062026#DateTimeWatermark
+                "is_watermark_location" => $formData->is_watermark_location ?? '0', //@Nilesh@01062026#LocationWatermark
                 "is_validation_form" => $formData->is_validation_form ?? '0',
                 "is_total_score" => $formData->is_total_score ?? '0',
 
@@ -1176,6 +1178,12 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             $data = [];
+            //@kiran@03062026#sectionwisescoredetail - Load scoring model only when flag is enabled
+            $showSectionwiseScoreDetail = !empty($formData->is_sectionwise_score_detail) && $fvf_main_audit_id;
+            if ($showSectionwiseScoreDetail) {
+                $this->load->model('v3/Form_audit_model');
+            }
+            //end@kiran
             foreach ($sections as $section):
                 if ($section->section_image) {
                     if ($formData){
@@ -1272,10 +1280,22 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id);
                 //end#sectionAnswerReferenceRequired
 
+                //@kiran@03062026#sectionwisescoredetail - Section-wise score on draft section list (only when flag enabled)
+                if ($showSectionwiseScoreDetail) {
+                    $sectionScore = $this->Form_audit_model->getSectionScoringSummary($fvf_main_audit_id, $section->fvf_section_id, 1);
+                    $section->section_score_display = $sectionScore['section_score_display'];
+                    $section->section_score_obtain = $sectionScore['section_score_obtain'];
+                    $section->section_score_max = $sectionScore['section_score_max'];
+                }
+                //end@kiran
+
                 $data[] = $section;
             endforeach;
 
-            $data_return = array("section_list" => $data);
+            $data_return = array(
+                "section_list" => $data,
+                "is_sectionwise_score_detail" => $formData->is_sectionwise_score_detail ?? 0,
+            );
 
             $response = [
                 'status' => 'success',

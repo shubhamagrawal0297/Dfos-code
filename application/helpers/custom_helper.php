@@ -352,3 +352,61 @@ if(!function_exists('getHeaderDataByName')) {
     }
 }
 //end@kiran@29012026#headernamechange
+
+if (!function_exists('activity_process_cate_tone')) {
+    /**
+     * Classify process categorization color as pass (green) or fail (red) for UI tinting.
+     */
+    function activity_process_cate_tone($color)
+    {
+        $color = trim((string) $color);
+        if ($color === '') {
+            return '';
+        }
+
+        if ($color[0] === '#') {
+            $color = substr($color, 1);
+        }
+        if (strlen($color) === 3) {
+            $color = $color[0] . $color[0] . $color[1] . $color[1] . $color[2] . $color[2];
+        }
+        if (strlen($color) !== 6 || !ctype_xdigit($color)) {
+            return '';
+        }
+
+        $r = hexdec(substr($color, 0, 2)) / 255;
+        $g = hexdec(substr($color, 2, 2)) / 255;
+        $b = hexdec(substr($color, 4, 2)) / 255;
+
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $delta = $max - $min;
+
+        if ($delta < 0.08) {
+            return '';
+        }
+
+        if ($max == $r) {
+            $hue = 60 * fmod((($g - $b) / $delta), 6);
+        } elseif ($max == $g) {
+            $hue = 60 * ((($b - $r) / $delta) + 2);
+        } else {
+            $hue = 60 * ((($r - $g) / $delta) + 4);
+        }
+        if ($hue < 0) {
+            $hue += 360;
+        }
+
+        if ($hue >= 75 && $hue <= 165) {
+            return 'pass';
+        }
+        if ($hue <= 45 || $hue >= 330) {
+            return 'fail';
+        }
+        if ($hue >= 46 && $hue <= 74) {
+            return 'fail';
+        }
+
+        return '';
+    }
+}
