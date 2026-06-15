@@ -130,6 +130,26 @@ else if($value->customized_question_view == 1 && $value->customized_question_ui_
 {
     $columnstyle = $value->customized_question_ui_value; //@mitesh@24112025#QuestionScreenCustomizedUI
 }
+
+$previewTagId = isset($value->universal_tag_id) ? trim((string)$value->universal_tag_id) : '';
+if ($previewTagId === '' && isset($value->universal_tag_question)) {
+    $previewTagId = trim((string)$value->universal_tag_question);
+}
+if ($previewTagId === '' && isset($value_sec->universal_tag_id)) {
+    $previewTagId = trim((string)$value_sec->universal_tag_id);
+}
+
+$previewTagName = isset($value->fvf_main_question_specification_first) ? trim((string)$value->fvf_main_question_specification_first) : '';
+if ($previewTagName === '' && isset($value->question_specification_1)) {
+    $previewTagName = trim((string)$value->question_specification_1);
+}
+if ($previewTagName === '' && isset($other_data->fvf_main_question_specification_first)) {
+    $previewTagName = trim((string)$other_data->fvf_main_question_specification_first);
+}
+
+$previewTagIdAttr = htmlspecialchars($previewTagId, ENT_QUOTES, 'UTF-8');
+$previewTagNameAttr = htmlspecialchars($previewTagName, ENT_QUOTES, 'UTF-8');
+$previewMaxScoreAttr = htmlspecialchars((string)($value->fvf_main_field_type == 'Scoring' ? $value->scoring_max_range : $value->fvf_max_question_number), ENT_QUOTES, 'UTF-8');
 ?>
 <div class="p-0 <?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
@@ -140,6 +160,14 @@ else if($value->customized_question_view == 1 && $value->customized_question_ui_
 <input type="hidden" name="fvf_main_field_option_jsonobject[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_jsonobject_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="fvf_main_field_option_value[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_value_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="question_repeat_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $questionRepeatId ?>" class="question_repeat_class_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
+<input
+    type="hidden"
+    class="preview-tag-meta"
+    question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+    data-universal-tag-id="<?= $previewTagIdAttr ?>"
+    data-tag-name="<?= $previewTagNameAttr ?>"
+    data-field-type="<?= htmlspecialchars((string)$value->fvf_main_field_type, ENT_QUOTES, 'UTF-8') ?>"
+    data-max-score="<?= $previewMaxScoreAttr ?>">
 
 <?php
 // @mitesh@05042025#FeatureAuditEdit -- added is_audit_edit condition in OR part

@@ -1981,6 +1981,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 
 		xhr = $.ajax({
 			type: 'POST',
+			global: false,
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListFilter',
 			data:{offset:offset,activity_type:activity_type,filter:formDataObject,general_search:generalSearch,newUrl:newUrl},
 			success:function(data){
