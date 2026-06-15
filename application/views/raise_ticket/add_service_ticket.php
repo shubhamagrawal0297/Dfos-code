@@ -130,6 +130,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
                 <div class="m-portlet__body">
+                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                     <div class="row">
                         <?php if(in_array($user_role,array(7))) : ?>
                             <div class="col-md-4">
