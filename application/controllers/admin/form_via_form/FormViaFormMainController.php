@@ -542,6 +542,8 @@ class FormViaFormMainController extends CI_Controller
         $is_soft_interlock = $this->input->post("is_soft_interlock");
         //Use to show total score label in audit form. #vipin@29Jan2024
         $is_total_score = $this->input->post("is_total_score");
+        //@kiran@03062026#sectionwisescoredetail - Show section-wise score in audit detail screen
+        $is_sectionwise_score_detail = $this->input->post("is_sectionwise_score_detail");
         //Use to show min max and avg in audit form. #vipin@29Jan2024
         $is_min_max_avg = $this->input->post("is_min_max_avg");
         //Used for material,machine,model validation by external api as a hide question. #vipin@12Feb2024
@@ -631,6 +633,8 @@ class FormViaFormMainController extends CI_Controller
             //#vipin@29Jan2024
             $array_up['is_total_score'] = $is_total_score ? 1 : 0;
             $array_up['is_min_max_avg'] = $is_min_max_avg ? 1 : 0;
+            //@kiran@03062026#sectionwisescoredetail
+            $array_up['is_sectionwise_score_detail'] = $is_sectionwise_score_detail ? 1 : 0;
 
             //#vipin@12Feb2024
             $array_up['is_api_validation'] = $is_api_validation ? 1 : 0;

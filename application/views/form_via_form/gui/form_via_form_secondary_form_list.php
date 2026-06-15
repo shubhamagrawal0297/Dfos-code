@@ -232,12 +232,12 @@
                                     //@mitesh@30042026#BulkAddRemoveFormUsers - Condition added
                                     if($isEditIconAvailable){ 
                                     ?>
-                                    <a class="sf-icon-btn users_mainform_model" href="javascript:void(0)" rel="<?=$row->fvf_main_form_id?>" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="16px" alt=""></a>
+                                    <a class="ctrl-icon users_mainform_model" href="javascript:void(0)" rel="<?=$row->fvf_main_form_id?>" title="Edit Form Users"><img src="<?= site_url(); ?>assets/image_used/Manage.svg" alt=""></a>
                                     <?php
                                     }
                                     ?>
-                                    <a class="sf-icon-btn" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" width="16px" alt=""></a>
-                                    <a class="sf-icon-btn" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>assets/image_used/view.svg" width="16px" height="16px" alt=""></a>
+                                    <a class="ctrl-icon" href="javascript:void(0)" onclick="openFormNameModal(<?=$row->fvf_main_form_id?>, '<?=$row->fvf_main_form_name?>')" title="Edit Form Name"><img src="<?= site_url(); ?>assets/image_used/form-edit.svg" alt=""></a>
+                                    <a class="ctrl-icon" href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?=$row->fvf_main_form_id?>?is_secondary=1" title="Section"><img src="<?= site_url(); ?>assets/image_used/view.svg" alt=""></a>
                                 </div>
                             </td>
                         </tr>
