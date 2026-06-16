@@ -3204,7 +3204,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         markFormAsChanged();
         initScanToApiDraftFetch(); //@mitesh@29052026#ScanToApi - restore API fetch result for draft scan_to_api questions on page load
 
-        $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
+        $(".disableAllInputs").css("pointer-events", "none"); //@mitesh@15062026#MultiUserSecondaryForm - Do not set outer background; gray disabled styling stays on inputs only
         $(".disableAllInputs button").prop("disabled", true);
         // $(".disableAllInputs")
         // .find("input, select, textarea, button")
