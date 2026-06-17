@@ -861,7 +861,16 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                                             <!-- end -->
 
                                             <?php if ($value->task_status_name): ?>
-                                                <td><span class="activity-detail-nc-status"><?= $value->task_status_name; ?></span></td>
+                                                <?php
+                                                $ncStatusClass = 'activity-detail-nc-status';
+                                                if (
+                                                    (isset($value->task_status) && (string) $value->task_status === '2')
+                                                    || strcasecmp(trim((string) $value->task_status_name), 'Completed') === 0
+                                                ) {
+                                                    $ncStatusClass .= ' activity-detail-nc-status--completed';
+                                                }
+                                                ?>
+                                                <td><span class="<?= $ncStatusClass; ?>"><?= $value->task_status_name; ?></span></td>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
