@@ -223,7 +223,7 @@
         });
     }
 
-    var CARD_ANSWER_COLLAPSED_MAX_PX = 142;
+    var CARD_ANSWER_VISIBLE_COUNT = 4;
     function refreshCardDynamicAnswersCollapse(scope) {
         var root = scope || document;
         root.querySelectorAll('.card-dynamic-answers-wrap').forEach(function(wrap) {
@@ -234,7 +234,8 @@
             wrap.classList.remove('is-collapsible', 'is-expanded');
             btn.hidden = true;
             btn.textContent = 'View more';
-            if (panel.scrollHeight > CARD_ANSWER_COLLAPSED_MAX_PX) {
+            var fields = panel.querySelectorAll(':scope > .card-stack-field');
+            if (fields.length > CARD_ANSWER_VISIBLE_COUNT) {
                 wrap.classList.add('is-collapsible');
                 panel.classList.add('is-collapsible', 'is-collapsed');
                 btn.hidden = false;
