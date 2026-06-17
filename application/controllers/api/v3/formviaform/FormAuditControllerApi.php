@@ -69,17 +69,14 @@ class FormAuditControllerApi extends REST_Controller
 
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
-                //@kiran@15-6-23 Scoring display issue
+                //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
                 $audit->actual_max_score = "";
                 if ($audit->is_total_score == 1): //Total score enabled
                     $audit->actual_max_score = 'NA';
-                    $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
-                    $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
-                    $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0):
-                        $actual_score = $actual_score !== '' ? $actual_score : 0;
-                        $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
-                    endif;
+                    $scoreSummary = $this->Form_audit_model->getAuditTotalScoreSummary($audit->fvf_main_audit_id, $audit->fvf_main_form_id);
+                    if ($scoreSummary['total_score_max'] > 0) {
+                        $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
+                    }
                 endif;
                 //End scoring
 
@@ -257,17 +254,14 @@ class FormAuditControllerApi extends REST_Controller
 
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
-                //@kiran@15-6-23 Scoring display issue
+                //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
                 $audit->actual_max_score = "";
                 if ($audit->is_total_score == 1): //Total score enabled
                     $audit->actual_max_score = 'NA';
-                    $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
-                    $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
-                    $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0):
-                        $actual_score = $actual_score !== '' ? $actual_score : 0;
-                        $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
-                    endif;
+                    $scoreSummary = $this->Form_audit_model->getAuditTotalScoreSummary($audit->fvf_main_audit_id, $audit->fvf_main_form_id);
+                    if ($scoreSummary['total_score_max'] > 0) {
+                        $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
+                    }
                 endif;
                 //End scoring
 

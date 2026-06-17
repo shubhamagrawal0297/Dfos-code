@@ -254,6 +254,7 @@ class ServiceTicketApiController extends REST_Controller
         $inserted_id = $this->Sitefunction->insertData("service_tickets", $ticket_insert);
 
         $botdataarg = array(
+            "id" => 0,
             "ticket_id" => $inserted_id,
             "service_ticket_no" => $service_ticket_no,
             "created_at" => CURRENT_DATETIME,
@@ -1059,14 +1060,7 @@ class ServiceTicketApiController extends REST_Controller
 
         $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
 
-        $botdataarg = array(
-            "ticket_id" => $ticket_id,
-            "service_ticket_no" => $ticket_details->service_ticket_no,
-            "created_at" => CURRENT_DATETIME,
-            "ticket_status" => "Reopened",
-            "url" => site_url()
-        );
-        $this->BotModel->raisedTicketBot($botdataarg);
+
         $reopen_data = [
             'tickets_id' => $ticket_id,
             'reopen_description' => $reopen_remark,
@@ -1075,7 +1069,17 @@ class ServiceTicketApiController extends REST_Controller
             'created_at' => CURRENT_DATETIME,
             'updated_at' => CURRENT_DATETIME,
         ];
-        $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+        $last_inserted_id = $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
+        $botdataarg = array(
+            "id" => $last_inserted_id,
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Reopened",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
 
         $this->send_reopen_mail($ticket_id,$service_images_text);
 
