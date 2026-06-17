@@ -679,6 +679,21 @@ $this->load->view("layout/image_preview");
     .custom-swal-confirm-btn:active {
         transform: scale(0.98) !important;
     }
+    
+    /* Highlight the active/selected page in the pagination list */
+    .dataTables_wrapper .dataTables_paginate .paginate_button.active,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.active a,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current a,
+    .dataTables_wrapper .dataTables_paginate .page-item.active .page-link,
+    .dataTables_wrapper .dataTables_paginate .active > .page-link,
+    .dataTables_wrapper .dataTables_paginate .active {
+        background-color: #1e60eb !important;
+        background: #1e60eb !important;
+        border-color: #1e60eb !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 10px rgba(30, 96, 235, 0.22) !important;
+    }
 </style>
 
 <script>

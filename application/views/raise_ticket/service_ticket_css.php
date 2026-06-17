@@ -211,6 +211,7 @@
                 "description attachments";
             gap: 16px 20px;
             align-content: start;
+            align-items: start;
         }
 
         .support-form-grid.role-7 {
@@ -220,6 +221,7 @@
                 "category severity"
                 "subject attachments"
                 "description attachments";
+            grid-template-rows: min-content min-content min-content min-content 1fr;
         }
 
         @media (max-width: 767px) {
