@@ -183,13 +183,15 @@ foreach ($ttm_items as $data) {
             if ($data->process_cate_auditcolor == '') {
                 if ($data->is_remark_checked == '3') {
                     $statusLabel = 'Rejected';
-                    $statusBadgeClass = 'badge-pending';
+                    $statusBadgeClass = 'badge-rejected';
+                    $isRejected = true;
                 } elseif ($data->nc_approve_status == '1') {
                     $statusLabel = 'Completed';
                     $statusBadgeClass = 'badge-completed';
                 } elseif ($data->nc_approve_status == '2') {
                     $statusLabel = 'Rejected';
-                    $statusBadgeClass = 'badge-pending';
+                    $statusBadgeClass = 'badge-rejected';
+                    $isRejected = true;
                 } else {
                     $statusLabel = 'Pending';
                     $statusBadgeClass = 'badge-pending';

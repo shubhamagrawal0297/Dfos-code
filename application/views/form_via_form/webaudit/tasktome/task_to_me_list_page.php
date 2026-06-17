@@ -284,6 +284,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 $filterModalVars = array_merge([
     'showAnserFilter' => false,
     'showResourceFilter' => false,
+    'showRejectedFilter' => $showRejectedFilter,
 ], $filterModalVars);
 $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', $filterModalVars);
 ?>

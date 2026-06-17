@@ -81,54 +81,54 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
         order: 2;
         flex-wrap: wrap;
     }
-    .activity-detail-view-btn {
-        display: inline-flex;
+    .activity-detail-header__actions .activity-detail-view-btn,
+    .activity-detail-header__actions .activity-detail-back-btn {
+        display: inline-flex !important;
         align-items: center;
-        padding: 5px 14px;
-        min-height: 32px;
-        border-radius: 6px;
-        border: 1px solid #1E293B;
-        background: #1E293B;
-        color: #ffffff;
-        font-size: 14px;
-        font-weight: 500;
+        justify-content: center;
+        height: 38px !important;
+        min-height: 38px !important;
+        box-sizing: border-box;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1 !important;
         text-decoration: none;
-        transition: background 0.18s ease, border-color 0.18s ease;
+        white-space: nowrap;
+        border-radius: 10px;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
-    .activity-detail-view-btn:hover {
-        background: #334155;
-        border-color: #334155;
-        color: #ffffff;
-        text-decoration: none;
-    }
-    .activity-detail-back-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 5px 12px;
-        height: auto;
-        min-height: 32px;
-        border-radius: 6px;
-        border: 1px solid #5570F1;
-        background: transparent;
-        color: #5570F1;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        text-transform: none;
-        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    .activity-detail-header__actions .activity-detail-view-btn {
+        gap: 8px;
+        padding: 8px 12px !important;
+        border: 1.5px solid #90BCE8;
+        background: #EBF3FB;
+        color: #1E6BAD;
         box-shadow: none;
-        flex-shrink: 0;
-        margin-left: 0;
     }
-    .activity-detail-back-btn:hover {
-        background: rgba(85, 112, 241, 0.06);
-        border-color: #5570F1;
-        color: #4461E8;
+    .activity-detail-header__actions .activity-detail-view-btn:hover {
+        background: #D6E9F8;
+        border-color: #1E6BAD;
+        color: #145591;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(30, 107, 173, 0.18);
+    }
+    .activity-detail-header__actions .activity-detail-back-btn {
+        gap: 2px;
+        padding: 8px 14px !important;
+        border: 1.5px solid #5570F1 !important;
+        background: transparent !important;
+        color: #5570F1 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+    }
+    .activity-detail-header__actions .activity-detail-back-btn:hover {
+        background: rgba(85, 112, 241, 0.06) !important;
+        border-color: #5570F1 !important;
+        color: #4461E8 !important;
         text-decoration: none;
     }
     .activity-detail-back-btn__chev {
-        font-size: 15px;
+        font-size: 13px;
         line-height: 1;
         font-weight: 400;
     }
@@ -173,16 +173,11 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         margin: 0;
     }
-    .activity-detail-portlet #m_accordion_nclist > .m-accordion__item:has(.detail-0),
-    .activity-detail-portlet #m_accordion_nclist > .m-accordion__item:has(.detail-1) {
-        border-left: 4px solid #F59E0B;
-    }
-    .activity-detail-portlet #m_accordion_nclist > .m-accordion__item:has(.detail-2) {
-        border-left: 4px solid #10B981;
-    }
-    .activity-detail-portlet #m_accordion_nclist > .m-accordion__item:has(.detail-3) {
-        border-left: 4px solid #AEAEAE;
-    }
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-accordion-head-inner.detail-0,
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-accordion-head-inner.detail-1,
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-accordion-head-inner.detail-2,
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-accordion-head-inner.detail-3,
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-accordion-head-inner.detail-success,
     .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title.detail-0,
     .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title.detail-1,
     .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title.detail-2,
@@ -192,36 +187,86 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
         padding-left: 0 !important;
     }
     .activity-detail-portlet #m_accordion_nclist .m-accordion__item-head {
-        padding: 16px 18px !important;
+        padding: 0 !important;
         background: #ffffff !important;
-        border-bottom: 1px solid #F1F5F9;
+        border-bottom: none;
         cursor: pointer;
+        display: block;
+    }
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-accordion-head-inner {
         display: flex;
-        align-items: flex-start;
+        flex-direction: column;
+        width: 100%;
+    }
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-card-header-band {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 12px;
+        padding: 14px 16px;
+        background: #F8FAFC;
+        border-bottom: 1px solid #E9EAEC;
     }
-    .activity-detail-portlet #m_accordion_nclist .m-accordion__item-head:not(.collapsed) {
-        border-bottom-color: #E9EAEC;
+    .activity-detail-portlet #m_accordion_nclist .detail-2 .ttm-nc-card-header-band {
+        background: #F0FDF4;
+        border-bottom-color: #BBF7D0;
     }
-    .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title {
+    .activity-detail-portlet #m_accordion_nclist .detail-0 .ttm-nc-card-header-band,
+    .activity-detail-portlet #m_accordion_nclist .detail-1 .ttm-nc-card-header-band {
+        background: #FFFBEB;
+        border-bottom-color: #FDE68A;
+    }
+    .activity-detail-portlet #m_accordion_nclist .detail-3 .ttm-nc-card-header-band {
+        background: #F9FAFB;
+        border-bottom-color: #E5E7EB;
+    }
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-form-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         flex: 1;
         min-width: 0;
-        font-size: 13px;
-        color: #374151;
-        line-height: 1.5;
+        margin: 0;
     }
-    .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title h4 {
-        margin: 0 0 6px;
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-card-form-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #D1FAE5;
+        color: #059669;
+    }
+    .activity-detail-portlet #m_accordion_nclist .detail-0 .ttm-nc-card-form-icon,
+    .activity-detail-portlet #m_accordion_nclist .detail-1 .ttm-nc-card-form-icon {
+        background: #FEF3C7;
+        color: #D97706;
+    }
+    .activity-detail-portlet #m_accordion_nclist .detail-3 .ttm-nc-card-form-icon {
+        background: #F3F4F6;
+        color: #6B7280;
+    }
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-card-form-icon svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+    }
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-card-header-title {
+        margin: 0;
         font-size: 15px;
         font-weight: 700;
         color: #111827;
         line-height: 1.35;
+        word-break: break-word;
     }
-    .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title strong,
-    .activity-detail-portlet #m_accordion_nclist .m-accordion__item-title b {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #059669;
+    .activity-detail-portlet #m_accordion_nclist .ttm-nc-card-preview {
+        padding: 12px 16px 14px;
+        background: #ffffff;
+    }
+    .activity-detail-portlet #m_accordion_nclist .m-accordion__item-head:not(.collapsed) .ttm-nc-card-preview {
+        border-bottom: 1px solid #F1F5F9;
     }
     .activity-detail-portlet #m_accordion_nclist .m-accordion__item-mode {
         display: inline-flex !important;
@@ -301,16 +346,6 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
         padding: 10px 18px 12px !important;
         overflow: hidden;
     }
-    .activity-detail-portlet #m_accordion_nc_list > .detailblock.ttm-nc-submit-panel.detail-0,
-    .activity-detail-portlet #m_accordion_nc_list > .detailblock.ttm-nc-submit-panel.detail-1 {
-        border-left: 4px solid #F59E0B;
-    }
-    .activity-detail-portlet #m_accordion_nc_list > .detailblock.ttm-nc-submit-panel.detail-2 {
-        border-left: 4px solid #10B981;
-    }
-    .activity-detail-portlet #m_accordion_nc_list > .detailblock.ttm-nc-submit-panel.detail-3 {
-        border-left: 4px solid #AEAEAE;
-    }
     .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian {
         background: #ffffff;
         border: 1px solid #E9EAEC;
@@ -318,12 +353,6 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
         overflow: hidden;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         margin: 0;
-        border-left: 4px solid #10B981;
-    }
-    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian:has(.detail-yellow),
-    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian:has(.detail-0),
-    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian:has(.detail-1) {
-        border-left-color: #F59E0B;
     }
     .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian .m-accordion__item-head {
         padding: 16px 18px !important;
@@ -427,7 +456,7 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
         display: flex;
         flex-direction: column;
         gap: 8px;
-        margin-top: 2px;
+        margin-top: 0;
     }
     .activity-detail-portlet #m_accordion_nclist .activity-detail-nc-stack-field {
         min-width: 0;

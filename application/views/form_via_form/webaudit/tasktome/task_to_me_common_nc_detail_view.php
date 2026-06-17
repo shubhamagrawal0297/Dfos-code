@@ -1,4 +1,54 @@
 <style>
+    .ttm-nc-accordion-head-inner {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+    .ttm-nc-card-header-band {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #F8FAFC;
+        border-bottom: 1px solid #E9EAEC;
+    }
+    .ttm-nc-form-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+    }
+    .ttm-nc-card-form-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #D1FAE5;
+        color: #059669;
+    }
+    .ttm-nc-card-form-icon svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+    }
+    .ttm-nc-card-header-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.35;
+    }
+    .ttm-nc-card-preview {
+        padding: 10px 14px 12px;
+        background: #ffffff;
+    }
+
     p {
         margin-bottom: 0.25rem;
     }
@@ -85,26 +135,42 @@
         if (isset($screen) && ($screen == 'question_list' || $screen == 'task_to_me')) {
         ?>
             <div class="m-accordion__item lineno-78 main_form_accordian">
-                <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab" id="m_accordion_nclist_item_nc_tab_head" data-toggle="collapse" href="#m_accordion_nclist_item_nc_tab_body" aria-expanded="false">
-                    <span class="m-accordion__item-title detail-<?=$value->task_status?>">
-                        <h4><?= $value->fvf_main_form_name; ?></h4>
+                <div class="m-accordion__item-head collapsed" role="tab" id="m_accordion_nclist_item_nc_tab_head" data-toggle="collapse" href="#m_accordion_nclist_item_nc_tab_body" aria-expanded="false">
+                    <div class="ttm-nc-accordion-head-inner detail-<?=$value->task_status?>">
+                        <div class="ttm-nc-card-header-band">
+                            <div class="ttm-nc-form-title-row">
+                                <span class="card-field-icon ttm-nc-card-form-icon" aria-hidden="true">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    </svg>
+                                </span>
+                                <h4 class="ttm-nc-card-header-title"><?= $value->fvf_main_form_name; ?></h4>
+                            </div>
+                            <span class="m-accordion__item-mode">
+                                <i class="la la-plus"></i>
+                            </span>
+                        </div>
                         <?php if (isset($screen) && $screen === 'task_to_me') { ?>
-                        <div class="activity-detail-nc-header-stack">
-                            <?php ttm_nc_detail_render_header_field('Section Name', $value->fvf_section_name, 'section'); ?>
-                            <?php ttm_nc_detail_render_header_field($dynamicLabel->app_question, $value->fvf_main_field_name, 'question'); ?>
-                            <?php ttm_nc_detail_render_header_field($dynamicLabel->app_answer, $value->answer, 'answer'); ?>
+                        <div class="ttm-nc-card-preview">
+                            <div class="activity-detail-nc-header-stack">
+                                <?php ttm_nc_detail_render_header_field('Section Name', $value->fvf_section_name, 'section'); ?>
+                                <?php ttm_nc_detail_render_header_field($dynamicLabel->app_question, $value->fvf_main_field_name, 'question'); ?>
+                                <?php ttm_nc_detail_render_header_field($dynamicLabel->app_answer, $value->answer, 'answer'); ?>
+                            </div>
                         </div>
                         <?php } else { ?>
-                        Section Name : <?= $value->fvf_section_name; ?><br>
-                        <b><?= $dynamicLabel->app_question ?> <?= $value->fvf_main_field_name; ?></b>
-                        <br>
-                        <b><?= $dynamicLabel->app_answer ?></b> <?= $value->answer; ?>
-                        <br>
+                        <div class="ttm-nc-card-preview">
+                            Section Name : <?= $value->fvf_section_name; ?><br>
+                            <b><?= $dynamicLabel->app_question ?> <?= $value->fvf_main_field_name; ?></b>
+                            <br>
+                            <b><?= $dynamicLabel->app_answer ?></b> <?= $value->answer; ?>
+                            <br>
+                        </div>
                         <?php } ?>
-                    </span>
-                    <span class="m-accordion__item-mode">
-                        <i class="la la-plus" style="color:#575962"></i>
-                    </span>
+                    </div>
                 </div>
                 <div class="m-accordion__item-body collapse" id="m_accordion_nclist_item_nc_tab_body" role="tabpanel" aria-labelledby="m_accordion_nclist_item_nc_head" data-parent="#m_accordion_nclist" style="margin: 10px;">
                     <div class="row detailblock">

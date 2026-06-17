@@ -14,6 +14,7 @@ if($showLineFilter)
 }
 
 $showAreaFilter = isset($showAreaFilter) ? $showAreaFilter : false;
+$showRejectedFilter = isset($showRejectedFilter) ? $showRejectedFilter : false;
 if($showAreaFilter)
 {
 	$url = site_url() . "api/v3/formviaform/task-to-me/get-area-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id;
@@ -523,6 +524,9 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <?php endif; //end@kiran@30072024#ncsecondaryclosure ?>
                                         <option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
                                         <option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Completed</option>
+                                        <?php if($showRejectedFilter): ?>
+                                            <option value="3" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 3 ?'selected':'')?>>Rejected</option>
+                                        <?php endif; ?>
                                     </select>
                                 <?php } ?>
                             </div>

@@ -3,8 +3,9 @@ $this->load->view('layout/header');
 $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 $this->load->view('form_via_form/webaudit/activity/activity_detail_portlet_styles');
 $this->load->view('form_via_form/webaudit/tasktome/ttm_nc_detail_field_helpers');
-
-//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
+?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
+<?php
 $backUrl = get_ttm_previous_url_cookie();
 if (!$backUrl) {
     $backUrl = site_url() . 'admin/web/formviaform/approval/audit-list?activebtn=' . $approval_data->activebtn;
@@ -418,7 +419,7 @@ if (isset($approval_data->approve_status)) {
                 </div>
             </div>
 
-            <form action="<?= site_url(); ?>admin/web/formviaform/approval/audit-store" method="Post">
+            <form id="audit-approval-store-form" action="<?= site_url(); ?>admin/web/formviaform/approval/audit-store" method="Post">
                 <input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
 
                 <?php if (!empty($approvals_dynamic_buttons)) : ?>
@@ -457,13 +458,13 @@ if (isset($approval_data->approve_status)) {
                             <?php ttm_nc_detail_render_form_label('Remark', 'remark'); ?>
                             <textarea name="approver_remark" class="form-control"></textarea>
                             <div class="ttm-audit-approval-actions">
-                                <button type="submit" value="1" name="approve_status" class="btn ttm-audit-approval-btn ttm-audit-approval-btn--approve">
+                                <button type="button" data-approve-status="1" class="btn ttm-audit-approval-btn ttm-audit-approval-btn--approve">
                                     <span class="ttm-audit-approval-btn__icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                                     </span>
                                     Approve
                                 </button>
-                                <button type="submit" value="2" name="approve_status" class="btn ttm-audit-approval-btn ttm-audit-approval-btn--reject">
+                                <button type="button" data-approve-status="2" class="btn ttm-audit-approval-btn ttm-audit-approval-btn--reject">
                                     <span class="ttm-audit-approval-btn__icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                                     </span>
@@ -501,6 +502,71 @@ if (isset($approval_data->approve_status)) {
         });
     });
 </script>
+<?php if (!$approval_data->approve_status) : ?>
+<script>
+    function showAuditApprovalConfirmSwal(config) {
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon ' + (config.isApprove ? 'is-enable' : 'is-disable') + '">'
+            + (config.isApprove ? '&#10003;' : '&#9888;')
+            + '  </div>'
+            + '  <span class="sf-status-popup__badge ' + (config.isApprove ? 'is-enable' : 'is-disable') + '">' + config.badgeLabel + '</span>'
+            + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
+            + '  <p class="sf-status-popup__text">' + config.message + '</p>'
+            + '</div>';
+
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: config.confirmButtonText,
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: config.confirmButtonColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    $(document).on('click', '#audit-approval-store-form .ttm-audit-approval-btn[data-approve-status]', function() {
+        var $btn = $(this);
+        if ($btn.prop('disabled')) {
+            return;
+        }
+
+        var approveStatus = String($btn.data('approve-status'));
+        var isApprove = approveStatus === '1';
+        var $form = $('#audit-approval-store-form');
+
+        showAuditApprovalConfirmSwal({
+            isApprove: isApprove,
+            badgeLabel: isApprove ? 'Approve Audit' : 'Reject Audit',
+            message: isApprove
+                ? 'You are about to <strong>approve</strong> this audit. Do you want to continue?'
+                : 'You are about to <strong>reject</strong> this audit. Do you want to continue?',
+            confirmButtonText: isApprove ? 'Yes, Approve' : 'Yes, Reject',
+            confirmButtonColor: isApprove ? '#10b981' : '#ef4444'
+        }).then(function(result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            $form.find('input[name="approve_status"]').remove();
+            $('<input>', {
+                type: 'hidden',
+                name: 'approve_status',
+                value: approveStatus
+            }).appendTo($form);
+
+            $btn.prop('disabled', true);
+            $form.find('.ttm-audit-approval-btn[data-approve-status]').prop('disabled', true);
+            $form[0].submit();
+        });
+    });
+</script>
+<?php endif; ?>
 <?php if (!empty($main_form->main_form) && !empty($main_form->main_form->lastAuditData)) { ?>
 <script>
     $(function() {
