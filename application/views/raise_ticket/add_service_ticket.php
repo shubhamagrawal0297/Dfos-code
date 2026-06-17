@@ -164,9 +164,9 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                                 </svg>
                                             </div>
                                             <div class="support-upload-text">Drag & drop or <span class="support-upload-browse">browse</span></div>
-                                            <div class="support-upload-note">Support png, jpeg, gif files</div>
+                                            <div class="support-upload-note">Supports jpg, jpeg, png, gif files</div>
                                         </label>
-                                        <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg" multiple style="display: none;" id="imgInp">
+                                        <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg, image/jpg" multiple style="display: none;" id="imgInp">
                                         <div id="file-list-preview" class="d-flex flex-wrap mt-2">
                                             <img id="blah" src="#" width="100PX" alt="" style="display:none;" />
                                         </div>
@@ -371,7 +371,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label class="form-label">Attach Images (Optional)</label>
-                                    <input type="file" name="ticket_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control m-input" id="imgInp">
+                                    <input type="file" name="ticket_images[]" accept="image/png, image/gif, image/jpeg, image/jpg"  multiple class="form-control m-input" id="reopenImgInp">
                                 </div>
                             </div>
                         </div>
@@ -1442,10 +1442,96 @@ function resetForm() {
         $('#imgInp').on('change', function() {
             // Reset the DataTransfer object with the newly selected files
             dt = new DataTransfer();
+            let invalidFiles = [];
+            const allowedExtensions = /(\.jpg|\.jpeg|\.png|\.gif)$/i;
+            const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/jpg'];
+
             for (let i = 0; i < this.files.length; i++) {
-                dt.items.add(this.files[i]);
+                const file = this.files[i];
+                if (allowedMimeTypes.includes(file.type) || allowedExtensions.test(file.name)) {
+                    dt.items.add(file);
+                } else {
+                    invalidFiles.push(file.name);
+                }
+            }
+
+            if (invalidFiles.length > 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid File Type',
+                        text: 'Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored: ' + invalidFiles.join(', '),
+                        confirmButtonColor: '#3085d6'
+                    });
+                } else {
+                    alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
+                }
             }
             updateFilesAndPreviews();
+        });
+
+        $(document).on('change', '#reopenImgInp', function() {
+            let files = this.files;
+            let dtReopen = new DataTransfer();
+            let invalidFiles = [];
+            const allowedExtensions = /(\.jpg|\.jpeg|\.png|\.gif)$/i;
+            const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/jpg'];
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (allowedMimeTypes.includes(file.type) || allowedExtensions.test(file.name)) {
+                    dtReopen.items.add(file);
+                } else {
+                    invalidFiles.push(file.name);
+                }
+            }
+
+            if (invalidFiles.length > 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid File Type',
+                        text: 'Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored: ' + invalidFiles.join(', '),
+                        confirmButtonColor: '#3085d6'
+                    });
+                } else {
+                    alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
+                }
+            }
+
+            this.files = dtReopen.files;
+        });
+
+        $(document).on('change', '#closure_attachment', function() {
+            let files = this.files;
+            let dtClosure = new DataTransfer();
+            let invalidFiles = [];
+            const allowedExtensions = /(\.jpg|\.jpeg|\.png|\.gif)$/i;
+            const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/jpg'];
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (allowedMimeTypes.includes(file.type) || allowedExtensions.test(file.name)) {
+                    dtClosure.items.add(file);
+                } else {
+                    invalidFiles.push(file.name);
+                }
+            }
+
+            if (invalidFiles.length > 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid File Type',
+                        text: 'Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored: ' + invalidFiles.join(', '),
+                        confirmButtonColor: '#3085d6'
+                    });
+                } else {
+                    alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
+                }
+            }
+
+            this.files = dtClosure.files;
         });
 
         function updateFilesAndPreviews() {
