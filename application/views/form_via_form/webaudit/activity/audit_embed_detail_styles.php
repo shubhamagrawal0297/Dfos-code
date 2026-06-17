@@ -921,7 +921,7 @@
         background: #FFFBFB;
     }
     .audit-embed-detail-panel .ncBorderGreen {
-        border-color: #86EFAC !important;
+        border-color: #047857 !important;
         background: #F0FDF4;
     }
     /* NC assignment table inside question answer */
@@ -940,11 +940,11 @@
         box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
     }
     .audit-embed-detail-panel .ncBorderGreen .activity-detail-nc-table-wrap:hover {
-        border-color: #4ADE80;
-        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.12);
+        border-color: #065F46;
+        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.16);
     }
     .audit-embed-detail-panel .ncBorderGreen .activity-detail-nc-table-wrap {
-        border-color: #BBF7D0;
+        border-color: #059669;
     }
     .audit-embed-detail-panel .activity-detail-nc-table {
         width: 100%;
@@ -999,6 +999,11 @@
         background: #FEF3C7;
         color: #92400E;
         border: 1px solid #FDE68A;
+    }
+    .audit-embed-detail-panel .activity-detail-nc-status--completed {
+        background: #047857;
+        color: #FFFFFF;
+        border-color: #065F46;
     }
     .audit-embed-detail-panel .activity-detail-nc-table-wrap {
         overflow-x: auto;
