@@ -913,7 +913,7 @@ $this->load->view("layout/image_preview");
                         render: function(data, type, detail, meta) {
                             if (detail.service_image && Array.isArray(detail.service_image) && detail.service_image.length > 0) {
                                 var imagesJson = encodeURIComponent(JSON.stringify(detail.service_image));
-                                return `<button type="button" class="btn btn-sm view-service-images-btn" data-images="${imagesJson}" style="background-color: #E4E8FD; color: #5570F1; border-radius: 6px; padding: 6px 12px; font-weight: 500; font-size: 12px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">View Images</button>`;
+                                return `<button type="button" class="btn btn-sm btn-success view-service-images-btn" data-images="${imagesJson}" style=" cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">View Images</button>`;
                             }
                             return ''; // Fallback if no images are available
                         }
