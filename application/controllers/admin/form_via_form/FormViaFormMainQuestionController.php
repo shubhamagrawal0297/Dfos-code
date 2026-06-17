@@ -6858,12 +6858,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                     ],
                     "OK - OPFI" => [
                         'question' => [
+                            /*
                             [
                                 'question_name' => 'Category of NCs',
                                 'answer_type' => 'Checkbox',
                                 'answer_values' => $staticCheboxValues,
                                 'is_notok_flag' => 1
                             ],
+                            */
                             /*
                             [
                                 'question_name' => 'Feasibility Study',
