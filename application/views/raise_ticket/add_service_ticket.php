@@ -654,6 +654,31 @@ $this->load->view("layout/image_preview");
         right: 0;
         display: flex;
     }
+    .custom-swal-popup {
+        border-radius: 20px !important;
+        padding: 30px !important;
+        width: 420px !important;
+    }
+    .custom-swal-confirm-btn {
+        background-color: #FA9A1C !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 20px !important;
+        padding: 10px 32px !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: background-color 0.2s, transform 0.1s !important;
+        outline: none !important;
+        box-shadow: 0 4px 12px rgba(250, 154, 28, 0.25) !important;
+        margin-top: 15px !important;
+    }
+    .custom-swal-confirm-btn:hover {
+        background-color: #e08817 !important;
+    }
+    .custom-swal-confirm-btn:active {
+        transform: scale(0.98) !important;
+    }
 </style>
 
 <script>
@@ -1456,16 +1481,7 @@ function resetForm() {
             }
 
             if (invalidFiles.length > 0) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Invalid File Type',
-                        text: 'Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored: ' + invalidFiles.join(', '),
-                        confirmButtonColor: '#3085d6'
-                    });
-                } else {
-                    alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
-                }
+                showInvalidFilesPopup(invalidFiles);
             }
             updateFilesAndPreviews();
         });
@@ -1487,16 +1503,7 @@ function resetForm() {
             }
 
             if (invalidFiles.length > 0) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Invalid File Type',
-                        text: 'Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored: ' + invalidFiles.join(', '),
-                        confirmButtonColor: '#3085d6'
-                    });
-                } else {
-                    alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
-                }
+                showInvalidFilesPopup(invalidFiles);
             }
 
             this.files = dtReopen.files;
@@ -1519,20 +1526,51 @@ function resetForm() {
             }
 
             if (invalidFiles.length > 0) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Invalid File Type',
-                        text: 'Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored: ' + invalidFiles.join(', '),
-                        confirmButtonColor: '#3085d6'
-                    });
-                } else {
-                    alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
-                }
+                showInvalidFilesPopup(invalidFiles);
             }
 
             this.files = dtClosure.files;
         });
+
+        function showInvalidFilesPopup(invalidFiles) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    html: `
+                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; font-family: 'Poppins', 'Inter', sans-serif;">
+                            <!-- Custom Warning Icon -->
+                            <div style="background-color: #FFFbeb; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 4px solid #FEF3C7;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                            <!-- Badge -->
+                            <span style="background-color: #FEF3C7; color: #D97706; padding: 4px 14px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; display: inline-block;">
+                                File Type Error
+                            </span>
+                            <!-- Title -->
+                            <h3 style="font-size: 20px; font-weight: 700; color: #1F2937; margin: 0 0 10px 0; font-family: sans-serif;">
+                                Unsupported File Format
+                            </h3>
+                            <!-- Description -->
+                            <p style="font-size: 14px; color: #4B5563; line-height: 1.5; margin: 0 0 8px 0;">
+                                Only <strong>jpg, jpeg, png, gif</strong> files are allowed.
+                            </p>
+                        </div>
+                    `,
+                    showConfirmButton: true,
+                    confirmButtonText: 'OK',
+                    buttonsStyling: false,
+                    customClass: {
+                        popup: 'custom-swal-popup',
+                        confirmButton: 'custom-swal-confirm-btn'
+                    }
+                });
+            } else {
+                alert('Only image files (png, jpeg, jpg, gif) are allowed. The following file(s) were ignored:\n' + invalidFiles.join('\n'));
+            }
+        }
 
         function updateFilesAndPreviews() {
             const previewContainer = $('#file-list-preview');
@@ -1555,7 +1593,7 @@ function resetForm() {
                         return function(e) {
                             const imgWrapper = $(`<div class="preview-wrapper" style="position: relative !important; display: inline-block !important; width: 70px !important; height: 70px !important; margin: 6px !important;"></div>`);
                             const img = $(`<img src="${e.target.result}" class="img-thumbnail" style="width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important;" />`);
-                            const removeBtn = $(`<span class="remove-img-btn" data-index="${index}" style="position: absolute !important; top: 2px !important; right: 2px !important; background-color: #ef4444 !important; color: #ffffff !important; width: 20px !important; height: 20px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; font-size: 11px !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important; z-index: 9999 !important;"><i class="fa fa-times"></i></span>`);
+                            const removeBtn = $(`<span class="remove-img-btn" data-index="${index}" style="position: absolute !important; top: 2px !important; right: 2px !important; background-color: #ef4444 !important; color: #ffffff !important; width: 20px !important; height: 20px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; font-size: 11px !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important; z-index: 5 !important;"><i class="fa fa-times"></i></span>`);
                             
                             imgWrapper.append(img);
                             imgWrapper.append(removeBtn);
