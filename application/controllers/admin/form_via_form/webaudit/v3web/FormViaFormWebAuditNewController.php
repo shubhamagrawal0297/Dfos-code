@@ -1957,9 +1957,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 } else {
                     //@mitesh@12062025#When user submit from draft then it should redirect to draft section list only
                     $responseRedirection = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id;
+                    if($linked_mainaudit_id)
+                    {
+                        $responseRedirection.= "?linked_mainaudit_id=".$linked_mainaudit_id;
+                    }
                     if($audit_view_type)
                     {
-                        $responseRedirection.= "?view=".$audit_view_type;
+                        $responseRedirection.= (strpos($responseRedirection, '?') !== false ? '&' : '?') . "view=".$audit_view_type;
                     }
                     if ($isAjaxCall) {
                         $errorMessage = "";
