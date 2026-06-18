@@ -4542,6 +4542,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if(is_na_marked)
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if($(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');
@@ -4583,6 +4586,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         else
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if(!$(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');
