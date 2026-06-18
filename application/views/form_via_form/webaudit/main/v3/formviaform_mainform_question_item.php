@@ -40,9 +40,9 @@ if (isset($value->answer_object) && isset($value->answer_object->user_id) && $va
 }
 
 //@mitesh@15062026#MultiUserSecondaryForm - In secondary form, submit with logged-in user_id so each section submitter is tracked correctly
-if($linked_mainaudit_id){
-    $savedUserId = $this->user_id;
-}
+// if($linked_mainaudit_id){
+//     $savedUserId = $this->user_id;
+// }
 
 if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
     $isDefaultAnsAccept = false; //if repeat section call then default answer accept will be true
