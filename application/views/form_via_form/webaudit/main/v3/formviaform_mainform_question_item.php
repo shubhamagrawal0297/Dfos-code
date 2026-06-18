@@ -52,7 +52,7 @@ if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
 if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
     //@mitesh@15062026#MultiUserSecondaryForm - Lock draft answer from other user and capture saver name only when an answer exists
-    if($value->answer_object->is_enable_draftanswer_edit == 0 && $value->answer_object->answer)
+    if($value->answer_object->is_enable_draftanswer_edit == 0)
     {
         $cssClass = "disableAllInputs";
         $questionDisableClass = "question-div-disable";

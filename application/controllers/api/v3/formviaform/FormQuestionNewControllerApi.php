@@ -436,7 +436,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
                             //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
                             $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
-                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id){
+                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id && $answerData->answer){
                                 $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
                             }
                             //end
