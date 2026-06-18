@@ -160,7 +160,8 @@
                     <?php endif; ?>
 
                     <?php if($data->enable_edit_auditing == 1): ?>
-                        <a title="Edit Audit" target="_blank" href="<?=site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1&view=tabular";?>" class="btn btn-sm btn-primary">
+                        <?php //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: use section-wise Edit URL (formlist rules) instead of always draft/section/list so previous answers load correctly ?>
+                        <a title="Edit Audit" target="_blank" href="<?=activity_audit_edit_url($data, 'view=tabular');?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-edit"></i>
                         </a>
                     <?php endif; ?>
