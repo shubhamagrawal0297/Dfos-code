@@ -65,3 +65,6 @@ build/
 
 #@mitesh@19062025#LoadBalancer
 .htaccess
+
+#@Nilesh@10062026
+.editorconfig

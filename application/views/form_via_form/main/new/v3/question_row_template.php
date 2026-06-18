@@ -75,6 +75,10 @@ $icon_base_url = site_url('assets/image_used/');
                 <i class="la la-cog"></i>
             </button>
         </div>
+        <?php elseif($question_data->fvf_main_field_type == 'ExternalApi'): ?>
+            <div class="btn-group">
+                <a href="<?=site_url();?>admin/formviaform/question/external/add/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>/<?=$field_id;?>?backurl=<?=urlencode(current_url());?>" class="btn btn-sm btn-outline-primary">Add API <br>Configuration</a>
+            </div>
         <?php endif; ?>
         <div class="btn-group">
             <button type="button" class="btn btn-sm btn-outline-primary" onclick="return showInformationSettings('<?=$field_id;?>')" <?=empty($question_data->fvf_main_field_id) ? 'disabled style="color:grey;border-color:grey;"' : '';?>>

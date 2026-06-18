@@ -27,12 +27,16 @@ if (!function_exists('nc_detail_render_field')) {
             $label = 'Details';
         }
         $isStatus = !empty($options['status']);
+        $statusBadgeClass = 'nc-detail-status-badge';
+        if ($isStatus && strcasecmp(trim((string) $value), 'Completed') === 0) {
+            $statusBadgeClass .= ' nc-detail-status-badge--completed';
+        }
         ?>
         <div class="nc-detail-field">
             <div class="nc-detail-field__label"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></div>
             <div class="nc-detail-field__value<?= $isStatus ? ' is-status' : ''; ?>">
                 <?php if ($isStatus) { ?>
-                    <span class="nc-detail-status-badge"><?= htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="<?= $statusBadgeClass; ?>"><?= htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); ?></span>
                 <?php } else { ?>
                     <?= $value; ?>
                 <?php } ?>
@@ -148,6 +152,12 @@ if (!function_exists('nc_detail_render_field')) {
         background: #FEF3C7;
         color: #92400E;
         border: 1px solid #FDE68A;
+    }
+    .nc-detail-modal__host .nc-detail-status-badge--completed,
+    [class*="nc_detail_view"] .nc-detail-status-badge--completed {
+        background: #047857;
+        color: #FFFFFF;
+        border-color: #065F46;
     }
     .nc-detail-modal__host .nc-detail-media,
     [class*="nc_detail_view"] .nc-detail-media {
