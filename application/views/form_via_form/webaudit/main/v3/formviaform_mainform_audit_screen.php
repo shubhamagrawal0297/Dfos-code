@@ -2279,13 +2279,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             let isAutoFillAnswer = selectedDrillDown.data('isautofill');
                             //@mitesh@09012025 #isDefaultAnsAccept - If draft audit and it user already selected answer previously then it will be auto selected else first option will autoselected in case of isDefaultAnsSelect flag = 1
                             let defaultSelectFirstOption = false;
-                            if (!selectedDrillDown.data("drilldownanswer") && (isDefaultAnsAccept || isAutoFillAnswer) && !isRepeatSectionCall) {
+                            if (!selectedDrillDown.data("drilldownanswer") && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
                                 defaultSelectFirstOption = true;
                             }
                             var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
                             selectedDrillDown.html(options);
 
-                            if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer) && !isRepeatSectionCall) //@mitesh@04042025#isDefaultAnsAccept - Chain question selection, //isRepeatSectionCall == @mitesh@07042025#PreventAutoSelectionInRepeatSection
+                            if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') //@mitesh@17062026#AutofillForRepeatSection - chain state/city autofill when country selected in repeated section
                             {
                                 selectedDrillDown.trigger("change");
                             }
