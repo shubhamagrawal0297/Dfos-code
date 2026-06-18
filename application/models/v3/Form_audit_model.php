@@ -938,12 +938,12 @@ class Form_audit_model extends CI_Model
 
         //add for edit option disable for checksheet #vipin@19Dec2023
         if ($auditData->edit_option_disable == 1) :
-            $is_edit_icon_new = 0;
+            $is_edit_icon_new = "0";
         endif;
 
         //@kiran@23052025 - Edit option in Draft for submitted value (green marked)
         if($auditData->is_draft_save == 1){
-            $is_edit_icon_new = 1;
+            $is_edit_icon_new = "1";
         }
 
         //@kiran@27062025-389282 -Improvement - Audit QR Details with Display Conditional Question Visibility.
@@ -1110,7 +1110,7 @@ class Form_audit_model extends CI_Model
                 endif;
                 //end
 
-                $value->is_edit_icon = $is_edit_icon_new;
+                $value->is_edit_icon = $is_edit_icon_new?"1":"0";
 
                 //@mitesh@15042026#QuestionLevelEdit
                 if($value->question_level_edit == 1)
