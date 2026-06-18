@@ -233,7 +233,8 @@ $login_logo = $logo_data['login_logo'];
 		}
 
 		.custom-profile-header {
-			background-color: #002d84 !important;
+			/* background-color: #002d84 !important; */
+			background-color: #0046cd !important;
 			padding: 24px 20px 20px 20px;
 			text-align: center;
 			border-top-left-radius: 16px;
@@ -394,7 +395,8 @@ $login_logo = $logo_data['login_logo'];
 			border: 1.5px solid #5f728a;
 			border-radius: 10px;
 			background-color: transparent;
-			color: #5f728a;
+			/* color: #5f728a; */
+			color : #ed0101;
 			font-weight: 500;
 			text-decoration: none !important;
 			transition: all 0.2s ease;
@@ -405,11 +407,13 @@ $login_logo = $logo_data['login_logo'];
 
 		.custom-logout-btn:hover {
 			background-color: #f5f6f9;
+			color : #ed0101 !important;
 		}
 
 		.custom-logout-btn .profile-icon {
 			margin-right: 8px;
-			color: #5f728a;
+			/* color: #5f728a; */
+			color: #ed0101;
 		}
 		
 	</style>
