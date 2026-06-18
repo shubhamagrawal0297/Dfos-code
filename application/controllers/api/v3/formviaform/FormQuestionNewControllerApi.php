@@ -438,6 +438,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
                             if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id && $answerData->answer){
                                 $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
+                                $answerData->user_id = $user_id;
                             }
                             //end
 
