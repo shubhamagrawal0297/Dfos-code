@@ -423,7 +423,7 @@
         // If API URL already exists on page load, fetch data automatically
         if (apiUrlInput.val().trim()) {
             // Auto-fetch after a delay
-            setTimeout(fetchApiData, 500);
+            //setTimeout(fetchApiData, 500);
         }
     });
     </script>
