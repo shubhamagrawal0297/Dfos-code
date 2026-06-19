@@ -260,6 +260,7 @@ class Form_audit_model extends CI_Model
     //@kiran@17022026#activityworkflowfilter
     public function auditsListApi($arg)
     {
+        //@mitesh@17062026#AuditEditLoadPreviousAnswers - Added f.is_section_wise_audit and f.is_section_show below so activity Edit URL can match formlist routing (comment must stay outside SQL select string)
         $this->db->select('
             a.user_id,
             a.fvf_main_audit_id,
@@ -300,6 +301,8 @@ class Form_audit_model extends CI_Model
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
             a.enable_audit_resubmission,
+            f.is_section_wise_audit,
+            f.is_section_show,
             f.is_checksheet_offline,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by,
 

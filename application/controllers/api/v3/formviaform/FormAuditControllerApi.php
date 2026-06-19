@@ -374,6 +374,25 @@ class FormAuditControllerApi extends REST_Controller
                 //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
                 $audit->enable_edit_auditing = $this->shouldAllowAuditEditing($audit,$user_id);
 
+                //@mitesh@17062026#AuditEditLoadPreviousAnswers - Resolve fvf_section_id for activity Edit URL when section-wise audit hides section list (same logic as formlist API)
+                $audit->fvf_section_id = ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Default empty; only set when formfields URL needs a section id
+                if ($audit->is_section_wise_audit == 1 && $audit->is_section_show != 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Match formlist: section id required when section list is not shown
+                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi([ //@mitesh@17062026#AuditEditLoadPreviousAnswers - Reuse existing next-section lookup for this audit/user
+                        'fvf_main_form_id' => $audit->fvf_main_form_id,
+                        'user_id' => $user_id,
+                        'fvf_main_audit_id' => $audit->fvf_main_audit_id,
+                    ]);
+                    $audit->fvf_section_id = $sectionData->fvf_section_id ?? ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Pass section id to activity list for correct formfields Edit link
+                    if (!$audit->fvf_section_id && $audit->fvf_main_audit_id) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Fallback when all sections complete: use first assigned section (same as formlist)
+                        $sectionData = $this->FormViaFormMainModel->nextSectionIdApi([
+                            'fvf_main_form_id' => $audit->fvf_main_form_id,
+                            'user_id' => $user_id,
+                        ]);
+                        $audit->fvf_section_id = $sectionData->fvf_section_id ?? ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Ensures Edit still opens a valid section for completed audits
+                    }
+                }
+                //end@mitesh@17062026#AuditEditLoadPreviousAnswers
+
                 //Remove extra parameters
                 unset($audit->is_checksheet_question);
                 unset($audit->checksheet_masking_name);

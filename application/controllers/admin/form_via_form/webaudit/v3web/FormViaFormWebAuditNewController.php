@@ -668,6 +668,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_audit_edit = $this->input->get('is_audit_edit'); //@Mitesh05052025#FeatureAuditEdit
         $is_audit_edit = $is_audit_edit ? 1 : 0; //@Mitesh05052025#FeatureAuditEdit
         $data['is_audit_edit'] = $is_audit_edit;//@Mitesh05052025#FeatureAuditEdit
+        //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: when audit edit has audit id, call questions API with draft flag so previous answers load into answer_object
+        $is_draft_audit_api = ($is_draft_audit || ($is_audit_edit && $fvf_main_audit_id)) ? 1 : 0;
 
         //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button
         $is_resubmit_icon = $this->input->get('is_resubmit_icon');
@@ -679,7 +681,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** @mitesh@10092025#PassAlarmIdInQuestionListAPI - Added alarm_id in question list api
         */
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit_api&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&is_audit_edit=$is_audit_edit"; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: pass is_draft_audit_api and is_audit_edit to questions API for loading saved answers on edit
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
