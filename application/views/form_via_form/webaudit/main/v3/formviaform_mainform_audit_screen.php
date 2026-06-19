@@ -820,6 +820,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         var selectedQuestionId = $(this).attr("data-question-id"); //New binded div having api answer type -- on click of repeat section
                         
                         $(".api_answer_type_exclude_option").each(function() {
+                            //@mitesh@19062026#RepeatSectionForAPI - Skip current repeat-section dropdown; excluding its own selection was clearing the default before re-select could run
+                            if (this === apiQuestionSelector[0]) {
+                                return;
+                            }
                             var selectedValue = $(this).val(); // Get the selected value from the select tag
                             var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
                             var selectedOption = $(this).find("option:selected");
@@ -838,6 +842,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 });
                             }
                         });
+                        //@mitesh@19062026#RepeatSectionForAPI - After other sections' values are removed, auto-select first remaining option for isDefaultAnsAccept/isAutoFillAnswer when exclude-same-option is on
+                        autoSelectFirstApiOptionIfNeeded(apiQuestionSelector);
                     });
 
                     markFormAsChanged();
@@ -1953,6 +1959,32 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         } else {
             $(thiselement).attr('style', 'border-color:lightgray !important');
             markAsNCchecked(thisnc, question_id, cloneId, questionCounter, '', 'CC', false);
+        }
+    }
+
+    //@mitesh@19062026#RepeatSectionForAPI - New helper: when drilldown_exclude_same_option removes already-used options in a new repeat section, pick the first remaining option for default/autofill (isDefaultAnsAccept/isAutoFillAnswer)
+    function autoSelectFirstApiOptionIfNeeded($apiSelect) {
+        if (!$apiSelect || !$apiSelect.length || $apiSelect.attr('data-exclude-same-option') != 1) {
+            return;
+        }
+        if (!(isDefaultAnsAccept || $apiSelect.data('isautofill') == 1)) {
+            return;
+        }
+        var currentVal = $apiSelect.val();
+        if (currentVal) {
+            var currentVals = Array.isArray(currentVal) ? currentVal : [currentVal];
+            var hasValidSelection = currentVals.some(function(val) {
+                return val && $apiSelect.find('option[value="' + val.replace(/"/g, '\\"') + '"]').length;
+            });
+            if (hasValidSelection) {
+                return;
+            }
+        }
+        var $firstOption = $apiSelect.find('option').filter(function() {
+            return $(this).val() !== '';
+        }).first();
+        if ($firstOption.length) {
+            $apiSelect.val($firstOption.val()).trigger('change');
         }
     }
 

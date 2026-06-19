@@ -929,6 +929,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-question-type='<?= $value->fvf_main_field_type ?>'
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         data-exclude-same-option="<?= $value->drilldown_exclude_same_option; ?>"
+                        <?php //@mitesh@19062026#RepeatSectionForAPI - Added data-isautofill on API select so JS can apply default/autofill after repeat-section option exclusion ?>
+                        data-isautofill="<?= $isAutoFillAnswer ? 1 : 0; ?>"
                         id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>][]"
                         onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>')"
@@ -941,6 +943,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <!-- @mitesh@03022026#ApiMultipleSelect multiple added, name changed to array,is-multiple attribute added -->
                         <option value="">--- Select Value ---</option>
                         <?php
+                        //@mitesh@19062026#RepeatSectionForAPI - Track first non-excluded option; $key_op==0 failed when drilldown_exclude_same_option skipped index 0 in repeat section/question
+                        $apiDefaultOptionAssigned = false;
                         foreach ($value->field_options as $key_op => $value_op) {
                             if(!$value_op->fvf_main_field_option_name)
                             {
@@ -952,9 +956,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             }
                             
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
-                            if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+                            //@mitesh@19062026#RepeatSectionForAPI - Default first available option (not raw index 0) when isDefaultAnsAccept/isAutoFillAnswer and exclude-same-option removes earlier options
+                            if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && !$apiDefaultOptionAssigned) {
                                 $queAnswer = trim($value_op->fvf_main_field_option_name);
-                                $queAnswerArr[] = trim($value_op->fvf_main_field_option_name);
+                                $queAnswerArr = [trim($value_op->fvf_main_field_option_name)];
+                                $apiDefaultOptionAssigned = true;
                             }
                             $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
                         ?>
@@ -975,6 +981,15 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                         var dropdown = document.getElementById('api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                         apiDropdownChange(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');
                                     });
+                                    <?php if (isset($repeat_section_call) && $repeat_section_call) { ?>
+                                    <?php //@mitesh@19062026#RepeatSectionForAPI - Call apiDropdownChange on repeat-section AJAX load; DOMContentLoaded does not fire so default API selection and drilldown chain were not initialized ?>
+                                    (function() {
+                                        var dropdown = document.getElementById('api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
+                                        if (dropdown) {
+                                            apiDropdownChange(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');
+                                        }
+                                    })();
+                                    <?php } ?>
                                 </script>
                         <?php
                             }
