@@ -1459,6 +1459,7 @@ class CompanyController extends CI_Controller {
 
     // @maulik@04122024 - ## add new company
     public function addCompany(){
+        $data = array();
         $company_id = $this->input->get("company_id");
         if($company_id){
             $edit_data = $this->Sitefunction->getIdWiseData("companies","company_id",$company_id);

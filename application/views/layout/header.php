@@ -30,6 +30,11 @@ $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
+$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : '') . '?clear=1';
+if(isset($user_role) && $user_role == 1){
+	$dashboard_defualt_url = site_url('admin/company/list');
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -238,7 +243,7 @@ $login_logo = $logo_data['login_logo'];
 																			} ?>;>
 						<div class="m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
-								<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-brand__logo-wrapper">
+								<a href="<?= $dashboard_defualt_url; ?>" class="m-brand__logo-wrapper">
 									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:40px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 								</a>
 							</div>
