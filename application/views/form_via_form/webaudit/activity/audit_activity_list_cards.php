@@ -390,7 +390,7 @@
                     #start@mitesh@05042025#FeatureAuditEdit
                     if(($data->enable_edit_auditing == 1) && ($activity_type == 1 || $activity_type == 3))
                     {
-                        $editUrl = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";
+                        $editUrl = activity_audit_edit_url($data); //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: use section-wise Edit URL (formlist rules) instead of always draft/section/list so previous answers load correctly
                     ?>
                         <a target="_blank" href="<?=$editUrl?>" title="Edit Audit" class="clone-icon-btn card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
