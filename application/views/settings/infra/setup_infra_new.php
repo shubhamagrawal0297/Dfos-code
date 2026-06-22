@@ -19,6 +19,14 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
     "screen_slug"=>'setup_infra',
     "access_level_slug"=>'setup_infra_delete'
 ));
+
+//@kiran@17062026 -Improvement - Only Company admin can delete setup infra
+$isDeleteIconAvailable = 0;
+if($user_role == 2){
+    $isDeleteIconAvailable = 1;
+}
+//end @kiran@17062026
+
 //end @maulik
 
 ?>

@@ -410,3 +410,65 @@ if (!function_exists('activity_process_cate_tone')) {
         return '';
     }
 }
+
+//start@mitesh@17062026#AuditEditLoadPreviousAnswers - Shared helper: build activity Edit URL using same section-wise routing as formviaform_mainform_new.php so audit edit opens correct screen and loads previous answers
+if (!function_exists('activity_audit_edit_url')) {
+    /**
+     * Build audit-edit URL using the same section-wise routing as formviaform_mainform_new.php.
+     */
+    function activity_audit_edit_url($data, $extraQuery = '')
+    {
+        $formId = $data->fvf_main_form_id;
+        $auditId = $data->fvf_main_audit_id;
+        $formUniqueNumber = !empty($data->form_unique_number) ? $data->form_unique_number : '';
+
+        $url = site_url() . 'admin/web/formviaform/main/formfields/' . $formId; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Default URL when form is not section-wise (e.g. Validation API)
+        if ($formUniqueNumber) {
+            $url .= '?form_unique_number=' . $formUniqueNumber; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Preserve barcode/deep-link context on Edit
+        }
+
+        if (!empty($data->is_section_wise_audit)) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Apply formlist section-wise conditions only when section-wise audit is enabled
+            if ($data->is_section_wise_audit == 1 && $data->is_section_show == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Section-wise + section list shown: open section list for existing audit
+                $url = site_url() . 'admin/web/formviaform/main/section/' . $formId . '?fvf_main_audit_id=' . $auditId;
+                if ($formUniqueNumber) {
+                    $url .= '&form_unique_number=' . $formUniqueNumber;
+                }
+                if ($auditId) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Existing audit: use draft section list (same as formlist when fvf_main_audit_id is set)
+                    $url = site_url() . 'admin/web/formviaform/main/draft/section/list/' . $formId . '/' . $auditId;
+                    if ($formUniqueNumber) {
+                        $url .= '?form_unique_number=' . $formUniqueNumber;
+                    }
+                }
+            } else if ($data->is_section_wise_audit == 1 && $data->is_section_show == 0) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Section-wise + section list hidden: open formfields with section and audit id
+                $url = site_url() . 'admin/web/formviaform/main/formfields/' . $formId . '?fvf_section_id=' . $data->fvf_section_id . '&fvf_main_audit_id=' . $auditId;
+                if ($formUniqueNumber) {
+                    $url .= '&form_unique_number=' . $formUniqueNumber;
+                }
+            } else if ($data->is_section_wise_audit == 0 && $data->is_section_show == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Mirror formlist branch: section screen without section-wise flag
+                $url = site_url() . 'admin/web/formviaform/main/section/' . $formId;
+                if ($formUniqueNumber) {
+                    $url .= '?form_unique_number=' . $formUniqueNumber;
+                }
+            } else if ($data->is_section_wise_audit == 0 && $data->is_section_show == 0) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Mirror formlist branch: formfields with section id only
+                $url = site_url() . 'admin/web/formviaform/main/formfields/' . $formId . '?fvf_section_id=' . $data->fvf_section_id;
+                if ($formUniqueNumber) {
+                    $url .= '&form_unique_number=' . $formUniqueNumber;
+                }
+            }
+        }
+
+        $url .= (strpos($url, '?') !== false) ? '&is_audit_edit=1' : '?is_audit_edit=1'; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Flag edit mode so form loads saved answers instead of blank form
+
+        $auditIdInPath = $auditId && strpos($url, 'draft/section/list/' . $formId . '/' . $auditId) !== false;
+        if ($auditId && !$auditIdInPath && strpos($url, 'fvf_main_audit_id=') === false) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Append audit id when URL does not already include it (required to load previous answers)
+            $url .= '&fvf_main_audit_id=' . $auditId;
+        }
+
+        if ($extraQuery !== '') { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Optional extra params (e.g. view=tabular on table activity list)
+            $url .= '&' . ltrim($extraQuery, '&');
+        }
+
+        return $url;
+    }
+}
+//end@mitesh@17062026#AuditEditLoadPreviousAnswers

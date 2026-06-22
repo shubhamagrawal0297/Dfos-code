@@ -41,7 +41,7 @@
         <div class="m-form__actions">
             <div class="row">
                 <div class="col-12">
-                    <button type="Submit" class="btn btn-success">Submit</button>
+                    <button type="Submit" class="btn btn-success" id="closureSubmitBtn">Submit</button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 </div>
             </div>
