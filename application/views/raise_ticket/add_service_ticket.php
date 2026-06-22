@@ -295,7 +295,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                 </button>
             </div>
             <div class="modal-body">
-                <form method="post" action="<?=site_url('admin/raise/ticket/feedback');?>" id="submit_map" novalidate>
+                <form method="post" action="<?=site_url('admin/raise/ticket/feedback');?>" id="feedbackForm" novalidate>
                     <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
                     <input type="hidden" name="ticket_id" id="ticket_id" value="">
 
@@ -329,7 +329,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                         <div class="m-form__actions">
                             <div class="row">
                                 <div class="col-12">
-                                    <button type="Submit" class="btn btn-success" id="btnEdit" >
+                                    <button type="Submit" class="btn btn-success" id="feedbackSubmitBtn" >
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -355,7 +355,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                 </button>
             </div>
             <div class="modal-body">
-                <form method="post" action="<?=site_url('admin/TicketController/reOpenServiceTicket');?>" enctype="multipart/form-data" id="submit_map" novalidate>
+                <form method="post" action="<?=site_url('admin/TicketController/reOpenServiceTicket');?>" enctype="multipart/form-data" id="reopenForm" novalidate>
                     <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
                     <input type="hidden" name="ticket_id" id="modal_ticket_id">
                     <div class="m-portlet__body">
@@ -380,7 +380,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                         <div class="m-form__actions">
                             <div class="row">
                                 <div class="col-12">
-                                    <button type="Submit" class="btn btn-success" id="btnEdit" >
+                                    <button type="Submit" class="btn btn-success" id="reopenSubmitBtn" >
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -1207,6 +1207,56 @@ function resetForm() {
         };
 
         $(document).ready(function() {
+            // Disable submit button on reopenForm submission to prevent double clicks
+            $('#reopenForm').on('submit', function(e) {
+                var description = $(this).find('textarea[name="description"]').val().trim();
+                if (description === '') {
+                    alert('Reason for Re-opening is required.');
+                    e.preventDefault();
+                    return false;
+                }
+                const btn = document.getElementById('reopenSubmitBtn');
+                btn.disabled = true;
+                btn.innerHTML = 'Processing...';
+                return true;
+            });
+
+            // Disable submit button on feedbackForm submission to prevent double clicks
+            $('#feedbackForm').on('submit', function(e) {
+                var rating = $(this).find('input[name="product_rating"]:checked').val();
+                if (!rating) {
+                    alert('Please select a star rating.');
+                    e.preventDefault();
+                    return false;
+                }
+                const btn = document.getElementById('feedbackSubmitBtn');
+                btn.disabled = true;
+                btn.innerHTML = 'Processing...';
+                return true;
+            });
+
+            // Disable submit button on ticketClosureForm submission to prevent double clicks (using event delegation as it is loaded via AJAX)
+            $(document).on('submit', '#ticketClosureForm', function(e) {
+                var issueRelatedTo = $('#issue_related_to').val().trim();
+                var closureRemark = $('#closure_remark').val().trim();
+                if (issueRelatedTo === '') {
+                    alert('Issue Related To is required.');
+                    e.preventDefault();
+                    return false;
+                }
+                if (closureRemark === '') {
+                    alert('Closure Remark is required.');
+                    e.preventDefault();
+                    return false;
+                }
+                const btn = document.getElementById('closureSubmitBtn');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = 'Processing...';
+                }
+                return true;
+            });
+
             // Select2 HTML5 Validation Handling
             $(document).on('invalid', 'select[required]', function(e) {
                 e.preventDefault(); // Suppress native tooltip
@@ -1318,7 +1368,7 @@ function resetForm() {
         const rating_wrapper = $(".rating-wrapper");
         if(edit_status == 'View Feedback'){
             rating_wrapper.addClass('readonly'); // CSS uses this to block hover
-            $("#btnEdit").hide();
+            $("#feedbackSubmitBtn").hide();
             $("#feedback").prop('disabled', true);
             $('input[name="product_rating"]').prop('disabled', true);
         }else{
@@ -1327,7 +1377,7 @@ function resetForm() {
             // 2. Enable the actual inputs
             $('input[name="product_rating"]').prop('disabled', false);
             $("#feedback").prop('disabled', false);
-            $("#btnEdit").show();
+            $("#feedbackSubmitBtn").show();
         }
 
         $("#feedbackModel").modal('toggle');
