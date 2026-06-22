@@ -726,6 +726,7 @@ class DataModelController extends CI_Controller
         $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
         $data_model = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
         $assigned_users = $data_model->assign_users;
+        $assignee_delete = $data_model->delete_user_assigne;
 
         $this->load->view('data_model/data_model_show', [
             'row_list' => $row_list,
@@ -735,6 +736,7 @@ class DataModelController extends CI_Controller
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data,
             'assigned_users' => $assigned_users ?? '',
+            'assignee_delete' => $assignee_delete ?? '',
             'unique_column' => $unique_column,
             'column_value' => $unique_id,
             'limit' => $limit,
@@ -1417,4 +1419,53 @@ class DataModelController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER'],"refresh");
     }
     //@bhavesh-02032026 assign user for editing data end
+
+    //@bhavesh-22062026 assign user for deleting data
+    public function assignDeleteUserView()
+    {
+         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
+        // end
+        $model_id = $this->input->get("tag_id");
+        if (!$model_id) {
+            return "";
+        }
+        $data['model_id'] = $model_id;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        $data['data_model_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $data['modules_assigned'] = !empty($data['data_model_data']->module_id) ? $data['data_model_data']->module_id : "";
+        $data['users_assigned'] = !empty($data['data_model_data']->delete_user_assigne) ? $data['data_model_data']->delete_user_assigne : "";
+        if($data["data_model_data"]->module_id) {
+            $module_users = $this->db->select("user_id, CONCAT(firstname, ' ', lastname) as name ", false)
+                                ->from('users')
+                                ->where("CONCAT(',', '{$data['modules_assigned']}', ',') REGEXP CONCAT(',(', REPLACE(user_modules, ',', '|'), '),')")
+                                ->where('deleted_at', '0000-00-00 00:00:00')
+                                ->where_not_in('user_role', [1, 2]);
+        
+            // Execute and return results
+            $userData = $this->db->get()->result();
+            $data['users'] = $userData;
+        }
+        // echo "<pre>";print_r($data);exit;
+
+        $this->load->view("data_model/data_model_delete_user_map", $data);
+    }
+
+    public function dataModelDeleteUserAssigneeStore(){
+        $data_model_id = $this->input->post('model_id');
+        $users = $this->input->post('userss');
+        
+        if($data_model_id > 0){
+            if(!empty($users)) {
+                $update_arr['delete_user_assigne'] = implode(',', $users);
+            }
+
+            $update_arr['updated_at'] = CURRENT_DATETIME;
+
+            $this->SitefunctionIot->updateData("data_model", "data_model_id", $data_model_id, $update_arr);
+            $this->session->set_flashdata('success', 'Update Successfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER'],"refresh");
+    }
 }
