@@ -1873,12 +1873,15 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         //end
 
-        if (!$api_responsedata->is_final_audited) {
+        //@mitesh@19062026#AuditEditChanges - Allow next-section redirect on audit edit even when is_final_audited=1 (completed audit), because edit flow still needs to navigate section-by-section when API returns next_section_id
+        if (!$api_responsedata->is_final_audited || ($is_audit_edit == 1 && !empty($api_responsedata->next_section_id))) {
             // add redirect parameter for tasktome new #vipin@11Apr2024
             if ($api_responsedata->next_section_id) {
                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                //@mitesh@19062026#AuditEditChanges - Preserve is_audit_edit=1 on next-section URL so subsequent saves stay in audit-edit mode
+                $auditEditQuery = ($is_audit_edit == 1) ? '&is_audit_edit=1' : '';
                 if ($isDraft || $api_responsedata->isDraftSave == 1) {
-                    $responseRedirection = "admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect . "&is_draft_audit=1";
+                    $responseRedirection = "admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect . "&is_draft_audit=1" . $auditEditQuery;
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
@@ -1889,7 +1892,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         redirect($responseRedirection);
                     }
                 } else {
-                    $responseRedirection = "admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect;
+                    $responseRedirection = "admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect . $auditEditQuery;
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
