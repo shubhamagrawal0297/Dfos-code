@@ -635,7 +635,7 @@ class CompanyController extends CI_Controller {
             //@kiran@25032025#ssoMultiEmail
             $company_mapping = "";
             if(in_array($member->user_role,[2,7])):
-                $company_mapping = '<button class="btn btn-success mapCompany" rel="'.$member->user_id.'" data-email="'.$member->email.'">Map company</button>';
+                $company_mapping = '<button class="btn btn-success mapCompany" rel="'.$member->user_id.'" data-email="'.$member->email.'"><i class="la la-sitemap" style="margin-right: 6px; font-size: 14px;"></i>Map company</button>';
             endif;
             $member->user_role_name = $this->Sitefunction->fetchDataSingleRow("user_role",["role_id"=>$member->user_role],"role_name")->role_name ?? "";
             //end

@@ -743,24 +743,27 @@ $this->load->view("layout/header");
 								</td>
 								<td class="text-center">
 									<div style="display: inline-flex; align-items: center; gap: 8px;">
-                                        <span class="badge-count-red"><?=(!empty($delete_resource) ? $delete_resource : 0); ?></span>
+                                        <!-- <span class="badge-count-red"><?=(!empty($delete_resource) ? $delete_resource : 0); ?></span> -->
 										<?php if (!empty($delete_resource) && $delete_resource > 0): ?>
 											<a href="<?=site_url();?>admin/company/resource/view?company_id=<?=$value->company_id;?>" class="resources-view-btn" title="Resources View">
-												<img src="<?=site_url();?>assets/image_used/checksheet-control.svg" alt="Resources View">
+												<?=(!empty($delete_resource) ? $delete_resource : 0); ?>
 											</a>
+                                        <?php else : ?>
+                                            <span class="resources-view-btn">0</span>
 										<?php endif; ?>
 										
 									</div>
 								</td>
 								<td class="text-center">
 									<div style="display: inline-flex; align-items: center; gap: 8px;">
-                                        <span class="badge-count-blue"><?=(!empty($active_resource) ? $active_resource : 0); ?></span>
 										<?php if (!empty($active_resource) && $active_resource > 0): ?>
 											<a href="<?=site_url();?>admin/company/resource/list?company_id=<?=$value->company_id;?>" class="resources-view-btn" title="Resources View">
-												<img src="<?=site_url();?>assets/image_used/checksheet-control.svg" alt="Resources View">
+                                                <?=(!empty($active_resource) ? $active_resource : 0); ?>
+												<!-- <img src="<?=site_url();?>assets/image_used/checksheet-control.svg" alt="Resources View"> -->
 											</a>
+                                        <?php else : ?>
+                                            <span class="resources-view-btn">0</span>
 										<?php endif; ?>
-										
 									</div>
 								</td>
 								<td class="text-center">
