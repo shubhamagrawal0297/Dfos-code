@@ -736,7 +736,7 @@ switch ($edit_data->user_role) {
     <?php $this->load->view("layout/flash_messages"); ?>
 
     <form method="post" action="<?=site_url();?>admin/user/profile/store" id="profileEditForm" novalidate enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
         <input type="hidden" name="company_id" id="company_id_id" value="<?= $company_id; ?>" />
         <?php if(isset($user_id)) { ?>
             <input type="hidden" name="user_id" id="user_id_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">
@@ -790,12 +790,12 @@ switch ($edit_data->user_role) {
                             </a>
                         </li>
                         <li>
-                            <a href="javascript:void(0);" class="nav-link-item-row">
+                            <!-- <a href="javascript:void(0);" class="nav-link-item-row">
                                 <svg class="nav-item-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                 </svg>
                                 <span class="nav-item-text">Notifications</span>
-                            </a>
+                            </a> -->
                         </li>
                     </ul>
                 </div>
@@ -891,7 +891,7 @@ switch ($edit_data->user_role) {
             </button>
         </div>
         <form action="<?=site_url();?>admin/user/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
-            <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <?php if(isset($user_id)) { ?>
                 <input type="hidden" name="user_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">
             <?php } ?>
