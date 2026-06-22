@@ -736,7 +736,7 @@ switch ($edit_data->user_role) {
     <?php $this->load->view("layout/flash_messages"); ?>
 
     <form method="post" action="<?=site_url();?>admin/user/profile/store" id="profileEditForm" novalidate enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+		<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
         <input type="hidden" name="company_id" id="company_id_id" value="<?= $company_id; ?>" />
         <?php if(isset($user_id)) { ?>
             <input type="hidden" name="user_id" id="user_id_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">
@@ -891,7 +891,7 @@ switch ($edit_data->user_role) {
             </button>
         </div>
         <form action="<?=site_url();?>admin/user/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
-            <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <?php if(isset($user_id)) { ?>
                 <input type="hidden" name="user_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">
             <?php } ?>
