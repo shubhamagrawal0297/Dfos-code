@@ -234,7 +234,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 
 						<!-- @Nilesh@15052026##show na button section wise if all questions are marked as N/A -->
 						<?php
-						if($value->is_na_all_question == 1 && $value->is_section_na == 1) 
+						if($value->is_na_all_question == 1 && $value->is_section_na == 1 && $value->section_audit_status != 'Completed' && $value->section_audit_status != 'Submitted' && $value->section_audit_status_new != 2) 
 						{ ?>
 							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
 
