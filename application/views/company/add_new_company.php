@@ -360,19 +360,19 @@ $this->load->view("layout/header");
     }
 
     .btn-submit-custom {
-        background-color: #00236F !important;
+        background-color: #1E60F2 !important;
         border: 1px solid transparent !important;
         color: #FFFFFF !important;
         font-weight: 500 !important;
-        padding: 10px 24px !important;
-        border-radius: 6px !important;
+        padding: 10px 28px !important;
+        border-radius: 10px !important;
         font-size: 14px !important;
         transition: all 0.2s ease !important;
         cursor: pointer !important;
     }
 
     .btn-submit-custom:hover {
-        background-color: #001A54 !important;
+        background-color: #1D4ED8 !important;
     }
 
     /* Custom Form Validation Styles */
@@ -387,14 +387,95 @@ $this->load->view("layout/header");
     .is-invalid-custom {
         border-color: #EF4444 !important;
     }
+
+    /* Custom Twin Header styles matching list page */
+    .company-header-container {
+        border-radius: 12px !important;
+        border: 1px solid #E2E8F0 !important;
+        background-color: #FFFFFF !important;
+        padding: 20px 24px !important;
+        margin-bottom: 20px !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.01) !important;
+    }
+    .company-active-tab {
+        background-color: #5670F1 !important;
+        border: 1px solid transparent !important;
+        color: #FFFFFF !important;
+        padding: 10px 20px !important;
+        border-radius: 4px !important;
+        font-weight: 400 !important;
+        font-size: 14px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+    }
+    .company-active-tab img {
+        filter: brightness(0) invert(1) !important;
+    }
+    .company-inactive-tab {
+        background-color: #F8FAFC !important;
+        border: 1px solid transparent !important;
+        color: #6C7D91 !important;
+        padding: 10px 20px !important;
+        border-radius: 4px !important;
+        font-weight: 400 !important;
+        font-size: 14px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+    }
+    .company-inactive-tab img {
+        filter: grayscale(100%) opacity(0.6) !important;
+    }
+    .company-inactive-tab:hover {
+        background-color: #E9ECF8 !important;
+        border-color: transparent !important;
+        color: #5670F1 !important;
+    }
+    .company-inactive-tab:hover img {
+        filter: none !important;
+    }
+    .company-back-btn {
+        background-color: #FFFFFF !important;
+        border: 1px solid #3B82F6 !important;
+        color: #3B82F6 !important;
+        padding: 8px 20px !important;
+        border-radius: 8px !important;
+        font-weight: 500 !important;
+        font-size: 14px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+    }
+    .company-back-btn:hover {
+        background-color: #EFF6FF !important;
+        border-color: #1D4ED8 !important;
+        color: #1D4ED8 !important;
+        text-decoration: none !important;
+    }
 </style>
 
 <div class="m-content company-form-container">
     <div class="row">
         <div class="col-md-12">
-            
-            <h1 class="main-page-title"><?=isset($company_id) ? "Edit Company" : "Add New Company";?></h1>
-            <p class="main-page-desc">Configure enterprise settings and administrative credentials for the organization.</p>
+            <!-- Tabs Row matching standard digital_twin_header pattern -->
+            <div class="row mb-0 bg-white ml-0 mr-0 company-header-container">
+                <div class="col-md-12 btn-twin-header pl-0 pr-0" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+                    <div style="display: flex; flex-direction: column;">
+                        <h1 class="main-page-title" style="margin: 0 0 2px 0 !important; font-size: 20px !important; font-weight: 600 !important;"><?=isset($company_id) ? "Edit Company" : "Add Company";?></h1>
+                        <p class="main-page-desc" style="margin: 0 !important; font-size: 13px !important; color: #64748B !important;">Configure enterprise settings and administrative credentials for the organization.</p>
+                    </div>
+                    <div>
+                        <a href="<?=site_url('admin/company/list');?>" class="company-back-btn">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-top: -1px;"><polyline points="15 18 9 12 15 6"></polyline></svg> Back
+                        </a>
+                    </div>
+                </div>
+            </div>
             
             <div class="company-card">
                 <?php $this->load->view("layout/flash_messages"); ?>
@@ -604,7 +685,7 @@ $this->load->view("layout/header");
                     <!-- Footer Buttons -->
                     <div class="form-actions-footer">
                         <a href="<?=site_url();?>admin/company/list" class="btn-cancel-custom">Cancel</a>
-                        <button type="submit" class="btn-submit-custom">Submit Company</button>
+                        <button type="submit" class="btn-submit-custom">Submit</button>
                     </div>
                 </form>
             </div>

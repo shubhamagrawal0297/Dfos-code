@@ -804,14 +804,27 @@ $this->load->view("layout/header");
 									</span>
 								</td>
 								<td class="text-center">
-									<div style="display: inline-flex; align-items: center; gap: 8px;">
+									<!-- <div style="display: inline-flex; align-items: center; gap: 8px;">
 										<a href="<?=site_url();?>admin/company/add-company?company_id=<?=$value->company_id;?>" class="table-action-circle btn-green-outline" title="Edit">
 											<i class="la la-edit"></i>
 										</a>
 										<a href="javascript:void(0)" class="cronIcon table-action-circle" rel="<?=$value->company_id;?>" title="Offline Alert">
 											<i class="la la-bell"></i>
 										</a>
-									</div>
+									</div> -->
+
+                                    <div class="dropdown">
+                                        <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+                                           <a class="dropdown-item" href="<?=site_url();?>admin/company/add-company?company_id=<?=$value->company_id;?>"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Edit </a>
+                                           <a class="dropdown-item cronIcon" rel="<?=$value->company_id;?>">
+                                                <img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Offline Alert"><span>Offline Alert</span>
+                                           </a>
+                                        </div>
+                                    </div>
+
 								</td>
 							</tr>
 							<?php
