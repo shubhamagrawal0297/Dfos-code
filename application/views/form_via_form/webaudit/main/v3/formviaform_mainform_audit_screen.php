@@ -820,6 +820,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         var selectedQuestionId = $(this).attr("data-question-id"); //New binded div having api answer type -- on click of repeat section
                         
                         $(".api_answer_type_exclude_option").each(function() {
+                            //@mitesh@19062026#RepeatSectionForAPI - Skip current repeat-section dropdown; excluding its own selection was clearing the default before re-select could run
+                            if (this === apiQuestionSelector[0]) {
+                                return;
+                            }
                             var selectedValue = $(this).val(); // Get the selected value from the select tag
                             var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
                             var selectedOption = $(this).find("option:selected");
@@ -838,6 +842,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 });
                             }
                         });
+                        //@mitesh@19062026#RepeatSectionForAPI - After other sections' values are removed, auto-select first remaining option for isDefaultAnsAccept/isAutoFillAnswer when exclude-same-option is on
+                        autoSelectFirstApiOptionIfNeeded(apiQuestionSelector);
                     });
 
                     markFormAsChanged();
@@ -1956,6 +1962,32 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 
+    //@mitesh@19062026#RepeatSectionForAPI - New helper: when drilldown_exclude_same_option removes already-used options in a new repeat section, pick the first remaining option for default/autofill (isDefaultAnsAccept/isAutoFillAnswer)
+    function autoSelectFirstApiOptionIfNeeded($apiSelect) {
+        if (!$apiSelect || !$apiSelect.length || $apiSelect.attr('data-exclude-same-option') != 1) {
+            return;
+        }
+        if (!(isDefaultAnsAccept || $apiSelect.data('isautofill') == 1)) {
+            return;
+        }
+        var currentVal = $apiSelect.val();
+        if (currentVal) {
+            var currentVals = Array.isArray(currentVal) ? currentVal : [currentVal];
+            var hasValidSelection = currentVals.some(function(val) {
+                return val && $apiSelect.find('option[value="' + val.replace(/"/g, '\\"') + '"]').length;
+            });
+            if (hasValidSelection) {
+                return;
+            }
+        }
+        var $firstOption = $apiSelect.find('option').filter(function() {
+            return $(this).val() !== '';
+        }).first();
+        if ($firstOption.length) {
+            $apiSelect.val($firstOption.val()).trigger('change');
+        }
+    }
+
     function apiDropdownChange(thiselement, question_id, cloneId = "0", questionCounter = '0') {
         var currentSectionId = $(thiselement).attr("data-section-id");
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -2279,13 +2311,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             let isAutoFillAnswer = selectedDrillDown.data('isautofill');
                             //@mitesh@09012025 #isDefaultAnsAccept - If draft audit and it user already selected answer previously then it will be auto selected else first option will autoselected in case of isDefaultAnsSelect flag = 1
                             let defaultSelectFirstOption = false;
-                            if (!selectedDrillDown.data("drilldownanswer") && (isDefaultAnsAccept || isAutoFillAnswer) && !isRepeatSectionCall) {
+                            if (!selectedDrillDown.data("drilldownanswer") && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
                                 defaultSelectFirstOption = true;
                             }
                             var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
                             selectedDrillDown.html(options);
 
-                            if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer) && !isRepeatSectionCall) //@mitesh@04042025#isDefaultAnsAccept - Chain question selection, //isRepeatSectionCall == @mitesh@07042025#PreventAutoSelectionInRepeatSection
+                            if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') //@mitesh@17062026#AutofillForRepeatSection - chain state/city autofill when country selected in repeated section
                             {
                                 selectedDrillDown.trigger("change");
                             }
