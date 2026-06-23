@@ -9,7 +9,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 12px 14px;
+        padding: 16px;
         background: #F8FAFC;
         border-bottom: 1px solid #E9EAEC;
     }
@@ -45,7 +45,7 @@
         line-height: 1.35;
     }
     .ttm-nc-card-preview {
-        padding: 10px 14px 12px;
+        padding: 16px;
         background: #ffffff;
     }
 
@@ -56,6 +56,49 @@
     .detailblock {
         margin-bottom: 15px;
         padding: 0px 15px 0px 15px;
+    }
+    .detailblock.ttm-nc-submit-panel {
+        margin-bottom: 0;
+        padding: 0 !important;
+    }
+    .ttm-nc-submit-panel .ttm-nc-submit-form {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    .ttm-nc-submit-panel .ttm-nc-submit-panel__body {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px !important;
+        box-sizing: border-box;
+        width: 100%;
+    }
+    .ttm-nc-submit-panel .ttm-nc-submit-panel__footer {
+        display: flex !important;
+        justify-content: flex-end;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 16px 24px !important;
+        border-top: 1px solid #E9EAEC;
+        background: #FAFBFC;
+        box-sizing: border-box;
+    }
+    .ttm-nc-submit-panel .ttm-nc-form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    .ttm-nc-submit-panel .ttm-nc-submit-btn {
+        float: none !important;
+        margin: 0 !important;
     }
 
     hr {
@@ -132,11 +175,18 @@
 <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_nclist" role="tablist">
     <?php foreach ($nc_detail as $key => $value) : ?>
         <?php
+        //@mitesh@23062026#NCPendingCardTone - UI-only tone class for matching header/content label colors by task status
+        $ncCardToneClass = 'ttm-nc-card-tone-pending';
+        if ((int) $value->task_status === 2) {
+            $ncCardToneClass = 'ttm-nc-card-tone-completed';
+        } elseif ((int) $value->task_status === 3) {
+            $ncCardToneClass = 'ttm-nc-card-tone-hold';
+        }
         if (isset($screen) && ($screen == 'question_list' || $screen == 'task_to_me')) {
         ?>
-            <div class="m-accordion__item lineno-78 main_form_accordian">
+            <div class="m-accordion__item lineno-78 main_form_accordian detail-<?= (int) $value->task_status ?> <?= $ncCardToneClass ?>">
                 <div class="m-accordion__item-head collapsed" role="tab" id="m_accordion_nclist_item_nc_tab_head" data-toggle="collapse" href="#m_accordion_nclist_item_nc_tab_body" aria-expanded="false">
-                    <div class="ttm-nc-accordion-head-inner detail-<?=$value->task_status?>">
+                    <div class="ttm-nc-accordion-head-inner detail-<?=$value->task_status?> <?= $ncCardToneClass ?>">
                         <div class="ttm-nc-card-header-band">
                             <div class="ttm-nc-form-title-row">
                                 <span class="card-field-icon ttm-nc-card-form-icon" aria-hidden="true">
@@ -172,7 +222,7 @@
                         <?php } ?>
                     </div>
                 </div>
-                <div class="m-accordion__item-body collapse" id="m_accordion_nclist_item_nc_tab_body" role="tabpanel" aria-labelledby="m_accordion_nclist_item_nc_head" data-parent="#m_accordion_nclist" style="margin: 10px;">
+                <div class="m-accordion__item-body collapse" id="m_accordion_nclist_item_nc_tab_body" role="tabpanel" aria-labelledby="m_accordion_nclist_item_nc_head" data-parent="#m_accordion_nclist">
                     <div class="row detailblock">
                         <!-- @maulik@22-07-2024 - commented due to duplicate div -->
                         <!-- <?php if (!empty($other_data->infra_object)): ?>
@@ -489,57 +539,57 @@
         ) {
             //@mitesh@25062024-Old view that to be shown on click of completed nc card
 ?>
-    <div class="detailblock ttm-nc-submit-panel detail-<?= $value->task_status ?>">
+    <div class="detailblock ttm-nc-submit-panel detail-<?= $value->task_status ?> <?= $ncCardToneClass ?>">
 
         <?php if ($value->is_task_release_btn) : ?>
-            <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/release">
+            <form class="ttm-nc-submit-panel__form" method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/release">
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
-                <div class="col-md-12 mb-4 mt-4">
-                    <button type="Submit" name="btn_release" class="btn btn-primary col-md-4">NC Release</button>
+                <div class="ttm-nc-submit-panel__footer">
+                    <button type="Submit" name="btn_release" class="btn btn-primary">NC Release</button>
                 </div>
             </form>
         <?php endif; ?>
 
         <?php if ($value->is_task_accept_btn) : ?>
-            <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/accept" enctype="multipart/form-data">
+            <form class="ttm-nc-submit-panel__form" method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/accept" enctype="multipart/form-data">
 
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                 <input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
                 <input type="hidden" name="form_type" value="main_form">
-                <div class="col-md-12 mb-4 mt-4 pl-0">
-                    <button type="Submit" name="btn_accept" class="btn btn-primary col-md-7">Accept</button>
+                <div class="ttm-nc-submit-panel__footer">
+                    <button type="Submit" name="btn_accept" class="btn btn-primary">Accept</button>
                 </div>
             </form>
         <?php endif; ?>
 
         <?php if ($value->is_task_submit) : ?>
-            <form method="post" action="<?= site_url(); ?>admin/web/formviaform/task/insert" enctype="multipart/form-data">
+            <form class="ttm-nc-submit-panel__form ttm-nc-submit-form" method="post" action="<?= site_url(); ?>admin/web/formviaform/task/insert" enctype="multipart/form-data">
 
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 
                 <input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
                 <input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
                 <input type="hidden" name="form_type" value="main_form">
-                <div class="col-md-12 ttm-nc-task-form-wrap">
-                    <div class="row pb-2">
-                        <label>Task Completion Image</label>
-                        <input type="file" accept="image/*" name="task_completion_image" class="form-control" onchange="readImageUpload(this);" <?= $value->is_task_completion_image_required ? "required" : ""; ?>>
+                <div class="ttm-nc-submit-panel__body">
+                    <div class="ttm-nc-form-field">
+                        <label for="ttm_nc_task_completion_image_<?= (int) $value->fvf_main_ans_id ?>">Task Completion Image</label>
+                        <input id="ttm_nc_task_completion_image_<?= (int) $value->fvf_main_ans_id ?>" type="file" accept="image/*" name="task_completion_image" class="form-control" onchange="readImageUpload(this);" <?= $value->is_task_completion_image_required ? "required" : ""; ?>>
                         <img id="imagepreview" src="" alt="" />
                     </div>
-                    <div class="row pb-2">
-                        <label>Task Remark</label>
-                        <input type="text" name="task_remark" class="form-control" <?= $value->is_countermeasure_required ? "required" : ""; ?>>
+                    <div class="ttm-nc-form-field">
+                        <label for="ttm_nc_task_remark_<?= (int) $value->fvf_main_ans_id ?>">Task Remark</label>
+                        <input id="ttm_nc_task_remark_<?= (int) $value->fvf_main_ans_id ?>" type="text" name="task_remark" class="form-control" <?= $value->is_countermeasure_required ? "required" : ""; ?>>
                     </div>
-                    <div class="row pb-2">
-                        <label>Task Completion Date</label>
-                        <input autocomplete="off" type="text" class="form-control m_datepicker_completiondate" name="task_completion_date" required="" <?= $value->is_dynamic_completion_date ? "value='" . date('Y-m-d') . "'" : ''; ?>>
+                    <div class="ttm-nc-form-field">
+                        <label for="ttm_nc_task_completion_date_<?= (int) $value->fvf_main_ans_id ?>">Task Completion Date</label>
+                        <input id="ttm_nc_task_completion_date_<?= (int) $value->fvf_main_ans_id ?>" autocomplete="off" type="text" class="form-control m_datepicker_completiondate" name="task_completion_date" required="" <?= $value->is_dynamic_completion_date ? "value='" . date('Y-m-d') . "'" : ''; ?>>
                     </div>
-                    <div class="ttm-nc-form-actions">
-                        <button type="Submit" class="btn btn-success">Submit</button>
-                    </div>
+                </div>
+                <div class="ttm-nc-submit-panel__footer">
+                    <button type="Submit" class="btn btn-success ttm-nc-submit-btn">Submit</button>
                 </div>
             </form>
         <?php endif; ?>

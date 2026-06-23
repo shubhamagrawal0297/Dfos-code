@@ -85,69 +85,23 @@ if (isset($approval_data->approve_status)) {
     .audit-approval-detail-header__actions {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         flex-shrink: 0;
         margin-left: auto;
         order: 2;
         flex-wrap: wrap;
     }
-    .audit-approval-detail-header__actions .activity-detail-view-btn,
-    .audit-approval-detail-header__actions .activity-detail-back-btn {
-        display: inline-flex !important;
+    .audit-approval-detail-header__actions .activity-detail-view-btn__icon {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 38px !important;
-        min-height: 38px !important;
-        box-sizing: border-box;
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1 !important;
-        text-decoration: none;
-        white-space: nowrap;
-        border-radius: 10px;
-        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        flex-shrink: 0;
+        line-height: 0;
     }
-    .audit-approval-detail-header__actions .activity-detail-view-btn {
-        gap: 8px;
-        width: 132px;
-        min-width: 132px;
-        padding: 8px 12px !important;
-        border: 1.5px solid #90BCE8;
-        background: #EBF3FB;
-        color: #1E6BAD;
-        box-shadow: none;
-    }
-    .audit-approval-detail-header__actions .activity-detail-view-btn:hover {
-        background: #D6E9F8;
-        border-color: #1E6BAD;
-        color: #145591;
-        text-decoration: none;
-        box-shadow: 0 2px 6px rgba(30, 107, 173, 0.18);
-    }
-    .audit-approval-detail-header__actions .activity-detail-back-btn {
-        gap: 2px;
-        width: auto !important;
-        min-width: 0 !important;
-        padding: 8px 14px !important;
-        border: 1.5px solid #5570F1 !important;
-        background: transparent !important;
-        color: #5570F1 !important;
-        box-shadow: none !important;
-        margin: 0 !important;
-    }
-    .audit-approval-detail-header__actions .activity-detail-back-btn:hover {
-        background: rgba(85, 112, 241, 0.06) !important;
-        border-color: #5570F1 !important;
-        color: #4461E8 !important;
-        text-decoration: none;
-    }
-    .audit-approval-detail-header__actions .activity-detail-back-btn__chev {
-        display: inline-block;
-        margin: 0;
-        padding: 0;
-        font-size: 13px;
-        line-height: 1;
-        font-weight: 400;
+    .audit-approval-detail-header__actions .activity-detail-view-btn__icon svg {
+        width: 14px;
+        height: 14px;
+        display: block;
     }
     .m-portlet.audit-approval-detail-portlet > .m-portlet__body.activity-detail-body {
         padding: 20px !important;
@@ -397,7 +351,16 @@ if (isset($approval_data->approve_status)) {
                         <span class="audit-approval-detail-header__id">#<?= (int) $fvf_main_audit_id ?></span>
                     </div>
                     <div class="audit-approval-detail-header__actions">
-                        <a href="<?= $viewDetailsUrl ?>" class="activity-detail-view-btn">View Details</a>
+                        <a href="<?= $viewDetailsUrl ?>" class="activity-detail-back-btn">
+                            <span class="activity-detail-view-btn__icon" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </span>
+                            View Details
+                        </a>
                         <a href="<?= $backUrl ?>" class="activity-detail-back-btn">
                             <span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>
                             Back
