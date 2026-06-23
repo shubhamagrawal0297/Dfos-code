@@ -961,8 +961,9 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         // Fetch service ticket details based on user_id and ticket_id if necessary
-        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
-        if (empty($ticket_details)) {
+       $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
+        if (empty($get_ticket_details)) {
             $status = "error";
             $message = "Ticket not found!";
             $techfiles = array();
@@ -977,6 +978,15 @@ class ServiceTicketApiController extends REST_Controller
             "updated_at" => CURRENT_DATETIME
         );
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "feedback_given",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
 
         $status = "success";
         $message = "Feedback submitted successfully.";
