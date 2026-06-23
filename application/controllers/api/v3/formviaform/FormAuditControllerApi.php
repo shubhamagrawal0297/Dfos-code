@@ -69,17 +69,14 @@ class FormAuditControllerApi extends REST_Controller
 
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
-                //@kiran@15-6-23 Scoring display issue
+                //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
                 $audit->actual_max_score = "";
                 if ($audit->is_total_score == 1): //Total score enabled
                     $audit->actual_max_score = 'NA';
-                    $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
-                    $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
-                    $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0):
-                        $actual_score = $actual_score !== '' ? $actual_score : 0;
-                        $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
-                    endif;
+                    $scoreSummary = $this->Form_audit_model->getAuditTotalScoreSummary($audit->fvf_main_audit_id, $audit->fvf_main_form_id);
+                    if ($scoreSummary['total_score_max'] > 0) {
+                        $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
+                    }
                 endif;
                 //End scoring
 
@@ -257,17 +254,14 @@ class FormAuditControllerApi extends REST_Controller
 
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
-                //@kiran@15-6-23 Scoring display issue
+                //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
                 $audit->actual_max_score = "";
                 if ($audit->is_total_score == 1): //Total score enabled
                     $audit->actual_max_score = 'NA';
-                    $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
-                    $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
-                    $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0):
-                        $actual_score = $actual_score !== '' ? $actual_score : 0;
-                        $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
-                    endif;
+                    $scoreSummary = $this->Form_audit_model->getAuditTotalScoreSummary($audit->fvf_main_audit_id, $audit->fvf_main_form_id);
+                    if ($scoreSummary['total_score_max'] > 0) {
+                        $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
+                    }
                 endif;
                 //End scoring
 
@@ -379,6 +373,25 @@ class FormAuditControllerApi extends REST_Controller
                 
                 //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
                 $audit->enable_edit_auditing = $this->shouldAllowAuditEditing($audit,$user_id);
+
+                //@mitesh@17062026#AuditEditLoadPreviousAnswers - Resolve fvf_section_id for activity Edit URL when section-wise audit hides section list (same logic as formlist API)
+                $audit->fvf_section_id = ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Default empty; only set when formfields URL needs a section id
+                if ($audit->is_section_wise_audit == 1 && $audit->is_section_show != 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Match formlist: section id required when section list is not shown
+                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi([ //@mitesh@17062026#AuditEditLoadPreviousAnswers - Reuse existing next-section lookup for this audit/user
+                        'fvf_main_form_id' => $audit->fvf_main_form_id,
+                        'user_id' => $user_id,
+                        'fvf_main_audit_id' => $audit->fvf_main_audit_id,
+                    ]);
+                    $audit->fvf_section_id = $sectionData->fvf_section_id ?? ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Pass section id to activity list for correct formfields Edit link
+                    if (!$audit->fvf_section_id && $audit->fvf_main_audit_id) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Fallback when all sections complete: use first assigned section (same as formlist)
+                        $sectionData = $this->FormViaFormMainModel->nextSectionIdApi([
+                            'fvf_main_form_id' => $audit->fvf_main_form_id,
+                            'user_id' => $user_id,
+                        ]);
+                        $audit->fvf_section_id = $sectionData->fvf_section_id ?? ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Ensures Edit still opens a valid section for completed audits
+                    }
+                }
+                //end@mitesh@17062026#AuditEditLoadPreviousAnswers
 
                 //Remove extra parameters
                 unset($audit->is_checksheet_question);

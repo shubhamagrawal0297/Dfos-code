@@ -24,6 +24,7 @@ class ServiceTicketApiController extends REST_Controller
     {
         $user_id = trim($this->input->get("user_id"));
         $offset = $this->input->get("offset");
+        $start = $this->input->get("start");
         $length = $this->input->get("length");
         $search = trim($this->input->get("search"));
 
@@ -42,6 +43,9 @@ class ServiceTicketApiController extends REST_Controller
         $headers = $this->input->request_headers();
         //$platform_type = $headers['platform_type'];
         $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
+        if ($platform_type === null || $platform_type === '') {
+            $platform_type = $this->input->get("platform_type");
+        }
          //09062025@uditprajapati code added for  Authorization and authorization
              $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
@@ -63,7 +67,7 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "offset" => is_numeric($offset) ? (int)$offset : 0, "length" => is_numeric($length) ? (int)$length : 20, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "offset" => is_numeric($offset) ? (int)$offset : 0, "start" => is_numeric($start) ? (int)$start : null, "length" => is_numeric($length) ? (int)$length : 20, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         // $tickets_data = isset($tickets['ticket_data']) ? $tickets['ticket_data'] : [];
@@ -254,6 +258,7 @@ class ServiceTicketApiController extends REST_Controller
         $inserted_id = $this->Sitefunction->insertData("service_tickets", $ticket_insert);
 
         $botdataarg = array(
+            "id" => 0,
             "ticket_id" => $inserted_id,
             "service_ticket_no" => $service_ticket_no,
             "created_at" => CURRENT_DATETIME,
@@ -1059,14 +1064,7 @@ class ServiceTicketApiController extends REST_Controller
 
         $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
 
-        $botdataarg = array(
-            "ticket_id" => $ticket_id,
-            "service_ticket_no" => $ticket_details->service_ticket_no,
-            "created_at" => CURRENT_DATETIME,
-            "ticket_status" => "Reopened",
-            "url" => site_url()
-        );
-        $this->BotModel->raisedTicketBot($botdataarg);
+
         $reopen_data = [
             'tickets_id' => $ticket_id,
             'reopen_description' => $reopen_remark,
@@ -1075,7 +1073,17 @@ class ServiceTicketApiController extends REST_Controller
             'created_at' => CURRENT_DATETIME,
             'updated_at' => CURRENT_DATETIME,
         ];
-        $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+        $last_inserted_id = $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
+        $botdataarg = array(
+            "id" => $last_inserted_id,
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Reopened",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
 
         $this->send_reopen_mail($ticket_id,$service_images_text);
 

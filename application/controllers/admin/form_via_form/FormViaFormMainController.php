@@ -542,6 +542,8 @@ class FormViaFormMainController extends CI_Controller
         $is_soft_interlock = $this->input->post("is_soft_interlock");
         //Use to show total score label in audit form. #vipin@29Jan2024
         $is_total_score = $this->input->post("is_total_score");
+        //@kiran@03062026#sectionwisescoredetail - Show section-wise score in audit detail screen
+        $is_sectionwise_score_detail = $this->input->post("is_sectionwise_score_detail");
         //Use to show min max and avg in audit form. #vipin@29Jan2024
         $is_min_max_avg = $this->input->post("is_min_max_avg");
         //Used for material,machine,model validation by external api as a hide question. #vipin@12Feb2024
@@ -577,6 +579,10 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
         $allow_main_auditor_secondary_edit = $this->input->post("allow_main_auditor_secondary_edit");
 
+        // @Nilesh@01062026## - watermark for date time and location
+        $is_watermark_datetime = $this->input->post("is_watermark_datetime");
+        $is_watermark_location = $this->input->post("is_watermark_location");
+        // end@Nilesh@01062026##
         // @Nilesh@29052026##-question count flag added
         $is_audit_question_flag_count = $this->input->post("is_audit_question_flag_count");
 
@@ -627,6 +633,8 @@ class FormViaFormMainController extends CI_Controller
             //#vipin@29Jan2024
             $array_up['is_total_score'] = $is_total_score ? 1 : 0;
             $array_up['is_min_max_avg'] = $is_min_max_avg ? 1 : 0;
+            //@kiran@03062026#sectionwisescoredetail
+            $array_up['is_sectionwise_score_detail'] = $is_sectionwise_score_detail ? 1 : 0;
 
             //#vipin@12Feb2024
             $array_up['is_api_validation'] = $is_api_validation ? 1 : 0;
@@ -656,6 +664,9 @@ class FormViaFormMainController extends CI_Controller
 
             //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
             $array_up['allow_main_auditor_secondary_edit'] = $allow_main_auditor_secondary_edit ? 1 : 0;
+
+            $array_up['is_watermark_datetime'] = $is_watermark_datetime ? 1 : 0;
+            $array_up['is_watermark_location'] = $is_watermark_location ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {

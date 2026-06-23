@@ -1148,8 +1148,6 @@ class FormQuestionCreateController extends CI_Controller {
                 'fvf_main_question_specification_third' => $postData['question_specification3'] ?? NULL,
                 'fvf_main_question_specification_fourth' => $postData['question_specification4'] ?? NULL,
                 'fvf_main_question_specification_fifth' => $postData['question_specification5'] ?? NULL,
-                'drilldown_api' => $postData['drilldown_api'] ?? NULL,
-                'drilldown_relational_qn_id' => $postData['drilldown_relational_qn_id'] ?? NULL,
                 'is_nc_flag' => isset($postData['is_question_nc']) ? 1 : 0,
                 'is_department_wise_nc' => isset($postData['is_department_wise_nc']) ? 1 : 0,   //@bhavesh@17032026 - Department Wise NC
                 'is_multi_nc_user_selection' => isset($postData['is_multi_nc_user_selection']) ? 1 : 0,   //@bhavesh@18032026 - Multi User For NC

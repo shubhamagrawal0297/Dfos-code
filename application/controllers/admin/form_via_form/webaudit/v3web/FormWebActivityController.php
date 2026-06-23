@@ -365,7 +365,8 @@ class FormWebActivityController extends CI_Controller{
                 "linked_mainaudit_id"=>$linked_mainaudit_id,
                 "is_informationform"=>$is_informationform,
                 "redirect"=>$redirect,
-                "allowEditAudit"=>$allowEditAudit
+                "allowEditAudit"=>$allowEditAudit,
+                "is_sectionwise_score_detail" => $data->is_sectionwise_score_detail ?? 0,
             ]);
         }else{
 
@@ -379,7 +380,8 @@ class FormWebActivityController extends CI_Controller{
                 "linked_mainaudit_id"=>$linked_mainaudit_id,
                 "is_informationform"=>$is_informationform,
                 "redirect"=>$redirect,
-                "allowEditAudit"=>$allowEditAudit
+                "allowEditAudit"=>$allowEditAudit,
+                "is_sectionwise_score_detail" => $data->is_sectionwise_score_detail ?? 0,
             ]);
 
         }

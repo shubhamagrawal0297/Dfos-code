@@ -29,6 +29,8 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 	    padding: 14px 8px;
 	    border-radius: 6px;
 	    margin-bottom: 15px;
+		display: flex;
+		align-items: center;
 	}
 	.AuditView > strong{
 		font-size: 16px;
@@ -47,6 +49,13 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 	.m-portlet__body > div.row{
 		margin-right: 0;
     	margin-left: 0;
+	}
+	.draft-section-score {
+		font-size: 14px;
+		font-weight: 600;
+		color: #45464E;
+		margin-right: 16px;
+		white-space: nowrap;
 	}
 	
 </style>
@@ -185,7 +194,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 										<img src="<?=site_url();?>assets/image_used/task-square-padding.svg" width="24px">
 									</label>
 								<?php endif; ?>
-								<strong>
+								<strong style="flex: 1;">
 									<?php
 									if($value->section_image)
 									{
@@ -197,7 +206,11 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 									<?=$value->fvf_section_name;?>
 								</strong>
 
-								<label class="mr-0 ml-auto mb-0 float-right" style="background:#FFFFFF !important;padding: 3px 10px; border:1px solid #E1E2E9;border-radius: 3px;" >
+								<?php if (!empty($is_sectionwise_score_detail) && !empty($value->section_score_display)) { ?>
+									<span class="draft-section-score ml-auto"><?= htmlspecialchars($value->section_score_display, ENT_QUOTES, 'UTF-8'); ?></span>
+								<?php } ?>
+
+								<label class="mr-0 mb-0" style="background:#FFFFFF !important;padding: 3px 10px; border:1px solid #E1E2E9;border-radius: 3px; margin-left: 8px;" >
 									<img src="<?=site_url();?>assets/image_used/vector-right.svg" width="8px">
 								</label>
 							</div>

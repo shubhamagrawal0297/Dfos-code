@@ -3925,7 +3925,7 @@ class UserController extends CI_Controller
         //end@kiran
 
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        // validateCsrf("custom_csrf_token_user_controller");
 
         $new_password = $this->input->post("new_password");
         $confirm_password = $this->input->post("confirm_password");

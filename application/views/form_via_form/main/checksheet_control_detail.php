@@ -371,11 +371,38 @@ if ($mainform_data->is_secondary == '1') {
                                 <span></span>
                             </label>
                         </span>
-                        <span class="switch-label">Is Watermark Show</span>
-                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to show scanned unique number on captured answer images in app">
+                        <span class="switch-label">Show Unique number as Watermark on camera</span>
+                        <!-- @Nilesh@01062026##Is Watermark Show replacement with Show Unique number as Watermark on camera  -->
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to Show Unique number as Watermark on camera captured answer images in app">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+                    <!-- @Nilesh@01062026##add watermark datetime & location when captured answer images are taken -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="is_watermark_datetime" <?= $mainform_data->is_watermark_datetime == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Show Date/Time as Watermark on Camera</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to Show Date/Time as Watermark on Camera captured answer images in app">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="is_watermark_location" <?= $mainform_data->is_watermark_location == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Show Location as Watermark on Camera</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to Show Location as Watermark on Camera captured answer images in app">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@Nilesh -->
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -535,6 +562,21 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+
+                    <!-- //@kiran@03062026#sectionwisescoredetail -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="is_sectionwise_score_detail" <?= !empty($mainform_data->is_sectionwise_score_detail) && $mainform_data->is_sectionwise_score_detail == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Show Section Wise Score (Detail)</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="When enabled, each section header on the audit detail screen shows the obtained score for Scoring-type questions in that section.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@kiran -->
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
