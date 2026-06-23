@@ -204,6 +204,12 @@ $this->load->view("layout/header");
         height: 16px !important;
     }
 
+    .rs-active{
+        border-color: #5670F1 !important;
+        color: #1737d8ff !important;
+        font-weight: 500 !important;
+    }
+
     /* Badge styling for count metrics */
     .badge-count-blue {
         display: inline-flex !important;
@@ -640,6 +646,9 @@ $this->load->view("layout/header");
     #sample_1 td:nth-child(7) {
         min-width: 200px !important;
     }
+    .dataTables_wrapper{
+		margin-top:0 !important;
+	}
 </style>
 <div class="m-content">
 	<div class="row">
@@ -745,7 +754,7 @@ $this->load->view("layout/header");
 									<div style="display: inline-flex; align-items: center; gap: 8px;">
                                         <!-- <span class="badge-count-red"><?=(!empty($delete_resource) ? $delete_resource : 0); ?></span> -->
 										<?php if (!empty($delete_resource) && $delete_resource > 0): ?>
-											<a href="<?=site_url();?>admin/company/resource/view?company_id=<?=$value->company_id;?>" class="resources-view-btn" title="Resources View">
+											<a href="<?=site_url();?>admin/company/resource/view?company_id=<?=$value->company_id;?>" class="resources-view-btn rs-active" title="Resources View">
 												<?=(!empty($delete_resource) ? $delete_resource : 0); ?>
 											</a>
                                         <?php else : ?>
@@ -757,7 +766,7 @@ $this->load->view("layout/header");
 								<td class="text-center">
 									<div style="display: inline-flex; align-items: center; gap: 8px;">
 										<?php if (!empty($active_resource) && $active_resource > 0): ?>
-											<a href="<?=site_url();?>admin/company/resource/list?company_id=<?=$value->company_id;?>" class="resources-view-btn" title="Resources View">
+											<a href="<?=site_url();?>admin/company/resource/list?company_id=<?=$value->company_id;?>" class="resources-view-btn rs-active" title="Resources View">
                                                 <?=(!empty($active_resource) ? $active_resource : 0); ?>
 												<!-- <img src="<?=site_url();?>assets/image_used/checksheet-control.svg" alt="Resources View"> -->
 											</a>
@@ -861,11 +870,6 @@ $this->load->view("layout/header");
                 <div class="ajax_data_div">
                     
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
             </div>
         </div>
     </div>

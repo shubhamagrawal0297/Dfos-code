@@ -572,6 +572,9 @@ $this->load->view("layout/header");
         background-color: #E2E8F0 !important;
         opacity: 1 !important;
     }
+    .dataTables_wrapper{
+		margin-top:0 !important;
+	}
 </style>
 <div class="m-content">
 
