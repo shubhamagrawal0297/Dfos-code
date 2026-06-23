@@ -1239,4 +1239,52 @@ class ServiceTicketApiController extends REST_Controller
 
     // @end@Nilesh
 
+    // @Nilesh@11062026##- service ticket history data get
+    public function serviceTicketHistory_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $ticket_id = trim($this->input->get("ticket_id"));
+
+        if (!$user_id || !$ticket_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $tickets = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
+
+        if (count($tickets) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $tickets;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh@11062026
+
 }

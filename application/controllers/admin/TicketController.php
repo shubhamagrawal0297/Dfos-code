@@ -606,7 +606,6 @@ class TicketController extends CI_Controller
         $ticket_history = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
         $data['ticket_history'] = $ticket_history;
         $data['service_ticket_data'] = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
-        // echo '<pre>';print_r($data['service_ticket_data']->user_name);exit;
         $this->load->view('raise_ticket/service_ticket_history_view', $data);
     }
 }
