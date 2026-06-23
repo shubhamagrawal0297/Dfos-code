@@ -763,6 +763,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@16082024#processcategoryaudit - added linked_main_form
             $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form,module_id,enable_conditional_sections")[0] ?? "";
 
+            //@mitesh@22062026 - Audit edit section submit redirect fix: When is_audit_edit=1 with is_section_wise_audit=1 and is_section_show=0, treat is_section_show as 1 at runtime (DB unchanged) so next_section_id is not resolved on mainform submit and client redirects to section list instead of auto-opening the next section
+            if ($isAuditEditMode == 1 && $formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1) {
+                $formdata->is_section_show = 1;
+            }
+
             //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
             $moduleData = $this->FormViaFormMainModel->checkModuleStatusApi($formdata->module_id);
             if(!$moduleData){
