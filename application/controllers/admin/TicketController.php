@@ -349,6 +349,8 @@ class TicketController extends CI_Controller
             redirect('admin/raise/ticket');
         }
 
+        $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
         $update_data = array(
             'rating'    => $rating ?? 0,
             'feedback_description'  => $feedback ?? "",
@@ -357,6 +359,16 @@ class TicketController extends CI_Controller
         );
 
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "feedback_given",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
         $this->session->set_flashdata('success', 'Thank you for your feedback!');
         redirect('admin/raise/ticket');
     }
