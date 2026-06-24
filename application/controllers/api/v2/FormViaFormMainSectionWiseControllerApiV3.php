@@ -1150,7 +1150,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($fvf_main_audit_id && !empty($deleted_answer_ids)) {
                 $deleted_answer_ids_ar = is_array($deleted_answer_ids) ? $deleted_answer_ids : json_decode($deleted_answer_ids);
                 if(!empty($deleted_answer_ids_ar)) {
-                    $deleteAnswer = array('deleted_at' => CURRENT_DATETIME);
+                    $deleteAnswer = array(
+                        'deleted_at' => CURRENT_DATETIME,
+                        'deleted_by' => $decodedToken->user_id, //@mitesh@17062026#AuditAnswerDeletedBy
+                    );
                     $this->db->where_in('fvf_main_ans_id', $deleted_answer_ids_ar);
                     $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
                     $this->db->update('form_via_form_main_audit_answers', $deleteAnswer);
@@ -1276,6 +1279,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "location_latlong"=>$value->location_latlong,
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
                         );
+
+                        //@mitesh@15062026#MultiUserSecondaryForm - Skip user_id update for disabled draft answers so original draft saver remains unchanged
+                        if($value->is_question_disabled == 1):
+                            unset($insert_ar['user_id']);
+                        endif;
+                        //end@mitesh@15062026
 
                         if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
                             $array_op = array("fvf_main_field_id"=>$value->fvf_main_field_id,"field_answer"=>$value->answer);
@@ -1789,8 +1798,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $updateData = array(
                     "deleted_at" => CURRENT_DATETIME,
                 );
+                $updateAnswerData = array(
+                    "deleted_at" => CURRENT_DATETIME,
+                    "deleted_by" => $decodedToken->user_id, //@mitesh@17062026#AuditAnswerDeletedBy
+                );
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
-                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$clone_reference_audit_id,$updateAnswerData);
             }
             //end@kiran@9062025
 

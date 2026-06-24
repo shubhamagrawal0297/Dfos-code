@@ -3244,7 +3244,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         markFormAsChanged();
         initScanToApiDraftFetch(); //@mitesh@29052026#ScanToApi - restore API fetch result for draft scan_to_api questions on page load
 
-        $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
+        $(".disableAllInputs").css("pointer-events", "none"); //@mitesh@15062026#MultiUserSecondaryForm - Do not set outer background; gray disabled styling stays on inputs only
         $(".disableAllInputs button").prop("disabled", true);
         // $(".disableAllInputs")
         // .find("input, select, textarea, button")
@@ -4582,6 +4582,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if(is_na_marked)
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if($(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');
@@ -4623,6 +4626,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         else
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if(!$(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');
