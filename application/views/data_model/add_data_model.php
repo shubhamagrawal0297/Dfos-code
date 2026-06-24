@@ -53,6 +53,7 @@ $this->load->view("layout/header");
 										<a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$value->data_model_id; ?>" ><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg?>" alt="Edit">Add Parameter</a>
 
 										<a class="dropdown-item mapMachine" rel="<?=$value->data_model_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map"> Data Model Map </a>
+                                        <a class="dropdown-item mapUser" rel="<?=$value->data_model_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Assign User"> Assigne Delete User </a>
                                     </div>
                                 </div>
                             </td>
@@ -107,6 +108,26 @@ $this->load->view("layout/header");
         </div>
     </div>
 </div>
+<!-- //@bhavesh-02032026 assign user for editing data -->
+<div class="modal fade" id="map-usermodel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    User Assign
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="user-mapassigndiv">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- //@bhavesh-02032026 assign user for editing data end -->
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
@@ -268,6 +289,23 @@ $this->load->view("layout/header");
             }
         });
     });
+
+    //@bhavesh-22062026 assign user for deleting data
+	$(document).on("click", ".mapUser", function () {
+        var tag_id = $(this).attr("rel");
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/data_model/DataModelController/assignDeleteUserView',
+            data: {
+                tag_id: tag_id
+            },
+            success: function (data) {
+                $(".user-mapassigndiv").html(data);
+                $('#map-usermodel').modal('toggle');
+            }
+        });
+    });
+	//@bhavesh-22062026 assign user for deleting data end
 	
 </script>
 
