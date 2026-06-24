@@ -41,7 +41,10 @@ $this->load->view("layout/header");
         border-color: #4f46e5;
         color: white;
     }
-
+    #sample_2_filter input { 
+        border: 1px solid #dbe3ee !important;
+        border-radius: 8px !important;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -112,7 +115,12 @@ $this->load->view("layout/header");
         "paging":   false,
         "ordering": false,
         "info":     false,
-        "searching": false,
+        //"searching": false,
+        dom: 'frtlip',
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+        },
     });
     
 </script>

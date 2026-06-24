@@ -763,6 +763,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@16082024#processcategoryaudit - added linked_main_form
             $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form,module_id,enable_conditional_sections")[0] ?? "";
 
+            //@mitesh@22062026 - Audit edit section submit redirect fix: When is_audit_edit=1 with is_section_wise_audit=1 and is_section_show=0, treat is_section_show as 1 at runtime (DB unchanged) so next_section_id is not resolved on mainform submit and client redirects to section list instead of auto-opening the next section
+            if ($isAuditEditMode == 1 && $formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1) {
+                $formdata->is_section_show = 1;
+            }
+
             //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
             $moduleData = $this->FormViaFormMainModel->checkModuleStatusApi($formdata->module_id);
             if(!$moduleData){
@@ -1568,6 +1573,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             endif;
             //end@kiran
 
+            $next_section_id = null; //@mitesh@19062026#AuditEditChanges - Init next_section_id so conditional-section and audit-edit next-section logic share the same variable without undefined notices
+
             //@kiran@22012026#conditionalsectionopen - if enable_conditional_sections is 1 then check audited sections based on conditions like conditinal question option selection
             if($formdata->enable_conditional_sections == 1 && $fvf_section_id){
                 //Insert Current Section in Required Section
@@ -1622,15 +1629,33 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft); //@mitesh@25072024
 
                 /* If sectionlist show flag in not enabled and this form is marked as section wise audit then pass next section id*/
-                $next_section_id = $next_section_id ? $next_section_id : null;
+                //@mitesh@19062026#AuditEditChanges - For section-wise forms without section list: resolve next_section_id for API response (used by web/mobile to open the next section)
                 if(!$next_section_id && $formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
-                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "", "enable_conditional_sections"=> $formdata->enable_conditional_sections)); //@kiran@22012026#conditionalsectionopen
-                    $next_section_id = $sectionData->fvf_section_id ?? "";
+                    $nextSectionArg = array(
+                        "fvf_main_form_id" => $fvf_main_form_id,
+                        "user_id" => $user_id,
+                        "fvf_main_audit_id" => $fvf_main_audit_id ?? "",
+                        "enable_conditional_sections" => $formdata->enable_conditional_sections
+                    );
+                    //@mitesh@19062026#AuditEditChanges - Existing flow: first user-assigned section that has no answers yet (works for new audit / in-progress save)
+                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi($nextSectionArg);
+                    $next_section_id = (is_object($sectionData) && !empty($sectionData->fvf_section_id)) ? $sectionData->fvf_section_id : "";
+
+                    //@mitesh@19062026#AuditEditChanges - Audit edit (isAuditEditMode=1): all sections may already have answers so nextSectionIdApi returns empty; fallback returns next section after current fvf_section_id in order_sequence so user can continue editing section-by-section
+                    if(!$next_section_id && $fvf_main_audit_id && $fvf_section_id && $isAuditEditMode == 1){
+                        $afterCurrentSection = $this->FormViaFormMainModel->nextSectionIdAfterCurrentApi(array_merge($nextSectionArg, array("fvf_section_id" => $fvf_section_id)));
+                        $next_section_id = (is_object($afterCurrentSection) && !empty($afterCurrentSection->fvf_section_id)) ? $afterCurrentSection->fvf_section_id : "";
+                    }
                 }
             }else{
                 $is_final_audited = 1;
             }
-            
+
+            if($next_section_id)
+            {
+                //@mitesh@19062026#AuditEditChanges - Keep audit in non-final state when a next section exists so client can redirect to the next section (especially audit edit where all sections were already answered)
+                $is_final_audited = 0;
+            }
             /*Generate QR*/
             $qrdata = array("fvf_main_audit_id"=>$fvf_main_audit_id,"type"=>"main_form_audit");
             $this->FormViaFormMainModel->generateAuditQr($qrdata);
