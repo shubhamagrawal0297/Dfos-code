@@ -599,6 +599,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
     //@mitesh@22062026 - Audit edit drilldown autofill fix: Added isAuditEditMode from PHP is_audit_edit; audit edit loads saved child answers into data-drilldownanswer so existing autofill check (!drilldownanswer) skipped first-option select on parent dropdown change
     var isAuditEditMode = <?= !empty($is_audit_edit) ? '1' : '0' ?>;
+    //@mitesh@22062026#DraftDrilldownAutofill - Same drilldown autofill-on-parent-change as audit edit when reopening a saved draft (is_draft_audit)
+    var isDraftCallMode = <?= !empty($is_draft_audit) ? '1' : '0' ?>;
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
     var formChanged = false;
 
@@ -2316,8 +2318,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             //@mitesh@22062026 - Audit edit drilldown autofill fix: savedDrillDownAnswer stores prior saved value from data-drilldownanswer; isDrillDownPageLoad true only on initial load (callFrom 3) so saved answers still restore on page open
                             let savedDrillDownAnswer = selectedDrillDown.data("drilldownanswer");
                             let isDrillDownPageLoad = (callFrom == '3');
-                            //@mitesh@22062026 - Changed: on audit edit user change (dropdown/api/radio/drilldown, callFrom 1/2/4/5), auto-select first option when isDefaultAnsAccept or isAutoFillAnswer even if data-drilldownanswer has old value; old logic tried to restore stale answer which was missing from new parent-filtered options
-                            if ((!savedDrillDownAnswer || (isAuditEditMode == 1 && !isDrillDownPageLoad)) && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
+                            //@mitesh@22062026 - Changed: on audit edit or draft reopen user change (dropdown/api/radio/drilldown, callFrom 1/2/4/5), auto-select first option when isDefaultAnsAccept or isAutoFillAnswer even if data-drilldownanswer has old value; old logic tried to restore stale answer which was missing from new parent-filtered options
+                            if ((!savedDrillDownAnswer || ((isAuditEditMode == 1 || isDraftCallMode == 1) && !isDrillDownPageLoad)) && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
                                 defaultSelectFirstOption = true;
                             }
                             var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added

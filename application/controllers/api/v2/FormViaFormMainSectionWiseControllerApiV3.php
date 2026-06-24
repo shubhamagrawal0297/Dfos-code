@@ -1443,9 +1443,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             !$is_resubmit_icon &&
                             !empty($fvf_main_audit_id) &&
                             !$value->question_repeat_id && //@kiran@18092025#isrepeatquestion
-                            $formdata->is_section_show == 1 &&
                             !$value->repeat_question_index &&
-                            !empty($fvf_section_id)
+                            !empty($fvf_section_id) &&
+                            ($formdata->is_section_show == 1 || !empty($is_repeat_section)) //@mitesh@22062026#RepeatSectionDraftDuplicate - Repeat section linear flow (is_section_show=0) must resolve existing draft row before insert
                         ) {
                             $draftAnswerWhere = [
                                 "fvf_main_audit_id"   => $fvf_main_audit_id,
@@ -1500,6 +1500,14 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 $insertAnswersFlag = false;
                                 $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
+                                $this->softDeleteDuplicateAuditAnswers(
+                                    $fvf_main_audit_id,
+                                    $fvf_section_id,
+                                    $value->fvf_main_field_id,
+                                    $section_repeat_id,
+                                    $value->question_repeat_id ? $value->question_repeat_id : 0,
+                                    $audited_id->fvf_main_ans_id
+                                );
                             } 
                         // } //@mitesh-before_saveasdraft
                         }
@@ -1521,6 +1529,15 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 ];
                                 $this->response($error, 500);
                             endif;
+
+                            $this->softDeleteDuplicateAuditAnswers(
+                                $fvf_main_audit_id,
+                                $fvf_section_id,
+                                $value->fvf_main_field_id,
+                                $section_repeat_id,
+                                $value->question_repeat_id ? $value->question_repeat_id : 0,
+                                $audited_id
+                            );
                         }
                         //@mitesh-saveasdraft
 
@@ -2228,6 +2245,24 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
 
-}
+    //@mitesh@22062026#RepeatSectionDraftDuplicate - Soft-delete stale active rows left when repeat-section submit inserted instead of updating draft (same audit/section/field/repeat index)
+    private function softDeleteDuplicateAuditAnswers($fvf_main_audit_id, $fvf_section_id, $fvf_main_field_id, $section_repeat_id, $question_repeat_id, $keep_fvf_main_ans_id)
+    {
+        if (!$fvf_main_audit_id || !$fvf_section_id || !$fvf_main_field_id || !$keep_fvf_main_ans_id) {
+            return;
+        }
 
-?>
+        $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
+        $this->db->where('fvf_section_id', $fvf_section_id);
+        $this->db->where('fvf_main_field_id', $fvf_main_field_id);
+        $this->db->where('section_repeat_id', $section_repeat_id ? $section_repeat_id : 0);
+        $this->db->where('question_repeat_id', $question_repeat_id ? $question_repeat_id : 0);
+        $this->db->where('fvf_main_ans_id !=', $keep_fvf_main_ans_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->update('form_via_form_main_audit_answers', [
+            'deleted_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ]);
+    }
+
+}
