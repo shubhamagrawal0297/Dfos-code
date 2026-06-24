@@ -2595,7 +2595,7 @@ $(document).on("click", '.users_mainform_model', function(){
             $(".clone_assigneduserdiv").show();
             $.ajax({
                 type: 'GET',
-                url: '<?= site_url('admin/form_via_form/FormCloneNewController/getUsersList'); ?>',
+                url: '<?= site_url('admin/formviaform/form/clone-users'); ?>',
                 data: { module_id: module_id },
                 dataType: 'json',
                 success: function(response) {
