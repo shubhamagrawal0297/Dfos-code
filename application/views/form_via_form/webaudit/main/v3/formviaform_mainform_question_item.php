@@ -44,10 +44,12 @@ if($linked_mainaudit_id){
     $savedUserId = $this->user_id;
 }
 
+/*
 if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
     $isDefaultAnsAccept = false; //if repeat section call then default answer accept will be true
     $isAutoFillAnswer = false; //if repeat section call then default answer accept will be true
 }
+*/
 //In case of save as draft or clone the answer_object key exist in API so bind related answer in below condition
 if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
