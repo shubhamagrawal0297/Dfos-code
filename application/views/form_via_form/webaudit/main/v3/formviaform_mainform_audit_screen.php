@@ -3414,7 +3414,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 if($("#slider-error" + id_v).length)
                                 {
                                     $("#slider-error" + id_v).show();
-                                    alert(2);
                                     allSlidersInteracted = false;
                                 }
                             }
