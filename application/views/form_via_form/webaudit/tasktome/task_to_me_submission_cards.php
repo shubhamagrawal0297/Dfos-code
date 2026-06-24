@@ -175,6 +175,27 @@ foreach ($ttm_items as $data) {
             $imageScreenName = 'TTM - Audit Approval Screen';
             break;
 
+        case 'nc_assign':
+            $backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-assign-audit-list';
+            $redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-assign-audit-list/detail/' . $data->fvf_main_audit_id . '?adata=' . $data->adata . '&screen=ttm&backUrl=' . $backUrl;
+            $title = $data->fvf_main_form_name;
+            $ticket = $data->fvf_main_audit_id;
+            $auditDate = $data->audit_date;
+            if ($data->nc_approval_status == 0) {
+                $statusLabel = 'Pending';
+                $statusBadgeClass = 'badge-pending';
+            } elseif ($data->nc_approval_status == 1) {
+                $statusLabel = 'Completed';
+                $statusBadgeClass = 'badge-completed';
+            } elseif ($data->nc_approval_status == 2) {
+                $statusLabel = 'Rejected';
+                $statusBadgeClass = 'badge-rejected';
+                $isRejected = true;
+            }
+            $isCompleted = ($data->nc_approval_status == 1);
+            $imageScreenName = 'TTM - Audit Approval Screen';
+            break;
+
         case 'nc_approval':
             $redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-approval-detail?audit_id=' . $data->fvf_main_audit_id . '&nc_id=' . $data->fvf_main_ans_id;
             $title = $data->fvf_main_form_name;

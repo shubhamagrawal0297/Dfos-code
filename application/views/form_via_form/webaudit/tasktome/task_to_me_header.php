@@ -132,7 +132,7 @@
             <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list" class="ttm-tab <?= $activebtn == 'nc-audit-approval-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_audit_approval ?></a>
         <?php } ?>
         <?php if (isset($dynamic_labels->tab_nc_assign)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-assign-list" class="ttm-tab <?= $activebtn == 'nc-assign-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-assign-audit-list" class="ttm-tab <?= $activebtn == 'nc-assign-list' ? 'active' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
         <?php } ?>
     </div>
 </div>
