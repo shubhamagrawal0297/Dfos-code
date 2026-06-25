@@ -33,22 +33,32 @@ $workFlowData = false;
 $isAutoFillAnswer = $value->is_autofill_answer; //@mitesh@15052025#AutofillAns
 $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 $savedUserId = "";
+$draftSavedBy = ""; //@mitesh@15062026#MultiUserSecondaryForm - Holds draft saver name for display when another user's draft answer is read-only
 
 if (isset($value->answer_object) && isset($value->answer_object->user_id) && $value->answer_object->user_id) {
     $savedUserId = $value->answer_object->user_id;
 }
 
+//@mitesh@15062026#MultiUserSecondaryForm - In secondary form, submit with logged-in user_id so each section submitter is tracked correctly
+if($linked_mainaudit_id){
+    $savedUserId = $this->user_id;
+}
+
+/*
 if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
     $isDefaultAnsAccept = false; //if repeat section call then default answer accept will be true
     $isAutoFillAnswer = false; //if repeat section call then default answer accept will be true
 }
+*/
 //In case of save as draft or clone the answer_object key exist in API so bind related answer in below condition
 if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
+    //@mitesh@15062026#MultiUserSecondaryForm - Lock draft answer from other user and capture saver name only when an answer exists
     if($value->answer_object->is_enable_draftanswer_edit == 0)
     {
         $cssClass = "disableAllInputs";
         $questionDisableClass = "question-div-disable";
+        $draftSavedBy = !empty($value->answer_object->draft_saved_by) ? trim($value->answer_object->draft_saved_by) : '';
     }
     // echo "<pre>";
     // print_r($value->answer_object);
@@ -90,16 +100,17 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d H:i"));
+    //echo $value->answer_object->answer;
+    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d H:i"));
     //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM
     if($queAnswer){
         $queAnswer = date('Y-m-d H:i', strtotime($queAnswer));
     }
     //end@kiran
 } else if ($value->fvf_main_field_type == "Date") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("Y-m-d")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d"));
+    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? date("Y-m-d")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d"));
 } else if ($value->fvf_main_field_type == "Time") {
-    $queAnswer = $is_draft_call ? ($value->answer_object->answer ?? date("H:i")) : ($is_clone_call ? $value->answer_object->answer : date("H:i"));
+    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? date("H:i")) : ($is_clone_call ? $value->answer_object->answer : date("H:i"));
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
@@ -160,6 +171,7 @@ $previewMaxScoreAttr = htmlspecialchars((string)($value->fvf_main_field_type == 
 <input type="hidden" name="fvf_main_field_option_jsonobject[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_jsonobject_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="fvf_main_field_option_value[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_value_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="question_repeat_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $questionRepeatId ?>" class="question_repeat_class_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
+<input type="hidden" name="is_question_disabled[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $cssClass?'1':'0'; ?>"> <?php //@mitesh@15062026#MultiUserSecondaryForm - Flag read-only draft questions so submit API does not overwrite original draft saver user_id ?>
 <input
     type="hidden"
     class="preview-tag-meta"
@@ -929,6 +941,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-question-type='<?= $value->fvf_main_field_type ?>'
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         data-exclude-same-option="<?= $value->drilldown_exclude_same_option; ?>"
+                        <?php //@mitesh@19062026#RepeatSectionForAPI - Added data-isautofill on API select so JS can apply default/autofill after repeat-section option exclusion ?>
+                        data-isautofill="<?= $isAutoFillAnswer ? 1 : 0; ?>"
                         id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>][]"
                         onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>')"
@@ -941,6 +955,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <!-- @mitesh@03022026#ApiMultipleSelect multiple added, name changed to array,is-multiple attribute added -->
                         <option value="">--- Select Value ---</option>
                         <?php
+                        //@mitesh@19062026#RepeatSectionForAPI - Track first non-excluded option; $key_op==0 failed when drilldown_exclude_same_option skipped index 0 in repeat section/question
+                        $apiDefaultOptionAssigned = false;
                         foreach ($value->field_options as $key_op => $value_op) {
                             if(!$value_op->fvf_main_field_option_name)
                             {
@@ -952,9 +968,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             }
                             
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
-                            if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+                            //@mitesh@19062026#RepeatSectionForAPI - Default first available option (not raw index 0) when isDefaultAnsAccept/isAutoFillAnswer and exclude-same-option removes earlier options
+                            if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && !$apiDefaultOptionAssigned) {
                                 $queAnswer = trim($value_op->fvf_main_field_option_name);
-                                $queAnswerArr[] = trim($value_op->fvf_main_field_option_name);
+                                $queAnswerArr = [trim($value_op->fvf_main_field_option_name)];
+                                $apiDefaultOptionAssigned = true;
                             }
                             $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
                         ?>
@@ -975,6 +993,15 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                         var dropdown = document.getElementById('api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                         apiDropdownChange(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');
                                     });
+                                    <?php if (isset($repeat_section_call) && $repeat_section_call) { ?>
+                                    <?php //@mitesh@19062026#RepeatSectionForAPI - Call apiDropdownChange on repeat-section AJAX load; DOMContentLoaded does not fire so default API selection and drilldown chain were not initialized ?>
+                                    (function() {
+                                        var dropdown = document.getElementById('api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
+                                        if (dropdown) {
+                                            apiDropdownChange(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');
+                                        }
+                                    })();
+                                    <?php } ?>
                                 </script>
                         <?php
                             }
@@ -1149,11 +1176,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                             name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                             value="<?= $queAnswer ?>"
-                            oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')"
-                            esg_answer_formula="<?= $value->esg_answer_formula ?>"
+                            oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')"
+                            esg_answer_formula="<?= htmlspecialchars($value->esg_answer_formula ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             number_max_range="<?= $value->number_max_range ?>"
                             number_min_range="<?= $value->number_min_range ?>"
-                            is_number_range="<?= $value->is_number_range ?>"
+                            is_number_range="<?= $value->is_number_range ? $value->is_number_range : 0; ?>"
                             is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
                             is_remark_outrange="<?= $value->is_remark_outrange ?>"
                             required>
@@ -2092,6 +2119,14 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 ?>
             </div>
             <!-- /.Question Ans Option Div -->
+
+            <?php //@mitesh@15062026#MultiUserSecondaryForm - Show who saved draft when current user cannot edit another user's draft answer ?>
+            <?php if (!empty($draftSavedBy)) { ?>
+            <div class="draft-saved-by-note">
+                <span class="draft-saved-by-note__label">Draft Saved By:</span>
+                <span class="draft-saved-by-note__name"><?= htmlspecialchars($draftSavedBy, ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <?php } ?>
 
             <?php
             if ($value->fvf_main_field_image) { //Image Reference 

@@ -428,7 +428,7 @@ if (!function_exists('activity_audit_edit_url')) {
         }
 
         if (!empty($data->is_section_wise_audit)) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Apply formlist section-wise conditions only when section-wise audit is enabled
-            if ($data->is_section_wise_audit == 1 && $data->is_section_show == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Section-wise + section list shown: open section list for existing audit
+            if ($data->is_section_wise_audit == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Section-wise + section list shown: open section list for existing audit
                 $url = site_url() . 'admin/web/formviaform/main/section/' . $formId . '?fvf_main_audit_id=' . $auditId;
                 if ($formUniqueNumber) {
                     $url .= '&form_unique_number=' . $formUniqueNumber;
@@ -438,11 +438,6 @@ if (!function_exists('activity_audit_edit_url')) {
                     if ($formUniqueNumber) {
                         $url .= '?form_unique_number=' . $formUniqueNumber;
                     }
-                }
-            } else if ($data->is_section_wise_audit == 1 && $data->is_section_show == 0) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Section-wise + section list hidden: open formfields with section and audit id
-                $url = site_url() . 'admin/web/formviaform/main/formfields/' . $formId . '?fvf_section_id=' . $data->fvf_section_id . '&fvf_main_audit_id=' . $auditId;
-                if ($formUniqueNumber) {
-                    $url .= '&form_unique_number=' . $formUniqueNumber;
                 }
             } else if ($data->is_section_wise_audit == 0 && $data->is_section_show == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Mirror formlist branch: section screen without section-wise flag
                 $url = site_url() . 'admin/web/formviaform/main/section/' . $formId;

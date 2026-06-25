@@ -961,8 +961,9 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         // Fetch service ticket details based on user_id and ticket_id if necessary
-        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
-        if (empty($ticket_details)) {
+       $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
+        if (empty($get_ticket_details)) {
             $status = "error";
             $message = "Ticket not found!";
             $techfiles = array();
@@ -977,6 +978,15 @@ class ServiceTicketApiController extends REST_Controller
             "updated_at" => CURRENT_DATETIME
         );
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "feedback_given",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
 
         $status = "success";
         $message = "Feedback submitted successfully.";
@@ -1228,5 +1238,53 @@ class ServiceTicketApiController extends REST_Controller
     }
 
     // @end@Nilesh
+
+    // @Nilesh@11062026##- service ticket history data get
+    public function serviceTicketHistory_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $ticket_id = trim($this->input->get("ticket_id"));
+
+        if (!$user_id || !$ticket_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $tickets = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
+
+        if (count($tickets) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $tickets;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh@11062026
 
 }
