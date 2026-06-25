@@ -216,6 +216,10 @@ $login_logo = $logo_data['login_logo'];
 		}
 
 		/* Redesigned User Profile Dropdown Styling */
+		.m-header {
+			z-index: 9999 !important;
+		}
+
 		.m-topbar__user-profile .m-dropdown__inner {
 			border-radius: 16px !important;
 			overflow: hidden !important;
@@ -226,6 +230,7 @@ $login_logo = $logo_data['login_logo'];
 
 		.m-topbar__user-profile .m-dropdown__wrapper {
 			width: 330px !important;
+			z-index: 99999 !important;
 		}
 
 		.m-topbar__user-profile .m-dropdown__arrow {
