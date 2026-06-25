@@ -635,7 +635,7 @@ $this->load->view("layout/header");
 <!-- Clone checksheet modal -->
 <!-- @pravesh@29052024 - Version Control in Workflow Listing -->
 <div class="modal hide fade sf-clone-modal" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
-    <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-dialog modal-md" style="margin-top: 40px;">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
             <div class="modal-content modal-content-560width sf-clone-modal__content">
                 <div class="modal-header sf-clone-modal__header">

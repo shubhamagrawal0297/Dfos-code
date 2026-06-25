@@ -379,7 +379,7 @@ class FormViaFormCloneServiceModel extends CI_Model
                 }
 
                 $data = $this->prepareInsertData((array) $question, $overrides);
-                unset($data['parent_question_id'], $data['column_width']);
+                unset($data['parent_question_id'], $data['parent_question_opn_id'], $data['column_width']);
 
                 if (in_array($question->fvf_main_field_type, ['Api', 'scan_to_api'], true) && !empty($question->api_url)) {
                     $data['api_url'] = $this->updateApiUrlModuleId($question->api_url, $new_form_id);
