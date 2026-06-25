@@ -33,22 +33,32 @@ $workFlowData = false;
 $isAutoFillAnswer = $value->is_autofill_answer; //@mitesh@15052025#AutofillAns
 $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 $savedUserId = "";
+$draftSavedBy = ""; //@mitesh@15062026#MultiUserSecondaryForm - Holds draft saver name for display when another user's draft answer is read-only
 
 if (isset($value->answer_object) && isset($value->answer_object->user_id) && $value->answer_object->user_id) {
     $savedUserId = $value->answer_object->user_id;
 }
 
-// if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
-//     $isDefaultAnsAccept = false; //if repeat section call then default answer accept will be true
-//     $isAutoFillAnswer = false; //if repeat section call then default answer accept will be true
-// }
+//@mitesh@15062026#MultiUserSecondaryForm - In secondary form, submit with logged-in user_id so each section submitter is tracked correctly
+if($linked_mainaudit_id){
+    $savedUserId = $this->user_id;
+}
+
+/*
+if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
+    $isDefaultAnsAccept = false; //if repeat section call then default answer accept will be true
+    $isAutoFillAnswer = false; //if repeat section call then default answer accept will be true
+}
+*/
 //In case of save as draft or clone the answer_object key exist in API so bind related answer in below condition
 if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
+    //@mitesh@15062026#MultiUserSecondaryForm - Lock draft answer from other user and capture saver name only when an answer exists
     if($value->answer_object->is_enable_draftanswer_edit == 0)
     {
         $cssClass = "disableAllInputs";
         $questionDisableClass = "question-div-disable";
+        $draftSavedBy = !empty($value->answer_object->draft_saved_by) ? trim($value->answer_object->draft_saved_by) : '';
     }
     // echo "<pre>";
     // print_r($value->answer_object);
@@ -161,6 +171,7 @@ $previewMaxScoreAttr = htmlspecialchars((string)($value->fvf_main_field_type == 
 <input type="hidden" name="fvf_main_field_option_jsonobject[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_jsonobject_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="fvf_main_field_option_value[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_value_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="question_repeat_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $questionRepeatId ?>" class="question_repeat_class_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
+<input type="hidden" name="is_question_disabled[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $cssClass?'1':'0'; ?>"> <?php //@mitesh@15062026#MultiUserSecondaryForm - Flag read-only draft questions so submit API does not overwrite original draft saver user_id ?>
 <input
     type="hidden"
     class="preview-tag-meta"
@@ -2108,6 +2119,14 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 ?>
             </div>
             <!-- /.Question Ans Option Div -->
+
+            <?php //@mitesh@15062026#MultiUserSecondaryForm - Show who saved draft when current user cannot edit another user's draft answer ?>
+            <?php if (!empty($draftSavedBy)) { ?>
+            <div class="draft-saved-by-note">
+                <span class="draft-saved-by-note__label">Draft Saved By:</span>
+                <span class="draft-saved-by-note__name"><?= htmlspecialchars($draftSavedBy, ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <?php } ?>
 
             <?php
             if ($value->fvf_main_field_image) { //Image Reference 
