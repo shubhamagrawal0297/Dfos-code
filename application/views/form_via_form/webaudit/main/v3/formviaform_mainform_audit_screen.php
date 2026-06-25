@@ -599,6 +599,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
     //@mitesh@22062026 - Audit edit drilldown autofill fix: Added isAuditEditMode from PHP is_audit_edit; audit edit loads saved child answers into data-drilldownanswer so existing autofill check (!drilldownanswer) skipped first-option select on parent dropdown change
     var isAuditEditMode = <?= !empty($is_audit_edit) ? '1' : '0' ?>;
+    //@mitesh@22062026#DraftDrilldownAutofill - Same drilldown autofill-on-parent-change as audit edit when reopening a saved draft (is_draft_audit)
+    var isDraftCallMode = <?= !empty($is_draft_audit) ? '1' : '0' ?>;
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
     var formChanged = false;
 
@@ -2316,8 +2318,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             //@mitesh@22062026 - Audit edit drilldown autofill fix: savedDrillDownAnswer stores prior saved value from data-drilldownanswer; isDrillDownPageLoad true only on initial load (callFrom 3) so saved answers still restore on page open
                             let savedDrillDownAnswer = selectedDrillDown.data("drilldownanswer");
                             let isDrillDownPageLoad = (callFrom == '3');
-                            //@mitesh@22062026 - Changed: on audit edit user change (dropdown/api/radio/drilldown, callFrom 1/2/4/5), auto-select first option when isDefaultAnsAccept or isAutoFillAnswer even if data-drilldownanswer has old value; old logic tried to restore stale answer which was missing from new parent-filtered options
-                            if ((!savedDrillDownAnswer || (isAuditEditMode == 1 && !isDrillDownPageLoad)) && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
+                            //@mitesh@22062026 - Changed: on audit edit or draft reopen user change (dropdown/api/radio/drilldown, callFrom 1/2/4/5), auto-select first option when isDefaultAnsAccept or isAutoFillAnswer even if data-drilldownanswer has old value; old logic tried to restore stale answer which was missing from new parent-filtered options
+                            if ((!savedDrillDownAnswer || ((isAuditEditMode == 1 || isDraftCallMode == 1) && !isDrillDownPageLoad)) && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
                                 defaultSelectFirstOption = true;
                             }
                             var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
@@ -3242,7 +3244,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         markFormAsChanged();
         initScanToApiDraftFetch(); //@mitesh@29052026#ScanToApi - restore API fetch result for draft scan_to_api questions on page load
 
-        $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
+        $(".disableAllInputs").css("pointer-events", "none"); //@mitesh@15062026#MultiUserSecondaryForm - Do not set outer background; gray disabled styling stays on inputs only
         $(".disableAllInputs button").prop("disabled", true);
         // $(".disableAllInputs")
         // .find("input, select, textarea, button")
@@ -3412,7 +3414,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 if($("#slider-error" + id_v).length)
                                 {
                                     $("#slider-error" + id_v).show();
-                                    alert(2);
                                     allSlidersInteracted = false;
                                 }
                             }
@@ -4580,6 +4581,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if(is_na_marked)
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if($(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');
@@ -4621,6 +4625,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         else
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if(!$(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');

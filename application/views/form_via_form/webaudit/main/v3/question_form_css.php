@@ -613,6 +613,22 @@
         background: #d7d4d4ff !important;
         cursor: not-allowed !important;
     }
+    //@mitesh@15062026#MultiUserSecondaryForm - Styles for "Draft Saved By" note shown on read-only draft answers from another user
+    .draft-saved-by-note {
+        margin-top: 8px;
+        padding: 0 12px 4px;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    .draft-saved-by-note__label {
+        font-weight: 600;
+        color: #6B7280;
+    }
+    .draft-saved-by-note__name {
+        font-weight: 700;
+        color: #1E40AF;
+        margin-left: 4px;
+    }
     /* .question-div-disable input[type="radio"],
     .question-div-disable input[type="checkbox"] {
         accent-color: gray;

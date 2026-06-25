@@ -1344,6 +1344,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_field_name = $this->input->post("fvf_main_field_name");
         $fvf_main_field_type = $this->input->post("fvf_main_field_type");
         $question_repeat_id = $this->input->post("question_repeat_id");//@mitesh@18092025#PassRepeatQuestionId
+        $is_question_disabled = $this->input->post("is_question_disabled");//@mitesh@15062026#MultiUserSecondaryForm - Receive disabled-question flag from form to preserve draft answer owner on submit
         $answer = $this->input->post("answer");
 
         $audit_temp_image = $this->input->post("audit_temp_image");
@@ -1518,6 +1519,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
                             "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
                             "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "is_question_disabled" => $is_question_disabled[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@15062026#MultiUserSecondaryForm - Pass disabled flag in answer JSON for section-wise submit API
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
                             "fvf_main_field_option_value" => isset($fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@01102025
                             "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
@@ -1957,9 +1959,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 } else {
                     //@mitesh@12062025#When user submit from draft then it should redirect to draft section list only
                     $responseRedirection = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id;
+                    if($linked_mainaudit_id)
+                    {
+                        $responseRedirection.= "?linked_mainaudit_id=".$linked_mainaudit_id;
+                    }
                     if($audit_view_type)
                     {
-                        $responseRedirection.= "?view=".$audit_view_type;
+                        $responseRedirection.= (strpos($responseRedirection, '?') !== false ? '&' : '?') . "view=".$audit_view_type;
                     }
                     if ($isAjaxCall) {
                         $errorMessage = "";
