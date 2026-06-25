@@ -4473,21 +4473,26 @@ JOIN users u ON a.user_id = u.user_id
 JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
 WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.deleted_at = '0000-00-00 00:00:00'")->result();
         $data['forms'] = $forms;
-        
+
         $userIdsArray = [];
         foreach ($forms as $val) {
             if (!empty($val->assigned_users)) {
                 $userIdsArray = array_merge($userIdsArray, explode(',', $val->assigned_users));
             }
         }
-        $userIdsArray = array_unique(array_filter($userIdsArray));
-        
+        $userIdsArray = array_unique(array_filter(array_map('trim', $userIdsArray)));
+
         $users = [];
         if (!empty($userIdsArray)) {
             $userIdsStr = implode(',', $userIdsArray);
             $users = $this->db->query("SELECT user_id, firstname, lastname FROM users WHERE user_id IN ($userIdsStr) AND deleted_at = '0000-00-00 00:00:00'")->result();
         }
-        $data['users'] = $users;
+        $data['users_lookup'] = array_map(function ($user) {
+            return [
+                'id' => (int) $user->user_id,
+                'name' => trim($user->firstname . ' ' . $user->lastname),
+            ];
+        }, $users);
 
         $this->load->view('form_via_form/report/change_user_form', $data);
     }
