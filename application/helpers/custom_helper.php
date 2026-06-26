@@ -346,14 +346,14 @@ if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButt
     function unauthorized_access($message = 'Unauthorized Access')
     {
         $CI = &get_instance();
-        $CI->load->library('session');
-        $CI->session->set_flashdata('error', $message);
+        $data = [
+            'message' => $message,
+            'back_url' => !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : site_url(),
+            'illustration' => site_url('assets/login/media/unauthorized_access.avif')
+        ];
 
-        if (!empty($_SERVER['HTTP_REFERER'])) {
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        show_error($message, 403);
+        $CI->output->set_status_header(403);
+        echo $CI->load->view('errors/html/unauthorized_access', $data, true);
         exit;
     }
 }
