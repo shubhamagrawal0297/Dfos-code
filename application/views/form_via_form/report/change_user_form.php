@@ -12,6 +12,87 @@
         font-size: 15px !important;
     }
 
+    .sf-status-popup__details {
+        margin-top: 20px;
+        padding: 16px 18px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+    }
+
+    .sf-status-popup__details-row + .sf-status-popup__details-row {
+        margin-top: 10px;
+    }
+
+    .sf-status-popup__details-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 3px;
+    }
+
+    .sf-status-popup__details-value {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #1f2937;
+        word-break: break-word;
+    }
+
+    .sf-status-popup__pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+    }
+
+    .sf-status-popup__pill {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        word-break: break-word;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .sf-status-popup__pill--form {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    .sf-status-popup__pill--user {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    .sf-status-swal.sf-change-user-confirm-swal.swal2-popup {
+        width: 600px !important;
+        max-width: calc(100vw - 32px) !important;
+        min-height: 420px !important;
+        padding: 36px 36px 30px !important;
+    }
+
+    .sf-change-user-confirm-swal .sf-status-popup__details {
+        min-height: 120px;
+    }
+
+    .sf-change-user-confirm-swal .swal2-actions {
+        margin-top: 28px !important;
+    }
+
+    .swal2-container.sf-change-user-confirm-swal {
+        z-index: 2005 !important;
+    }
+
     .sf-flow-page #sample_1 > thead,
     .sf-flow-page #sample_1 thead th,
     .sf-flow-page .dataTables_scrollHead thead th {
@@ -587,6 +668,51 @@
             });
     }
 
+    function escapeHtml(text) {
+        return $('<div>').text(text || '').html();
+    }
+
+    function getReassignConfirmDetails() {
+        var formNames = [];
+        var formCounts = {};
+
+        $('.checkbox:checked').each(function () {
+            var formName = $.trim($(this).closest('tr').find('td').eq(1).text());
+            if (!formName) {
+                return;
+            }
+            if (!formCounts[formName]) {
+                formCounts[formName] = 0;
+                formNames.push(formName);
+            }
+            formCounts[formName]++;
+        });
+
+        var formLabel = formNames.map(function (name) {
+            return formCounts[name] > 1 ? name + ' (' + formCounts[name] + ' audits)' : name;
+        });
+
+        return {
+            formLabels: formLabel,
+            userName: $.trim($('#userSelect option:selected').text()),
+            selectedCount: $('.checkbox:checked').length,
+            uniqueFormCount: formNames.length
+        };
+    }
+
+    function buildReassignConfirmPillsHtml(confirmDetails) {
+        var formPillsHtml = confirmDetails.formLabels.map(function (label) {
+            return '<span class="sf-status-popup__pill sf-status-popup__pill--form">' + escapeHtml(label) + '</span>';
+        }).join('');
+
+        var userPillHtml = '<span class="sf-status-popup__pill sf-status-popup__pill--user">' + escapeHtml(confirmDetails.userName) + '</span>';
+
+        return {
+            formPillsHtml: formPillsHtml,
+            userPillHtml: userPillHtml
+        };
+    }
+
     function refreshReassignUserSelect() {
         var allowedUserIds = {};
         $('.checkbox:checked').each(function () {
@@ -763,12 +889,24 @@
                 return;
             }
 
+            var confirmDetails = getReassignConfirmDetails();
+            var confirmPills = buildReassignConfirmPillsHtml(confirmDetails);
             var popupHtml = ''
                 + '<div class="sf-status-popup">'
                 + '  <div class="sf-status-popup__icon is-disable">&#9888;</div>'
                 + '  <span class="sf-status-popup__badge is-disable">Reassign User</span>'
                 + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
-                + '  <p class="sf-status-popup__text">Are you sure you want to re-assign selected users for selected forms?</p>'
+                + '  <p class="sf-status-popup__text">You are about to reassign the selected audit' + (confirmDetails.selectedCount > 1 ? 's' : '') + ' to a new user.</p>'
+                + '  <div class="sf-status-popup__details">'
+                + '    <div class="sf-status-popup__details-row">'
+                + '      <span class="sf-status-popup__details-label">Selected Form' + (confirmDetails.uniqueFormCount > 1 ? 's' : '') + '</span>'
+                + '      <div class="sf-status-popup__pills">' + confirmPills.formPillsHtml + '</div>'
+                + '    </div>'
+                + '    <div class="sf-status-popup__details-row">'
+                + '      <span class="sf-status-popup__details-label">Assign To</span>'
+                + '      <div class="sf-status-popup__pills">' + confirmPills.userPillHtml + '</div>'
+                + '    </div>'
+                + '  </div>'
                 + '</div>';
 
             Swal.fire({
@@ -781,7 +919,8 @@
                 allowOutsideClick: false,
                 focusConfirm: false,
                 customClass: {
-                    popup: 'sf-status-swal sf-status-swal-confirm'
+                    popup: 'sf-status-swal sf-status-swal-confirm sf-change-user-confirm-swal',
+                    container: 'sf-change-user-confirm-swal'
                 }
             }).then(function (result) {
                 if (result.isConfirmed) {
