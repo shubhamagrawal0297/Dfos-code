@@ -328,6 +328,35 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
         return $flag;
     }
 }
+
+if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Centralize workspace/module condition
+    function canShowWorkspaceReassignUsersAction($moduleId)
+    {
+        $isWorkspaceRequest = (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI']) &&
+            $_SERVER['HTTP_HOST'] == 'web.dfos.co' &&
+            strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
+        );
+
+        return $isWorkspaceRequest && (int)$moduleId === 2060;
+    }
+}
+
+if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Shared unauthorized handler
+    function unauthorized_access($message = 'Unauthorized Access')
+    {
+        $CI = &get_instance();
+        $CI->load->library('session');
+        $CI->session->set_flashdata('error', $message);
+
+        if (!empty($_SERVER['HTTP_REFERER'])) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        show_error($message, 403);
+        exit;
+    }
+}
 //@kiran@29012026#headernamechangephpfpm - Improvement - Headers parameter name to be changed for PHP FPM - Admin & API
 if(!function_exists('getHeaderDataByName')) {
     function getHeaderDataByName($name) {

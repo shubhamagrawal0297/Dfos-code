@@ -4468,6 +4468,9 @@ class FormViaFormReportController extends CI_Controller
     //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
     public function getFormsForChangeUser($auditId)
     {
+        if(!canShowWorkspaceReassignUsersAction($this->module_id)) {
+            unauthorized_access();
+        }
         $forms = $this->db->query("SELECT a.fvf_main_audit_id,a.user_id,a.module_id,a.fvf_main_form_id,a.linked_mainaudit_id, CONCAT(u.firstname, ' ', u.lastname) as audited_by,f.fvf_main_form_name,f.assigned_users FROM form_via_form_main_audits a 
 JOIN users u ON a.user_id = u.user_id 
 JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
@@ -4500,6 +4503,9 @@ WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.del
     //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
     public function assignUser()
     {
+        if(!canShowWorkspaceReassignUsersAction($this->module_id)) {
+            unauthorized_access();
+        }
         $selected_user = $this->input->post('selected_user');
         $selected_audit_id = $this->input->post('audit_id');
 

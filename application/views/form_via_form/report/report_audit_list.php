@@ -604,7 +604,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"><img src="<?= site_url(); ?>assets/image_used/robot.png?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Bot Retrigger </a>`;
                         <?php
                         //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
-                        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace') && $this->module_id == 2060) {
+                        if(canShowWorkspaceReassignUsersAction($this->module_id)) {
                         ?>
                         html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/get-forms/${detail.fvf_main_audit_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Reassign Users" rel="${detail.user_id}" class="logHistoryBtn"> Reassign Users </a>`;
                         <?php
