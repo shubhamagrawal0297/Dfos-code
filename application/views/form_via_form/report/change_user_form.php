@@ -903,7 +903,7 @@
                 + '      <div class="sf-status-popup__pills">' + confirmPills.formPillsHtml + '</div>'
                 + '    </div>'
                 + '    <div class="sf-status-popup__details-row">'
-                + '      <span class="sf-status-popup__details-label">Assign To</span>'
+                + '      <span class="sf-status-popup__details-label">Reassign To</span>'
                 + '      <div class="sf-status-popup__pills">' + confirmPills.userPillHtml + '</div>'
                 + '    </div>'
                 + '  </div>'
