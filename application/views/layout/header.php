@@ -216,6 +216,10 @@ $login_logo = $logo_data['login_logo'];
 		}
 
 		/* Redesigned User Profile Dropdown Styling */
+		.m-header {
+			z-index: 9999 !important;
+		}
+
 		.m-topbar__user-profile .m-dropdown__inner {
 			border-radius: 16px !important;
 			overflow: hidden !important;
@@ -226,6 +230,7 @@ $login_logo = $logo_data['login_logo'];
 
 		.m-topbar__user-profile .m-dropdown__wrapper {
 			width: 330px !important;
+			z-index: 99999 !important;
 		}
 
 		.m-topbar__user-profile .m-dropdown__arrow {
@@ -686,7 +691,7 @@ $login_logo = $logo_data['login_logo'];
 															</li> -->
 														<?php } ?>
 														<li>
-															<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="custom-profile-item">
+															<a href="<?= site_url(); ?>admin/dashboard<?= ($selected_theme == 2) ? '/new' : ''?>?clear=1" class="custom-profile-item">
 																<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 																	<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
 																</svg>
