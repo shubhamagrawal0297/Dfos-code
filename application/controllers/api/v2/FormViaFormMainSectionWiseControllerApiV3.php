@@ -1277,6 +1277,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             //"created_at"=>CURRENT_DATETIME,//@kiran@30052024 - Created_at only add on insert data
                             "monthyear" => $requireYearMonth,
                             "location_latlong"=>$value->location_latlong,
+                            "voice_recording_file" => $value->voice_recording_file ?? null, //@Nilesh@29062026##VoiceRecordingFileStoreToanswer
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
                         );
 

@@ -473,6 +473,15 @@
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                           <div class="col-md-3 border">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" class="enablevoiceRecord" name="is_voice_record" id="enablevoiceRecord_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && isset($qvalue->is_voice_record) && $qvalue->is_voice_record != 0) ? "checked" : ''; ?> />
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            &nbsp; Enable Voice Record&nbsp;&nbsp;&nbsp;
+                                                        </div>
                                                     </div>
                                                     <!-- end -->
                                                 </div>

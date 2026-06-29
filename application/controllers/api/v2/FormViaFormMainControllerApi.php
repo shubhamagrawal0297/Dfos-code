@@ -382,6 +382,78 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
 
+    // @Nilesh@29062026##-upload Voice Recording file 
+    public function uploadVoiceRecordingFile_post()
+    {
+        $user_id = trim($this->input->post("user_id"));
+        $date = trim($this->input->post("date"));
+        $is_open_url = trim($this->input->post("is_open_url"));
+        
+        if(!$user_id  || !$_FILES['audit_temp_voice_record_file'] || !$_FILES['audit_temp_voice_record_file']['tmp_name']) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $allowed_voice_extensions = ['mp3', 'wav', 'm4a', 'caf', 'amr', 'aac', '3gp', 'ogg', 'webm', 'acc'];
+
+        $file_name = $_FILES['audit_temp_voice_record_file']['name'];
+        $tmp_name = $_FILES['audit_temp_voice_record_file']['tmp_name'];
+        $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+
+        if (!in_array($file_ext, $allowed_voice_extensions, true)) {
+            $status = 'error';
+            $message = 'Only voice recording files are allowed.';
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (empty($headers['Authorization']) && !$is_open_url) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        if(!$is_open_url){
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+        }
+
+        $audit_temp_voice = '';
+        $audit_temp_voice_url = '';
+        $date = $date ? date('Y-m-d',strtotime($date)) : date('Y-m-d',strtotime(CURRENT_DATETIME));
+        if(isset($_FILES['audit_temp_voice_record_file']) && $_FILES['audit_temp_voice_record_file'] !=''){
+            $upload_path = ANSWER_IMAGE_PATH;
+            $argimg = (object)array("fileName"=>'audit_temp_voice_record_file',"upload_path"=>$upload_path,"is_date"=>1,"date"=>$date);//is_date=>1
+            $audit_temp_voice = $this->ImageUpload->imageUploadNew($argimg);
+            // echo $audit_temp_voice;exit;
+            $audit_temp_voice_url = $this->ImageUpload->getAnswerImageUrl($audit_temp_voice,$date);
+        }
+        
+        if(!$audit_temp_voice){
+            $status = "error";
+            $message = "Something went wrong";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $status = "success";
+        $message = "Voice recording uploaded";
+        $techfiles = (object) array("audit_temp_voice"=>$audit_temp_voice,"audit_temp_voice_url"=>$audit_temp_voice_url);
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+    // @Nilesh@end
+
     //New
     public function fvmAuditApprove_post()
     {

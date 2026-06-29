@@ -4057,5 +4057,7 @@ $route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConn
 // end
 // @Nilesh@11062026##- service ticket history data get 
 $route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController/serviceTicketHistory';
+// @Nilesh@29062026##- formviaform upload voice recording file
+$route['api/v2/formviaform/voice-recording/file/upload'] = "api/v2/FormViaFormMainControllerApi/uploadVoiceRecordingFile";
 // end
 ?>
