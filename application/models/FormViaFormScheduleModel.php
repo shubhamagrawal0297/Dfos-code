@@ -219,8 +219,8 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf_schedule_id",$array_arg['fvf_schedule_id']);
         $this->db->where("user_id",$array_arg['user_id']);
-        // $this->db->where("DATE(created_at) >=",$array_arg['fromdate']);
-        // $this->db->where("DATE(created_at) <=",$array_arg['todate']);
+        $this->db->where("DATE(created_at) >=",$array_arg['fromdate']);
+        $this->db->where("DATE(created_at) <=",$array_arg['todate']);
         $this->db->order_by("created_at","desc");
         $res = $this->db->get("schedule_user_remarks");
         if ($res->num_rows() > 0){
