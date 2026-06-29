@@ -1,21 +1,38 @@
-<div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= $value_op->fvf_main_field_option_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+<div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= isset($value_op) && $value_op ? $value_op->fvf_main_field_option_id : 0; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
     <hr>
     <?php 
     //@mitesh@06082025#RemoveQuestionWhichDontHaveAnyOptions - From Checkbox, Radio and Dropdown questions, if there are no options then don't show the question
     foreach ($option_questions as $key_oqqn => $value_opqn_qn) : $numberidqop = $key_oqqn + 1; 
     ?>
-        <div class="question-div mt-4">
+        <div class="question-div mt-4 submission-edit-hidden-q">
 
             <input type="hidden" name="opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_id; ?>">
             <input type="hidden" name="opt_question_name[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_name; ?>">
             <input type="hidden" name="answer_type[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->answer_type; ?>">
 
             <div class="question-name">
-                <label class="form-label" style="width: 100%;text-align: left;">
-                    <strong><?= $numberidqop; ?>:&nbsp;<?= $value_opqn_qn->opt_question_name; ?></strong>
+                <label class="form-label submission-edit-hidden-q__label" style="width: 100%;text-align: left;">
+                    <strong><?= $numberidqop; ?>: <?= $value_opqn_qn->opt_question_name; ?></strong>
+                    <?php
+                    //@mitesh@25052026#DateTimeManualChangesAndValidation
+                    if ($value_opqn_qn->answer_type == "DateTime") {
+                    ?>
+                        <a title="Refresh Datetime" data-type="datetime" class="refreshIcon" rel="<?= $value_opqn_qn->opt_question_id; ?>" data-section="<?= $uniqueSectionCount ?>" data-question="<?= $uniqueQuestionCount; ?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                        </a>
+                    <?php
+                    } else if ($value_opqn_qn->answer_type == "Date") {
+                    ?>
+                        <a title="Refresh Date" data-type="date" class="refreshIcon" rel="<?= $value_opqn_qn->opt_question_id; ?>" data-section="<?= $uniqueSectionCount ?>" data-question="<?= $uniqueQuestionCount; ?>" style="margin-right: 10px;">
+                            <img src="<?= base_url('assets/image_used/clock-outline-blue.svg'); ?>" style="width: 25px; height: 25px;">
+                        </a>
+                    <?php
+                    }
+                    //end@mitesh@25052026#DateTimeManualChangesAndValidation
+                    ?>
                 </label>
             </div>
-            <div class="question-ans-options ml-3">
+            <div class="question-ans-options submission-edit-hidden-q__field ml-3">
                 <?php
                 $optQueAns = "";
                 $optQueId = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
@@ -56,12 +73,34 @@
                     <input type="number" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please enter a number value</div>
                 <?php } 
-                else if ($value_opqn_qn->answer_type == "Date") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required readonly>
+                else if ($value_opqn_qn->answer_type == "Date") {
+                    // @Nilesh@03062026##- date validation for past and future days in hidden question
+                    $pastDays = isset($value_opqn_qn->past_days) ? (int)$value_opqn_qn->past_days : 0;
+                    $futureDays = isset($value_opqn_qn->future_days) ? (int)$value_opqn_qn->future_days : 0;
+                    $currentDate = date('Y-m-d');
+                    if ($pastDays == 0 && $futureDays == 0) {
+                        $minDate = "";
+                        $maxDate = "";
+                    } else if ($pastDays == 1 && $futureDays == 1) {
+                        $minDate = $currentDate;
+                        $maxDate = $currentDate;
+                    } else if ($pastDays == 0) {
+                        $minDate = "";
+                        $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
+                    } else if ($futureDays == 0) {
+                        $minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
+                        $maxDate = "";
+                    } else {
+                        $minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
+                        $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
+                    }
+                    // end@Nilesh@03062026##- date validation for past and future days in hidden question
+                    ?>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date question_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-start-date="<?= $minDate ?>" data-end-date="<?= $maxDate ?>" placeholder="yyyy-mm-dd" readonly required>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select date</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "DateTime") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input  form-control m_datetimepicker_datetime hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required readonly>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input  form-control m_datetimepicker_datetime question_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select date and time</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Dropdown") { ?>
@@ -280,8 +319,7 @@
 
             </div>
 
-            <div class="answer-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?> p-3">
-            </div>
+            <div class="answer-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?> submission-edit-hidden-q__children"></div>
         </div>
     <?php endforeach; ?>
 </div>

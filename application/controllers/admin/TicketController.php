@@ -10,15 +10,20 @@ class TicketController extends CI_Controller
         $this->load->model('CommonConnectionModel');
         $this->load->model('ModuleModel');
         $this->load->model('ImageUpload');// @maulik@25-11-2024 - ## raise ticket ui changes
+        $this->load->model('ServiceTicketModel');
+        $this->load->model('v3/BotModel');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
         }
+
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->user_name = $this->session->userdata("is_user_logged_in")['USER_NAME']; //@maulik@30102024 - ## raise ticket new changes
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+
+        // echo $this->user_id.'  -  '.$this->Authorization;exit;
     }
 
     // public function ticket(){
@@ -34,17 +39,10 @@ class TicketController extends CI_Controller
 
         $data['user_list'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username,user_role",array('deleted_at'=>'0000-00-00 00:00:00','user_status'=> 0 , 'user_role NOT IN (1,2)' => NULL));
 
-        // echo $this->db->last_query();
-        // echo '<pre>';print_r($data['user_list']);exit;
-
-        // module list #vipin@18Jan2023 // @maulik@20/12/2024 - ## commented
-        // $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
-        // $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-
         // @maulik@30102024 - ## raise ticket new changes
         $data['username'] = $this->user_name;
 
-        // echo '<pre>';print_r($data['ticket_list']);exit;
+        $data['severity_category'] = $this->ServiceTicketModel->getSeverityCategoryList();
         $this->load->view('raise_ticket/add_service_ticket', $data);
     }
 
@@ -67,8 +65,11 @@ class TicketController extends CI_Controller
         $insert_data['service_subject'] = $this->input->post('subject');
         $insert_data['service_remark'] = $this->input->post('description');
         $insert_data['contact_number'] = $this->input->post('contact_number');
-        $insert_data['service_severity'] = $this->input->post('severity');
-        $insert_data['service_category'] = $this->input->post('category');
+        // $insert_data['service_severity'] = $this->input->post('severity');
+        // $insert_data['service_category'] = $this->input->post('category');
+        $insert_data['insert_type'] = 'web';
+        // $insert_data['severity_id'] = $this->input->post('severity_id');
+        $insert_data['category_id'] = $this->input->post('category_id');
 
         if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
             $this->session->set_flashdata('error', 'Please fill all required fields.');
@@ -157,70 +158,6 @@ class TicketController extends CI_Controller
         // print_r($api_response);
     }
 
-
-    // public function add(){
-    //     $insert_data['user_id'] = $this->user_id;
-    //     $insert_data['ticket_name'] = $this->input->post('name');
-    //     $insert_data['ticket_contact_number'] = $this->input->post('contact_number');
-    //     $insert_data['ticket_name'] = $this->input->post('name');
-    //     $insert_data['ticket_email_id'] = $this->input->post('email_id');
-    //     $insert_data['ticket_description'] = $this->input->post('description');
-    //     $insert_data['created_at'] = CURRENT_DATETIME;
-    //     if(empty($insert_data['ticket_name']) || empty($insert_data['ticket_contact_number']) || empty($insert_data['ticket_description'])){
-    //         $this->session->set_flashdata('error', 'Please fill all required fields.');
-    //         redirect('admin/raise/ticket');die();
-    //         exit;
-    //     }
-
-    //     $is_inserted = $this->db->insert('tickets',$insert_data);
-
-    //     $last_id = $this->db->insert_id();
-    //     $update_data['ticket_number'] = 'T'.str_pad($last_id,6,"0",STR_PAD_LEFT);
-    //     $image_attach = null;
-    //     if(isset($_FILES['imageFile']) && $_FILES['imageFile'] !='' && $_FILES['imageFile']['name'] !=''){
-    //         //vipin@19062023
-    //         $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['imageFile']['name'],'image');
-    //         if($valid_img){
-    //             $upload_path = 'uploads/tickets/';
-    //             if (!file_exists($upload_path)) {
-    //                 mkdir($upload_path, 0777, true);
-    //             }
-    //             $this->load->model("ImageUpload");
-    //             $update_data['ticket_image'] = $this->ImageUpload->file_upload($upload_path,'imageFile');
-    //             $image_attach = site_url().'uploads/tickets/'.$update_data['ticket_image'];
-    //             $new_image_attach = 'uploads/tickets/'.$update_data['ticket_image'];
-    //         } 
-    //     }
-    //     $this->db->update('tickets',$update_data,array('ticket_id' => $last_id));
-    //     if($is_inserted){
-    //         $subject = 'Regarding Raised ticket ('.$update_data['ticket_number'].')';
-    //         $message = "Hi,<br> <br>The following information is given below in respect of the ticket raised :<br><br>Name : ".$this->input->post('name')."<br>Contact Number : ".$this->input->post('contact_number')."<br>Email Id : ".$this->input->post('email_id')."<br>Description : ".$this->input->post('description')."<br><br>Kindly do the needful.<br><br>Thanks & Regards";
-    //         $email = 'support@designx.in';
-
-
-    //         $res = $this->EmailModel->newSendEmail($email,$subject,$message,null,$new_image_attach);
-    //         if($res){
-
-    //             $msg = 'Hello '.$this->input->post('name').',<br><br>Thank you for reaching out to us. We are working on your issue ('.$update_data['ticket_number'].') and will get back to you soon. Please let us know if you have any more questions. We will be happy to help. <br><br>Thanks,<br>Team Designx';
-    //             $email_to = $this->input->post('email_id');
-    //             if(!empty($email_to)){
-
-    //                 //$this->EmailModel->sendEmail($email_to,null,$subject,$msg,null,null,null);
-    //                 //$this->EmailModel->newSendEmail($email_to,$subject,$msg); 
-    //                 $this->EmailModel->newSendEmail($email_to,$subject,$msg);
-    //             }
-    //             $this->session->set_flashdata('success', 'Query Raised Successfully.');
-    //         }else{
-    //             $this->session->set_flashdata('success', 'Query Raised Successfully.But there is some problem in sending mail');
-    //         }
-    //     }
-    //     else
-    //     {
-    //         $this->session->set_flashdata('error', 'Something went wrong.Please try again!!!');
-    //     }
-    //     redirect('admin/raise/ticket');die();
-
-    // }
     // @maulik@15102024 - ##new api for service ticket escalation
     public function serviceTicketEscalation($ticket_id)
     {
@@ -253,6 +190,15 @@ class TicketController extends CI_Controller
         $issue_related_to = $this->input->post("issue_related_to");
         $closure_remark = $this->input->post("closure_remark");
 
+         // Validation: Ensure we have a ticket ID and a reason
+        if (empty($ticket_id)) {
+            $this->session->set_flashdata('error', 'Ticket ID is required.');
+            redirect('admin/raise/ticket');
+            die();
+        }
+
+        $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
         // echo '<pre>';print_r($_FILES['closure_attachment']);exit;
         $closure_attachment = null;
         if (isset($_FILES['closure_attachment']) && $_FILES['closure_attachment']['tmp_name']) {
@@ -273,6 +219,29 @@ class TicketController extends CI_Controller
         );
         
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Closed",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
+        $service_ticket_history_id = $this->SitefunctionIot->get_data_by_id("service_ticket_history","tickets_id",$ticket_id,"id",array("ticket_status"=>1),"id","DESC","","row")->id ?? 0;
+
+        if($service_ticket_history_id){
+            $update_history_data = array(
+                "issue_related_to" => $issue_related_to ?? '',
+                "close_description" => $closure_remark ?? '',
+                "close_images" => $closure_attachment ?? null,
+                "ticket_status" => 2, // 1 as reopen, 2 as closed
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->SitefunctionIot->updateData("service_ticket_history","id",$service_ticket_history_id,$update_history_data);
+        }
+
         $this->session->set_flashdata('success', "Ticket Closed Successfully");
         redirect('admin/raise/ticket');
         
@@ -303,7 +272,7 @@ class TicketController extends CI_Controller
         }
 
         // Call API for paginated data
-        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) ."&filter_status=".$filter_status."&fromdate=".$fromdate."&todate=".$todate;
+        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) ."&filter_status=".$filter_status."&fromdate=".$fromdate."&todate=".$todate."&platform_type=1";
         $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         // echo "<pre>"; print_r($apiResponse);exit;
         if($apiResponse){
@@ -335,8 +304,19 @@ class TicketController extends CI_Controller
     public function updteticketStatus(){
         $ticket_id = $this->input->get("ticket_id");
         if($ticket_id){
+            
+            $ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
             $update_data = array("status" => 3,"updated_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+            $botdataarg = array(
+                "ticket_id" => $ticket_id,
+                "service_ticket_no" => $ticket_details->service_ticket_no,
+                "created_at" => CURRENT_DATETIME,
+                "ticket_status" => "Acknowledged",
+                "url" => site_url()
+            );
+            $this->BotModel->raisedTicketBot($botdataarg);
             // $this->session->set_flashdata('success', "Ticket Acknowledgment Successfully");
             $this->session->set_flashdata('success', "Ticket Acknowledged Successfully");
             // Send a success signal back to AJAX
@@ -369,6 +349,8 @@ class TicketController extends CI_Controller
             redirect('admin/raise/ticket');
         }
 
+        $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
         $update_data = array(
             'rating'    => $rating ?? 0,
             'feedback_description'  => $feedback ?? "",
@@ -377,6 +359,16 @@ class TicketController extends CI_Controller
         );
 
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "feedback_given",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
         $this->session->set_flashdata('success', 'Thank you for your feedback!');
         redirect('admin/raise/ticket');
     }
@@ -401,6 +393,7 @@ class TicketController extends CI_Controller
             die();
         }
 
+        $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
         // 2. Process Images using your custom logic
         $service_images = [];
         
@@ -446,6 +439,29 @@ class TicketController extends CI_Controller
         ];
 
         $this->Sitefunction->updateData("service_tickets", 'id', $ticket_id ,$update_data);
+        
+
+        $reopen_data = [
+            'tickets_id' => $ticket_id,
+            'reopen_description' => $description,
+            'reopen_images' => $service_images_text,
+            'ticket_status' => 1, // 1 as reopen, 2 as closed
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ];
+
+        $last_insert_id = $this->SitefunctionIot->insertData("service_ticket_history", $reopen_data);
+
+        $botdataarg = array(
+            "id" => $last_insert_id,
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "Reopened",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
+
         $this->sendReopenMail($ticket_id,$service_images_text);
         $this->session->set_flashdata('success', 'Ticket has been re-opened successfully.');
         redirect('admin/raise/ticket');
@@ -578,10 +594,19 @@ class TicketController extends CI_Controller
 
         $email = $users_data->email;
         // $cc = 'support@dfos.ai';
-        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
+        $cc = ['support@dfos.ai'];
+        // 'shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai', //@Nilesh@25062026
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"cc"=>$cc); 
         //"attachment"=>$attachment,
         $this->EmailModel->sendMailNew($arg_mail);
     }
     // @end@nilesh
+
+    // @Nilesh@22052026##service ticket history details view
+    public function serviceTicketHistory($ticket_id){
+        $ticket_history = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
+        $data['ticket_history'] = $ticket_history;
+        $data['service_ticket_data'] = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
+        $this->load->view('raise_ticket/service_ticket_history_view', $data);
+    }
 }

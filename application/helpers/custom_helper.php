@@ -328,6 +328,35 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
         return $flag;
     }
 }
+
+if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Centralize workspace/module condition
+    function canShowWorkspaceReassignUsersAction($moduleId)
+    {
+        $isWorkspaceRequest = (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI']) &&
+            $_SERVER['HTTP_HOST'] == 'web.dfos.co' &&
+            strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
+        );
+
+        return $isWorkspaceRequest && (int)$moduleId === 2060;
+    }
+}
+
+if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Shared unauthorized handler
+    function unauthorized_access($message = 'Unauthorized Access')
+    {
+        $CI = &get_instance();
+        $data = [
+            'message' => $message,
+            'back_url' => !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : site_url(),
+            'illustration' => site_url('assets/login/media/unauthorized_access.avif')
+        ];
+
+        $CI->output->set_status_header(403);
+        echo $CI->load->view('errors/html/unauthorized_access', $data, true);
+        exit;
+    }
+}
 //@kiran@29012026#headernamechangephpfpm - Improvement - Headers parameter name to be changed for PHP FPM - Admin & API
 if(!function_exists('getHeaderDataByName')) {
     function getHeaderDataByName($name) {
@@ -352,3 +381,118 @@ if(!function_exists('getHeaderDataByName')) {
     }
 }
 //end@kiran@29012026#headernamechange
+
+if (!function_exists('activity_process_cate_tone')) {
+    /**
+     * Classify process categorization color as pass (green) or fail (red) for UI tinting.
+     */
+    function activity_process_cate_tone($color)
+    {
+        $color = trim((string) $color);
+        if ($color === '') {
+            return '';
+        }
+
+        if ($color[0] === '#') {
+            $color = substr($color, 1);
+        }
+        if (strlen($color) === 3) {
+            $color = $color[0] . $color[0] . $color[1] . $color[1] . $color[2] . $color[2];
+        }
+        if (strlen($color) !== 6 || !ctype_xdigit($color)) {
+            return '';
+        }
+
+        $r = hexdec(substr($color, 0, 2)) / 255;
+        $g = hexdec(substr($color, 2, 2)) / 255;
+        $b = hexdec(substr($color, 4, 2)) / 255;
+
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $delta = $max - $min;
+
+        if ($delta < 0.08) {
+            return '';
+        }
+
+        if ($max == $r) {
+            $hue = 60 * fmod((($g - $b) / $delta), 6);
+        } elseif ($max == $g) {
+            $hue = 60 * ((($b - $r) / $delta) + 2);
+        } else {
+            $hue = 60 * ((($r - $g) / $delta) + 4);
+        }
+        if ($hue < 0) {
+            $hue += 360;
+        }
+
+        if ($hue >= 75 && $hue <= 165) {
+            return 'pass';
+        }
+        if ($hue <= 45 || $hue >= 330) {
+            return 'fail';
+        }
+        if ($hue >= 46 && $hue <= 74) {
+            return 'fail';
+        }
+
+        return '';
+    }
+}
+
+//start@mitesh@17062026#AuditEditLoadPreviousAnswers - Shared helper: build activity Edit URL using same section-wise routing as formviaform_mainform_new.php so audit edit opens correct screen and loads previous answers
+if (!function_exists('activity_audit_edit_url')) {
+    /**
+     * Build audit-edit URL using the same section-wise routing as formviaform_mainform_new.php.
+     */
+    function activity_audit_edit_url($data, $extraQuery = '')
+    {
+        $formId = $data->fvf_main_form_id;
+        $auditId = $data->fvf_main_audit_id;
+        $formUniqueNumber = !empty($data->form_unique_number) ? $data->form_unique_number : '';
+
+        $url = site_url() . 'admin/web/formviaform/main/formfields/' . $formId; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Default URL when form is not section-wise (e.g. Validation API)
+        if ($formUniqueNumber) {
+            $url .= '?form_unique_number=' . $formUniqueNumber; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Preserve barcode/deep-link context on Edit
+        }
+
+        if (!empty($data->is_section_wise_audit)) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Apply formlist section-wise conditions only when section-wise audit is enabled
+            if ($data->is_section_wise_audit == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Section-wise + section list shown: open section list for existing audit
+                $url = site_url() . 'admin/web/formviaform/main/section/' . $formId . '?fvf_main_audit_id=' . $auditId;
+                if ($formUniqueNumber) {
+                    $url .= '&form_unique_number=' . $formUniqueNumber;
+                }
+                if ($auditId) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Existing audit: use draft section list (same as formlist when fvf_main_audit_id is set)
+                    $url = site_url() . 'admin/web/formviaform/main/draft/section/list/' . $formId . '/' . $auditId;
+                    if ($formUniqueNumber) {
+                        $url .= '?form_unique_number=' . $formUniqueNumber;
+                    }
+                }
+            } else if ($data->is_section_wise_audit == 0 && $data->is_section_show == 1) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Mirror formlist branch: section screen without section-wise flag
+                $url = site_url() . 'admin/web/formviaform/main/section/' . $formId;
+                if ($formUniqueNumber) {
+                    $url .= '?form_unique_number=' . $formUniqueNumber;
+                }
+            } else if ($data->is_section_wise_audit == 0 && $data->is_section_show == 0) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Mirror formlist branch: formfields with section id only
+                $url = site_url() . 'admin/web/formviaform/main/formfields/' . $formId . '?fvf_section_id=' . $data->fvf_section_id;
+                if ($formUniqueNumber) {
+                    $url .= '&form_unique_number=' . $formUniqueNumber;
+                }
+            }
+        }
+
+        $url .= (strpos($url, '?') !== false) ? '&is_audit_edit=1' : '?is_audit_edit=1'; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Flag edit mode so form loads saved answers instead of blank form
+
+        $auditIdInPath = $auditId && strpos($url, 'draft/section/list/' . $formId . '/' . $auditId) !== false;
+        if ($auditId && !$auditIdInPath && strpos($url, 'fvf_main_audit_id=') === false) { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Append audit id when URL does not already include it (required to load previous answers)
+            $url .= '&fvf_main_audit_id=' . $auditId;
+        }
+
+        if ($extraQuery !== '') { //@mitesh@17062026#AuditEditLoadPreviousAnswers - Optional extra params (e.g. view=tabular on table activity list)
+            $url .= '&' . ltrim($extraQuery, '&');
+        }
+
+        return $url;
+    }
+}
+//end@mitesh@17062026#AuditEditLoadPreviousAnswers

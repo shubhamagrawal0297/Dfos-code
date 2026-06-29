@@ -426,7 +426,8 @@ Class Form_task_model extends CI_Model {
                 $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
             endif;
             if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
-                $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false); 
+                //$this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false); //@mitesh@21052026#SecondaryFormFilterIssue
+                $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND (FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) > 0) AND answer like '%{$filter_json_ex->main_answer}%'", false); //@mitesh@21052026#SecondaryFormFilterIssue - Added FIND_IN_SET condition to handle multiple fields
             endif;
             if (isset($filter_json_ex->auditor_name) && $filter_json_ex->auditor_name) :
                 $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
@@ -1214,6 +1215,7 @@ Class Form_task_model extends CI_Model {
         $this->db->join("form_via_form_main_audits a", "a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.fvf_main_form_id = sf.fvf_main_form_id AND a.deleted_at = 0 AND (a.enable_audit_resubmission = 0 OR a.enable_audit_resubmission IS NULL) AND a.fvf_main_audit_id = (SELECT MAX(fvf_main_audit_id) FROM form_via_form_main_audits WHERE linked_mainaudit_id = {$arg->fvf_main_audit_id} AND fvf_main_form_id = sf.fvf_main_form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)", 'LEFT'); //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id
         //end@kiran@15102025
         $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
+        $this->db->where("sf.open_url_status",0); //@mitesh@08062026 - Hide secondary form if open url status is 1
 
         //code commented //@kiran@30072024#ncsecondaryclosure
         //$this->db->like('sf.assigned_users', $arg->user_id, 'both');
@@ -1451,7 +1453,7 @@ Class Form_task_model extends CI_Model {
         $fvf_main_form_id = $arg['fvf_main_form_id'];
         $fvf_main_audit_id = $arg['fvf_main_audit_id'];
         
-        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name,fvf.is_section_show,fvf.is_section_wise_audit, adt.is_draft_save, adt.fvf_main_audit_id')
+        $this->db->select('st.form_id,fvf.fvf_main_form_name as form_name,fvf.is_section_show,fvf.is_section_wise_audit,fvf.open_url_status, adt.is_draft_save, adt.fvf_main_audit_id')
              ->from('form_via_form_ifblock_status st')
              //->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id', 'LEFT') //@kiran@20012026#sectionwiseusersecondaryform - line commented 
              ->join('form_via_form_main_audits adt', 'adt.linked_mainaudit_id = st.audit_id AND adt.fvf_main_form_id = st.form_id AND adt.deleted_at = 0 AND (adt.enable_audit_resubmission = 0 OR adt.enable_audit_resubmission IS NULL) AND adt.fvf_main_audit_id = (SELECT MAX(fvf_main_audit_id) FROM form_via_form_main_audits WHERE linked_mainaudit_id = st.audit_id AND fvf_main_form_id = st.form_id AND deleted_at = 0 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1)', 'LEFT') //@kiran@20012026#sectionwiseusersecondaryform - added condition for adt.fvf_main_audit_id

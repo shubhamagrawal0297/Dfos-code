@@ -2834,11 +2834,8 @@ $route['api/v1/material/materialRequirement'] = 'api/v1/MaterialSKUController/ma
 //Schedule New api
 $route['api/v2/formviaform/schedule/list/new'] = "api/v2/FormViaFormScheduleControllerApi/scheduleListNew";
 
-
-
 //Form via via mould 
 $route['microservice/formviaform/testing'] = "microservice/FormViaFormModulePlanningController/transposeDetailsForMouldDataPlanning";
-
 
 /*Rework type total record report*/
 $route['admin/formviaform/report/material-rework-total-report'] = 'admin/form_via_form/FormViaFormReportController/materialReworkTotalReport';
@@ -4007,6 +4004,8 @@ $route['go/(:num)'] = "admin/form_via_form/webaudit/FormViaFormWebOpenUrlNewCont
 $route['admin/module/resource/order/preview/(:num)'] = 'admin/module/ModuleController/resourceOrderPreview/$1';
 //@Nilesh@20032026#secondaryFormListView
 $route['admin/formviaform/secondary/form/list/(:num)'] = 'admin/form_via_form/FormViaFormGuiNewController/secondaryFormList/$1';
+//@mitesh@26052026#secondaryFormStatusUpdate
+$route['admin/formviaform/secondary/form/status'] = 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction';
 // @Nilesh@31032026##raised-ticket-get-data-api
 $route['api/v2/service/ticket/data'] = 'api/v2/ServiceTicketApiController/serviceTicketsData';
 // @Nilesh@30032026#service ticket feedback store
@@ -4019,9 +4018,47 @@ $route['admin/web/formviaform/main/form/preview-all'] = 'admin/form_via_form/web
 //@Nilesh@27042026#analytics api for hero & minda
 $route['api/v4/process/module/submission/data'] = "api/v4/OpenApiController/processSubmissionData";
 $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlanningData";
+
 // end@nilesh
 
 //@mitesh@20052026#QuestionScreenNewUICompulsory
 $route['admin/formviaform/main/field/section-details/(:num)/(:num)'] = 'admin/form_via_form/v3/FormQuestionCreateController/create_question/$1/$2';
-?>
 
+//@bhavesh@14052026 - SJOT user forcefully login based on token
+$route['api/v1/external-url-login-verify'] = 'api/v1/UserController/externalUrlLoginVerify';
+//end@bhavesh
+
+// @Nilesh@28042026##-service ticket api list,acknowledgement,closure,feedback,reopen,severity,category,user list
+$route['api/v2/service/ticket/user/list'] = 'api/v2/ServiceTicketApiController/serviceTicketUsers';
+$route['api/v2/service/ticket/severity/list'] = 'api/v2/ServiceTicketApiController/serviceSeverity';
+$route['api/v2/service/ticket/severity/category/list'] = 'api/v2/ServiceTicketApiController/serviceSeverityCategory';
+$route['api/v2/service/ticket/acknowledgement'] = 'api/v2/ServiceTicketApiController/serviceTicketAcknowledgement';
+$route['api/v2/service/ticket/closure'] = 'api/v2/ServiceTicketApiController/serviceTicketClosure';
+$route['api/v2/service/ticket/feedback/share'] = 'api/v2/ServiceTicketApiController/serviceTicketFeedback';
+$route['api/v2/service/ticket/reopen'] = 'api/v2/ServiceTicketApiController/serviceTicketReopen';
+// end
+// @mitesh@08052026#AuditScreenSettings
+$route['admin/save-checksheet-setting'] = "admin/form_via_form/FormViaFormGuiController/checksheetSettingStore";
+//end@mitesh@08052026#AuditScreenSettings
+// @Nilesh@22052026##-service ticket history data view 
+$route['admin/service/ticket/history/view/(:num)'] = 'admin/TicketController/serviceTicketHistory/$1';
+// end
+//@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+$route['admin/formviaform/get-forms/(:num)'] = 'admin/form_via_form/FormViaFormReportController/getFormsForChangeUser/$1';
+$route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaFormReportController/assignUser';
+//end@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+// @Nilesh@28052026##machine Production data API
+$route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProductionData';
+// end
+// @Nilesh@01062026## - question date type option update
+$route['admin/formviaform/option/question/date-option/update'] = "admin/form_via_form/FormViaFormMainQuestionOptionController/updateDateOption";
+// @Nilesh@02062026##-service ticket get api for bot
+$route['api/v4/service/ticket/get'] = "api/v4/OpenApiController/getServiceTicketDataForBot";
+// @Nilesh@04062026## - picl production data report
+$route['admin/production/data/report'] = 'admin/things_connect/ThingsConnectReportController/productionDataReport';
+$route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionDataReportFilter';
+// end
+// @Nilesh@11062026##- service ticket history data get 
+$route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController/serviceTicketHistory';
+// end
+?>

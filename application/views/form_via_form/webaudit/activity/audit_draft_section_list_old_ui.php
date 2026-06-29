@@ -41,6 +41,62 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 	.image-preview-a{
 		text-decoration: none!important;
 	}
+	
+	/* @Nilesh@18052026##section NA button css  */
+	.section_na_btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 34px;
+		padding: 6px 14px;
+		border: 1px solid #f7dddd !important;
+		border-radius: 8px;
+		background: #f7dddd !important;
+		color: #ce2a2a !important;
+		font-weight: 700;
+		line-height: 1.2;
+		text-decoration: none !important;
+		white-space: nowrap;
+		margin-top: -5px;
+	}
+
+	.section_na_btn:hover,
+	.section_na_btn:focus {
+		background: #f7dddd !important;
+		color: #ce2a2a !important;
+		text-decoration: none !important;
+	}
+
+	.section_na_btn .section_na_check {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #ce2a2a;
+		color: #fff;
+		font-size: 13px;
+		line-height: 1;
+	}
+
+	.repeat_section_btn {
+		border-color: #eef0f3 !important;
+		background: #eef0f3 !important;
+		color: #4b5563 !important;
+	}
+
+	.repeat_section_btn:hover,
+	.repeat_section_btn:focus {
+		background: #eef0f3 !important;
+		color: #4b5563 !important;
+	}
+
+	.repeat_section_btn .section_na_check {
+		background: #4b5563;
+	}
+	/* end@Nilesh@18052026 */
 </style>
 <!-- <div class="m-content" style="height: 650px;overflow-y: scroll;"> -->
 <!-- 10062025@uditprajapati scroll issue resolve -->
@@ -159,8 +215,8 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 				data-showalert="<?=$showAlert?>"
 				data-alert-message="<?=$alertMessage?>"
 				 >
-					<div class="AuditView <?=$value->section_audit_status;?>">
-						<strong style="font-size: 16px;">
+					<div class="AuditView <?=$value->section_audit_status;?>" style="display:flex;align-items:center;">
+						<strong style="font-size: 16px;flex:1;">
 							<?php
 							if($value->section_image)
 							{
@@ -172,6 +228,20 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							<?=$value->fvf_section_name;?>
 						</strong>
 
+						<?php if (!empty($is_sectionwise_score_detail) && !empty($value->section_score_display)) { ?>
+							<span style="font-size:14px;font-weight:600;color:#45464E;margin-right:16px;white-space:nowrap;"><?= htmlspecialchars($value->section_score_display, ENT_QUOTES, 'UTF-8'); ?></span>
+						<?php } ?>
+
+						<!-- @Nilesh@15052026##show na button section wise if all questions are marked as N/A -->
+						<?php
+						if($value->is_na_all_question == 1 && $value->is_section_na == 1 && $value->section_audit_status != 'Completed' && $value->section_audit_status != 'Submitted' && $value->section_audit_status_new != 2) 
+						{ ?>
+							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
+
+						<?php }	
+						?>
+						<!-- @end -->
+
 						<?php
 						//@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
 						if($value->is_repeat_section && $value->section_audit_status_new==2 && !$allowEditAudit)
@@ -182,12 +252,15 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							$linked_mainaudit_id = $value->linked_mainaudit_id??0; 
 							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url); //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection --  added repeat_section=1
 							?>
-							<a href="<?=$repeatSecitonUrl?>" class="float-right" style="color: #5e5959ff;text-decoration: none;"><i class="fa fa-plus" style="margin-right: 5px;font-size: 12px;font-weight: bold;"></i><?=$repeatLabel?></a>
+							<a href="<?=$repeatSecitonUrl?>" class="btn btn-sm section_na_btn repeat_section_btn float-right mr-2"><span class="section_na_check"><i class="fa fa-plus"></i></span><?=$repeatLabel?></a>
 							<?php
 						}
 						?>
+						
 					</div>
 				</a>
+						
+
 			<?php
 				}
 			?>

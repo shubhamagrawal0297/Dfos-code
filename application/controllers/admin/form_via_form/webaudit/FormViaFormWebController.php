@@ -362,6 +362,7 @@ class FormViaFormWebController extends CI_Controller
         $data['fvf_schedule_id'] = $fvf_schedule_id;
         //vipin@11Apr2024
         $data['redirect'] = $redirect;
+        // echo "<pre>";print_r($data['sectionlist']);die;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_section', $data);
     }
 
@@ -661,7 +662,8 @@ class FormViaFormWebController extends CI_Controller
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
         }
         return $labelData;
@@ -1742,6 +1744,8 @@ class FormViaFormWebController extends CI_Controller
     {
         $date = $this->input->post('date');
 
+        $is_open_url = $this->input->get("is_open_url");
+
         if ($_FILES['answer_image']['name'] != '') {
             $audit_image = '';
             if ($_FILES['answer_image'] && $_FILES['answer_image'] != '') {
@@ -1751,7 +1755,7 @@ class FormViaFormWebController extends CI_Controller
             }
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
-            $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date);
+            $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date, "is_open_url" => $is_open_url);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
 
             if ($api_response) {
@@ -1793,9 +1797,15 @@ class FormViaFormWebController extends CI_Controller
                 $answer_attachment = curl_file_create($tmpfile, $_FILES['answer_attachment']['type'], $filename);
             }
             $url = site_url() . "api/v2/formviaform/tempfile/upload";
-            $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment);
+            $is_open_url = $this->input->get("is_open_url");
+            $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment, "is_open_url" => $is_open_url);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
-            $api_response->csrf_token = $this->security->get_csrf_hash();
+            if($api_response){
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            }else{
+                $api_response = (object) array();
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            }
             print_r(json_encode($api_response));
             die();
         }
@@ -1986,6 +1996,8 @@ class FormViaFormWebController extends CI_Controller
         $date = $this->input->get("date");
         $searchValue = $this->input->get("searchValue");
         $offset = $this->input->get("offset");
+        $filter_status = $this->input->get("filter_status");
+        $filter_status = in_array((string) $filter_status, ['1', '2'], true) ? $filter_status : '1';
         $date = $date ? date("Y-m-d", strtotime($date)) : date("Y-m-d");
 
         /*//@kiran@080124-remove condition for date-filter issue
@@ -1993,7 +2005,7 @@ class FormViaFormWebController extends CI_Controller
             $date = date("Y-m-d");
         }*/
 
-        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&search_value=" . urlencode($searchValue) . "&offset=" . $offset;
+        $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&search_value=" . urlencode($searchValue) . "&offset=" . $offset . "&filter_status=" . $filter_status;
         $schedulelist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         print_r(json_encode($schedulelist));
     }

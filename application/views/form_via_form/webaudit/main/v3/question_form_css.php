@@ -138,6 +138,87 @@
         padding-top: 5px;
     }
 
+    .preview-section-counts {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .preview-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 92px;
+        padding: 7px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        line-height: 1.2;
+        font-weight: 500;
+        border: 1px solid transparent;
+    }
+
+    .preview-count-badge .count-label {
+        font-weight: 700;
+    }
+
+    .preview-count-badge .count-value {
+        color: #344054;
+        font-weight: 600;
+    }
+
+    .preview-count-rnc {
+        color: #0d6efd;
+        background: #e9f2ff;
+        border-color: #cfe2ff;
+    }
+
+    .preview-count-na {
+        color: #fd7e14;
+        background: #fff0e4;
+        border-color: #ffe0c7;
+    }
+
+    .preview-count-total {
+        color: #198754;
+        background: #e8f7ed;
+        border-color: #c9ebd6;
+        margin-left: auto;
+    }
+
+    .preview-tag-score-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 2px 0 14px 0;
+    }
+
+    .preview-tag-score-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border: 1px solid #e4e7ec;
+        color: #344054;
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    .preview-tag-score-item .tag-label {
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .preview-tag-score-item .tag-value {
+        font-weight: 600;
+        color: #101828;
+    }
+
     .question-flags-icons {
         margin-top: 10px;
         /* margin-left: 10px; */
@@ -532,6 +613,22 @@
         background: #d7d4d4ff !important;
         cursor: not-allowed !important;
     }
+    //@mitesh@15062026#MultiUserSecondaryForm - Styles for "Draft Saved By" note shown on read-only draft answers from another user
+    .draft-saved-by-note {
+        margin-top: 8px;
+        padding: 0 12px 4px;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    .draft-saved-by-note__label {
+        font-weight: 600;
+        color: #6B7280;
+    }
+    .draft-saved-by-note__name {
+        font-weight: 700;
+        color: #1E40AF;
+        margin-left: 4px;
+    }
     /* .question-div-disable input[type="radio"],
     .question-div-disable input[type="checkbox"] {
         accent-color: gray;
@@ -569,6 +666,14 @@
         margin-top: -4px;
         border: 1px solid #dadce1;
         margin-bottom: 4px;
+    }
+
+    /* @mitesh@02032026#SectionWiseNA */
+    .section_na_btn{
+        margin-right: 2px;
+        height: 26px;
+        float:inline-end;
+
     }
 
     /* @mitesh@09032026#CheckboxUiIssueFixing */

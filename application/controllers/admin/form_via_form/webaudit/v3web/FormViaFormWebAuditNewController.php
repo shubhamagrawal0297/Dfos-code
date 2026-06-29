@@ -456,6 +456,38 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_section', $data);
     }
 
+    /**
+     * @mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+     * Check ifblock status to verify logged in user is authorized to access this secondary form.
+     * Redirects to form list with an "Unauthorized Access" message when:
+     *  - No auditable ifblock status record is found, or
+     *  - ifblock_users has a comma separated user id list and the logged in user is not part of it.
+     */
+    private function checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url=false)
+    {
+        if($is_open_url){
+            return true;
+        }
+
+        $ifBlockStatus = $this->db->query(
+            "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1",
+            array($fvf_main_form_id, $linked_mainaudit_id)
+        )->row();
+
+        if (!$ifBlockStatus) {
+            $this->session->set_flashdata('error', 'Unauthorized Access');
+            redirect(site_url() . "admin/web/formviaform/main/formlist");
+        }
+
+        if (!empty($ifBlockStatus->ifblock_users)) {
+            $ifblock_users_arr = array_filter(array_map('trim', explode(',', $ifBlockStatus->ifblock_users)));
+            if (!in_array($this->user_id, $ifblock_users_arr)) {
+                $this->session->set_flashdata('error', 'Unauthorized Access');
+                redirect(site_url() . "admin/web/formviaform/main/formlist");
+            }
+        }
+    }
+
     public function mainFormFields($fvf_main_form_id)
     {
         $encode_url = '';
@@ -522,6 +554,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
+        // add linked_mainaudit_id for secondary form #vipin@15may2023
+        $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
+
         /*
         ** @mitesh@25092024 - $isLinkedMainFormIsClosureForm => To identify if linked main form is closure form
         ** Purpose :: if its value is true then after submission of secondary form it will be redirected from where it came
@@ -530,6 +565,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $isLinkedMainFormIsClosureForm = false;
         if ($mainFormlist->linked_main_form && $mainFormlist->is_secondary == 1) //@mitesh@25092025 - Get linked main form details if form is secondary form - To check if the main form is closure form or not
         {
+            //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
+            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url);
+            //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+
             $linkedMainFormDetails = $this->Sitefunction->fetchDataSingleRow(
                 "form_via_form_main_forms",
                 array(
@@ -583,6 +622,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         // end
 
+        // @Nilesh@15052026## Pass mark_na value in question list api to show NA marked questions in edit mode
+        $mark_na = $this->input->get('mark_na');
+        $data['is_mark_na'] = $mark_na ?? 0;
+        // @end@nilesh
+
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $fvf_main_field_id_repeatqn = $this->input->get("fvf_main_field_id");//@mitesh@16092025#FeatureAuditEdit
@@ -591,8 +635,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
-        // add linked_mainaudit_id for secondary form #vipin@15may2023
-        $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
+        
 
         //@kiran@13032026#secondaryformopenurl - Secondary form should also access via open url
         if (!empty($openData['linked_mainaudit_id'])) {
@@ -625,6 +668,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_audit_edit = $this->input->get('is_audit_edit'); //@Mitesh05052025#FeatureAuditEdit
         $is_audit_edit = $is_audit_edit ? 1 : 0; //@Mitesh05052025#FeatureAuditEdit
         $data['is_audit_edit'] = $is_audit_edit;//@Mitesh05052025#FeatureAuditEdit
+        //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: when audit edit has audit id, call questions API with draft flag so previous answers load into answer_object
+        $is_draft_audit_api = ($is_draft_audit || ($is_audit_edit && $fvf_main_audit_id)) ? 1 : 0;
 
         //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button
         $is_resubmit_icon = $this->input->get('is_resubmit_icon');
@@ -636,7 +681,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** @mitesh@10092025#PassAlarmIdInQuestionListAPI - Added alarm_id in question list api
         */
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit_api&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&is_audit_edit=$is_audit_edit"; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: pass is_draft_audit_api and is_audit_edit to questions API for loading saved answers on edit
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -702,7 +747,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
-        $data['show_save_as_draft'] = $is_open_url ? false : true; //@mitesh@24042027 - To hide show save as draft button on question list
+        $data['show_save_as_draft'] = $is_open_url ? false : $other_data->show_save_as_draft_button; //@mitesh@24042027 - To hide show save as draft button on question list
+        $data['show_cancel_button'] = $is_open_url ? false : $other_data->show_cancel_button; // @mitesh@08052026#AuditScreenSettings
         // if ($linked_mainaudit_id || $nc_id) {
         //     $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
         // } //@mitesh@06052026#SaveAsDraftInSecondaryForm - Code commented
@@ -722,7 +768,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         // start@Mitesh05052025#FeatureAuditEdit
-        $data['show_clear_btn'] = $is_open_url ? false : true;
+        $data['show_clear_btn'] = $is_open_url ? false : $other_data->show_clear_button; // @mitesh@08052026#AuditScreenSettings;
         if($is_audit_edit == 1)
         {
             $data['show_save_as_draft'] = false;//To Hide save as draft btn in case of audit edit
@@ -907,7 +953,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         //@mitesh@10042026#preview-all-sections
-        $showPreviewButton = true;
+        $showPreviewButton = $other_data->show_preview_button;
+        $data['submit_button_label'] = $other_data->submit_button_label;
+        $data['save_as_draft_button_label'] = $other_data->save_as_draft_button_label;
         
         if($fvf_main_audit_id)
         {
@@ -962,7 +1010,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
         }
         return $labelData;
@@ -1295,6 +1344,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_field_name = $this->input->post("fvf_main_field_name");
         $fvf_main_field_type = $this->input->post("fvf_main_field_type");
         $question_repeat_id = $this->input->post("question_repeat_id");//@mitesh@18092025#PassRepeatQuestionId
+        $is_question_disabled = $this->input->post("is_question_disabled");//@mitesh@15062026#MultiUserSecondaryForm - Receive disabled-question flag from form to preserve draft answer owner on submit
         $answer = $this->input->post("answer");
 
         $audit_temp_image = $this->input->post("audit_temp_image");
@@ -1430,6 +1480,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
+        if($linked_mainaudit_id)
+        {
+            //@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus - Check ifblock status to verify logged in user is authorized to access this secondary form
+            $this->checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url);
+            //end@mitesh@05062026#UnauthorizedAccessCheckFromIfBlockStatus
+        }
+        
         $form_answer_json = array();
 
         //@mitesh@27052025#ExternalAPI_Decode_Json
@@ -1462,6 +1519,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
                             "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
                             "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "is_question_disabled" => $is_question_disabled[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@15062026#MultiUserSecondaryForm - Pass disabled flag in answer JSON for section-wise submit API
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
                             "fvf_main_field_option_value" => isset($fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@01102025
                             "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
@@ -1901,9 +1959,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 } else {
                     //@mitesh@12062025#When user submit from draft then it should redirect to draft section list only
                     $responseRedirection = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id;
+                    if($linked_mainaudit_id)
+                    {
+                        $responseRedirection.= "?linked_mainaudit_id=".$linked_mainaudit_id;
+                    }
                     if($audit_view_type)
                     {
-                        $responseRedirection.= "?view=".$audit_view_type;
+                        $responseRedirection.= (strpos($responseRedirection, '?') !== false ? '&' : '?') . "view=".$audit_view_type;
                     }
                     if ($isAjaxCall) {
                         $errorMessage = "";
@@ -4213,6 +4275,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn";
             $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             $view = $this->load->view('form_via_form/webaudit/main/v3/preview_all_sections', ['apidata' => $apidata], true);
+            
         }
         else
         {

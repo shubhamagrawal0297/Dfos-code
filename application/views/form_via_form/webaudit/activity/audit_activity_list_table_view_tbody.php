@@ -2,15 +2,29 @@
 <?php if(!empty($activity_list)): ?>
     <?php foreach($activity_list as $data): ?>
         
-        <tr style='<?=($data->process_cate_auditcolor != ""? "background-color:$data->process_cate_auditcolor;":"")?>'>
-            <td>
+        <?php
+            $rowCustomClasses = [];
+            $rowCustomStyle = '';
+            if ($data->process_cate_auditcolor != '') {
+                $rowCustomClasses[] = 'row-custom-color';
+                $processCateTone = activity_process_cate_tone($data->process_cate_auditcolor);
+                if ($processCateTone === 'pass') {
+                    $rowCustomClasses[] = 'row-cate-pass';
+                } elseif ($processCateTone === 'fail') {
+                    $rowCustomClasses[] = 'row-cate-fail';
+                }
+                $rowCustomStyle = 'style="--row-accent-color:' . htmlspecialchars($data->process_cate_auditcolor, ENT_QUOTES, 'UTF-8') . ';"';
+            }
+        ?>
+        <tr class="<?=implode(' ', $rowCustomClasses)?>" <?=$rowCustomStyle?>>
+            <td class="td-form-name">
                 <?php
                 $statusClass = $data->process_cate_auditcolor == '' 
                     ? ($data->audit_workflow_status == '2' ? 'completed' : 'pending') 
                     : '';
                 ?>
-                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
-                    <b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b>
+                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" title="<?=htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8')?>">
+                    <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b></span>
                 </a>
             </td>
             <td>
@@ -19,30 +33,48 @@
             <td>
                 <?=(new DateTime($data->created_at))->format('d M Y \<\b\r\>\a\t h:i a')?>
             </td>
-            <td>
-                <a target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>"  onclick="event.stopPropagation()"><img src="<?=$data->auditQRcode;?>" width="50px">
-                </a>
-                <br>
-                <?php if(isset($dynamic_labels->proxy_date_list)): ?>
-                    <strong><?=$dynamic_labels->proxy_date_list?></strong> <?=$data->proxyDate?><br>
-                <?php endif; ?>
+            <td class="td-audit-details">
+                <div class="tbl-cell-stack">
+                    <?php if(!empty($data->auditQRcode)): ?>
+                        <a target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>" class="tbl-qr-link" onclick="event.stopPropagation()">
+                            <img src="<?=$data->auditQRcode;?>" width="50" height="50" alt="QR Code" class="tbl-qr-img" style="border-radius:4px;display:block;" onerror="this.parentElement.remove();">
+                        </a>
+                    <?php endif; ?>
+                    <div class="tbl-meta-stack">
+                        <?php if(isset($dynamic_labels->submission_duration_list)): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?=$dynamic_labels->submission_duration_list?></span>
+                                <span class="meta-value mono"><?=$data->audit_duration?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if(isset($dynamic_labels->submission_duration_list)): ?>
-                    <strong><?=$dynamic_labels->submission_duration_list?></strong> <?=$data->audit_duration?> <br>
-                <?php endif; ?>
+                        <?php if(isset($dynamic_labels->proxy_date_list)): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?=$dynamic_labels->proxy_date_list?></span>
+                                <span class="meta-value"><?=$data->proxyDate?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if(isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
-                    <br><strong><?=$dynamic_labels->tag_serial_id_list?></strong> <?=$data->tag_serial_id?>
-                <?php endif; ?>
+                        <?php if(isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?=$dynamic_labels->tag_serial_id_list?></span>
+                                <span class="meta-value"><?=$data->tag_serial_id?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if($data->resource_label && $data->resource_name): ?>
-                    <strong><?=$data->resource_label?></strong> <?=$data->resource_name?>
-                <?php endif; ?>
+                        <?php if($data->resource_label && $data->resource_name): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?=$data->resource_label?></span>
+                                <span class="meta-value"><?=$data->resource_name?></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </td>
-            <td>
+            <td class="td-submitted-by">
                 <?=$data->audited_by?>
             </td>
-            <td>
+            <td class="td-answer-col">
                 <!-- @mitesh@31032025 DisplayPrefixInBold-->
                 <?php if($data->answer_json ){
                     ?>
@@ -57,8 +89,10 @@
                                 if($ans->fvf_main_field_type != "MultipleImage")
                                 {  
                                 ?>
-                                    <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
-                                    <?=nl2br($ans->answer)?><br>
+                                    <div class="tbl-meta-item tbl-meta-item--answer">
+                                        <span class="meta-label"><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></span>
+                                        <span class="meta-value"><pre><?=nl2br($ans->answer)?></pre></span>
+                                    </div>
                                 <?php
                                 }
                               
@@ -70,10 +104,9 @@
                             {   //@mitesh@10062025#Activity_List_Image_Preview
                                 $images = explode(",",$ans->answer);
                                 ?>
-                                <p><b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b></p>
-                                <div style="display: flex; overflow-x: auto; max-width: 100%;" class="mb-2">
-                                    
-                                    <div style="display: flex; gap: 10px; padding-right: 10px;">
+                                <div class="tbl-meta-item tbl-meta-item--answer">
+                                    <span class="meta-label"><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></span>
+                                    <div class="tbl-image-row">
                                         <?php
                                         foreach($images as $img)
                                         {
@@ -104,8 +137,9 @@
                     ?>
                 <?php } ?>
             </td>
-            <td class="text-center">
-                <a title="View Details" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
+            <td class="text-center td-actions">
+                <div class="tbl-action-group">
+                <a title="<?=($activity_type == 2) ? 'Open Draft' : 'View Details'?>" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
                     <i class="fa fa-eye"></i>
                 </a>
                 <?php if($activity_type == 2): ?>
@@ -126,21 +160,21 @@
                     <?php endif; ?>
 
                     <?php if($data->enable_edit_auditing == 1): ?>
-                        <a title="Edit Audit" target="_blank" href="<?=site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1&view=tabular";?>" class="btn btn-sm btn-primary">
+                        <?php //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: use section-wise Edit URL (formlist rules) instead of always draft/section/list so previous answers load correctly ?>
+                        <a title="Edit Audit" target="_blank" href="<?=activity_audit_edit_url($data, 'view=tabular');?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-edit"></i>
                         </a>
                     <?php endif; ?>
                 <?php endif; ?>
+                </div>
             </td>
         </tr>
     <?php endforeach; ?>
 <?php else: ?>
     <tr>
         <td colspan="10">
-            <div class="col-md-12">
-                <div class="no-record-div">
-                    <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
-                </div> 
+            <div class="activity-empty-state no-record-div">
+                <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" alt="No records found" />
             </div>
         </td>
     </tr>

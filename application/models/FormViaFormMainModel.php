@@ -2574,6 +2574,51 @@ Class FormViaFormMainModel extends CI_Model
         return $res->row();
     }
 
+    //@mitesh@19062026#AuditEditChanges - Added for audit edit: returns next visible section after current fvf_section_id (by order_sequence). Unlike nextSectionIdApi(), does not skip sections that already have answers, because on edit all sections may be completed but user still needs to move to the next section
+    public function nextSectionIdAfterCurrentApi($arg){
+        if(empty($arg['fvf_main_form_id']) || empty($arg['user_id']) || empty($arg['fvf_section_id'])){
+            return false;
+        }
+
+        $currentSection = $this->db->select('fvf_section_id, order_sequence')
+            ->from('form_via_form_main_sections')
+            ->where('fvf_section_id', $arg['fvf_section_id'])
+            ->where('fvf_main_form_id', $arg['fvf_main_form_id'])
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if(!$currentSection){
+            return false;
+        }
+
+        $currentSort = ($currentSection->order_sequence == 0 || $currentSection->order_sequence === NULL)
+            ? (int) $currentSection->fvf_section_id
+            : (int) $currentSection->order_sequence;
+
+        $this->db->select('fvf_section_id,fvf_section_name,fvf_section_users');
+        $this->db->where('fvf_main_form_id', $arg['fvf_main_form_id']);
+        $this->db->where('is_hide_section', 0);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where("(fvf_section_users IS NULL OR fvf_section_users = '' OR find_in_set('".$arg['user_id']."',fvf_section_users))");
+        $this->db->where('(CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END) > '.$currentSort, NULL, FALSE);
+
+        if(isset($arg['enable_conditional_sections']) && $arg['enable_conditional_sections'] == 1 && !empty($arg['fvf_main_audit_id'])){
+            $this->db->where("fvf_section_id IN (SELECT section_id FROM form_via_form_audit_required_sections WHERE audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at IS NULL)");
+        }
+
+        $this->db->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END', 'ASC');
+        $this->db->limit(1, 0);
+        $res = $this->db->get('form_via_form_main_sections');
+
+        if(!$res->num_rows()){
+            return false;
+        }
+
+        return $res->row();
+    }
+
     /*@kiran@15-6-23 Maxrange and score show*/
     public function getFormMaxScore($arg){
         $form_id = $arg['form_id'];
@@ -2898,7 +2943,7 @@ Class FormViaFormMainModel extends CI_Model
     public function formViaFormNewGetMainGuiType($array_arg){
         //add edit_disable_option#vipin@19Dec2023
         // @maulik@27012025 ## is_allow_share_report
-        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary');
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report,is_secondary,show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label,is_audit_question_flag_count');//@mitesh@08052026#AuditScreenSettings - show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label columns added
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $array_arg['company_id']);
         $this->db->where("module_id", $array_arg['module_id']);
@@ -2918,7 +2963,7 @@ Class FormViaFormMainModel extends CI_Model
 
     public function formViaFormNewGetSecondaryFormDetails($array_arg){
         //@mitesh@06012026#SecondaryFormCheckSheetStyle
-        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary');
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary,show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label,is_audit_question_flag_count');//@mitesh@08052026#AuditScreenSettings - show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label columns added
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $array_arg['company_id']);
         $this->db->where("module_id", $array_arg['module_id']);

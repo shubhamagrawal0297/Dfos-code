@@ -4464,4 +4464,124 @@ class FormViaFormReportController extends CI_Controller
         $this->load->view('form_via_form/report/audit_qr_code_modal', $data);
     }
     // end@kiran
+
+    //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+    public function getFormsForChangeUser($auditId)
+    {
+        if(!canShowWorkspaceReassignUsersAction($this->module_id)) {
+            unauthorized_access();
+        }
+        $forms = $this->db->query("SELECT a.fvf_main_audit_id,a.user_id,a.module_id,a.fvf_main_form_id,a.linked_mainaudit_id, CONCAT(u.firstname, ' ', u.lastname) as audited_by,f.fvf_main_form_name,f.assigned_users FROM form_via_form_main_audits a 
+JOIN users u ON a.user_id = u.user_id 
+JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.deleted_at = '0000-00-00 00:00:00'")->result();
+        $data['forms'] = $forms;
+
+        $userIdsArray = [];
+        foreach ($forms as $val) {
+            if (!empty($val->assigned_users)) {
+                $userIdsArray = array_merge($userIdsArray, explode(',', $val->assigned_users));
+            }
+        }
+        $userIdsArray = array_unique(array_filter(array_map('trim', $userIdsArray)));
+
+        $users = [];
+        if (!empty($userIdsArray)) {
+            $userIdsStr = implode(',', $userIdsArray);
+            $users = $this->db->query("SELECT user_id, firstname, lastname FROM users WHERE user_id IN ($userIdsStr) AND deleted_at = '0000-00-00 00:00:00'")->result();
+        }
+        $data['users_lookup'] = array_map(function ($user) {
+            return [
+                'id' => (int) $user->user_id,
+                'name' => trim($user->firstname . ' ' . $user->lastname),
+            ];
+        }, $users);
+
+        $this->load->view('form_via_form/report/change_user_form', $data);
+    }
+
+    //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
+    public function assignUser()
+    {
+        if(!canShowWorkspaceReassignUsersAction($this->module_id)) {
+            unauthorized_access();
+        }
+        $selected_user = $this->input->post('selected_user');
+        $selected_audit_id = $this->input->post('audit_id');
+
+        if (!empty($selected_user) && !empty($selected_audit_id)) {
+            // Fetch forms associated with the selected audits
+            $this->db->select('a.fvf_main_audit_id, a.fvf_main_form_id, f.fvf_main_form_name, f.assigned_users');
+            $this->db->from('form_via_form_main_audits a');
+            $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
+            $this->db->where_in('a.fvf_main_audit_id', $selected_audit_id);
+            $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
+
+            $audits_forms = $this->db->get()->result();
+
+            $error_forms = [];
+            foreach ($audits_forms as $row) {
+                $assigned_users = $row->assigned_users ? explode(',', $row->assigned_users) : [];
+                if (!in_array($selected_user, $assigned_users)) {
+                    $error_forms[] = $row->fvf_main_form_name;
+                }
+            }
+
+            if (!empty($error_forms)) {
+                $error_forms = array_unique($error_forms);
+                $user_data = $this->db->select('firstname, lastname')->from('users')->where('user_id', $selected_user)->get()->row();
+                $user_name = $user_data ? $user_data->firstname . ' ' . $user_data->lastname : 'Selected user';
+
+                $this->session->set_flashdata('error', $user_name . ' is not assigned to the form: ' . implode(', ', $error_forms));
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            foreach ($audits_forms as $row) {
+                $audit_id = $row->fvf_main_audit_id;
+                $main_form_id = $row->fvf_main_form_id;
+
+                // Update form_via_form_main_audits
+                $this->db->where('fvf_main_audit_id', $audit_id);
+                $this->db->update('form_via_form_main_audits', ['user_id' => $selected_user]);
+
+                // Update form_via_form_main_audit_answers
+                $this->db->where('fvf_main_audit_id', $audit_id);
+                $this->db->update('form_via_form_main_audit_answers', ['user_id' => $selected_user]);
+
+                // Update form_via_form_main_opt_quest_audits
+                $answers = $this->db->select('fvf_main_ans_id')->where('fvf_main_audit_id', $audit_id)->get('form_via_form_main_audit_answers')->result_array();
+                if (!empty($answers)) {
+                    $ans_ids = array_column($answers, 'fvf_main_ans_id');
+                    if (!empty($ans_ids)) {
+                        $this->db->where_in('fvf_main_ans_id', $ans_ids);
+                        $this->db->update('form_via_form_main_opt_quest_audits', ['user_id' => $selected_user]);
+                    }
+                }
+
+                // Update fvf_combined
+                $this->db->where('audit_id', $audit_id);
+                $this->db->update('fvf_combined', ['user_id' => $selected_user]);
+
+                // Update form_via_form_ifblock_status (ifblock_users)
+                $ifblock_statuses = $this->db->where('audit_id', $audit_id)
+                                             ->where('ifblock_users IS NOT NULL', null, false)
+                                             ->get('form_via_form_ifblock_status')->result();
+                foreach ($ifblock_statuses as $status) {
+                    $users = explode(',', $status->ifblock_users);
+                    $users = array_map('trim', $users);
+                    if (!in_array($selected_user, $users)) {
+                        $users[] = $selected_user;
+                        $this->db->where('id', $status->id)->update('form_via_form_ifblock_status', ['ifblock_users' => implode(',', array_unique(array_filter($users)))]);
+                    }
+                }
+            }
+
+            $this->session->set_flashdata('success', 'User changed successfully.');
+        } else {
+            $this->session->set_flashdata('error', 'Please select a user and at least one record.');
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 }

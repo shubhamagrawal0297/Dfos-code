@@ -763,6 +763,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@16082024#processcategoryaudit - added linked_main_form
             $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form,module_id,enable_conditional_sections")[0] ?? "";
 
+            //@mitesh@22062026 - Audit edit section submit redirect fix: When is_audit_edit=1 with is_section_wise_audit=1 and is_section_show=0, treat is_section_show as 1 at runtime (DB unchanged) so next_section_id is not resolved on mainform submit and client redirects to section list instead of auto-opening the next section
+            if ($isAuditEditMode == 1 && $formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1) {
+                $formdata->is_section_show = 1;
+            }
+
             //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
             $moduleData = $this->FormViaFormMainModel->checkModuleStatusApi($formdata->module_id);
             if(!$moduleData){
@@ -934,7 +939,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $audit_data && 
                     $audit_data->is_draft_save == 0 &&
                     !$linked_mainaudit_id &&
-                    $section_repeat_id_repeatqn =='' //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
+                    $section_repeat_id_repeatqn =='' && //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
+                    !$last_section_repeat_id //@mitesh@09062026#RepeatSectionIssue - Skip "already submitted" check when last_section_repeat_id is passed for repeat section submission
                 ){
                     $status = "error";
                     $message = "This audit has already been submitted. You can check it in the activity screen.";
@@ -1144,7 +1150,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($fvf_main_audit_id && !empty($deleted_answer_ids)) {
                 $deleted_answer_ids_ar = is_array($deleted_answer_ids) ? $deleted_answer_ids : json_decode($deleted_answer_ids);
                 if(!empty($deleted_answer_ids_ar)) {
-                    $deleteAnswer = array('deleted_at' => CURRENT_DATETIME);
+                    $deleteAnswer = array(
+                        'deleted_at' => CURRENT_DATETIME,
+                        'deleted_by' => $decodedToken->user_id, //@mitesh@17062026#AuditAnswerDeletedBy
+                    );
                     $this->db->where_in('fvf_main_ans_id', $deleted_answer_ids_ar);
                     $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
                     $this->db->update('form_via_form_main_audit_answers', $deleteAnswer);
@@ -1270,6 +1279,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "location_latlong"=>$value->location_latlong,
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
                         );
+
+                        //@mitesh@15062026#MultiUserSecondaryForm - Skip user_id update for disabled draft answers so original draft saver remains unchanged
+                        if($value->is_question_disabled == 1):
+                            unset($insert_ar['user_id']);
+                        endif;
+                        //end@mitesh@15062026
 
                         if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
                             $array_op = array("fvf_main_field_id"=>$value->fvf_main_field_id,"field_answer"=>$value->answer);
@@ -1437,9 +1452,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             !$is_resubmit_icon &&
                             !empty($fvf_main_audit_id) &&
                             !$value->question_repeat_id && //@kiran@18092025#isrepeatquestion
-                            $formdata->is_section_show == 1 &&
                             !$value->repeat_question_index &&
-                            !empty($fvf_section_id)
+                            !empty($fvf_section_id) &&
+                            ($formdata->is_section_show == 1 || !empty($is_repeat_section)) //@mitesh@22062026#RepeatSectionDraftDuplicate - Repeat section linear flow (is_section_show=0) must resolve existing draft row before insert
                         ) {
                             $draftAnswerWhere = [
                                 "fvf_main_audit_id"   => $fvf_main_audit_id,
@@ -1494,6 +1509,14 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 $insertAnswersFlag = false;
                                 $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
+                                $this->softDeleteDuplicateAuditAnswers(
+                                    $fvf_main_audit_id,
+                                    $fvf_section_id,
+                                    $value->fvf_main_field_id,
+                                    $section_repeat_id,
+                                    $value->question_repeat_id ? $value->question_repeat_id : 0,
+                                    $audited_id->fvf_main_ans_id
+                                );
                             } 
                         // } //@mitesh-before_saveasdraft
                         }
@@ -1515,6 +1538,15 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 ];
                                 $this->response($error, 500);
                             endif;
+
+                            $this->softDeleteDuplicateAuditAnswers(
+                                $fvf_main_audit_id,
+                                $fvf_section_id,
+                                $value->fvf_main_field_id,
+                                $section_repeat_id,
+                                $value->question_repeat_id ? $value->question_repeat_id : 0,
+                                $audited_id
+                            );
                         }
                         //@mitesh-saveasdraft
 
@@ -1566,6 +1598,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$mainAuditID,$updateCateAudit);
             endif;
             //end@kiran
+
+            $next_section_id = null; //@mitesh@19062026#AuditEditChanges - Init next_section_id so conditional-section and audit-edit next-section logic share the same variable without undefined notices
 
             //@kiran@22012026#conditionalsectionopen - if enable_conditional_sections is 1 then check audited sections based on conditions like conditinal question option selection
             if($formdata->enable_conditional_sections == 1 && $fvf_section_id){
@@ -1621,15 +1655,33 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft); //@mitesh@25072024
 
                 /* If sectionlist show flag in not enabled and this form is marked as section wise audit then pass next section id*/
-                $next_section_id = $next_section_id ? $next_section_id : null;
+                //@mitesh@19062026#AuditEditChanges - For section-wise forms without section list: resolve next_section_id for API response (used by web/mobile to open the next section)
                 if(!$next_section_id && $formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
-                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? "", "enable_conditional_sections"=> $formdata->enable_conditional_sections)); //@kiran@22012026#conditionalsectionopen
-                    $next_section_id = $sectionData->fvf_section_id ?? "";
+                    $nextSectionArg = array(
+                        "fvf_main_form_id" => $fvf_main_form_id,
+                        "user_id" => $user_id,
+                        "fvf_main_audit_id" => $fvf_main_audit_id ?? "",
+                        "enable_conditional_sections" => $formdata->enable_conditional_sections
+                    );
+                    //@mitesh@19062026#AuditEditChanges - Existing flow: first user-assigned section that has no answers yet (works for new audit / in-progress save)
+                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi($nextSectionArg);
+                    $next_section_id = (is_object($sectionData) && !empty($sectionData->fvf_section_id)) ? $sectionData->fvf_section_id : "";
+
+                    //@mitesh@19062026#AuditEditChanges - Audit edit (isAuditEditMode=1): all sections may already have answers so nextSectionIdApi returns empty; fallback returns next section after current fvf_section_id in order_sequence so user can continue editing section-by-section
+                    if(!$next_section_id && $fvf_main_audit_id && $fvf_section_id && $isAuditEditMode == 1){
+                        $afterCurrentSection = $this->FormViaFormMainModel->nextSectionIdAfterCurrentApi(array_merge($nextSectionArg, array("fvf_section_id" => $fvf_section_id)));
+                        $next_section_id = (is_object($afterCurrentSection) && !empty($afterCurrentSection->fvf_section_id)) ? $afterCurrentSection->fvf_section_id : "";
+                    }
                 }
             }else{
                 $is_final_audited = 1;
             }
-            
+
+            if($next_section_id)
+            {
+                //@mitesh@19062026#AuditEditChanges - Keep audit in non-final state when a next section exists so client can redirect to the next section (especially audit edit where all sections were already answered)
+                $is_final_audited = 0;
+            }
             /*Generate QR*/
             $qrdata = array("fvf_main_audit_id"=>$fvf_main_audit_id,"type"=>"main_form_audit");
             $this->FormViaFormMainModel->generateAuditQr($qrdata);
@@ -1746,8 +1798,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $updateData = array(
                     "deleted_at" => CURRENT_DATETIME,
                 );
+                $updateAnswerData = array(
+                    "deleted_at" => CURRENT_DATETIME,
+                    "deleted_by" => $decodedToken->user_id, //@mitesh@17062026#AuditAnswerDeletedBy
+                );
                 $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
-                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$clone_reference_audit_id,$updateAnswerData);
             }
             //end@kiran@9062025
 
@@ -2202,6 +2258,24 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
 
-}
+    //@mitesh@22062026#RepeatSectionDraftDuplicate - Soft-delete stale active rows left when repeat-section submit inserted instead of updating draft (same audit/section/field/repeat index)
+    private function softDeleteDuplicateAuditAnswers($fvf_main_audit_id, $fvf_section_id, $fvf_main_field_id, $section_repeat_id, $question_repeat_id, $keep_fvf_main_ans_id)
+    {
+        if (!$fvf_main_audit_id || !$fvf_section_id || !$fvf_main_field_id || !$keep_fvf_main_ans_id) {
+            return;
+        }
 
-?>
+        $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
+        $this->db->where('fvf_section_id', $fvf_section_id);
+        $this->db->where('fvf_main_field_id', $fvf_main_field_id);
+        $this->db->where('section_repeat_id', $section_repeat_id ? $section_repeat_id : 0);
+        $this->db->where('question_repeat_id', $question_repeat_id ? $question_repeat_id : 0);
+        $this->db->where('fvf_main_ans_id !=', $keep_fvf_main_ans_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->update('form_via_form_main_audit_answers', [
+            'deleted_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+        ]);
+    }
+
+}

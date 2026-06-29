@@ -213,6 +213,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $linked_mainaudit_id = trim($this->input->get("linked_mainaudit_id")); // @maulik@15042025 - ##linked_mainaudit_id
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
+            $is_audit_edit = trim($this->input->get("is_audit_edit")); //@mitesh@17062026#AuditEditLoadPreviousAnswers - Added: read is_audit_edit from formfields URL so API knows edit mode
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
             $alarm_id = trim($this->input->get("alarm_id")); //@mitesh@10092025#PassAlarmIdInQuestionListAPI
 
@@ -236,7 +237,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
-            $isDraftClone = ($is_clone_icon || $is_draft_audit) ? 1 : 0;
+            $is_audit_edit = $is_audit_edit ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Normalize flag before answer lookup
+            $isDraftClone = ($is_clone_icon || $is_draft_audit || $is_audit_edit) ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: treat audit edit like clone/draft so answer_object is populated in section_data
             $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id_repeatqn);
             $sections = $this->getSections($argsn);
             if (empty($sections)):
@@ -420,9 +422,23 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
 
+                            //@mitesh@15062026#MultiUserSecondaryForm - Expose draft saver name in question API so web/mobile can show "Draft Saved By" when another user saved the draft
+                            $answerData->draft_saved_by = '';
+                            if (!empty($answerData->user_id)) {
+                                $draftSaver = $this->Sitefunction->fetchDataSingleRow(
+                                    'users',
+                                    ['user_id' => $answerData->user_id],
+                                    "CONCAT(firstname,' ',lastname) as draft_saved_by"
+                                );
+                                $answerData->draft_saved_by = ($draftSaver && !empty($draftSaver->draft_saved_by))
+                                    ? trim($draftSaver->draft_saved_by)
+                                    : '';
+                            }
+                            //end@mitesh@15062026
+
                             //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
                             $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
-                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id){
+                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id && $answerData->answer){
                                 $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
                             }
                             //end
@@ -766,6 +782,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "is_section_shift_audit" => $formData->is_section_shift_audit ?? '0',
                 "is_secondary" => $formData->is_secondary ?? '0',
                 "is_watermark" => $formData->is_watermark ?? '0',
+                "is_watermark_datetime" => $formData->is_watermark_datetime ?? '0', //@Nilesh@01062026#DateTimeWatermark
+                "is_watermark_location" => $formData->is_watermark_location ?? '0', //@Nilesh@01062026#LocationWatermark
                 "is_validation_form" => $formData->is_validation_form ?? '0',
                 "is_total_score" => $formData->is_total_score ?? '0',
 
@@ -789,6 +807,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                     "Dropdown"
                 ],
                 "is_api_validation"=>$formData->is_api_validation, //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
+                'show_preview_button' => $formData->show_preview_button,//@mitesh@08052026#AuditScreenSettings
+                'show_save_as_draft_button' => $formData->show_save_as_draft_button,//@mitesh@08052026#AuditScreenSettings
+                'show_clear_button' => $formData->show_clear_button,//@mitesh@08052026#AuditScreenSettings
+                'show_cancel_button' => $formData->show_cancel_button,//@mitesh@08052026#AuditScreenSettings
+                'is_audit_question_flag_count' => $formData->is_audit_question_flag_count ?? 0, //@Nilesh@29052026##added to show RNC & NA count
+                'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
+                'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft'//@mitesh@08052026#AuditScreenSettings
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
@@ -1169,6 +1194,12 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             $data = [];
+            //@kiran@03062026#sectionwisescoredetail - Load scoring model only when flag is enabled
+            $showSectionwiseScoreDetail = !empty($formData->is_sectionwise_score_detail) && $fvf_main_audit_id;
+            if ($showSectionwiseScoreDetail) {
+                $this->load->model('v3/Form_audit_model');
+            }
+            //end@kiran
             foreach ($sections as $section):
                 if ($section->section_image) {
                     if ($formData){
@@ -1176,6 +1207,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $section->section_image = file_exists($section_image_url) ?  site_url() . $section_image_url : "";
                     }
                 }
+
+                // @Nilesh@15052026 - Check N/A status for section based on questions in section
+                $section->is_na_all_question = $this->checkSectionQuestionsNAStatus($section->fvf_section_id,$fvf_main_form_id);
+                // end@Nilesh@15052026
+
 
                 if($formData) //@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
                 {
@@ -1260,10 +1296,22 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id);
                 //end#sectionAnswerReferenceRequired
 
+                //@kiran@03062026#sectionwisescoredetail - Section-wise score on draft section list (only when flag enabled)
+                if ($showSectionwiseScoreDetail) {
+                    $sectionScore = $this->Form_audit_model->getSectionScoringSummary($fvf_main_audit_id, $section->fvf_section_id, 1);
+                    $section->section_score_display = $sectionScore['section_score_display'];
+                    $section->section_score_obtain = $sectionScore['section_score_obtain'];
+                    $section->section_score_max = $sectionScore['section_score_max'];
+                }
+                //end@kiran
+
                 $data[] = $section;
             endforeach;
 
-            $data_return = array("section_list" => $data);
+            $data_return = array(
+                "section_list" => $data,
+                "is_sectionwise_score_detail" => $formData->is_sectionwise_score_detail ?? 0,
+            );
 
             $response = [
                 'status' => 'success',
@@ -1596,5 +1644,21 @@ class FormQuestionNewControllerApi extends REST_Controller
         }
 
         return $status;
+    }
+
+    // @Nilesh@15052026## check section question NA status for NA all question in section
+    function checkSectionQuestionsNAStatus($section_id,$fvf_main_form_id){
+        $this->db->select('*');
+        $this->db->from('form_via_form_main_fields');
+        $this->db->where('fvf_main_form_id', $fvf_main_form_id);
+        $this->db->where('fvf_section_id', $section_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("(is_hide_question = 0 OR is_hide_question IS NULL)");
+        $this->db->where("(is_na = 0 OR is_na IS NULL)");
+        $checkNAStatus = $this->db->get();
+        if ($checkNAStatus->num_rows() == 0) {
+            return 1; // All questions in section are marked as N/A
+        }
+        return 0; // Not all questions in section are marked as N/A
     }
 }

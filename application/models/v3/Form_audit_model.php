@@ -260,6 +260,7 @@ class Form_audit_model extends CI_Model
     //@kiran@17022026#activityworkflowfilter
     public function auditsListApi($arg)
     {
+        //@mitesh@17062026#AuditEditLoadPreviousAnswers - Added f.is_section_wise_audit and f.is_section_show below so activity Edit URL can match formlist routing (comment must stay outside SQL select string)
         $this->db->select('
             a.user_id,
             a.fvf_main_audit_id,
@@ -300,6 +301,8 @@ class Form_audit_model extends CI_Model
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
             a.enable_audit_resubmission,
+            f.is_section_wise_audit,
+            f.is_section_show,
             f.is_checksheet_offline,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by,
 
@@ -532,8 +535,9 @@ class Form_audit_model extends CI_Model
             $this->db->where("a.is_secondary_audit", 0);
         }
 
-        /* Apply Advanced Filter */
-        $this->applyActivityAdvancedFilter($arg->filter_json);
+        /* Apply modal filter + optional listing general_search (independent params) */
+        $general_search = isset($arg->general_search) ? trim((string) $arg->general_search) : '';
+        $this->applyActivityAdvancedFilter($arg->filter_json, $arg->activity_type, $general_search, $arg->module_id);
 
         $this->db->order_by("a.created_at", "desc");
 
@@ -549,21 +553,52 @@ class Form_audit_model extends CI_Model
 
         return $res->result();
     }
-    function applyActivityAdvancedFilter($filter_json)
+    function applyActivityAdvancedFilter($filter_json, $activity_type = null, $general_search = '', $module_id = 0)
     {
-        if (!$filter_json) return;
+        $filter_json_ex = ($filter_json && ($filter_json = json_decode($filter_json))) ? $filter_json : null;
+        $general_search = trim((string) $general_search);
+        $hasGeneralSearch = ($general_search !== '');
 
-        $filter_json_ex = json_decode($filter_json);
-        if (!$filter_json_ex) return;
+        if (!$filter_json_ex && !$hasGeneralSearch) {
+            return;
+        }
 
-        /* ✅ Workflow Status Filter */
-        if (!empty($filter_json_ex->filter_status) 
+        /* Listing-page general search (independent from modal filter fields) */
+        if ($hasGeneralSearch) {
+            $this->applyActivityGeneralSearch($general_search, $module_id, $activity_type);
+        }
+
+        if (!$filter_json_ex) {
+            return;
+        }
+
+        /* ✅ Workflow Status Filter — not applied on draft list (activity_type 2) */
+        if ((int)$activity_type !== 2
+            && !empty($filter_json_ex->filter_status)
             && $filter_json_ex->filter_status != 4) {
 
             $this->db->having(
-                'audit_workflow_status', 
+                'audit_workflow_status',
                 (int)$filter_json_ex->filter_status
             );
+        }
+
+        /* Audit date filter — form_via_form_main_audits.created_at */
+        if (!empty($filter_json_ex->audit_from_date) && !empty($filter_json_ex->audit_to_date)) {
+            $fromDate = date('Y-m-d', strtotime($filter_json_ex->audit_from_date));
+            $toDate = date('Y-m-d', strtotime($filter_json_ex->audit_to_date));
+            if ($fromDate > $toDate) {
+                $tmp = $fromDate;
+                $fromDate = $toDate;
+                $toDate = $tmp;
+            }
+            $this->db->where("DATE(a.created_at) BETWEEN '{$fromDate}' AND '{$toDate}'", null, false);
+        } elseif (!empty($filter_json_ex->audit_from_date)) {
+            $fromDate = date('Y-m-d', strtotime($filter_json_ex->audit_from_date));
+            $this->db->where("DATE(a.created_at) >= '{$fromDate}'", null, false);
+        } elseif (!empty($filter_json_ex->audit_to_date)) {
+            $toDate = date('Y-m-d', strtotime($filter_json_ex->audit_to_date));
+            $this->db->where("DATE(a.created_at) <= '{$toDate}'", null, false);
         }
 
         /* Other Filters */
@@ -586,53 +621,271 @@ class Form_audit_model extends CI_Model
         if (!$hasFilter) return;
 
         $this->db->group_start();
+        $filterOrStarted = false;
 
         if (!empty($filter_json_ex->checksheet_name)) {
-            $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
-            $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+            if (!$filterOrStarted) {
+                $this->db->group_start();
+                $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
+                $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+                $this->db->group_end();
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_group_start();
+                $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
+                $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+                $this->db->group_end();
+            }
         }
 
         if (!empty($filter_json_ex->ticket_no)) {
-            $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+            if (!$filterOrStarted) {
+                $this->db->where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
+            }
         }
 
         if (!empty($filter_json_ex->auditor_name)) {
-            $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
+            if (!$filterOrStarted) {
+                $this->db->like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name, 'both', false);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);
+            }
         }
 
         if (!empty($filter_json_ex->resource_name)) {
-            $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
+            if (!$filterOrStarted) {
+                $this->db->like('la.location_name', $filter_json_ex->resource_name);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_like('la.location_name', $filter_json_ex->resource_name);
+            }
         }
 
         if (!empty($filter_json_ex->unique_no)) {
-            $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
+            if (!$filterOrStarted) {
+                $this->db->like('a.form_unique_number', $filter_json_ex->unique_no);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_like('a.form_unique_number', $filter_json_ex->unique_no);
+            }
         }
 
         if (!empty($filter_json_ex->main_answer)) :
             $search = $this->db->escape_like_str($filter_json_ex->main_answer);
-            $this->db->group_start();
-                /* ✅ Main Audit Answers */
-                $this->db->where("EXISTS (
-                    SELECT 1 
-                    FROM form_via_form_main_audit_answers ans
-                    WHERE ans.deleted_at = 0
-                    AND ans.answer LIKE '%{$search}%'
-                    AND FIND_IN_SET(ans.fvf_main_field_id, f.fvf_form_main_question)
-                    AND ans.fvf_main_audit_id = a.fvf_main_audit_id
-                )", NULL, FALSE);
-                /* ✅ Secondary Audit Answers */
-                $this->db->or_where("EXISTS (
-                    SELECT 1 
-                    FROM form_via_form_main_audit_answers ans2
-                    WHERE ans2.deleted_at = 0
-                    AND ans2.answer LIKE '%{$search}%'
-                    AND FIND_IN_SET(ans2.fvf_main_field_id, f.fvf_form_main_question)
-                    AND ans2.linked_mainaudit_id = a.fvf_main_audit_id
-                )", NULL, FALSE);
-            $this->db->group_end();
+            $questionMatch = $this->activityFilterCsvIdMatchSql('f.fvf_form_main_question', 'ans.fvf_main_field_id');
+            $mainAnswerExists = "EXISTS (
+                SELECT 1
+                FROM form_via_form_main_audit_answers ans
+                WHERE (ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+                AND ans.answer LIKE '%{$search}%'
+                AND {$questionMatch}
+                AND (
+                    ans.fvf_main_audit_id = a.fvf_main_audit_id
+                    OR ans.linked_mainaudit_id = a.fvf_main_audit_id
+                )
+            )";
+            if (!$filterOrStarted) {
+                $this->db->where($mainAnswerExists, NULL, FALSE);
+                $filterOrStarted = true;
+            } else {
+                $this->db->or_where($mainAnswerExists, NULL, FALSE);
+            }
         endif;
 
         $this->db->group_end();
+    }
+
+    /**
+     * CSV field-id match helper (spaces in f.fvf_form_main_question break FIND_IN_SET).
+     */
+    private function activityFilterCsvIdMatchSql($csvColumn, $idColumn)
+    {
+        return "(
+            TRIM(IFNULL({$csvColumn}, '')) <> ''
+            AND CONCAT(',', REPLACE(REPLACE(IFNULL({$csvColumn}, ''), ' ', ''), ',,', ','), ',')
+                LIKE CONCAT('%,', {$idColumn}, ',%')
+        )";
+    }
+
+    /**
+     * Same answer filter as modal "Main Form Answer" — used in general search subqueries.
+     */
+    private function activityMainAnswerMatchSql($likeLiteral)
+    {
+        $questionMatch = $this->activityFilterCsvIdMatchSql('f_sub.fvf_form_main_question', 'ans.fvf_main_field_id');
+
+        return "(ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+            AND ans.answer LIKE {$likeLiteral}
+            AND {$questionMatch}";
+    }
+
+    /**
+     * SQL scope for general-search subqueries — mirrors auditsListApi base audit filters.
+     */
+    private function activityGeneralSearchAuditScopeSql($alias, $moduleId, $activityType)
+    {
+        $moduleId = (int) $moduleId;
+        $activityType = (int) $activityType;
+        $parts = [
+            "{$alias}.module_id = {$moduleId}",
+            "({$alias}.deleted_at = 0 OR {$alias}.deleted_at = '0000-00-00 00:00:00')",
+            "{$alias}.nc_id IS NULL",
+            "{$alias}.is_secondary_audit = 0",
+        ];
+
+        if ($activityType === 2) {
+            $parts[] = "{$alias}.is_draft_save = 1";
+        } else {
+            $parts[] = "{$alias}.is_draft_save != 1";
+        }
+
+        return implode(' AND ', $parts);
+    }
+
+    /**
+     * SQL scope for general-search form joins — mirrors auditsListApi form filters.
+     */
+    private function activityGeneralSearchFormScopeSql($alias = 'f_sub')
+    {
+        return "{$alias}.deleted_at = 0 AND {$alias}.is_informationform = 0";
+    }
+
+    /**
+     * Resolve matching audit IDs for listing general search (module-scoped, separate branches).
+     */
+    private function resolveActivityGeneralSearchAuditIds($search, $moduleId, $activityType)
+    {
+        $search = trim((string) $search);
+        $moduleId = (int) $moduleId;
+        if ($search === '' || $moduleId <= 0) {
+            return [];
+        }
+
+        $escaped = $this->db->escape_like_str($search);
+        $likeLiteral = $this->db->escape('%' . $escaped . '%');
+        $auditScope = $this->activityGeneralSearchAuditScopeSql('a_sub', $moduleId, $activityType);
+        $formScope = $this->activityGeneralSearchFormScopeSql('f_sub');
+        $ids = [];
+
+        if (ctype_digit($search)) {
+            $ids[] = (int) $search;
+        }
+
+        $titleRows = $this->db->query("
+            SELECT a_sub.fvf_main_audit_id AS aid
+            FROM form_via_form_main_audits a_sub
+            INNER JOIN form_via_form_main_forms f_sub
+                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
+                AND {$formScope}
+            WHERE {$auditScope}
+            AND (
+                f_sub.fvf_main_form_name LIKE {$likeLiteral}
+                OR f_sub.checksheet_masking_name LIKE {$likeLiteral}
+            )
+        ")->result();
+        foreach ($titleRows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
+        }
+
+        $userRows = $this->db->query("
+            SELECT user_id
+            FROM users
+            WHERE CONCAT(firstname, ' ', lastname) LIKE {$likeLiteral}
+            LIMIT 500
+        ")->result();
+        if ($userRows) {
+            $userIds = array_values(array_unique(array_filter(array_map(function ($user) {
+                return (int) $user->user_id;
+            }, $userRows))));
+            if ($userIds) {
+                $auditorRows = $this->db->query("
+                    SELECT a_sub.fvf_main_audit_id AS aid
+                    FROM form_via_form_main_audits a_sub
+                    WHERE {$auditScope}
+                    AND a_sub.user_id IN (" . implode(',', $userIds) . ")
+                ")->result();
+                foreach ($auditorRows as $row) {
+                    if (!empty($row->aid)) {
+                        $ids[] = (int) $row->aid;
+                    }
+                }
+            }
+        }
+
+        $ids = array_merge(
+            $ids,
+            $this->collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, false),
+            $this->collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, true)
+        );
+
+        $ids = array_values(array_unique(array_filter($ids, function ($id) {
+            return (int) $id > 0;
+        })));
+
+        return $ids;
+    }
+
+    /**
+     * Card-answer matches for general search (main audit or linked secondary audit).
+     */
+    private function collectActivityGeneralSearchAnswerIds($likeLiteral, $auditScope, $formScope, $linkedOnly = false)
+    {
+        $questionMatch = $this->activityFilterCsvIdMatchSql('f_sub.fvf_form_main_question', 'ans.fvf_main_field_id');
+        if ($linkedOnly) {
+            $answerJoin = "ans.linked_mainaudit_id = a_sub.fvf_main_audit_id
+                AND ans.linked_mainaudit_id > 0";
+        } else {
+            $answerJoin = 'ans.fvf_main_audit_id = a_sub.fvf_main_audit_id';
+        }
+
+        $rows = $this->db->query("
+            SELECT DISTINCT a_sub.fvf_main_audit_id AS aid
+            FROM form_via_form_main_audits a_sub USE INDEX (idx_main_audit_module)
+            INNER JOIN form_via_form_main_forms f_sub
+                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
+                AND {$formScope}
+            INNER JOIN form_via_form_main_audit_answers ans
+                ON {$answerJoin}
+                AND (ans.deleted_at = 0 OR ans.deleted_at = '0000-00-00 00:00:00')
+                AND ans.answer LIKE {$likeLiteral}
+            WHERE {$auditScope}
+            AND {$questionMatch}
+        ")->result();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Listing-page general search — pre-resolve audit IDs within the current module/list scope.
+     */
+    private function applyActivityGeneralSearch($search, $moduleId = 0, $activityType = 1)
+    {
+        $ids = $this->resolveActivityGeneralSearchAuditIds($search, $moduleId, $activityType);
+        if (empty($ids)) {
+            $this->db->where('a.fvf_main_audit_id', 0);
+            return;
+        }
+
+        if (count($ids) > 2000) {
+            $idList = implode(',', $ids);
+            $this->db->where("a.fvf_main_audit_id IN ({$idList})", null, false);
+            return;
+        }
+
+        $this->db->where_in('a.fvf_main_audit_id', $ids);
     }
     //@kiran@17022026#activityworkflowfilter
 
@@ -649,7 +902,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users,f.allow_main_auditor_secondary_edit, a.linked_mainaudit_id'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users,f.allow_main_auditor_secondary_edit, a.linked_mainaudit_id,f.is_audit_question_flag_count,f.is_sectionwise_score_detail'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -688,12 +941,12 @@ class Form_audit_model extends CI_Model
 
         //add for edit option disable for checksheet #vipin@19Dec2023
         if ($auditData->edit_option_disable == 1) :
-            $is_edit_icon_new = 0;
+            $is_edit_icon_new = "0";
         endif;
 
         //@kiran@23052025 - Edit option in Draft for submitted value (green marked)
         if($auditData->is_draft_save == 1){
-            $is_edit_icon_new = 1;
+            $is_edit_icon_new = "1";
         }
 
         //@kiran@27062025-389282 -Improvement - Audit QR Details with Display Conditional Question Visibility.
@@ -721,9 +974,8 @@ class Form_audit_model extends CI_Model
         $isAdminEditAprFormAudited = $this->Form_ncassign_model->validateAdminEditApprovalForm($auditData->fvf_main_audit_id,$auditData->fvf_main_form_id);
         //end@kiran
 
-        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
-        $totalScoreObtain = [];
-        $totalScoreMax = [];
+        //@kiran@03062026#sectionwisescoredetail - Section-wise score using same logic as obtained score (Scoring + fvf_max_question_number)
+        $showSectionwiseScoreDetail = !empty($auditData->is_sectionwise_score_detail);
         //end@kiran
         
         foreach ($sections as $section) {
@@ -736,7 +988,24 @@ class Form_audit_model extends CI_Model
             $ncCountClosed = [];
             //End
 
+            //@kiran@03062026#sectionwisescoredetail
+            $sectionScoreObtain = 0;
+            $sectionScoreMax = 0;
+            if (!$showSectionwiseScoreDetail) {
+                $section->section_score_obtain = 0;
+                $section->section_score_max = 0;
+                $section->section_score_display = '';
+            }
+            //end@kiran
+
             foreach ($question_answers as $value) {
+
+                //@kiran@03062026#sectionwisescoredetail - Capture raw numeric answer before display formatting (all answer types)
+                $scoringAnswerRaw = null;
+                if ($this->shouldIncludeInScoreTotal($value)) {
+                    $scoringAnswerRaw = (float) $value->answer;
+                }
+                //end@kiran
 
                 //@mitesh@23092025#ShowTaskDetailsInAuditDetail
                 if($value->is_nc_marked){
@@ -844,7 +1113,7 @@ class Form_audit_model extends CI_Model
                 endif;
                 //end
 
-                $value->is_edit_icon = $is_edit_icon_new;
+                $value->is_edit_icon = $is_edit_icon_new?"1":"0";
 
                 //@mitesh@15042026#QuestionLevelEdit
                 if($value->question_level_edit == 1)
@@ -1064,17 +1333,41 @@ class Form_audit_model extends CI_Model
                     $value->is_repeat_question_btn = $value->is_repeat_question_btn == 1 && $isAdminEditAprFormAudited == false ? 1 : 0;
                     //end@kiran
                 }
+                //@mitesh@15062026#MultiUserSecondaryForm - Show who submitted each answer in secondary form audit detail when another user answered
                 $value->answer_submitted_by_name = "";
-                if($value->is_repeat_question == 1){
+                if ($value->is_repeat_question == 1) {
+                    $answerAuditor = $this->User->getUserdataFromId($value->user_id);
+                    $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
+                } elseif (
+                    (
+                        !empty($value->linked_mainaudit_id)
+                        || !empty($auditData->linked_mainaudit_id)
+                    )
+                    && !empty($value->user_id)
+                    && (int) $value->user_id !== (int) $arg->user_id
+                ) {
                     $answerAuditor = $this->User->getUserdataFromId($value->user_id);
                     $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
-                $totalScoreMax[] = $value->fvf_max_question_number;
-                $totalScoreObtain[] = $value->answer;
+                //end@mitesh@15062026
+                
+                //@kiran@03062026#sectionwisescoredetail - Sum section score using same logic as obtained score
+                if ($showSectionwiseScoreDetail && $scoringAnswerRaw !== null) {
+                    $sectionScoreObtain += $scoringAnswerRaw;
+                    $sectionScoreMax += $this->getScoreMaxValueForAnswer($value);
+                }
                 //end@kiran
 
                 $return_array->question_answers[] = $value;
             }
+
+            //@kiran@03062026#sectionwisescoredetail
+            if ($showSectionwiseScoreDetail) {
+                $section->section_score_obtain = $sectionScoreObtain;
+                $section->section_score_max = $sectionScoreMax;
+                $section->section_score_display = $this->formatSectionScoreDisplay($sectionScoreObtain, $sectionScoreMax);
+            }
+            //end@kiran
 
             //@kiran@15072024 - Feature - Section Wise Highlight to be shown for NC Marked in Section - API //2 : Closed , 1 : Pending , 0 : NO NC
             $section->section_nc_status = (!empty($ncCountClosed) && count($ncCountClosed) == count($ncCountPending)) ? 2 : (!empty($ncCountPending) ? 1 : 0);
@@ -1110,9 +1403,10 @@ class Form_audit_model extends CI_Model
             $detailData[] = $return_array;
         }
 
-        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
-        $auditData->total_score_obtain = is_array($totalScoreObtain) && count($totalScoreObtain) > 0 ? array_sum($totalScoreObtain) : 0;
-        $auditData->total_score_max = is_array($totalScoreMax) && count($totalScoreMax) > 0 ? array_sum($totalScoreMax) : 0;
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen //@kiran@11062026#activitylistingscore - Same source as activity listing
+        $scoreSummary = $this->getAuditTotalScoreSummary($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id);
+        $auditData->total_score_obtain = $scoreSummary['total_score_obtain'];
+        $auditData->total_score_max = $scoreSummary['total_score_max'];
         //end@kiran
 
         $infra_object = $this->auditDetailJson($auditData);
@@ -1156,10 +1450,129 @@ class Form_audit_model extends CI_Model
         }
         //end
 
-        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at); // @maulik@27012025 ## is_allow_share_report
+        //@mitesh@09062026#RepeatSectionIssue - Added linked_mainaudit_id and is_secondary in other_data for correct repeat-section redirect URL on audit detail screen
+        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name,"is_audit_question_flag_count" => $auditData->is_audit_question_flag_count, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "linked_mainaudit_id" => $auditData->linked_mainaudit_id, "is_secondary" => $auditData->is_secondary, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at, "is_sectionwise_score_detail" => $auditData->is_sectionwise_score_detail ?? 0); // @maulik@27012025 ## is_allow_share_report //@kiran@03062026#sectionwisescoredetail
 
         return ['audit_detail' => $detailData, 'other_data' => $other_data];
     }
+
+    //@kiran@11062026#activitylistingscore - Same iteration path as activity detail (sections + questions per repeat)
+    public function getAuditTotalScoreSummary($fvf_main_audit_id, $fvf_main_form_id = null)
+    {
+        $totalScoreObtain = [];
+        $totalScoreMax = [];
+
+        if (!$fvf_main_form_id) {
+            $auditRow = $this->db->select('fvf_main_form_id')
+                ->from('form_via_form_main_audits')
+                ->where('fvf_main_audit_id', $fvf_main_audit_id)
+                ->limit(1)
+                ->get()
+                ->row();
+            $fvf_main_form_id = $auditRow->fvf_main_form_id ?? null;
+        }
+
+        if (!$fvf_main_form_id) {
+            return ['total_score_obtain' => 0, 'total_score_max' => 0];
+        }
+
+        $sections = $this->getAuditedSections($fvf_main_audit_id, $fvf_main_form_id);
+        if (!$sections) {
+            return ['total_score_obtain' => 0, 'total_score_max' => 0];
+        }
+
+        $arg = (object) ['fvf_main_ans_id' => null];
+        foreach ($sections as $section) {
+            $question_answers = $this->getAuditedQuestions(
+                $section->fvf_main_audit_id,
+                $section->fvf_section_id,
+                $section->section_repeat_id,
+                $arg
+            );
+            if (!$question_answers) {
+                continue;
+            }
+            foreach ($question_answers as $value) {
+                if ($this->shouldIncludeInScoreTotal($value)) {
+                    $totalScoreMax[] = $this->getScoreMaxValueForAnswer($value);
+                    $totalScoreObtain[] = $value->answer;
+                }
+            }
+        }
+
+        return [
+            'total_score_obtain' => is_array($totalScoreObtain) && count($totalScoreObtain) > 0 ? array_sum($totalScoreObtain) : 0,
+            'total_score_max' => is_array($totalScoreMax) && count($totalScoreMax) > 0 ? array_sum($totalScoreMax) : 0,
+        ];
+    }
+    //end@kiran
+
+    //@kiran@03062026#sectionwisescoredetail
+    public function getSectionScoringSummary($fvf_main_audit_id, $fvf_section_id, $is_sectionwise_score_detail = 1)
+    {
+        if (empty($is_sectionwise_score_detail)) {
+            return [
+                'section_score_obtain' => 0,
+                'section_score_max' => 0,
+                'section_score_display' => '',
+            ];
+        }
+
+        $sectionScoreObtain = 0;
+        $sectionScoreMax = 0;
+        $this->db->select('a.answer, a.is_na, a.is_not_audited, a.fvf_main_field_type, qn.scoring_max_range, qn.fvf_max_question_number')
+            ->from('form_via_form_main_audit_answers a')
+            ->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id')
+            ->where('a.fvf_main_audit_id', $fvf_main_audit_id)
+            ->where('a.fvf_section_id', $fvf_section_id)
+            ->where('a.deleted_at', '0000-00-00 00:00:00');
+        $answers = $this->db->get()->result();
+        foreach ($answers as $row) {
+            if ($this->shouldIncludeInScoreTotal($row)) {
+                $sectionScoreObtain += (float) $row->answer;
+                $sectionScoreMax += $this->getScoreMaxValueForAnswer($row);
+            }
+        }
+        return [
+            'section_score_obtain' => $sectionScoreObtain,
+            'section_score_max' => $sectionScoreMax,
+            'section_score_display' => $this->formatSectionScoreDisplay($sectionScoreObtain, $sectionScoreMax),
+        ];
+    }
+
+    private function shouldIncludeInScoreTotal($value)
+    {
+        if (!empty($value->is_na) || !empty($value->is_not_audited)) {
+            return false;
+        }
+        if ($value->answer === '' || $value->answer === null || !is_numeric($value->answer)) {
+            return false;
+        }
+        if ($value->fvf_main_field_type == 'Scoring') {
+            return true;
+        }
+        return $value->fvf_max_question_number !== '' && $value->fvf_max_question_number !== null
+            && is_numeric($value->fvf_max_question_number) && (float) $value->fvf_max_question_number > 0;
+    }
+
+    private function getScoreMaxValueForAnswer($value)
+    {
+        if ($value->fvf_main_field_type == 'Scoring') {
+            return is_numeric($value->scoring_max_range) ? (float) $value->scoring_max_range : 0;
+        }
+        return is_numeric($value->fvf_max_question_number) ? (float) $value->fvf_max_question_number : 0;
+    }
+
+    private function formatSectionScoreDisplay($obtained, $max)
+    {
+        if ($max <= 0) {
+            return '';
+        }
+        $obtainedDisplay = strpos((string) $obtained, '.') !== false ? rtrim(rtrim(number_format($obtained, 2, '.', ''), '0'), '.') : $obtained;
+        $maxDisplay = strpos((string) $max, '.') !== false ? rtrim(rtrim(number_format($max, 2, '.', ''), '0'), '.') : $max;
+        return $obtainedDisplay . ' out of ' . $maxDisplay;
+    }
+    //end@kiran
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
         $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark as answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select,@mitesh@24072025#NextLevelHiddenQuestionRemark - Added answer_remark column for option audit
@@ -1211,7 +1624,8 @@ class Form_audit_model extends CI_Model
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
         //@mitesh@24022026#NotAuditedButton- a.is_not_audited added in select
         //@mitesh@15042026#QuestionLevelEdit- qn.question_level_edit" added in select
-        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        // @Nilesh@29052026##-a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name, added to get question level NA and RNC details in audit detail API
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.linked_mainaudit_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label //@mitesh@15062026#MultiUserSecondaryForm - a.linked_mainaudit_id added to identify secondary form answers for answered-by display
         //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
@@ -2143,7 +2557,7 @@ class Form_audit_model extends CI_Model
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
                 ->where_in('aa.fvf_main_field_id', explode(',', $audit->fvf_form_main_question)); // Ensure it’s an array
-                if($audit->screen_name && ($audit->screen_name == 'nclist' || $audit->screen_name == 'activity')):
+                if($audit->screen_name && ($audit->screen_name == 'nclist' || $audit->screen_name == 'activity' || $audit->screen_name == 'secondary')): //@mitesh@26052026#ShowSelectedQuestionAnsersOnTTMSecondaryFormList -- Added secondary condition
                 $this->db->group_start()
                     ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
                     ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)

@@ -27,8 +27,30 @@
                     <input type="number" name="option_question_answer[<?= $section_id; ?>][0-<?=$uniqueSectionCount?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>" required>
                 <?php } ?>
 
-                <?php if ($value_opqn_qn->answer_type == "Date") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?=$uniqueSectionCount?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>" required>
+                <?php if ($value_opqn_qn->answer_type == "Date") {
+                    // @Nilesh@03062026##- date validation for past and future days in hidden question
+                    $pastDays = isset($value_opqn_qn->past_days) ? (int)$value_opqn_qn->past_days : 0;
+                    $futureDays = isset($value_opqn_qn->future_days) ? (int)$value_opqn_qn->future_days : 0;
+                    $currentDate = date('Y-m-d');
+                    if ($pastDays == 0 && $futureDays == 0) {
+                        $minDate = "";
+                        $maxDate = "";
+                    } else if ($pastDays == 1 && $futureDays == 1) {
+                        $minDate = $currentDate;
+                        $maxDate = $currentDate;
+                    } else if ($pastDays == 0) {
+                        $minDate = "";
+                        $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
+                    } else if ($futureDays == 0) {
+                        $minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
+                        $maxDate = "";
+                    } else {
+                        $minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
+                        $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
+                    }
+                    // end@Nilesh@03062026##- date validation for past and future days in hidden question
+                    ?>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?=$uniqueSectionCount?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>" data-start-date="<?= $minDate ?>" data-end-date="<?= $maxDate ?>" placeholder="yyyy-mm-dd" readonly required>
                 <?php } ?>
 
                 <?php if ($value_opqn_qn->answer_type == "DateTime") { ?>

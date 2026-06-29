@@ -22,7 +22,7 @@ if ($secondary_form_list) {
                             <?php } ?>
 
                             <!-- @mitesh@31032025 DisplayPrefixInBold-->
-                            <?php if($data->answer_json ){
+                            <?php if($data->answer_json){
                                 ?>
                                 <p>
                                     <?php 
@@ -115,12 +115,16 @@ if ($secondary_form_list) {
                                     }
                                     //end@kiran@16012026#sectionwiseusersecondaryform
                             ?>
+                                <?php 
+                                if($data->secondaryFormData->open_url_status == 0) {
+                                ?>
                                 <div class="col-md-12 row mt-2">
                                     <a href="<?=$redirectionUrl?>" class="btn btn-warning">
                                         <b><?=$data->secondaryFormData->labelData->label_name?></b>
                                         <?=$data->secondaryFormData->form_name ?>
                                     </a>
                                 </div>
+                                <?php } ?>
                             <?php } ?>
                             <!-- end@kiran@07012026#ttmsecondarytabformbutton -->
 
