@@ -213,6 +213,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $linked_mainaudit_id = trim($this->input->get("linked_mainaudit_id")); // @maulik@15042025 - ##linked_mainaudit_id
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
+            $is_audit_edit = trim($this->input->get("is_audit_edit")); //@mitesh@17062026#AuditEditLoadPreviousAnswers - Added: read is_audit_edit from formfields URL so API knows edit mode
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
             $alarm_id = trim($this->input->get("alarm_id")); //@mitesh@10092025#PassAlarmIdInQuestionListAPI
 
@@ -239,7 +240,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
-            $isDraftClone = ($is_clone_icon || $is_draft_audit) ? 1 : 0;
+            $is_audit_edit = $is_audit_edit ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Normalize flag before answer lookup
+            $isDraftClone = ($is_clone_icon || $is_draft_audit || $is_audit_edit) ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: treat audit edit like clone/draft so answer_object is populated in section_data
             $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id_repeatqn);
             $sections = $this->getSections($argsn);
             if (empty($sections)):
@@ -423,9 +425,23 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
 
+                            //@mitesh@15062026#MultiUserSecondaryForm - Expose draft saver name in question API so web/mobile can show "Draft Saved By" when another user saved the draft
+                            $answerData->draft_saved_by = '';
+                            if (!empty($answerData->user_id)) {
+                                $draftSaver = $this->Sitefunction->fetchDataSingleRow(
+                                    'users',
+                                    ['user_id' => $answerData->user_id],
+                                    "CONCAT(firstname,' ',lastname) as draft_saved_by"
+                                );
+                                $answerData->draft_saved_by = ($draftSaver && !empty($draftSaver->draft_saved_by))
+                                    ? trim($draftSaver->draft_saved_by)
+                                    : '';
+                            }
+                            //end@mitesh@15062026
+
                             //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
                             $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
-                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id){
+                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id && $answerData->answer){
                                 $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
                             }
                             //end

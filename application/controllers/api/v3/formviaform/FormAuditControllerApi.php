@@ -374,6 +374,16 @@ class FormAuditControllerApi extends REST_Controller
                 //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
                 $audit->enable_edit_auditing = $this->shouldAllowAuditEditing($audit,$user_id);
 
+                //@mitesh@17062026#AuditEditLoadPreviousAnswers - Resolve fvf_section_id for activity Edit URL when section-wise audit hides section list (same logic as formlist API)
+                $audit->fvf_section_id = ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Default empty; only set when formfields URL needs a section id
+                
+                if($audit->is_section_wise_audit == 1)
+                {
+                    $audit->is_section_show = "1";
+                }
+
+                //end@mitesh@17062026#AuditEditLoadPreviousAnswers
+
                 //Remove extra parameters
                 unset($audit->is_checksheet_question);
                 unset($audit->checksheet_masking_name);

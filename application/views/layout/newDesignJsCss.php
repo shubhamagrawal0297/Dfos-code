@@ -1172,6 +1172,9 @@
             }
             else
             {
+                if ($select.is('[data-sf-manual-select2]')) {
+                    return;
+                }
                 $select.select2({
                     placeholder: placeholderText,
                     dropdownParent: $select.closest('.modal-content'),

@@ -470,6 +470,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             <div class="col-md-12">
                                 <form action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post">
                                     <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
+                                    <input type="hidden" name="created_on" id="schedule_created_on_id" value="">
                                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                                     <div class="form-group">
                                         <label>Remark</label>
@@ -738,9 +739,25 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
         });
     }
 
+    function getSelectedScheduleDate() {
+        const datepicker = $('#m_datepicker_1').datepicker('getDate');
+        if (!datepicker) {
+            return date;
+        }
+
+        const timezoneOffset = datepicker.getTimezoneOffset() * 60000;
+        const localDate = new Date(datepicker.getTime() - timezoneOffset);
+        const year = localDate.getUTCFullYear();
+        const month = String(localDate.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(localDate.getUTCDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
     function loadRemarkModel(schedule_id) {
         $(".fvf_schedule_id_cls").val(schedule_id);
         $(".referenceID").html(schedule_id);
+        $("#schedule_created_on_id").val(getSelectedScheduleDate());
         $("#add_remark_model").modal('toggle');
     }
 
@@ -750,16 +767,8 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
     $('#schedule_search').on('keyup', function() {
         clearTimeout(timer);    // Clear the previous timer
 
-        const datepicker = $('#m_datepicker_1').datepicker('getDate');
-        const timezoneOffset = datepicker.getTimezoneOffset() * 60000; // Convert minutes to milliseconds
-        const localDate = new Date(datepicker.getTime() - timezoneOffset);
-        
-        // Format manually
-        const year = localDate.getUTCFullYear();
-        const month = String(localDate.getUTCMonth() + 1).padStart(2, '0');
-        const day = String(localDate.getUTCDate()).padStart(2, '0');
-        const selectedDate = `${year}-${month}-${day}`;
-        
+        const selectedDate = getSelectedScheduleDate();
+
         timer = setTimeout(() => {
             let query = $(this).val().trim();
             if (!query) {

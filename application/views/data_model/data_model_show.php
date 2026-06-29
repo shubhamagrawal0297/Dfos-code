@@ -59,6 +59,10 @@ $this->load->view("layout/header");
     th:first-child, td:first-child {
         min-width: 70px;
     }
+    #sample_2_filter input { 
+        border: 1px solid #dbe3ee !important;
+        border-radius: 8px !important;
+    }
 </style>
 
 <div class="m-content">
@@ -103,7 +107,9 @@ $this->load->view("layout/header");
                                         <a href="javascript:void(0)" class="mr-2 action-icon saveRow" style="display:none;" title="Save" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>
 
                                         <!-- <i class="fa fa-close action-icon deleteRow" title="Delete" data-id="<?=$row->id?>" data-rel="checkboxOptionTable"></i> -->
+                                        <?php if(isset($assignee_delete) && !empty($assignee_delete) && in_array($this->user_id, explode(',', $assignee_delete))):?>
                                         <a class="deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0">  </a>
+                                        <?php endif;?>
                                         <a class="viewDetail" data-rel="<?=$data_model_id?>" data-id="<?=(!empty($row->id) ? $row->id : '');?>"><img src="<?= site_url(); ?>assets/image_used/view.svg?>" alt="View"> </a>
                                     </td>
                                     <td><?= $row->reference_audit_id?></td>
@@ -190,7 +196,12 @@ $this->load->view("layout/header");
         "paging": false,
         "ordering": false,
         "info": false,
-        "searching": false,
+        //"searching": false,
+        dom: 'frtlip',
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+        },
     });
 
     var total_count = "<?=count($row_list) ?? 0;?>";

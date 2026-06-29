@@ -668,6 +668,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_audit_edit = $this->input->get('is_audit_edit'); //@Mitesh05052025#FeatureAuditEdit
         $is_audit_edit = $is_audit_edit ? 1 : 0; //@Mitesh05052025#FeatureAuditEdit
         $data['is_audit_edit'] = $is_audit_edit;//@Mitesh05052025#FeatureAuditEdit
+        //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: when audit edit has audit id, call questions API with draft flag so previous answers load into answer_object
+        $is_draft_audit_api = ($is_draft_audit || ($is_audit_edit && $fvf_main_audit_id)) ? 1 : 0;
 
         //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button
         $is_resubmit_icon = $this->input->get('is_resubmit_icon');
@@ -682,7 +684,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $pqcs_id = $this->input->get("pqcs_id");//@mitesh@30052026#PassPQCSIDINAPI
         $schedule_id = $this->input->get("schedule_id");//@mitesh@30052026#PassScheduleIDINAPI
         $audit_id = $this->input->get("audit_id");//@mitesh@30052026#PassScheduleIDINAPI
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&pqcs_id=$pqcs_id&schedule_id=$schedule_id&audit_id=$audit_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit_api&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&is_audit_edit=$is_audit_edit&pqcs_id=$pqcs_id&schedule_id=$schedule_id&audit_id=$audit_id"; //@mitesh@17062026#AuditEditLoadPreviousAnswers - pass edit draft flag + edit marker and keep pqcs/schedule/audit ids
+
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -1327,6 +1330,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_field_name = $this->input->post("fvf_main_field_name");
         $fvf_main_field_type = $this->input->post("fvf_main_field_type");
         $question_repeat_id = $this->input->post("question_repeat_id");//@mitesh@18092025#PassRepeatQuestionId
+        $is_question_disabled = $this->input->post("is_question_disabled");//@mitesh@15062026#MultiUserSecondaryForm - Receive disabled-question flag from form to preserve draft answer owner on submit
         $answer = $this->input->post("answer");
 
         $audit_temp_image = $this->input->post("audit_temp_image");
@@ -1501,6 +1505,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
                             "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
                             "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "is_question_disabled" => $is_question_disabled[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@15062026#MultiUserSecondaryForm - Pass disabled flag in answer JSON for section-wise submit API
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
                             "fvf_main_field_option_value" => isset($fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@01102025
                             "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
@@ -1940,9 +1945,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 } else {
                     //@mitesh@12062025#When user submit from draft then it should redirect to draft section list only
                     $responseRedirection = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id;
+                    if($linked_mainaudit_id)
+                    {
+                        $responseRedirection.= "?linked_mainaudit_id=".$linked_mainaudit_id;
+                    }
                     if($audit_view_type)
                     {
-                        $responseRedirection.= "?view=".$audit_view_type;
+                        $responseRedirection.= (strpos($responseRedirection, '?') !== false ? '&' : '?') . "view=".$audit_view_type;
                     }
                     if ($isAjaxCall) {
                         $errorMessage = "";

@@ -89,11 +89,11 @@ $icon_base_url = site_url('assets/image_used/');
     <td>
         <?php if(!empty($question_data->fvf_main_field_id)):?>
             <?php if($allowQuestionCreation){ ?>
-            <div class="btn-group">
+            <!-- <div class="btn-group">
                 <button type="button" class="btn btn-sm btn-outline-primary cloneQuestion" href="#" >
                     <i class="la la-clone" alt="Clone Question"></i>
                 </button>
-            </div>
+            </div> -->
             <div class="btn-group">
                 <button type="button" class="btn btn-sm btn-outline-primary" onclick="return deleteQuestion(<?=$field_id;?>)" >
                     <i class="la la-trash"></i>

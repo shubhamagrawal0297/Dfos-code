@@ -24,6 +24,7 @@ class ServiceTicketApiController extends REST_Controller
     {
         $user_id = trim($this->input->get("user_id"));
         $offset = $this->input->get("offset");
+        $start = $this->input->get("start");
         $length = $this->input->get("length");
         $search = trim($this->input->get("search"));
 
@@ -42,6 +43,9 @@ class ServiceTicketApiController extends REST_Controller
         $headers = $this->input->request_headers();
         //$platform_type = $headers['platform_type'];
         $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
+        if ($platform_type === null || $platform_type === '') {
+            $platform_type = $this->input->get("platform_type");
+        }
          //09062025@uditprajapati code added for  Authorization and authorization
              $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
@@ -63,7 +67,7 @@ class ServiceTicketApiController extends REST_Controller
         // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
         // @maulik@201220204 - ## ajax pagination
         // @Nilesh@210325##date-range filter parameter added
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "offset" => is_numeric($offset) ? (int)$offset : 0, "length" => is_numeric($length) ? (int)$length : 20, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "offset" => is_numeric($offset) ? (int)$offset : 0, "start" => is_numeric($start) ? (int)$start : null, "length" => is_numeric($length) ? (int)$length : 20, "search" => $search,"platform_type"=>$platform_type,"fromdate"=>$fromdate,"todate"=>$todate,"filter_status"=>$filter_status); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         // $tickets_data = isset($tickets['ticket_data']) ? $tickets['ticket_data'] : [];
@@ -443,7 +447,8 @@ class ServiceTicketApiController extends REST_Controller
 
         $email = $users_data->email;
         // $cc = 'support@dfos.ai';
-        $cc = ['shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai','support@dfos.ai'];
+        $cc = ['support@dfos.ai'];
+        // 'shivam.rastogi@dfos.ai', 'srijan.srivastava@dfos.ai', //@Nilesh@25062026
         $arg_mail = (object) array("email"=>$email,"subject"=>$subject,"message"=>$message,"attachment"=>$attachment,"cc"=>$cc);
         $this->EmailModel->sendMailNew($arg_mail);
 
@@ -957,8 +962,9 @@ class ServiceTicketApiController extends REST_Controller
         }
 
         // Fetch service ticket details based on user_id and ticket_id if necessary
-        $ticket_details = $this->Sitefunction->fetchData("service_tickets",array("id"=>$ticket_id))[0] ?? [];
-        if (empty($ticket_details)) {
+       $get_ticket_details = $this->SitefunctionIot->get_data_by_id("service_tickets","id",$ticket_id)[0] ?? [];
+
+        if (empty($get_ticket_details)) {
             $status = "error";
             $message = "Ticket not found!";
             $techfiles = array();
@@ -973,6 +979,15 @@ class ServiceTicketApiController extends REST_Controller
             "updated_at" => CURRENT_DATETIME
         );
         $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+
+        $botdataarg = array(
+            "ticket_id" => $ticket_id,
+            "service_ticket_no" => $get_ticket_details->service_ticket_no,
+            "created_at" => CURRENT_DATETIME,
+            "ticket_status" => "feedback_given",
+            "url" => site_url()
+        );
+        $this->BotModel->raisedTicketBot($botdataarg);
 
         $status = "success";
         $message = "Feedback submitted successfully.";
@@ -1224,5 +1239,53 @@ class ServiceTicketApiController extends REST_Controller
     }
 
     // @end@Nilesh
+
+    // @Nilesh@11062026##- service ticket history data get
+    public function serviceTicketHistory_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $ticket_id = trim($this->input->get("ticket_id"));
+
+        if (!$user_id || !$ticket_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $tickets = $this->ServiceTicketModel->getServiceTicketHistoryByTicketNo($ticket_id);
+
+        if (count($tickets) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $tickets;
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+    // @end@Nilesh@11062026
 
 }
