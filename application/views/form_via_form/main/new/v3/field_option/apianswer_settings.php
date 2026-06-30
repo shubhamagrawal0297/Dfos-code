@@ -206,7 +206,7 @@
         
         // Function to fetch API data
         function fetchApiData() {
-            const apiUrl = apiUrlInput.val().trim();
+            let apiUrl = apiUrlInput.val().trim();
             
             if (!apiUrl) {
                 Swal.fire({
@@ -231,6 +231,9 @@
                 });
                 return;
             }
+
+            //Append user_id and Authorization token to the API URL
+            apiUrl = apiUrl + '?user_id=' + '<?= $user_id; ?>' + '&token=' + '<?= $token; ?>' + '&url=' + '<?= site_url(); ?>';
             
             // Show loading state
             fetchBtn.prop('disabled', true);

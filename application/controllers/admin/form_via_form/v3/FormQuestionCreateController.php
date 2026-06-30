@@ -164,6 +164,8 @@ class FormQuestionCreateController extends CI_Controller {
         // Prepare data for template
         $data = [
             'field_id' => $field_id,
+            'user_id' => $this->user_id,
+            'token' => $this->session->userdata("is_user_logged_in")['token'] ?? false,
             'question_id' => $question_id,
             'answer_type' => $answer_type,
             'question_data' => $question_data,
