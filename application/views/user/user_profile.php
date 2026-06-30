@@ -150,7 +150,7 @@ switch ($edit_data->user_role) {
 
     .avatar-upload-box {
         text-align: center;
-        /* padding: 10px 0; */
+        padding: 10px 0;
     }
 
     .avatar-preview-wrapper {
@@ -745,59 +745,61 @@ switch ($edit_data->user_role) {
         <div class="row">
             <!-- Left Column -->
             <div class="col-lg-4 col-md-5">
-                <!-- Avatar Card -->
-                <div class="profile-redesign-card">
-                    <div class="avatar-upload-box">
-                        <div class="avatar-preview-wrapper">
-                            <?php
-                            if($edit_data->user_avatar !='' && $edit_data->user_avatar != null){
-                                $avatar_img_path = IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
-                                if(file_exists($avatar_img_path)){
-                                    $user_avatar = site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
+                <div class="profile-left-column">
+                    <!-- Avatar Card -->
+                    <div class="profile-redesign-card">
+                        <div class="avatar-upload-box">
+                            <div class="avatar-preview-wrapper">
+                                <?php
+                                if($edit_data->user_avatar !='' && $edit_data->user_avatar != null){
+                                    $avatar_img_path = IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
+                                    if(file_exists($avatar_img_path)){
+                                        $user_avatar = site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
+                                    } else {
+                                        $user_avatar = site_url().'assets/app/media/img/default_user.png';
+                                    }
                                 } else {
                                     $user_avatar = site_url().'assets/app/media/img/default_user.png';
                                 }
-                            } else {
-                                $user_avatar = site_url().'assets/app/media/img/default_user.png';
-                            }
-                            ?>
-                            <img id="imagepreview" class="avatar-preview-img" src="<?=$user_avatar;?>" alt="Avatar" />
-                            <!-- <div class="avatar-edit-pencil-btn" onclick="document.getElementById('user_avatar_file').click();">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-                                </svg>
-                            </div> -->
+                                ?>
+                                <img id="imagepreview" class="avatar-preview-img" src="<?=$user_avatar;?>" alt="Avatar" />
+                                <!-- <div class="avatar-edit-pencil-btn" onclick="document.getElementById('user_avatar_file').click();">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                                    </svg>
+                                </div> -->
+                            </div>
+                            <input type="file" id="user_avatar_file" accept="image/*" name="user_avatar" style="display: none;" onchange="readImageUpload(this);">
+                            
+                            <h3 class="profile-details-name"><?= $edit_data->firstname . ' ' . $edit_data->lastname; ?></h3>
+                            <p class="profile-details-role mb-0"><?= $user_role_name; ?></p>
+                            
+                            <a href="javascript:void(0);" class="change-photo-btn" onclick="document.getElementById('user_avatar_file').click();">Change Photo</a>
                         </div>
-                        <input type="file" id="user_avatar_file" accept="image/*" name="user_avatar" style="display: none;" onchange="readImageUpload(this);">
-                        
-                        <h3 class="profile-details-name"><?= $edit_data->firstname . ' ' . $edit_data->lastname; ?></h3>
-                        <p class="profile-details-role mb-0"><?= $user_role_name; ?></p>
-                        
-                        <a href="javascript:void(0);" class="change-photo-btn" onclick="document.getElementById('user_avatar_file').click();">Change Photo</a>
                     </div>
-                </div>
 
-                <!-- Account Navigation Card -->
-                <div class="profile-redesign-card p-3">
-                    <h4 class="nav-card-title">Account Navigation</h4>
-                    <ul class="nav-links-list">
-                        <li>
-                            <a href="javascript:void(0);" class="nav-link-item-row active">
-                                <svg class="nav-item-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                                <span class="nav-item-text">Personal Information</span>
-                            </a>
-                        </li>
-                        <li>
-                            <!-- <a href="javascript:void(0);" class="nav-link-item-row">
-                                <svg class="nav-item-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                </svg>
-                                <span class="nav-item-text">Notifications</span>
-                            </a> -->
-                        </li>
-                    </ul>
+                    <!-- Account Navigation Card -->
+                    <div class="profile-redesign-card">
+                        <h4 class="nav-card-title">Account Navigation</h4>
+                        <ul class="nav-links-list">
+                            <li>
+                                <a href="javascript:void(0);" class="nav-link-item-row active">
+                                    <svg class="nav-item-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                    <span class="nav-item-text">Personal Information</span>
+                                </a>
+                            </li>
+                            <li>
+                                <!-- <a href="javascript:void(0);" class="nav-link-item-row">
+                                    <svg class="nav-item-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                    </svg>
+                                    <span class="nav-item-text">Notifications</span>
+                                </a> -->
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 

@@ -6,6 +6,38 @@
 ?>
 <style>
     /* ── Bootstrap modals (Activity page) ── */
+    body.activity-page-ui .modal.activity-page-modal.show {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 1.75rem 12px !important;
+    }
+    body.activity-page-ui .modal.activity-page-modal.show .modal-dialog {
+        margin: 0 auto !important;
+        top: auto !important;
+        transform: none !important;
+    }
+    body.activity-page-ui .submission-edit-modal.activity-page-modal .submission-edit-modal__dialog {
+        width: min(900px, calc(100% - 24px)) !important;
+        max-width: min(900px, calc(100% - 24px)) !important;
+        min-height: 0 !important;
+    }
+    body.activity-page-ui .nc-detail-modal.activity-page-modal .nc-detail-modal__dialog {
+        width: min(560px, calc(100% - 24px)) !important;
+        max-width: min(560px, calc(100% - 24px)) !important;
+        min-height: 0 !important;
+    }
+    @media (max-width: 767.98px) {
+        body.activity-page-ui .modal.activity-page-modal.show {
+            align-items: flex-start !important;
+            padding: 0.75rem 8px !important;
+        }
+        body.activity-page-ui .submission-edit-modal.activity-page-modal .submission-edit-modal__dialog,
+        body.activity-page-ui .nc-detail-modal.activity-page-modal .nc-detail-modal__dialog {
+            width: calc(100% - 16px) !important;
+            max-width: calc(100% - 16px) !important;
+        }
+    }
     body.activity-page-ui .activity-page-modal .modal-content,
     body.activity-page-ui .submission-edit-modal .modal-content.submission-edit-modal__content {
         border: 1px solid #E5E7EB;
