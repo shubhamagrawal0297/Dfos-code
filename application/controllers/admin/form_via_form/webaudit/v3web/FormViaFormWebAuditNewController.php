@@ -684,7 +684,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit_api&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&is_audit_edit=$is_audit_edit"; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: pass is_draft_audit_api and is_audit_edit to questions API for loading saved answers on edit
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
-        //echo "<pre>";print_r($apidata);die;
+        // echo "<pre>";print_r($apidata);die;
 
         //To Do : Comment Debugger for rendeing Api data
         $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $fvf_main_form_id;
@@ -1433,6 +1433,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         // @mitesh@24022026#NotAuditedButton
         $is_not_audited = $this->input->post("is_not_audited");
+        // @Nilesh@30062026##-voice recording file get
+        $voice_recording_file = $this->input->post("voice_recording_file");
 
         $nc_id = $this->input->post('nc_id');
         //add is_secondary_audit,linked_mainaudit_id,previous_url for secondary form data submission #vipin@15may2023
@@ -1522,7 +1524,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "is_question_disabled" => $is_question_disabled[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@15062026#MultiUserSecondaryForm - Pass disabled flag in answer JSON for section-wise submit API
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
                             "fvf_main_field_option_value" => isset($fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@01102025
-                            "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
+                            "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
+                            "voice_recording_file" => isset($voice_recording_file[$key][$keyA][$keyQ][$keyRepeatQ]) ? $voice_recording_file[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@Nilesh@30062026##-Save voice recording file in db
                         );
 
                         //Multi Answer
@@ -2746,6 +2749,29 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
     }
 
+    // @Nilesh@30062026## - Voice Recording File upload api call
+    public function tempVoiceUpload()
+    {
+        if (isset($_FILES['audit_temp_voice_record_file']) && $_FILES['audit_temp_voice_record_file']['name'] != '') {
+            $voice_file = '';
+            if ($_FILES['audit_temp_voice_record_file'] && $_FILES['audit_temp_voice_record_file'] != '') {
+                $tmpfile = $_FILES['audit_temp_voice_record_file']['tmp_name'];
+                $filename = basename($_FILES['audit_temp_voice_record_file']['name']);
+                $voice_file = curl_file_create($tmpfile, $_FILES['audit_temp_voice_record_file']['type'], $filename);
+            }
+            $url = site_url() . "api/v2/formviaform/voice-recording/file/upload";
+            $post_data = array(
+                "user_id" => $this->user_id,
+                "audit_temp_voice_record_file" => $voice_file,
+                "is_open_url" => $this->input->post("is_open_url")
+            );
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
+            $api_response->csrf_token = $this->security->get_csrf_hash();
+            print_r(json_encode($api_response));
+            die();
+        }
+    }
+    // end@Nilesh@30062026## 
     /* Approval flow*/
 
     public function formViaFormMainAuditedFormApproval()
@@ -4226,6 +4252,19 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $filePath = $this->input->post('file_path');
         $answerId = $this->input->post('answer_id');
         $columnType = $this->input->post('column_type');
+        // @Nilesh@30062026##-Delete voice recording file from db
+        if ($filePath) {
+            $relative_path = str_replace(base_url(), '', $filePath);
+            if (file_exists($relative_path) && is_file($relative_path)) {
+                @unlink($relative_path);
+            }
+        }
+
+        if ($answerId && $columnType == 3) {
+            $updateData = array('voice_recording_file' => NULL);
+            $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answerId, $updateData);
+        }
+        // @Nilesh@30062026##-Delete voice recording file from db
 
         $post_data = [
             'file_path' => $filePath,

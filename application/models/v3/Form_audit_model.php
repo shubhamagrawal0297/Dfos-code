@@ -1247,6 +1247,11 @@ class Form_audit_model extends CI_Model
                     $value->answer_attachment_fileurl = $this->ImageUpload->getAnswerImageUrl($value->answer_attachment, $auditData->created_at);
                 endif;
                 // end@maulik
+                // @Nilesh@30062026# voice recording url
+                $value->voice_recording_file_url = "";
+                if (!empty($value->voice_recording_file)) :
+                    $value->voice_recording_file_url = $this->ImageUpload->getAnswerImageUrl($value->voice_recording_file, $auditData->created_at);
+                endif;
 
                 //@kiran@15072024 - Feature - Section Wise Highlight to be shown for NC Marked in Section - API
                 if ($value->is_nc_marked):
