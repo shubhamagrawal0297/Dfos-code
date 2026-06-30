@@ -1655,7 +1655,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         //End
         
-        $update_ans = array("answer"=>$answer);
+        $update_ans = array("answer"=>$answer,"updated_at"=>CURRENT_DATETIME);
 
         //@kiran@12012024-Store option-id in edit
         if($fvf_main_field_option_id){

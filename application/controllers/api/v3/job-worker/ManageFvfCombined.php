@@ -555,6 +555,7 @@ class ManageFvfCombined extends REST_Controller {
         ans.created_at,
         ans.is_na,
         ans.is_rnc,
+        ans.question_repeat_id,
         CONCAT(u.firstname, ' ', u.lastname) AS user_name,
         CONCAT(u2.firstname, ' ', u2.lastname) AS task_responsibility_name,
         mf.global_tag_id as question_tag_id,

@@ -52,8 +52,8 @@ $audit_detail = $activity_details->audit_detail;
 </div>	
 
 
-<div class="modal fade" id="auditEditModel" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+<div class="modal fade submission-edit-modal activity-page-modal" id="auditEditModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg modal-dialog-centered submission-edit-modal__dialog" role="document">
 		<div class="modal-content">
 			<div class="modal-header" style="padding:10px;">
 				<h5 class="modal-title">
@@ -73,8 +73,8 @@ $audit_detail = $activity_details->audit_detail;
 	</div>
 </div>
 
-<div class="modal fade" id="ncDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+<div class="modal fade activity-page-modal nc-detail-modal" id="ncDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered nc-detail-modal__dialog" role="document">
 		<div class="modal-content">
 			<div class="modal-header" style="padding:10px;">
 				<h5 class="modal-title">
@@ -94,8 +94,8 @@ $audit_detail = $activity_details->audit_detail;
 	</div>
 </div>
 
-<div class="modal fade" id="auditHideEditModel" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+<div class="modal fade submission-edit-modal activity-page-modal" id="auditHideEditModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg modal-dialog-centered submission-edit-modal__dialog" role="document">
 		<div class="modal-content">
 			<div class="modal-header" style="padding:10px;">
 				<h5 class="modal-title">

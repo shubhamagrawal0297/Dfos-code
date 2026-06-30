@@ -1794,6 +1794,32 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             ]);
             //end@kiran
 
+            //@kiran@30062026#botforbuttonNew - Improvement  - Audit level edit - Need to call functionality to add a bot (PICL Requirement)
+            if((int)$isAuditEditMode === 1 && !empty($fvf_main_audit_id) && !empty($module_id)){
+                try {
+                    $btnlocationID = 10; //Button Location ID defined in dynamic button add screen - Answer Edit
+                    $findBot = $this->Sitefunction->fetchData("modules_url", [
+                        "module_id"          => $module_id,
+                        "button_url_type"    => '3',
+                        "is_button_location" => $btnlocationID,
+                    ])[0] ?? false;
+                    if($findBot && !empty($findBot->modules_url_id)){
+                        $argb = [
+                            "form_id"        => $fvf_main_form_id  ?? null,
+                            "audit_id"       => $fvf_main_audit_id,
+                            "audit_date"     => CURRENT_DATETIME,
+                            "id"             => $findBot->modules_url_id,
+                            "param_id"       => null,  // not applicable for audit-edit trigger
+                            "next_form_json" => null,  // not applicable for audit-edit trigger
+                        ];
+                        $this->BotModel->dynamicButtonBotApi($argb);
+                    }
+                } catch(\Throwable $e) {
+                    log_message('error', 'botforbuttonNew audit-edit bot call failed: ' . $e->getMessage());
+                }
+            }
+            //end@kiran@30062026#botforbuttonNew
+
             //@kiran@9062025#allowauditresubmit - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status
             if($is_resubmit_icon == 1 && $clone_reference_audit_id){
                 $updateData = array(
