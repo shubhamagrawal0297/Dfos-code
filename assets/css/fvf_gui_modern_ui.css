@@ -3798,3 +3798,6 @@ button.dt-button.buttons-excel:hover:not(.disabled) {
     }
 }
 
+.modal-content {
+    margin-top: 10% !important;
+}
