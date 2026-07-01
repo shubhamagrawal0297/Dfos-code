@@ -622,7 +622,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                 // end of @Nilesh@29052026
                 foreach ($audit_data->question_answers as $value) {
                     ?>
-                    <div class="col-md-12">
+                    <div class="col-md-12 p-0">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
                             rel="<?= $value->fvf_main_ans_id; ?>">

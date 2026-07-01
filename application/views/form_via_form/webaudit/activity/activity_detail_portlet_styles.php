@@ -1003,6 +1003,11 @@
         color: #92400E;
         border: 1px solid #FDE68A;
     }
+    .activity-detail-portlet .activity-detail-nc-status--completed {
+        background: #ECFDF5;
+        color: #065F46;
+        border-color: #A7F3D0;
+    }
     .activity-detail-portlet .activity-detail-nc-table-wrap {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;

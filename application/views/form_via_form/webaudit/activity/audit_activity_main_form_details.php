@@ -286,68 +286,106 @@
     }
     .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure > .m-accordion__item-body,
     .main_form_accordian.activity-main-form--ncclosure > .m-accordion__item-body {
-        padding: 16px 24px 22px !important;
+        padding: 16px 16px 16px !important;
         background: #fff !important;
         border-top: 0 !important;
     }
+    /* NC closure inner sections — align with secondary form detail (activity_detail_portlet_styles) */
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6,
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 16px !important;
+        margin-bottom: 0 !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 > .m-accordion__item,
     .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 > .m-accordion__item {
-        border: 1px solid #F1C7C7 !important;
-        border-radius: 8px !important;
-        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        background: #F8FAFC !important;
         overflow: hidden;
         margin: 0 !important;
     }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head,
     .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head {
         display: flex !important;
         align-items: center !important;
         gap: 10px !important;
-        background: #FDECEC !important;
-        border-bottom: 1px solid #F3C4C4 !important;
-        padding: 12px 14px !important;
+        padding: 14px 16px 12px !important;
+        border: none !important;
+        border-bottom: none !important;
+        background: #EFF6FF !important;
+        cursor: pointer;
+        min-height: 0;
     }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head:not(.collapsed),
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head:not(.collapsed) {
+        border-bottom: 1px solid #F1F5F9 !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncRed,
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncRed {
+        background: #FEF2F2 !important;
+        color: #991B1B;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncRed:not(.collapsed),
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncRed:not(.collapsed) {
+        border-bottom: 1px solid #FCA5A5 !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncGreen,
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncGreen {
+        background: #ECFDF5 !important;
+        color: #065F46;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncGreen:not(.collapsed),
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncGreen:not(.collapsed) {
+        border-bottom: 1px solid #86EFAC !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head .m-accordion__item-title,
     .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head .m-accordion__item-title {
         flex: 1 1 auto !important;
         min-width: 0 !important;
-        border-left: none !important;
-        padding-left: 0 !important;
-        color: #1F2937 !important;
         display: block !important;
         width: auto !important;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.35;
+        padding-left: 0 !important;
+        border-left: none !important;
+        color: #065F46 !important;
     }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncRed .m-accordion__item-title,
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncRed .m-accordion__item-title {
+        color: #991B1B !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncGreen .m-accordion__item-title,
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head.ncGreen .m-accordion__item-title {
+        color: #065F46 !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode,
     .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode {
         margin-left: auto !important;
         flex: 0 0 auto !important;
     }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-body.collapse.show,
     .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-body.collapse.show {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
         background: #FFFFFF !important;
-        border-top: 1px solid #F3C4C4 !important;
-        padding: 12px 14px !important;
+        border-top: 1px solid #E2E8F0 !important;
+        padding: 16px 16px 14px !important;
+        margin: 0 !important;
+    }
+    .activity-detail-portlet .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-body > .col-md-12,
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-body > .col-md-12 {
+        padding: 0 !important;
+        margin-bottom: 0 !important;
+        width: 100%;
     }
     .main_form_accordian.activity-main-form--ncclosure .activity-detail-qna-row,
     .main_form_accordian.activity-main-form--ncclosure .activity-detail-qna-answer-block {
         margin-bottom: 6px;
-    }
-    /* NC raised -> light red highlight for this page/screen */
-    .main_form_accordian.activity-main-form--ncclosure .ncBorder,
-    .main_form_accordian.activity-main-form--ncclosure .ncBorderGreen {
-        border: 1px solid #F1C7C7 !important;
-        border-radius: 8px !important;
-        background: #FFF6F6 !important;
-        padding: 12px !important;
-    }
-    .main_form_accordian.activity-main-form--ncclosure .activity-detail-nc-table-wrap {
-        border: 1px solid #F1C7C7 !important;
-        border-radius: 6px !important;
-        box-shadow: none !important;
-        margin-top: 8px !important;
-    }
-    .main_form_accordian.activity-main-form--ncclosure .activity-detail-nc-table thead th {
-        background: #FDECEC !important;
-        border-bottom: 1px solid #F3C4C4 !important;
-        color: #1F2937 !important;
-    }
-    .main_form_accordian.activity-main-form--ncclosure .activity-detail-nc-table tbody td {
-        border-bottom: 1px solid #F6DADA !important;
     }
 </style>
 

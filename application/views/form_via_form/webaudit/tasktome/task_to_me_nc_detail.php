@@ -1,4 +1,5 @@
 <?php $this->load->view("layout/header"); ?>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_detail_portlet_styles'); ?>
 <?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 <?php
 //@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
