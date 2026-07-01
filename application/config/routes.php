@@ -2492,9 +2492,9 @@ $route['admin/dashboard/parameter-chart-filter-new'] = 'admin/form_via_form/Aggr
 
 /* Question section screen new */
 $route['admin/formviaform/main/field/sections/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1';
-$route['admin/formviaform/main/field/section-details/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsNew/$1/$2';
+$route['admin/formviaform/main/field/sections-questions/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsNew/$1/$2';
 /*Vipin #31Oct2023*/
-$route['admin/formviaform/main/field/section-details/new-old/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsOld/$1/$2';
+$route['admin/formviaform/main/field/sections-questions/new-old/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsOld/$1/$2';
 $route['admin/formviaform/main/sections-store'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionStore';
 $route['admin/formviaform/main/field/store/sectionwise/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/formViaFormNewMainFieldStore';
 
