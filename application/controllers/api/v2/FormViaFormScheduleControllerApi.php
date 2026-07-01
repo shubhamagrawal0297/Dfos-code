@@ -248,6 +248,18 @@ class FormViaFormScheduleControllerApi extends REST_Controller {
             "updated_at"=>CURRENT_DATETIME
         );
 
+        if ($this->db->field_exists('created_on', 'schedule_user_remarks')) {
+            $created_on = $this->input->post('created_on');
+            if ($created_on) {
+                $created_on_timestamp = strtotime($created_on);
+                $task_insert['created_on'] = ($created_on_timestamp !== false)
+                    ? date('Y-m-d', $created_on_timestamp) . ' 00:00:00'
+                    : CURRENT_DATETIME;
+            } else {
+                $task_insert['created_on'] = CURRENT_DATETIME;
+            }
+        }
+
         $in_res = $this->Sitefunction->insertData("schedule_user_remarks",$task_insert);
 
         if(!$in_res){
