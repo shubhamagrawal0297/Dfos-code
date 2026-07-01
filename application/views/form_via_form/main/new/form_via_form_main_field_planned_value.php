@@ -9,7 +9,7 @@ $this->load->view("layout/header");
 <div class="m-content">
     <div class="row">
         <div class="col-md-12">
-            <a class="btn btn-secondary mb-2" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>">Back</a>
+            <a class="btn btn-secondary mb-2" href="<?=site_url();?>admin/formviaform/main/field/section-details/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>">Back</a>
             <div class="m-portlet m-portlet--tab">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
