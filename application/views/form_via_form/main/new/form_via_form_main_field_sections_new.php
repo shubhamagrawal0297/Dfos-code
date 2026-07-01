@@ -554,9 +554,9 @@ if ($mainform_data->is_informationform == 1) {
                         </div>
                         <?php /*
                         <div class="col-12 row">
-                            <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn btn-block btn-secondary mb-2 section_btns" style="word-break: break-word; white-space: normal;"><?= $section->fvf_section_name; ?></a>
+                            <a href="<?= site_url(); ?>admin/formviaform/main/field/section-details/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn btn-block btn-secondary mb-2 section_btns" style="word-break: break-word; white-space: normal;"><?= $section->fvf_section_name; ?></a>
 
-                            <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
+                            <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/section-details/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
                             <!-- // @maulik @30082024 ##userpersona -->
                             <?php if ($isSectionSettingsAvailable) : ?>
                                 <a class="ml-2  showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e"></i> </a>
