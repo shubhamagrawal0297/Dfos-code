@@ -590,7 +590,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
 							<i class="m-menu__link-icon flaticon-user-settings"></i>
 							<span class="m-menu__link-text">
-								Manage Companies
+								Companies
+								<!-- Manage Companies -->
 							</span>
 						</a>
 					</li>

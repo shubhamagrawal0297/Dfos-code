@@ -210,6 +210,18 @@ $this->load->view("layout/header");
         font-weight: 500 !important;
     }
 
+    .resources-view-btn--disabled {
+        color: #64748B !important;
+        border-color: #E2E8F0 !important;
+        background-color: #F8FAFC !important;
+        cursor: default !important;
+    }
+    .resources-view-btn--disabled:hover {
+        background-color: #F8FAFC !important;
+        border-color: #E2E8F0 !important;
+        color: #64748B !important;
+    }
+
     /* Badge styling for count metrics */
     .badge-count-blue {
         display: inline-flex !important;
@@ -758,7 +770,7 @@ $this->load->view("layout/header");
 												<?=(!empty($delete_resource) ? $delete_resource : 0); ?>
 											</a>
                                         <?php else : ?>
-                                            <span class="resources-view-btn">0</span>
+                                            <span class="resources-view-btn resources-view-btn--disabled">0</span>
 										<?php endif; ?>
 										
 									</div>
@@ -771,7 +783,7 @@ $this->load->view("layout/header");
 												<!-- <img src="<?=site_url();?>assets/image_used/checksheet-control.svg" alt="Resources View"> -->
 											</a>
                                         <?php else : ?>
-                                            <span class="resources-view-btn">0</span>
+                                            <span class="resources-view-btn resources-view-btn--disabled">0</span>
 										<?php endif; ?>
 									</div>
 								</td>
@@ -834,6 +846,7 @@ $this->load->view("layout/header");
                                            <a class="dropdown-item cronIcon" rel="<?=$value->company_id;?>">
                                                 <img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Offline Alert"><span>Offline Alert</span>
                                            </a>
+
                                         </div>
                                     </div>
 

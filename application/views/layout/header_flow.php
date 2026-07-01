@@ -425,7 +425,7 @@ $font_color = "#45464E";
 																</li>
 																<?php } ?>	
 
-																<li class="m-nav__item">
+																<!-- <li class="m-nav__item">
 																	<a href="<?=site_url();?>admin/dashboard?clear=1" class="m-nav__link">
 																		<i class="m-nav__link-icon flaticon-profile-1"></i>
 																		<span class="m-nav__link-title">
@@ -436,7 +436,7 @@ $font_color = "#45464E";
 																			</span>
 																		</span>
 																	</a>
-																</li>
+																</li> -->
 
 																<li class="m-nav__separator m-nav__separator--fit"></li>
 																<li class="m-nav__item">

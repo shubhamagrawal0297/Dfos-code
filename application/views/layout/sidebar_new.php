@@ -711,7 +711,8 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            Manage Companies
+                            Companies
+                            <!-- Manage Companies -->
                         </span>
                     </a>
                 </li>
