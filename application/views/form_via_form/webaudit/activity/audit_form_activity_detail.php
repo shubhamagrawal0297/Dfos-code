@@ -138,12 +138,12 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
 <?php
 $isAuditEmbedUi = (isset($call_from) && $call_from === 'audit_screen');
 $isAuditDetailUi = (
-    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary'))
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary' || $page_screen === 'ncclosure_secondary'))
     || $isAuditEmbedUi
     || !empty($activity_detail_ui)
 );
 $skipDuplicateInfraMeta = (
-    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary'))
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary' || $page_screen === 'ncclosure_secondary'))
     || $isAuditEmbedUi
     || !empty($activity_detail_ui)
 );

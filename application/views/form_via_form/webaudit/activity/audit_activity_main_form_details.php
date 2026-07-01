@@ -14,7 +14,7 @@
     }
 
     .detail-success {
-        border-left: 8px solid #198754;
+        border-left: none;
     }
 
     h4 {
@@ -64,6 +64,291 @@
     .collapsedAll .la-plus:before {
         content: "\f113";
     }
+    .activity-main-form-head {
+        background: #fff !important;
+        padding: 16px 18px !important;
+        border-bottom: 1px solid #E9EAEC;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .activity-main-form-title {
+        display: block;
+        min-width: 0;
+    }
+    .activity-main-form-title > h4 {
+        margin: 0;
+    }
+    .activity-main-form-title.detail-success {
+        border-left: none !important;
+        padding-left: 0 !important;
+    }
+    .main_form_accordian:not(.activity-main-form--ncclosure) {
+        border-left: none !important;
+    }
+    .main_form_accordian .activity-detail-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        line-height: 1.35;
+        white-space: normal;
+    }
+    .main_form_accordian .activity-detail-meta-row strong {
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+        color: #059669;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .main_form_accordian .activity-detail-meta-row .activity-detail-meta-value {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 2px;
+        color: #111827;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .main_form_accordian .activity-detail-meta-row .card-field-icon {
+        flex-shrink: 0;
+        color: #059669;
+        width: 13px;
+        height: 13px;
+        margin-top: 0;
+    }
+    .main_form_accordian .activity-detail-meta-row .card-field-icon svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+    }
+    .activity-main-form-status-mode .task-icon {
+        margin: 0;
+        border-radius: 15px;
+        width: 26px;
+        padding: 4px;
+        vertical-align: middle;
+    }
+    .activity-main-form-add-mode {
+        width: auto;
+        min-width: 0;
+        margin: 0 2px 0 0;
+        padding: 0;
+    }
+    .activity-main-form-add-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        text-decoration: none;
+        color: #111827;
+    }
+    .activity-main-form-add-link:hover {
+        background: #F3F4F6;
+        color: #111827;
+        text-decoration: none;
+    }
+    .activity-main-form-add-link .fa.fa-plus-circle.no-expand {
+        margin: 0;
+        padding: 0;
+        font-size: 24px;
+        line-height: 1;
+        vertical-align: middle;
+    }
+    .activity-main-form-chevron i.la {
+        color: #575962;
+    }
+    .activity-main-form-expand-legacy {
+        position: absolute;
+        margin-top: 15px;
+        right: 80px;
+        top: 12px;
+    }
+    .activity-main-form-expand-btn {
+        background-color: #F8FAFC;
+    }
+    .activity-main-form-expand-btn i.la {
+        color: #575962;
+        margin-left: 5px;
+    }
+    .main_form_accordian.activity-main-form--ncclosure {
+        border: 1px solid #E9EAEC !important;
+        border-left: 4px solid #10B981 !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        background: #FFFFFF;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure,
+    .main_form_accordian.activity-main-form--ncclosure {
+        border-left: 4px solid #10B981 !important;
+    }
+    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head.m-accordion__item-head {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 20px 24px !important;
+        background: #ffffff !important;
+        border-bottom: 1px solid #E9EAEC !important;
+    }
+    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .m-accordion__item-title.activity-main-form-title,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .m-accordion__item-title.activity-main-form-title {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        display: block !important;
+        border-left: none !important;
+        padding-left: 0 !important;
+        vertical-align: top !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .m-accordion__item-mode.activity-main-form-chevron,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .m-accordion__item-mode.activity-detail-chevron-mode {
+        display: flex !important;
+        vertical-align: top !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure .activity-main-form-title.detail-success > h4 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.35;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .main_form_accordian.activity-main-form--ncclosure .activity-main-form-title.detail-success > h4::before {
+        content: '';
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: #D1FAE5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='16' y1='13' x2='8' y2='13'/%3E%3Cline x1='16' y1='17' x2='8' y2='17'/%3E%3C/svg%3E") center center no-repeat;
+        background-size: 15px 15px;
+    }
+    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .activity-main-form-chevron,
+    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .activity-detail-chevron-mode,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .activity-main-form-chevron,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .activity-detail-chevron-mode {
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        flex: 0 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        min-width: 28px;
+        align-self: flex-start !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .activity-main-form-chevron > i.la,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head .activity-detail-chevron-mode > i.la {
+        font-size: 0 !important;
+        width: 18px;
+        height: 18px;
+        margin: 0 !important;
+        position: relative;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head.collapsed .activity-main-form-chevron > i.la::before,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head.collapsed .activity-detail-chevron-mode > i.la::before {
+        content: '' !important;
+        display: block;
+        width: 8px;
+        height: 8px;
+        margin: 0 !important;
+        border-right: 2px solid #64748B;
+        border-bottom: 2px solid #64748B;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, calc(-50% - 1px)) rotate(45deg);
+    }
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head:not(.collapsed) .activity-main-form-chevron > i.la::before,
+    .main_form_accordian.activity-main-form--ncclosure > .activity-main-form-head:not(.collapsed) .activity-detail-chevron-mode > i.la::before {
+        content: '' !important;
+        display: block;
+        width: 8px;
+        height: 8px;
+        margin: 0 !important;
+        border-right: 2px solid #64748B;
+        border-bottom: 2px solid #64748B;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, calc(-50% + 1px)) rotate(-135deg);
+    }
+    .activity-detail-portlet #m_accordion_nc_list > .main_form_accordian.activity-main-form--ncclosure > .m-accordion__item-body,
+    .main_form_accordian.activity-main-form--ncclosure > .m-accordion__item-body {
+        padding: 16px 24px 22px !important;
+        background: #fff !important;
+        border-top: 0 !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 > .m-accordion__item {
+        border: 1px solid #F1C7C7 !important;
+        border-radius: 8px !important;
+        background: #FFFFFF !important;
+        overflow: hidden;
+        margin: 0 !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        background: #FDECEC !important;
+        border-bottom: 1px solid #F3C4C4 !important;
+        padding: 12px 14px !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head .m-accordion__item-title {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        border-left: none !important;
+        padding-left: 0 !important;
+        color: #1F2937 !important;
+        display: block !important;
+        width: auto !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-head .m-accordion__item-mode {
+        margin-left: auto !important;
+        flex: 0 0 auto !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure #m_accordion_6 .m-accordion__item-body.collapse.show {
+        background: #FFFFFF !important;
+        border-top: 1px solid #F3C4C4 !important;
+        padding: 12px 14px !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure .activity-detail-qna-row,
+    .main_form_accordian.activity-main-form--ncclosure .activity-detail-qna-answer-block {
+        margin-bottom: 6px;
+    }
+    /* NC raised -> light red highlight for this page/screen */
+    .main_form_accordian.activity-main-form--ncclosure .ncBorder,
+    .main_form_accordian.activity-main-form--ncclosure .ncBorderGreen {
+        border: 1px solid #F1C7C7 !important;
+        border-radius: 8px !important;
+        background: #FFF6F6 !important;
+        padding: 12px !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure .activity-detail-nc-table-wrap {
+        border: 1px solid #F1C7C7 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        margin-top: 8px !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure .activity-detail-nc-table thead th {
+        background: #FDECEC !important;
+        border-bottom: 1px solid #F3C4C4 !important;
+        color: #1F2937 !important;
+    }
+    .main_form_accordian.activity-main-form--ncclosure .activity-detail-nc-table tbody td {
+        border-bottom: 1px solid #F6DADA !important;
+    }
 </style>
 
 <?php
@@ -74,29 +359,30 @@ if(isset($call_from) && $call_from == "audit_screen")
     $autoOpen = false;
 }
 $useActivityDetailUi = (
-    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary'))
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary' || $page_screen === 'ncclosure_secondary'))
     || (isset($call_from) && $call_from === 'audit_screen')
     || !empty($activity_detail_ui)
 );
 
 if (!empty($main_form)) {
+    $isNcClosureScreen = isset($page_screen) && $page_screen === 'ncclosure_secondary';
 ?>
-    <div class="m-accordion__item lineno-78 main_form_accordian">
+    <div class="m-accordion__item lineno-78 main_form_accordian<?= $isNcClosureScreen ? ' activity-main-form--ncclosure' : '' ?>">
         <?php if(isset($showExpandIcon) && $showExpandIcon && !$useActivityDetailUi){ ?>
-        <div style="position:absolute; margin-top:15px; right:80px; top:12px;">
-            <div class="btn btn-default expandAll expCollbtn" style="background-color:#F8FAFC">
+        <div class="activity-main-form-expand-legacy">
+            <div class="btn btn-default expandAll expCollbtn activity-main-form-expand-btn">
                 <text>Expand All</text>
-                <i class="la la-plus" style="color:#575962; margin-left:5px"></i>
+                <i class="la la-plus"></i>
             </div>
         </div>
         <?php } ?>
-        <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab"
+        <div class="m-accordion__item-head activity-main-form-head collapsed" role="tab"
             id="m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_<?= $main_form->lastAuditData->fvf_main_audit_id ?>_head"
             data-toggle="collapse"
             href="#m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_<?= $main_form->lastAuditData->fvf_main_audit_id ?>_body"
             aria-expanded="false"
             onclick="getFormData(<?= $main_form->fvf_main_form_id; ?>,<?= $main_form->lastAuditData->fvf_main_audit_id ?>)">
-            <span class="m-accordion__item-title detail-success">
+            <span class="m-accordion__item-title detail-success activity-main-form-title">
                 <h4><?= $main_form->fvf_main_form_name; ?></h4>
                 <?php if (isset($dynamic_labels->submitted_by_details)) {
                     $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
@@ -117,7 +403,7 @@ if (!empty($main_form)) {
             <?php
             if ($main_form->activity_tabstatus_code) {
             ?>
-                <span class="m-accordion__item-mode">
+                <span class="m-accordion__item-mode activity-main-form-status-mode">
                     <img class="task-icon" style="background-color: <?= $main_form->activity_tabstatus_code ?>" src="<?= site_url(); ?>assets/image_used/task-square.svg" alt="">
                 </span>
             <?php
@@ -128,8 +414,8 @@ if (!empty($main_form)) {
                 //@mitesh@11122024 - To show plus icon innfront of colsureform in case of multiple allow
                 $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $ncFormObject->nc_form_id . '?nc_id=' . $ncFormObject->nc_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $ncAuditId . "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
             ?>
-                <span class="m-accordion__item-mode">
-                    <a title="Click here to open form" href="<?= $redirectUrl; ?>"><i class="fa fa-plus-circle no-expand" style="margin-top: 0px;margin-left: -87%;font-size: 30px;color: black;vertical-align: middle;padding-right:21px"></i></a>
+                <span class="m-accordion__item-mode activity-main-form-add-mode">
+                    <a class="activity-main-form-add-link" title="Click here to open form" href="<?= $redirectUrl; ?>"><i class="fa fa-plus-circle no-expand"></i></a>
                 </span>
             <?php
             }
@@ -147,8 +433,8 @@ if (!empty($main_form)) {
                 </span>
             </div>
             <?php } else { ?>
-            <span class="m-accordion__item-mode activity-detail-chevron-mode">
-                <i class="la la-plus" style="color:#575962"></i>
+            <span class="m-accordion__item-mode activity-detail-chevron-mode activity-main-form-chevron">
+                <i class="la la-plus"></i>
             </span>
             <?php } ?>
         </div>
