@@ -233,7 +233,8 @@
             }
 
             //Append user_id and Authorization token to the API URL
-            apiUrl = apiUrl + '?user_id=' + '<?= $user_id; ?>' + '&token=' + '<?= $token; ?>' + '&url=' + '<?= site_url(); ?>';
+            const separator = apiUrl.includes('?') ? '&' : '?';
+            apiUrl = apiUrl + separator + 'user_id=' + '<?= $user_id; ?>' + '&token=' + '<?= $token; ?>' + '&url=' + '<?= site_url(); ?>';
             
             // Show loading state
             fetchBtn.prop('disabled', true);
