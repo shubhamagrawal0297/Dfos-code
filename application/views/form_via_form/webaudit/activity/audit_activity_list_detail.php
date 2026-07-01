@@ -1,4 +1,5 @@
 <?php $this->load->view("layout/header"); ?>
+<?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 <style>
     .m-body .m-content.activity-detail-page-content {
         padding: 24px 24px 20px;

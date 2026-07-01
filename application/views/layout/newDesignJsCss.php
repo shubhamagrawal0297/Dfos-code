@@ -357,8 +357,22 @@
         background-color: #F8FAFC; }
     
     @media (min-width: 576px) {
-        .modal-dialog {
-            margin: 100px auto; }
+        .modal.show .modal-dialog {
+            margin: 1.75rem auto !important;
+        }
+        .modal.show .modal-dialog:not(.modal-dialog-scrollable) {
+            min-height: calc(100% - 3.5rem);
+            display: flex;
+            align-items: center;
+        }
+        .modal.show .modal-dialog:not(.modal-dialog-scrollable) .modal-content {
+            width: 100%;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .modal.show .modal-dialog {
+            margin: 0.75rem auto !important;
+        }
     }
     .dropdown-menu {
         border-radius: 5px; }
