@@ -221,6 +221,10 @@ if(isset($user_role) && $user_role == 1){
 		}
 
 		/* Redesigned User Profile Dropdown Styling */
+		.m-header {
+			z-index: 9999 !important;
+		}
+
 		.m-topbar__user-profile .m-dropdown__inner {
 			border-radius: 16px !important;
 			overflow: hidden !important;
@@ -231,6 +235,7 @@ if(isset($user_role) && $user_role == 1){
 
 		.m-topbar__user-profile .m-dropdown__wrapper {
 			width: 330px !important;
+			z-index: 99999 !important;
 		}
 
 		.m-topbar__user-profile .m-dropdown__arrow {
