@@ -116,10 +116,20 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
     }
 
     .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 40px !important;
+        height: 100% !important;
         right: 12px !important;
         display: flex !important;
         align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        position: static !important;
+        margin: 0 !important;
+    }
+
+    .upload-image-card .select2-container {
+        width: 100% !important;
     }
 
     .upload-image-card .form-control:focus,
@@ -769,7 +779,8 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
     $(document).ready(function(){
         initDataTable();
         $("#company_id").select2({
-            placeholder: "Select Company"
+            placeholder: "Select Company",
+            width: '100%'
         });
     });
 

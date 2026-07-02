@@ -71,10 +71,20 @@ $this->load->view("layout/header");
     }
 
     .image-repo-card .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 40px !important;
+        height: 100% !important;
         right: 12px !important;
         display: flex !important;
         align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .image-repo-card .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        position: static !important;
+        margin: 0 !important;
+    }
+
+    .image-repo-card .select2-container {
+        width: 100% !important;
     }
 
     .image-repo-card .form-control:focus,
@@ -232,6 +242,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <script type="text/javascript">
     $("#company_id").select2({
-        placeholder: "Select Company"
+        placeholder: "Select Company",
+        width: '100%'
     });
 </script>
