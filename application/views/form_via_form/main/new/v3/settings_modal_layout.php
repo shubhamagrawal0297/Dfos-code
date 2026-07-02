@@ -11,9 +11,56 @@
     .settingsModalDiv{
         max-width: 100% !important;
         margin:0 !important;
-        padding-left:15px;
-        margin-top:10px !important;
-        margin-bottom:10px !important;
+        padding-left: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+    .settingsModalDiv.show {
+        padding-top: 72px !important;
+        padding-bottom: 16px !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+    }
+    .settingsModalDiv .modal-dialog {
+        max-width: 90% !important;
+        margin: 0 auto !important;
+        width: calc(100% - 32px) !important;
+        transform: none !important;
+        top: 0 !important;
+    }
+    .settingsModalDiv .modal-content {
+        margin: 0 !important;
+        max-width: 100% !important;
+        max-height: calc(100vh - 72px);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .settingsModalDiv .modal-header,
+    .settingsModalDiv .modal-footer {
+        flex: 0 0 auto;
+    }
+    .settingsModalDiv .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        max-height: none;
+    }
+    @media (max-width: 575.98px) {
+        .settingsModalDiv.show {
+            padding-top: 12px !important;
+            padding-bottom: 8px !important;
+        }
+        .settingsModalDiv .modal-dialog {
+            max-width: calc(100% - 16px) !important;
+            margin: 0 auto !important;
+            width: calc(100% - 16px) !important;
+        }
+        .settingsModalDiv .modal-content {
+            max-height: calc(100vh - 20px);
+        }
     }
     .select2-dropdown {
         z-index:99999 !important;
@@ -26,8 +73,8 @@
     }
 </style>
 <div class="modal fade settingsModalDiv" id="settingsModal_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" tabindex="-1" role="dialog" aria-labelledby="settingsModalLabel_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 90% !important; margin: 0 auto !important; margin-top: 0 !important; margin-bottom: 0 !important;">
-        <div class="modal-content" style="margin: 0 !important; max-width: 100% !important;">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
             <!-- Modal Header -->
             <div class="modal-header">
                 <h5 class="modal-title" id="settingsModalLabel_<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
@@ -84,6 +131,14 @@
         </div>
     </div>
 </div>
+<script>
+    $(document)
+        .off('shown.bs.modal.settingsModalFix', '.settingsModalDiv')
+        .on('shown.bs.modal.settingsModalFix', '.settingsModalDiv', function() {
+        $(this).scrollTop(0);
+        $(this).find('.modal-body').scrollTop(0);
+    });
+</script>
 
 <script>
     // Form submission handler

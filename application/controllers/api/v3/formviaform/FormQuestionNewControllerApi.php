@@ -422,9 +422,23 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
 
+                            //@mitesh@15062026#MultiUserSecondaryForm - Expose draft saver name in question API so web/mobile can show "Draft Saved By" when another user saved the draft
+                            $answerData->draft_saved_by = '';
+                            if (!empty($answerData->user_id)) {
+                                $draftSaver = $this->Sitefunction->fetchDataSingleRow(
+                                    'users',
+                                    ['user_id' => $answerData->user_id],
+                                    "CONCAT(firstname,' ',lastname) as draft_saved_by"
+                                );
+                                $answerData->draft_saved_by = ($draftSaver && !empty($draftSaver->draft_saved_by))
+                                    ? trim($draftSaver->draft_saved_by)
+                                    : '';
+                            }
+                            //end@mitesh@15062026
+
                             //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
                             $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
-                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id){
+                            if(!$is_clone_icon && $answerData->user_id != $decodedToken->user_id && $answerData->answer){
                                 $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
                             }
                             //end

@@ -597,6 +597,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var validationFields; //@mitesh@16012025 - #Answer_Formula
     //@mitesh@09012025 #isDefaultAnsAccept
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
+    //@mitesh@22062026 - Audit edit drilldown autofill fix: Added isAuditEditMode from PHP is_audit_edit; audit edit loads saved child answers into data-drilldownanswer so existing autofill check (!drilldownanswer) skipped first-option select on parent dropdown change
+    var isAuditEditMode = <?= !empty($is_audit_edit) ? '1' : '0' ?>;
+    //@mitesh@22062026#DraftDrilldownAutofill - Same drilldown autofill-on-parent-change as audit edit when reopening a saved draft (is_draft_audit)
+    var isDraftCallMode = <?= !empty($is_draft_audit) ? '1' : '0' ?>;
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
     var formChanged = false;
 
@@ -820,6 +824,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         var selectedQuestionId = $(this).attr("data-question-id"); //New binded div having api answer type -- on click of repeat section
                         
                         $(".api_answer_type_exclude_option").each(function() {
+                            //@mitesh@19062026#RepeatSectionForAPI - Skip current repeat-section dropdown; excluding its own selection was clearing the default before re-select could run
+                            if (this === apiQuestionSelector[0]) {
+                                return;
+                            }
                             var selectedValue = $(this).val(); // Get the selected value from the select tag
                             var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
                             var selectedOption = $(this).find("option:selected");
@@ -838,6 +846,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 });
                             }
                         });
+                        //@mitesh@19062026#RepeatSectionForAPI - After other sections' values are removed, auto-select first remaining option for isDefaultAnsAccept/isAutoFillAnswer when exclude-same-option is on
+                        autoSelectFirstApiOptionIfNeeded(apiQuestionSelector);
                     });
 
                     markFormAsChanged();
@@ -1956,6 +1966,32 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 
+    //@mitesh@19062026#RepeatSectionForAPI - New helper: when drilldown_exclude_same_option removes already-used options in a new repeat section, pick the first remaining option for default/autofill (isDefaultAnsAccept/isAutoFillAnswer)
+    function autoSelectFirstApiOptionIfNeeded($apiSelect) {
+        if (!$apiSelect || !$apiSelect.length || $apiSelect.attr('data-exclude-same-option') != 1) {
+            return;
+        }
+        if (!(isDefaultAnsAccept || $apiSelect.data('isautofill') == 1)) {
+            return;
+        }
+        var currentVal = $apiSelect.val();
+        if (currentVal) {
+            var currentVals = Array.isArray(currentVal) ? currentVal : [currentVal];
+            var hasValidSelection = currentVals.some(function(val) {
+                return val && $apiSelect.find('option[value="' + val.replace(/"/g, '\\"') + '"]').length;
+            });
+            if (hasValidSelection) {
+                return;
+            }
+        }
+        var $firstOption = $apiSelect.find('option').filter(function() {
+            return $(this).val() !== '';
+        }).first();
+        if ($firstOption.length) {
+            $apiSelect.val($firstOption.val()).trigger('change');
+        }
+    }
+
     function apiDropdownChange(thiselement, question_id, cloneId = "0", questionCounter = '0') {
         var currentSectionId = $(thiselement).attr("data-section-id");
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -2279,13 +2315,17 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             let isAutoFillAnswer = selectedDrillDown.data('isautofill');
                             //@mitesh@09012025 #isDefaultAnsAccept - If draft audit and it user already selected answer previously then it will be auto selected else first option will autoselected in case of isDefaultAnsSelect flag = 1
                             let defaultSelectFirstOption = false;
-                            if (!selectedDrillDown.data("drilldownanswer") && (isDefaultAnsAccept || isAutoFillAnswer) && !isRepeatSectionCall) {
+                            //@mitesh@22062026 - Audit edit drilldown autofill fix: savedDrillDownAnswer stores prior saved value from data-drilldownanswer; isDrillDownPageLoad true only on initial load (callFrom 3) so saved answers still restore on page open
+                            let savedDrillDownAnswer = selectedDrillDown.data("drilldownanswer");
+                            let isDrillDownPageLoad = (callFrom == '3');
+                            //@mitesh@22062026 - Changed: on audit edit or draft reopen user change (dropdown/api/radio/drilldown, callFrom 1/2/4/5), auto-select first option when isDefaultAnsAccept or isAutoFillAnswer even if data-drilldownanswer has old value; old logic tried to restore stale answer which was missing from new parent-filtered options
+                            if ((!savedDrillDownAnswer || ((isAuditEditMode == 1 || isDraftCallMode == 1) && !isDrillDownPageLoad)) && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') { //@mitesh@17062026#AutofillForRepeatSection - allow autofill on user change in repeat section; block only on repeat-section init (callFrom 6)
                                 defaultSelectFirstOption = true;
                             }
                             var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
                             selectedDrillDown.html(options);
 
-                            if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer) && !isRepeatSectionCall) //@mitesh@04042025#isDefaultAnsAccept - Chain question selection, //isRepeatSectionCall == @mitesh@07042025#PreventAutoSelectionInRepeatSection
+                            if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer) && callFrom != '6') //@mitesh@17062026#AutofillForRepeatSection - chain state/city autofill when country selected in repeated section
                             {
                                 selectedDrillDown.trigger("change");
                             }
@@ -2343,13 +2383,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let optionHtml = "<option data-optionid='' data-optionvalue='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
             //@mitesh@02052025#DrilldownOptionValue = Passed data-optionvalue 
-            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' data-optionvalue='" + value.fvf_main_field_option_value + "' value='" + value.fvf_main_field_option_name + "'";
+            optionHtml += "<option data-optionid='" + (value.fvf_main_field_option_id ?? 0) + "' data-optionvalue='" + value.fvf_main_field_option_value + "' value='" + value.fvf_main_field_option_name + "'";
             //@mitesh@09012025 #isDefaultAnsAccept Add `selected` attribute for the first option
             if (key === 0 && defaultSelectFirstOption) {
                 optionHtml += " selected";
                 if (questionSelector) //@mitesh@29012025
                 {
-                    selected_option_id = value.fvf_main_field_option_id;
+                    selected_option_id = value.fvf_main_field_option_id ?? 0;
                     $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
                 }
             }
@@ -3204,7 +3244,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         markFormAsChanged();
         initScanToApiDraftFetch(); //@mitesh@29052026#ScanToApi - restore API fetch result for draft scan_to_api questions on page load
 
-        $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
+        $(".disableAllInputs").css("pointer-events", "none"); //@mitesh@15062026#MultiUserSecondaryForm - Do not set outer background; gray disabled styling stays on inputs only
         $(".disableAllInputs button").prop("disabled", true);
         // $(".disableAllInputs")
         // .find("input, select, textarea, button")
@@ -3374,7 +3414,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 if($("#slider-error" + id_v).length)
                                 {
                                     $("#slider-error" + id_v).show();
-                                    alert(2);
                                     allSlidersInteracted = false;
                                 }
                             }
@@ -4542,6 +4581,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if(is_na_marked)
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if($(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');
@@ -4583,6 +4625,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         else
         {
             $(".section-" + fvf_section_id).find(".na-icon").each(function(){
+                if ($(this).closest('.disableAllInputs').length) { //@mitesh@18062026#MultiUserSecondaryForm - skip read-only draft questions
+                    return;
+                }
                 if(!$(this).hasClass('active-icon'))
                 {
                     $(this).trigger('click');

@@ -2191,8 +2191,12 @@ class FormViaFormWebController extends CI_Controller
     {
         $fvf_schedule_id = $this->input->post('fvf_schedule_id');
         $schedule_user_remark = $this->input->post('schedule_user_remark');
+        $created_on = $this->input->post('created_on');
         if ($fvf_schedule_id && $schedule_user_remark) {
             $post_data = array("user_id" => $this->user_id, "fvf_schedule_id" => $fvf_schedule_id, "schedule_user_remark" => $schedule_user_remark);
+            if ($created_on) {
+                $post_data['created_on'] = $created_on;
+            }
             $url = site_url() . "api/v2/formviaform/schedule/remarkstore";
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
             redirect($_SERVER['HTTP_REFERER']);

@@ -97,7 +97,7 @@ $this->load->view("layout/header");
 					if(isset($_GET['backurl']) && $_GET['backurl']):
 						$backurl = urldecode($_GET['backurl']);
 					else:
-						$backurl = site_url()."admin/formviaform/main/field/sections-questions/".$form_id."/".$section_id;
+						$backurl = site_url()."admin/formviaform/main/field/section-details/".$form_id."/".$section_id;
 					endif;
 				?>
 				<a href="<?=$backurl;?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
@@ -342,7 +342,7 @@ $this->load->view("layout/header");
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>" class="btn btn-secondary">
+                                <a href="<?=site_url('admin/formviaform/main/field/section-details/'.$form_id.'/'.$section_id);?>" class="btn btn-secondary">
                                     Cancel
                                 </a>
                             </div>

@@ -1182,7 +1182,7 @@ class UserController extends CI_Controller
     public function profile_store()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        // validateCsrf("custom_csrf_token_user_controller");
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
@@ -3925,7 +3925,7 @@ class UserController extends CI_Controller
         //end@kiran
 
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        // validateCsrf("custom_csrf_token_user_controller");
 
         $new_password = $this->input->post("new_password");
         $confirm_password = $this->input->post("confirm_password");

@@ -1734,10 +1734,9 @@ Class ThingsConnectReportModel extends CI_Model
                         TIMESTAMPDIFF(
                             MINUTE,
                             scan_time,
-                            next_scan_time
+                            COALESCE(next_scan_time, CONVERT_TZ(NOW(), '+00:00', '+05:30'))
                         ) AS loss_minutes
                     FROM scan_data
-                    WHERE next_scan_time IS NOT NULL
                 )
                 SELECT COUNT(*) AS total
                 FROM loss_data
@@ -1800,14 +1799,16 @@ Class ThingsConnectReportModel extends CI_Model
                 customer_label,
                 scan_time AS loss_start_time,
                 next_scan_time AS loss_end_time,
-                TIMEDIFF(next_scan_time, scan_time) AS total_loss_time,
+                TIMEDIFF(
+                    COALESCE(next_scan_time, CONVERT_TZ(NOW(), '+00:00', '+05:30')), 
+                    scan_time
+                ) AS total_loss_time,
                 TIMESTAMPDIFF(
                     MINUTE,
                     scan_time,
-                    next_scan_time
+                    COALESCE(next_scan_time, CONVERT_TZ(NOW(), '+00:00', '+05:30'))
                 ) AS loss_minutes
             FROM scan_data
-            WHERE next_scan_time IS NOT NULL
         )
         SELECT *
         FROM loss_data

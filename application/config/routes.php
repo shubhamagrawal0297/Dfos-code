@@ -4021,6 +4021,9 @@ $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlannin
 
 // end@nilesh
 
+//@mitesh@20052026#QuestionScreenNewUICompulsory
+$route['admin/formviaform/main/field/section-details/(:num)/(:num)'] = 'admin/form_via_form/v3/FormQuestionCreateController/create_question/$1/$2';
+
 //@bhavesh@14052026 - SJOT user forcefully login based on token
 $route['api/v1/external-url-login-verify'] = 'api/v1/UserController/externalUrlLoginVerify';
 //end@bhavesh
@@ -4054,5 +4057,8 @@ $route['api/v4/service/ticket/get'] = "api/v4/OpenApiController/getServiceTicket
 // @Nilesh@04062026## - picl production data report
 $route['admin/production/data/report'] = 'admin/things_connect/ThingsConnectReportController/productionDataReport';
 $route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionDataReportFilter';
+// end
+// @Nilesh@11062026##- service ticket history data get 
+$route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController/serviceTicketHistory';
 // end
 ?>

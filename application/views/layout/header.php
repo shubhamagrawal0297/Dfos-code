@@ -30,6 +30,11 @@ $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
+$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : '') . '?clear=1';
+if(isset($user_role) && $user_role == 1){
+	$dashboard_defualt_url = site_url('admin/company/list');
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -214,6 +219,212 @@ $login_logo = $logo_data['login_logo'];
 				padding: 0px 0px;
 			}
 		}
+
+		/* Redesigned User Profile Dropdown Styling */
+		.m-header {
+			z-index: 9999 !important;
+		}
+
+		.m-topbar__user-profile .m-dropdown__inner {
+			border-radius: 16px !important;
+			overflow: hidden !important;
+			border: none !important;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+			background: #ffffff !important;
+		}
+
+		.m-topbar__user-profile .m-dropdown__wrapper {
+			width: 330px !important;
+			z-index: 99999 !important;
+		}
+
+		.m-topbar__user-profile .m-dropdown__arrow {
+			display: none !important;
+		}
+
+		.custom-profile-header {
+			/* background-color: #002d84 !important; */
+			background-color: #0046cd !important;
+			padding: 24px 20px 20px 20px;
+			text-align: center;
+			border-top-left-radius: 16px;
+			border-top-right-radius: 16px;
+		}
+
+		.profile-avatar-container {
+			position: relative;
+			width: 68px;
+			height: 68px;
+			margin: 0 auto 12px auto;
+			border-radius: 50%;
+			border: 1.5px solid rgba(255, 255, 255, 0.4);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		.profile-avatar-initials {
+			font-size: 20px;
+			font-weight: 600;
+			color: #ffffff;
+			letter-spacing: 0.5px;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.profile-avatar-img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			border-radius: 50%;
+		}
+
+		.profile-status-dot {
+			position: absolute;
+			bottom: 2px;
+			right: 2px;
+			width: 11px;
+			height: 11px;
+			border-radius: 50%;
+			background-color: #fd9672;
+			border: 2px solid #002d84;
+		}
+
+		.custom-profile-name {
+			font-size: 18px;
+			font-weight: 600;
+			color: #ffffff;
+			margin: 0 0 4px 0;
+			line-height: 1.2;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-email {
+			font-size: 13px;
+			font-weight: 400;
+			color: rgba(255, 255, 255, 0.7);
+			margin: 0 0 12px 0;
+			display: block;
+			word-break: break-all;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-role {
+			display: inline-block;
+			background-color: rgba(255, 255, 255, 0.15);
+			color: #ffffff;
+			font-size: 12px;
+			font-weight: 500;
+			padding: 4px 14px;
+			border-radius: 20px;
+			line-height: 1;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-body {
+			background-color: #ffffff;
+			padding: 16px;
+			border-bottom-left-radius: 16px;
+			border-bottom-right-radius: 16px;
+		}
+
+		.custom-profile-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.custom-profile-item {
+			display: flex;
+			align-items: center;
+			padding: 11px 16px;
+			border-radius: 10px;
+			text-decoration: none !important;
+			transition: all 0.2s ease;
+			margin-bottom: 8px;
+		}
+
+		.custom-profile-item.active {
+			background-color: #eff1f6;
+		}
+
+		.custom-profile-item.active .custom-profile-text {
+			color: #002d84;
+			font-weight: 600;
+		}
+
+		.custom-profile-item.active .profile-icon {
+			color: #002d84;
+		}
+
+		.custom-profile-item:not(.active) {
+			background-color: transparent;
+		}
+
+		.custom-profile-item:not(.active) .custom-profile-text {
+			color: #5f728a;
+			font-weight: 500;
+		}
+
+		.custom-profile-item:not(.active) .profile-icon {
+			color: #5f728a;
+		}
+
+		.custom-profile-item:hover {
+			background-color: #f5f6f9;
+		}
+
+		.custom-profile-item.active:hover {
+			background-color: #e5e8ef;
+		}
+
+		.profile-icon {
+			width: 18px;
+			height: 18px;
+			margin-right: 12px;
+			flex-shrink: 0;
+		}
+
+		.custom-profile-text {
+			font-size: 14px;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-divider {
+			height: 1px;
+			background-color: #eef1f5;
+			margin: 12px 0;
+		}
+
+		.custom-logout-btn {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+			height: 42px;
+			border: 1.5px solid #5f728a;
+			border-radius: 10px;
+			background-color: transparent;
+			/* color: #5f728a; */
+			color : #ed0101;
+			font-weight: 500;
+			text-decoration: none !important;
+			transition: all 0.2s ease;
+			cursor: pointer;
+			font-size: 14px;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-logout-btn:hover {
+			background-color: #f5f6f9;
+			color : #ed0101 !important;
+		}
+
+		.custom-logout-btn .profile-icon {
+			margin-right: 8px;
+			/* color: #5f728a; */
+			color: #ed0101;
+		}
 		
 	</style>
 
@@ -238,7 +449,7 @@ $login_logo = $logo_data['login_logo'];
 																			} ?>;>
 						<div class="m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
-								<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-brand__logo-wrapper">
+								<a href="<?= $dashboard_defualt_url; ?>" class="m-brand__logo-wrapper">
 									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:40px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 								</a>
 							</div>
@@ -398,124 +609,108 @@ $login_logo = $logo_data['login_logo'];
 												}
 											}
 											$user_avatar = $profile_pic;
+											
+											// Extract user initials
+											$words = array_values(array_filter(explode(" ", trim($user_name))));
+											$initials = "";
+											if (count($words) > 0) {
+												$initials .= isset($words[0][0]) ? strtoupper($words[0][0]) : '';
+												if (count($words) > 1) {
+													$last_word = $words[count($words) - 1];
+													$initials .= isset($last_word[0]) ? strtoupper($last_word[0]) : '';
+												}
+											}
+											if (!$initials) {
+												$initials = "U";
+											}
 											?>
 											<span class="m-topbar__userpic">
 												<img src="<?= $user_avatar; ?>" alt="" / class='img-h'>
 											</span>
 										</a>
 										<div class="m-dropdown__wrapper">
-											<span class="m-dropdown__arrow m-dropdown__arrow--right m-dropdown__arrow--adjust"></span>
 											<div class="m-dropdown__inner">
-												<div class="m-dropdown__header m--align-center theme_gradiant_bg">
-													<div class="m-card-user m-card-user--skin-dark">
-														<div class="m-card-user__pic" style="height : 60px">
-															<img src="<?= $user_avatar; ?>" alt="" / style='height: 85%;'>
-														</div>
-														<div class="m-card-user__details">
-															<span class="m-card-user__name m--font-weight-500">
-																<?= $user_name; ?>
-															</span>
-															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white">
-																<?= $email; ?>
-															</a>
-															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white;display: block;">
-																<?php
-																switch ($user_role) {
-																	case 1:
-																		echo "Super Admin";
-																		break;
-																	case 2:
-																		echo "Company Admin";
-																		break;
-																	case 3:
-																		echo "User";
-																		break;
-																	case 4:
-																		echo "Site Admin";
-																		break;
-																	case 5:
-																		echo "Normal Admin";
-																		break;
-																	case 6:
-																		echo "Department Admin";
-																		break;
-																	case 7:
-																		echo "IT Admin";
-																		break;
-																	case 8:
-																		echo "Machine Manager";
-																		break;
-																	default:
-																		echo "Unknown Role";
-																		break;
-																}
-																?>
-																<!-- end@maulik -->
-															</a>
-														</div>
+												<div class="custom-profile-header">
+													<div class="profile-avatar-container">
+														<?php if (strpos($user_avatar, 'default_user.png') === false) { ?>
+															<img src="<?= $user_avatar; ?>" alt="" class="profile-avatar-img">
+														<?php } else { ?>
+															<span class="profile-avatar-initials"><?= $initials; ?></span>
+														<?php } ?>
+														<span class="profile-status-dot"></span>
 													</div>
+													<h3 class="custom-profile-name"><?= $user_name; ?></h3>
+													<span class="custom-profile-email"><?= $email; ?></span>
+													<span class="custom-profile-role">
+														<?php
+														switch ($user_role) {
+															case 1:
+																echo "Super Admin";
+																break;
+															case 2:
+																echo "Company Admin";
+																break;
+															case 3:
+																echo "User";
+																break;
+															case 4:
+																echo "Site Admin";
+																break;
+															case 5:
+																echo "Normal Admin";
+																break;
+															case 6:
+																echo "Department Admin";
+																break;
+															case 7:
+																echo "IT Admin";
+																break;
+															case 8:
+																echo "Machine Manager";
+																break;
+															default:
+																echo "Unknown Role";
+																break;
+														}
+														?>
+													</span>
 												</div>
-												<div class="m-dropdown__body">
-													<div class="m-dropdown__content">
-														<ul class="m-nav m-nav--skin-light">
-															<li class="m-nav__section m--hide">
-																<span class="m-nav__section-text">
-																	Section
-																</span>
-															</li>
-															<li class="m-nav__item">
-																<a href="<?= site_url(); ?>admin/user/profile" class="m-nav__link">
-																	<i class="m-nav__link-icon flaticon-profile-1"></i>
-																	<span class="m-nav__link-title">
-																		<span class="m-nav__link-wrap">
-																			<span class="m-nav__link-text">
-																				My Profile
-																			</span>
-																			<span class="m-nav__link-badge">
-																				<span class="m-badge m-badge--success">
-																					<!-- 2 -->
-																				</span>
-																			</span>
-																		</span>
-																	</span>
+												<div class="custom-profile-body">
+													<ul class="custom-profile-list">
+														<li>
+															<a href="<?= site_url(); ?>admin/user/profile" class="custom-profile-item active">
+																<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																	<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+																</svg>
+																<span class="custom-profile-text">My Profile</span>
+															</a>
+														</li>
+														<?php if ($user_role == 1) { ?>
+															<!-- <li>
+																<a href="<?= site_url(); ?>admin/company/select/list" class="custom-profile-item">
+																	<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																		<path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+																	</svg>
+																	<span class="custom-profile-text">Change Company</span>
 																</a>
-															</li>
-															<?php if ($user_role == 1) { ?>
-																<!-- <li class="m-nav__item">
-																	<a href="<?= site_url(); ?>admin/company/select/list" class="m-nav__link">
-																		<i class="m-nav__link-icon flaticon-profile-1"></i>
-																		<span class="m-nav__link-title">
-																			<span class="m-nav__link-wrap">
-																				<span class="m-nav__link-text">
-																					Change Company
-																				</span>
-																			</span>
-																		</span>
-																	</a>
-																</li> -->
-															<?php } ?>
-
-															<li class="m-nav__item">
-																<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link">
-																	<i class="m-nav__link-icon flaticon-profile-1"></i>
-																	<span class="m-nav__link-title">
-																		<span class="m-nav__link-wrap">
-																			<span class="m-nav__link-text">
-																				Change Module
-																			</span>
-																		</span>
-																	</span>
-																</a>
-															</li>
-
-															<li class="m-nav__separator m-nav__separator--fit"></li>
-															<li class="m-nav__item">
-																<a href="<?= site_url(); ?>logout" class="btn m-btn--pill    btn-secondary m-btn m-btn--custom m-btn--label-brand m-btn--bolder">
-																	Logout
-																</a>
-															</li>
-														</ul>
-													</div>
+															</li> -->
+														<?php } ?>
+														<!-- <li>
+															<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="custom-profile-item">
+																<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																	<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+																</svg>
+																<span class="custom-profile-text">Change Module</span>
+															</a>
+														</li> -->
+													</ul>
+													<div class="custom-profile-divider"></div>
+													<a href="<?= site_url(); ?>logout" class="custom-logout-btn">
+														<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+															<path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+														</svg>
+														<span>Logout</span>
+													</a>
 												</div>
 											</div>
 										</div>
