@@ -51,6 +51,25 @@ $this->load->view("layout/header");
                         <th>Action</th>
                     </tr>
                 </thead>
+                <tfoot>
+                    <tr>
+                        <th>Total :</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </div>
@@ -136,6 +155,38 @@ $this->load->view("layout/image_preview");
     div.dt-buttons{
         right: 0;
         display: flex;
+    }
+    
+    /* Place horizontal scrollbar below the footer */
+    .dataTables_scroll {
+        overflow-x: auto !important;
+        width: 100%;
+    }
+    .dataTables_scrollHead,
+    .dataTables_scrollBody,
+    .dataTables_scrollFoot {
+        width: max-content !important;
+        min-width: 100%;
+        overflow: visible !important;
+    }
+    .dataTables_scrollBody {
+        overflow-x: hidden !important;
+    }
+    /* Override global wrapper scrollbar to prevent duplicates */
+    .dataTables_wrapper {
+        overflow-x: visible !important;
+    }
+    
+    /* Elegant footer styling */
+    .dataTables_scrollFootInner table {
+        background-color: #f8fafc;
+        border-top: 1px solid #E1E2E9 !important;
+        border-bottom: 1px solid #E1E2E9 !important;
+    }
+    .dataTables_scrollFootInner table tfoot th {
+        color: #6C7D91;
+        font-weight: 600;
+        padding: 10px !important;
     }
 </style>
 <script>
@@ -232,8 +283,9 @@ $this->load->view("layout/image_preview");
                         extend: 'excelHtml5',
                         text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                         titleAttr: 'Excel',
+                        footer: true,
                         exportOptions: {
-                            columns: ':not(:last-child)',
+                            columns: ':not(:last-child)'
                         }
                     },
                 ],
@@ -291,6 +343,44 @@ $this->load->view("layout/image_preview");
                         }
                     }
                 ],
+                "footerCallback": function(row, data, start, end, display) {
+                    var api = this.api();
+
+                    // Helper to convert time HH:MM:SS to seconds
+                    var timeToSeconds = function(timeStr) {
+                        if (!timeStr || typeof timeStr !== 'string') return 0;
+                        var parts = timeStr.split(':');
+                        if (parts.length < 3) return 0;
+                        var hours = parseInt(parts[0], 10) || 0;
+                        var minutes = parseInt(parts[1], 10) || 0;
+                        var seconds = parseInt(parts[2], 10) || 0;
+                        return (hours * 3600) + (minutes * 60) + seconds;
+                    };
+
+                    // Helper to convert seconds to HH:MM:SS
+                    var secondsToTime = function(totalSeconds) {
+                        var hours = Math.floor(totalSeconds / 3600);
+                        var minutes = Math.floor((totalSeconds % 3600) / 60);
+                        var seconds = totalSeconds % 60;
+                        
+                        var paddedHours = hours.toString().padStart(2, '0');
+                        var paddedMinutes = minutes.toString().padStart(2, '0');
+                        var paddedSeconds = seconds.toString().padStart(2, '0');
+                        
+                        return paddedHours + ':' + paddedMinutes + ':' + paddedSeconds;
+                    };
+
+                    // Calculate the sum of the total_loss_time column (index 9)
+                    var totalSeconds = api
+                        .column(9, { page: 'current' })
+                        .data()
+                        .reduce(function(accumulator, currentValue) {
+                            return accumulator + timeToSeconds(currentValue);
+                        }, 0);
+
+                    // Update the footer cell
+                    $(api.column(9).footer()).html(secondsToTime(totalSeconds));
+                }
             });
         }
     });
