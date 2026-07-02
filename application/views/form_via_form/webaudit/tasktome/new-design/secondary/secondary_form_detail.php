@@ -206,6 +206,102 @@ $buttonData = [
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<style>
+    /* Post-DataTables overrides — scoped to this page only */
+    .ttm-secondary-form-board .dataTables_wrapper {
+        margin-top: 0 !important;
+        padding: 0 !important;
+        clear: both;
+    }
+    .ttm-secondary-form-board .dataTables_wrapper .top {
+        display: none !important;
+    }
+    .ttm-secondary-form-board .dataTables_filter {
+        margin: 0 !important;
+        float: none !important;
+        text-align: right !important;
+    }
+    .ttm-secondary-form-board .dataTables_filter label {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: #64748B !important;
+    }
+    .ttm-secondary-form-board .dataTables_filter input[type="search"] {
+        width: 220px !important;
+        height: auto !important;
+        margin-left: 0 !important;
+        padding: 8px 12px !important;
+        border: 1px solid #E9EAEC !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        font-size: 13px !important;
+        color: #1F2937 !important;
+        box-shadow: none !important;
+    }
+    .ttm-secondary-form-board .dataTables_filter input[type="search"]:focus {
+        border-color: #5570F1 !important;
+        box-shadow: 0 0 0 3px rgba(85, 112, 241, 0.12) !important;
+        outline: none !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable {
+        width: 100% !important;
+        margin: 0 !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable thead th,
+    .ttm-secondary-form-board #formStatusTable.dataTable thead td {
+        background: #F8FAFC !important;
+        border-bottom: 1px solid #E9EAEC !important;
+        border-top: none !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: #64748B !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        padding: 12px 20px !important;
+        vertical-align: middle !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable thead th:nth-child(2),
+    .ttm-secondary-form-board #formStatusTable.dataTable thead th:nth-child(3) {
+        text-align: center !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody tr,
+    .ttm-secondary-form-board #formStatusTable.dataTable.stripe tbody tr.odd,
+    .ttm-secondary-form-board #formStatusTable.dataTable.display tbody tr.odd,
+    .ttm-secondary-form-board #formStatusTable.dataTable.stripe tbody tr.even,
+    .ttm-secondary-form-board #formStatusTable.dataTable.display tbody tr.even {
+        background: #ffffff !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody td {
+        padding: 18px 24px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #E9EAEC !important;
+        border-top: none !important;
+        font-size: 14px !important;
+        color: #1F2937 !important;
+        background: transparent !important;
+        white-space: normal !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody tr:last-child td {
+        border-bottom: none !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody td:nth-child(2),
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody td:nth-child(3) {
+        text-align: center !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody tr.clickable-row:hover,
+    .ttm-secondary-form-board #formStatusTable.dataTable tbody tr.clickable-row:hover > td {
+        background: #F8FAFC !important;
+    }
+    .ttm-secondary-form-board #formStatusTable.dataTable.no-footer {
+        border-bottom: none !important;
+    }
+</style>
 
 <script src="<?= site_url(); ?>assets/externaljscss/dynamic-variable.js"></script>
 <script>
@@ -241,15 +337,22 @@ $(document).ready(function () {
         return;
     }
     var table = $('#formStatusTable').DataTable({
-        responsive: true,
+        responsive: false,
         searching: true,
         ordering: false,
         lengthChange: false,
         info: false,
         paging: true,
         pageLength: 100,
-        dom: '<"top"f>rt<"bottom"p>'
+        stripeClasses: [],
+        dom: '<"top"f>rt<"bottom"p>',
+        initComplete: function () {
+            var $filter = $('#formStatusTable_wrapper .dataTables_filter');
+            if ($filter.length) {
+                $('.datatable-search-wrapper').empty().append($filter);
+            }
+            $('#formStatusTable_wrapper .top').remove();
+        }
     });
-    $('.datatable-search-wrapper').append($('.dataTables_filter'));
 });
 </script>
