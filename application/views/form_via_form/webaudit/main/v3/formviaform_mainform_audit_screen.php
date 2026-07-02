@@ -2384,13 +2384,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let optionHtml = "<option data-optionid='' data-optionvalue='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
             //@mitesh@02052025#DrilldownOptionValue = Passed data-optionvalue 
-            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' data-optionvalue='" + value.fvf_main_field_option_value + "' value='" + value.fvf_main_field_option_name + "'";
+            optionHtml += "<option data-optionid='" + (value.fvf_main_field_option_id ?? 0) + "' data-optionvalue='" + value.fvf_main_field_option_value + "' value='" + value.fvf_main_field_option_name + "'";
             //@mitesh@09012025 #isDefaultAnsAccept Add `selected` attribute for the first option
             if (key === 0 && defaultSelectFirstOption) {
                 optionHtml += " selected";
                 if (questionSelector) //@mitesh@29012025
                 {
-                    selected_option_id = value.fvf_main_field_option_id;
+                    selected_option_id = value.fvf_main_field_option_id ?? 0;
                     $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
                 }
             }

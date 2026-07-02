@@ -30,6 +30,11 @@ $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
+$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : '') . '?clear=1';
+if(isset($user_role) && $user_role == 1){
+	$dashboard_defualt_url = site_url('admin/company/list');
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -444,7 +449,7 @@ $login_logo = $logo_data['login_logo'];
 																			} ?>;>
 						<div class="m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
-								<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-brand__logo-wrapper">
+								<a href="<?= $dashboard_defualt_url; ?>" class="m-brand__logo-wrapper">
 									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:40px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 								</a>
 							</div>
@@ -690,14 +695,14 @@ $login_logo = $logo_data['login_logo'];
 																</a>
 															</li> -->
 														<?php } ?>
-														<li>
-															<a href="<?= site_url(); ?>admin/dashboard<?= ($selected_theme == 2) ? '/new' : ''?>?clear=1" class="custom-profile-item">
+														<!-- <li>
+															<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="custom-profile-item">
 																<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 																	<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
 																</svg>
 																<span class="custom-profile-text">Change Module</span>
 															</a>
-														</li>
+														</li> -->
 													</ul>
 													<div class="custom-profile-divider"></div>
 													<a href="<?= site_url(); ?>logout" class="custom-logout-btn">
