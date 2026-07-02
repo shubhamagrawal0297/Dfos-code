@@ -75,8 +75,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
         color: #EF4444 !important;
     }
 
-    .upload-image-card .form-control, 
-    .upload-image-card .select2-container--default .select2-selection--single {
+    .upload-image-card .form-control {
         background-color: #FFFFFF !important;
         border: 1px solid #CBD5E1 !important;
         border-radius: 6px !important;
@@ -90,7 +89,47 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
     }
 
     .upload-image-card .select2-container--default .select2-selection--single {
-        padding: 6px 14px !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 6px !important;
+        height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 !important;
+        transition: all 0.2s ease !important;
+        box-shadow: none !important;
+        font-family: 'Outfit', sans-serif !important;
+    }
+
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 40px !important;
+        padding-left: 14px !important;
+        padding-right: 30px !important;
+        color: #334155 !important;
+        font-size: 14px !important;
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #94A3B8 !important;
+    }
+
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100% !important;
+        right: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        position: static !important;
+        margin: 0 !important;
+    }
+
+    .upload-image-card .select2-container {
+        width: 100% !important;
     }
 
     .upload-image-card .form-control:focus,
@@ -740,7 +779,8 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
     $(document).ready(function(){
         initDataTable();
         $("#company_id").select2({
-            placeholder: "Select Company"
+            placeholder: "Select Company",
+            width: '100%'
         });
     });
 

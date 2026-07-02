@@ -4,8 +4,7 @@ $this->load->view("layout/header");
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style type="text/css">
     #sample_1 th:nth-child(2) { min-width: 250px; }
-    #sample_1 th:nth-child(4) { min-width: 100px; }
-    #sample_1 th:nth-child(5) { min-width: 250px; }
+    #sample_1 th:nth-child(4) { min-width: 180px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -594,10 +593,12 @@ $this->load->view("layout/header");
                         <th>Name</th>
                         <th>Email</th>
                         <th>Enable User</th>
-                        <th>Action</th>
+                        <th class="text-center">Action</th>
                     </tr>
                 </thead>
             </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -765,11 +766,24 @@ function ajaxTableLoad(is_filter=null){
             },
             {
                 data:'',
+                width: '50px',
+                class: 'text-center',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
                     var deletemsg = "'Are you sure want to delete?'";
-                    html_action += `<a class="delete-action-btn" href="${site_url}admin/subuser/delete/${detail.id}" onclick="return confirm(${deletemsg})"><i class="la la-trash" title="Delete"></i></a>`;
-                    return html_action;
+                    
+                    html_action += `<a class="dropdown-item" href="${site_url}admin/subuser/delete/${detail.id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" style="width: 17px; height: 17px; margin-right: 8px;">Delete</a>`;
+                    
+                    return `
+                        <div class="dropdown">
+                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                ${html_action}
+                            </div>
+                        </div>
+                    `;
                 },
             }
         ],
