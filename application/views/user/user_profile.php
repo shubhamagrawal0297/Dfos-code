@@ -326,7 +326,7 @@ switch ($edit_data->user_role) {
         color: #1e60eb;
         font-weight: 500;
         font-size: 13px;
-        padding: 8px 16px;
+        padding: 5px 16px 5px 5px;
         text-decoration: none !important;
         transition: all 0.2s ease;
     }
@@ -336,10 +336,21 @@ switch ($edit_data->user_role) {
         border-color: #b0c0d2;
     }
 
-    .change-password-outline-btn svg {
+    .change-password-icon-wrapper {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background-color: #1e60eb;
+        border-radius: 50%;
+        margin-right: 10px;
+        color: #ffffff;
+    }
+
+    .change-password-icon-wrapper svg {
         width: 14px;
         height: 14px;
-        margin-right: 8px;
         fill: currentColor;
     }
 
@@ -816,9 +827,11 @@ switch ($edit_data->user_role) {
                         </div>
                         <?php if($edit_data->user_role != 1):?>
                             <a href="javascript:void(0);" onclick="openPasswordModal();" class="change-password-outline-btn" title="Change Password">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm1 10H11v-4h2v4zm0-6H11V6h2v2z"/>
-                                </svg>
+                                <span class="change-password-icon-wrapper">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                                    </svg>
+                                </span>
                                 <span>Change Password</span>
                             </a>
                         <?php endif;?>

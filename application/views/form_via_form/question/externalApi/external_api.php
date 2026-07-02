@@ -64,7 +64,7 @@ $this->load->view("layout/header");
 	<!-- Question start -->
 	<div class="row">
 		<div class="col-md-12 mb-3" style="text-align: right;">
-			<a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$form_id;?>/<?=$section_id?>">Back to Question</a>
+			<a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/section-details/<?=$form_id;?>/<?=$section_id?>">Back to Question</a>
 		</div>
 		<div class="col-md-12">
 			<div class="m-portlet m-portlet--tab">
@@ -317,7 +317,7 @@ $this->load->view("layout/header");
 									<button type="Submit" class="btn btn-success">
 										Submit
 									</button>
-									<a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>" class="btn btn-secondary">
+									<a href="<?=site_url('admin/formviaform/main/field/section-details/'.$form_id.'/'.$section_id);?>" class="btn btn-secondary">
 										Cancel
 									</a>
 								</div>

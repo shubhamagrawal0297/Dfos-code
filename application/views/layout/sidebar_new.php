@@ -72,9 +72,6 @@ if($module_id){
 // end
 
 ?>
-
-
-
 <style type="text/css">
     .notification-badge {
         position: relative;
@@ -163,7 +160,6 @@ if($module_id){
     }
     <?php //endif; ?>
 </style>
-
 <div id="m_ver_menu" class="m-aside-menu  m-aside-menu--skin-dark m-aside-menu--submenu-skin-dark m-aside-menu--dropdown " data-menu-vertical="true" data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout="500">
     <ul class="m-menu__nav  m-menu__nav--dropdown-submenu-arrow ">
 
@@ -715,7 +711,8 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            Manage Companies
+                            Companies
+                            <!-- Manage Companies -->
                         </span>
                     </a>
                 </li>
@@ -729,38 +726,38 @@ if($module_id){
                     </a>
                 </li>
 
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/cron/job/list" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_cronjobs.svg" alt="Cron JOBs" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Cron JOBs
                         </span>
                     </a>
-                </li>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                </li> -->
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/cron/job/log" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_jobslog.svg" alt="JOBs Log" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             JOBs Log
                         </span>
                     </a>
-                </li>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                </li> -->
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/company/email/log'); ?>" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_emaillogs.svg" alt="Email Log" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Email Log
                         </span>
                     </a>
-                </li>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                </li> -->
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/app-version/view'); ?>" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_appver.svg" alt="App Version" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             App Version
                         </span>
                     </a>
-                </li>
+                </li> -->
 
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/company/app/user/list'); ?>" class="m-menu__link ">
@@ -770,14 +767,14 @@ if($module_id){
                         </span>
                     </a>
                 </li>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/list/in-active" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_inactivecmp.svg" alt="Inactive Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Inactive Companies
                         </span>
                     </a>
-                </li>
+                </li> -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/industry/list" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_industry.svg" alt="Industry" class="m-menu__link-icon m-menu__link-icon-img">
@@ -787,14 +784,14 @@ if($module_id){
                     </a>
                 </li>
                 <!-- @maulik@02082024 - add option in sidebar to add domains -->
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/server-domain/list" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_serverdomain.svg" alt="Server Domain" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Server Domain
                         </span>
                     </a>
-                </li>
+                </li> -->
                 <!-- end@maulik -->
                 <!-- @mitesh@19122024 - Download Image Zip -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
