@@ -1,210 +1,979 @@
 <!-- #@bhavesh@08022026#Audit Approval Table View -->
 <?php $this->load->view("layout/header"); ?>
-<style>
-    /* Remove underline on hover for anchor tags */
-    a:hover {
-        text-decoration: none;
+<?php
+$this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
+
+$filterBtnClass = 'active';
+$isPending = true;
+$isApproved = false;
+$isRejected = false;
+if (isset($_GET['filter_status'])) {
+    if ((string) $_GET['filter_status'] === '2') {
+        $isPending = false;
+        $isApproved = true;
+        $isRejected = false;
+    } elseif ((string) $_GET['filter_status'] === '3') {
+        $isPending = false;
+        $isApproved = false;
+        $isRejected = true;
+    } elseif ((string) $_GET['filter_status'] === '1') {
+        $isPending = true;
+        $isApproved = false;
+        $isRejected = false;
     }
+}
+?>
+<script>document.body.classList.add('activity-page-ui', 'ttm-page-ui');</script>
+<style>
+    a:hover { text-decoration: none; }
 	pre {
         font-family: inherit;
 		font-size: inherit;
-		color:inherit;
-		margin-bottom:0px;
+		color: inherit;
+		margin-bottom: 0;
     }
-	/* @mitesh@10062025#Activity_List_Image_Preview */
-	strong,b{
-		color: #000000bd;
-	}
-</style>
-<style>
-    /* Table container to allow scrolling */
+	strong, b { color: #000000bd; }
+
+    /* ── Filter bar (parity with auditedforms-table-view) ── */
+    .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-end;
+        width: 100%;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+    .view-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        flex-shrink: 0;
+        margin-right: auto;
+        text-decoration: none;
+    }
+    .view-toggle-btn:hover {
+        background: #F9FAFB;
+        border-color: #9CA3AF;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.09);
+        text-decoration: none;
+    }
+    .view-toggle-btn img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        display: block;
+    }
+    .status-filter-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .status-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 18px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        color: #6B7280;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        letter-spacing: 0.01em;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        white-space: nowrap;
+        line-height: 1;
+    }
+    .status-filter-btn:hover:not(.active):not(.filter-btn-selected) {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #374151;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.07);
+    }
+    .status-filter-btn.active,
+    .status-filter-btn.filter-btn-selected {
+        background: #EEF2FF;
+        border-color: #818CF8;
+        color: #1E40AF;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(79,70,229,0.14);
+    }
+    .filter-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .status-filter-btn.pending {
+        border-color: #FDE68A;
+        color: #92400E;
+    }
+    .status-filter-btn.pending .filter-dot { background: #F59E0B; }
+    .status-filter-btn.pending:hover:not(.active):not(.filter-btn-selected) {
+        background: #FFFBEB;
+        border-color: #FCD34D;
+    }
+    .status-filter-btn.pending.active,
+    .status-filter-btn.pending.filter-btn-selected {
+        background: #FEF3C7;
+        border-color: #F59E0B;
+        color: #92400E;
+        box-shadow: 0 1px 4px rgba(245,158,11,0.20);
+    }
+    .status-filter-btn.pending.active .filter-dot,
+    .status-filter-btn.pending.filter-btn-selected .filter-dot { background: #D97706; }
+    .status-filter-btn.completed {
+        border-color: #A7F3D0;
+        color: #065F46;
+    }
+    .status-filter-btn.completed .filter-dot { background: #10B981; }
+    .status-filter-btn.completed:hover:not(.active):not(.filter-btn-selected) {
+        background: #ECFDF5;
+        border-color: #6EE7B7;
+    }
+    .status-filter-btn.completed.active,
+    .status-filter-btn.completed.filter-btn-selected {
+        background: #D1FAE5;
+        border-color: #10B981;
+        color: #065F46;
+        box-shadow: 0 1px 4px rgba(16,185,129,0.18);
+    }
+    .status-filter-btn.completed.active .filter-dot,
+    .status-filter-btn.completed.filter-btn-selected .filter-dot { background: #059669; }
+    .status-filter-btn.rejected {
+        border-color: #FECACA;
+        color: #991B1B;
+    }
+    .status-filter-btn.rejected .filter-dot { background: #EF4444; }
+    .status-filter-btn.rejected:hover:not(.active):not(.filter-btn-selected) {
+        background: #FEF2F2;
+        border-color: #FCA5A5;
+    }
+    .status-filter-btn.rejected.active,
+    .status-filter-btn.rejected.filter-btn-selected {
+        background: #FEE2E2;
+        border-color: #EF4444;
+        color: #991B1B;
+        box-shadow: 0 1px 4px rgba(239,68,68,0.18);
+    }
+    .status-filter-btn.rejected.active .filter-dot,
+    .status-filter-btn.rejected.filter-btn-selected .filter-dot { background: #DC2626; }
+    .filter-bar-divider {
+        width: 1px;
+        height: 28px;
+        background: #E5E7EB;
+        margin: 0 4px;
+        flex-shrink: 0;
+    }
+    .filter-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 18px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        color: #374151;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        white-space: nowrap;
+        line-height: 1;
+    }
+    .filter-action-btn:hover {
+        background: #F9FAFB;
+        border-color: #9CA3AF;
+        color: #111827;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.09);
+    }
+    .clear-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 16px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #FCA5A5;
+        background: #FEF2F2;
+        color: #DC2626;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .clear-filter-btn:hover {
+        background: #FEE2E2;
+        border-color: #F87171;
+        color: #B91C1C;
+        box-shadow: 0 2px 6px rgba(220,38,38,0.12);
+        text-decoration: none;
+    }
+    .clear-filter-btn svg { flex-shrink: 0; }
+
+    .m-body .m-content.activity-page-content {
+        padding: 24px 24px 20px;
+    }
+    .m-portlet.activity-portlet {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        margin-bottom: 0;
+        --activity-gutter-x: 32px;
+    }
+    .m-portlet.activity-portlet > .m-portlet__head.activity-page-head {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 32px var(--activity-gutter-x) 22px !important;
+        border-bottom: 1px solid #E9EAEC;
+        width: 100%;
+        overflow: visible;
+    }
+    .m-portlet.activity-portlet > .m-portlet__head.activity-page-head .m-portlet__head-caption {
+        display: block !important;
+        width: 100%;
+        padding: 0 !important;
+        vertical-align: initial;
+    }
+    .m-portlet.activity-portlet > .m-portlet__body {
+        padding: 28px var(--activity-gutter-x) 32px !important;
+    }
+    .m-portlet.activity-portlet > .m-portlet__body > .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .activity-page-header {
+        width: 100%;
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: 20px;
+        row-gap: 14px;
+        align-items: center;
+    }
+    .activity-page-header__top {
+        display: contents;
+    }
+    .activity-page-header__intro {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+        align-self: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+    .activity-page-header__title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1E293B;
+        margin: 0 0 4px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+    .activity-page-header__subtitle {
+        font-size: 13px;
+        font-weight: 400;
+        color: #64748B;
+        margin: 0;
+        line-height: 1.45;
+    }
+    .activity-page-header__tools.filter-bar {
+        grid-column: 2;
+        grid-row: 1;
+        margin-bottom: 0;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        align-self: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #F1F5F9;
+        flex-wrap: wrap;
+    }
+    .activity-page-header__tools-end {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        width: 100%;
+    }
+    .activity-page-header__tools-end .view-toggle-btn {
+        margin-right: 0;
+    }
+    .activity-page-header__bottom .ttm-tab-group {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    @media (max-width: 1199px) {
+        .activity-page-header {
+            grid-template-columns: 1fr;
+        }
+        .activity-page-header__intro {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        .activity-page-header__tools.filter-bar {
+            grid-column: 1;
+            grid-row: 2;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .activity-page-header__tools-end {
+            justify-content: flex-start;
+        }
+        .activity-page-header__bottom .ttm-tab-group {
+            grid-column: 1 / -1;
+            grid-row: 3;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .m-portlet.activity-portlet {
+            --activity-gutter-x: 16px;
+        }
+        .m-portlet.activity-portlet > .m-portlet__head.activity-page-head {
+            padding-top: 20px !important;
+            padding-bottom: 16px !important;
+        }
+        .activity-page-header {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+        .activity-page-header__top {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        .activity-page-header__intro,
+        .activity-page-header__tools.filter-bar {
+            width: 100%;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .activity-page-header__tools.filter-bar {
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+        .activity-page-header__tools-end {
+            justify-content: flex-start;
+            width: 100%;
+        }
+        .activity-page-header__tools-end .filter-bar-divider {
+            display: none;
+        }
+        .activity-page-header__title {
+            font-size: 20px;
+        }
+    }
+
+    /* Table cell status underline — do not affect toolbar chips */
+    .table-ncaudit-list b.pending {
+        border-radius: 3px;
+        border-top: none !important;
+        border-bottom: 3px solid #F59E0B;
+        padding: 3px;
+    }
+    .table-ncaudit-list b.completed {
+        border-radius: 3px;
+        border-top: none !important;
+        border-bottom: 3px solid #10B981;
+        padding: 3px;
+    }
+    .table-ncaudit-list b.rejected {
+        border-radius: 3px;
+        border-top: none !important;
+        border-bottom: 3px solid #EF4444;
+        padding: 3px;
+    }
+    .rowCheckbox {
+        transform: scale(1.5);
+        margin: 5px;
+    }
+    .ttm-bulk-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .ttm-bulk-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 18px;
+        height: 38px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid #E5E7EB;
+        background: #ffffff;
+        transition: all 0.18s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        white-space: nowrap;
+        line-height: 1;
+    }
+    .ttm-bulk-btn svg {
+        flex-shrink: 0;
+    }
+    .ttm-bulk-btn--approve {
+        border-color: #A7F3D0;
+        background: #ECFDF5;
+        color: #065F46;
+    }
+    .ttm-bulk-btn--approve:hover:not(:disabled):not(.is-disabled) {
+        background: #D1FAE5;
+        border-color: #6EE7B7;
+        color: #065F46;
+        box-shadow: 0 2px 4px rgba(16,185,129,0.12);
+    }
+    .ttm-bulk-btn--reject {
+        border-color: #FECACA;
+        background: #FEF2F2;
+        color: #991B1B;
+    }
+    .ttm-bulk-btn--reject:hover:not(:disabled):not(.is-disabled) {
+        background: #FEE2E2;
+        border-color: #FCA5A5;
+        color: #991B1B;
+        box-shadow: 0 2px 4px rgba(239,68,68,0.12);
+    }
+    .ttm-bulk-btn:disabled,
+    .ttm-bulk-btn.is-disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    body.activity-page-ui .dfos-confirm-popup .ttm-bulk-swal-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+    }
+    body.activity-page-ui .dfos-confirm-popup .ttm-bulk-swal-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 4px;
+    }
+    body.activity-page-ui .dfos-confirm-popup .ttm-bulk-swal-hero .dfos-confirm-badge {
+        margin-bottom: 0;
+    }
+    body.activity-page-ui .dfos-confirm-popup .ttm-bulk-swal-icon--approve {
+        background: #D1FAE5;
+        color: #059669;
+    }
+    body.activity-page-ui .swal2-container {
+        z-index: 10060 !important;
+    }
+
+    /* Bulk approve/reject remark modals */
+    #exampleBulkAuditModal .modal-dialog,
+    #exampleBulkAuditRejectModal .modal-dialog {
+        max-width: 520px;
+        margin-top: 9%;
+        margin-left: auto;
+        margin-right: auto;
+        margin-bottom: 24px;
+        transform: none !important;
+    }
+    #exampleBulkAuditModal .modal-content,
+    #exampleBulkAuditRejectModal .modal-content {
+        border: none;
+        border-radius: 18px !important;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    #exampleBulkAuditModal .modal-header,
+    #exampleBulkAuditRejectModal .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 24px 18px;
+        border-bottom: 1px solid #F1F3F6;
+        background: #ffffff;
+    }
+    #exampleBulkAuditModal .ttm-brm-header-left,
+    #exampleBulkAuditRejectModal .ttm-brm-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+    #exampleBulkAuditModal .ttm-brm-icon,
+    #exampleBulkAuditRejectModal .ttm-brm-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    #exampleBulkAuditModal .ttm-brm-icon {
+        background: #D1FAE5;
+        color: #059669;
+    }
+    #exampleBulkAuditRejectModal .ttm-brm-icon {
+        background: #FEE2E2;
+        color: #DC2626;
+    }
+    #exampleBulkAuditModal .modal-title,
+    #exampleBulkAuditRejectModal .modal-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.25;
+    }
+    #exampleBulkAuditModal .ttm-brm-subtitle,
+    #exampleBulkAuditRejectModal .ttm-brm-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #9CA3AF;
+        font-weight: 400;
+        line-height: 1.4;
+    }
+    #exampleBulkAuditModal .ttm-brm-close,
+    #exampleBulkAuditRejectModal .ttm-brm-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1.5px solid #E5E7EB;
+        background: #F9FAFB;
+        color: #6B7280;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        padding: 0;
+        transition: all 0.18s ease;
+        flex-shrink: 0;
+    }
+    #exampleBulkAuditModal .ttm-brm-close:hover,
+    #exampleBulkAuditRejectModal .ttm-brm-close:hover {
+        background: #FEE2E2;
+        border-color: #FCA5A5;
+        color: #B91C1C;
+    }
+    #exampleBulkAuditModal .modal-body,
+    #exampleBulkAuditRejectModal .modal-body {
+        background: #F8F9FB;
+        padding: 24px;
+    }
+    #exampleBulkAuditModal .ttm-brm-field,
+    #exampleBulkAuditRejectModal .ttm-brm-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    #exampleBulkAuditModal .ttm-brm-label,
+    #exampleBulkAuditRejectModal .ttm-brm-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #6B7280;
+        margin: 0;
+    }
+    #exampleBulkAuditModal .ttm-brm-textarea,
+    #exampleBulkAuditRejectModal .ttm-brm-textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 12px 14px;
+        border: 1.5px solid #E5E7EB;
+        border-radius: 10px;
+        background: #ffffff;
+        font-size: 13.5px;
+        color: #1F2937;
+        resize: vertical;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    #exampleBulkAuditModal .ttm-brm-textarea:focus,
+    #exampleBulkAuditRejectModal .ttm-brm-textarea:focus {
+        border-color: #818CF8;
+        box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+        outline: none;
+    }
+    #exampleBulkAuditModal .ttm-brm-textarea::placeholder,
+    #exampleBulkAuditRejectModal .ttm-brm-textarea::placeholder {
+        color: #C4C9D4;
+    }
+    #exampleBulkAuditModal .modal-footer,
+    #exampleBulkAuditRejectModal .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 24px;
+        border-top: 1px solid #F1F3F6;
+        background: #ffffff;
+    }
+    #exampleBulkAuditModal .ttm-brm-cancel,
+    #exampleBulkAuditRejectModal .ttm-brm-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 10px;
+        border: 1.5px solid #E5E7EB;
+        background: #F9FAFB;
+        color: #6B7280;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    #exampleBulkAuditModal .ttm-brm-cancel:hover,
+    #exampleBulkAuditRejectModal .ttm-brm-cancel:hover {
+        background: #F3F4F6;
+        border-color: #D1D5DB;
+        color: #374151;
+    }
+    #exampleBulkAuditModal .ttm-brm-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, #10B981, #34D399);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(16,185,129,0.28);
+        transition: all 0.2s ease;
+    }
+    #exampleBulkAuditModal .ttm-brm-submit:hover {
+        background: linear-gradient(135deg, #059669, #10B981);
+        box-shadow: 0 4px 12px rgba(5,150,105,0.32);
+    }
+    #exampleBulkAuditRejectModal .ttm-brm-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, #DC2626, #EF4444);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(220,38,38,0.28);
+        transition: all 0.2s ease;
+    }
+    #exampleBulkAuditRejectModal .ttm-brm-submit:hover {
+        background: linear-gradient(135deg, #B91C1C, #DC2626);
+        box-shadow: 0 4px 12px rgba(185,28,28,0.32);
+    }
+    @media (max-width: 576px) {
+        #exampleBulkAuditModal .modal-dialog,
+        #exampleBulkAuditRejectModal .modal-dialog {
+            margin: 16px;
+            max-width: calc(100% - 32px);
+        }
+    }
+
+    .table-ncaudit-list thead th:nth-child(1),
+    .table-ncaudit-list tbody td:nth-child(1) {
+        width: 300px !important;
+        min-width: 300px !important;
+        max-width: 300px !important;
+        word-wrap: break-word;
+        white-space: normal !important;
+    }
+
     .table-container {
         overflow-y: auto;
-        height: 70vh; /* 100% of the viewport height */
+        height: 70vh;
         position: relative;
-		width: 100%;
+        width: 100%;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #E9EAEC;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
     }
-
-    /* Table with fixed header */
-    .table thead th {
+    .table-ncaudit-list {
+        margin-bottom: 0;
+        width: 100%;
+    }
+    .table-ncaudit-list thead th {
         position: sticky;
         top: 0;
-        background-color: #fff; /* White background for the header */
-        z-index: 10; /* Ensures the header is on top of the body */
-		font-weight: bold;
+        z-index: 10;
+        background: #F9FAFB;
+        font-size: 11px;
+        font-weight: 700;
+        color: #6B7280;
+        padding: 13px 16px;
+        border: none;
+        border-bottom: 1px solid #E5E7EB;
+        white-space: nowrap;
+        box-shadow: 0 1px 0 #E5E7EB;
     }
-
-    /* Optional: Add borders and padding for better styling */
-    .table th, .table td {
-        padding: 10px;
-        text-align: left;
-        border: 1px solid #ddd;
+    .table-ncaudit-list tbody td {
+        padding: 14px 16px;
+        font-size: 13px;
+        color: #374151;
+        border: none;
+        border-bottom: 1px solid #F3F4F6;
+        vertical-align: top;
+        max-width: 400px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
-
-    .table thead {
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to make header stand out */
+    .table-ncaudit-list tbody tr:last-child td {
+        border-bottom: none;
     }
+    #scrollSentinel { height: 1px; }
+    .dt-more-container { display: none !important; }
 
-	.switch-tabs{
-		padding: 0px;
-		margin-bottom: 10px;
-	}
+    @keyframes shimmer-sweep {
+        0%   { background-position: -200% 0; }
+        100% { background-position:  200% 0; }
+    }
+    .sh {
+        border-radius: 6px;
+        background: linear-gradient(90deg, #F3F4F6 25%, #EAEBEE 50%, #F3F4F6 75%);
+        background-size: 200% 100%;
+        animation: shimmer-sweep 1.4s ease-in-out infinite;
+    }
+    .shimmer-table-row td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #F3F4F6;
+    }
+    .sh-cell { height: 14px; border-radius: 4px; }
+    .sh-cell--sm  { width: 48px; }
+    .sh-cell--md  { width: 120px; }
+    .sh-cell--lg  { width: 180px; }
 
-	.table td {
-		max-width: 400px;  /* Adjust as needed */
-		overflow: hidden;
-		text-overflow: ellipsis; /* Adds "..." when the content overflows */
-		white-space: nowrap;  /* Prevents text from wrapping */
-	}
-
-	.pending{
-		border-radius: 3px;
-		border-top: none !important;
-		border-bottom: 3px solid #ffc107;
-		padding: 3px;
-		/* background-color: #ffc107; */
-	}
-	.completed{
-		border-radius: 3px;
-		border-top: none !important;
-		border-bottom: 3px solid #28a745;
-		padding: 3px;
-	}
-	.rowCheckbox {
-		transform: scale(1.5);
-		margin: 5px;
-	}
+    @media (max-width: 767px) {
+        .table-container {
+            height: auto;
+            max-height: 70vh;
+        }
+    }
 </style>
-
-<div class="m-content">
-    <?php $this->load->view("layout/flash_messages"); ?>
-	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__head">
+<div class="m-content activity-page-content">
+<?php $this->load->view('layout/flash_messages'); ?>
+	<div class="m-portlet m-portlet--mobile activity-portlet">
+		<div class="m-portlet__head activity-page-head">
 			<div class="m-portlet__head-caption">
-				<div class="m-portlet__head-title float-left">
-					<h3 class="m-portlet__head-text">
-						Task To Me
-					</h3>
-				</div>
-				<div class="float-right mt-3">
-					<!-- start@mitesh@28042025#filter_btn_ttm -->
-					<?php
-					$filterBtnClass = "filter-btn-selected";
-					$isRejected = false;
-					$isPending = true;
-					$isCompleted = false;
-					if(isset($_GET["filter_status"]))
-					{
-						if($_GET["filter_status"] == "2")
-						{
-							$isPending = false;
-							$isCompleted = true;
-							$isRejected = false;
-						}
-						else if($_GET["filter_status"] == "3")
-						{
-							$isPending = false;
-							$isCompleted = false;
-							$isRejected = true;
-						}
-					}
-					?>
-					
-					<a id="switchToTabularView" 
-						title="Switch to Normal View"
-						href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list?is_uiSwitch=1'); ?>" 
-						class="btn hidden btn-k-i-transperancy p-0">
-						<img width="44" src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Table View">
-					</a>
-					<!-- <span data-value="1" class="btn btn-primary bulkAuditApproval">Bulk Audit Approve</span> -->
-					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
-					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Approved</button>
-					<button type="button" data-value="3" class="filter-btn btn btn-danger <?=$$isRejected?$filterBtnClass:''?>">Rejected</button>
+				<div class="activity-page-header">
+					<div class="activity-page-header__top">
+						<div class="activity-page-header__intro">
+							<h1 class="activity-page-header__title">Task To Me</h1>
+							<p class="activity-page-header__subtitle">Review audits pending your approval</p>
+						</div>
+						<div class="filter-bar activity-page-header__tools">
 
-					<!-- end@mitesh@28042025#filter_btn_ttm -->
-					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
-					<a href="<?= site_url() ?>admin/web/formviaform/tasktome/approval/audit-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
+					<div class="activity-page-header__tools-end">
+					<a id="switchToTabularView" title="Switch to Normal View" href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list?is_uiSwitch=1') ?>" class="view-toggle-btn">
+						<img src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Switch to Card View">
+					</a>
+					<div class="status-filter-group">
+						<button type="button" data-value="1" class="filter-btn status-filter-btn pending <?= $isPending ? $filterBtnClass : '' ?>">
+							<span class="filter-dot"></span> Pending
+						</button>
+						<button type="button" data-value="2" class="filter-btn status-filter-btn completed <?= $isApproved ? $filterBtnClass : '' ?>">
+							<span class="filter-dot"></span> Approved
+						</button>
+						<button type="button" data-value="3" class="filter-btn status-filter-btn rejected <?= $isRejected ? $filterBtnClass : '' ?>">
+							<span class="filter-dot"></span> Rejected
+						</button>
+					</div>
+					<span class="filter-bar-divider" aria-hidden="true"></span>
+					<button type="button" class="filter-action-btn" data-toggle="modal" data-target="#exampleModal" id="filterBtn">
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+							<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+						</svg>
+						Filter
+					</button>
+					<a href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list-table-view') ?>" type="button" class="clear-filter-btn" id="clear_filter" style="display: none;">
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+							<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+						</svg>
+						Clear Filter
+					</a>
+					</div>
+
+						</div>
+					</div>
+					<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header", ['activebtn' => $activebtn, 'no_header_enable' => $no_header_enable ?? 0]); ?>
 				</div>
 			</div>
 		</div>
-		<div class="m-portlet__body">
-			<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header", ['activebtn' => $activebtn]); ?>
-
-			<?php if(!empty($approvals) && $approvals[0]->approve_status == 0):?>
-			<div class="row col-md-12 mt-3">
-				<span data-value="1" class="btn btn-success bulkAuditApproval">Approve Selected </span>
-				<span data-value="1" class="btn btn-danger bulkAuditReject ml-3">Reject Selected</span>
+        <div class="m-portlet__body">
+			<?php if(!empty($approvals) && $approvals[0]->approve_status == 0): ?>
+			<div class="ttm-bulk-actions">
+				<button type="button" data-value="1" class="bulkAuditApproval ttm-bulk-btn ttm-bulk-btn--approve" disabled>
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+						<polyline points="20 6 9 17 4 12"></polyline>
+					</svg>
+					Approve Selected
+				</button>
+				<button type="button" data-value="1" class="bulkAuditReject ttm-bulk-btn ttm-bulk-btn--reject" disabled>
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+					</svg>
+					Reject Selected
+				</button>
 			</div>
 			<?php endif; ?>
 
-			<div class="row audit_approval_list" style="width:100%; margin-left: 0px; margin-top: 10px;">
+			<div class="row p-0 audit_approval_list" style="width:100%">
 				<?php
-				$this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view', [
-					'approvals' => $approvals
-				]);
+					$this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view', [
+						'approvals' => $approvals,
+						'dynamic_labels' => $dynamic_labels,
+					]);
 				?>
 			</div>
 			<div class="dt-more-container mt-2">
-				<center><button class="loadMore btn btn-primary" style="<?= (!$is_more_data) ? 'display:none;' : '' ?>" onclick='formList()' rel=<?= $offset ?>>Load More</button></center>
+				<button class="loadMore btn btn-primary" style="display:none;" rel="<?= (int) $offset ?>"></button>
 			</div>
-		</div>
-	</div>
+        </div>
+    </div>
 </div>
-
 <?php $this->load->view("layout/footer"); ?>
 
 <!-- Filter Modal -->
-<!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => true, 'showAuditStatus' => true]); ?>
+ <!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
+    'showAnserFilter' => true,
+    'showResourceFilter' => true,
+    'showAuditStatus' => true,
+    'showLineFilter' => $showLineFilter ?? false,
+    'lineFilterLabel' => $lineFilterLabel ?? 'Line',
+    'showAreaFilter' => $showAreaFilter ?? false,
+    'areaFilterLabel' => $areaFilterLabel ?? 'Area',
+    'showAuditDateFilter' => $showAuditDateFilter ?? false,
+    'auditDateFilterLabel' => $auditDateFilterLabel ?? 'Audit Date',
+    'dynamic_labels' => $dynamic_labels,
+]); ?>
 <!-- /.Filter Modal -->
 
-<div class="modal fade bd-example-modal-lg" id="exampleBulkAuditModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  	<div class="modal-dialog modal-lg" role="document">
+<div class="modal fade" id="exampleBulkAuditModal" tabindex="-1" role="dialog" aria-labelledby="bulkAuditApprovalModalLabel" aria-hidden="true">
+  	<div class="modal-dialog" role="document">
     	<div class="modal-content">
 			<form id="bulkAuditApprovalForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
 				<div class="modal-header">
-					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit Approval</h5>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<div class="ttm-brm-header-left">
+						<div class="ttm-brm-icon" aria-hidden="true">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<polyline points="20 6 9 17 4 12"></polyline>
+							</svg>
+						</div>
+						<div>
+							<h5 class="modal-title" id="bulkAuditApprovalModalLabel">Bulk Audit Approval</h5>
+							<p class="ttm-brm-subtitle">Add a remark before approving selected audits</p>
+						</div>
+					</div>
+					<button type="button" class="ttm-brm-close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
 				</div>
 				<div class="modal-body">
-					<div class="form-group row">
-						<label class="col-sm-3 col-form-label">Remark</label>
-						<div class="col-sm-9">
-							<textarea name="approver_remark" class="form-control" placeholder="Remark" rows="3"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
-						</div>
-					</div>				
+					<div class="ttm-brm-field">
+						<label class="ttm-brm-label" for="bulkAuditApprovalRemark">Remark</label>
+						<textarea id="bulkAuditApprovalRemark" name="approver_remark" class="ttm-brm-textarea" placeholder="Enter your approval remark (optional)" rows="4"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
+					</div>
 					<input type="hidden" name="fvf_main_audit_id" value="">
 				</div>
 				<div class="modal-footer">
-					<button type="submit" value="1" name="approve_status" class="btn btn-success">Approve</button>
+					<button type="button" class="ttm-brm-cancel" data-dismiss="modal">Cancel</button>
+					<button type="submit" value="1" name="approve_status" class="ttm-brm-submit">
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+							<polyline points="20 6 9 17 4 12"></polyline>
+						</svg>
+						Approve
+					</button>
 				</div>
 			</form>
     	</div>
   	</div>
 </div>
-<div class="modal fade bd-example-modal-lg" id="exampleBulkAuditRejectModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  	<div class="modal-dialog modal-lg" role="document">
+<div class="modal fade" id="exampleBulkAuditRejectModal" tabindex="-1" role="dialog" aria-labelledby="bulkAuditRejectModalLabel" aria-hidden="true">
+  	<div class="modal-dialog" role="document">
     	<div class="modal-content">
 			<form id="bulkAuditRejectForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
 				<div class="modal-header">
-					<h5 class="modal-title" id="exampleModalLabel">Bulk Aduit Reject</h5>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<div class="ttm-brm-header-left">
+						<div class="ttm-brm-icon" aria-hidden="true">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<line x1="18" y1="6" x2="6" y2="18"></line>
+								<line x1="6" y1="6" x2="18" y2="18"></line>
+							</svg>
+						</div>
+						<div>
+							<h5 class="modal-title" id="bulkAuditRejectModalLabel">Bulk Audit Reject</h5>
+							<p class="ttm-brm-subtitle">Add a remark before rejecting selected audits</p>
+						</div>
+					</div>
+					<button type="button" class="ttm-brm-close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
 				</div>
 				<div class="modal-body">
-					<div class="form-group row">
-						<label class="col-sm-3 col-form-label">Remark</label>
-						<div class="col-sm-9">
-							<textarea name="approver_remark" class="form-control" placeholder="Remark" rows="3"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
-						</div>
-					</div>				
+					<div class="ttm-brm-field">
+						<label class="ttm-brm-label" for="bulkAuditRejectRemark">Remark</label>
+						<textarea id="bulkAuditRejectRemark" name="approver_remark" class="ttm-brm-textarea" placeholder="Enter your rejection remark (optional)" rows="4"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
+					</div>
 					<input type="hidden" name="fvf_main_audit_id" value="">
 				</div>
 				<div class="modal-footer">
-					<button type="submit" value="2" name="approve_status" class="btn btn-danger">Reject</button>
+					<button type="button" class="ttm-brm-cancel" data-dismiss="modal">Cancel</button>
+					<button type="submit" value="2" name="approve_status" class="ttm-brm-submit">
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+						Reject
+					</button>
 				</div>
 			</form>
     	</div>
@@ -212,37 +981,65 @@
 </div>
 
 <script>
-	$(function() {
+	$(function(){
 		<?php
-		if (isset($_GET['clearfilter']) && $_GET['clearfilter'] == 1) {
-		?>
-			$('#clear_filter').show(); //If clearfilter exist in query string then show clear filter button -@mitesh-11062024
-		<?php
+		if(isset($_GET['clearfilter']) && $_GET['clearfilter'] == 1)
+		{
+			?>
+			$('#clear_filter').css('display', 'inline-flex');
+			<?php
 		}
 		?>
 	});
 
-	var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
+	$(document).on('click', '.status-filter-btn', function() {
+		$('.status-filter-btn').removeClass('active');
+		$(this).addClass('active');
+	});
 
-	function searchFilter() {
-		var filter_search = $('.search_filter').val(); //$('.search_filter').checked();
-		if (filter_search != undefined || filter_search != '') {
+	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
+	function searchFilter(){
+		var filter_search = $('.search_filter').val();
+		if(filter_search != undefined || filter_search != ''){
 			var offset = 0;
 		}
-		$('.loadMore').attr('rel', 0)
+		$('.loadMore').attr('rel',0);
 		formList();
 	}
 
-	var xhr;
+	function _shimmerRowHTML() {
+		return '<tr class="shimmer-table-row">'
+			+ '<td><div class="sh sh-cell sh-cell--sm"></div></td>'
+			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
+			+ '<td><div class="sh sh-cell sh-cell--sm"></div></td>'
+			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
+			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
+			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
+			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
+			+ '</tr>';
+	}
+	function showShimmer(count) {
+		var tbody = document.querySelector('.activity_list_data');
+		if (!tbody) return;
+		var html = '';
+		for (var i = 0; i < count; i++) { html += _shimmerRowHTML(); }
+		tbody.insertAdjacentHTML('beforeend', html);
+	}
+	function removeShimmers() {
+		document.querySelectorAll('.shimmer-table-row').forEach(function(el){ el.remove(); });
+	}
 
-	function formList() {
+	var isLoading = false;
+	var hasMoreData = <?= json_encode((bool) $is_more_data) ?>;
+	var xhr;
+	function formList(){
+		if (isLoading) return;
 		if (xhr && xhr.readyState !== 4) {
-			// If so, abort it
 			xhr.abort();
 		}
 		var filter_status = $('.search_filter').val();
 		var offset = $('.loadMore').attr('rel');
-		if (offset == 0) {
+		if(offset == 0){
 			document.querySelector('.audit_approval_list').innerHTML = '';
 		}
 
@@ -252,116 +1049,250 @@
 		} else {
 			$('.bulkAuditApproval').hide();
 			$('.bulkAuditReject').hide();
-			$('.rowCheckbox').prop('checked', false); // Uncheck all checkboxes when filter is applied
+			$('.rowCheckbox').prop('checked', false);
+			updateBulkActionButtonsState();
 		}
 
-		//FilterData
+		isLoading = true;
+		if (offset != 0) {
+			showShimmer(2);
+		}
+
 		var formDataArray = $('#filter').serializeArray();
 		var formDataObject = {};
 		$.each(formDataArray, function(index, item) {
-			formDataObject[item.name] = item.value;
-		});
-		//FilterData
+            formDataObject[item.name] = item.value;
+        });
 
-		// Append query string @mitesh-04062024
 		var queryString = $.param(formDataObject);
 		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
-		// Update the Browser URL
-		window.history.pushState({
-			path: newUrl
-		}, '', newUrl);
-		//End-@mitesh-04062024 - Bind filter data in URL
-		console.log(newUrl);
-		document.getElementById('switchToTabularView').href = newUrl.replace('approval/audit-list-table-view', 'approval/audit-list'); // Update Tabular view URL based on filters
-		// $('.loadMore').hide();
+		window.history.pushState({ path: newUrl }, '', newUrl);
+		document.getElementById('switchToTabularView').href = newUrl.replace('approval/audit-list-table-view', 'approval/audit-list');
+
 		xhr = $.ajax({
 			type: 'POST',
+			global: false,
 			url: site_url + 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/auditApprovalsListFilter',
 			data: {
 				offset: offset,
 				filter: formDataObject,
 				newUrl: newUrl,
-				tableView:true
+				tableView: true
 			},
 			success: function(data) {
-				// start@mitesh@28042025#filter_btn_ttm
+				removeShimmers();
 				makeFilterBtnActive();
-				// end@mitesh@28042025#filter_btn_ttm
-
 				data = JSON.parse(data);
-				//document.querySelector('.audit_approval_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
 				if (offset == 0) {
 					$('.audit_approval_list').append(data.view);
 				} else {
-					$('.activity_list_data').append(data.view);
+					var tbody = document.querySelector('.activity_list_data');
+					if (tbody) {
+						tbody.insertAdjacentHTML('beforeend', data.view);
+					}
 				}
-				
 				$('.loadMore').attr('rel', data.offset);
-				if (!data.is_more_data) {
-					$('.loadMore').hide()
-				} else {
-					$('.loadMore').show()
-				}
+				hasMoreData = !!data.is_more_data;
 				if (formDataObject) {
-					$('#clear_filter').show();
+					$('#clear_filter').css('display', 'inline-flex');
 				}
-				$('#exampleModal').modal('hide');
-
-				// @mitesh@28042025#filter_btn_ttm
 				hideClearButton(formDataArray);
-
-				// Scroll to the bottom of the container after appending new data
-				//var container = $('.table-container'); // Target the container with the list of activities
-				//container.scrollTop(container[0].scrollHeight); // Scroll to the bottom
+				isLoading = false;
+				updateBulkActionButtonsState();
+				$('#exampleModal').modal('hide');
+			},
+			error: function() {
+				removeShimmers();
+				isLoading = false;
 			}
 		});
 	}
 
+	$(function(){
+		var sentinel = document.getElementById('scrollSentinel');
+		if (!sentinel || !window.IntersectionObserver) return;
+
+		var scrollRoot = document.querySelector('.table-container');
+		var observerOptions = { rootMargin: '200px 0px' };
+		if (scrollRoot) {
+			observerOptions.root = scrollRoot;
+		}
+
+		var observer = new IntersectionObserver(function(entries) {
+			entries.forEach(function(entry) {
+				if (entry.isIntersecting && hasMoreData && !isLoading) {
+					formList();
+				}
+			});
+		}, observerOptions);
+
+		observer.observe(sentinel);
+	});
+
 	window.addEventListener('pageshow', function() {
 		if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
-			var filter_status = $('.search_filter').val();
-			if (filter_status == 2) {
-				searchFilter();
+            var filter_status = $('.search_filter').val();
+            if(filter_status == 2){
+                searchFilter();
 				$('.search_filter').val(filter_status).trigger('change');
-			}
-		}
+            }
+        }
+	});
+
+	// $('.search_filter').select2({
+	// 	minimumResultsForSearch: Infinity
+	// });
+
+	function getSelectedApprovalIds() {
+		var selectedApprovals = [];
+		$('.approval_checkbox:checked').each(function() {
+			selectedApprovals.push($(this).val());
+		});
+		return selectedApprovals;
+	}
+
+	function updateBulkActionButtonsState() {
+		var hasSelection = getSelectedApprovalIds().length > 0;
+		$('.bulkAuditApproval, .bulkAuditReject').prop('disabled', !hasSelection);
+	}
+
+	$(document).on('change', '.approval_checkbox', function() {
+		updateBulkActionButtonsState();
 	});
 
 	$(document).on('click', '.bulkAuditApproval', function() {
-		var selectedApprovals = [];
-		$('.approval_checkbox:checked').each(function() {
-			selectedApprovals.push($(this).val());
-		});
-
-		if (selectedApprovals.length === 0) {
-			alert('Please select at least one audit to approve.');
+		if ($(this).prop('disabled')) {
 			return;
 		}
+
+		var selectedApprovals = getSelectedApprovalIds();
+		if (selectedApprovals.length === 0) {
+			return;
+		}
+
 		$('#bulkAuditApprovalForm [name="fvf_main_audit_id"]').val(selectedApprovals.join(','));
 		$('#exampleBulkAuditModal').modal('show');
-		// The actual approval logic will be handled in the form submission of the modal
 	});
 	$(document).on('click', '.bulkAuditReject', function() {
-		var selectedApprovals = [];
-		$('.approval_checkbox:checked').each(function() {
-			selectedApprovals.push($(this).val());
-		});
-
-		if (selectedApprovals.length === 0) {
-			alert('Please select at least one audit to reject.');
+		if ($(this).prop('disabled')) {
 			return;
 		}
+
+		var selectedApprovals = getSelectedApprovalIds();
+		if (selectedApprovals.length === 0) {
+			return;
+		}
+
 		$('#bulkAuditRejectForm [name="fvf_main_audit_id"]').val(selectedApprovals.join(','));
 		$('#exampleBulkAuditRejectModal').modal('show');
-		// The actual approval logic will be handled in the form submission of the modal
+	});
+
+	function showBulkAuditConfirmSwal(config) {
+		var htmlContent = '';
+
+		if (config.isApprove) {
+			htmlContent = '<div class="ttm-bulk-swal-hero">'
+				+ '<div class="ttm-bulk-swal-icon ttm-bulk-swal-icon--approve" aria-hidden="true">&#10003;</div>'
+				+ '<span class="dfos-confirm-badge">' + config.badgeLabel + '</span>'
+				+ '</div>';
+		} else {
+			htmlContent = '<span class="dfos-confirm-badge">' + config.badgeLabel + '</span>';
+		}
+
+		var swalOptions = {
+			title: ' ',
+			html: htmlContent
+				+ '<p class="dfos-confirm-title">Are you sure?</p>'
+				+ '<p class="dfos-confirm-text">' + config.message + '</p>',
+			showCancelButton: true,
+			confirmButtonText: config.confirmButtonText,
+			cancelButtonText: 'Cancel',
+			allowOutsideClick: false,
+			buttonsStyling: false,
+			customClass: {
+				popup: 'dfos-confirm-popup',
+				confirmButton: 'dfos-confirm-btn ' + (config.isApprove ? 'dfos-confirm-btn--primary' : 'dfos-confirm-btn--danger'),
+				cancelButton: 'dfos-confirm-btn dfos-confirm-btn--cancel'
+			}
+		};
+
+		if (!config.isApprove) {
+			swalOptions.icon = 'warning';
+		}
+
+		return Swal.fire(swalOptions);
+	}
+
+	$('#bulkAuditApprovalForm').on('submit', function(e) {
+		e.preventDefault();
+		var form = this;
+		var $form = $(form);
+
+		showBulkAuditConfirmSwal({
+			isApprove: true,
+			badgeLabel: 'Approve Selected',
+			message: 'You are about to <strong>approve</strong> the selected audit(s). Do you want to continue?',
+			confirmButtonText: 'Yes, Approve'
+		}).then(function(result) {
+			if (!result.isConfirmed) {
+				return;
+			}
+			var $approveStatus = $form.find('input[name="approve_status"]');
+			if (!$approveStatus.length) {
+				$('<input>', { type: 'hidden', name: 'approve_status', value: '1' }).appendTo($form);
+			} else {
+				$approveStatus.val('1');
+			}
+			form.submit();
+		});
+	});
+
+	$('#bulkAuditRejectForm').on('submit', function(e) {
+		e.preventDefault();
+		var form = this;
+		var $form = $(form);
+
+		showBulkAuditConfirmSwal({
+			isApprove: false,
+			badgeLabel: 'Reject Selected',
+			message: 'You are about to <strong>reject</strong> the selected audit(s). Do you want to continue?',
+			confirmButtonText: 'Yes, Reject'
+		}).then(function(result) {
+			if (!result.isConfirmed) {
+				return;
+			}
+			var $approveStatus = $form.find('input[name="approve_status"]');
+			if (!$approveStatus.length) {
+				$('<input>', { type: 'hidden', name: 'approve_status', value: '2' }).appendTo($form);
+			} else {
+				$approveStatus.val('2');
+			}
+			form.submit();
+		});
+	});
+
+	$(function() {
+		updateBulkActionButtonsState();
 	});
 
 	const queryString = window.location.search;
 	if(queryString.includes('filter_status')) {
-		document.getElementById('switchToTabularView').href = document.getElementById('switchToTabularView').href + queryString; // Append existing query string to Tabular view URL
+		document.getElementById('switchToTabularView').href = document.getElementById('switchToTabularView').href + queryString;
 	}
 </script>
+
+<script>
+document.getElementById('switchToTabularView').addEventListener('click', function (e) {
+    const baseUrl = this.getAttribute('href');
+    const queryString = window.location.search; // gets latest query string
+	queryString = ""; //@kiran@11022026#tableviewuisession
+    if (queryString) {
+        e.preventDefault();
+        window.location.href = baseUrl + queryString;
+    }
+});
+</script>
+
 <?php
-//@mitesh@10062025#Activity_List_Image_Preview
 $this->load->view("layout/image_preview");
 ?>

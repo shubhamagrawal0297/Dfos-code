@@ -55,29 +55,13 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 ?>
 <style>
     .ttm-page-ui .dt-more-container { display: none !important; }
-    /* Keep view toggle + status chips + Filter on one row (secondary form, etc.) */
-    @media (min-width: 768px) {
-        .ttm-page-ui .activity-page-header__tools.filter-bar {
-            flex-wrap: nowrap;
-        }
-        .ttm-page-ui .activity-page-header__tools-end {
-            flex-wrap: nowrap;
-            justify-content: flex-end;
-        }
-        .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn,
-        .ttm-page-ui .activity-page-header__tools-end .status-filter-group,
-        .ttm-page-ui .activity-page-header__tools-end .filter-bar-divider,
-        .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
-        .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {
-            flex-shrink: 0;
-        }
-        .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {
-            align-self: center;
-        }
-    }
     .ttm-page-ui .activity-page-header__tools-end {
         align-items: center;
         gap: 8px;
+        row-gap: 8px;
+    }
+    .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {
+        align-self: center;
     }
     .ttm-page-ui .card-footer-row .card-secondary-form-btn {
         margin-left: 0;

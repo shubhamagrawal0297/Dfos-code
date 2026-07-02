@@ -1,11 +1,10 @@
 <!-- #@bhavesh@08022026#Audit Approval Table View -->
 <?php if (!empty($approvals)): ?>
     <div class="table-container">
-        <table class="table table-bordered table-stripe">
+        <table class="table table-ncaudit-list">
             <thead>
                 <tr>
-                    <?php if($approvals[0]->approve_status == 0): // Show checkbox header only if there are pending approvals ?>
-                    <!-- <th><input type="checkbox" id="select_all_approvals"></th> -->
+                    <?php if($approvals[0]->approve_status == 0): ?>
                     <th></th>
                     <?php endif; ?>
                     <th>Form Name</th>
@@ -14,7 +13,6 @@
                     <th>Audit Details</th>
                     <th><?=isset($dynamic_labels->submitted_by_list)?$dynamic_labels->submitted_by_list:'Submitted By'?></th>
                     <th>Answer</th>
-                    <!-- <th class="text-center">Actions</th> -->
                 </tr>
             </thead>
             <tbody class="activity_list_data">
@@ -23,6 +21,7 @@
                 ?>
             </tbody>
         </table>
+        <div id="scrollSentinel"></div>
     </div>
 <?php else: ?>
     <div class="col-md-12">

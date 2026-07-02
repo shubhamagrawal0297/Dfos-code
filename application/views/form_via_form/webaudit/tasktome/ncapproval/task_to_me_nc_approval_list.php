@@ -15,6 +15,7 @@ $ttm_page_config = [
     'filter_modal' => [
         'showAnserFilter' => true,
         'showResourceFilter' => true,
+        'showAuditStatus' => true,
         'dynamic_labels' => $dynamic_labels,
     ],
     'activebtn' => $activebtn,

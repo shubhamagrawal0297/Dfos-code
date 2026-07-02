@@ -1151,6 +1151,9 @@
         var $selects = $(this).find('select');
         $selects.each(function() {
             var $select = $(this);
+            if ($select.hasClass('select2-hidden-accessible')) {
+                return;
+            }
             var id = $select.attr('id');
             var placeholderText = $select.attr('placeholder') || 
                                     $select.attr('data-placeholder') || 

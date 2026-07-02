@@ -22,6 +22,7 @@
                 ?>
             </tbody>
         </table>
+        <div id="scrollSentinel"></div>
     </div>
 <?php else: ?>
     <div class="col-md-12">

@@ -91,8 +91,8 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.07);
     }
 
-    /* All — active */
-    .status-filter-btn.active {
+    .status-filter-btn.active,
+    .status-filter-btn.filter-btn-selected {
         background: #EEF2FF;
         border-color: #818CF8;
         color: #1E40AF;
@@ -114,18 +114,20 @@
         color: #92400E;
     }
     .status-filter-btn.pending .filter-dot { background: #F59E0B; }
-    .status-filter-btn.pending:hover:not(.active) {
+    .status-filter-btn.pending:hover:not(.active):not(.filter-btn-selected) {
         background: #FFFBEB;
         border-color: #FCD34D;
     }
-    .status-filter-btn.pending.active {
+    .status-filter-btn.pending.active,
+    .status-filter-btn.pending.filter-btn-selected {
         background: #FEF3C7;
         border-color: #F59E0B;
         color: #92400E;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(245,158,11,0.20);
     }
-    .status-filter-btn.pending.active .filter-dot { background: #D97706; }
+    .status-filter-btn.pending.active .filter-dot,
+    .status-filter-btn.pending.filter-btn-selected .filter-dot { background: #D97706; }
 
     /* Completed — inactive hint */
     .status-filter-btn.completed {
@@ -133,18 +135,20 @@
         color: #065F46;
     }
     .status-filter-btn.completed .filter-dot { background: #10B981; }
-    .status-filter-btn.completed:hover:not(.active) {
+    .status-filter-btn.completed:hover:not(.active):not(.filter-btn-selected) {
         background: #ECFDF5;
         border-color: #6EE7B7;
     }
-    .status-filter-btn.completed.active {
+    .status-filter-btn.completed.active,
+    .status-filter-btn.completed.filter-btn-selected {
         background: #D1FAE5;
         border-color: #10B981;
         color: #065F46;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(16,185,129,0.18);
     }
-    .status-filter-btn.completed.active .filter-dot { background: #059669; }
+    .status-filter-btn.completed.active .filter-dot,
+    .status-filter-btn.completed.filter-btn-selected .filter-dot { background: #059669; }
 
     /* Divider between status chips and Filter */
     .filter-bar-divider {
@@ -232,6 +236,7 @@
         padding: 32px var(--activity-gutter-x) 22px !important;
         border-bottom: 1px solid #E9EAEC;
         width: 100%;
+        overflow: visible;
     }
     .m-portlet.activity-portlet > .m-portlet__head.activity-page-head .m-portlet__head-caption {
         display: block !important;
@@ -255,7 +260,7 @@
     .activity-page-header {
         width: 100%;
         display: grid;
-        grid-template-columns: max-content minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
         column-gap: 20px;
         row-gap: 14px;
         align-items: center;
@@ -290,7 +295,8 @@
         grid-column: 2;
         grid-row: 1;
         margin-bottom: 0;
-        width: 100%;
+        width: auto;
+        max-width: 100%;
         min-width: 0;
         display: flex;
         align-items: center;
@@ -299,6 +305,7 @@
         align-self: center;
         padding-bottom: 14px;
         border-bottom: 1px solid #F1F5F9;
+        flex-wrap: wrap;
     }
     .activity-page-header__tools-end {
         display: flex;
@@ -307,9 +314,33 @@
         gap: 8px;
         flex-wrap: wrap;
         min-width: 0;
+        max-width: 100%;
     }
     .activity-page-header__tools-end .view-toggle-btn {
         margin-right: 0;
+    }
+
+    @media (max-width: 1199px) {
+        .activity-page-header {
+            grid-template-columns: 1fr;
+        }
+        .activity-page-header__intro {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        .activity-page-header__tools.filter-bar {
+            grid-column: 1;
+            grid-row: 2;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .activity-page-header__tools-end {
+            justify-content: flex-start;
+        }
+        .activity-page-header__bottom .ttm-tab-group {
+            grid-column: 1 / -1;
+            grid-row: 3;
+        }
     }
 
     /* ── Equal-height card grid ── */
