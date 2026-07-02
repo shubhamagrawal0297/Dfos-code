@@ -152,6 +152,10 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         overflow: auto;
     }
 
+    .modal-content{
+        margin-top: 5% !important;
+    }
+
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -214,7 +218,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 
 <!-- Models View -->
 <div class="modal fade" id="map-usermodel" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
         <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">
@@ -250,7 +254,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     </div>
 </div>
 <div class="modal fade" id="maparea" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
         <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">
@@ -269,7 +273,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:0 !important;margin-bottom:0 !important;">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
         <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
             <div class="modal-header">
                 <h5 class="modal-title">
