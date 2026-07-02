@@ -40,7 +40,7 @@ $this->load->view("layout/header");
             }
             else
             {
-                $backUrl = site_url()."admin/formviaform/main/field/sections-questions/$fvf_main_form_id/$fvf_section_id";
+                $backUrl = site_url()."admin/formviaform/main/field/section-details/$fvf_main_form_id/$fvf_section_id";
             }
             ?>
             <a class="btn btn-primary" href="<?=$backUrl;?>">Back to Question</a>
