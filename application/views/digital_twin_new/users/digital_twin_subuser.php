@@ -598,6 +598,8 @@ $this->load->view("layout/header");
                     </tr>
                 </thead>
             </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>

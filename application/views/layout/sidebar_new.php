@@ -798,7 +798,7 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/image-repository" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_imagerepo.svg" alt="Image Repository" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            Image Repository
+                            Image Repo
                         </span>
                     </a>
                 </li>
@@ -809,7 +809,7 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/module-images/upload" class="m-menu__link">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_moduleimage.svg" alt="Module Images Upload" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            Module Images Upload
+                            Module Image
                         </span>
                     </a>
                 </li>
