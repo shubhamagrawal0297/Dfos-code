@@ -585,7 +585,7 @@ $this->load->view("layout/header");
                 <h1 class="main-page-title">User List</h1>
                 <p class="main-page-desc">Configure enterprise user settings, mapping, and administrative roles.</p>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
                 <div style="width: 240px;">
                     <select class="form-control m-input" id="company_id">
                         <option value=""></option>
@@ -596,7 +596,7 @@ $this->load->view("layout/header");
                         <?php endif; ?>
                     </select>
                 </div>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 16px;">
                     <button type="button" id="btn-filter" class="btn btn-primary">Apply</button>
                     <button type="button" id="btn-reset" class="btn btn-default">Reset</button>
                 </div>
