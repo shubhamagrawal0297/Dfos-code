@@ -454,6 +454,9 @@ class FormQuestionCreateController extends CI_Controller {
         $types = $this->input->post('type');
         $tag_ids = $this->input->post('tag_id');
 
+        // Map of new_field_id => source_field_id for clone rows
+        $clone_source_ids = $this->input->post('clone_source_id') ?: [];
+
         foreach ($field_ids as $index => $field_id) {
 
             $sanitized_question = str_replace(array('-->', '<--'), '', trim($names[$index]));
@@ -537,7 +540,12 @@ class FormQuestionCreateController extends CI_Controller {
                     "is_outrange_nc_enabled" => 0,
                     "created_at" => CURRENT_DATETIME
                 );
-                $this->Sitefunction->insertData("form_via_form_main_fields", $ques_data);
+                $new_field_id = $this->Sitefunction->insertData("form_via_form_main_fields", $ques_data);
+
+                // If this new question was cloned from an existing one, copy its flags and options
+                if (!empty($clone_source_ids[$field_id]) && $new_field_id) {
+                    $this->cloneSourceField($new_field_id, (int)$clone_source_ids[$field_id], $types[$index] ?? 'Textbox');
+                }
             } else {
                 // Existing question - update only the 5 basic fields
                 $update_data = array(
@@ -569,6 +577,53 @@ class FormQuestionCreateController extends CI_Controller {
 
         $this->session->set_flashdata('success', 'Questions created Successfully');
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    /* ----------------------------------- Clone helper --------------------------------*/
+    /**
+     * Copy flags (settings) and answer options from a source question to a newly inserted question.
+     * Called by storeQuestion when saving a cloned row.
+     */
+    private function cloneSourceField($new_field_id, $source_field_id, $answer_type) {
+
+        // --- Copy flags/settings ---
+        $source = $this->db
+            ->get_where('form_via_form_main_fields', ['fvf_main_field_id' => $source_field_id])
+            ->row_array();
+
+        if ($source) {
+            // Skip identity, basic, and timestamp columns — those are already set on the new row
+            $skip = [
+                'fvf_main_field_id', 'fvf_main_form_id', 'fvf_section_id',
+                'fvf_main_field_type', 'fvf_main_field_name', 'universal_tag_id',
+                'fvf_main_field_nc_name', 'fvf_main_field_mask_name',
+                'order_sequence', 'created_at', 'updated_at', 'deleted_at',
+            ];
+            $flags = array_diff_key($source, array_flip($skip));
+            if (!empty($flags)) {
+                $flags['updated_at'] = CURRENT_DATETIME;
+                $this->Sitefunction->updateData('form_via_form_main_fields', 'fvf_main_field_id', $new_field_id, $flags);
+            }
+        }
+
+        // --- Copy answer options (Radio / Dropdown / Checkbox) ---
+        if (in_array($answer_type, ['Radio', 'Dropdown', 'Checkbox'])) {
+            $source_options = $this->db
+                ->where('fvf_main_field_id', $source_field_id)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get('form_via_form_main_field_options')
+                ->result_array();
+
+            $option_skip = ['fvf_main_field_option_id', 'fvf_main_field_id', 'created_at', 'updated_at', 'deleted_at'];
+
+            foreach ($source_options as $option) {
+                $new_option = array_diff_key($option, array_flip($option_skip));
+                $new_option['fvf_main_field_id']   = $new_field_id;
+                $new_option['fvf_main_field_type']  = $answer_type;
+                $new_option['created_at']           = CURRENT_DATETIME;
+                $this->Sitefunction->insertData('form_via_form_main_field_options', $new_option);
+            }
+        }
     }
 
     /* ----------------------------------- Answer options --------------------------------*/
