@@ -7,7 +7,8 @@ class FormViaFormSecondaryModel extends CI_Model
 
 	public function getSecondaryFormListApi($arg)
 	{
-		$this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show,fv.is_hide_disabled_subform,fv.assigned_users');
+		//@mitesh@25052026#FlowyChanges
+		$this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show,fv.is_hide_disabled_subform,fv.assigned_users,fv.form_sequence');
 		$this->db->from($this->table_form_via_form_main_forms.' fv');
 		$this->db->where('fv.deleted_at', '0000-00-00 00:00:00');
 		$this->db->where('fv.linked_main_form', $arg->fvf_main_form_id);
@@ -18,7 +19,9 @@ class FormViaFormSecondaryModel extends CI_Model
 		$this->db->or_where('fv.assigned_users', '');
 		$this->db->or_where('FIND_IN_SET('.$arg->user_id.', fv.assigned_users)', null, false);
 		$this->db->group_end();*/
-		$this->db->order_by("created_at","asc");
+		$this->db->order_by('fv.form_sequence', 'ASC');
+		$this->db->order_by('fv.created_at', 'ASC');
+		//end@mitesh@25052026#FlowyChanges
 
 		$query = $this->db->get();
 
@@ -226,7 +229,10 @@ class FormViaFormSecondaryModel extends CI_Model
 		$this->db->where('fv.linked_main_form', $arg->fvf_main_form_id);
 		$this->db->where('fv.is_secondary', 1);
 		//$this->db->where('FIND_IN_SET('.$arg->user_id.', fv.assigned_users)', null, false);
-		$this->db->order_by("created_at","asc");
+		//@mitesh@25052026#FlowyChanges
+		$this->db->order_by('fv.form_sequence', 'ASC');
+		$this->db->order_by('fv.created_at', 'ASC');
+		//end@mitesh@25052026#FlowyChanges
 
 		$query = $this->db->get();
 
@@ -444,7 +450,9 @@ class FormViaFormSecondaryModel extends CI_Model
 
 	/*@kiran@04092023 - New secondary-form list api*/
 	public function getSecondaryFormListNewApi($arg){
-		$sql = "SELECT fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show , fv.is_approval_required, fv.is_hide_disabled_subform, fv.assigned_users, a.fvf_main_audit_id, a.user_id as auditor_id, a.created_at as audit_date,a.updated_at as audit_update_date FROM {$this->table_form_via_form_main_forms} fv LEFT JOIN form_via_form_main_audits a ON (fv.fvf_main_form_id = a.fvf_main_form_id AND a.deleted_at = '0000-00-00 00:00:00' AND a.linked_mainaudit_id = ?) WHERE fv.deleted_at = '0000-00-00 00:00:00' AND fv.linked_main_form = ? AND fv.is_secondary = 1 AND fv.fvf_main_form_status = 0 GROUP BY fv.fvf_main_form_id ORDER BY CASE WHEN a.fvf_main_audit_id IS NOT NULL THEN 0 ELSE 1 END,fv.created_at ASC";
+		//@mitesh@25052026#FlowyChanges
+		$sql = "SELECT fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show , fv.is_approval_required, fv.is_hide_disabled_subform, fv.assigned_users, fv.form_sequence, a.fvf_main_audit_id, a.user_id as auditor_id, a.created_at as audit_date,a.updated_at as audit_update_date FROM {$this->table_form_via_form_main_forms} fv LEFT JOIN form_via_form_main_audits a ON (fv.fvf_main_form_id = a.fvf_main_form_id AND a.deleted_at = '0000-00-00 00:00:00' AND a.linked_mainaudit_id = ?) WHERE fv.deleted_at = '0000-00-00 00:00:00' AND fv.linked_main_form = ? AND fv.is_secondary = 1 AND fv.fvf_main_form_status = 0 GROUP BY fv.fvf_main_form_id ORDER BY CASE WHEN a.fvf_main_audit_id IS NOT NULL THEN 0 ELSE 1 END, fv.form_sequence ASC, fv.created_at ASC";
+		//end@mitesh@25052026#FlowyChanges
 		$query = $this->db->query($sql, array($arg->fvf_main_audit_id, $arg->fvf_main_form_id));
 		if(!$query->num_rows() > 0)return array();
 

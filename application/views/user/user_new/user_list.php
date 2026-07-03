@@ -580,12 +580,12 @@ $this->load->view("layout/header");
 
     <!-- Page Header Card with title/description on left and filters on right -->
     <div class="row mb-0 bg-white ml-0 mr-0 user-header-container">
-        <div class="col-md-12 btn-twin-header pl-0 pr-0" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+        <div class="col-md-12 btn-twin-header pl-0 pr-0" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
             <div style="display: flex; flex-direction: column;">
                 <h1 class="main-page-title">User List</h1>
                 <p class="main-page-desc">Configure enterprise user settings, mapping, and administrative roles.</p>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 20px;">
                 <div style="width: 240px;">
                     <select class="form-control m-input" id="company_id">
                         <option value=""></option>
@@ -596,8 +596,8 @@ $this->load->view("layout/header");
                         <?php endif; ?>
                     </select>
                 </div>
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" id="btn-filter" class="btn btn-primary">Apply</button>
+                <div style="display: flex;">
+                    <button type="button" id="btn-filter" class="btn btn-primary" style="margin-right: 16px;">Apply</button>
                     <button type="button" id="btn-reset" class="btn btn-default">Reset</button>
                 </div>
             </div>

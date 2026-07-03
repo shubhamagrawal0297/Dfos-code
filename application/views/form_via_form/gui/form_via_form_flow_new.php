@@ -901,6 +901,34 @@ $this->load->view("layout/header");
         border-color: #93c5fd !important;
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
     }
+
+    /* Fit scroll body inside viewport so horizontal scrollbar is visible on load */
+    .sf-flow-page #sf_flow_table_container .sf-flow-table-main {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .sf-flow-page #sf_flow_table_container .sf-dt-table-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sf-flow-page #sf_flow_table_container .sf-dt-table-panel .dataTables_scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sf-flow-page #sf_flow_table_container .sf-dt-table-panel .dataTables_scrollBody {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+    }
 </style>
 
 <style>
@@ -1012,6 +1040,8 @@ $this->load->view("layout/header");
     }
 
     var sfFlowTableSkeletonHidden = false;
+    var sfFlowTableLastScrollY = null;
+    var sfFlowTableLayoutSyncTimer = null;
 
     function syncSfFlowTableHorizontalScroll(tableSelector) {
         var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
@@ -1033,6 +1063,108 @@ $this->load->view("layout/header");
         });
     }
 
+    function getTableScrollY() {
+        var viewportBottom = $(window).scrollTop() + window.innerHeight;
+        var pageBottomPadding = 24;
+        var sectionGap = 18;
+
+        if ($('#sf_flow_table_container').hasClass('sf-flow-table-area--loading')) {
+            var containerTop = $('#sf_flow_table_container').offset();
+            containerTop = containerTop ? containerTop.top : 200;
+            return Math.max(200, viewportBottom - containerTop - 180) + 'px';
+        }
+
+        if (!$.fn.DataTable.isDataTable('#sample_1')) {
+            return Math.max(200, viewportBottom - 400) + 'px';
+        }
+
+        var $wrapper = $('#sample_1').closest('.dataTables_wrapper');
+        var $scrollHead = $wrapper.find('.dataTables_scrollHead');
+        var $footer = $wrapper.children('.sf-dt-footer');
+        var scrollBodyTop;
+
+        if ($scrollHead.length && $scrollHead.is(':visible')) {
+            scrollBodyTop = $scrollHead.offset().top + $scrollHead.outerHeight(true);
+        } else {
+            var $searchRow = $wrapper.find('.sf-flow-table-main > .d-flex').first();
+            scrollBodyTop = $searchRow.length
+                ? $searchRow.offset().top + $searchRow.outerHeight(true)
+                : $wrapper.offset().top;
+        }
+
+        var footerHeight = ($footer.length && $footer.is(':visible')) ? $footer.outerHeight(true) : 76;
+        var available = viewportBottom - scrollBodyTop - footerHeight - sectionGap - pageBottomPadding;
+
+        return Math.max(200, Math.floor(available)) + 'px';
+    }
+
+    function applySfFlowTableScrollHeight() {
+        if (!$.fn.DataTable.isDataTable('#sample_1')) {
+            return;
+        }
+
+        var height = getTableScrollY();
+        if (sfFlowTableLastScrollY === height) {
+            return;
+        }
+        sfFlowTableLastScrollY = height;
+
+        var table = $('#sample_1').DataTable();
+        var settings = table.settings()[0];
+        var $scrollBody = $();
+
+        if (settings && settings.oScroll) {
+            settings.oScroll.sY = height;
+        }
+
+        if (settings && settings.nScrollBody) {
+            $scrollBody = $(settings.nScrollBody);
+        }
+        if (!$scrollBody.length) {
+            $scrollBody = $('#sample_1_wrapper .dataTables_scrollBody');
+        }
+
+        if ($scrollBody.length) {
+            $scrollBody.css({
+                maxHeight: height,
+                height: height,
+                overflowX: 'auto',
+                overflowY: 'auto'
+            });
+            void $scrollBody[0].offsetHeight;
+        }
+
+        if (settings && settings.oApi && typeof settings.oApi._fnScrollDraw === 'function') {
+            settings.oApi._fnScrollDraw(settings);
+        }
+    }
+
+    function syncSfFlowTableLayout(adjustColumns) {
+        if (!$.fn.DataTable.isDataTable('#sample_1')) {
+            return;
+        }
+
+        wrapSfDataTableFooter('#sample_1');
+        applySfFlowTableScrollHeight();
+        if (adjustColumns) {
+            $('#sample_1').DataTable().columns.adjust();
+        }
+        syncSfFlowTableHorizontalScroll('#sample_1');
+    }
+
+    function scheduleSfFlowTableLayoutSync(delayMs) {
+        delayMs = (typeof delayMs === 'number') ? delayMs : 150;
+
+        if (sfFlowTableLayoutSyncTimer) {
+            window.clearTimeout(sfFlowTableLayoutSyncTimer);
+        }
+
+        sfFlowTableLayoutSyncTimer = window.setTimeout(function() {
+            sfFlowTableLayoutSyncTimer = null;
+            syncSfFlowTableLayout(true);
+        }, delayMs);
+    }
+
     function hideSfFlowTableSkeleton() {
         if (sfFlowTableSkeletonHidden) {
             return;
@@ -1042,6 +1174,9 @@ $this->load->view("layout/header");
         $('#sf_flow_toolbar').removeClass('sf-flow-toolbar--loading');
         $('#sf_flow_table_skeleton').remove();
         $('#sf_flow_table_container').removeClass('sf-flow-table-area--loading');
+        window.requestAnimationFrame(function() {
+            syncSfFlowTableLayout(true);
+        });
     }
 
     let dataTable;
@@ -1148,13 +1283,9 @@ $this->load->view("layout/header");
             $('#sort_order').val(sortOrderCookie);
         }
 
-        function getTableScrollY() {
-            return (window.innerHeight - 300) + 'px';
-        }
-
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
-            scrollY: getTableScrollY(),     // table height (adjust as needed)
+            scrollY: getTableScrollY(),
             scrollX: true,       // horizontal scroll
             scrollCollapse: true,
             paging: true,
@@ -1250,8 +1381,6 @@ $this->load->view("layout/header");
                 var $searchInput = $('#sample_1_filter input[type="search"]');
                 $('#sample_1_filter img').remove();
                 $searchInput.attr('placeholder', 'Search');
-
-                syncSfFlowTableHorizontalScroll('#sample_1');
             },
             "lengthMenu": [10, 50, 100, 200, 500], //@maulik@29102024 - ## datatable default record selection dropdown added
             "bSort": false,
@@ -1300,11 +1429,6 @@ $this->load->view("layout/header");
             stateLoadParams: function(settings, data) {
                 // Clear the search value (but retain pagination, sorting, etc.)
                 data.search.search = ""; // Clear search term from saved state
-            },
-            'drawCallback': function(settings) {
-                // Update the current page in the saved state on draw event (like pagination or filtering)
-                var state = dataTable.state();
-                setCookie('workflow_listing_datatable_state', JSON.stringify(state), 1);
             },
             // end@maulik
             'ajax': {
@@ -1774,6 +1898,10 @@ $this->load->view("layout/header");
                 wrapSfDataTableFooter('#sample_1');
                 mountSfFlowSortBesideSearch();
                 syncSfFlowTableHorizontalScroll('#sample_1');
+
+                var state = dataTable.state();
+                setCookie('workflow_listing_datatable_state', JSON.stringify(state), 1);
+
                 $(".form_only_access_qrcode").bootstrapSwitch();
                 $(".is_schedule_audit_form").bootstrapSwitch();
                 $(".cronjob_status").bootstrapSwitch();
@@ -1793,6 +1921,13 @@ $this->load->view("layout/header");
                 bSortable: false,
                 // aTargets: [-1]
             }]
+        });
+
+        $(window).on('resize.sfFlowTable', function() {
+            if ($.fn.DataTable.isDataTable('#sample_1')) {
+                sfFlowTableLastScrollY = null;
+                scheduleSfFlowTableLayoutSync(150);
+            }
         });
 
 
@@ -2882,4 +3017,3 @@ $(document).on("click", '.users_mainform_model', function(){
     });
 
 </script>
-<!-- //end@mitesh@30042026#BulkAddRemoveMainFormUsers -->
