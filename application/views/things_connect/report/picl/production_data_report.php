@@ -20,7 +20,7 @@ $this->load->view("layout/header");
                         <option value="">Select Line</option>
                         <?php if(!empty($line_list)): ?>
                             <?php foreach($line_list as $line): ?>
-                                <option value="<?=$line->line_value?>"  ><?=$line->disp_name?></option>
+                                <option value="<?=$line->line_value?>" <?=(!empty($search_data->line_id) && $search_data->line_id == $line->line_value ? 'selected' : '');?> ><?=$line->disp_name?></option>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </select>
@@ -221,9 +221,10 @@ $this->load->view("layout/image_preview");
         width: '100%'
     });
 
-    var start = moment().subtract('days');
-    // var start = moment().subtract(6, 'days');
-    var end = moment().set('hour', 23);
+    var fromDateVal = $('#fromdate').val();
+    var toDateVal = $('#todate').val();
+    var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().subtract('days');
+    var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23);
     var productionTable;
 
     function cb(start, end) {
@@ -274,6 +275,17 @@ $this->load->view("layout/image_preview");
                         //console.log(response);
                         if (response) {
                             $(".loss_data_model_div").html(response);
+                            
+                            var fromDateVal = $('#fromdate').val();
+                            var toDateVal = $('#todate').val();
+                            var lineIdVal = $('#line_id').val();
+                            var $form = $(".loss_data_model_div").find('form');
+                            if ($form.length) {
+                                $form.append('<input type="hidden" name="filter_fromdate" value="' + fromDateVal + '">');
+                                $form.append('<input type="hidden" name="filter_todate" value="' + toDateVal + '">');
+                                $form.append('<input type="hidden" name="filter_line_id" value="' + lineIdVal + '">');
+                            }
+
                             $("#editRowModal").modal('toggle');
                             // $("#editRowModal").removeAttr('aria-hidden');
                         } else {
@@ -298,6 +310,7 @@ $this->load->view("layout/image_preview");
             if ($.fn.DataTable.isDataTable('#sample_1')) {
                 $('.m-portlet__body').prepend($('.date_filter'));
                 productionTable.clear().destroy();
+                $('.table-header-flex').remove();
             }
             productionTable = $('#sample_1').DataTable({
                 order: [],
