@@ -1705,7 +1705,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         if (!empty($searchValue)) {
             $searchValueEscaped = $this->db->escape_like_str($searchValue);
-            $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
+            $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%' OR wip_label_mould_name LIKE '%{$searchValueEscaped}%' OR cus_shift LIKE '%{$searchValueEscaped}%')";
         }
 
         if (!empty($line_id)) {

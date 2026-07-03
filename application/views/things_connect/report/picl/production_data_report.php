@@ -6,8 +6,8 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
-            <div class="col-md-6 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-6 pl-0 mb-0 moduleSelect">
+            <div class="hidden date_filter">
+                <div class="form-group mb-0 moduleSelect" style="width: 260px; min-width: 260px;">
                     <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
 					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
 					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px;border-radius: 4px !important; width: 100%">
@@ -15,7 +15,7 @@ $this->load->view("layout/header");
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
                 </div> 
-                <div class="form-group col-md-4 pl-0 mb-0">
+                <div class="form-group mb-0" style="width: 200px;">
                     <select class="form-control m-input" id="line_id" name="line_id">
                         <option value="">Select Line</option>
                         <?php if(!empty($line_list)): ?>
@@ -27,7 +27,7 @@ $this->load->view("layout/header");
                 </div>
                 
                 <div>
-                    <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
+                    <button class="btn btn-success applydatefilter" style="padding: 9px 30px;">Apply</button>
                 </div>
                 
             </div>
@@ -98,65 +98,89 @@ $this->load->view("layout/header");
 $this->load->view("layout/image_preview");
 ?>
 <style>
-    @media (max-width: 767px) {
-    /* 1. Force the container to stack items vertically */
-    .dataTables_wrapper {
+    /* Flex container for Datatables header elements (Search, Custom filters, Export buttons) */
+    .table-header-flex {
         display: flex;
-        flex-direction: column;
-    }
-
-    /* 2. Position Buttons on the first row */
-    .dt-buttons {
-        width: 100% !important;
-        float: none !important;
-        display: flex !important;
-        justify-content: flex-start; /* Aligns buttons to the left */
-        margin-bottom: 10px !important;
-    }
-
-    /* 3. Position Search bar on the second row */
-    .dataTables_filter {
-        width: 100% !important;
-        text-align: left !important;
-        float: none !important;
-        margin-left: 0 !important;
-    }
-
-    .dataTables_filter label {
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
         width: 100%;
+    }
+    
+    .table-header-flex .dataTables_filter,
+    .table-header-flex .dt-buttons,
+    .table-header-flex .date_filter {
+        float: none !important;
+        margin: 0 !important;
+        position: static !important;
+    }
+    
+    /* Order elements: Search on left, Date & Line filter in middle, Excel button on right */
+    .table-header-flex .dataTables_filter {
+        order: 1;
+    }
+    .table-header-flex .date_filter {
+        order: 2;
         display: flex !important;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .table-header-flex .dt-buttons {
+        order: 3;
+        margin-left: auto !important;
     }
 
-    .dataTables_filter input {
-        width: 100% !important;
-        margin-left: 10px !important;
+    @media (max-width: 991px) {
+        .table-header-flex {
+            justify-content: flex-start;
+        }
     }
-    #sample_1_filter img{
-        margin-top:0;
-    }
-    
-    /* Ensure table scrolls horizontally if too wide */
-    .dataTables_wrapper {
-        overflow-x: auto;
-    }
-	button.dt-button.buttons-excel{
-		margin-left:0 !important;
-	}
 
-    .date_filter{
-        position: relative !important;
-        margin-left:0 !important;
+    @media (max-width: 767px) {
+        .table-header-flex {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 15px;
+        }
+        .table-header-flex .dataTables_filter,
+        .table-header-flex .dt-buttons,
+        .table-header-flex .date_filter {
+            width: 100% !important;
+        }
+        .table-header-flex .dt-buttons {
+            margin-left: 0 !important;
+        }
+        .table-header-flex .date_filter {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 10px;
+        }
+        .table-header-flex .date_filter .moduleSelect,
+        .table-header-flex .date_filter .form-group {
+            width: 100% !important;
+            max-width: none !important;
+            margin-right: 0 !important;
+        }
+        .table-header-flex .date_filter button {
+            width: 100% !important;
+        }
+        .table-header-flex .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .table-header-flex .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        #sample_1_filter img {
+            margin-top: 0;
+        }
     }
-}
-</style>
-<!-- @end -->
-<style>
-    div.dt-buttons{
-        right: 0;
-        display: flex;
-    }
-    
+
     /* Place horizontal scrollbar below the footer */
     .dataTables_scroll {
         overflow-x: auto !important;
@@ -193,7 +217,8 @@ $this->load->view("layout/image_preview");
 
     $("#line_id").select2({
         placeholder:"Select Line",
-        allowClear: true
+        allowClear: true,
+        width: '100%'
     });
 
     var start = moment().subtract('days');
@@ -271,11 +296,12 @@ $this->load->view("layout/image_preview");
             var line_id = $("#line_id").find("option:selected").val();
 
             if ($.fn.DataTable.isDataTable('#sample_1')) {
+                $('.m-portlet__body').prepend($('.date_filter'));
                 productionTable.clear().destroy();
             }
             productionTable = $('#sample_1').DataTable({
                 order: [],
-                dom: 'fBrtlip',
+                dom: '<"table-header-flex"fB>rtlip',
                 scrollX: true,
                 buttons: [
                     //'excel'
@@ -382,6 +408,10 @@ $this->load->view("layout/image_preview");
                     $(api.column(9).footer()).html(secondsToTime(totalSeconds));
                 }
             });
+
+            // Move the date filter inside the flex header container
+            $('.table-header-flex').append($('.date_filter'));
+            $('.date_filter').removeClass('hidden');
         }
     });
 </script>
