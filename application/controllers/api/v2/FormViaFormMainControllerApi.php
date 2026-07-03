@@ -1535,6 +1535,13 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $answer_data->answer_image_url = !empty($images_ar) ? implode(',', $images_ar) : '';
             $answer_data->answer_image = !empty($answer_image_new) ? implode(',', $answer_image_new) : '';
         endif;
+        
+        //@Nilesh@03072026#VoiceRecording File url passed
+        $answer_data->voice_recording_file_url = "";
+        if($answer_data->voice_recording_file):
+            $answer_data->voice_recording_file_url = $this->ImageUpload->getAnswerImageUrl($answer_data->voice_recording_file,$answer_data->created_at);
+        endif;
+        //@Nilesh@03072026#VoiceRecording File url passed end
 
         //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
         $answer_data->answer_attachment_url = "";
