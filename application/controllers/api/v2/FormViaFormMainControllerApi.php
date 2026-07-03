@@ -1576,6 +1576,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $answer_attachment = trim($this->input->post("answer_attachment"));//#M01 @maulik@010724 pass answer attachment in audit submit #enable attachment audit edit api
         $is_value = trim($this->input->post("is_value"));
         $answer_remark = trim($this->input->post("answer_remark")); 
+        $voice_recording_file = trim($this->input->post("voice_recording_file"));
 
         //added
         $is_nc_marked = trim($this->input->post("is_nc_marked")); 
@@ -1744,6 +1745,12 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $update_ans['answer_remark'] = $answer_remark;
         $update_ans['answer_image'] = $answer_image;
         $update_ans['answer_attachment'] = $answer_attachment; //@maulik@010724 pass answer attachment in audit submit
+
+        // @Nilesh@03072026#RecordVoiceEditUpdate - Voice Recording Update in Edit Answer
+        if($voice_recording_file){
+            $update_ans['voice_recording_file'] = $voice_recording_file;
+        }
+        //End
 
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $update_ans['answer_number_value'] = $answer_number_value !=='' ? $answer_number_value : null;
