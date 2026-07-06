@@ -1314,6 +1314,8 @@ Class FormViaFormMainModel extends CI_Model
         //@mitesh@06072026#sub_section - Count child sub-sections per main section for row navigation (only when enable_sub_section=1 on main list)
         if ($include_sub_section_count) {
             $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_sections ss WHERE ss.parent_section_id = s.fvf_section_id AND ss.deleted_at = '0000-00-00 00:00:00') AS sub_section_count", false);
+            //@mitesh@06072026#sub_section - Question count per main section for first sub-section move confirmation on Add Sub Section
+            $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_fields fq WHERE fq.fvf_section_id = s.fvf_section_id AND fq.fvf_main_form_id = s.fvf_main_form_id AND fq.deleted_at = '0000-00-00 00:00:00') AS question_count", false);
         }
         $this->db->from('form_via_form_main_sections as s');
         $this->db->join('form_via_form_main_sections as s2','s.fvf_section_id = s2.fvf_section_id');
@@ -1340,6 +1342,23 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
     //@end
+
+    //@mitesh@06072026#sub_section - Count helpers for first sub-section question-move confirmation and store validation
+    public function countSubSectionsByParent($fvf_main_form_id, $parent_section_id)
+    {
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('parent_section_id', (int) $parent_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return (int) $this->db->count_all_results('form_via_form_main_sections');
+    }
+
+    public function countQuestionsBySection($fvf_main_form_id, $fvf_section_id)
+    {
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('fvf_section_id', (int) $fvf_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return (int) $this->db->count_all_results($this->table_form_via_form_main_fields);
+    }
 
     public function fvfQuestionListSectionWise($fvf_main_form_id,$section_id){
         $this->db->select("*,fvf_section_id as section_id,fvf_main_field_id as question_id,fvf_main_field_name as question_name,fvf_main_field_type as answer_type,is_targetdate_required,is_na,is_countermeasure_required,is_option_shuffle,is_submit_onselect,is_nc_hold,is_improvement,is_rnc,is_task_completion_image_required,is_dynamic_completion_date,is_nc_label_first,is_nc_label_second,is_nc_label_third,is_nc_label_fourth,is_energy_difference_report,radio_viewtype,is_not_audited");//@mitesh@02032026#NotAuditedButton

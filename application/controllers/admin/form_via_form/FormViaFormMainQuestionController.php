@@ -1413,6 +1413,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['is_sub_section_context'] = $is_sub_section_context;
         $data['enable_sub_section'] = $enable_sub_section;
 
+        //@mitesh@06072026#sub_section - move_questions=1 only when first sub-section create should migrate existing questions
+        $move_existing_questions = false;
+        if ($is_sub_section_context && $this->input->get('move_questions') === '1') {
+            $move_existing_questions = $this->shouldMoveQuestionsToFirstSubSection($fvf_main_form_id, $parent_section_id);
+        }
+        $data['move_existing_questions'] = $move_existing_questions;
+
         $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", array("module_id" => $this->module_id, "deleted_at" => "0000-00-00 00:00:00", "flowdata !=" => ""), "fvf_main_form_id,fvf_main_form_name") ?? array();
         $data['forms'] = $forms;
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
@@ -1482,6 +1489,16 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     // end
 
+    //@mitesh@06072026#sub_section - True when creating the first sub-section under a main section that already has questions
+    protected function shouldMoveQuestionsToFirstSubSection($fvf_main_form_id, $parent_section_id)
+    {
+        if ($this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, $parent_section_id) > 0) {
+            return false;
+        }
+
+        return $this->FormViaFormMainModel->countQuestionsBySection($fvf_main_form_id, $parent_section_id) > 0;
+    }
+
     public function mainSectionStore()
     {
         $fvf_section_name = trim($this->input->post("fvf_section_name"));
@@ -1533,6 +1550,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        //@mitesh@06072026#sub_section - Move existing questions only on first sub-section when user confirmed via swal
+        $move_existing_questions = (int) $this->input->post('move_existing_questions') === 1;
+        $should_move_questions = false;
+        if ($is_sub_section_create && $move_existing_questions) {
+            $should_move_questions = $this->shouldMoveQuestionsToFirstSubSection($fvf_main_form_id, $parent_section_id);
+        }
+
         $sectionData = array(
             "fvf_section_name" => trim($fvf_section_name),
             "fvf_main_form_id" => $fvf_main_form_id,
@@ -1542,10 +1566,28 @@ class FormViaFormMainQuestionController extends CI_Controller
             $sectionData["parent_section_id"] = $parent_section_id; //@mitesh@06072026#sub_section
             $sectionData["is_sub_section"] = 1; //@mitesh@06072026#sub_section - Mark row as sub-section; main section create leaves both unset
         }
+
+        if ($should_move_questions) {
+            $this->db->trans_start(); //@mitesh@06072026#sub_section - Sub-section insert + question fvf_section_id update must be atomic
+        }
+
         $sectionID = $this->Sitefunction->insertData("form_via_form_main_sections", $sectionData);
 
         $section_up = array("order_sequence" => $sectionID);
         $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $sectionID, $section_up);
+
+        if ($should_move_questions) {
+            $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+            $this->db->where('fvf_section_id', (int) $parent_section_id);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->update('form_via_form_main_fields', array('fvf_section_id' => $sectionID));
+
+            $this->db->trans_complete();
+            if ($this->db->trans_status() === false) {
+                $this->session->set_flashdata('error', 'Failed to create sub section. Please try again.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
 
         //@mitesh@22052025#mixpanel
         $this->MixPanelModal->trackActivity(

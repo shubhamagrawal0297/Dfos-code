@@ -92,7 +92,12 @@ $is_sub_section_context = !empty($is_sub_section_context);
 $entity_label = $is_sub_section_context ? 'Sub Section' : 'Section';
 $enable_sub_section = !empty($enable_sub_section);
 ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
 <style type="text/css">
+    .swal2-icon.swal2-warning {
+        font-size: 14px !important;
+    }
+
     .section_btns {
         text-align: left;
         font-size: 16px;
@@ -299,6 +304,10 @@ $enable_sub_section = !empty($enable_sub_section);
                     <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
                         <!-- //@mitesh@06072026#sub_section - Posted on sections-store to create child row under parent -->
                         <input type="hidden" name="parent_section_id" value="<?= (int) $parent_section_id; ?>">
+                        <?php if (!empty($move_existing_questions)) : ?>
+                        <!-- //@mitesh@06072026#sub_section - User confirmed moving existing main-section questions into first sub-section -->
+                        <input type="hidden" name="move_existing_questions" value="1">
+                        <?php endif; ?>
                     <?php endif; ?>
                     <div class="m-portlet__body">
                         <div class="row">
@@ -380,7 +389,7 @@ $enable_sub_section = !empty($enable_sub_section);
 
                             <?php if ($enable_sub_section && !$is_sub_section_context) : ?>
                                 <!-- //@mitesh@06072026#sub_section - Old UI shortcut to sub-section list/create for this parent -->
-                                <a href="<?= site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id); ?>" class="ml-2" title="Add Sub Section"><i class="fa fa-plus editIcon mt-2" style="color: #0f4b7e"></i></a>
+                                <a href="<?= site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id); ?>" class="ml-2 js-add-sub-section" title="Add Sub Section" data-sub-section-count="<?= (int) ($section->sub_section_count ?? 0); ?>" data-question-count="<?= (int) ($section->question_count ?? 0); ?>"><i class="fa fa-plus editIcon mt-2" style="color: #0f4b7e"></i></a>
                             <?php endif; ?>
 
                             <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/section-details/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
@@ -936,6 +945,47 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 
     $(window).on('load', function() {
         $('#loading_ajax').hide();
+    });
+
+    //@mitesh@06072026#sub_section - Confirm before first sub-section when main section already has questions (view-controls swal style)
+    function showMoveQuestionsConfirmSwal() {
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon is-disable">&#9888;</div>'
+            + '  <span class="sf-status-popup__badge is-disable">Sub Section</span>'
+            + '  <h3 class="sf-status-popup__title">Move Existing Questions?</h3>'
+            + '  <p class="sf-status-popup__text">This section already contains questions. If you proceed, a sub section will be created and all existing questions from this section will be moved into it. Do you want to continue?</p>'
+            + '</div>';
+
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Create Sub Section',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0f4b7e',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    $(document).on('click', '.js-add-sub-section', function(e) {
+        var $link = $(this);
+        var subSectionCount = parseInt($link.data('sub-section-count') || 0, 10);
+        var questionCount = parseInt($link.data('question-count') || 0, 10);
+        var targetUrl = $link.attr('href');
+
+        if (subSectionCount === 0 && questionCount > 0) {
+            e.preventDefault();
+            showMoveQuestionsConfirmSwal().then(function(result) {
+                if (result.isConfirmed) {
+                    window.location.href = targetUrl + (targetUrl.indexOf('?') >= 0 ? '&' : '?') + 'move_questions=1';
+                }
+            });
+        }
     });
 </script>
 <!-- end -->
