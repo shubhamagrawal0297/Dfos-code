@@ -362,25 +362,10 @@ class FormViaFormCloneServiceModel extends CI_Model
     {
         foreach (array_chunk($questions, 10) as $chunk) {
             foreach ($chunk as $question) {
-                $overrides = [
-                    'fvf_main_field_id' => null,
-                    'fvf_main_form_id' => $new_form_id,
-                    'fvf_section_id' => $new_section_id,
-                    'created_at' => CURRENT_DATETIME,
-                    'updated_at' => CURRENT_DATETIME,
-                    'fvf_main_field_workflow_targetdate' => 0,
-                    'fvf_main_field_workflow_is_volunteer' => 0,
-                    'order_sequence' => 0,
-                ];
-
-                if ($isCrossModule) {
-                    $overrides['question_resources'] = null;
-                    $overrides['question_material'] = null;
-                    $overrides['question_sku'] = null;
-                    $overrides['question_user'] = null;
-                    $overrides['fvf_main_field_workflow_users'] = '';
-                    $overrides['fvfmain_optionworkflow_ncusers'] = '';
-                }
+                $overrides = array_merge(
+                    $this->getBaseQuestionCloneOverrides($new_form_id, $new_section_id),
+                    $this->getCrossModuleAnswerTypeClears($isCrossModule)
+                );
 
                 $data = $this->prepareInsertData((array) $question, $overrides);
                 unset($data['parent_question_id'], $data['parent_question_opn_id'], $data['column_width']);
@@ -414,16 +399,15 @@ class FormViaFormCloneServiceModel extends CI_Model
     private function cloneOptions($options, $new_question_id, $isCrossModule)
     {
         foreach ($options as $option) {
-            $optionOverrides = [
-                'fvf_main_field_option_id' => null,
-                'fvf_main_field_id' => $new_question_id,
-                'created_at' => CURRENT_DATETIME,
-                'updated_at' => CURRENT_DATETIME,
-            ];
-
-            if ($isCrossModule) {
-                $optionOverrides['fvfmain_optionworkflow_users'] = null;
-            }
+            $optionOverrides = array_merge(
+                [
+                    'fvf_main_field_option_id' => null,
+                    'fvf_main_field_id' => $new_question_id,
+                    'created_at' => CURRENT_DATETIME,
+                    'updated_at' => CURRENT_DATETIME,
+                ],
+                $this->getCrossModuleOptionClears($isCrossModule)
+            );
 
             $data = $this->prepareInsertData((array) $option, $optionOverrides);
             $this->db->insert('form_via_form_main_field_options', $data);
@@ -439,20 +423,23 @@ class FormViaFormCloneServiceModel extends CI_Model
                 'deleted_at' => '0000-00-00 00:00:00',
             ])->result();
 
-            $this->cloneOptionQuestions($opt_questions, $new_question_id, $new_option_id);
+            $this->cloneOptionQuestions($opt_questions, $new_question_id, $new_option_id, $isCrossModule);
         }
     }
 
-    private function cloneOptionQuestions($opt_questions, $new_question_id, $new_option_id)
+    private function cloneOptionQuestions($opt_questions, $new_question_id, $new_option_id, $isCrossModule = false)
     {
         foreach ($opt_questions as $opt_question) {
-            $data = $this->prepareInsertData((array) $opt_question, [
-                'opt_question_id' => null,
-                'question_id' => $new_question_id,
-                'option_id' => $new_option_id,
-                'created_at' => CURRENT_DATETIME,
-                'updated_at' => CURRENT_DATETIME,
-            ]);
+            $data = $this->prepareInsertData((array) $opt_question, array_merge(
+                [
+                    'opt_question_id' => null,
+                    'question_id' => $new_question_id,
+                    'option_id' => $new_option_id,
+                    'created_at' => CURRENT_DATETIME,
+                    'updated_at' => CURRENT_DATETIME,
+                ],
+                $this->getCrossModuleOptQuestionClears($isCrossModule)
+            ));
             $this->db->insert('form_via_form_main_fields_opt_questions', $data);
             $new_opt_question_id = (int) $this->db->insert_id();
 
@@ -475,7 +462,7 @@ class FormViaFormCloneServiceModel extends CI_Model
                 $newRelOptionId = 0;
                 if ($level2Question->rel_option_id) {
                     $level2OptionData = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
-                        'ans_opt_question_id' => $level2Question->rel_question_id,
+                        'ans_opt_question_id' => $level2Question->rel_option_id,
                         'opt_question_id' => $level2Question->rel_opt_question_id,
                         'deleted_at' => '0000-00-00 00:00:00',
                     ])->row();
@@ -493,14 +480,17 @@ class FormViaFormCloneServiceModel extends CI_Model
                 }
 
                 if ($newRelOptionId) {
-                    $l2Data = $this->prepareInsertData((array) $level2Question, [
-                        'opt_question_id' => null,
-                        'question_id' => $new_question_id,
-                        'rel_opt_question_id' => $new_opt_question_id,
-                        'rel_option_id' => $newRelOptionId,
-                        'created_at' => CURRENT_DATETIME,
-                        'updated_at' => CURRENT_DATETIME,
-                    ]);
+                    $l2Data = $this->prepareInsertData((array) $level2Question, array_merge(
+                        [
+                            'opt_question_id' => null,
+                            'question_id' => $new_question_id,
+                            'rel_opt_question_id' => $new_opt_question_id,
+                            'rel_option_id' => $newRelOptionId,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME,
+                        ],
+                        $this->getCrossModuleOptQuestionClears($isCrossModule)
+                    ));
                     $this->db->insert('form_via_form_main_fields_opt_questions', $l2Data);
                     $level2OptQuestionId = (int) $this->db->insert_id();
 
@@ -657,6 +647,31 @@ class FormViaFormCloneServiceModel extends CI_Model
                 $updates['linked_question_id'] = $this->mapCommaSeparatedQuestionIds($question->linked_question_id);
             }
 
+            if ($question->linked_checksheet_id) {
+                $mappedFormId = $this->mapFormId((int) $question->linked_checksheet_id);
+                if ($mappedFormId) {
+                    $updates['linked_checksheet_id'] = $mappedFormId;
+                }
+            }
+
+            if ($question->special_barcode_checksheet_id) {
+                $mappedFormId = $this->mapFormId((int) $question->special_barcode_checksheet_id);
+                if ($mappedFormId) {
+                    $updates['special_barcode_checksheet_id'] = $mappedFormId;
+                }
+            }
+
+            if ($question->special_barcode_question_id) {
+                $mapped = $this->mapQuestionId((int) $question->special_barcode_question_id);
+                if ($mapped) {
+                    $updates['special_barcode_question_id'] = $mapped;
+                }
+            }
+
+            if ($question->special_barcode_parameters) {
+                $updates['special_barcode_parameters'] = $this->mapCommaSeparatedQuestionIds($question->special_barcode_parameters);
+            }
+
             if ($question->qr_linked_question_id) {
                 $mapped = $this->mapQuestionId((int) $question->qr_linked_question_id);
                 if ($mapped) {
@@ -680,6 +695,80 @@ class FormViaFormCloneServiceModel extends CI_Model
     private function mapQuestionId($oldId)
     {
         return isset($this->questionIdMap[$oldId]) ? $this->questionIdMap[$oldId] : null;
+    }
+
+    private function mapFormId($oldId)
+    {
+        return isset($this->formIdMap[$oldId]) ? $this->formIdMap[$oldId] : null;
+    }
+
+    /**
+     * Base overrides applied to every cloned question.
+     * fvf_main_field_type and answer-type selections are copied from source by default.
+     */
+    private function getBaseQuestionCloneOverrides($new_form_id, $new_section_id)
+    {
+        return [
+            'fvf_main_field_id' => null,
+            'fvf_main_form_id' => $new_form_id,
+            'fvf_section_id' => $new_section_id,
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME,
+            'fvf_main_field_workflow_targetdate' => 0,
+            'fvf_main_field_workflow_is_volunteer' => 0,
+            'order_sequence' => 0,
+        ];
+    }
+
+    /**
+     * Clear module-specific answer-type configuration only when cloning to another module.
+     * Same-module clone retains User, Resource, Material, sku and related workflow users.
+     */
+    private function getCrossModuleAnswerTypeClears($isCrossModule)
+    {
+        if (!$isCrossModule) {
+            return [];
+        }
+
+        return [
+            'question_resources' => null,
+            'question_material' => null,
+            'question_sku' => null,
+            'question_user' => null,
+            'fvf_main_field_workflow_users' => '',
+            'fvfmain_optionworkflow_ncusers' => '',
+            'linked_module_id' => null,
+            'linked_checksheet_id' => null,
+            'linked_question_id' => null,
+            'special_barcode_module_id' => null,
+            'special_barcode_checksheet_id' => null,
+            'special_barcode_question_id' => null,
+            'special_barcode_parameters' => null,
+            'qr_linked_checksheet_id' => null,
+            'qr_linked_question_id' => null,
+        ];
+    }
+
+    private function getCrossModuleOptionClears($isCrossModule)
+    {
+        if (!$isCrossModule) {
+            return [];
+        }
+
+        return [
+            'fvfmain_optionworkflow_users' => null,
+        ];
+    }
+
+    private function getCrossModuleOptQuestionClears($isCrossModule)
+    {
+        if (!$isCrossModule) {
+            return [];
+        }
+
+        return [
+            'question_material' => null,
+        ];
     }
 
     private function mapCommaSeparatedQuestionIds($csv)
