@@ -486,6 +486,8 @@ class FormAuditControllerApi extends REST_Controller
             //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
             $is_open_url = $this->input->get("is_open_url");
             $is_open_url = $is_open_url ? $is_open_url : 0;
+            $group_sub_sections = $this->input->get("group_sub_sections");
+            $group_sub_sections = $group_sub_sections ? 1 : 0; //@mitesh@06072026#sub_section
             if($is_open_url == 0)
             {
                 $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
@@ -504,7 +506,7 @@ class FormAuditControllerApi extends REST_Controller
             }
             //end@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id,"is_open_url"=>$is_open_url); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id,"is_open_url"=>$is_open_url, "group_sub_sections" => $group_sub_sections); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail //@mitesh@06072026#sub_section
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [

@@ -96,6 +96,27 @@
         flex-direction: column;
         gap: 12px;
     }
+    .activity-detail-portlet #m_accordion_6 {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .activity-detail-portlet #m_accordion_6 .activity-detail-subsection-accordion {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+    }
+    .activity-detail-portlet #m_accordion_6 .activity-detail-main-section-with-sub > .m-accordion__item-body {
+        padding: 12px 14px 14px !important;
+    }
+    .activity-detail-portlet #m_accordion_6 .activity-detail-subsection-accordion > .m-accordion__item {
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #F8FAFC;
+        margin: 0 !important;
+    }
     .activity-detail-portlet #m_accordion_5 > .m-accordion__item,
     .activity-detail-portlet #m_accordion_5 > .main_form_accordian {
         background: #ffffff;
@@ -1689,10 +1710,11 @@ function activityDetailToggleAllSections(shouldExpand) {
     if (!$body.length) {
         return;
     }
-    $body.find('#m_accordion_6 > .m-accordion__item').each(function() {
+    var $allSectionItems = $body.find('#m_accordion_6 > .m-accordion__item, .activity-detail-subsection-accordion > .m-accordion__item');
+    $allSectionItems.each(function() {
         var $item = $(this);
-        var $head = $item.children('.m-accordion__item-head');
-        var $sectionBody = $item.children('.m-accordion__item-body');
+        var $head = $item.children('.m-accordion__item-head').first();
+        var $sectionBody = $item.children('.m-accordion__item-body').first();
         if (!$head.length || !$sectionBody.length) {
             return;
         }
@@ -1711,7 +1733,7 @@ function activityDetailFixSectionCollapseMarkup($container) {
     if (!$container || !$container.length) {
         return;
     }
-    $container.find('#m_accordion_6 > .m-accordion__item > .m-accordion__item-body').each(function() {
+    $container.find('#m_accordion_6 > .m-accordion__item > .m-accordion__item-body, .activity-detail-subsection-accordion > .m-accordion__item > .m-accordion__item-body').each(function() {
         var $sectionBody = $(this);
         if (!$sectionBody.hasClass('collapse')) {
             $sectionBody.addClass('collapse');
@@ -1724,10 +1746,11 @@ function activityDetailOpenFirstSectionOnly($container) {
         return;
     }
     activityDetailFixSectionCollapseMarkup($container);
-    $container.find('#m_accordion_6 > .m-accordion__item').each(function(index) {
+    var $topItems = $container.find('#m_accordion_6 > .m-accordion__item');
+    $topItems.each(function(index) {
         var $item = $(this);
-        var $head = $item.children('.m-accordion__item-head');
-        var $sectionBody = $item.children('.m-accordion__item-body');
+        var $head = $item.children('.m-accordion__item-head').first();
+        var $sectionBody = $item.children('.m-accordion__item-body').first();
         if (!$head.length || !$sectionBody.length) {
             return;
         }
@@ -1735,6 +1758,22 @@ function activityDetailOpenFirstSectionOnly($container) {
         if (index === 0) {
             $head.removeClass('collapsed').attr('aria-expanded', 'true');
             $sectionBody.addClass('show');
+            var $subAccordion = $item.find('.activity-detail-subsection-accordion').first();
+            if ($subAccordion.length) {
+                $subAccordion.children('.m-accordion__item').each(function(subIndex) {
+                    var $subItem = $(this);
+                    var $subHead = $subItem.children('.m-accordion__item-head');
+                    var $subBody = $subItem.children('.m-accordion__item-body');
+                    $subBody.addClass('collapse');
+                    if (subIndex === 0) {
+                        $subHead.removeClass('collapsed').attr('aria-expanded', 'true');
+                        $subBody.addClass('show');
+                    } else {
+                        $subHead.addClass('collapsed').attr('aria-expanded', 'false');
+                        $subBody.removeClass('show');
+                    }
+                });
+            }
         } else {
             $head.addClass('collapsed').attr('aria-expanded', 'false');
             $sectionBody.removeClass('show');
