@@ -20,6 +20,7 @@ class FormQuestionNewControllerApi extends REST_Controller
         parent::__construct();
         $this->load->library('authorizationcheck');
         $this->load->model('v3/Form_audit_model');
+        $this->load->model('FormViaFormMainModel'); //@mitesh@06072026#sub_section - Loaded for countSubSectionsByParent() used in questions API flat-audit detection
     }
 
     public function hideQuestionApi_get()
@@ -239,7 +240,22 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
             $is_audit_edit = $is_audit_edit ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Normalize flag before answer lookup
             $isDraftClone = ($is_clone_icon || $is_draft_audit || $is_audit_edit) ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: treat audit edit like clone/draft so answer_object is populated in section_data
-            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id_repeatqn);
+
+            //@mitesh@06072026#sub_section - When fvf_section_id is a main section that has child sub-sections, audit all sub-section questions on one flat page (no per-sub-section step)
+            $forceFlatSubSectionAudit = false;
+            if ($fvf_section_id && $this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, (int) $fvf_section_id) > 0) {
+                $forceFlatSubSectionAudit = true;
+            }
+
+            //@mitesh@06072026#sub_section - parent_section_id loads child sub-section rows; section_id cleared so getSections/getQuestions fetch all children under this main section
+            $argsn = (object) array(
+                "form_id" => $fvf_main_form_id,
+                "section_id" => $forceFlatSubSectionAudit ? null : $fvf_section_id,
+                "parent_section_id" => $forceFlatSubSectionAudit ? (int) $fvf_section_id : null,
+                "isDraftClone" => $isDraftClone,
+                "audit_id" => $fvf_main_audit_id,
+                "fvf_main_field_id" => $fvf_main_field_id_repeatqn
+            );
             $sections = $this->getSections($argsn);
             if (empty($sections)):
                 $response = [
@@ -749,6 +765,14 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@kiran@09072024
             $infra_label = $this->Sitefunction->infraLabels(array("company_id" => $formData->company_id, "label_type" => "infra"));
 
+            //@mitesh@06072026#sub_section - Override form flags so web/mobile render all sub-section questions flat (no section-wise navigation) when auditing a main section that has sub-sections
+            $isSectionWiseAudit = $formData->is_section_wise_audit ?? '0';
+            $isSectionShow = $formData->is_section_show ?? '0';
+            if ($forceFlatSubSectionAudit) {
+                $isSectionWiseAudit = '0';
+                $isSectionShow = '0';
+            }
+
             // @maulik@18072024 - show default text based on is_fvf_main_proxydate value in other_data
 
             $other_data = (object) array(
@@ -775,7 +799,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "min_max_sku_msg" => 'Entered weight is out of SKU defined limit.',
                 "is_signature" => $formData->is_signature && (!$fvf_main_audit_id || $is_clone_icon) ? $formData->is_signature : '0',
 
-                "is_section_wise_audit" => $formData->is_section_wise_audit ?? '0',
+                "is_section_wise_audit" => $isSectionWiseAudit, //@mitesh@06072026#sub_section - Uses override value when main section has sub-sections
+                "is_section_show" => $isSectionShow, //@mitesh@06072026#sub_section - Additive field for audit UI; forced to 0 with is_section_wise_audit when flat sub-section audit applies
                 "is_hide_submit_btn" => $formData->is_hide_submit_btn ?? '0',
                 "is_defaultans_accept" => $formData->is_defaultans_accept ?? '0',
                 "is_hira_checksheet" => $formData->is_hira_checksheet ?? '0',
@@ -871,7 +896,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'fvfms.deleted_at' => '0000-00-00 00:00:00',
                 'fvfms.is_hide_section' => 0,
             ]);
-            if ($arg->section_id) :
+            //@mitesh@06072026#sub_section - Draft/clone path: filter by parent_section_id to load all child sub-sections for flat main-section audit
+            if (!empty($arg->parent_section_id)) :
+                $this->db->where('fvfms.parent_section_id', (int) $arg->parent_section_id);
+            elseif ($arg->section_id) :
                 $this->db->where("ans.fvf_section_id", $arg->section_id);
             endif;
             $this->db->group_by('fvfms.fvf_section_id');
@@ -897,7 +925,10 @@ class FormQuestionNewControllerApi extends REST_Controller
             ->where('fvfms.is_hide_section', 0)
             //->order_by('fvfms.order_sequence', 'asc');
             ->order_by("CASE WHEN (fvfms.order_sequence = 0 OR fvfms.order_sequence IS NULL) THEN fvfms.fvf_section_id ELSE fvfms.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
-        if ($arg->section_id) {
+        //@mitesh@06072026#sub_section - parent_section_id: all sub-sections under main section; section_id: single section (unchanged behaviour)
+        if (!empty($arg->parent_section_id)) {
+            $this->db->where('fvfms.parent_section_id', (int) $arg->parent_section_id);
+        } elseif ($arg->section_id) {
             $this->db->where("fvfms.fvf_section_id", $arg->section_id);
         }
         $this->db->group_by('fvfms.fvf_section_id');
@@ -927,7 +958,14 @@ class FormQuestionNewControllerApi extends REST_Controller
             ->where('deleted_at', '0000-00-00 00:00:00')
             //->order_by('order_sequence', 'asc');
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
-        if ($arg->section_id) {
+        //@mitesh@06072026#sub_section - When auditing main section with sub-sections, load questions from all child fvf_section_id rows (questions live on sub-section ids after move)
+        if (!empty($arg->parent_section_id)) {
+            $this->db->where(
+                'fvf_section_id IN (SELECT fvf_section_id FROM form_via_form_main_sections WHERE parent_section_id = ' . (int) $arg->parent_section_id . ' AND fvf_main_form_id = ' . (int) $arg->form_id . " AND deleted_at = '0000-00-00 00:00:00')",
+                null,
+                false
+            );
+        } elseif ($arg->section_id) {
             $this->db->where("fvf_section_id", $arg->section_id);
         }
         //@kiran@02092025#isrepeatquestion - Filter question for repeat question section
@@ -1157,6 +1195,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             $user_id = trim($this->input->get("user_id"));
             $fvf_main_form_id = trim($this->input->get("fvf_main_form_id"));
             $fvf_main_audit_id = trim($this->input->get("fvf_main_audit_id"));
+            //@mitesh@06072026#sub_section - Optional GET param: when set, return sub-sections under this parent; when omitted, return main sections only
+            $parent_section_id = trim($this->input->get("parent_section_id"));
 
             $param_req = ['fvf_main_form_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -1183,8 +1223,15 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-            $arg = array('fvf_main_form_id' => $fvf_main_form_id,"enable_conditional_sections" => $formData->enable_conditional_sections, "fvf_main_audit_id" => $fvf_main_audit_id);
+            //@mitesh@06072026#sub_section - Forward parent_section_id to getApiSections for main vs sub-section list filtering
+            $arg = array(
+                'fvf_main_form_id' => $fvf_main_form_id,
+                "enable_conditional_sections" => $formData->enable_conditional_sections,
+                "fvf_main_audit_id" => $fvf_main_audit_id,
+                "parent_section_id" => $parent_section_id ? (int) $parent_section_id : null,
+            );
             $sections = $this->getApiSections($arg);
+
             if (empty($sections)):
                 $response = [
                     'status' => 'error',
@@ -1305,6 +1352,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                 }
                 //end@kiran
 
+                //@mitesh@06072026#sub_section - Additive response fields (0/1) for web/mobile sub-section drill-down; does not change existing field names or types
+                $section->has_sub_section = !empty($section->has_sub_section_count) && (int) $section->has_sub_section_count > 0 ? 1 : 0;
+                unset($section->has_sub_section_count);
+                $section->is_sub_section = !empty($section->is_sub_section) ? 1 : 0;
+
                 $data[] = $section;
             endforeach;
 
@@ -1327,17 +1379,31 @@ class FormQuestionNewControllerApi extends REST_Controller
             $this->response($response, 400);
         }
     }
+    //@mitesh@06072026#sub_section - Section list query builder; supports optional parent_section_id for sub-section list vs default main-section list
     function getApiSections($arg)
     {
         $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $parent_section_id = !empty($arg['parent_section_id']) ? (int) $arg['parent_section_id'] : null;
+
         $this->db->select('fmms.*');
+        //@mitesh@06072026#sub_section - Subquery alias has_sub_section_count; mapped to has_sub_section (0/1) in sectionListApi response loop
+        $this->db->select('(SELECT COUNT(*) FROM form_via_form_main_sections ss WHERE ss.parent_section_id = fmms.fvf_section_id AND ss.fvf_main_form_id = fmms.fvf_main_form_id AND ss.deleted_at = \'0000-00-00 00:00:00\') AS has_sub_section_count', false);
         $this->db->from('form_via_form_main_sections fmms');
-        $this->db->join('form_via_form_main_fields fvfmf', 'fmms.fvf_section_id = fvfmf.fvf_section_id', 'inner');
         $this->db->where('fmms.fvf_main_form_id', $fvf_main_form_id);
-        $this->db->where('fvfmf.deleted_at', '0000-00-00 00:00:00');
-        $this->db->where('(fvfmf.is_hide_question IS NULL OR fvfmf.is_hide_question = 0)');
         $this->db->where('fmms.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('fmms.is_hide_section', 0);
+        //@mitesh@06072026#sub_section - parent_section_id set: sub-section list with field join; not set: main sections only via applyMainSectionsOnlyFilter
+        if ($parent_section_id) {
+            $this->db->where('fmms.parent_section_id', $parent_section_id);
+            //@mitesh@06072026#sub_section - Sub-section rows always have questions on their own fvf_section_id; inner join unchanged from pre-sub-section behaviour
+            $this->db->join('form_via_form_main_fields fvfmf', 'fmms.fvf_section_id = fvfmf.fvf_section_id', 'inner');
+            $this->db->where('fvfmf.deleted_at', '0000-00-00 00:00:00');
+            $this->db->where('(fvfmf.is_hide_question IS NULL OR fvfmf.is_hide_question = 0)');
+        } else {
+            $this->applyMainSectionsOnlyFilter('fmms');
+            //@mitesh@06072026#sub_section - Main section may have zero direct questions after move to sub-sections; EXISTS checks section or child sub-section questions
+            $this->applySectionOrChildHasQuestionsFilter('fmms', $fvf_main_form_id);
+        }
         //$this->db->order_by('fmms.order_sequence', 'asc');//@kiran@12052025
         $this->db->order_by("CASE WHEN (fmms.order_sequence = 0 OR fmms.order_sequence IS NULL) THEN fmms.fvf_section_id ELSE fmms.order_sequence END", "ASC");//@kiran@12052025 - order sequence issue in clonned checksheet in case of order_sequence value is 0
         
@@ -1660,5 +1726,41 @@ class FormQuestionNewControllerApi extends REST_Controller
             return 1; // All questions in section are marked as N/A
         }
         return 0; // Not all questions in section are marked as N/A
+    }
+
+    //@mitesh@06072026#sub_section - Default section list (no parent_section_id): only main sections where parent_section_id IS NULL or 0; excludes sub-section rows
+    private function applyMainSectionsOnlyFilter($alias)
+    {
+        $this->db->group_start();
+        $this->db->where($alias . '.parent_section_id IS NULL', null, false);
+        $this->db->or_where($alias . '.parent_section_id', 0);
+        $this->db->group_end();
+    }
+
+    //@mitesh@06072026#sub_section - Replaces inner join on main section fields only; keeps main sections visible after questions moved to child sub-section fvf_section_id
+    private function applySectionOrChildHasQuestionsFilter($alias, $fvf_main_form_id)
+    {
+        $formId = (int) $fvf_main_form_id;
+        //@mitesh@06072026#sub_section - EXISTS (own questions) OR EXISTS (child sub-section questions); comment kept outside SQL string
+        $this->db->where(
+            '(EXISTS (
+                SELECT 1 FROM form_via_form_main_fields fq
+                WHERE fq.fvf_section_id = ' . $alias . '.fvf_section_id
+                AND fq.fvf_main_form_id = ' . $formId . "
+                AND fq.deleted_at = '0000-00-00 00:00:00'
+                AND (fq.is_hide_question IS NULL OR fq.is_hide_question = 0)
+            ) OR EXISTS (
+                SELECT 1 FROM form_via_form_main_sections ss
+                INNER JOIN form_via_form_main_fields fq2 ON fq2.fvf_section_id = ss.fvf_section_id
+                WHERE ss.parent_section_id = " . $alias . '.fvf_section_id
+                AND ss.fvf_main_form_id = ' . $formId . "
+                AND ss.deleted_at = '0000-00-00 00:00:00'
+                AND fq2.fvf_main_form_id = " . $formId . "
+                AND fq2.deleted_at = '0000-00-00 00:00:00'
+                AND (fq2.is_hide_question IS NULL OR fq2.is_hide_question = 0)
+            ))",
+            null,
+            false
+        );
     }
 }
