@@ -69,7 +69,7 @@ $this->load->view("layout/header");
             }
             else
             {
-                $backUrl = site_url()."admin/formviaform/main/field/sections-questions/$fvf_main_form_id/$fvf_section_id";
+                $backUrl = site_url()."admin/formviaform/main/field/section-details/$fvf_main_form_id/$fvf_section_id";
             }
             //@kiran@22122025 - #fvfQuestionCreateTableDesignV3
             if($_GET['redirect'] && $_GET['redirect'] !=''){
@@ -487,7 +487,7 @@ $this->load->view("layout/header");
     <?php /*
     <div class="row">
         <div class="col-md-12 mb-3" style="text-align: right;">
-            <a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$fvf_main_form_id;?>/<?=$fvf_section_id;?>">Back to Question</a>
+            <a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/section-details/<?=$fvf_main_form_id;?>/<?=$fvf_section_id;?>">Back to Question</a>
         </div>
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">

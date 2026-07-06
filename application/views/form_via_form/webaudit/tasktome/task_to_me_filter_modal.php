@@ -44,7 +44,10 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 /* ── Filter Modal — professional redesign ────────────────────────── */
 #exampleModal .modal-dialog {
     max-width: 600px;
-    margin: 20px auto;
+    margin-top: 9%;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 20px;
 }
 @media (max-width: 576px) {
     #exampleModal .modal-dialog {
