@@ -13,6 +13,12 @@ class FormViaFormCloneServiceModel extends CI_Model
     /** @var array<int,int> old_form_id => new_form_id */
     private $formIdMap = [];
 
+    /** @var array<int,int> old_option_id => new_option_id */
+    private $optionIdMap = [];
+
+    /** @var array<int,array<int>> Cached valid NC form IDs per module */
+    private $validNcFormIdsCache = [];
+
     /** @var array<int,array<int,string>> Cached destination module user IDs */
     private $moduleUserIdsCache = [];
 
@@ -30,7 +36,9 @@ class FormViaFormCloneServiceModel extends CI_Model
     {
         $this->questionIdMap = [];
         $this->formIdMap = [];
+        $this->optionIdMap = [];
         $this->moduleUserIdsCache = [];
+        $this->validNcFormIdsCache = [];
         $this->context = (object) $options;
 
         $fvf_main_form_id = (int) $options['fvf_main_form_id'];
@@ -70,6 +78,7 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         $this->cloneExternalFormQuestions($formData->fvf_main_form_id, $mainFormID);
         $this->remapQuestionReferences();
+        $this->remapOptionReferences($moduleID);
 
         $this->generateFormQRcode($mainFormID, $moduleID);
 
@@ -410,12 +419,22 @@ class FormViaFormCloneServiceModel extends CI_Model
             );
 
             $data = $this->prepareInsertData((array) $option, $optionOverrides);
+            $data['fvf_main_field_option_image'] = $this->cloneOptionImageFile(
+                $this->normalizeOptionImageFilename($option->fvf_main_field_option_image ?? '')
+            );
+
+            if (!empty($option->option_nc_form_id)) {
+                $data['option_nc_form_id'] = (int) $option->option_nc_form_id;
+            }
+
             $this->db->insert('form_via_form_main_field_options', $data);
             $new_option_id = (int) $this->db->insert_id();
 
             if (!$new_option_id) {
                 continue;
             }
+
+            $this->optionIdMap[(int) $option->fvf_main_field_option_id] = $new_option_id;
 
             $opt_questions = $this->db->get_where('form_via_form_main_fields_opt_questions', [
                 'option_id' => $option->fvf_main_field_option_id,
@@ -690,6 +709,139 @@ class FormViaFormCloneServiceModel extends CI_Model
                 $this->db->where('fvf_main_field_id', $newId)->update('form_via_form_main_fields', $updates);
             }
         }
+    }
+
+    /**
+     * Preserve dropdown/radio option NC Form mapping and validate against target module.
+     */
+    private function remapOptionReferences($targetModuleId)
+    {
+        if (empty($this->optionIdMap)) {
+            return;
+        }
+
+        $targetModuleId = (int) $targetModuleId;
+
+        foreach ($this->optionIdMap as $newOptionId) {
+            $option = $this->db->get_where('form_via_form_main_field_options', [
+                'fvf_main_field_option_id' => $newOptionId,
+            ])->row();
+
+            if (!$option || empty($option->option_nc_form_id)) {
+                continue;
+            }
+
+            $resolvedNcFormId = $this->resolveOptionNcFormId((int) $option->option_nc_form_id, $targetModuleId);
+
+            if ((int) $option->option_nc_form_id !== (int) $resolvedNcFormId) {
+                $this->db->where('fvf_main_field_option_id', $newOptionId)
+                    ->update('form_via_form_main_field_options', [
+                        'option_nc_form_id' => $resolvedNcFormId,
+                    ]);
+            }
+        }
+    }
+
+    private function resolveOptionNcFormId($oldNcFormId, $targetModuleId)
+    {
+        if (!$oldNcFormId) {
+            return null;
+        }
+
+        $validIds = $this->getValidNcFormIds($targetModuleId);
+        if (in_array($oldNcFormId, $validIds, true)) {
+            return $oldNcFormId;
+        }
+
+        $sourceForm = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $oldNcFormId)
+            ->where('is_closure_form', 1)
+            ->get()
+            ->row();
+
+        if (!$sourceForm || empty($sourceForm->fvf_main_form_name)) {
+            return null;
+        }
+
+        $targetForm = $this->db->select('fvf_main_form_id')
+            ->from('form_via_form_main_forms')
+            ->where('module_id', $targetModuleId)
+            ->where('company_id', (int) ($this->context->company_id ?? 0))
+            ->where('is_closure_form', 1)
+            ->where('fvf_main_form_name', $sourceForm->fvf_main_form_name)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->where('fvf_main_form_status', 0)
+            ->where('(linked_main_form IS NULL OR linked_main_form = 0)', null, false)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $targetForm ? (int) $targetForm->fvf_main_form_id : null;
+    }
+
+    /** @return array<int,int> */
+    private function getValidNcFormIds($moduleId)
+    {
+        $moduleId = (int) $moduleId;
+
+        if (isset($this->validNcFormIdsCache[$moduleId])) {
+            return $this->validNcFormIdsCache[$moduleId];
+        }
+
+        $this->load->model('FormViaFormMainModel');
+        $ncForms = $this->FormViaFormMainModel->get_nc_forms([
+            'company_id' => (int) ($this->context->company_id ?? 0),
+            'module_id' => $moduleId,
+        ]);
+
+        $ids = [];
+        if ($ncForms) {
+            foreach ($ncForms as $ncForm) {
+                $ids[] = (int) $ncForm->fvf_main_form_id;
+            }
+        }
+
+        $this->validNcFormIdsCache[$moduleId] = $ids;
+        return $ids;
+    }
+
+    private function normalizeOptionImageFilename($imageValue)
+    {
+        if ($imageValue === null || $imageValue === '') {
+            return '';
+        }
+
+        $imageValue = trim((string) $imageValue);
+
+        if (preg_match('#option_image/([^/?#]+)$#i', $imageValue, $matches)) {
+            return $matches[1];
+        }
+
+        return basename($imageValue);
+    }
+
+    private function cloneOptionImageFile($imageFilename)
+    {
+        if ($imageFilename === '') {
+            return null;
+        }
+
+        $uploadDir = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/option_image/';
+        $sourcePath = $uploadDir . $imageFilename;
+
+        if (!file_exists($sourcePath)) {
+            return null;
+        }
+
+        $extension = pathinfo($imageFilename, PATHINFO_EXTENSION);
+        $newFilename = 'clone_' . uniqid('', true) . ($extension ? '.' . $extension : '');
+
+        if (@copy($sourcePath, $uploadDir . $newFilename)) {
+            return $newFilename;
+        }
+
+        return $imageFilename;
     }
 
     private function mapQuestionId($oldId)
