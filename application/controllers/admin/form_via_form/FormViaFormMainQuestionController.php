@@ -1337,7 +1337,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     /* New design of question add screen */
 
-    public function mainSections($fvf_main_form_id)
+    //@mitesh@06072026#sub_section - Optional $parent_section_id loads sub-section list/create UI under a main section
+    public function mainSections($fvf_main_form_id, $parent_section_id = null)
     {
         //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
         $isAdmin = $this->User->checkModuleAdmin();
@@ -1347,10 +1348,38 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
+        $parent_section_id = $parent_section_id ? (int) $parent_section_id : null;
+
         // @Nilesh@23032026#check form type is secondary form
         $is_secondary_status = $this->input->get('is_secondary');
         // @maulik@18102024 - get linked_main_form,is_informationform column
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_secondary,workflow_approve_status,linked_main_form,is_informationform")[0] ?? "";
+        //@mitesh@06072026#sub_section - enable_sub_section added to select to gate sub-section UI and listing filters
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_secondary,workflow_approve_status,linked_main_form,is_informationform,enable_sub_section")[0] ?? "";
+
+        $is_sub_section_context = false;
+        $parent_section_data = null;
+        $enable_sub_section = !empty($mainform->enable_sub_section);
+
+        //@mitesh@06072026#sub_section - Validate parent section when URL has parent_section_id; block if feature off or invalid parent
+        if ($parent_section_id) {
+            if (!$enable_sub_section) {
+                show_error('Sub Section feature is not enabled for this form.', 403);
+                die;
+            }
+
+            $parent_section_data = $this->Sitefunction->fetchData("form_via_form_main_sections", array(
+                "fvf_section_id" => $parent_section_id,
+                "fvf_main_form_id" => $fvf_main_form_id,
+                "deleted_at" => "0000-00-00 00:00:00",
+            ), "fvf_section_id,fvf_section_name,parent_section_id,is_sub_section")[0] ?? "";
+
+            if (!$parent_section_data || !empty($parent_section_data->is_sub_section)) {
+                show_error('Invalid parent section.', 404);
+                die;
+            }
+
+            $is_sub_section_context = true;
+        }
 
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
@@ -1362,7 +1391,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //gunjan@10072024 - Add setting option popup on admin/formviaform/main/field/sections page
         $mainform1 = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status")[0] ?? "";
-        $data['sections'] = $this->FormViaFormMainModel->mainformSections1($fvf_main_form_id);
+        //@mitesh@06072026#sub_section - Pass parent filter/count flags only in sub-section or enable_sub_section contexts
+        $data['sections'] = $this->FormViaFormMainModel->mainformSections1(
+            $fvf_main_form_id,
+            $is_sub_section_context ? $parent_section_id : null,
+            $enable_sub_section && !$is_sub_section_context,
+            $enable_sub_section && !$is_sub_section_context
+        );
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform1->assigned_users);
         //@end
 
@@ -1372,6 +1407,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['linked_main_form'] = $mainform->linked_main_form ?? 0; //@Nilesh@23032026##-linked main form id 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['mainform_data'] = $mainform;
+        //@mitesh@06072026#sub_section - View vars for sub-section labels, menu, row navigation, and create form hidden parent id
+        $data['parent_section_id'] = $parent_section_id;
+        $data['parent_section_data'] = $parent_section_data;
+        $data['is_sub_section_context'] = $is_sub_section_context;
+        $data['enable_sub_section'] = $enable_sub_section;
 
         $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", array("module_id" => $this->module_id, "deleted_at" => "0000-00-00 00:00:00", "flowdata !=" => ""), "fvf_main_form_id,fvf_main_form_name") ?? array();
         $data['forms'] = $forms;
@@ -1446,16 +1486,50 @@ class FormViaFormMainQuestionController extends CI_Controller
     {
         $fvf_section_name = trim($this->input->post("fvf_section_name"));
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        //@mitesh@06072026#sub_section - Hidden parent_section_id from sub-section create form sets child row fields on insert
+        $parent_section_id = $this->input->post("parent_section_id");
+        $parent_section_id = $parent_section_id ? (int) $parent_section_id : null;
+        $is_sub_section_create = false;
 
         if (!$fvf_section_name || !$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $section_already = $this->Sitefunction->fetchData("form_via_form_main_sections", array("deleted_at" => "0000-00-00 00:00:00", "fvf_main_form_id" => $fvf_main_form_id, "fvf_section_name" => $fvf_section_name), "fvf_section_id")[0] ?? "";
+        if ($parent_section_id) {
+            //@mitesh@06072026#sub_section - Ensure form has feature on and parent is a valid main section before creating child
+            $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "enable_sub_section")[0] ?? "";
+            if (empty($mainform->enable_sub_section)) {
+                $this->session->set_flashdata('error', 'Sub Section feature is not enabled for this form.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+
+            $parent_section = $this->Sitefunction->fetchData("form_via_form_main_sections", array(
+                "fvf_section_id" => $parent_section_id,
+                "fvf_main_form_id" => $fvf_main_form_id,
+                "deleted_at" => "0000-00-00 00:00:00",
+            ), "fvf_section_id,is_sub_section")[0] ?? "";
+
+            if (!$parent_section || !empty($parent_section->is_sub_section)) {
+                $this->session->set_flashdata('error', 'Invalid parent section.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+
+            $is_sub_section_create = true;
+        }
+
+        $duplicate_where = array(
+            "deleted_at" => "0000-00-00 00:00:00",
+            "fvf_main_form_id" => $fvf_main_form_id,
+            "fvf_section_name" => $fvf_section_name,
+        );
+        if ($is_sub_section_create) {
+            $duplicate_where["parent_section_id"] = $parent_section_id; //@mitesh@06072026#sub_section - Duplicate name scoped per parent for sub-sections
+        }
+        $section_already = $this->Sitefunction->fetchData("form_via_form_main_sections", $duplicate_where, "fvf_section_id")[0] ?? "";
 
         if ($section_already) {
-            $this->session->set_flashdata('error', 'Section already exits.');
+            $this->session->set_flashdata('error', $is_sub_section_create ? 'Sub Section already exits.' : 'Section already exits.');
             redirect($_SERVER['HTTP_REFERER']);
         }
 
@@ -1464,6 +1538,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             "fvf_main_form_id" => $fvf_main_form_id,
             "created_at" => CURRENT_DATETIME
         );
+        if ($is_sub_section_create) {
+            $sectionData["parent_section_id"] = $parent_section_id; //@mitesh@06072026#sub_section
+            $sectionData["is_sub_section"] = 1; //@mitesh@06072026#sub_section - Mark row as sub-section; main section create leaves both unset
+        }
         $sectionID = $this->Sitefunction->insertData("form_via_form_main_sections", $sectionData);
 
         $section_up = array("order_sequence" => $sectionID);
@@ -1472,16 +1550,21 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@mitesh@22052025#mixpanel
         $this->MixPanelModal->trackActivity(
             $this->user_id,
-            'Admin - Add Section',
+            $is_sub_section_create ? 'Admin - Add Sub Section' : 'Admin - Add Section',
             array(
                 "Company ID" =>  $this->company_id,
                 'User Id' => $user_id,
                 'Section ID' => $sectionID,
-                'Section Name' => trim($fvf_section_name)
+                'Section Name' => trim($fvf_section_name),
+                'Parent Section ID' => $parent_section_id,
             )
         );
 
-        $this->session->set_flashdata('success', 'Section Inserted Successfully.');
+        $this->session->set_flashdata('success', $is_sub_section_create ? 'Sub Section Inserted Successfully.' : 'Section Inserted Successfully.');
+        if ($is_sub_section_create) {
+            //@mitesh@06072026#sub_section - After sub-section create, return to filtered sub-section list for same parent
+            redirect(site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $parent_section_id));
+        }
         redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -1981,8 +2064,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         // add is_min_max_sku #Vipin@29March2024
         // add answer_prefix #Maulik@01April2024
         // @Nilesh@01062026##-is_watermark_datetime,is_watermark_location added.
+        //@mitesh@06072026#sub_section - enable_sub_section added to select for checksheet control toggle display/save
 
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail,enable_sub_section")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
 
         // @Nilesh@29052026 - Added is_audit_question_flag_count column to show count of questions with flag in audit detail card
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query

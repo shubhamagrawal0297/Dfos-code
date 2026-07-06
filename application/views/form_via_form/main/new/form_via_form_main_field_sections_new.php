@@ -87,6 +87,10 @@ $is_information_show = 1;
 if ($mainform_data->is_informationform == 1) {
     $is_information_show = 0;
 }
+//@mitesh@06072026#sub_section - Sub-section context labels and enable_sub_section flag for conditional UI (menu, row nav, create form)
+$is_sub_section_context = !empty($is_sub_section_context);
+$entity_label = $is_sub_section_context ? 'Sub Section' : 'Section';
+$enable_sub_section = !empty($enable_sub_section);
 ?>
 <style type="text/css">
     .section_btns {
@@ -187,6 +191,10 @@ if ($mainform_data->is_informationform == 1) {
          if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
             $url_back = $_GET['backUrl']; 
         } 
+        elseif ($is_sub_section_context && !empty($parent_section_id)) {
+            //@mitesh@06072026#sub_section - Back from sub-section list returns to main section list
+            $url_back = site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
+        }
         else
         {
             if(isset($is_secondary_status) && $is_secondary_status == 1){
@@ -245,7 +253,7 @@ if ($mainform_data->is_informationform == 1) {
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
-                        Create New Section
+                        Create New <?= $entity_label; ?>
                     </h3>
                 </div>
             </div>
@@ -256,15 +264,19 @@ if ($mainform_data->is_informationform == 1) {
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
+                    <!-- //@mitesh@06072026#sub_section - Posted on sections-store to create child row under parent -->
+                    <input type="hidden" name="parent_section_id" value="<?= (int) $parent_section_id; ?>">
+                <?php endif; ?>
 
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label for="example-email-input" class="form-label">
-                                    Section Name <span class="required-star">*</span>
+                                    <?= $entity_label; ?> Name <span class="required-star">*</span>
                                 </label>
-                                <input placeholder="Enter Section Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required="">
+                                <input placeholder="Enter <?= $entity_label; ?> Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required="">
                             </div>
                         </div>
                     </div>
@@ -424,7 +436,10 @@ if ($mainform_data->is_informationform == 1) {
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
-                        Sections
+                        <?= $is_sub_section_context ? 'Sub Sections' : 'Sections'; ?>
+                        <?php if ($is_sub_section_context && !empty($parent_section_data->fvf_section_name)) : ?>
+                            <small class="text-muted">(<?= $parent_section_data->fvf_section_name; ?>)</small>
+                        <?php endif; ?>
                     </h3>
                 </div>
             </div>
@@ -486,13 +501,19 @@ if ($mainform_data->is_informationform == 1) {
 
             <div class="m-portlet__body">
                 <div class="row col-md-12" style="overflow-y: auto;">
-                    <?php foreach ($sections as $section) : ?>
+                    <?php foreach ($sections as $section) :
+                        //@mitesh@06072026#sub_section - Row opens sub-section list when children exist; else unchanged section-details URL
+                        $section_row_url = site_url('admin/formviaform/main/field/section-details/' . $fvf_main_form_id . '/' . $section->fvf_section_id);
+                        if ($enable_sub_section && !$is_sub_section_context && !empty($section->sub_section_count)) {
+                            $section_row_url = site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id);
+                        }
+                    ?>
                         <div class="m-accordion m-accordion--default" style="width: 100%; display: inline-block">
                             <div class="m-accordion__item" style="display: inline-block; width: 80%; float: left;">
                                 <div class="m-accordion__item-head">
                                     <span class="m-accordion__item-title">
                                         <!-- @mitesh@20052026#QuestionScreenNewUICompulsory -->
-                                        <a href="<?= site_url('admin/formviaform/main/field/section-details/' . $fvf_main_form_id . '/' . $section->fvf_section_id); ?>">
+                                        <a href="<?= $section_row_url; ?>">
                                             <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" /> <?= $section->fvf_section_name; ?>
                                         </a>
                                     </span>
@@ -511,6 +532,10 @@ if ($mainform_data->is_informationform == 1) {
                                                 <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
+                                                <?php if ($enable_sub_section && !$is_sub_section_context) : ?>
+                                                <!-- //@mitesh@06072026#sub_section - 3-dot menu: navigate to sub-section list/create for this parent -->
+                                                <a title="Add Sub Section" class="dropdown-item" href="<?= site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id); ?>"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Add Sub Section"> Add Sub Section </a>
+                                                <?php endif; ?>
                                                 <?php if ($isSectionSettingsAvailable) : ?>
                                                 <a style="cursor: pointer;" title="Section Setting" class="dropdown-item showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Section Setting"> Section Setting </a>
                                                 <?php endif; ?>

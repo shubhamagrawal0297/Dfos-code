@@ -1306,14 +1306,28 @@ Class FormViaFormMainModel extends CI_Model
     }
 
     //@gunjan@10072024 - function created for Adding setting option at section secreen 
-    public function mainformSections1($fvf_main_form_id){
+    //@mitesh@06072026#sub_section - Extended with optional parent filter, sub-section count, and main-section-only list when feature enabled
+    public function mainformSections1($fvf_main_form_id, $parent_section_id = null, $include_sub_section_count = false, $exclude_sub_sections = false){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
         $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users,s.section_image");// @mitesh@23042025#SaveSectionImageNew - section_image added in select
+        //@mitesh@06072026#sub_section - Count child sub-sections per main section for row navigation (only when enable_sub_section=1 on main list)
+        if ($include_sub_section_count) {
+            $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_sections ss WHERE ss.parent_section_id = s.fvf_section_id AND ss.deleted_at = '0000-00-00 00:00:00') AS sub_section_count", false);
+        }
         $this->db->from('form_via_form_main_sections as s');
         $this->db->join('form_via_form_main_sections as s2','s.fvf_section_id = s2.fvf_section_id');
         $this->db->where("s.fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("s.deleted_at","0000-00-00 00:00:00");
+        //@mitesh@06072026#sub_section - Sub-section context: list children of parent; main list with feature on: exclude sub-section rows
+        if ($parent_section_id !== null && $parent_section_id !== '') {
+            $this->db->where('s.parent_section_id', (int) $parent_section_id);
+        } elseif ($exclude_sub_sections) {
+            $this->db->group_start();
+            $this->db->where('s.parent_section_id IS NULL', null, false);
+            $this->db->or_where('s.parent_section_id', 0);
+            $this->db->group_end();
+        }
         
         //$this->db->order_by("s.fvf_section_id","asc");//@kiran@07072025 - line commented
         $this->db->order_by("CASE WHEN (s.order_sequence = 0 OR s.order_sequence IS NULL) THEN s.fvf_section_id ELSE s.order_sequence END", "ASC");//@kiran@07072025 - 389826 - Improvement - Same question preview to be displayed in question creation as selected in change preview
