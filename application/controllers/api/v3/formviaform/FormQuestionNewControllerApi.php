@@ -885,7 +885,8 @@ class FormQuestionNewControllerApi extends REST_Controller
     function getSections($arg)
     {
         //@kiran@02082024#saveasdraftapikiran - To display audited section & repeat section data in draft (isDraftClone = 1) as Draft OR Clone screen
-        if ($arg->isDraftClone):
+        //@mitesh@06072026#sub_section - Skip draft-answers join when parent_section_id set; must load all child sub-sections (questions live on child ids, main section id has no answers)
+        if ($arg->isDraftClone && empty($arg->parent_section_id)):
             $this->db->select('fvfms.*,ans.fvf_main_audit_id,ans.section_repeat_id');
             $this->db->from('form_via_form_main_audit_answers ans');
             $this->db->join('form_via_form_main_sections fvfms', 'fvfms.fvf_section_id = ans.fvf_section_id');
@@ -896,10 +897,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'fvfms.deleted_at' => '0000-00-00 00:00:00',
                 'fvfms.is_hide_section' => 0,
             ]);
-            //@mitesh@06072026#sub_section - Draft/clone path: filter by parent_section_id to load all child sub-sections for flat main-section audit
-            if (!empty($arg->parent_section_id)) :
-                $this->db->where('fvfms.parent_section_id', (int) $arg->parent_section_id);
-            elseif ($arg->section_id) :
+            if ($arg->section_id) :
                 $this->db->where("ans.fvf_section_id", $arg->section_id);
             endif;
             $this->db->group_by('fvfms.fvf_section_id');
