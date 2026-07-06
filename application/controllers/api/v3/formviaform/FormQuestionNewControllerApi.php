@@ -1268,6 +1268,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $section->fvf_main_audit_id = $fvf_main_audit_id ? $fvf_main_audit_id : '';
                 $section->section_audit_status = "Pending";
 
+                //@mitesh@06072026#sub_section - Detect before audit status; main sections with sub-sections use rollup logic inside getSectionAuditStatus
+                $mainSectionHasSubSections = empty($section->is_sub_section) && !empty($section->has_sub_section_count) && (int) $section->has_sub_section_count > 0;
+
                 //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
                 $auditStatus = $this->getSectionAuditStatus($section, $user_id, $fvf_main_audit_id);
                 $section->section_audit_status = $auditStatus['section_audit_status'];
@@ -1281,7 +1284,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     $section->section_audit_status = "Disabled";
                 endif;*///code commented @kiran@14102025 -
 
-                if ($fvf_main_audit_id):
+                //@mitesh@06072026#sub_section - Skip per-main-section-id answer check when sub-sections exist; status already rolled up from child section answers
+                if ($fvf_main_audit_id && !$mainSectionHasSubSections):
 
                     //Check is section is completed for audit
                     // $this->db->select('fvf_main_ans_id')
@@ -1354,7 +1358,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
                 //@mitesh@06072026#sub_section - Additive response fields (0/1) for web/mobile sub-section drill-down; does not change existing field names or types
                 $section->has_sub_section = !empty($section->has_sub_section_count) && (int) $section->has_sub_section_count > 0 ? 1 : 0;
-                unset($section->has_sub_section_count);
+                //unset($section->has_sub_section_count);
                 $section->is_sub_section = !empty($section->is_sub_section) ? 1 : 0;
 
                 $data[] = $section;
@@ -1667,6 +1671,22 @@ class FormQuestionNewControllerApi extends REST_Controller
             'section_audit_status' => "Pending",
             'section_audit_status_new' => 1
         ];
+
+        //@mitesh@06072026#sub_section - Main section with child sub-sections: rollup audit status from all sub-section answers (questions live on child fvf_section_id)
+        $isSubSectionRow = !empty($section->is_sub_section);
+        $hasSubSections = !$isSubSectionRow && !empty($section->has_sub_section_count) && (int) $section->has_sub_section_count > 0;
+        if (!$isSubSectionRow && !$hasSubSections && !empty($section->fvf_main_form_id) && !empty($section->fvf_section_id)) {
+            $hasSubSections = $this->FormViaFormMainModel->countSubSectionsByParent($section->fvf_main_form_id, $section->fvf_section_id) > 0;
+        }
+        if ($hasSubSections) {
+            $status = $this->getMainSectionWithSubSectionsAuditStatus($section, $fvf_main_audit_id);
+            $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
+            if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex) && $status['section_audit_status_new'] != 2) {
+                $status['section_audit_status_new'] = 3;
+                $status['section_audit_status'] = "Disabled";
+            }
+            return $status;
+        }
         
         // Only check completion status if we have an audit ID
         if ($fvf_main_audit_id) {
@@ -1762,5 +1782,99 @@ class FormQuestionNewControllerApi extends REST_Controller
             null,
             false
         );
+    }
+
+    //@mitesh@06072026#sub_section - Active child sub-section ids for a main section (used for audit status rollup on section list)
+    private function getChildSubSectionIds($fvf_main_form_id, $parent_section_id)
+    {
+        $this->db->select('fvf_section_id');
+        $this->db->from('form_via_form_main_sections');
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('parent_section_id', (int) $parent_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $res = $this->db->get();
+        if ($res->num_rows() === 0) {
+            return array();
+        }
+        return array_map('intval', array_column($res->result_array(), 'fvf_section_id'));
+    }
+
+    //@mitesh@06072026#sub_section - Pending/Draft/Completed for main section based on all child sub-section audit answers (not main section fvf_section_id)
+    private function getMainSectionWithSubSectionsAuditStatus($section, $fvf_main_audit_id)
+    {
+        $status = [
+            'section_audit_status' => 'Pending',
+            'section_audit_status_new' => 1,
+        ];
+
+        if (!$fvf_main_audit_id || empty($section->fvf_section_id) || empty($section->fvf_main_form_id)) {
+            return $status;
+        }
+
+        $childSectionIds = $this->getChildSubSectionIds($section->fvf_main_form_id, $section->fvf_section_id);
+        if (empty($childSectionIds)) {
+            return $status;
+        }
+
+        //@mitesh@06072026#sub_section - Pending when no answers exist on any child sub-section for this audit
+        $this->db->select('fa.fvf_main_ans_id')
+            ->from('form_via_form_main_audit_answers fa')
+            ->where('fa.fvf_main_audit_id', $fvf_main_audit_id)
+            ->where_in('fa.fvf_section_id', $childSectionIds)
+            ->where('fa.deleted_at', '0000-00-00 00:00:00')
+            ->limit(1);
+        if ($this->db->get()->num_rows() === 0) {
+            return $status;
+        }
+
+        //@mitesh@06072026#sub_section - Draft when any child sub-section answer row is still is_draft_answer = 1
+        $this->db->select('fa.fvf_main_ans_id')
+            ->from('form_via_form_main_audit_answers fa')
+            ->where('fa.fvf_main_audit_id', $fvf_main_audit_id)
+            ->where_in('fa.fvf_section_id', $childSectionIds)
+            ->where('fa.is_draft_answer', 1)
+            ->where('fa.deleted_at', '0000-00-00 00:00:00')
+            ->limit(1);
+        if ($this->db->get()->num_rows() > 0) {
+            return [
+                'section_audit_status' => 'Draft',
+                'section_audit_status_new' => 4,
+            ];
+        }
+
+        //@mitesh@06072026#sub_section - Completed when every visible question across all child sub-sections has a non-draft answer for this audit
+        $this->db->from('form_via_form_main_fields fq');
+        $this->db->join('form_via_form_main_sections ss', 'ss.fvf_section_id = fq.fvf_section_id', 'inner');
+        $this->db->where('ss.fvf_main_form_id', (int) $section->fvf_main_form_id);
+        $this->db->where('ss.parent_section_id', (int) $section->fvf_section_id);
+        $this->db->where('ss.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('fq.fvf_main_form_id', (int) $section->fvf_main_form_id);
+        $this->db->where('fq.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('(fq.is_hide_question IS NULL OR fq.is_hide_question = 0)');
+        $totalQuestions = (int) $this->db->count_all_results();
+
+        if ($totalQuestions === 0) {
+            return $status;
+        }
+
+        $this->db->select('COUNT(DISTINCT fa.fvf_main_field_id) AS answered_count', false);
+        $this->db->from('form_via_form_main_audit_answers fa');
+        $this->db->join('form_via_form_main_fields ff', 'fa.fvf_main_field_id = ff.fvf_main_field_id', 'inner');
+        $this->db->where('fa.fvf_main_audit_id', $fvf_main_audit_id);
+        $this->db->where_in('fa.fvf_section_id', $childSectionIds);
+        $this->db->where('fa.is_draft_answer', 0);
+        $this->db->where('fa.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('(ff.is_hide_question IS NULL OR ff.is_hide_question = 0)');
+        $answeredRow = $this->db->get()->row();
+        $answeredCount = $answeredRow ? (int) $answeredRow->answered_count : 0;
+
+        if ($answeredCount >= $totalQuestions) {
+            return [
+                'section_audit_status' => 'Completed',
+                'section_audit_status_new' => 2,
+            ];
+        }
+
+        return $status;
     }
 }
