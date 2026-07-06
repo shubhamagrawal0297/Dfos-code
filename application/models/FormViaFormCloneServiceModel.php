@@ -13,8 +13,8 @@ class FormViaFormCloneServiceModel extends CI_Model
     /** @var array<int,int> old_form_id => new_form_id */
     private $formIdMap = [];
 
-    /** @var array<int,array> Cached module infra IDs for cross-module clone */
-    private $moduleInfraCache = [];
+    /** @var array<int,array<int,string>> Cached destination module user IDs */
+    private $moduleUserIdsCache = [];
 
     /** @var object */
     private $context;
@@ -30,6 +30,7 @@ class FormViaFormCloneServiceModel extends CI_Model
     {
         $this->questionIdMap = [];
         $this->formIdMap = [];
+        $this->moduleUserIdsCache = [];
         $this->context = (object) $options;
 
         $fvf_main_form_id = (int) $options['fvf_main_form_id'];
@@ -154,16 +155,19 @@ class FormViaFormCloneServiceModel extends CI_Model
         $isCrossModule = ((int) $formData->moduleID !== (int) $formData->module_id);
 
         if ($isCrossModule) {
-            $formInsert = $this->filterFormInfraForTargetModule($formInsert, (int) $formData->moduleID);
+            $formInsert = $this->clearSetupInfraForCrossModule($formInsert);
             $formInsert['nc_form_id'] = null;
         }
 
         $formInsert['cronjob_ncremainder_time'] = $formInsert['cronjob_ncremainder_time'] ?: 0;
 
         if (!$formData->linked_main_form && $isCrossModule) {
-            if (is_array($formData->clone_assigned_users) && !empty($formData->clone_assigned_users)) {
-                $formInsert['assigned_users'] = implode(',', $formData->clone_assigned_users);
-            }
+            $formInsert['assigned_users'] = $this->resolveCrossModuleUserCsv(
+                $formInsert['assigned_users'] ?? '',
+                $formData->clone_assigned_users ?? null,
+                (int) $formData->moduleID,
+                true
+            );
             $formInsert['fvfmain_workflow_users'] = '';
             $formInsert['approver_users'] = '';
             $formInsert['fvf_nc_users'] = '';
@@ -836,7 +840,14 @@ class FormViaFormCloneServiceModel extends CI_Model
             $ifblock['left_form_id'] = ($ifblock['left_form_id'] == $formData->fvf_main_form_id)
                 ? $new_form_id
                 : $ifblock['left_form_id'];
-            $ifblock['if_block_users'] = $isCrossModule ? '' : $ifblock['if_block_users'];
+            $ifblock['if_block_users'] = $isCrossModule
+                ? $this->resolveCrossModuleUserCsv(
+                    $ifblock['if_block_users'] ?? '',
+                    $formData->clone_assigned_users ?? null,
+                    (int) $formData->moduleID,
+                    false
+                )
+                : $ifblock['if_block_users'];
             $ifblock['created_at'] = CURRENT_DATETIME;
             $ifblock['updated_at'] = CURRENT_DATETIME;
 
@@ -1019,275 +1030,104 @@ class FormViaFormCloneServiceModel extends CI_Model
     }
 
     // -------------------------------------------------------------------------
-    // Cross-module infra filtering
+    // Cross-module setup infra
     // -------------------------------------------------------------------------
 
     /**
-     * Keep site/plant/area/line/resource/subresource/sku setup only for IDs
-     * that exist in the target module. Same-module clone keeps all data as-is.
+     * Clear all setup infra when cloning to a different module.
+     * Destination module setup must be configured again after clone.
      */
-    private function filterFormInfraForTargetModule(array $formInsert, $targetModuleId)
+    private function clearSetupInfraForCrossModule(array $formInsert)
     {
-        $infra = $this->getModuleInfraIds($targetModuleId);
-
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_site', 'fvf_main_sites', $infra['sites']);
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_plant', 'fvf_main_plants', $infra['plants']);
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_area', 'fvf_main_areas', $infra['areas']);
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_line', 'fvf_main_lines', $infra['lines']);
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_resource', 'fvf_main_resources', $infra['resources']);
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_subresource', 'fvf_main_subresources', $infra['subresources']);
-        $formInsert = $this->filterInfraField($formInsert, 'is_fvf_main_sku', 'fvf_main_skus', $infra['skus']);
-
-        if (empty($formInsert['fvf_main_resources'])) {
-            $formInsert['fvf_main_resource_question'] = null;
-        }
-        if (empty($formInsert['fvf_main_subresources'])) {
-            $formInsert['fvf_main_subresource_question'] = null;
-        }
-        if (empty($formInsert['fvf_main_skus'])) {
-            $formInsert['fvf_main_sku_question'] = null;
-        }
+        $formInsert['is_fvf_main_site'] = 0;
+        $formInsert['is_fvf_main_plant'] = 0;
+        $formInsert['is_fvf_main_area'] = 0;
+        $formInsert['is_fvf_main_line'] = 0;
+        $formInsert['is_fvf_main_sku'] = 0;
+        $formInsert['is_fvf_main_resource'] = 0;
+        $formInsert['is_fvf_main_subresource'] = 0;
+        $formInsert['fvf_main_sites'] = null;
+        $formInsert['fvf_main_plants'] = null;
+        $formInsert['fvf_main_areas'] = null;
+        $formInsert['fvf_main_lines'] = null;
+        $formInsert['fvf_main_skus'] = null;
+        $formInsert['fvf_main_resources'] = null;
+        $formInsert['fvf_main_subresources'] = null;
+        $formInsert['fvf_main_resource_question'] = null;
+        $formInsert['fvf_main_subresource_question'] = null;
+        $formInsert['fvf_main_sku_question'] = null;
 
         return $formInsert;
     }
 
-    private function filterInfraField(array $formInsert, $flagKey, $csvKey, array $validIds)
+    /**
+     * Cross-module user resolution:
+     * - Keep existing users when all of them belong to the destination module
+     * - Otherwise use users selected in the clone modal
+     *
+     * @param bool $useSelectedWhenEmpty When true, apply modal selection if source had no users (assigned_users)
+     */
+    private function resolveCrossModuleUserCsv($existingCsv, $selectedUsers, $targetModuleId, $useSelectedWhenEmpty = false)
     {
-        if (empty($formInsert[$flagKey])) {
-            return $formInsert;
+        $existing = $this->parseUserCsv($existingCsv);
+        $selected = is_array($selectedUsers) ? array_values(array_filter($selectedUsers)) : [];
+        $moduleUserIds = $this->getModuleUserIds($targetModuleId);
+
+        if (!empty($existing) && $this->allUsersValidForModule($existing, $moduleUserIds)) {
+            return implode(',', $existing);
         }
 
-        $filtered = $this->filterCsvIds($formInsert[$csvKey], $validIds);
-        $formInsert[$csvKey] = $filtered ?: null;
-
-        if (empty($filtered)) {
-            $formInsert[$flagKey] = 0;
+        if (!empty($existing)) {
+            return !empty($selected) ? implode(',', $selected) : '';
         }
 
-        return $formInsert;
+        return ($useSelectedWhenEmpty && !empty($selected)) ? implode(',', $selected) : '';
     }
 
-    private function filterCsvIds($csv, array $validIds)
+    private function parseUserCsv($csv)
     {
         if ($csv === null || $csv === '') {
-            return '';
-        }
-
-        if (empty($validIds)) {
-            return '';
-        }
-
-        $validMap = array_flip(array_map('strval', $validIds));
-        $filtered = [];
-
-        foreach (array_filter(array_map('trim', explode(',', $csv))) as $id) {
-            if (isset($validMap[(string) $id])) {
-                $filtered[] = $id;
-            }
-        }
-
-        return implode(',', $filtered);
-    }
-
-    private function getModuleInfraIds($moduleId)
-    {
-        $moduleId = (int) $moduleId;
-
-        if (isset($this->moduleInfraCache[$moduleId])) {
-            return $this->moduleInfraCache[$moduleId];
-        }
-
-        $plants = $this->getModulePlantIds($moduleId);
-        $areas = $this->getModuleAreaIds($moduleId);
-        $resources = $this->getModuleResourceIds($moduleId);
-
-        $infra = [
-            'plants' => $plants,
-            'sites' => $this->getModuleSiteIds($moduleId, $plants),
-            'areas' => $areas,
-            'lines' => $this->getModuleLineIds($moduleId, $areas),
-            'resources' => $resources,
-            'subresources' => $this->getModuleSubresourceIds($resources),
-            'skus' => $this->getModuleSkuIds($moduleId),
-        ];
-
-        $this->moduleInfraCache[$moduleId] = $infra;
-        return $infra;
-    }
-
-    private function getModulePlantIds($moduleId)
-    {
-        $ids = [];
-
-        $rows = $this->db->select('plant_id')
-            ->from('module_plantwise')
-            ->where('module_id', $moduleId)
-            ->where('deleted_at', '0000-00-00 00:00:00')
-            ->get()
-            ->result();
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->plant_id;
-        }
-
-        // Fallback when module_plantwise is empty: plants linked via area_modules on departments
-        $fallback = $this->db->query(
-            "SELECT DISTINCT p.plant_id
-             FROM plants p
-             INNER JOIN departments d ON d.plant_id = p.plant_id AND d.deleted_at = '0000-00-00 00:00:00'
-             WHERE p.deleted_at = '0000-00-00 00:00:00'
-             AND FIND_IN_SET(?, d.area_modules) > 0",
-            [$moduleId]
-        )->result();
-
-        foreach ($fallback as $row) {
-            $ids[] = (int) $row->plant_id;
-        }
-
-        return array_values(array_unique(array_filter($ids)));
-    }
-
-    private function getModuleSiteIds($moduleId, array $plantIds)
-    {
-        $ids = [];
-
-        if (!empty($plantIds)) {
-            $rows = $this->db->query(
-                "SELECT DISTINCT site_id FROM plants
-                 WHERE plant_id IN (" . implode(',', array_map('intval', $plantIds)) . ")
-                 AND deleted_at = '0000-00-00 00:00:00'"
-            )->result();
-            foreach ($rows as $row) {
-                if ($row->site_id) {
-                    $ids[] = (int) $row->site_id;
-                }
-            }
-        }
-
-        // module_plantwise may also expose site via plant join
-        $rows = $this->db->query(
-            "SELECT DISTINCT p.site_id
-             FROM module_plantwise mp
-             INNER JOIN plants p ON p.plant_id = mp.plant_id AND p.deleted_at = '0000-00-00 00:00:00'
-             WHERE mp.module_id = ? AND mp.deleted_at = '0000-00-00 00:00:00'",
-            [$moduleId]
-        )->result();
-        foreach ($rows as $row) {
-            if ($row->site_id) {
-                $ids[] = (int) $row->site_id;
-            }
-        }
-
-        return array_values(array_unique(array_filter($ids)));
-    }
-
-    private function getModuleAreaIds($moduleId)
-    {
-        $rows = $this->db->query(
-            "SELECT department_id FROM departments
-             WHERE deleted_at = '0000-00-00 00:00:00'
-             AND FIND_IN_SET(?, area_modules) > 0",
-            [$moduleId]
-        )->result();
-
-        $ids = [];
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->department_id;
-        }
-
-        // Areas mapped through machine_maps for this module
-        $mapRows = $this->db->query(
-            "SELECT DISTINCT area_id FROM machine_maps
-             WHERE module_id = ? AND area_id > 0 AND deleted_at = '0000-00-00 00:00:00'",
-            [$moduleId]
-        )->result();
-        foreach ($mapRows as $row) {
-            $ids[] = (int) $row->area_id;
-        }
-
-        return array_values(array_unique(array_filter($ids)));
-    }
-
-    private function getModuleLineIds($moduleId, array $areaIds)
-    {
-        $ids = [];
-
-        $rows = $this->db->query(
-            "SELECT DISTINCT line_id FROM machine_maps
-             WHERE module_id = ? AND line_id > 0 AND deleted_at = '0000-00-00 00:00:00'",
-            [$moduleId]
-        )->result();
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->line_id;
-        }
-
-        if (!empty($areaIds)) {
-            $lineRows = $this->db->select('line_id')
-                ->from('lines')
-                ->where_in('department_id', $areaIds)
-                ->where('deleted_at', '0000-00-00 00:00:00')
-                ->where('status', 0)
-                ->get()
-                ->result();
-            foreach ($lineRows as $row) {
-                $ids[] = (int) $row->line_id;
-            }
-        }
-
-        return array_values(array_unique(array_filter($ids)));
-    }
-
-    private function getModuleResourceIds($moduleId)
-    {
-        $rows = $this->db->select('location_id')
-            ->from('machine_maps')
-            ->where('module_id', $moduleId)
-            ->where('deleted_at', '0000-00-00 00:00:00')
-            ->get()
-            ->result();
-
-        $ids = [];
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->location_id;
-        }
-
-        return array_values(array_unique(array_filter($ids)));
-    }
-
-    private function getModuleSubresourceIds(array $resourceIds)
-    {
-        if (empty($resourceIds)) {
             return [];
         }
 
-        $rows = $this->db->select('subresource_id')
-            ->from('subresources')
-            ->where_in('resource_id', $resourceIds)
-            ->where('deleted_at', '0000-00-00 00:00:00')
-            ->get()
-            ->result();
-
-        $ids = [];
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->subresource_id;
-        }
-
-        return array_values(array_unique(array_filter($ids)));
+        return array_values(array_filter(array_map('trim', explode(',', (string) $csv))));
     }
 
-    private function getModuleSkuIds($moduleId)
+    private function allUsersValidForModule(array $userIds, array $moduleUserIds)
     {
-        $rows = $this->db->query(
-            "SELECT materialtype_id FROM material_types
-             WHERE deleted_at = '0000-00-00 00:00:00'
-             AND FIND_IN_SET(?, module_id) > 0",
-            [$moduleId]
-        )->result();
-
-        $ids = [];
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->materialtype_id;
+        if (empty($userIds)) {
+            return false;
         }
 
+        $moduleMap = array_flip(array_map('strval', $moduleUserIds));
+        foreach ($userIds as $userId) {
+            if (!isset($moduleMap[(string) $userId])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @return array<int,string> */
+    private function getModuleUserIds($moduleId)
+    {
+        $moduleId = (int) $moduleId;
+
+        if (isset($this->moduleUserIdsCache[$moduleId])) {
+            return $this->moduleUserIdsCache[$moduleId];
+        }
+
+        $users = $this->getModuleUsers($moduleId);
+        $ids = [];
+
+        if ($users !== false) {
+            foreach ($users as $user) {
+                $ids[] = (string) $user->user_id;
+            }
+        }
+
+        $this->moduleUserIdsCache[$moduleId] = $ids;
         return $ids;
     }
 

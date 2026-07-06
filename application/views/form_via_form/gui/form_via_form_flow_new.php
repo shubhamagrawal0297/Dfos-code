@@ -319,6 +319,13 @@ $this->load->view("layout/header");
         margin-top: 3px;
     }
 
+    .sf-clone-users-note {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 8px;
+        line-height: 1.45;
+    }
+
     #sample_1 tbody div.d-flex {
         /* scale: 0.8; */
     }
@@ -727,6 +734,9 @@ $this->load->view("layout/header");
                                         </div>
                                         <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
                                         </select>
+                                        <p class="sf-clone-users-note">
+                                            If the workflow&rsquo;s current assigned users and IF block users already belong to the destination module, they will be kept. Otherwise, the users you select here will be applied to both assigned users and IF block users on the cloned workflow.
+                                        </p>
                                         <div class="assignuser_error"></div>
                                     </div>
                                 </div>
