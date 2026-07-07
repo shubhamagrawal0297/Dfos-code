@@ -257,7 +257,7 @@
 				flex: 1 1 auto;
 				min-height: 7rem;
 				margin: 1.5rem 0 1rem;
-				background-image: url('<?= site_url(); ?>assets/login/media/login_factory_illustration.svg');
+				background-image: url('<?= site_url(); ?>assets/login/media/dfos_login_brand_factory_skyline.svg');
 				background-repeat: no-repeat;
 				background-position: center center;
 				background-size: contain;
