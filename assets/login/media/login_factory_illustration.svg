@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" aria-hidden="true">
+  <g stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <path d="M40 320h560"/>
+    <path d="M80 320V240l36-24 28 18V320"/>
+    <path d="M144 320V210l42-28 34 22V320"/>
+    <path d="M220 320V190l48-32 38 26V320"/>
+    <path d="M306 320V170l40-28 44 30V320"/>
+    <path d="M390 320V200l36-22 32 20V320"/>
+    <path d="M458 320V230l28-18 24 14V320"/>
+    <path d="M520 320V250l32-20 26 16V320"/>
+    <path d="M118 216h18v36h-18z"/>
+    <path d="M252 166h22v54h-22z"/>
+    <path d="M346 146h20v74h-20z"/>
+    <path d="M430 196h18v44h-18z"/>
+    <circle cx="560" cy="72" r="22"/>
+    <circle cx="500" cy="48" r="16"/>
+    <circle cx="420" cy="62" r="18"/>
+    <path d="M590 110c-8 10-18 16-30 16s-22-6-30-16"/>
+    <path d="M470 88c-6 8-14 12-22 12s-16-4-22-12"/>
+    <path d="M350 96c-7 9-16 14-26 14s-19-5-26-14"/>
+    <path d="M170 120l8-14 8 14-8 6z"/>
+    <path d="M290 88l8-14 8 14-8 6z"/>
+    <path d="M410 108l8-14 8 14-8 6z"/>
+    <path d="M540 150l8-14 8 14-8 6z"/>
+    <circle cx="96" cy="278" r="3" fill="#bfdbfe" stroke="none"/>
+    <circle cx="210" cy="248" r="3" fill="#bfdbfe" stroke="none"/>
+    <circle cx="330" cy="228" r="3" fill="#bfdbfe" stroke="none"/>
+    <circle cx="450" cy="258" r="3" fill="#bfdbfe" stroke="none"/>
+    <circle cx="560" cy="288" r="3" fill="#bfdbfe" stroke="none"/>
+  </g>
+</svg>
