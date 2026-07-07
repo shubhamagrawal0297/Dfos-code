@@ -397,27 +397,54 @@ if (isset($_GET['filter_status'])) {
     }
 
     /* Table cell status underline — do not affect toolbar chips */
-    .table-ncaudit-list b.pending {
+    .activity-table b.pending {
         border-radius: 3px;
         border-top: none !important;
         border-bottom: 3px solid #F59E0B;
-        padding: 3px;
+        padding-bottom: 2px;
+        display: inline-block;
     }
-    .table-ncaudit-list b.completed {
+    .activity-table b.completed {
         border-radius: 3px;
         border-top: none !important;
         border-bottom: 3px solid #10B981;
-        padding: 3px;
+        padding-bottom: 2px;
+        display: inline-block;
     }
-    .table-ncaudit-list b.rejected {
+    .activity-table b.rejected {
         border-radius: 3px;
         border-top: none !important;
         border-bottom: 3px solid #EF4444;
-        padding: 3px;
+        padding-bottom: 2px;
+        display: inline-block;
     }
-    .rowCheckbox {
-        transform: scale(1.5);
-        margin: 5px;
+    .activity-table th.th-checkbox-col,
+    .activity-table td.td-checkbox-col {
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        padding: 14px 6px 14px 12px !important;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .activity-table th.th-checkbox-col {
+        vertical-align: middle !important;
+        padding: 13px 6px 13px 12px !important;
+    }
+    .activity-table td.td-checkbox-col {
+        vertical-align: top !important;
+    }
+    .rowCheckbox,
+    .approval_select_all {
+        width: 16px;
+        height: 16px;
+        margin: 2px 0 0;
+        cursor: pointer;
+        vertical-align: top;
+        flex-shrink: 0;
+    }
+    .activity-table th.th-checkbox-col .approval_select_all {
+        margin-top: 0;
     }
     .ttm-bulk-actions {
         display: flex;
@@ -591,7 +618,16 @@ if (isset($_GET['filter_status'])) {
         transition: all 0.18s ease;
         flex-shrink: 0;
     }
-    #exampleBulkAuditModal .ttm-brm-close:hover,
+    #exampleBulkAuditModal .ttm-brm-close {
+        border-color: #A7F3D0;
+        background: #ECFDF5;
+        color: #059669;
+    }
+    #exampleBulkAuditModal .ttm-brm-close:hover {
+        background: #D1FAE5;
+        border-color: #6EE7B7;
+        color: #047857;
+    }
     #exampleBulkAuditRejectModal .ttm-brm-close:hover {
         background: #FEE2E2;
         border-color: #FCA5A5;
@@ -716,18 +752,11 @@ if (isset($_GET['filter_status'])) {
         }
     }
 
-    .table-ncaudit-list thead th:nth-child(1),
-    .table-ncaudit-list tbody td:nth-child(1) {
-        width: 300px !important;
-        min-width: 300px !important;
-        max-width: 300px !important;
-        word-wrap: break-word;
-        white-space: normal !important;
-    }
-
+    /* ── Data table (parity with secondary form table view) ── */
     .table-container {
         overflow-y: auto;
-        height: 70vh;
+        max-height: 70vh;
+        height: auto;
         position: relative;
         width: 100%;
         background: #ffffff;
@@ -735,17 +764,21 @@ if (isset($_GET['filter_status'])) {
         border: 1px solid #E9EAEC;
         box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
     }
-    .table-ncaudit-list {
+    .activity-table {
         margin-bottom: 0;
         width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
     }
-    .table-ncaudit-list thead th {
+    .activity-table thead th {
         position: sticky;
         top: 0;
         z-index: 10;
         background: #F9FAFB;
         font-size: 11px;
         font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
         color: #6B7280;
         padding: 13px 16px;
         border: none;
@@ -753,20 +786,97 @@ if (isset($_GET['filter_status'])) {
         white-space: nowrap;
         box-shadow: 0 1px 0 #E5E7EB;
     }
-    .table-ncaudit-list tbody td {
+    .activity-table tbody td {
         padding: 14px 16px;
         font-size: 13px;
+        font-weight: 400;
         color: #374151;
+        line-height: 1.5;
         border: none;
         border-bottom: 1px solid #F3F4F6;
-        vertical-align: top;
+        vertical-align: top !important;
         max-width: 400px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .table-ncaudit-list tbody tr:last-child td {
+    .activity-table tbody td.td-audit-details,
+    .activity-table tbody td.td-answer-col {
+        vertical-align: top !important;
+        white-space: normal;
+        max-width: 320px;
+    }
+    .activity-table tbody td.td-form-name {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        max-width: 200px;
+        min-width: 0;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        line-height: 1.45;
+    }
+    .activity-table tbody td.td-form-name a {
+        display: block;
+        color: #1E6BAD;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .activity-table tbody td.td-form-name a:hover {
+        color: #145591;
+        text-decoration: none;
+    }
+    .activity-table .tbl-form-name-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    .activity-table .tbl-form-name-text b {
+        display: inline;
+        font-weight: 600;
+    }
+    .activity-table .tbl-meta-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+    }
+    .activity-table .tbl-meta-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+    }
+    .activity-table .meta-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #9CA3AF;
+        line-height: 1.3;
+    }
+    .activity-table .meta-value {
+        font-size: 13px;
+        font-weight: 500;
+        color: #1F2937;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+    .activity-table tbody tr:hover td {
+        background: #FAFBFC;
+    }
+    .activity-table tbody tr:last-child td {
         border-bottom: none;
+    }
+    .activity-table tbody td a:not(.btn) {
+        color: #1E6BAD;
+        font-weight: 600;
+    }
+    .activity-table tbody td a:not(.btn):hover {
+        color: #145591;
     }
     #scrollSentinel { height: 1px; }
     .dt-more-container { display: none !important; }
@@ -1008,15 +1118,17 @@ if (isset($_GET['filter_status'])) {
 	}
 
 	function _shimmerRowHTML() {
-		return '<tr class="shimmer-table-row">'
-			+ '<td><div class="sh sh-cell sh-cell--sm"></div></td>'
-			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
+		var row = '<tr class="shimmer-table-row">';
+		if (document.querySelector('.th-checkbox-col')) {
+			row += '<td class="td-checkbox-col"><div class="sh sh-cell sh-cell--sm"></div></td>';
+		}
+		row += '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--sm"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
-			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
-			+ '</tr>';
+			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>';
+		return row + '</tr>';
 	}
 	function showShimmer(count) {
 		var tbody = document.querySelector('.activity_list_data');
@@ -1050,6 +1162,7 @@ if (isset($_GET['filter_status'])) {
 			$('.bulkAuditApproval').hide();
 			$('.bulkAuditReject').hide();
 			$('.rowCheckbox').prop('checked', false);
+			$('#approvalSelectAll').prop('checked', false).prop('indeterminate', false);
 			updateBulkActionButtonsState();
 		}
 
@@ -1099,6 +1212,7 @@ if (isset($_GET['filter_status'])) {
 				hideClearButton(formDataArray);
 				isLoading = false;
 				updateBulkActionButtonsState();
+				updateSelectAllCheckboxState();
 				$('#exampleModal').modal('hide');
 			},
 			error: function() {
@@ -1156,8 +1270,30 @@ if (isset($_GET['filter_status'])) {
 		$('.bulkAuditApproval, .bulkAuditReject').prop('disabled', !hasSelection);
 	}
 
+	function updateSelectAllCheckboxState() {
+		var $checkboxes = $('.approval_checkbox');
+		var $selectAll = $('#approvalSelectAll');
+		if (!$selectAll.length) {
+			return;
+		}
+		if (!$checkboxes.length) {
+			$selectAll.prop('checked', false).prop('indeterminate', false);
+			return;
+		}
+		var checkedCount = $checkboxes.filter(':checked').length;
+		$selectAll.prop('checked', checkedCount === $checkboxes.length);
+		$selectAll.prop('indeterminate', checkedCount > 0 && checkedCount < $checkboxes.length);
+	}
+
+	$(document).on('change', '#approvalSelectAll', function() {
+		var isChecked = $(this).prop('checked');
+		$('.approval_checkbox').prop('checked', isChecked);
+		updateBulkActionButtonsState();
+	});
+
 	$(document).on('change', '.approval_checkbox', function() {
 		updateBulkActionButtonsState();
+		updateSelectAllCheckboxState();
 	});
 
 	$(document).on('click', '.bulkAuditApproval', function() {

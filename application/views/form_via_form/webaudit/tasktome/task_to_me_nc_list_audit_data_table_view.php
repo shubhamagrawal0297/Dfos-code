@@ -1,7 +1,7 @@
 <!-- #@kiran@30102025#ncauditstableview -->
 <?php if (!empty($nc_list)): ?>
     <div class="table-container">
-        <table class="table table-bordered table-stripe table-ncaudit-list">
+        <table class="table activity-table">
             <thead>
                 <tr>
                     <th>Form Name</th>

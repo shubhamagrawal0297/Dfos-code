@@ -365,28 +365,7 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
         }
     }
 
-    /* Table cell status underline — do not affect toolbar chips */
-    .table-ncaudit-list b.pending {
-        border-radius: 3px;
-        border-top: none !important;
-        border-bottom: 3px solid #F59E0B;
-        padding: 3px;
-    }
-    .table-ncaudit-list b.completed {
-        border-radius: 3px;
-        border-top: none !important;
-        border-bottom: 3px solid #10B981;
-        padding: 3px;
-    }
-    .table-ncaudit-list thead th:nth-child(1),
-    .table-ncaudit-list tbody td:nth-child(1) {
-        width: 300px !important;
-        min-width: 300px !important;
-        max-width: 300px !important;
-        word-wrap: break-word;
-        white-space: normal !important;
-    }
-
+    /* ── Data table (parity with auditedforms-table-view) ── */
     .table-container {
         overflow-y: auto;
         height: 70vh;
@@ -397,17 +376,21 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
         border: 1px solid #E9EAEC;
         box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
     }
-    .table-ncaudit-list {
+    .activity-table {
         margin-bottom: 0;
         width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
     }
-    .table-ncaudit-list thead th {
+    .activity-table thead th {
         position: sticky;
         top: 0;
         z-index: 10;
         background: #F9FAFB;
         font-size: 11px;
         font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
         color: #6B7280;
         padding: 13px 16px;
         border: none;
@@ -415,20 +398,184 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
         white-space: nowrap;
         box-shadow: 0 1px 0 #E5E7EB;
     }
-    .table-ncaudit-list tbody td {
+    .activity-table tbody td {
         padding: 14px 16px;
         font-size: 13px;
+        font-weight: 400;
         color: #374151;
+        line-height: 1.5;
         border: none;
         border-bottom: 1px solid #F3F4F6;
-        vertical-align: top;
+        vertical-align: top !important;
         max-width: 400px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .table-ncaudit-list tbody tr:last-child td {
+    .activity-table tbody td:nth-child(4),
+    .activity-table tbody td:nth-child(6),
+    .activity-table tbody td:nth-child(7) {
+        white-space: normal;
+        max-width: 320px;
+    }
+    .activity-table tbody td.td-form-name {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        max-width: 200px;
+        min-width: 0;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        line-height: 1.45;
+    }
+    .activity-table tbody td.td-form-name a {
+        display: block;
+        color: #1E6BAD;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .activity-table tbody td.td-form-name a:hover {
+        color: #145591;
+        text-decoration: none;
+    }
+    .activity-table .tbl-form-name-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    .activity-table .tbl-form-name-text b {
+        display: inline;
+        font-weight: 600;
+    }
+    .activity-table tbody td.td-audit-details,
+    .activity-table tbody td.td-answer-col {
+        vertical-align: top !important;
+    }
+    .activity-table .tbl-cell-stack {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .activity-table .tbl-qr-link {
+        flex-shrink: 0;
+        line-height: 0;
+    }
+    .activity-table .tbl-meta-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+    }
+    .activity-table .tbl-meta-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+    }
+    .activity-table .meta-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #9CA3AF;
+        line-height: 1.3;
+    }
+    .activity-table .meta-value {
+        font-size: 13px;
+        font-weight: 500;
+        color: #1F2937;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+    .activity-table tbody tr.row-custom-color .meta-label {
+        color: rgba(0, 0, 0, 0.52);
+    }
+    .activity-table tbody tr.row-custom-color .meta-value {
+        color: #111827;
+    }
+    .activity-table tbody tr.row-custom-color strong,
+    .activity-table tbody tr.row-custom-color b {
+        color: inherit;
+    }
+    .activity-table tbody tr.row-cate-pass td {
+        background-color: #F0FDF4 !important;
+    }
+    .activity-table tbody tr.row-cate-fail td {
+        background-color: #FEF2F2 !important;
+    }
+    .activity-table tbody tr.row-custom-color td:first-child {
+        box-shadow: inset 4px 0 0 var(--row-accent-color, #10B981);
+    }
+    .activity-table tbody tr:not(.row-custom-color):hover td {
+        background: #FAFBFC;
+    }
+    .activity-table tbody tr.row-custom-color:hover td {
+        background-color: inherit;
+    }
+    .activity-table tbody tr.row-cate-pass:hover td {
+        background-color: #ECFDF5 !important;
+    }
+    .activity-table tbody tr.row-cate-fail:hover td {
+        background-color: #FEE2E2 !important;
+    }
+    .activity-table tbody tr:last-child td {
         border-bottom: none;
+    }
+    .activity-table tbody td a:not(.btn) {
+        color: #1E6BAD;
+        font-weight: 600;
+    }
+    .activity-table tbody td a:not(.btn):hover {
+        color: #145591;
+    }
+    .activity-table b.pending {
+        border-radius: 3px;
+        border-top: none !important;
+        border-bottom: 3px solid #F59E0B;
+        padding-bottom: 2px;
+        display: inline-block;
+    }
+    .activity-table b.completed {
+        border-radius: 3px;
+        border-top: none !important;
+        border-bottom: 3px solid #10B981;
+        padding-bottom: 2px;
+        display: inline-block;
+    }
+    .activity-table .ttm-next-secondary-form-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 158, 11, 0.32);
+        background: rgba(254, 243, 199, 0.45);
+        color: #92400E !important;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: normal;
+        max-width: 100%;
+        transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .activity-table tbody td a.ttm-next-secondary-form-link:hover {
+        background: rgba(254, 243, 199, 0.72);
+        border-color: rgba(245, 158, 11, 0.48);
+        color: #92400E !important;
+        text-decoration: none;
+        box-shadow: 0 1px 3px rgba(245, 158, 11, 0.12);
+    }
+    .activity-table .ttm-next-secondary-form-link b {
+        color: inherit;
+        font-weight: 700;
+    }
+    .activity-table tbody tr.row-custom-color .ttm-next-secondary-form-link {
+        color: #92400E;
     }
     #scrollSentinel { height: 1px; }
     .dt-more-container { display: none !important; }
@@ -510,7 +657,11 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
 				<?php
 					//@mitesh@27062024-Common view for secondary form list in case of normal page load and after appluing ajax call
 					$this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data_table_view',[
-						'secondary_form_list'=>$secondary_form_list
+						'secondary_form_list' => $secondary_form_list,
+						'dynamic_labels' => $dynamic_labels,
+						'filter_status' => $filter_status ?? 1,
+						'showNextSecondaryFormColumn' => $showNextSecondaryFormColumn ?? false,
+						'nextSecondaryFormColumnLabel' => $nextSecondaryFormColumnLabel ?? '',
 					]);
 				?>
 			</div>
@@ -562,16 +713,19 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
 		formList();
 	}
 
+	var showNextSecondaryFormColumn = <?= json_encode(!empty($showNextSecondaryFormColumn)) ?>;
 	function _shimmerRowHTML() {
-		return '<tr class="shimmer-table-row">'
+		var row = '<tr class="shimmer-table-row">'
 			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--sm"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
 			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
-			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>'
-			+ '<td><div class="sh sh-cell sh-cell--md"></div></td>'
-			+ '</tr>';
+			+ '<td><div class="sh sh-cell sh-cell--lg"></div></td>';
+		if (showNextSecondaryFormColumn) {
+			row += '<td><div class="sh sh-cell sh-cell--md"></div></td>';
+		}
+		return row + '</tr>';
 	}
 	function showShimmer(count) {
 		var tbody = document.querySelector('.activity_list_data');

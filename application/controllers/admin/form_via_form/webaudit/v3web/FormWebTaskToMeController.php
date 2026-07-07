@@ -383,7 +383,9 @@ class FormWebTaskToMeController extends CI_Controller
             $showAuditDateFilter = false;
         }
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view', [
+        $nextSecondaryFormColumn = $this->getNextSecondaryFormColumnConfig();
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view', array_merge([
             'secondary_form_list' => $data->Root,
             'offset' => $data->offset,
             'is_more_data' => $data->is_more_data,
@@ -394,7 +396,7 @@ class FormWebTaskToMeController extends CI_Controller
             'showAuditDateFilter' => $showAuditDateFilter,
             'lineFilterLabel' => $lineFilterLabel,
             'auditDateFilterLabel' => $auditDateFilterLabel,
-        ]);
+        ], $nextSecondaryFormColumn));
     }
 
     //@mitesh@09012026#secondaryformtabularview
@@ -423,16 +425,18 @@ class FormWebTaskToMeController extends CI_Controller
 
         //@mitesh@09012026#secondaryformtabularview
         $viewPage = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_data";
+        $viewData = [
+            'secondary_form_list' => $secondary_form_list->Root,
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+        ];
         if($tableView)
         {
             $viewPage = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view_tbody";
+            $viewData = array_merge($viewData, $this->getNextSecondaryFormColumnConfig());
         }
 
-        $view = $this->load->view($viewPage, [
-            'secondary_form_list' => $secondary_form_list->Root,
-            'dynamic_labels' => $dynamic_labels,
-            'filter_status' => $filter_status
-        ], TRUE);
+        $view = $this->load->view($viewPage, $viewData, TRUE);
 
         $secondary_form_list->view = $view;
         echo json_encode($secondary_form_list);
@@ -599,6 +603,21 @@ class FormWebTaskToMeController extends CI_Controller
     {
         // @mitesh@21062024-ttm_secondary_form_view = create common function to get dynamic label via model
         return $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
+    }
+
+    private function getNextSecondaryFormColumnConfig()
+    {
+        $this->load->model('v3/Dynamic_label_model');
+        $labelData = $this->Dynamic_label_model->getDynamicSingleLabel((object) [
+            'label_slug' => 'show_nextsecondary_ttmcard',
+            'module_id' => $this->module_id,
+            'is_web' => 1,
+        ]);
+
+        return [
+            'showNextSecondaryFormColumn' => (bool) $labelData,
+            'nextSecondaryFormColumnLabel' => $labelData ? ($labelData->label_name ?: 'Next Secondary Form') : '',
+        ];
     }
 
     public function auditApprovals()
