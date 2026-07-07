@@ -118,7 +118,7 @@
         gap: 8px;
     }
 
-    /* //@mitesh@07072026#sub_sectionCloneStrip - White pill badge for parent main section name on clone screen */
+    /* //@mitesh@07072026#sub_sectionCloneStrip - White pill badge for parent main section name on clone/closure screen */
     .section-name__main-pill {
         display: inline-flex;
         align-items: center;

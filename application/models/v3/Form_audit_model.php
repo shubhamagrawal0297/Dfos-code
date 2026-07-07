@@ -1754,7 +1754,11 @@ class Form_audit_model extends CI_Model
             'fs.is_hide_section' => 0,
         ]);
         if ($fvf_section_id) :
-            $this->db->where("fs.fvf_section_id", $fvf_section_id);
+            //@mitesh@07072026#sub_sectionActivityDetail - Main section filter must include child sub-section answer rows (answers live on sub-section ids)
+            $this->db->group_start();
+            $this->db->where('fs.fvf_section_id', (int) $fvf_section_id);
+            $this->db->or_where('fs.parent_section_id', (int) $fvf_section_id);
+            $this->db->group_end();
         endif;
         //@kiran@29092025#specificanswerdetail
         if($fvf_main_ans_id){

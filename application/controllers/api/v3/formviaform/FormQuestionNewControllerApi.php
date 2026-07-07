@@ -241,6 +241,18 @@ class FormQuestionNewControllerApi extends REST_Controller
             $is_audit_edit = $is_audit_edit ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Normalize flag before answer lookup
             $isDraftClone = ($is_clone_icon || $is_draft_audit || $is_audit_edit) ? 1 : 0; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: treat audit edit like clone/draft so answer_object is populated in section_data
 
+            $formData = $this->getFormData($fvf_main_form_id);
+            if (!$formData):
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Form data not found'
+                ];
+                $this->response($response, 404);
+            endif;
+
+            //@mitesh@07072026#sub_sectionClosureForm - Closure forms always audit all sections on one flat page (ignore is_section_wise_audit / is_section_show)
+            $isClosureForm = !empty($formData->is_closure_form) && (int) $formData->is_closure_form === 1;
+
             //@mitesh@06072026#sub_section - When fvf_section_id is a main section that has child sub-sections, audit all sub-section questions on one flat page (no per-sub-section step)
             $forceFlatSubSectionAudit = false;
             if ($fvf_section_id && $this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, (int) $fvf_section_id) > 0) {
@@ -265,9 +277,34 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-            //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names for clone blue strip (is_clone_icon=1 only)
+            //@mitesh@07072026#sub_sectionClosureForm - On closure flat page, hide main-section shell rows when child sub-sections are in the same form (questions live on sub-section ids)
+            if ($isClosureForm && (int) ($formData->enable_sub_section ?? 0) === 1) {
+                $mainSectionIdsWithSubsInResult = [];
+                foreach ($sections as $sectionRow) {
+                    if (!empty($sectionRow->parent_section_id)) {
+                        $parentSectionId = (int) $sectionRow->parent_section_id;
+                        if ($this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, $parentSectionId) > 0) {
+                            $mainSectionIdsWithSubsInResult[$parentSectionId] = true;
+                        }
+                    }
+                }
+                if ($mainSectionIdsWithSubsInResult) {
+                    $sections = array_values(array_filter($sections, function ($sectionRow) use ($mainSectionIdsWithSubsInResult) {
+                        $sectionId = (int) $sectionRow->fvf_section_id;
+                        if (empty($sectionRow->parent_section_id) && isset($mainSectionIdsWithSubsInResult[$sectionId])) {
+                            return false;
+                        }
+                        return true;
+                    }));
+                }
+            }
+            //end@mitesh@07072026#sub_sectionClosureForm
+
+            //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names for clone/closure blue strip
             $parentSectionNameMap = [];
-            if ($is_clone_icon == 1) {
+            $parentSectionOrderMap = []; //@mitesh@07072026#sub_sectionClosureForm - Parent main-section sort order for closure flat list
+            $includeParentSectionStrip = ($is_clone_icon == 1 || $isClosureForm);
+            if ($includeParentSectionStrip) {
                 $parentSectionIds = [];
                 foreach ($sections as $sectionRow) {
                     if (!empty($sectionRow->parent_section_id)) {
@@ -277,27 +314,27 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $parentSectionIds = array_values(array_unique($parentSectionIds));
                 if ($parentSectionIds) {
                     $parentRows = $this->db
-                        ->select('fvf_section_id, fvf_section_name')
+                        ->select('fvf_section_id, fvf_section_name, order_sequence')
                         ->from('form_via_form_main_sections')
                         ->where_in('fvf_section_id', $parentSectionIds)
+                        ->where('fvf_main_form_id', (int) $fvf_main_form_id)
                         ->where('deleted_at', '0000-00-00 00:00:00')
                         ->get()
                         ->result();
                     foreach ($parentRows as $parentRow) {
-                        $parentSectionNameMap[(int) $parentRow->fvf_section_id] = $parentRow->fvf_section_name;
+                        $parentSectionId = (int) $parentRow->fvf_section_id;
+                        $parentSectionNameMap[$parentSectionId] = $parentRow->fvf_section_name;
+                        $parentSectionOrderMap[$parentSectionId] = $this->resolveSectionSortOrder($parentRow);
                     }
                 }
             }
             //end@mitesh@07072026#sub_sectionCloneStrip
 
-            $formData = $this->getFormData($fvf_main_form_id);
-            if (!$formData):
-                $response = [
-                    'status' => 'error',
-                    'message' => 'Form data not found'
-                ];
-                $this->response($response, 404);
-            endif;
+            //@mitesh@07072026#sub_sectionClosureForm - Sort flat closure list by parent main-section order, then sub-section order
+            if ($isClosureForm && (int) ($formData->enable_sub_section ?? 0) === 1) {
+                $sections = $this->sortClosureFormSections($sections, $parentSectionOrderMap);
+            }
+            //end@mitesh@07072026#sub_sectionClosureForm
 
             $formQuestions = $this->getQuestions($argsn);
             if (!$formQuestions):
@@ -360,10 +397,10 @@ class FormQuestionNewControllerApi extends REST_Controller
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
 
-            //@mitesh@07072026#sub_sectionCloneStrip - Expose parent_section_name on clone only; fvf_section_name unchanged for submit/repeat/hidden fields
+            //@mitesh@07072026#sub_sectionCloneStrip - Expose parent_section_name on clone/closure; fvf_section_name unchanged for submit/repeat/hidden fields
                 $section->parent_section_id = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
                 $section->parent_section_name = '';
-                if ($is_clone_icon == 1 && $section->parent_section_id > 0) {
+                if ($includeParentSectionStrip && $section->parent_section_id > 0) {
                     $section->parent_section_name = $parentSectionNameMap[$section->parent_section_id] ?? '';
                 }
                 //end@mitesh@07072026#sub_sectionCloneStrip
@@ -800,7 +837,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@mitesh@06072026#sub_section - Override form flags so web/mobile render all sub-section questions flat (no section-wise navigation) when auditing a main section that has sub-sections
             $isSectionWiseAudit = $formData->is_section_wise_audit ?? '0';
             $isSectionShow = $formData->is_section_show ?? '0';
-            if ($forceFlatSubSectionAudit) {
+            if ($forceFlatSubSectionAudit || $isClosureForm) {
                 $isSectionWiseAudit = '0';
                 $isSectionShow = '0';
             }
@@ -831,8 +868,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "min_max_sku_msg" => 'Entered weight is out of SKU defined limit.',
                 "is_signature" => $formData->is_signature && (!$fvf_main_audit_id || $is_clone_icon) ? $formData->is_signature : '0',
 
-                "is_section_wise_audit" => $isSectionWiseAudit, //@mitesh@06072026#sub_section - Uses override value when main section has sub-sections
-                "is_section_show" => $isSectionShow, //@mitesh@06072026#sub_section - Additive field for audit UI; forced to 0 with is_section_wise_audit when flat sub-section audit applies
+                "is_section_wise_audit" => $isSectionWiseAudit, //@mitesh@06072026#sub_section - Uses override value when main section has sub-sections; //@mitesh@07072026#sub_sectionClosureForm - forced to 0 for closure forms
+                "is_section_show" => $isSectionShow, //@mitesh@06072026#sub_section - Additive field for audit UI; forced to 0 with is_section_wise_audit when flat sub-section audit applies; //@mitesh@07072026#sub_sectionClosureForm - forced to 0 for closure forms
+                "is_closure_form" => $formData->is_closure_form ?? '0', //@mitesh@07072026#sub_sectionClosureForm - Additive flag so mobile can render closure flat audit with sub-section parent labels
                 "is_hide_submit_btn" => $formData->is_hide_submit_btn ?? '0',
                 "is_defaultans_accept" => $formData->is_defaultans_accept ?? '0',
                 "is_hira_checksheet" => $formData->is_hira_checksheet ?? '0',
@@ -1906,5 +1944,39 @@ class FormQuestionNewControllerApi extends REST_Controller
         }
 
         return $status;
+    }
+
+    //@mitesh@07072026#sub_sectionClosureForm - Resolve section sort key (same logic as getSections order_by)
+    private function resolveSectionSortOrder($sectionRow)
+    {
+        $orderSequence = isset($sectionRow->order_sequence) ? (int) $sectionRow->order_sequence : 0;
+        if ($orderSequence > 0) {
+            return $orderSequence;
+        }
+        return (int) $sectionRow->fvf_section_id;
+    }
+
+    //@mitesh@07072026#sub_sectionClosureForm - Closure flat list: sub-sections follow their parent main-section order, then standalone mains
+    private function sortClosureFormSections($sections, $parentSectionOrderMap)
+    {
+        usort($sections, function ($sectionA, $sectionB) use ($parentSectionOrderMap) {
+            $sortA = $this->getClosureSectionSortTuple($sectionA, $parentSectionOrderMap);
+            $sortB = $this->getClosureSectionSortTuple($sectionB, $parentSectionOrderMap);
+            if ($sortA[0] !== $sortB[0]) {
+                return $sortA[0] <=> $sortB[0];
+            }
+            return $sortA[1] <=> $sortB[1];
+        });
+        return $sections;
+    }
+
+    private function getClosureSectionSortTuple($sectionRow, $parentSectionOrderMap)
+    {
+        if (!empty($sectionRow->parent_section_id)) {
+            $parentSectionId = (int) $sectionRow->parent_section_id;
+            $mainSectionOrder = $parentSectionOrderMap[$parentSectionId] ?? $parentSectionId;
+            return [$mainSectionOrder, $this->resolveSectionSortOrder($sectionRow)];
+        }
+        return [$this->resolveSectionSortOrder($sectionRow), 0];
     }
 }
