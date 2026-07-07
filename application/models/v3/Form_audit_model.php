@@ -1529,7 +1529,7 @@ class Form_audit_model extends CI_Model
                 }
                 $firstChild = $children[0];
                 $parentSection = (object) [
-                    'fvf_section_id' => (int) $parentRow->fvf_section_id,
+                    'fvf_section_id' => $parentRow->fvf_section_id,
                     'fvf_section_name' => $parentRow->fvf_section_name,
                     'fvf_main_audit_id' => $firstChild->fvf_main_audit_id,
                     'section_repeat_id' => $firstChild->section_repeat_id,
