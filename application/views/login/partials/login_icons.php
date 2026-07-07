@@ -36,6 +36,7 @@
 <span class="login-shield-icon-wrap" aria-hidden="true">
 	<svg class="login-shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M12 3l7 4v5c0 4.418-3.134 8.084-7 9-3.866-.916-7-4.582-7-9V7l7-4z"/>
+		<path d="M9 12l2 2 4-4"/>
 	</svg>
 </span>
 <?php endif; ?>
