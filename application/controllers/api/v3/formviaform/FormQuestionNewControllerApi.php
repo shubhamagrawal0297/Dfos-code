@@ -265,6 +265,31 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
+            //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names for clone blue strip (is_clone_icon=1 only)
+            $parentSectionNameMap = [];
+            if ($is_clone_icon == 1) {
+                $parentSectionIds = [];
+                foreach ($sections as $sectionRow) {
+                    if (!empty($sectionRow->parent_section_id)) {
+                        $parentSectionIds[] = (int) $sectionRow->parent_section_id;
+                    }
+                }
+                $parentSectionIds = array_values(array_unique($parentSectionIds));
+                if ($parentSectionIds) {
+                    $parentRows = $this->db
+                        ->select('fvf_section_id, fvf_section_name')
+                        ->from('form_via_form_main_sections')
+                        ->where_in('fvf_section_id', $parentSectionIds)
+                        ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->get()
+                        ->result();
+                    foreach ($parentRows as $parentRow) {
+                        $parentSectionNameMap[(int) $parentRow->fvf_section_id] = $parentRow->fvf_section_name;
+                    }
+                }
+            }
+            //end@mitesh@07072026#sub_sectionCloneStrip
+
             $formData = $this->getFormData($fvf_main_form_id);
             if (!$formData):
                 $response = [
@@ -334,7 +359,14 @@ class FormQuestionNewControllerApi extends REST_Controller
             $apiAnswersData = []; //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
-                
+
+            //@mitesh@07072026#sub_sectionCloneStrip - Expose parent_section_name on clone only; fvf_section_name unchanged for submit/repeat/hidden fields
+                $section->parent_section_id = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+                $section->parent_section_name = '';
+                if ($is_clone_icon == 1 && $section->parent_section_id > 0) {
+                    $section->parent_section_name = $parentSectionNameMap[$section->parent_section_id] ?? '';
+                }
+                //end@mitesh@07072026#sub_sectionCloneStrip
 
                 if ($section->section_image) {
                     $section_image_url = IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $formData->module_id."/".$fvf_main_form_id."/".$fvf_section_id.'/'.$section->section_image;

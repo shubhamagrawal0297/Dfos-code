@@ -354,6 +354,7 @@ class FormViaFormWebController extends CI_Controller
         $redirect = $this->input->get("redirect");
         $url  = site_url() . "api/v3/formviaform/sections?user_id=" . $this->user_id . "&fvf_main_form_id=" . $fvf_main_form_id . "&fvf_main_audit_id=" . $fvf_main_audit_id; //@mitesh@05082024 - Section list new api binded
         $sectionlist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        // echo "<pre>";print_r($sectionlist);die;
         $data['sectionlist'] = $sectionlist->section_list;
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['fvf_main_audit_id'] = $fvf_main_audit_id;

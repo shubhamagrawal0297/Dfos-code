@@ -381,7 +381,14 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                                     <?php else: ?>
                                                         <i class="fa fa-circle pl-2"></i>
                                                     <?php endif; ?>
-                                                    <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
+                                                    <?php
+                                                    //@mitesh@07072026#sub_sectionCloneStrip - Clone only: main section pill + sub-section name merged in UI (API sends parent_section_name separately)
+                                                    if ($is_clone_icon && !empty($value_sec->parent_section_name)) : ?>
+                                                        <span class="section-name__main-pill"><?= htmlspecialchars($value_sec->parent_section_name, ENT_QUOTES, 'UTF-8'); ?></span>
+                                                        <span class="section-name__sub"><?= htmlspecialchars($value_sec->fvf_section_name, ENT_QUOTES, 'UTF-8'); ?></span>
+                                                    <?php else : ?>
+                                                        <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
+                                                    <?php endif; ?>
                                                 </strong>
                                             </label>
                                             <?php
@@ -3987,7 +3994,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         const showQuestionFlagCount = <?= $show_question_flag_count ? 'true' : 'false'; ?>;
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
-            const sectionName = $(this).find('.section-name span').text().trim();
+            //@mitesh@07072026#sub_sectionCloneStrip - Read full strip text (pill + sub-section) for preview modal after clone UI split
+            const sectionName = $(this).find('.section-name').text().replace(/\s+/g, ' ').trim();
             // @Nilesh@18052026 - Count NA and RNC answers in the section
             const sectionNaCount = getSectionNaCount($(this));
             const sectionRncCount = getSectionRncCount($(this));

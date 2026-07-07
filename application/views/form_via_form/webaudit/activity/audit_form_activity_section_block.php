@@ -1,3 +1,4 @@
+<?php //@mitesh@06072026#sub_sectionActivityDetail - Reusable activity detail section accordion + question answers block (flat section or nested sub-section) ?>
         <div class="m-accordion__item">
             <div class="m-accordion__item-head <?= $sectionHeadCollapsedClass ?> <?= $sectionColorClass ?>" role="tab" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" onclick="scrollToOpenedHeader(this)" data-toggle="collapse"
                 href="#m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" aria-expanded="<?= $sectionAriaExpanded ?>">

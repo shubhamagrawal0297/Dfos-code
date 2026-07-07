@@ -101,15 +101,18 @@
         flex-direction: column;
         gap: 12px;
     }
+    /* //@mitesh@06072026#sub_sectionActivityDetail - Nested sub-section accordion inside main section on activity detail */
     .activity-detail-portlet #m_accordion_6 .activity-detail-subsection-accordion {
         display: flex;
         flex-direction: column;
         gap: 8px;
         margin: 0;
     }
+    /* //@mitesh@06072026#sub_sectionActivityDetail - Padding for main section body that wraps sub-section accordions */
     .activity-detail-portlet #m_accordion_6 .activity-detail-main-section-with-sub > .m-accordion__item-body {
         padding: 12px 14px 14px !important;
     }
+    /* //@mitesh@06072026#sub_sectionActivityDetail - Sub-section row card styling inside grouped main section */
     .activity-detail-portlet #m_accordion_6 .activity-detail-subsection-accordion > .m-accordion__item {
         border: 1px solid #E2E8F0;
         border-radius: 10px;
@@ -1705,6 +1708,7 @@ function activityDetailGetOpenMainBody() {
     return $body;
 }
 
+//@mitesh@06072026#sub_sectionActivityDetail - Expand/collapse includes nested sub-section accordions under grouped main sections
 function activityDetailToggleAllSections(shouldExpand) {
     var $body = activityDetailGetOpenMainBody();
     if (!$body.length) {
@@ -1729,6 +1733,7 @@ function activityDetailToggleAllSections(shouldExpand) {
     });
 }
 
+//@mitesh@06072026#sub_sectionActivityDetail - Fix collapse markup for flat sections and nested sub-section accordions
 function activityDetailFixSectionCollapseMarkup($container) {
     if (!$container || !$container.length) {
         return;
@@ -1741,6 +1746,7 @@ function activityDetailFixSectionCollapseMarkup($container) {
     });
 }
 
+//@mitesh@06072026#sub_sectionActivityDetail - Open first main section and first nested sub-section on activity detail load
 function activityDetailOpenFirstSectionOnly($container) {
     if (!$container || !$container.length) {
         return;

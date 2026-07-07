@@ -1603,6 +1603,7 @@ class Form_audit_model extends CI_Model
         return array_values($grouped);
     }
 
+    //@mitesh@06072026#sub_sectionActivityDetail - Unique key per section row including section_repeat_id for grouping nested sub-sections
     private function auditDetailSectionKey($section)
     {
         return (int) $section->fvf_section_id . '_' . (string) ($section->section_repeat_id ?? '');

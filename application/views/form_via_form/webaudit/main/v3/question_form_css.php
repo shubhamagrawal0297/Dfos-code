@@ -110,6 +110,36 @@
         padding-top: 8px;
     }
 
+    /* //@mitesh@07072026#sub_sectionCloneStrip - Clone blue strip: flex layout for main-section pill + sub-section label */
+    .section-name .form-label strong {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* //@mitesh@07072026#sub_sectionCloneStrip - White pill badge for parent main section name on clone screen */
+    .section-name__main-pill {
+        display: inline-flex;
+        align-items: center;
+        background: #ffffff;
+        color: rgb(56 97 176);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        margin-top: 2px;
+        border-radius: 999px;
+        line-height: 1.3;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    /* //@mitesh@07072026#sub_sectionCloneStrip - Sub-section label text beside main-section pill on clone screen */
+    .section-name__sub {
+        font-size: 14px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
     .RadioDiv {
         width: 100%;
     }

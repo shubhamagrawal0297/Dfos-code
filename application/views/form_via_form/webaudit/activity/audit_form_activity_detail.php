@@ -541,6 +541,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                 <div class="m-accordion m-accordion--default m-accordion--solid activity-detail-subsection-accordion" id="<?= $subAccordionParentId; ?>" role="tablist">
             <?php
             $subDetailSectionIndex = 0;
+            //@mitesh@06072026#sub_sectionActivityDetail - Nested accordion parent id so sub-section collapse works inside grouped main section
             $section_accordion_parent = '#' . $subAccordionParentId;
             foreach ($audit_data->sub_sections as $sub_keys => $sub_audit_data) {
                 $audit_data = $sub_audit_data;
