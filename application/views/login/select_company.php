@@ -90,36 +90,13 @@
 			flex-shrink: 0;
 		}
 
-		.sc-header-logo-icon {
-			width: 40px;
+		.sc-header-logo-full {
 			height: 40px;
-			border-radius: 8px;
+			width: auto;
+			max-width: min(240px, 42vw);
 			display: block;
 			flex-shrink: 0;
 			object-fit: contain;
-		}
-
-		.sc-header-logo-text {
-			display: flex;
-			flex-direction: column;
-			gap: 0.2rem;
-			min-width: 0;
-		}
-
-		.sc-header-logo-title {
-			font-size: 1.25rem;
-			font-weight: 700;
-			color: var(--sc-logo);
-			line-height: 1.1;
-			letter-spacing: -0.02em;
-		}
-
-		.sc-header-logo-tagline {
-			font-size: 0.6875rem;
-			font-weight: 400;
-			color: var(--sc-tagline);
-			line-height: 1.25;
-			white-space: nowrap;
 		}
 
 		.sc-header-divider {
@@ -202,7 +179,7 @@
 			position: relative;
 			z-index: 1;
 			/* margin-bottom: 2rem; */
-			min-height: 160px;
+			min-height: 120px;
 			overflow: visible;
 		}
 
@@ -249,7 +226,7 @@
 
 		.sc-title {
 			margin: 0;
-			font-size: clamp(1.875rem, 2.8vw, 2.375rem);
+			font-size: clamp(1rem, 2vw, 2rem);
 			font-weight: 700;
 			color: var(--sc-navy);
 			line-height: 1.12;
@@ -273,8 +250,8 @@
 
 		.sc-company-grid {
 			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1.25rem 1.5rem;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1.25rem 1.25rem;
 			width: 100%;
 			position: relative;
 			z-index: 1;
@@ -464,6 +441,12 @@
 			justify-self: end;
 		}
 
+		@media (max-width: 1024px) {
+			.sc-company-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
 		@media (max-width: 767px) {
 			.sc-header {
 				display: grid;
@@ -485,8 +468,9 @@
 				min-width: 0;
 			}
 
-			.sc-header-logo-tagline {
-				white-space: normal;
+			.sc-header-logo-full {
+				height: 40px;
+				max-width: min(210px, 58vw);
 			}
 
 			.sc-header-divider {
@@ -563,11 +547,7 @@
 		<header class="sc-header">
 			<div class="sc-header-left">
 				<div class="sc-header-logo">
-					<img class="sc-header-logo-icon" src="<?= site_url(); ?>assets/image_used/logo_login.png" alt="Df-OS" />
-					<div class="sc-header-logo-text">
-						<span class="sc-header-logo-title">Df-OS</span>
-						<span class="sc-header-logo-tagline">Digital Factory Operating System</span>
-					</div>
+					<img class="sc-header-logo-full" src="<?= site_url(); ?>assets/image_used/dfos_header_logo.png" alt="Df-OS" />
 				</div>
 				<span class="sc-header-divider" aria-hidden="true"></span>
 				<div class="sc-header-welcome">
@@ -642,8 +622,7 @@
 									<p class="sc-company-name"><?= $company->company_name; ?></p>
 									<p class="sc-company-role"><?= $role_label; ?></p>
 									<p class="sc-company-category">
-										<?= $icon; ?>
-										<span><?= $role_category; ?></span>
+									
 									</p>
 								</div>
 								<span class="sc-company-action" aria-hidden="true">
