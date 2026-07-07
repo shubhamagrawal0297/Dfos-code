@@ -20,8 +20,10 @@ $login_logo = $logo_data['login_logo'];
 		<?php $this->load->view('login/partials/login_shared_styles'); ?>
 		<?php $this->load->view('login/partials/login_form_styles'); ?>
 
-		.login-form-panel .login-form-inner {
-			max-width: 460px;
+		@media (min-width: 1025px) {
+			.login-form-panel .login-form-inner {
+				max-width: 460px;
+			}
 		}
 	</style>
 </head>

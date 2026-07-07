@@ -26,8 +26,10 @@ $login_logo = $logo_data['login_logo'];
 			text-align: left;
 		}
 
-		.login-form-panel .login-form-inner {
-			max-width: 420px;
+		@media (min-width: 1025px) {
+			.login-form-panel .login-form-inner {
+				max-width: 420px;
+			}
 		}
 
 		.login-input-wrap .togglePassword {

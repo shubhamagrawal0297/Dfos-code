@@ -454,7 +454,7 @@
 			width: 100%;
 		}
 
-		@media (min-width: 768px) {
+		@media (min-width: 1025px) {
 			.login-form-inner {
 				max-width: 420px;
 			}
@@ -465,9 +465,7 @@
 				grid-template-columns: 1fr;
 				row-gap: 0.875rem;
 			}
-		}
 
-		@media (max-width: 767px) {
 			.login-welcome-title {
 				font-size: 1.75rem;
 			}
@@ -480,9 +478,14 @@
 				grid-template-columns: 1fr;
 				row-gap: 0.875rem;
 			}
+
+			.login-form-inner,
+			.login-form-panel .login-form-inner {
+				max-width: 100%;
+			}
 		}
 
-		@media (min-width: 768px) and (max-height: 900px) {
+		@media (min-width: 1025px) and (max-height: 900px) {
 			.login-welcome-subtitle {
 				margin-bottom: 1.5rem;
 			}

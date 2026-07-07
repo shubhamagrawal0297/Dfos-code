@@ -32,7 +32,7 @@
 			text-size-adjust: 100%;
 		}
 
-		@media (min-width: 768px) {
+		@media (min-width: 1025px) {
 			html {
 				height: 100%;
 				scrollbar-gutter: stable;
@@ -70,10 +70,10 @@
 			width: 100%;
 		}
 
-		@media (min-width: 768px) {
+		@media (min-width: 1025px) {
 			.login-page-grid {
 				display: grid;
-				grid-template-columns: 1fr 1fr;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 				width: 100%;
 				height: 100vh;
 				height: 100dvh;
@@ -85,6 +85,7 @@
 
 			.login-brand-panel,
 			.login-form-panel {
+				min-width: 0;
 				min-height: 0;
 				height: 100%;
 				max-height: 100vh;
@@ -251,7 +252,7 @@
 			white-space: nowrap;
 		}
 
-		@media (min-width: 768px) {
+		@media (min-width: 1025px) {
 			.login-brand-illustration {
 				display: block;
 				flex: 1 1 auto;
@@ -331,7 +332,7 @@
 			flex-shrink: 0;
 		}
 
-		@media (min-width: 768px) {
+		@media (min-width: 1025px) {
 			.login-form-panel {
 				height: 100%;
 				min-height: 0;
@@ -351,7 +352,7 @@
 			}
 		}
 
-		@media (max-width: 767px) {
+		@media (max-width: 1024px) {
 			.login-brand-panel {
 				padding: 1.5rem 1.25rem 1.25rem;
 			}
@@ -374,6 +375,10 @@
 				width: 48px;
 			}
 
+			.login-brand-illustration {
+				display: none;
+			}
+
 			.login-stats-bar {
 				display: none;
 			}
@@ -383,31 +388,7 @@
 				padding: 1.5rem 1.25rem 2rem;
 			}
 		}
-
-		@media (min-width: 768px) and (max-width: 1024px) {
-			.login-brand-panel {
-				padding: 2.5rem 2.5rem 2rem;
-			}
-
-			.login-brand-logo img {
-				height: 52px;
-			}
-
-			.login-brand-content {
-				margin-top: 5.5rem;
-			}
-
-			.login-brand-headline {
-				font-size: 2.375rem;
-			}
-
-			.login-stat-label {
-				font-size: 0.625rem;
-				white-space: normal;
-			}
-		}
-
-		@media (min-width: 768px) and (max-height: 900px) {
+		@media (min-width: 1025px) and (max-height: 900px) {
 			.login-brand-panel {
 				padding: 2.25rem 2.5rem 2rem;
 			}
@@ -449,7 +430,7 @@
 			}
 		}
 
-		@media (min-width: 768px) and (max-height: 760px) {
+		@media (min-width: 1025px) and (max-height: 760px) {
 			.login-brand-content {
 				margin-top: 3.5rem;
 			}
