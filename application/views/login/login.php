@@ -38,7 +38,7 @@ $login_logo = $logo_data['login_logo'];
 				</div>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 
 					<div class="login-field-group">
 						<label class="login-field-label" for="login-email">Email</label>

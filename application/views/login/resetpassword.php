@@ -92,7 +92,7 @@ $login_logo = $logo_data['login_logo'];
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/resetpassword_action" method="post" id="resetPassform">
 					<input type="hidden" name="token" value="<?= $token; ?>">
-					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<div class="login-field-group">
 						<label class="login-field-label" for="password">New Password</label>
 						<div class="login-input-wrap">
