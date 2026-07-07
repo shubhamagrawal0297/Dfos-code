@@ -1469,6 +1469,7 @@ Class Form_task_model extends CI_Model {
                     FROM form_via_form_main_audits sa
                     WHERE sa.linked_mainaudit_id = a.fvf_main_audit_id
                         AND sa.fvf_main_form_id = sf.fvf_main_form_id
+                        AND sa.deleted_at = '0000-00-00 00:00:00'
                     LIMIT 1
                 )
         ";
