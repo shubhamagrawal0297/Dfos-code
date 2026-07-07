@@ -375,31 +375,7 @@
 			}
 
 			.login-stats-bar {
-				margin-top: 1.25rem;
-				padding: 0.875rem 0.625rem;
-				border-radius: 12px;
-			}
-
-			.login-stat-item {
-				padding: 0.2rem 0.35rem;
-				gap: 0.5rem;
-				justify-content: flex-start;
-			}
-
-			.login-stat-icon-wrap,
-			.login-stat-icon {
-				width: 45px;
-				height: 45px;
-			}
-
-			.login-stat-value {
-				font-size: 0.9375rem;
-			}
-
-			.login-stat-label {
-				font-size: 0.5625rem;
-				white-space: normal;
-				line-height: 1.2;
+				display: none;
 			}
 
 			.login-form-panel {
