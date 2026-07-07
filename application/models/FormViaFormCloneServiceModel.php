@@ -705,6 +705,13 @@ class FormViaFormCloneServiceModel extends CI_Model
                 }
             }
 
+            if (!empty($question->esg_answer_formula)) {
+                $remappedFormula = $this->remapFormulaQuestionIds($question->esg_answer_formula);
+                if ($remappedFormula !== $question->esg_answer_formula) {
+                    $updates['esg_answer_formula'] = $remappedFormula;
+                }
+            }
+
             if (!empty($updates)) {
                 $this->db->where('fvf_main_field_id', $newId)->update('form_via_form_main_fields', $updates);
             }
@@ -852,6 +859,22 @@ class FormViaFormCloneServiceModel extends CI_Model
     private function mapFormId($oldId)
     {
         return isset($this->formIdMap[$oldId]) ? $this->formIdMap[$oldId] : null;
+    }
+
+    /**
+     * Remap question IDs inside formula strings like "{1243} + {3353}".
+     */
+    private function remapFormulaQuestionIds($formula)
+    {
+        if ($formula === null || $formula === '') {
+            return $formula;
+        }
+
+        return preg_replace_callback('/\{(\d+)\}/', function (array $matches) {
+            $mapped = $this->mapQuestionId((int) $matches[1]);
+
+            return $mapped ? '{' . $mapped . '}' : $matches[0];
+        }, (string) $formula);
     }
 
     /**
