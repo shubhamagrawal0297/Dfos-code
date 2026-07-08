@@ -364,7 +364,56 @@ class FormViaFormCloneServiceModel extends CI_Model
             }
         }
 
+        $this->updateMainFormQuestionReferences($formData->fvf_main_form_id, $new_form_id);
+
         return true;
+    }
+
+    /**
+     * Remap fvf_form_main_question and fvf_form_main_image_question to cloned question IDs.
+     */
+    private function updateMainFormQuestionReferences($oldFormId, $newFormId)
+    {
+        if (empty($this->questionIdMap)) {
+            return;
+        }
+
+        $sourceForm = $this->db->select('fvf_form_main_question, fvf_form_main_image_question')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $oldFormId)
+            ->get()
+            ->row();
+
+        if (!$sourceForm) {
+            return;
+        }
+
+        $updates = [];
+        $mainQuestionIds = $this->parseUserCsv($sourceForm->fvf_form_main_question);
+
+        if (!empty($mainQuestionIds)) {
+            $mappedIds = [];
+            foreach ($mainQuestionIds as $oldId) {
+                $mapped = $this->mapQuestionId((int) $oldId);
+                if ($mapped) {
+                    $mappedIds[] = $mapped;
+                }
+            }
+            if (!empty($mappedIds)) {
+                $updates['fvf_form_main_question'] = implode(',', $mappedIds);
+            }
+        }
+
+        if (!empty($sourceForm->fvf_form_main_image_question)) {
+            $mappedImageQuestion = $this->mapQuestionId((int) $sourceForm->fvf_form_main_image_question);
+            if ($mappedImageQuestion) {
+                $updates['fvf_form_main_image_question'] = $mappedImageQuestion;
+            }
+        }
+
+        if (!empty($updates)) {
+            $this->db->where('fvf_main_form_id', (int) $newFormId)->update('form_via_form_main_forms', $updates);
+        }
     }
 
     private function cloneQuestions($questions, $new_form_id, $new_section_id, $isCrossModule)
