@@ -93,8 +93,9 @@
 					<div class="form-group">
 						<label>Tag</label>
 						<select class="form-control m-input m-select2" data-reorder="1" name="tag_id[]" id="tag_id" multiple>
+							<?php $ser_tag = !empty($search_data) && $search_data->tag_ids != '' ? explode(",",$search_data->tag_ids) : array(); ?>
+							<option value="machine_name" <?=(!empty($ser_tag) && in_array('machine_name',$ser_tag) ? 'selected' : '');?>>Machine Name</option>
 							<?php if(!empty($tags_list)) : ?>
-								<?php $ser_tag = !empty($search_data) && $search_data->tag_ids != '' ? explode(",",$search_data->tag_ids) : array(); ?>
 								<?php foreach ($tags_list as $tkey => $t_row)  : ?>
 									<option value="tag<?=($t_row->tag_id);?>" <?=(!empty($ser_tag) && in_array('tag'.$t_row->tag_id,$ser_tag) ? 'selected' : '');?> ><?=($t_row->tag_type);?></option>
 								<?php endforeach;?>
@@ -240,8 +241,11 @@
 				columns.push({data: "id",title: "Id"});
 				columns.push({data: "created_at",title: "Created At"});
 				for (var i in header_html) {
-					columns.push({data: "tag"+header_html[i].tag_id, 
-	                title: header_html[i].tag_type + " (tag"+header_html[i].tag_id + ")"});
+					var colKey = (header_html[i].tag_id === 'machine_name') ? 'machine_name' : 'tag' + header_html[i].tag_id;
+					var colTitle = (header_html[i].tag_id === 'machine_name')
+						? header_html[i].tag_type
+						: header_html[i].tag_type + ' (tag' + header_html[i].tag_id + ')';
+					columns.push({data: colKey, title: colTitle});
 				}
 				table = $('#sample_1').DataTable({ 
 					scrollY: '400px', /* Adjust as needed */
@@ -456,9 +460,11 @@
 				data : {resource_id:resource_id},
 				success: function (data){
 					var dataObject = JSON.parse(data);
+					$('#tag_id').append('<option value="machine_name">Machine Name</option>');
 					$.each(dataObject.tags_list, function(key, value) {
 						$('#tag_id').append("<option value=\"tag"+ value.tag_id + "\"  >" + value.tag_type+ "</option>");
 					});
+					$('#tag_id').trigger('change.select2');
 					// $.each(dataObject.quarter_data, function(key, value) {
 					// 	var printQ = "";
                     //     if(value.qtr_q == 'q1'){
