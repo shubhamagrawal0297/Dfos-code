@@ -79,8 +79,21 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                         class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
                 <?php } ?>
                 <!-- end@maulik -->
+                <?php
+                //@mitesh@08072026#sub_sectionTitleParent - For sub-section audit pages show form name + main section name in top title
+                $mainFormTitleText = $other_data ? $other_data->fvf_main_form_name : '';
+                $parentSectionTitleName = '';
+                if (!empty($sectionlist) && is_array($sectionlist)) {
+                    foreach ($sectionlist as $titleSection) {
+                        if (!empty($titleSection->parent_section_id) && !empty($titleSection->parent_section_name)) {
+                            $parentSectionTitleName = $titleSection->parent_section_name;
+                            break;
+                        }
+                    }
+                }
+                ?>
                 <strong
-                    class="main_form_title"><?= $other_data ? $other_data->fvf_main_form_name : '&nbsp;'; ?></strong>
+                    class="main_form_title"><?= $mainFormTitleText !== '' ? htmlspecialchars($mainFormTitleText, ENT_QUOTES, 'UTF-8') : '&nbsp;'; ?></strong>
                 <!-- @Maulik @27-05-2024 secondary dynamic report button -->
 
                 <!-- Audit Dynamic buttons -->
@@ -262,7 +275,10 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
 
                         <?php
                         //Setup Infra Questions, Total Score and Min max UI and Questions
-                        $this->load->view('form_via_form/webaudit/main/v3/infra_questions');
+                        //@mitesh@08072026#sub_sectionTitleParent - parentSectionTitleName shown left of Total Score inside infra_questions (conditional)
+                        $this->load->view('form_via_form/webaudit/main/v3/infra_questions', [
+                            'parentSectionTitleName' => $parentSectionTitleName ?? '',
+                        ]);
                         ?>
 
                         <!-- Section Main Div Start -->

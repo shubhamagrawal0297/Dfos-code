@@ -300,32 +300,30 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@mitesh@07072026#sub_sectionClosureForm
 
-            //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names for clone/closure blue strip
+            //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names whenever response includes sub-sections
+            //@mitesh@08072026#sub_sectionTitleParent - Always map parent names for subsection pages (top title + strip); not limited to clone/closure
             $parentSectionNameMap = [];
             $parentSectionOrderMap = []; //@mitesh@07072026#sub_sectionClosureForm - Parent main-section sort order for closure flat list
-            $includeParentSectionStrip = ($is_clone_icon == 1 || $isClosureForm);
-            if ($includeParentSectionStrip) {
-                $parentSectionIds = [];
-                foreach ($sections as $sectionRow) {
-                    if (!empty($sectionRow->parent_section_id)) {
-                        $parentSectionIds[] = (int) $sectionRow->parent_section_id;
-                    }
+            $parentSectionIds = [];
+            foreach ($sections as $sectionRow) {
+                if (!empty($sectionRow->parent_section_id)) {
+                    $parentSectionIds[] = (int) $sectionRow->parent_section_id;
                 }
-                $parentSectionIds = array_values(array_unique($parentSectionIds));
-                if ($parentSectionIds) {
-                    $parentRows = $this->db
-                        ->select('fvf_section_id, fvf_section_name, order_sequence')
-                        ->from('form_via_form_main_sections')
-                        ->where_in('fvf_section_id', $parentSectionIds)
-                        ->where('fvf_main_form_id', (int) $fvf_main_form_id)
-                        ->where('deleted_at', '0000-00-00 00:00:00')
-                        ->get()
-                        ->result();
-                    foreach ($parentRows as $parentRow) {
-                        $parentSectionId = (int) $parentRow->fvf_section_id;
-                        $parentSectionNameMap[$parentSectionId] = $parentRow->fvf_section_name;
-                        $parentSectionOrderMap[$parentSectionId] = $this->resolveSectionSortOrder($parentRow);
-                    }
+            }
+            $parentSectionIds = array_values(array_unique($parentSectionIds));
+            if ($parentSectionIds) {
+                $parentRows = $this->db
+                    ->select('fvf_section_id, fvf_section_name, order_sequence')
+                    ->from('form_via_form_main_sections')
+                    ->where_in('fvf_section_id', $parentSectionIds)
+                    ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->get()
+                    ->result();
+                foreach ($parentRows as $parentRow) {
+                    $parentSectionId = (int) $parentRow->fvf_section_id;
+                    $parentSectionNameMap[$parentSectionId] = $parentRow->fvf_section_name;
+                    $parentSectionOrderMap[$parentSectionId] = $this->resolveSectionSortOrder($parentRow);
                 }
             }
             //end@mitesh@07072026#sub_sectionCloneStrip
@@ -397,10 +395,11 @@ class FormQuestionNewControllerApi extends REST_Controller
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
 
-            //@mitesh@07072026#sub_sectionCloneStrip - Expose parent_section_name on clone/closure; fvf_section_name unchanged for submit/repeat/hidden fields
+            //@mitesh@07072026#sub_sectionCloneStrip - Expose parent_section_name when section is a sub-section; fvf_section_name unchanged for submit/repeat/hidden fields
+                //@mitesh@08072026#sub_sectionTitleParent - parent_section_name always filled for subsections (used by web top title + clone/closure strip)
                 $section->parent_section_id = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
                 $section->parent_section_name = '';
-                if ($includeParentSectionStrip && $section->parent_section_id > 0) {
+                if ($section->parent_section_id > 0) {
                     $section->parent_section_name = $parentSectionNameMap[$section->parent_section_id] ?? '';
                 }
                 //end@mitesh@07072026#sub_sectionCloneStrip

@@ -380,6 +380,61 @@
         word-wrap: break-word;
     }
 
+    /* //@mitesh@08072026#sub_sectionTitleParent - Parent section name (left) and Total Score (right) on one row */
+    .audit-title-score-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        text-align: left;
+        margin-top: 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+    .audit-title-score-row__left {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .audit-title-score-row__right {
+        flex: 0 0 auto;
+        margin-left: auto;
+        text-align: right;
+    }
+    .audit-parent-section-title,
+    .audit-total-score-label {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1.3;
+        color: #334155;
+        word-break: break-word;
+        padding: 9px 12px;
+        border-radius: 7px;
+        border: 1px solid #CBD5E1;
+        background: #F8FAFC;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .audit-parent-section-title {
+        color: #1E3A8A;
+        border-color: #BFDBFE;
+        background: #EFF6FF;
+    }
+    .audit-total-score-label {
+        color: #475569;
+        border-color: #E2E8F0;
+        background: #F8FAFC;
+        font-variant-numeric: tabular-nums;
+    }
+    .audit-total-score-label #totalscorevalue {
+        color: #0F172A;
+        font-weight: 700;
+        margin-left: 2px;
+    }
+
     .question_title {
         width: 100%;
         text-align: left;

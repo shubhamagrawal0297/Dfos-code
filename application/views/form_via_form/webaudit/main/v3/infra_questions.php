@@ -196,8 +196,21 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
 <!-- /.Infra question div -->
 
 <!-- Total Score Div -->
-<div class="totalscorediv col-md-12 mt-2" style="text-align:right;">
-    <strong style="font-size: 17px;<?=!empty($other_data) && $other_data->is_total_score ? '' : 'display: none;' ?>">Total Score : <span id="totalscorevalue"></span></strong>
+<?php
+//@mitesh@08072026#sub_sectionTitleParent - Parent main section label (left) + Total Score (right) on one line; parent label is conditional
+$parentSectionTitleName = isset($parentSectionTitleName) ? trim((string) $parentSectionTitleName) : '';
+$showParentSectionTitle = $parentSectionTitleName !== '';
+$showTotalScore = !empty($other_data) && !empty($other_data->is_total_score);
+?>
+<div class="totalscorediv col-md-12 mt-2 audit-title-score-row"<?= ($showParentSectionTitle || $showTotalScore) ? '' : ' style="display: none;"' ?>>
+    <div class="audit-title-score-row__left">
+        <?php if ($showParentSectionTitle): ?>
+            <strong class="audit-parent-section-title"><?= htmlspecialchars($parentSectionTitleName, ENT_QUOTES, 'UTF-8'); ?></strong>
+        <?php endif; ?>
+    </div>
+    <div class="audit-title-score-row__right">
+        <strong class="audit-total-score-label" style="<?= $showTotalScore ? '' : 'display: none;' ?>">Total Score : <span id="totalscorevalue"></span></strong>
+    </div>
 </div>
 <!-- /.Total Score Div -->
 
