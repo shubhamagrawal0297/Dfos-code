@@ -1,0 +1,414 @@
+<?php
+//@kiran@07072026#fvfMobilePreviewPopup
+$form_name = isset($formData->fvf_main_form_name) ? $formData->fvf_main_form_name : 'Form Preview';
+$preview_sections = isset($preview_sections) ? $preview_sections : [];
+$total_question_count = isset($total_question_count) ? (int)$total_question_count : 0;
+$current_section_name = isset($sectionData->fvf_section_name) ? $sectionData->fvf_section_name : '';
+$current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
+$display_question_count = min(1, $total_question_count);
+$progress_percent = $total_question_count > 0 ? min(100, round(($display_question_count / $total_question_count) * 100)) : 0;
+?>
+<style>
+    .mobile-preview-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        flex: 1;
+    }
+    .mobile-preview-phone {
+        width: 390px;
+        max-width: 100%;
+        height: calc(100vh - 200px);
+        min-height: 680px;
+        max-height: calc(100vh - 200px);
+        border: 10px solid #1f2937;
+        border-radius: 32px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+        margin: 0 auto;
+        flex-shrink: 0;
+    }
+    .mobile-preview-phone.is-hovered .mobile-preview-scroll-area {
+        box-shadow: inset 0 0 0 2px rgba(15, 75, 126, 0.15);
+    }
+    .mobile-preview-phone-top,
+    .mobile-preview-phone-bottom {
+        flex-shrink: 0;
+    }
+    .mobile-preview-status-bar {
+        background: #0f4b7e;
+        color: #fff;
+        font-size: 11px;
+        padding: 6px 14px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .mobile-preview-header {
+        background: #0f4b7e;
+        color: #fff;
+        padding: 10px 12px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .mobile-preview-header-title {
+        flex: 1;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .mobile-preview-header-btn {
+        border: 1px solid rgba(255,255,255,0.85);
+        color: #fff;
+        background: transparent;
+        border-radius: 4px;
+        font-size: 11px;
+        padding: 4px 8px;
+        min-width: 48px;
+    }
+    .mobile-preview-progress-wrap {
+        background: #fff;
+        padding: 8px 12px 10px;
+    }
+    .mobile-preview-progress-bar {
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+    .mobile-preview-progress-fill {
+        height: 100%;
+        background: #22c55e;
+        width: <?= $progress_percent; ?>%;
+    }
+    .mobile-preview-progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #64748b;
+    }
+    .mobile-preview-scroll-area {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        background: #fff;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+    }
+    .mobile-preview-scroll-area::-webkit-scrollbar {
+        width: 4px;
+    }
+    .mobile-preview-scroll-area::-webkit-scrollbar-thumb {
+        background: rgba(15, 75, 126, 0.35);
+        border-radius: 999px;
+    }
+    .mobile-preview-section-bar {
+        background: #eceff3;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+    .mobile-preview-section-bar:before {
+        content: "• ";
+    }
+    .mobile-preview-section-bar.is-current {
+        background: #dfe8f3;
+    }
+    .mobile-preview-card {
+        margin: 10px 12px;
+        background: #d6eded;
+        border: 1px solid #cfe7e7;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+    .mobile-preview-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    .mobile-preview-question-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        word-break: break-word;
+    }
+    .mobile-preview-info-icon {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-top: 2px;
+    }
+    .mobile-preview-info-icon-muted {
+        opacity: 0.55;
+    }
+    .mobile-preview-datetime-row {
+        display: flex;
+        gap: 8px;
+    }
+    .mobile-preview-field-box {
+        position: relative;
+        flex: 1;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        padding: 14px 10px 8px;
+        min-height: 48px;
+    }
+    .mobile-preview-field-full {
+        width: 100%;
+    }
+    .mobile-preview-field-box label {
+        position: absolute;
+        top: -8px;
+        left: 8px;
+        background: #fff;
+        padding: 0 4px;
+        font-size: 10px;
+        color: #64748b;
+        margin: 0;
+    }
+    .mobile-preview-field-box span {
+        font-size: 13px;
+        color: #111827;
+    }
+    .mobile-preview-time-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .mobile-preview-clock-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: #0f4b7e;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+    .mobile-preview-dropdown {
+        background: #0f4b7e;
+        color: #fff;
+        border-radius: 8px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        min-height: 44px;
+    }
+    .mobile-preview-text-input,
+    .mobile-preview-textarea {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #94a3b8;
+        min-height: 42px;
+    }
+    .mobile-preview-textarea {
+        min-height: 64px;
+    }
+    .mobile-preview-no-answer,
+    .mobile-preview-flags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+    .mobile-preview-flag-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        padding: 0 8px;
+    }
+    .mobile-preview-na-btn {
+        min-width: 42px;
+    }
+    .mobile-preview-radio-group,
+    .mobile-preview-checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .mobile-preview-radio-button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+    .mobile-preview-radio-btn {
+        display: block;
+        width: 100%;
+        padding: 14px 16px;
+        background-color: #eeeeee;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 500;
+        color: #111827;
+        line-height: 1.3;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .mobile-preview-radio-btn.is-selected {
+        background-color: #111827;
+        color: #ffffff;
+        border-color: #111827;
+    }
+    .mobile-preview-radio-item,
+    .mobile-preview-checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        margin: 0;
+    }
+    .mobile-preview-scoring {
+        position: relative;
+        height: 28px;
+        margin-top: 8px;
+    }
+    .mobile-preview-scoring-track {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 4px;
+        transform: translateY(-50%);
+        background: #dbeafe;
+        border-radius: 999px;
+    }
+    .mobile-preview-scoring-thumb {
+        position: absolute;
+        top: 50%;
+        left: 35%;
+        width: 18px;
+        height: 18px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #0f4b7e;
+    }
+    .mobile-preview-footer {
+        display: flex;
+        gap: 8px;
+        padding: 10px 12px 14px;
+        background: #fff;
+        border-top: 1px solid #e5e7eb;
+    }
+    .mobile-preview-footer-btn {
+        flex: 1;
+        border: none;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 10px 8px;
+        text-align: center;
+    }
+    .mobile-preview-footer-btn.preview { background: #0f4b7e; }
+    .mobile-preview-footer-btn.draft { background: #f59e0b; }
+    .mobile-preview-footer-btn.submit { background: #6b8e23; }
+    .mobile-preview-scroll-hint {
+        text-align: center;
+        font-size: 11px;
+        color: #94a3b8;
+        padding: 6px 12px 10px;
+    }
+    .mobile-preview-empty {
+        margin: 24px 12px;
+        text-align: center;
+        color: #64748b;
+        font-size: 14px;
+        font-style: italic;
+    }
+</style>
+
+<div class="mobile-preview-layout">
+    <div class="mobile-preview-phone">
+        <div class="mobile-preview-phone-top">
+            <div class="mobile-preview-status-bar">
+                <span><?= date('g:i'); ?></span>
+                <span>Mobile Preview</span>
+                <span>100%</span>
+            </div>
+
+            <div class="mobile-preview-header">
+                <span class="mobile-preview-header-btn"><i class="la la-angle-left"></i></span>
+                <div class="mobile-preview-header-title"><?= htmlspecialchars($form_name); ?></div>
+                <span class="mobile-preview-header-btn">Clear</span>
+            </div>
+
+            <div class="mobile-preview-progress-wrap">
+                <div class="mobile-preview-progress-bar">
+                    <div class="mobile-preview-progress-fill"></div>
+                </div>
+                <div class="mobile-preview-progress-meta">
+                    <span><?= $progress_percent; ?> %</span>
+                    <span>1 / <?= $total_question_count; ?></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-preview-scroll-area" tabindex="0">
+            <?php if (!empty($preview_sections)) : ?>
+                <?php foreach ($preview_sections as $preview_section) :
+                    $isCurrentSection = $current_section_id > 0 && (int)$preview_section['section_id'] === $current_section_id;
+                ?>
+                    <div class="mobile-preview-section-bar<?= $isCurrentSection ? ' is-current' : ''; ?>">
+                        <?= htmlspecialchars($preview_section['section_name']); ?>
+                    </div>
+
+                    <?php foreach ($preview_section['questions'] as $question) :
+                        $this->load->view('form_via_form/main/new/v3/mobile_preview_question_item', ['question' => $question]);
+                    endforeach; ?>
+                <?php endforeach; ?>
+            <?php else : ?>
+                <div class="mobile-preview-empty">
+                    No questions to preview. Add and save questions first.
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <div class="mobile-preview-phone-bottom">
+            <?php if ($total_question_count > 4) : ?>
+                <div class="mobile-preview-scroll-hint">Hover and scroll inside the phone to view all questions</div>
+            <?php endif; ?>
+
+            <div class="mobile-preview-footer">
+                <div class="mobile-preview-footer-btn preview">Preview</div>
+                <div class="mobile-preview-footer-btn draft">Save as draft</div>
+                <div class="mobile-preview-footer-btn submit">Submit</div>
+            </div>
+        </div>
+    </div>
+</div>

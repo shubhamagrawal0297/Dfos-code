@@ -125,6 +125,128 @@ tfoot tr td {
     color: #6c757d;
     font-style: italic;
 }
+
+/* Mobile Preview Modal */
+.fvf-mobile-preview-modal {
+    display: none;
+    position: fixed;
+    z-index: 999999;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.45);
+    padding: 20px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+}
+.fvf-mobile-preview-modal.is-open {
+    display: flex;
+}
+.fvf-mobile-preview-modal-content {
+    background-color: #fefefe;
+    margin: 0 auto;
+    border: 1px solid #d1d5db;
+    width: 600px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 32px);
+    border-radius: 10px;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+}
+.fvf-mobile-preview-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+}
+.fvf-mobile-preview-modal-footer {
+    flex-shrink: 0;
+    padding: 12px 24px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: #f8fafc;
+    position: relative;
+    z-index: 2;
+}
+.fvf-mobile-preview-modal-footer p {
+    margin: 0 0 4px;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.fvf-mobile-preview-modal-footer p:last-child {
+    margin-bottom: 0;
+}
+.fvf-mobile-preview-modal-title-wrap {
+    min-width: 0;
+    flex: 1;
+}
+.fvf-mobile-preview-modal-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+.fvf-mobile-preview-modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fvfMobilePreviewBodyContent {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-overflow-scrolling: touch;
+}
+.fvfMobilePreviewBodyContent::-webkit-scrollbar {
+    width: 8px;
+}
+.fvfMobilePreviewBodyContent::-webkit-scrollbar-thumb {
+    background: rgba(15, 75, 126, 0.35);
+    border-radius: 999px;
+}
+.fvfMobilePreviewBodyContent .mobile-preview-layout {
+    width: 100%;
+    min-height: min-content;
+}
+body.fvf-mobile-preview-open {
+    overflow: hidden;
+}
+.fvf-mobile-preview-close {
+    color: #64748b;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding-left: 8px;
+}
+.fvf-mobile-preview-close:hover {
+    color: #111827;
+}
 </style>
 
 <div class="m-content p-3">
@@ -189,24 +311,44 @@ tfoot tr td {
                             }
                             ?>
                         </tbody>
-                        <?php if($allowQuestionCreation){ ?>
-                        <tfoot id="tableFooter" style="display: <?= (isset($existing_questions) && !empty($existing_questions)) ? 'table-footer-group' : 'none'; ?>;">
+                        <tfoot id="tableFooter" style="display: table-footer-group;">
                             <tr>
                                 <td colspan="6" class="text-left py-3" style="border-top: 2px solid #dee2e6 !important;">
+                                    <?php if($allowQuestionCreation){ ?>
                                     <button type="submit" class="btn btn-primary">
                                         <i class="la la-save"></i> Save Questions
                                     </button>
                                     <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
                                         <i class="la la-plus"></i> Add Questions
                                     </button>
+                                    <?php } ?>
+                                    <button type="button" class="btn btn-primary float-right ml-3 fvfMobilePreviewBtn">
+                                        <i class="la la-mobile"></i> Mobile Preview
+                                    </button>
                                 </td>
                             </tr>
                         </tfoot>
-                        <?php } ?>
                     </table>
                     <p class="mt-2"><strong>Note : </strong>The settings and info icons become available only after you save the question.</p>
                 </form>
             </div>
+        </div>
+    </div>
+</div>
+
+<div id="fvfMobilePreviewModal" class="fvf-mobile-preview-modal">
+    <div class="fvf-mobile-preview-modal-content">
+        <div class="fvf-mobile-preview-modal-header">
+            <div class="fvf-mobile-preview-modal-title-wrap">
+                <span class="fvf-mobile-preview-modal-label">Checksheet Preview</span>
+                <h5 class="fvf-mobile-preview-modal-title" title="<?= htmlspecialchars($formData->fvf_main_form_name); ?>"><?= htmlspecialchars($formData->fvf_main_form_name); ?></h5>
+            </div>
+            <span class="fvf-mobile-preview-close" title="Close">&times;</span>
+        </div>
+        <div class="fvfMobilePreviewBodyContent"></div>
+        <div class="fvf-mobile-preview-modal-footer">
+            <p><strong>Notes</strong></p>
+            <p>Preview of mobile app layout. Hover over the phone and scroll to browse all sections and questions.</p>
         </div>
     </div>
 </div>
@@ -336,7 +478,7 @@ $(document).ready(function() {
                     </td>
                 </tr>
             `);
-            $('#tableFooter').hide();
+            $('#tableFooter').show();
         }
     });
     
@@ -411,6 +553,116 @@ $(document).ready(function() {
     
     // Initialize striped rows
     updateStripedRows();
+
+    // Keep preview modal above layout/header stacking contexts
+    $('#fvfMobilePreviewModal').appendTo('body');
+
+    function collectPreviewQuestions() {
+        const previewQuestions = [];
+        $('#questionsTableBody tr:not(#emptyRowMessage)').each(function() {
+            const fieldId = $(this).data('field-id');
+            const questionName = $(this).find('.question-text').val().trim();
+            const answerType = $(this).find('.answer-type').val();
+            if (!questionName) {
+                return;
+            }
+            previewQuestions.push({
+                field_id: fieldId,
+                name: questionName,
+                type: answerType
+            });
+        });
+        return previewQuestions;
+    }
+
+    function initMobilePreviewScroll() {
+        $('#fvfMobilePreviewModal .mobile-preview-phone').each(function() {
+            const phoneEl = this;
+            const $phone = $(phoneEl);
+            const scrollEl = $phone.find('.mobile-preview-scroll-area')[0];
+            if (!scrollEl) {
+                return;
+            }
+
+            if (phoneEl._mobilePreviewWheelHandler) {
+                phoneEl.removeEventListener('wheel', phoneEl._mobilePreviewWheelHandler);
+            }
+
+            phoneEl._mobilePreviewWheelHandler = function(e) {
+                if (scrollEl.scrollHeight <= scrollEl.clientHeight) {
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                scrollEl.scrollTop += e.deltaY;
+            };
+
+            phoneEl.addEventListener('wheel', phoneEl._mobilePreviewWheelHandler, { passive: false });
+
+            $phone.off('mouseenter.mobilePreview mouseleave.mobilePreview');
+            $phone.on('mouseenter.mobilePreview', function() {
+                $phone.addClass('is-hovered');
+            });
+            $phone.on('mouseleave.mobilePreview', function() {
+                $phone.removeClass('is-hovered');
+            });
+        });
+    }
+
+    function openMobilePreviewModal() {
+        const $modal = $('#fvfMobilePreviewModal');
+        if (!$modal.parent().is('body')) {
+            $modal.appendTo('body');
+        }
+        $modal.addClass('is-open');
+        $('body').addClass('fvf-mobile-preview-open');
+    }
+
+    function closeMobilePreviewModal() {
+        $('#fvfMobilePreviewModal').removeClass('is-open');
+        $('body').removeClass('fvf-mobile-preview-open');
+    }
+
+    function openMobilePreview() {
+        const previewQuestions = collectPreviewQuestions();
+
+        const $btn = $('.fvfMobilePreviewBtn');
+        const originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="la la-spinner la-spin"></i> Loading...');
+
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + 'admin/formviaform/main/field/mobile-preview/<?= $form_id; ?>/<?= $section_id; ?>',
+            data: {
+                preview_questions: previewQuestions
+            },
+            success: function(response) {
+                $('#fvfMobilePreviewModal .fvfMobilePreviewBodyContent').html(response);
+                initMobilePreviewScroll();
+                openMobilePreviewModal();
+            },
+            error: function() {
+                alert('Unable to load mobile preview. Please try again.');
+            },
+            complete: function() {
+                $btn.prop('disabled', false).html(originalHtml);
+            }
+        });
+    }
+
+    $('.fvfMobilePreviewBtn').on('click', function() {
+        openMobilePreview();
+    });
+
+    $(document).on('click', '.fvf-mobile-preview-close', function() {
+        closeMobilePreviewModal();
+    });
+
+    $(document).on('click', '#fvfMobilePreviewModal', function(e) {
+        if ($(e.target).is('#fvfMobilePreviewModal')) {
+            closeMobilePreviewModal();
+        }
+    });
 
     // Clone question handler
     $(document).on('click', '.cloneQuestion', function() {

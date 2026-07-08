@@ -4023,6 +4023,8 @@ $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlannin
 
 //@mitesh@20052026#QuestionScreenNewUICompulsory
 $route['admin/formviaform/main/field/section-details/(:num)/(:num)'] = 'admin/form_via_form/v3/FormQuestionCreateController/create_question/$1/$2';
+//@kiran@07072026#fvfMobilePreview
+$route['admin/formviaform/main/field/mobile-preview/(:num)/(:num)'] = 'admin/form_via_form/v3/FormQuestionCreateController/mobilePreviewPopup/$1/$2';
 
 //@bhavesh@14052026 - SJOT user forcefully login based on token
 $route['api/v1/external-url-login-verify'] = 'api/v1/UserController/externalUrlLoginVerify';
