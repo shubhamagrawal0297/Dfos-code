@@ -340,6 +340,49 @@ $this->load->view('layout/header');
         $('#sf_flow_table_container').removeClass('sf-flow-table-area--loading');
     }
 
+    function wrapSfDataTableFooter(tableSelector) {
+        var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
+        if (!$wrapper.length) {
+            return;
+        }
+
+        var $scroll = $wrapper.children('.dataTables_scroll').first();
+        if ($scroll.length && !$scroll.parent().hasClass('sf-dt-table-panel')) {
+            $scroll.wrap('<div class="sf-dt-table-panel"></div>');
+        }
+
+        var $main = $wrapper.children('.sf-flow-table-main').first();
+        if (!$main.length) {
+            $main = $('<div class="sf-flow-table-main"></div>');
+            $wrapper.prepend($main);
+        }
+
+        $wrapper.children('.d-flex').appendTo($main);
+        $wrapper.children('.sf-dt-table-panel').appendTo($main);
+
+        var $footer = $wrapper.children('.sf-dt-footer').first();
+        if (!$footer.length) {
+            $footer = $('<div class="sf-dt-footer" aria-label="Table pagination"></div>');
+            $wrapper.append($footer);
+        }
+
+        var $meta = $footer.children('.sf-dt-footer__meta').first();
+        if (!$meta.length) {
+            $meta = $('<div class="sf-dt-footer__meta"></div>');
+            $footer.prepend($meta);
+        }
+
+        $wrapper.children('.dataTables_length').appendTo($meta);
+        $wrapper.children('.dataTables_info').appendTo($meta);
+        $wrapper.children('.dataTables_paginate').appendTo($footer);
+
+        $wrapper.find('.dataTables_processing').appendTo(
+            $main.find('.sf-dt-table-panel').first().length
+                ? $main.find('.sf-dt-table-panel').first()
+                : $main
+        );
+    }
+
     function showControlStatusConfirmSwal(config) {
         var statusAction = config.isEnable ? 'Activate' : 'Deactivate';
         var confirmColor = config.isEnable ? '#10b981' : '#f59e0b';
@@ -555,9 +598,11 @@ $this->load->view('layout/header');
                 'margin-left': '0'
             });
             hideSfFlowTableSkeleton();
+            wrapSfDataTableFooter('#sample_1');
         },
         drawCallback: function() {
             hideSfFlowTableSkeleton();
+            wrapSfDataTableFooter('#sample_1');
         },
         columnDefs: [
             { targets: 5, className: 'pqcs-toggle-cell' }
