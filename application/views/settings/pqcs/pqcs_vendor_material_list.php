@@ -96,28 +96,30 @@ $this->load->view('layout/header');
         margin-bottom: 12px;
     }
 
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-table-area {
+        --sf-flow-row-gutter: 18px;
+    }
+
     .sf-flow-page.pqcs-vendor-material-page .dataTables_wrapper {
         margin-top: 0 !important;
     }
 
-    .sf-flow-page.pqcs-vendor-material-page .dataTables_wrapper > .d-flex {
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-table-main > .d-flex {
         justify-content: flex-start !important;
-        padding-left: 0 !important;
-        margin-left: 0 !important;
+        padding: 18px 20px 16px var(--sf-flow-row-gutter, 18px) !important;
+        margin: 0 !important;
     }
 
     .sf-flow-page.pqcs-vendor-material-page #sample_1_filter,
-    .sf-flow-page.pqcs-vendor-material-page .dataTables_filter {
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-table-main .dataTables_filter {
         float: none !important;
         text-align: left !important;
-        margin-left: 0 !important;
-        padding-left: 0 !important;
+        margin: 0 !important;
     }
 
     .sf-flow-page.pqcs-vendor-material-page #sample_1_filter label,
-    .sf-flow-page.pqcs-vendor-material-page .dataTables_filter label {
-        margin-left: 0 !important;
-        padding-left: 0 !important;
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-table-main .dataTables_filter label {
+        margin: 0 !important;
     }
 
     .sf-flow-page.pqcs-vendor-material-page #sample_1_filter input[type="search"],
@@ -592,11 +594,6 @@ $this->load->view('layout/header');
             var $searchInput = $('#sample_1_filter input[type="search"]');
             $('#sample_1_filter img').remove();
             $searchInput.attr('placeholder', 'Search');
-            $('#sample_1_filter').closest('.d-flex').css({
-                'justify-content': 'flex-start',
-                'padding-left': '0',
-                'margin-left': '0'
-            });
             hideSfFlowTableSkeleton();
             wrapSfDataTableFooter('#sample_1');
         },
