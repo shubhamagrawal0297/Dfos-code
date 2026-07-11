@@ -108,7 +108,7 @@ class PqcsVendorMaterialValidationModel extends CI_Model {
 
     public function getExportRowsChunk($offset, $limit) {
         return $this->db
-            ->select('id, scp_vendor, plant, material, part_name, status, created_at, updated_at')
+            ->select('scp_vendor, plant, material, part_name, status, created_at, updated_at')
             ->from($this->table)
             ->where('deleted_at IS NULL', null, false)
             ->order_by('id', 'DESC')
@@ -125,7 +125,7 @@ class PqcsVendorMaterialValidationModel extends CI_Model {
 
     public function getExportRows() {
         return $this->db
-            ->select('id, scp_vendor, plant, material, part_name, status, created_at, updated_at')
+            ->select('scp_vendor, plant, material, part_name, status, created_at, updated_at')
             ->from($this->table)
             ->where('deleted_at IS NULL', null, false)
             ->order_by('id', 'DESC')

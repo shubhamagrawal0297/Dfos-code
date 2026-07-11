@@ -35,6 +35,19 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
         }
     }
 
+    private function formatListingDateTime($dateTime) {
+        if (empty($dateTime) || $dateTime === '0000-00-00 00:00:00') {
+            return '-';
+        }
+
+        $timestamp = strtotime($dateTime);
+        if ($timestamp === false) {
+            return $dateTime;
+        }
+
+        return date('d-M-Y H:i:s', $timestamp);
+    }
+
     public function index() {
         $this->validateHeroItAdminAccess();
         $this->load->view('settings/pqcs/pqcs_vendor_material_list');
@@ -52,7 +65,6 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
             $checked = ((int) $row['status'] === 1) ? 'checked' : '';
 
             $data[] = array(
-                'id' => $row['id'],
                 'scp_vendor' => htmlspecialchars($row['scp_vendor'], ENT_QUOTES, 'UTF-8'),
                 'plant' => htmlspecialchars($row['plant'], ENT_QUOTES, 'UTF-8'),
                 'material' => htmlspecialchars($row['material'], ENT_QUOTES, 'UTF-8'),
@@ -62,8 +74,8 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                     . '<input type="checkbox" class="pqcs-material-status-toggle" data-id="' . (int) $row['id'] . '" ' . $checked . '>'
                     . '<span class="sf-vc-switch__slider"></span>'
                     . '</label>',
-                'created_at' => $row['created_at'],
-                'updated_at' => $row['updated_at'],
+                'created_at' => $this->formatListingDateTime($row['created_at']),
+                'updated_at' => $this->formatListingDateTime($row['updated_at']),
                 'actions' => '<div class="d-flex sf-flow-actions">'
                     . '<button type="button" class="btn action_btn pqcs-material-edit-btn" '
                     . 'data-id="' . (int) $row['id'] . '" '
@@ -156,7 +168,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
 
         $headers = array_merge(
             self::IMPORT_HEADERS,
-            array('ID', 'Status', 'Created At', 'Updated At')
+            array('Status', 'Created At', 'Updated At')
         );
 
         $filename = 'pqcs_vendor_material_export_' . date('Ymd_His') . '.csv';
@@ -185,7 +197,6 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                     $row['plant'],
                     $row['material'],
                     $row['part_name'],
-                    $row['id'],
                     (int) $row['status'],
                     $row['created_at'],
                     $row['updated_at'],

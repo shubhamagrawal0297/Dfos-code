@@ -170,6 +170,23 @@ $this->load->view('layout/header');
 </style>
 
 <div class="m-content sf-flow-page pqcs-vendor-material-page">
+    <div class="m-portlet m-portlet--mobile bg-white rounded-12 sf-list-page-header-card">
+        <div class="m-portlet__head sf-list-page-head">
+            <div class="m-portlet__head-caption sf-list-page-head__inner">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text sf-page-head">
+                        <span class="sf-page-head__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/document-text-active.svg" alt="">
+                        </span>
+                        <span class="sf-page-head__text">PQCS Vendor Material Management</span>
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <?php $this->load->view('layout/flash_messages'); ?>
+
     <div class="sf-flow-toolbar" id="sf_flow_toolbar">
         <div class="sf-flow-toolbar__card">
             <div class="sf-flow-toolbar__top sf-flow-toolbar__content">
@@ -200,7 +217,6 @@ $this->load->view('layout/header');
     <div class="row">
         <div class="col-md-12">
             <div class="m-portlet m-portlet--mobile rounded-12">
-                <?php $this->load->view('layout/flash_messages'); ?>
                 <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
                     <div id="sf_flow_table_skeleton" class="sf-flow-table-skeleton" aria-hidden="true">
                         <?php for ($i = 0; $i < 8; $i++) : ?>
@@ -210,7 +226,6 @@ $this->load->view('layout/header');
                     <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                         <thead>
                             <tr>
-                                <th>ID</th>
                                 <th>Vendor Code</th>
                                 <th>Plant</th>
                                 <th>Material Name</th>
@@ -545,10 +560,9 @@ $this->load->view('layout/header');
             hideSfFlowTableSkeleton();
         },
         columnDefs: [
-            { targets: 6, className: 'pqcs-toggle-cell' }
+            { targets: 5, className: 'pqcs-toggle-cell' }
         ],
         columns: [
-            { data: 'id' },
             { data: 'scp_vendor' },
             { data: 'plant' },
             { data: 'material' },
