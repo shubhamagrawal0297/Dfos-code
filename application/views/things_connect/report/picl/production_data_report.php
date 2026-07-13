@@ -40,7 +40,6 @@ $this->load->view("layout/header");
                         <th>Section</th>
                         <th>Line Name</th>
                         <th>Model</th>
-                        <th>Customer Label</th>
                         <th>Loss Start Time</th>
                         <th>Loss End Time</th>
                         <th>Total Loss Time</th>
@@ -54,7 +53,6 @@ $this->load->view("layout/header");
                 <tfoot>
                     <tr>
                         <th>Total :</th>
-                        <th></th>
                         <th></th>
                         <th></th>
                         <th></th>
@@ -365,7 +363,6 @@ $this->load->view("layout/image_preview");
                     { data: 'section' },
                     { data: 'line_name' },
                     { data: 'model' },
-                    { data: 'customer_label' },
                     { data: 'loss_start_time' },
                     { data: 'loss_end_time' },
                     { data: 'total_loss_time' },
@@ -409,16 +406,16 @@ $this->load->view("layout/image_preview");
                         return paddedHours + ':' + paddedMinutes + ':' + paddedSeconds;
                     };
 
-                    // Calculate the sum of the total_loss_time column (index 9)
+                    // Calculate the sum of the total_loss_time column (index 8)
                     var totalSeconds = api
-                        .column(9, { page: 'current' })
+                        .column(8, { page: 'current' })
                         .data()
                         .reduce(function(accumulator, currentValue) {
                             return accumulator + timeToSeconds(currentValue);
                         }, 0);
 
                     // Update the footer cell
-                    $(api.column(9).footer()).html(secondsToTime(totalSeconds));
+                    $(api.column(8).footer()).html(secondsToTime(totalSeconds));
                 }
             });
 

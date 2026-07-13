@@ -1784,7 +1784,6 @@
                 'section',
                 'line_name',
                 'model',
-                'customer_label',
                 'loss_start_time',
                 'loss_end_time',
                 'total_loss_time'
