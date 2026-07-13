@@ -842,7 +842,7 @@ $this->load->view("layout/header");
                                             <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-right">
-                                           <a class="dropdown-item" href="<?=site_url();?>admin/company/add-company?company_id=<?=$value->company_id;?>"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Edit </a>
+                                           <a class="dropdown-item" href="<?=site_url();?>admin/company/add-company?company_id=<?=$value->company_id;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                            <a class="dropdown-item cronIcon" rel="<?=$value->company_id;?>">
                                                 <img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Offline Alert"><span>Offline Alert</span>
                                            </a>

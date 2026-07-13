@@ -412,6 +412,78 @@ $(document).ready(function() {
     // Initialize striped rows
     updateStripedRows();
 
+    // Clone question handler
+    $(document).on('click', '.cloneQuestion', function() {
+        var $btn = $(this);
+        var fieldId = $btn.data('field-id');
+        var $sourceRow = $('#row_' + fieldId);
+
+        if (!$sourceRow.length) {
+            return;
+        }
+
+        // Capture source values before AJAX
+        var questionText = $sourceRow.find('.question-text').val();
+        var answerType = $sourceRow.find('.answer-type').val();
+        var tagId = $sourceRow.find('.tag-id').val();
+
+        var nextRowNumber = $('#questionsTableBody tr:not(#emptyRowMessage)').length + 1;
+
+        $btn.html('<i class="la la-spinner la-spin"></i>').prop('disabled', true);
+
+        $.ajax({
+            url: baseUrl + 'admin/form_via_form/v3/FormQuestionCreateController/get_question_row_template',
+            type: 'POST',
+            data: { row_number: nextRowNumber },
+            success: function(response) {
+                $('#emptyRowMessage').remove();
+
+                var $newRow = $(response);
+
+                // Populate cloned values
+                $newRow.find('.question-text').val(questionText);
+                $newRow.find('.answer-type').val(answerType);
+                $newRow.find('.tag-id').val(tagId);
+
+                // Always append cloned question at the end of the list
+                $('#questionsTableBody').append($newRow);
+
+                var newFieldId = $newRow.data('field-id');
+
+                // Track clone source so storeQuestion can copy flags + options on save
+                $('#questionCreateFormV3').append(
+                    '<input type="hidden" class="clone-source-tracker" name="clone_source_id[' + newFieldId + ']" value="' + fieldId + '">'
+                );
+
+                // Initialize Select2 for the cloned row
+                $newRow.find('.answer-type').select2({
+                    templateResult: formatAnswerTypeOption,
+                    templateSelection: formatAnswerTypeOption,
+                    width: '100%',
+                    placeholder: 'Select answer type',
+                    allowClear: false,
+                    escapeMarkup: function(m) { return m; }
+                });
+
+                // Sync the select2 display to the chosen answer type
+                $newRow.find('.answer-type').trigger('change.select2');
+
+                $('#tableFooter').show();
+                updateRowNumbers();
+                updateStripedRows();
+
+                highlightRow(newFieldId);
+                $newRow[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+            error: function() {
+                alert('Error cloning question. Please try again.');
+            },
+            complete: function() {
+                $btn.html('<i class="la la-clone"></i>').prop('disabled', false);
+            }
+        });
+    });
+
     // Function to format Select2 options with icons
     function formatAnswerTypeOption(option) {
         if (!option.id) {
@@ -517,13 +589,6 @@ $(document).ready(function() {
             }
         });
     });
-    $(document).on('click','.cloneQuestion',function(){
-        Swal.fire({
-            title: 'Clone Question',
-            html: "<b>The clone feature is currently unavailable. We plan to add it in a future update.</b>",
-            icon: 'warning',
-        });
-    });
 </script>
 
 <script>
@@ -546,11 +611,13 @@ $(document).ready(function() {
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $('#row_' + question_id_delete).remove();
+                        $('input[name="clone_source_id[' + question_id_delete + ']"]').remove();
                         updateTableFooter();
                     }
                 });
             } else {
                 $('#row_' + question_id_delete).remove();
+                $('input[name="clone_source_id[' + question_id_delete + ']"]').remove();
                 updateTableFooter();
             }
             return;

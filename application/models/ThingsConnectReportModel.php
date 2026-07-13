@@ -315,7 +315,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $res = $this->db->query($sql);
        
-        echo $this->db->last_query();exit;
+        // echo $this->db->last_query();exit;
         
         if (!$res->num_rows() > 0){
             return $arg['is_total'] ? 0 : array();

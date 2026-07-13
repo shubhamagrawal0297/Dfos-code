@@ -14,6 +14,63 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
 <style type="text/css">
+    /* @mitesh@25052026#FlowyChanges */
+    .swal-connection-options-popup.swal2-popup {
+        width: 680px;
+        max-width: 95%;
+    }
+    .swal-connection-options-text {
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 4px;
+    }
+    .swal-connection-options {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        margin-top: 16px;
+    }
+    .swal-connection-options .sf-opt-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0 !important;
+        padding: 11px 8px !important;
+        font-size: 13px !important;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        box-shadow: none;
+    }
+    .swal-connection-options .sf-opt-btn-insert {
+        background-color: #3085d6;
+        color: #fff;
+    }
+    .swal-connection-options .sf-opt-btn-insert:hover {
+        background-color: #2874bd;
+    }
+    .swal-connection-options .sf-opt-btn-remove {
+        background-color: #d33;
+        color: #fff;
+    }
+    .swal-connection-options .sf-opt-btn-remove:hover {
+        background-color: #bd2c2c;
+    }
+    .swal-connection-options .sf-opt-btn-cancel {
+        background-color: #6c757d;
+        color: #fff;
+    }
+    .swal-connection-options .sf-opt-btn-cancel:hover {
+        background-color: #5a6268;
+    }
+    /* end@mitesh@25052026#FlowyChanges */
     .modal {
        display: none; 
        position: fixed;
@@ -2461,6 +2518,12 @@
         }
         //highlighting the box with gray or green color dot, indicating filled or not
         if(secondary_name != ''){
+            //@mitesh@25052026#FlowyChanges
+            $('#node-'+modelCnt[1]).find('.title-box > span').first().text(secondary_name);
+            if ($('#node-'+modelCnt[1]).find('.title-box > span color').length === 0) {
+                $('#node-'+modelCnt[1]).find('.title-box > span').first().append('<color class="greenColor"></color>');
+            }
+            //end@mitesh@25052026#FlowyChanges
             $('#node-'+modelCnt[1]).find('color').removeClass('grayColor');
             $('#node-'+modelCnt[1]).find('color').addClass('greenColor');
         }else{
@@ -3036,7 +3099,9 @@
         // print_r($node_connectors);
         // exit;
 
-        if(isset($node_connectors)): 
+        if(isset($node_connectors)):
+            //@mitesh@25052026#FlowyChanges
+            $processedSecondaryNode2 = array();
             foreach ($node_connectors as $nkey => $nvalue) {
                 if($nvalue->nodeName == 'machine'){?>
                     $('form#createFlow').append('<input type="hidden" name="location_id[<?=$nvalue->node2?>]" id="location_id_<?=$nvalue->node2?>" value="<?=$nvalue->typeID?>">');
@@ -3532,9 +3597,13 @@
                   }
                 }
                 //Secondary form node connectors 
-                if($nvalue->nodeName == 'secondary_form'){
+                if($nvalue->nodeName == 'secondary_form' && !empty($nvalue->typeID) && !isset($processedSecondaryNode2[$nvalue->node2])){
+                    $processedSecondaryNode2[$nvalue->node2] = true;
                     //from connector get the secondary form detail
                     $getSecondaryFormData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",array("fvf_main_form_id"=>$nvalue->typeID));
+                    if(!$getSecondaryFormData) {
+                        continue;
+                    }
                     //is user is assigned to secondary
                     if($getSecondaryFormData->assigned_users){  
                         //get the node number
@@ -3591,6 +3660,8 @@
                     //basic values assigning for secondary form model
                     $('form#createFlow').append('<input type="hidden" name="secondary_form[<?=$nvalue->node2?>][]" value="<?=$nvalue->nodeName?>" />');
                     $('form#createFlow').append('<input type="hidden" name="secondary_form_name[<?=$nvalue->node2?>]" id="secondary_form_name_<?=$nvalue->node2?>" value="<?=$getSecondaryFormData->fvf_main_form_name?>">');
+                    $('form#createFlow').append('<input type="hidden" name="secondary_form_typeid[<?=$nvalue->node2?>]" value="<?=$nvalue->typeID?>">');
+                    $('#node-<?=$nvalue->node2?>').attr('data-secondary-form-id', '<?=$nvalue->typeID?>');
                     $('#node-<?=$nvalue->node2?>').find('.secondary_form_model').attr('id', 'model_secondary_form_<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.secondary_form_model').attr('data-rel', '<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.secondary_form_model').find('[name="secondary_form_name[]"]').attr('value',"<?=$getSecondaryFormData->fvf_main_form_name?>");
@@ -3702,10 +3773,16 @@
                 }
             ?>
                 //making a connector attributes for storing purpose
-                $('form#createFlow').append('<input type="hidden" name="connector[]" value="<?=$nvalue->node1.'_'.$nvalue->node2?>">');
-                $('form#createFlow').append('<input type="hidden" name="node[<?=$nvalue->node2?>]" value="<?=$nvalue->nodeName?>">');
+                var connVal = '<?=$nvalue->node1.'_'.$nvalue->node2?>';
+                if ($('form#createFlow').find('[name="connector[]"][value="'+connVal+'"]').length === 0) {
+                    $('form#createFlow').append('<input type="hidden" name="connector[]" value="'+connVal+'">');
+                }
+                if ($('form#createFlow').find('[name="node[<?=$nvalue->node2?>]"]').length === 0) {
+                    $('form#createFlow').append('<input type="hidden" name="node[<?=$nvalue->node2?>]" value="<?=$nvalue->nodeName?>">');
+                }
              <?php
           }
+            //end@mitesh@25052026#FlowyChanges
         endif;?>
 
 
