@@ -927,11 +927,11 @@ class DataModelController extends CI_Controller
         $highestRow = $worksheet->getHighestRow();
         $highestColumn = $worksheet->getHighestColumn();
 
-        //  Validation: maximum 500 rows allowed
-        if ($highestRow > 500) {
+        //  Validation: maximum 1600 rows allowed
+        if ($highestRow > 1600) {
             $response = array(
                 'status' => 'error',
-                'message' => 'Excel file exceeds the maximum limit of 500 rows. Only up to 500 rows are allowed.'
+                'message' => 'Excel file exceeds the maximum limit of 1600 rows. Only up to 1600 rows are allowed.'
             );
             echo json_encode($response);
             exit;
