@@ -16,6 +16,9 @@ class FormViaFormCloneServiceModel extends CI_Model
     /** @var array<int,int> old_option_id => new_option_id */
     private $optionIdMap = [];
 
+    /** @var array<int,int> old_opt_question_id => new_opt_question_id */
+    private $optQuestionIdMap = [];
+
     /** @var array<int,array<int>> Cached valid NC form IDs per module */
     private $validNcFormIdsCache = [];
 
@@ -37,6 +40,7 @@ class FormViaFormCloneServiceModel extends CI_Model
         $this->questionIdMap = [];
         $this->formIdMap = [];
         $this->optionIdMap = [];
+        $this->optQuestionIdMap = [];
         $this->moduleUserIdsCache = [];
         $this->validNcFormIdsCache = [];
         $this->context = (object) $options;
@@ -159,6 +163,9 @@ class FormViaFormCloneServiceModel extends CI_Model
         $formInsert['workflow_version'] = 0;
         $formInsert['clone_reference_id'] = 0;
         $formInsert['fvf_form_main_question'] = '';
+        if ($this->db->field_exists('form_hidden_questions', 'form_via_form_main_forms')) {
+            $formInsert['form_hidden_questions'] = null;
+        }
         $formInsert['is_sendtomaster'] = 0;
 
         $isCrossModule = ((int) $formData->moduleID !== (int) $formData->module_id);
@@ -370,15 +377,20 @@ class FormViaFormCloneServiceModel extends CI_Model
     }
 
     /**
-     * Remap fvf_form_main_question and fvf_form_main_image_question to cloned question IDs.
+     * Remap form-level question references to cloned question / opt-question IDs.
      */
     private function updateMainFormQuestionReferences($oldFormId, $newFormId)
     {
-        if (empty($this->questionIdMap)) {
+        if (empty($this->questionIdMap) && empty($this->optQuestionIdMap)) {
             return;
         }
 
-        $sourceForm = $this->db->select('fvf_form_main_question, fvf_form_main_image_question')
+        $selectFields = 'fvf_form_main_question, fvf_form_main_image_question';
+        if ($this->db->field_exists('form_hidden_questions', 'form_via_form_main_forms')) {
+            $selectFields .= ', form_hidden_questions';
+        }
+
+        $sourceForm = $this->db->select($selectFields)
             ->from('form_via_form_main_forms')
             ->where('fvf_main_form_id', (int) $oldFormId)
             ->get()
@@ -408,6 +420,22 @@ class FormViaFormCloneServiceModel extends CI_Model
             $mappedImageQuestion = $this->mapQuestionId((int) $sourceForm->fvf_form_main_image_question);
             if ($mappedImageQuestion) {
                 $updates['fvf_form_main_image_question'] = $mappedImageQuestion;
+            }
+        }
+
+        if (isset($sourceForm->form_hidden_questions) && $sourceForm->form_hidden_questions) {
+            $hiddenQuestionIds = $this->parseUserCsv($sourceForm->form_hidden_questions);
+            if (!empty($hiddenQuestionIds)) {
+                $mappedHiddenIds = [];
+                foreach ($hiddenQuestionIds as $oldId) {
+                    $mapped = $this->mapOptQuestionId((int) $oldId);
+                    if ($mapped) {
+                        $mappedHiddenIds[] = $mapped;
+                    }
+                }
+                $updates['form_hidden_questions'] = !empty($mappedHiddenIds)
+                    ? implode(',', $mappedHiddenIds)
+                    : null;
             }
         }
 
@@ -512,6 +540,8 @@ class FormViaFormCloneServiceModel extends CI_Model
             $new_opt_question_id = (int) $this->db->insert_id();
 
             if ($new_opt_question_id) {
+                $this->optQuestionIdMap[(int) $opt_question->opt_question_id] = $new_opt_question_id;
+
                 $opt_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
                     'opt_question_id' => $opt_question->opt_question_id,
                     'deleted_at' => '0000-00-00 00:00:00',
@@ -561,6 +591,10 @@ class FormViaFormCloneServiceModel extends CI_Model
                     ));
                     $this->db->insert('form_via_form_main_fields_opt_questions', $l2Data);
                     $level2OptQuestionId = (int) $this->db->insert_id();
+
+                    if ($level2OptQuestionId) {
+                        $this->optQuestionIdMap[(int) $level2Question->opt_question_id] = $level2OptQuestionId;
+                    }
 
                     $level2QuestionOptions = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
                         'opt_question_id' => $level2Question->opt_question_id,
@@ -624,6 +658,8 @@ class FormViaFormCloneServiceModel extends CI_Model
             $new_opt_question_id = (int) $this->db->insert_id();
 
             if ($new_opt_question_id) {
+                $this->optQuestionIdMap[(int) $rel_question->opt_question_id] = $new_opt_question_id;
+
                 $relational_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
                     'opt_question_id' => $rel_question->opt_question_id,
                 ])->result();
@@ -903,6 +939,11 @@ class FormViaFormCloneServiceModel extends CI_Model
     private function mapQuestionId($oldId)
     {
         return isset($this->questionIdMap[$oldId]) ? $this->questionIdMap[$oldId] : null;
+    }
+
+    private function mapOptQuestionId($oldId)
+    {
+        return isset($this->optQuestionIdMap[$oldId]) ? $this->optQuestionIdMap[$oldId] : null;
     }
 
     private function mapFormId($oldId)
