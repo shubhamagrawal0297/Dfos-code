@@ -186,8 +186,8 @@ class ThingsConnectController extends REST_Controller {
     // @Nilesh planning list 12/06/2023
     public function iotPlanningList_get(){
         try {
-            $location_id = trim($this->input->get("location_id"));
-            $model_id = trim($this->input->get("model_id"));
+            $location_id = trim($this->input->get("location_id") ?? 0);
+            $model_id = trim($this->input->get("model_id") ?? 0);
 
             $param_req = ['location_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
@@ -207,8 +207,6 @@ class ThingsConnectController extends REST_Controller {
             // $prodTagData = $this->Sitefunction->fetchDataSingleRow('ank_tags', array('deleted_at'=>'0000-00-00 00:00:00', 'resource_id'=>$location_id, 'parameter_datatype'=>"23",'parameter_name'=>'counter')) ?? "";
             
             $tag_id = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,"CONCAT('tag',tag_id) AS tag_id",array("parameter_datatype"=>"23","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"counter"),"","","","row")->tag_id ?? ""; // production tag
-
-            // echo $tag_id;exit;
 
             // echo $this->db->last_query();exit;
 

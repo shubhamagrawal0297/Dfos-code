@@ -471,6 +471,21 @@ if($module_id){
                                 </li>
                                 <!-- @bhavesh11012026 End  -->
                             <?php endif; ?>
+
+                            <?php if ($user_role == 7 && $_SERVER['HTTP_HOST'] == HERO_URL) : ?>
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/pqcs/vendor-material/list'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/document-text-active.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">
+                                        PQCS Vendor Material Management
+                                    </span>
+                                </a>
+                            </li>
+                            <?php endif; ?>
+
                             <?php
                             if($can_access_highlights)
                             {
@@ -798,7 +813,7 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/image-repository" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_imagerepo.svg" alt="Image Repository" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            Image Repository
+                            Image Repo
                         </span>
                     </a>
                 </li>
@@ -809,7 +824,7 @@ if($module_id){
                     <a href="<?= site_url(); ?>admin/module-images/upload" class="m-menu__link">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_moduleimage.svg" alt="Module Images Upload" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
-                            Module Images Upload
+                            Module Image
                         </span>
                     </a>
                 </li>

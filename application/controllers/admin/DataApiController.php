@@ -1172,6 +1172,29 @@ CODE;
 
         }
 
+        $infraDataSection = '';
+        if(in_array($requested_method, array('GET', 'POST'))) {
+            $infraDataSection = <<<'CODE'
+            // Extract infra_data from request and create variables with infra_ prefix
+            if(in_array($method, array('GET', 'POST'))) {
+                $infra_data_raw = $this->ci->input->post('infra_data') ?? $this->ci->input->get('infra_data');
+                if (!empty($infra_data_raw)) {
+                    $infra_data = json_decode($infra_data_raw, true);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        http_response_code(400);
+                        header('Content-Type: application/json');
+                        echo json_encode(['status' => 'error', 'message' => "Invalid JSON in infra_data.", 'data' => ['records' => []] ]);
+                        die;
+                    }
+                    foreach ($infra_data as $key => $value) {
+                        $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
+                        ${'infra_' . $safe_key} = $value;
+                    }
+                }
+            }
+CODE;
+        }
+
         $validationSection = '';
         if($requested_method == 'VALIDATION') {
             $validationSection = <<<'CODE'
@@ -1324,6 +1347,8 @@ class {$className}
 
             {$validationSection}
 
+            {$infraDataSection}
+
             // Prepare argument handling code if needed
             {$arguments_code}
             //print_r(json_decode($jsonFormData));die;
@@ -1388,6 +1413,7 @@ PHP;
         $template = str_replace('{$formDataSection}', $formDataSection, $template);
         $template = str_replace('{$postSection}', $postSection, $template);
         $template = str_replace('{$validationSection}', $validationSection, $template);
+        $template = str_replace('{$infraDataSection}', $infraDataSection, $template);
         $template = str_replace('{$excludeSameOption}', $excludeSameOption, $template);
         $template = str_replace('{$requested_method}', ($requested_method == 'VALIDATION' || $requested_method == 'INSERT' ) ? 'POST' : ($requested_method == 'QR' ? 'GET' : $requested_method), $template);
         $template = str_replace('{$apiType}', $requested_method, $template);

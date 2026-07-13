@@ -1276,62 +1276,97 @@ Class Form_task_model extends CI_Model {
     }
     //end@kiran@15102025
 
+    /**
+     * Sidebar / task-count API pending total (NC + secondary form).
+     * Same rules as taskCountApi_get — query path only optimized.
+     */
+    public function resolveSidebarPendingTaskCount($user_id, $module_id)
+    {
+        $user_id = (int) $user_id;
+        $module_id = (int) $module_id;
+
+        $arg = (object) array(
+            'user_id' => $user_id,
+            'module_id' => $module_id,
+            'is_ncaudit_tab' => $this->isNcAuditTabEnabled($module_id) ? 1 : 0,
+        );
+
+        $taskCount = $this->getCountsApi($arg);
+        $secondaryMainAuditCount = $this->getSecondaryCountsApi((object) array(
+            'user_id' => $user_id,
+            'module_id' => $module_id,
+        ));
+
+        return (int) $taskCount + (int) $secondaryMainAuditCount;
+    }
+
+    private function isNcAuditTabEnabled($module_id)
+    {
+        $module_id = (int) $module_id;
+        $sql = "
+            SELECT 1
+            FROM new_dynamic_label nd
+            LEFT JOIN new_dynamic_label_modulwise ndm
+                ON ndm.dynamic_label_id = nd.id
+                AND ndm.module_id = {$module_id}
+            WHERE (ndm.module_id = {$module_id} OR ndm.module_id IS NULL)
+                AND nd.label_type = 2
+                AND (ndm.is_column_display = 1 OR ndm.is_column_display IS NULL OR nd.is_on_off = 0)
+                AND nd.label_slug = 'tab_nc_audit'
+            LIMIT 1
+        ";
+
+        return (bool) $this->db->query($sql)->row();
+    }
+
     //@kiran@27122023 - NC count for app only
     public function getCountsApi($arg){
+        $user_id = (int) $arg->user_id;
+        $module_id = (int) $arg->module_id;
 
         //@kiran@05092024#showsecondarycount
         $check_auditapproval = "";
-        if($arg->is_ncaudit_tab):
+        if (!empty($arg->is_ncaudit_tab)) {
             $check_auditapproval = " AND (a.approve_status = 1 OR a.approval_type = 0)";
-        endif;
+        }
         //End
 
-        $sql = "
-        (SELECT 
-            count(ans.fvf_main_ans_id) as pending_task
-        FROM
-            form_via_form_main_audit_answers ans
-        JOIN 
-            form_via_form_main_forms f ON f.fvf_main_form_id = ans.fvf_main_form_id
-        JOIN 
-            form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
-        WHERE 
-        f.module_id = {$arg->module_id}
-        AND ans.is_nc_marked = 1
-        AND ans.task_status != 2
-        AND (a.nc_id = 0 OR a.nc_id IS NULL)
-        AND a.is_draft_save = 0
-        AND ans.deleted_at = '0000-00-00 00:00:00'
-        {$check_auditapproval}
-        AND (ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET({$arg->user_id}, ans.workflow_userids))
-        AND a.deleted_at = '0000-00-00 00:00:00'
-        AND f.deleted_at = '0000-00-00 00:00:00')
+        $main_sql = "
+            SELECT COUNT(ans.fvf_main_ans_id) AS pending_task
+            FROM form_via_form_main_audit_answers ans
+            INNER JOIN form_via_form_main_forms f
+                ON f.fvf_main_form_id = ans.fvf_main_form_id
+                AND f.module_id = {$module_id}
+                AND f.deleted_at = '0000-00-00 00:00:00'
+            INNER JOIN form_via_form_main_audits a
+                ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+                AND a.deleted_at = '0000-00-00 00:00:00'
+                AND a.is_draft_save = 0
+                AND (a.nc_id = 0 OR a.nc_id IS NULL)
+                {$check_auditapproval}
+            WHERE ans.is_nc_marked = 1
+                AND ans.task_status != 2
+                AND ans.deleted_at = '0000-00-00 00:00:00'
+                AND (ans.task_responsibility_id = {$user_id} OR FIND_IN_SET({$user_id}, ans.workflow_userids))
+        ";
 
-        UNION ALL
+        $sub_sql = "
+            SELECT COUNT(ans.fvf_sub_ans_id) AS pending_task
+            FROM form_via_form_sub_audit_answers ans
+            INNER JOIN form_via_form_sub_forms f
+                ON f.fvf_sub_form_id = ans.fvf_sub_form_id
+                AND f.module_id = {$module_id}
+                AND f.deleted_at = '0000-00-00 00:00:00'
+            WHERE ans.is_nc_marked = 1
+                AND ans.task_status != 2
+                AND ans.deleted_at = '0000-00-00 00:00:00'
+                AND ans.task_responsibility_id = {$user_id}
+        ";
 
-        (SELECT 
-            count(ans.fvf_sub_ans_id) as pending_task
-        FROM 
-            form_via_form_sub_audit_answers ans
-        JOIN 
-            form_via_form_sub_forms f ON f.fvf_sub_form_id = ans.fvf_sub_form_id
-        WHERE 
-        f.module_id = {$arg->module_id}
-        AND ans.is_nc_marked = 1
-        AND ans.task_status != 2
-        AND ans.task_responsibility_id = {$arg->user_id}
-        AND ans.deleted_at = '0000-00-00 00:00:00'
-        AND f.deleted_at = '0000-00-00 00:00:00')";
+        $main_form_nc = (int) ($this->db->query($main_sql)->row()->pending_task ?? 0);
+        $sub_form_nc = (int) ($this->db->query($sub_sql)->row()->pending_task ?? 0);
 
-        $res = $this->db->query($sql);
-        if (!$res->num_rows() > 0) {
-            return false;
-        }
-        
-        $main_form_nc = $res->result()[0]->pending_task ?? 0;
-        $sub_form_nc = $res->result()[1]->pending_task ?? 0;
-
-        return strval((int)$main_form_nc + (int)$sub_form_nc);
+        return strval($main_form_nc + $sub_form_nc);
     }
     
     //@kiran@30072024#ncsecondaryclosure - Get Next Pending Secondary form name for submitted closure form
@@ -1397,54 +1432,51 @@ Class Form_task_model extends CI_Model {
 
     //@kiran@05092024#showsecondarycount - Feature - Task to me count be shown of secondary form in Side Bar 
     public function getSecondaryCountsApi($arg){
-        $this->db->select('count(DISTINCT a.fvf_main_audit_id) as total', false);
-        $this->db->from('form_via_form_main_audits a');
-        $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
-        $this->db->join('form_via_form_main_forms sf', 'sf.linked_main_form = f.fvf_main_form_id');
-        $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');
-        $this->db->join('form_via_form_ifblock_status sts', 'sts.audit_id = a.fvf_main_audit_id AND sts.form_id = sf.fvf_main_form_id','LEFT');
-        $this->db->where("a.module_id", $arg->module_id);
-        $this->db->where("a.is_secondary_audit", 0);
-        $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
-        $this->db->where("f.deleted_at", '0000-00-00 00:00:00');
-        $this->db->where("sf.deleted_at", '0000-00-00 00:00:00');
-        $this->db->where("a.nc_id", NULL);
-        $this->db->where("a.is_draft_save",0);
-        $this->db->where('sf.fvf_main_form_status',0);
-        //$this->db->like('sf.assigned_users', $arg->user_id, 'both');//@kiran@22042025-line commented
-        //@kiran@22042025 - Bug :- Unauthorized approval is being triggered to the end user. Checked the platform configuration, seems to be okay but the approval flow is not working as expected. Refer details: Ticket Number- 98953
-        $this->db->where("FIND_IN_SET('".$arg->user_id."',sf.assigned_users) !=", 0);
-        //end
-        
-        $this->db->order_by("a.created_at", "desc");
-        #$this->db->group_by("a.fvf_main_audit_id");
-            
-        $this->db->where("sa.fvf_main_audit_id",null);
-        $this->db->where("sts.is_terminate",0);
-        $this->db->where("sts.is_auditable",1);
+        $user_id = (int) $arg->user_id;
+        $module_id = (int) $arg->module_id;
+        $user_like = $this->db->escape_like_str((string) $user_id);
 
-        //Match user in ifblock users
-        $this->db->group_start();
-        $this->db->where('sts.ifblock_users IS NOT NULL');
-        $this->db->like('sts.ifblock_users', $arg->user_id, 'both');
-        $this->db->or_where('sts.ifblock_users IS NULL');
-        $this->db->group_end();
+        $sql = "
+            SELECT COUNT(DISTINCT a.fvf_main_audit_id) AS total
+            FROM form_via_form_main_audits a
+            INNER JOIN form_via_form_main_forms f
+                ON f.fvf_main_form_id = a.fvf_main_form_id
+                AND f.deleted_at = '0000-00-00 00:00:00'
+            INNER JOIN form_via_form_main_forms sf
+                ON sf.linked_main_form = f.fvf_main_form_id
+                AND sf.deleted_at = '0000-00-00 00:00:00'
+                AND sf.fvf_main_form_status = 0
+                AND FIND_IN_SET({$user_id}, sf.assigned_users) != 0
+            INNER JOIN form_via_form_ifblock_status sts
+                ON sts.audit_id = a.fvf_main_audit_id
+                AND sts.form_id = sf.fvf_main_form_id
+                AND sts.is_terminate = 0
+                AND sts.is_auditable = 1
+            WHERE a.module_id = {$module_id}
+                AND a.is_secondary_audit = 0
+                AND a.deleted_at = '0000-00-00 00:00:00'
+                AND a.nc_id IS NULL
+                AND a.is_draft_save = 0
+                AND (
+                    sf.is_approval_required = 0
+                    OR (sf.is_approval_required = 1 AND a.approve_status = 1)
+                )
+                AND (
+                    (sts.ifblock_users IS NOT NULL AND sts.ifblock_users LIKE '%{$user_like}%')
+                    OR sts.ifblock_users IS NULL
+                )
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_audits sa
+                    WHERE sa.linked_mainaudit_id = a.fvf_main_audit_id
+                        AND sa.fvf_main_form_id = sf.fvf_main_form_id
+                        AND sa.deleted_at = '0000-00-00 00:00:00'
+                    LIMIT 1
+                )
+        ";
 
-        //@kiran@18032024#ifblockapproval - Approval required main-form - Added condition for sf.is_approval_required and approval_status
-        $this->db->group_start();
-        $this->db->where('sf.is_approval_required', 0);
-        $this->db->or_group_start();
-        $this->db->where('sf.is_approval_required', 1);
-        $this->db->where('a.approve_status', 1);
-        $this->db->group_end();
-        $this->db->group_end();
-        //End@kiran@#ifblockapproval
-
-        $res = $this->db->get();
-        if (!$res->num_rows() > 0) {
-            return 0;
-        }
-        return $res->row()->total;
+        $row = $this->db->query($sql)->row();
+        return $row ? (int) $row->total : 0;
     }
     //End@kiran
 

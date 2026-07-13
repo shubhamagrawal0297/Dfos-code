@@ -137,7 +137,15 @@ class FormViaFormGuiController extends CI_Controller
             $data['edit_data'] = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
             $data['edit_sub_form'] = $this->Sitefunction->fetchData("form_via_form_sub_forms", array("fvf_main_form_id" => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'));
             $data['fvf_main_form_id'] = $fvf_main_form_id;
-            $data['node_connectors'] = $this->Sitefunction->fetchData("form_via_form_node_connector", array("fvf_main_form_id" => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'));
+            //@mitesh@25052026#FlowyChanges
+            $data['node_connectors'] = $this->db
+                ->select('*')
+                ->from('form_via_form_node_connector')
+                ->where('fvf_main_form_id', $fvf_main_form_id)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->order_by('fvf_node_connector_id', 'ASC')
+                ->get()->result();
+            //end@mitesh@25052026#FlowyChanges
         }
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $userList = $this->User->getUserlistResponsiblity($array_arg);
@@ -202,7 +210,15 @@ class FormViaFormGuiController extends CI_Controller
             $data['module_id'] = $data['edit_data']->module_id;
 
             $data['edit_sub_form'] = $this->Sitefunction->fetchData("form_via_form_sub_forms", array("fvf_main_form_id" => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_sub_form_id,fvf_sub_form_name,assigned_users,approver_users,control_number_subform,user_node,approver_node,approver_group,user_group,sub_node_no");
-            $data['node_connectors'] = $this->Sitefunction->fetchData("form_via_form_node_connector", array("fvf_main_form_id" => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'));
+            //@mitesh@25052026#FlowyChanges
+            $data['node_connectors'] = $this->db
+                ->select('*')
+                ->from('form_via_form_node_connector')
+                ->where('fvf_main_form_id', $fvf_main_form_id)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->order_by('fvf_node_connector_id', 'ASC')
+                ->get()->result();
+            //end@mitesh@25052026#FlowyChanges
         }
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $user_list = $this->User->getUserlistResponsiblity($array_arg);
@@ -691,12 +707,15 @@ class FormViaFormGuiController extends CI_Controller
             }
 
             //$final_connector = array_diff($_POST['connector'], $removeNode);
-            $final_connector = $_POST['connector'];
+            //@mitesh@25052026#FlowyChanges
+            $final_connector = array_filter(is_array($_POST['connector']) ? $_POST['connector'] : []);
+            $final_connector = $this->_sortConnectorsTopologically($final_connector, isset($_POST['node']) ? $_POST['node'] : array());
+            //end@mitesh@25052026#FlowyChanges
             //echo "<pre>";
             // print_r($final_connector);
             // print_r($_POST);
             // die;
-            foreach (array_filter(is_array($final_connector)?$final_connector:[]) as $ckey => $cval) {
+            foreach ($final_connector as $ckey => $cval) {
                 $list = explode('_', $cval);
                 $nodeID = $list[1];
                 $outputNodeID = $list[0];
@@ -871,6 +890,26 @@ class FormViaFormGuiController extends CI_Controller
                         $insert_data['created_at'] = CURRENT_DATETIME;
 
                         //@kiran@05032026#multiplenodesecondaryform - Validate is form already exists form same node2 connector 
+                        //@mitesh@25052026#FlowyChanges
+                        $secondaryFormId = null;
+                        if (!empty($_POST['secondary_form_typeid'][$nodeID])) {
+                            $secondaryFormId = (int) $_POST['secondary_form_typeid'][$nodeID];
+                        }
+                        if (!$secondaryFormId) {
+                            $this->db->select('typeID');
+                            $this->db->from('form_via_form_node_connector');
+                            $this->db->where('fvf_main_form_id', $inserted_id);
+                            $this->db->where('node2', $nodeID);
+                            $this->db->where('nodeName', 'secondary_form');
+                            $this->db->where('typeID >', 0);
+                            $this->db->order_by('fvf_node_connector_id', 'DESC');
+                            $this->db->limit(1);
+                            $existingNode2Connector = $this->db->get()->row();
+                            if ($existingNode2Connector && $existingNode2Connector->typeID) {
+                                $secondaryFormId = $existingNode2Connector->typeID;
+                            }
+                        }
+                        if (!$secondaryFormId) {
                         $this->db->select('node1,node2,fvf_node_connector_id,nodeName,typeID');
                         $this->db->group_start();
                         $this->db->where('node2',$nodeID);
@@ -888,6 +927,8 @@ class FormViaFormGuiController extends CI_Controller
                         }else{
                             $secondaryFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
                         }
+                        }
+                        //end@mitesh@25052026#FlowyChanges
                         //end@kiran@05032026
 
                         //create a duplicate entry of main form with relevant changes of secondary form. 
@@ -954,6 +995,23 @@ class FormViaFormGuiController extends CI_Controller
                         //condition with fvf_main_form_id and nodeName and node2 get typeID
                         $getLeftSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $outputNodeID, "nodeName" => "secondary_form"));
                         $leftSecondaryFormID = $getLeftSecondaryFormIDConnector->typeID ?? null;
+
+                        //@mitesh@25052026#FlowyChanges
+                        if (!$leftSecondaryFormID && isset($_POST['secondary_form_name'][$outputNodeID])) {
+                            $secNameFallback = str_replace(array("'", '"'), ' ', $_POST['secondary_form_name'][$outputNodeID]);
+                            $fallbackForm = $this->Sitefunction->fetchDataSingleRow(
+                                "form_via_form_main_forms",
+                                array(
+                                    "fvf_main_form_name" => $secNameFallback,
+                                    "company_id"         => $this->company_id,
+                                    "linked_main_form"   => $inserted_id,
+                                    "deleted_at"         => "0000-00-00 00:00:00"
+                                )
+                            );
+                            $leftSecondaryFormID = $fallbackForm->fvf_main_form_id ?? null;
+                        }
+                        //end@mitesh@25052026#FlowyChanges
+
                         $leftNodeId = $leftSecondaryFormID;
                         $leftNodeType = 'secondary_form';
                     }else if ($_POST['node'][$outputNodeID] == 'information_form') {
@@ -1023,6 +1081,23 @@ class FormViaFormGuiController extends CI_Controller
                         //condition with fvf_main_form_id and nodeName and node2 get typeID
                         $getLeftSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $outputNodeID, "nodeName" => "secondary_form"));
                         $leftSecondaryFormID = $getLeftSecondaryFormIDConnector->typeID ?? null;
+
+                        //@mitesh@25052026#FlowyChanges
+                        if (!$leftSecondaryFormID && isset($_POST['secondary_form_name'][$outputNodeID])) {
+                            $secNameFallback = str_replace(array("'", '"'), ' ', $_POST['secondary_form_name'][$outputNodeID]);
+                            $fallbackForm = $this->Sitefunction->fetchDataSingleRow(
+                                "form_via_form_main_forms",
+                                array(
+                                    "fvf_main_form_name" => $secNameFallback,
+                                    "company_id"         => $this->company_id,
+                                    "linked_main_form"   => $inserted_id,
+                                    "deleted_at"         => "0000-00-00 00:00:00"
+                                )
+                            );
+                            $leftSecondaryFormID = $fallbackForm->fvf_main_form_id ?? null;
+                        }
+                        //end@mitesh@25052026#FlowyChanges
+
                         $leftNodeId = $leftSecondaryFormID;
                         $leftNodeType = 'secondary_form';
                         
@@ -1343,6 +1418,32 @@ class FormViaFormGuiController extends CI_Controller
                 }
             }
 
+            //@mitesh@25052026#FlowyChanges
+            // Remove stale connectors that are no longer part of the committed flow
+            if (isset($_POST['connector']) && is_array($_POST['connector'])) {
+                $postedConnectorPairs = array();
+                foreach (array_filter($_POST['connector']) as $postedConnector) {
+                    $postedParts = explode('_', $postedConnector);
+                    if (count($postedParts) >= 2) {
+                        $postedConnectorPairs[] = $postedParts[0] . '_' . $postedParts[1];
+                    }
+                }
+                if ($postedConnectorPairs) {
+                    $existingConnectors = $this->Sitefunction->fetchData(
+                        "form_via_form_node_connector",
+                        array("fvf_main_form_id" => $inserted_id, "deleted_at" => "0000-00-00 00:00:00")
+                    );
+                    foreach ($existingConnectors as $existingConn) {
+                        $existingPair = $existingConn->node1 . '_' . $existingConn->node2;
+                        if (!in_array($existingPair, $postedConnectorPairs, true)) {
+                            $this->db->where('fvf_node_connector_id', $existingConn->fvf_node_connector_id);
+                            $this->db->delete('form_via_form_node_connector');
+                        }
+                    }
+                }
+            }
+            //end@mitesh@25052026#FlowyChanges
+
             //UPDATE secondary form user and approver
             if (isset($_POST['secondary_form_name']) && $_POST['secondary_form_name']) {
                 foreach ($_POST['secondary_form_name'] as $seckey => $secvalue) {
@@ -1356,8 +1457,24 @@ class FormViaFormGuiController extends CI_Controller
                     //end@kiran
                     
                     ///
-                    $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
+                    //@mitesh@25052026#FlowyChanges
+                    $this->db->select('typeID');
+                    $this->db->from('form_via_form_node_connector');
+                    $this->db->where('fvf_main_form_id', $inserted_id);
+                    $this->db->where('node2', $seckey);
+                    $this->db->where('nodeName', 'secondary_form');
+                    $this->db->where('typeID >', 0);
+                    $this->db->order_by('fvf_node_connector_id', 'DESC');
+                    $this->db->limit(1);
+                    $getSecondaryFormIDConnector = $this->db->get()->row();
                     $secondaryFormID = $getSecondaryFormIDConnector->typeID ?? null;
+                    if (!$secondaryFormID && !empty($_POST['secondary_form_typeid'][$seckey])) {
+                        $secondaryFormID = (int) $_POST['secondary_form_typeid'][$seckey];
+                    }
+                    if (!$secondaryFormID || !$secvalue) {
+                        continue;
+                    }
+                    //end@mitesh@25052026#FlowyChanges
                     $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $secondaryFormID, array('fvf_main_form_name' => $secvalue));
 
                     if (isset($_POST['selected_approver_id']) && $_POST['selected_approver_id']) {
@@ -1382,7 +1499,9 @@ class FormViaFormGuiController extends CI_Controller
                                     "table_name" => "form_via_form_main_forms",
                                     "table_id" => $secondaryFormID,
                                     "log_type" => "flowy_configuration_update",
-                                    "additional_data" => "Secondary form named " . $getSecondaryFormIDConnector->typeName . " users update, User ids=".$secuvalue,
+                                    //@mitesh@25052026#FlowyChanges
+                                    "additional_data" => "Secondary form named " . $secvalue . " users update, User ids=".$secuvalue,
+                                    //end@mitesh@25052026#FlowyChanges
                                     "existing_entry" => null
                                 ];
                                 $this->ActivityLogModel->log_activity($logData);
@@ -1412,7 +1531,16 @@ class FormViaFormGuiController extends CI_Controller
             //@kiran@23052024#informationForm - UPDATE Information form user and approver
             if (isset($_POST['information_form_name']) && $_POST['information_form_name']) {
                 foreach ($_POST['information_form_name'] as $seckey => $secvalue) {
-                    $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
+                    //@mitesh@25052026#FlowyChanges
+                    $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow(
+                        "form_via_form_node_connector",
+                        array(
+                            "fvf_main_form_id" => $inserted_id,
+                            "node2"            => $seckey,
+                            "nodeName"         => "information_form"
+                        )
+                    );
+                    //end@mitesh@25052026#FlowyChanges
                     $informationFormID = $getSecondaryFormIDConnector->typeID ?? null;
                     //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
                     $secvalue = str_replace(array("'", '"'), ' ', $secvalue);
@@ -1432,6 +1560,58 @@ class FormViaFormGuiController extends CI_Controller
                 }
             }
             //end@kiran@23052024
+
+            //@mitesh@25052026#FlowyChanges
+            // ── SECOND PASS: Fix any connector rows where left_node_id is still NULL ──
+            $nullLeftConnectors = $this->db
+                ->select('*')
+                ->from('form_via_form_node_connector')
+                ->where('fvf_main_form_id', $inserted_id)
+                ->where('left_node_id IS NULL OR left_node_id = 0', null, false)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get()->result();
+
+            foreach ($nullLeftConnectors as $nlc) {
+                $outputNodeID2 = $nlc->node1;
+                $nodeType2 = isset($_POST['node'][$outputNodeID2]) ? $_POST['node'][$outputNodeID2] : null;
+                if (!$nodeType2) continue;
+
+                $leftNodeId2   = null;
+                $leftNodeType2 = null;
+
+                if ($nodeType2 == 'main_form') {
+                    $leftNodeId2   = $inserted_id;
+                    $leftNodeType2 = 'main_form';
+                } elseif ($nodeType2 == 'secondary_form') {
+                    $parentConn = $this->Sitefunction->fetchDataSingleRow(
+                        "form_via_form_node_connector",
+                        array("fvf_main_form_id" => $inserted_id, "node2" => $outputNodeID2, "nodeName" => "secondary_form")
+                    );
+                    $leftNodeId2   = $parentConn->typeID ?? null;
+                    $leftNodeType2 = 'secondary_form';
+                } elseif ($nodeType2 == 'sub_form') {
+                    $parentSubForm = $this->Sitefunction->fetchDataSingleRow(
+                        "form_via_form_sub_forms",
+                        array("fvf_main_form_id" => $inserted_id, "sub_node_no" => $outputNodeID2)
+                    );
+                    $leftNodeId2   = $parentSubForm->fvf_sub_form_id ?? null;
+                    $leftNodeType2 = 'sub_form';
+                }
+
+                if ($leftNodeId2) {
+                    $this->db->where('fvf_node_connector_id', $nlc->fvf_node_connector_id);
+                    $this->db->update('form_via_form_node_connector', array(
+                        'left_node_id'   => $leftNodeId2,
+                        'left_node_type' => $leftNodeType2
+                    ));
+                }
+            }
+            // ── END SECOND PASS ──
+
+            // ── RESEQUENCE secondary forms in topological order ──
+            $this->_resequenceSecondaryForms($inserted_id);
+            // ── END RESEQUENCE ──
+            //end@mitesh@25052026#FlowyChanges
 
             //echo '<pre>';print_r($_POST);die();
             //MainForm Check
@@ -1578,6 +1758,12 @@ class FormViaFormGuiController extends CI_Controller
             }
             //End@kiran@01072024#botApiImplementation
 
+            //@mitesh@25052026#FlowyChanges
+            // Soft-delete secondary forms removed from the flow; keep only forms in this commit
+            $activeSecondaryFormIds = $this->_getActiveSecondaryFormIdsFromCommit($inserted_id);
+            $this->_softDeleteOrphanedSecondaryForms($inserted_id, $activeSecondaryFormIds);
+            //end@mitesh@25052026#FlowyChanges
+
             //Subform Process
             /*$subFormData = $this->Sitefunction->fetchData("form_via_form_node_connector",array("fvf_main_form_id"=>$inserted_id, "nodeName"=>"sub_form"));
             if($subFormData){
@@ -1639,6 +1825,9 @@ class FormViaFormGuiController extends CI_Controller
         $node1 = $this->input->post('node1');
         $node2 = $this->input->post('node2');
         $fvf_main_form_id = $this->input->post('fvf_main_form_id');
+        //@mitesh@25052026#FlowyChanges
+        $disconnect_only = $this->input->post('disconnect_only');
+        //end@mitesh@25052026#FlowyChanges
 
         //echo 'nodel '.$node1.' ,node2: '.$node2;die();
         $connectorData = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array('fvf_main_form_id' => $fvf_main_form_id, 'node1' => $node1, 'node2' => $node2));
@@ -1698,118 +1887,11 @@ class FormViaFormGuiController extends CI_Controller
             }
             //remove secodary form from main form table
             //soft delete relationship entries from table on secondary form deletion
-            if ($connectorData->nodeName == 'secondary_form' && $connectorData->typeID) {
-                $secForm = $connectorData->typeID;
-                $deleteUp = array("deleted_at" => CURRENT_DATETIME);
-                $delete_time = CURRENT_DATETIME;
-                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $secForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_sub_forms", "fvf_main_form_id", $secForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_main_form_id", $secForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_form_id", $secForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_schedules", "fvf_main_form_id", $secForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $secForm, $deleteUp);
-                $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $secForm, $deleteUp);
-
-                //@mitesh@22012026#ScheduleJobWorker
-                $this->Sitefunction->addQueueForDeleteSchedule($secForm,'fvf_main_form_id');
-                //end@mitesh@22012026#ScheduleJobWorker
-
-                //@mitesh@16122025#ProcessQueueForFvfCombined
-                $this->Sitefunction->addQueueForDeleteCompany($secForm,'main_form_id');
-                //end@mitesh@16122025#ProcessQueueForFvfCombined
-
-                //@kiran@16072024 - BUG - In flowy workflow 2 secondary form coming in pop up
-                //Node1 : Leftside Node & Node2 : Rightside Node
-                $secondaryNodeID = $connectorData->node2;
-                $this->db->query("DELETE FROM form_via_form_node_connector WHERE (node1 = {$secondaryNodeID}) AND fvf_main_form_id = {$connectorData->fvf_main_form_id}");
-                //End@kiran@16072024
-
-                //add by vipin
-                $this->db->query("UPDATE form_via_form_sub_fields fsf 
-                    JOIN form_via_form_sub_forms AS sf ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                    SET fsf.deleted_at='" . $delete_time . "' 
-                    WHERE fvf_main_form_id =" . $secForm);
-
-                // $this->db->query("UPDATE form_via_form_sub_field_options fsfo
-                //     JOIN form_via_form_sub_fields fsf 
-                //     ON fsfo.fvf_sub_field_id = fsf.fvf_sub_field_id
-                //     JOIN form_via_form_sub_forms AS sf 
-                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                //     SET fsfo.deleted_at='".$delete_time."'
-                //     WHERE fvf_main_form_id =".$id);
-
-
-                // $this->db->query("UPDATE form_via_form_sub_fields_opt_questions fsoq
-                //     JOIN form_via_form_sub_fields fsf 
-                //     ON fsoq.question_id = fsf.fvf_sub_field_id
-                //     JOIN form_via_form_sub_forms AS sf 
-                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                //     SET fsoq.deleted_at='" . $delete_time . "'
-                //     WHERE fvf_main_form_id =" . $secForm);
-
-
-                // $this->db->query("UPDATE form_via_form_sub_fields_opt_question_options sfoqo
-                //     JOIN form_via_form_sub_fields_opt_questions fsoq
-                //     ON sfoqo.opt_question_id = fsoq.opt_question_id
-                //     JOIN form_via_form_sub_fields fsf 
-                //     ON fsoq.question_id = fsf.fvf_sub_field_id
-                //     JOIN form_via_form_sub_forms AS sf 
-                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                //     SET sfoqo.deleted_at='" . $delete_time . "'
-                //     WHERE fvf_main_form_id =" . $secForm);
-
-
-                $this->db->query("UPDATE form_via_form_main_field_options mfo
-                    JOIN form_via_form_main_fields mf
-                    ON mfo.fvf_main_field_id = mf.fvf_main_field_id
-                    SET mfo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
-
-
-
-                // $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
-                //     JOIN form_via_form_main_fields fmf 
-                //     ON fmoq.question_id = fmf.fvf_main_field_id
-                //     SET fmoq.deleted_at='" . $delete_time . "'
-                //     WHERE fvf_main_form_id =" . $secForm);
-
-
-                // $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
-                //     JOIN form_via_form_main_fields_opt_questions fmoq
-                //     ON mfoqo.opt_question_id = fmoq.opt_question_id
-                //     JOIN form_via_form_main_fields fmf 
-                //     SET mfoqo.deleted_at='" . $delete_time . "'
-                //     WHERE fvf_main_form_id =" . $secForm);
-
-
-                $this->db->query("UPDATE form_via_form_sub_audits fsa
-                    JOIN form_via_form_sub_forms fsf
-                    ON fsa.fvf_sub_form_id = fsf.fvf_sub_form_id
-                    SET fsa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
-
-                $this->db->query("UPDATE form_via_form_sub_audit_answers fsa
-                    JOIN form_via_form_sub_forms fsf
-                    ON fsa.fvf_sub_form_id = fsf.fvf_sub_form_id
-                    SET fsa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
-
-
-                // $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
-                //     JOIN  form_via_form_main_audit_answers maa
-                //     ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
-                //     SET moqa.deleted_at='" . $delete_time . "'
-                //     WHERE fvf_main_form_id =" . $secForm);
-
-
-                // $this->db->query("UPDATE form_via_form_sub_opt_quest_audits soqa
-                //     JOIN  form_via_form_sub_audit_answers saa
-                //     ON soqa.fvf_sub_ans_id = saa.fvf_sub_ans_id
-                //     JOIN form_via_form_sub_forms sf
-                //     ON saa.fvf_sub_form_id = sf.fvf_sub_form_id
-                //     SET soqa.deleted_at='" . $delete_time . "'
-                //     WHERE fvf_main_form_id =" . $secForm);
+            //@mitesh@25052026#FlowyChanges
+            if ($connectorData->nodeName == 'secondary_form' && $connectorData->typeID && !$disconnect_only) {
+                $this->_softDeleteSecondaryFormData($connectorData->typeID, $connectorData->fvf_main_form_id, $connectorData->node2);
             }
+            //end@mitesh@25052026#FlowyChanges
 
             //@kiran@15092023 - Action-node-remove
             if ($connectorData->nodeName == 'action' && $connectorData->left_node_id) {
@@ -2416,4 +2498,283 @@ class FormViaFormGuiController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $id, $statusData);
         }
     }
+
+    //@mitesh@25052026#FlowyChanges
+    /**
+     * Sort connector pairs topologically so parent nodes are always processed
+     * before their children. This ensures left_node_id lookups always find
+     * the parent's DB row already inserted.
+     */
+    private function _sortConnectorsTopologically($connectors, $nodeTypes)
+    {
+        $children = array();
+        foreach ($connectors as $cval) {
+            $parts = explode('_', $cval);
+            if (count($parts) < 2) continue;
+            $n1 = $parts[0];
+            $n2 = $parts[1];
+            if (!isset($children[$n1])) {
+                $children[$n1] = array();
+            }
+            $children[$n1][] = $n2;
+        }
+
+        $allNodes = array();
+        foreach ($connectors as $cval) {
+            $parts = explode('_', $cval);
+            if (count($parts) < 2) continue;
+            $allNodes[] = $parts[0];
+            $allNodes[] = $parts[1];
+        }
+        $allNodes = array_unique($allNodes);
+
+        $inDegree = array_fill_keys($allNodes, 0);
+        foreach ($connectors as $cval) {
+            $parts = explode('_', $cval);
+            if (count($parts) < 2) continue;
+            $inDegree[$parts[1]] = ($inDegree[$parts[1]] ?? 0) + 1;
+        }
+
+        $queue = array();
+        foreach ($allNodes as $node) {
+            if (($inDegree[$node] ?? 0) === 0) {
+                $queue[] = $node;
+            }
+        }
+
+        $sortedNodes = array();
+        while (!empty($queue)) {
+            $node = array_shift($queue);
+            $sortedNodes[] = $node;
+            if (isset($children[$node])) {
+                foreach ($children[$node] as $child) {
+                    $inDegree[$child]--;
+                    if ($inDegree[$child] === 0) {
+                        $queue[] = $child;
+                    }
+                }
+            }
+        }
+
+        $nodeOrder = array_flip($sortedNodes);
+
+        usort($connectors, function ($a, $b) use ($nodeOrder) {
+            $aParts = explode('_', $a);
+            $bParts = explode('_', $b);
+            $aPos = isset($nodeOrder[$aParts[0]]) ? $nodeOrder[$aParts[0]] : 9999;
+            $bPos = isset($nodeOrder[$bParts[0]]) ? $nodeOrder[$bParts[0]] : 9999;
+            if ($aPos == $bPos) {
+                return 0;
+            }
+            return ($aPos < $bPos) ? -1 : 1;
+        });
+
+        return $connectors;
+    }
+
+    /**
+     * Walk the node connector chain for a workflow and resequence
+     * secondary forms (fvf_main_forms with linked_main_form = $mainFormId)
+     * in their topological order (form_sequence: SF1=1, SF2=2, ...).
+     */
+    private function _resequenceSecondaryForms($mainFormId)
+    {
+        if (!$this->db->field_exists('form_sequence', 'form_via_form_main_forms')) {
+            return;
+        }
+
+        $connectors = $this->Sitefunction->fetchData(
+            "form_via_form_node_connector",
+            array("fvf_main_form_id" => $mainFormId, "deleted_at" => "0000-00-00 00:00:00")
+        );
+
+        if (!$connectors) return;
+
+        $children = array();
+        $nodeNames = array();
+        $typeIDs   = array();
+        foreach ($connectors as $conn) {
+            if (!isset($children[$conn->node1])) {
+                $children[$conn->node1] = array();
+            }
+            $children[$conn->node1][] = $conn->node2;
+            $nodeNames[$conn->node2]  = $conn->nodeName;
+            $typeIDs[$conn->node2]    = $conn->typeID;
+        }
+
+        $allNode2 = array();
+        foreach ($connectors as $conn) {
+            $allNode2[] = $conn->node2;
+        }
+        $root = null;
+        foreach ($connectors as $conn) {
+            if (!in_array($conn->node1, $allNode2)) {
+                $root = $conn->node1;
+                break;
+            }
+        }
+        if (!$root) return;
+
+        $seq = 1;
+        $queue = array($root);
+        $visited = array();
+        while (!empty($queue)) {
+            $node = array_shift($queue);
+            if (in_array($node, $visited)) continue;
+            $visited[] = $node;
+
+            if (isset($nodeNames[$node]) && $nodeNames[$node] === 'secondary_form' && !empty($typeIDs[$node])) {
+                $this->Sitefunction->updateData(
+                    "form_via_form_main_forms",
+                    "fvf_main_form_id",
+                    $typeIDs[$node],
+                    array("form_sequence" => $seq)
+                );
+                $seq++;
+            }
+
+            if (isset($children[$node])) {
+                foreach ($children[$node] as $child) {
+                    if (!in_array($child, $visited)) {
+                        $queue[] = $child;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Collect secondary form DB ids present in the current commit POST data.
+     */
+    private function _getActiveSecondaryFormIdsFromCommit($mainFormId)
+    {
+        $activeIds = array();
+        if (empty($_POST['secondary_form_name']) || !is_array($_POST['secondary_form_name'])) {
+            return $activeIds;
+        }
+
+        foreach (array_keys($_POST['secondary_form_name']) as $secNodeId) {
+            if (($_POST['node'][$secNodeId] ?? '') !== 'secondary_form') {
+                continue;
+            }
+
+            $formId = !empty($_POST['secondary_form_typeid'][$secNodeId])
+                ? (int) $_POST['secondary_form_typeid'][$secNodeId]
+                : null;
+
+            if (!$formId) {
+                $row = $this->db->select('typeID')
+                    ->from('form_via_form_node_connector')
+                    ->where('fvf_main_form_id', $mainFormId)
+                    ->where('node2', $secNodeId)
+                    ->where('nodeName', 'secondary_form')
+                    ->where('typeID >', 0)
+                    ->order_by('fvf_node_connector_id', 'DESC')
+                    ->limit(1)
+                    ->get()->row();
+                $formId = $row->typeID ?? null;
+            }
+
+            if ($formId) {
+                $activeIds[] = (int) $formId;
+            }
+        }
+
+        return array_values(array_unique($activeIds));
+    }
+
+    /**
+     * Soft-delete secondary forms linked to a main workflow that are no longer in the flow.
+     */
+    private function _softDeleteOrphanedSecondaryForms($mainFormId, array $activeSecondaryFormIds)
+    {
+        $this->db->select('fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('linked_main_form', $mainFormId);
+        $this->db->where('is_secondary', 1);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if ($activeSecondaryFormIds) {
+            $this->db->where_not_in('fvf_main_form_id', $activeSecondaryFormIds);
+        }
+        $orphanedForms = $this->db->get()->result();
+
+        foreach ($orphanedForms as $orphanedForm) {
+            $this->_softDeleteSecondaryFormData($orphanedForm->fvf_main_form_id, $mainFormId);
+        }
+    }
+
+    /**
+     * Soft-delete a secondary form and its related records.
+     */
+    private function _softDeleteSecondaryFormData($secFormId, $mainFormId = null, $secondaryNodeId = null)
+    {
+        if (!$secFormId) {
+            return;
+        }
+
+        $deleteUp = array("deleted_at" => CURRENT_DATETIME);
+        $delete_time = CURRENT_DATETIME;
+
+        $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $secFormId, $deleteUp);
+        $this->Sitefunction->updateData("form_via_form_sub_forms", "fvf_main_form_id", $secFormId, $deleteUp);
+        $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_main_form_id", $secFormId, $deleteUp);
+        $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_form_id", $secFormId, $deleteUp);
+        $this->Sitefunction->updateData("form_via_form_schedules", "fvf_main_form_id", $secFormId, $deleteUp);
+        $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_form_id", $secFormId, $deleteUp);
+        $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_form_id", $secFormId, $deleteUp);
+
+        $this->Sitefunction->addQueueForDeleteSchedule($secFormId, 'fvf_main_form_id');
+        $this->Sitefunction->addQueueForDeleteCompany($secFormId, 'main_form_id');
+
+        if ($mainFormId) {
+            $nodeIds = array();
+            if ($secondaryNodeId) {
+                $nodeIds[] = (int) $secondaryNodeId;
+            }
+
+            $connectorNodes = $this->db->select('node2')
+                ->from('form_via_form_node_connector')
+                ->where('fvf_main_form_id', $mainFormId)
+                ->where('nodeName', 'secondary_form')
+                ->where('typeID', $secFormId)
+                ->get()->result();
+            foreach ($connectorNodes as $connectorNode) {
+                $nodeIds[] = (int) $connectorNode->node2;
+            }
+            $nodeIds = array_values(array_unique(array_filter($nodeIds)));
+
+            foreach ($nodeIds as $nodeId) {
+                $this->db->query("DELETE FROM form_via_form_node_connector WHERE node1 = {$nodeId} AND fvf_main_form_id = {$mainFormId}");
+            }
+
+            $this->db->where('fvf_main_form_id', $mainFormId);
+            $this->db->where('nodeName', 'secondary_form');
+            $this->db->where('typeID', $secFormId);
+            $this->db->delete('form_via_form_node_connector');
+        }
+
+        $this->db->query("UPDATE form_via_form_sub_fields fsf 
+            JOIN form_via_form_sub_forms AS sf ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
+            SET fsf.deleted_at='" . $delete_time . "' 
+            WHERE fvf_main_form_id =" . $secFormId);
+
+        $this->db->query("UPDATE form_via_form_main_field_options mfo
+            JOIN form_via_form_main_fields mf
+            ON mfo.fvf_main_field_id = mf.fvf_main_field_id
+            SET mfo.deleted_at='" . $delete_time . "'
+            WHERE fvf_main_form_id =" . $secFormId);
+
+        $this->db->query("UPDATE form_via_form_sub_audits fsa
+            JOIN form_via_form_sub_forms fsf
+            ON fsa.fvf_sub_form_id = fsf.fvf_sub_form_id
+            SET fsa.deleted_at='" . $delete_time . "'
+            WHERE fvf_main_form_id =" . $secFormId);
+
+        $this->db->query("UPDATE form_via_form_sub_audit_answers fsa
+            JOIN form_via_form_sub_forms fsf
+            ON fsa.fvf_sub_form_id = fsf.fvf_sub_form_id
+            SET fsa.deleted_at='" . $delete_time . "'
+            WHERE fvf_main_form_id =" . $secFormId);
+    }
+    //end@mitesh@25052026#FlowyChanges
 }

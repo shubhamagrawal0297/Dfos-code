@@ -367,10 +367,14 @@ class FormViaFormGuiNewController extends CI_Controller
             $this->db->where("linked_main_form", $fvfMainFormId);
             $this->db->where("deleted_at", "0000-00-00 00:00:00");
             $this->db->where("is_secondary", 1);
+            //@mitesh@25052026#FlowyChanges
+            $this->db->order_by("form_sequence", "ASC");
+            //end@mitesh@25052026#FlowyChanges
             $this->db->select("fvf_main_form_id, fvf_main_form_name, fvf_main_form_status");
             $result = $this->db->get("form_via_form_main_forms");
             return $result->num_rows();
         } else {
+            //@mitesh@25052026#FlowyChanges
             return $this->Sitefunction->fetchData(
                 "form_via_form_main_forms",
                 [
@@ -378,8 +382,9 @@ class FormViaFormGuiNewController extends CI_Controller
                     "is_secondary" => 1,
                     "deleted_at" => "0000-00-00 00:00:00"
                 ],
-                "fvf_main_form_id, fvf_main_form_name, fvf_main_form_status,assigned_users,approver_users,created_at"
+                "fvf_main_form_id, fvf_main_form_name, fvf_main_form_status,assigned_users,approver_users,created_at,form_sequence","form_sequence","ASC"
             );
+            //end@mitesh@25052026#FlowyChanges
         }
     }
 

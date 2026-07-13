@@ -72,13 +72,510 @@
        
         //Rules for editor -- defined by Mitesh
         var editorRules = <?=json_encode($editorRules)?>;
-        
+        //@mitesh@25052026#FlowyChanges
+        var suppressConnectionRemovedDialog = false;
+        var isSecondaryFormConnectionDialogOpen = false;
+        var pendingSecondaryFormConnection = null;
+        var secondaryFormConnectionDialogTimer = null;
+
+        function getSwalDialogDefaults() {
+            return {
+                allowOutsideClick: false,
+                allowEscapeKey: false
+            };
+        }
+
+        function getSelectedNodeId() {
+            if (editor.node_selected && editor.node_selected.id) {
+                return editor.node_selected.id.replace('node-', '');
+            }
+            return null;
+        }
+
+        function findInboundConnection(nodeId) {
+            var moduleData = editor.drawflow.drawflow[editor.module].data;
+            for (var sourceNodeId in moduleData) {
+                if (!moduleData.hasOwnProperty(sourceNodeId)) continue;
+                var node = moduleData[sourceNodeId];
+                if (!node.outputs) continue;
+
+                for (var outputClass in node.outputs) {
+                    if (!node.outputs.hasOwnProperty(outputClass)) continue;
+                    var connections = node.outputs[outputClass].connections || [];
+                    for (var i = 0; i < connections.length; i++) {
+                        if (String(connections[i].node) === String(nodeId)) {
+                            return {
+                                output_id: sourceNodeId,
+                                input_id: nodeId,
+                                output_class: outputClass,
+                                input_class: connections[i].output || 'input_1'
+                            };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        function isOutboundFromSecondaryForm(connection) {
+            return getNodeClassName(connection.output_id) === 'secondary_form';
+        }
+
+        function isSecondaryFormConnectionTarget(connection) {
+            var inputNodeDetails = editor.getNodeFromId(connection.input_id);
+            if (!inputNodeDetails) {
+                return false;
+            }
+            var inputNodeName = inputNodeDetails.data && inputNodeDetails.data['name']
+                ? inputNodeDetails.data['name']
+                : inputNodeDetails.name;
+            return inputNodeName === 'Secondary Form' || inputNodeName === 'secondary_form';
+        }
+
+        function getSelectedConnectionDetails() {
+            if (!editor.connection_selected || !editor.connection_selected.classList) {
+                return null;
+            }
+
+            var classes = Array.from(editor.connection_selected.classList);
+            var output_id = null;
+            var input_id = null;
+            var extraClasses = [];
+
+            classes.forEach(function(cls) {
+                if (cls.indexOf('node_out_node-') === 0) {
+                    output_id = cls.slice(14);
+                } else if (cls.indexOf('node_in_node-') === 0) {
+                    input_id = cls.slice(13);
+                } else if (cls !== 'connection') {
+                    extraClasses.push(cls);
+                }
+            });
+
+            if (!output_id || !input_id) {
+                return null;
+            }
+
+            return {
+                output_id: output_id,
+                input_id: input_id,
+                output_class: extraClasses[0] || 'output_1',
+                input_class: extraClasses[1] || 'input_1'
+            };
+        }
+
+        function showSecondaryFormDeleteOptions(connection, connectionAlreadyRemoved) {
+            if (canInsertSecondaryFormBetween(connection.output_id, connection.input_id)) {
+                showSecondaryFormConnectionOptions(connection, connectionAlreadyRemoved);
+            } else {
+                confirmRemoveSecondaryForm(connection, connectionAlreadyRemoved);
+            }
+        }
+
+        // FIXED: suppress the connectionRemoved dialog for programmatic removals
+        // (rule violations, cleanup) — the dialog must only show for user-initiated deletions
         function removeConnection(editorData,connectionData)
         {
+            suppressConnectionRemovedDialog = true;
             editorData.removeSingleConnection(connectionData.output_id,connectionData.input_id,connectionData.output_class,connectionData.input_class);
+            suppressConnectionRemovedDialog = false;
+        }
+
+        function getNodeClassName(nodeId) {
+            var nodeEl = $("#node-" + nodeId);
+            if (!nodeEl.length) return '';
+            return nodeEl.attr('class').split(' ')[1] || '';
+        }
+
+        function canInsertSecondaryFormBetween(outputId, inputId) {
+            var outputClass = getNodeClassName(outputId);
+            var inputClass = getNodeClassName(inputId);
+            return (outputClass === 'main_form' || outputClass === 'secondary_form') && inputClass === 'secondary_form';
+        }
+
+        function restoreConnection(connection) {
+            editor.addConnection(
+                connection.output_id,
+                connection.input_id,
+                connection.output_class,
+                connection.input_class
+            );
+            var connectorVal = connection.output_id + '_' + connection.input_id;
+            if ($('#createFlow').find('[name="connector[]"][value="'+connectorVal+'"]').length === 0) {
+                $('#createFlow').append('<input type="hidden" name="connector[]" value="'+connectorVal+'" />');
+            }
+        }
+
+        function applySecondaryFormNodeUI(nodeId, formName, formId) {
+            if (!nodeId || !formName) return;
+            var $node = $('#node-' + nodeId);
+            if (!$node.length) return;
+
+            if (formId) {
+                $node.attr('data-secondary-form-id', formId);
+            }
+            $node.attr('data-title', formName);
+            $node.find('.title-box > span').first().text(formName);
+            if ($node.find('.title-box > span color').length === 0) {
+                $node.find('.title-box > span').first().append('<color class="greenColor"></color>');
+            } else {
+                $node.find('color').removeClass('grayColor').addClass('greenColor');
+            }
+
+            if ($('#createFlow').find('[name="secondary_form_name['+nodeId+']"]').length === 0) {
+                $('form#createFlow').append('<input type="hidden" name="secondary_form_name['+nodeId+']" id="secondary_form_name_'+nodeId+'" value="">');
+            }
+            $('#createFlow').find('[name="secondary_form_name['+nodeId+']"]').val(formName).attr('value', formName);
+            $node.find('.secondary_form_model').find('[name="secondary_form_name[]"]').val(formName);
+
+            if (formId) {
+                if ($('#createFlow').find('[name="secondary_form_typeid['+nodeId+']"]').length === 0) {
+                    $('form#createFlow').append('<input type="hidden" name="secondary_form_typeid['+nodeId+']" value="'+formId+'">');
+                } else {
+                    $('#createFlow').find('[name="secondary_form_typeid['+nodeId+']"]').val(formId);
+                }
+
+                var questionBtnClass = 'secondaryformid' + formId;
+                if ($node.find('.' + questionBtnClass).length === 0) {
+                    var questionAddHTML = '<a href="'+site_url+'admin/formviaform/main/field/sections/'+formId+'" class="btn btn-success '+questionBtnClass+'" title="Add Question" style="margin-top: 15px;">Add Secondary Form Questions</a>';
+                    $node.find('.model-body').append(questionAddHTML);
+                }
+            }
+        }
+
+        function createSecondaryFormNode(pos_x, pos_y) {
+            var secFormCnt = $('[name="secondary_form_name[]"]').length;
+            var secFormMV = $("#secondary_model").clone();
+            secFormMV.find(':text').attr('id', 'secondary_form_name'+secFormCnt);
+            secFormMV.find(':text').attr('data-value', secFormCnt);
+            var secHtml = secFormMV.wrap("<div />").html();
+            var secondary_form = '<div>\
+                        <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/image_used/registration-form.png" width="35px">\
+                            <div class="secondary_form_model modal" id="model_secondary_form_'+secFormCnt+'" data-rel="'+secFormCnt+'" >'+secHtml+'</div>\
+                        <span class="" data-rel='+secFormCnt+'>Secondary Form <color class="grayColor"></color></span>\
+                        </div>\
+                    </div>\
+                    ';
+            var newNodeId = editor.addNode('secondary_form', 1, 1, pos_x, pos_y, 'secondary_form', {'name':'Secondary Form'}, secondary_form);
+            nodeNumber = newNodeId;
+            return newNodeId;
+        }
+
+        function insertSecondaryFormBetween(connection) {
+            var outputNode = editor.getNodeFromId(connection.output_id);
+            var inputNode = editor.getNodeFromId(connection.input_id);
+            if (!outputNode || !inputNode) return;
+
+            var pos_x = (parseFloat(outputNode.pos_x) + parseFloat(inputNode.pos_x)) / 2;
+            var pos_y = (parseFloat(outputNode.pos_y) + parseFloat(inputNode.pos_y)) / 2;
+            var newNodeId = createSecondaryFormNode(pos_x, pos_y);
+
+            var outputClass = connection.output_class || 'output_1';
+            var inputClass = connection.input_class || 'input_1';
+
+            editor.addConnection(connection.output_id, newNodeId, outputClass, 'input_1');
+            editor.addConnection(newNodeId, connection.input_id, 'output_1', inputClass);
+
+            var existingSfNodeId = connection.input_id;
+            var existingSfName = $('#createFlow').find('[name="secondary_form_name['+existingSfNodeId+']"]').val()
+                || $('#node-'+existingSfNodeId).attr('data-title')
+                || $('#node-'+existingSfNodeId).find('.secondary_form_model [name="secondary_form_name[]"]').val();
+            var existingSfFormId = $('#node-'+existingSfNodeId).attr('data-secondary-form-id') || '';
+            if (existingSfName) {
+                applySecondaryFormNodeUI(existingSfNodeId, existingSfName, existingSfFormId);
+            }
+
+            setTimeout(function() {
+                $('#node-'+newNodeId).find('.secondary_form_model').show();
+            }, 150);
+        }
+
+        function removeConnectionOnly(output_id, input_id) {
+            var fvfMainFormId = '<?= !empty($fvf_main_form_id) ? $fvf_main_form_id : '' ?>';
+            if (!fvfMainFormId) return;
+
+            var csrf_token = $('[name="csrf_token"]').val();
+            $.ajax({
+                type : 'post',
+                url  : '<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainRemoveNode',
+                data : {
+                    node1: output_id,
+                    node2: input_id,
+                    fvf_main_form_id: fvfMainFormId,
+                    disconnect_only: 1,
+                    csrf_token: csrf_token
+                }
+            });
+        }
+
+        function removeConnectorHiddenInputsForNode(nodeId) {
+            $('form#createFlow').find('[name="connector[]"]').filter(function() {
+                var parts = $(this).val().split('_');
+                return parts[0] == nodeId || parts[1] == nodeId;
+            }).remove();
+        }
+
+        function removeSecondaryFormHiddenInputsForNode(nodeId) {
+            removeConnectorHiddenInputsForNode(nodeId);
+            $('form#createFlow').find('[name="secondary_form['+nodeId+'][]"]').remove();
+            $('form#createFlow').find('[name="secondary_form_name['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="secondary_form_typeid['+nodeId+']"]').remove();
+        }
+
+        function getOutboundConnections(nodeId) {
+            var outbound = [];
+            var nodeData = editor.getNodeFromId(nodeId);
+            if (!nodeData || !nodeData.outputs) {
+                return outbound;
+            }
+
+            Object.keys(nodeData.outputs).forEach(function(outputClass) {
+                var output = nodeData.outputs[outputClass];
+                if (!output.connections || !output.connections.length) {
+                    return;
+                }
+                output.connections.forEach(function(conn) {
+                    outbound.push({
+                        output_id: nodeId,
+                        input_id: conn.node,
+                        output_class: outputClass,
+                        input_class: conn.output || 'input_1'
+                    });
+                });
+            });
+
+            return outbound;
+        }
+
+        function confirmRemoveSecondaryForm(connection, connectionAlreadyRemoved) {
+            isSecondaryFormConnectionDialogOpen = true;
+            Swal.fire(Object.assign({
+                title: 'Remove Secondary Form?',
+                html: 'This will delete the Secondary Form, all its questions, and remove it from the workflow.<br><br>You can reconnect the remaining nodes afterward.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, remove it',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#d33',
+                onClose: function() {
+                    isSecondaryFormConnectionDialogOpen = false;
+                }
+            }, getSwalDialogDefaults())).then(function(result) {
+                isSecondaryFormConnectionDialogOpen = false;
+                if (result.value) {
+                    if (!connectionAlreadyRemoved) {
+                        suppressConnectionRemovedDialog = true;
+                        editor.removeSingleConnection(
+                            connection.output_id,
+                            connection.input_id,
+                            connection.output_class,
+                            connection.input_class
+                        );
+                        $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
+                        suppressConnectionRemovedDialog = false;
+                    }
+                    removeSecondaryFormCompletely(connection);
+                } else if (connectionAlreadyRemoved) {
+                    restoreConnection(connection);
+                }
+            });
+        }
+
+        /**
+         * Confirms removing just the connection wire between two nodes.
+         * Both nodes remain on the canvas — only the link is removed.
+         * Used when the user deletes the connector line on the canvas.
+         */
+        function confirmRemoveConnectionOnly(connection, connectionAlreadyRemoved) {
+            isSecondaryFormConnectionDialogOpen = true;
+            Swal.fire(Object.assign({
+                title: 'Remove Connection?',
+                html: 'This will disconnect the two nodes. Both nodes will remain on the canvas and can be reconnected.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, remove it',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#d33',
+                onClose: function() {
+                    isSecondaryFormConnectionDialogOpen = false;
+                }
+            }, getSwalDialogDefaults())).then(function(result) {
+                isSecondaryFormConnectionDialogOpen = false;
+                if (result.value) {
+                    if (!connectionAlreadyRemoved) {
+                        suppressConnectionRemovedDialog = true;
+                        editor.removeSingleConnection(
+                            connection.output_id,
+                            connection.input_id,
+                            connection.output_class,
+                            connection.input_class
+                        );
+                        $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
+                        suppressConnectionRemovedDialog = false;
+                    }
+                    // Just disconnect from DB — do NOT delete either node
+                    removeConnectionOnly(connection.output_id, connection.input_id);
+                } else if (connectionAlreadyRemoved) {
+                    restoreConnection(connection);
+                }
+            });
+        }
+
+        function openSecondaryFormConnectionOptionsDialog(connection, connectionAlreadyRemoved) {
+            if (isSecondaryFormConnectionDialogOpen) {
+                return;
+            }
+            isSecondaryFormConnectionDialogOpen = true;
+
+            Swal.fire(Object.assign({
+                title: 'Connection Options',
+                width: 680,
+                customClass: {
+                    popup: 'swal-connection-options-popup'
+                },
+                html: '<div class="swal-connection-options-text">' +
+                      'Choose what to do with this Secondary Form connection:<br><br>' +
+                      '<b>Insert Secondary Form</b> — add a new form between these nodes (existing form is kept).<br>' +
+                      '<b>Remove Secondary Form</b> — delete this Secondary Form and all its questions.' +
+                      '</div>' +
+                      '<div class="swal-connection-options">' +
+                      '<button type="button" class="sf-opt-btn sf-opt-btn-insert" id="sf-opt-insert">Insert Secondary Form</button>' +
+                      '<button type="button" class="sf-opt-btn sf-opt-btn-remove" id="sf-opt-remove">Remove Secondary Form</button>' +
+                      '<button type="button" class="sf-opt-btn sf-opt-btn-cancel" id="sf-opt-cancel">Cancel</button>' +
+                      '</div>',
+                showConfirmButton: false,
+                showCancelButton: false,
+                onOpen: function() {
+                    document.getElementById('sf-opt-insert').onclick = function() {
+                        Swal.close();
+                        if (!connectionAlreadyRemoved) {
+                            suppressConnectionRemovedDialog = true;
+                            editor.removeSingleConnection(
+                                connection.output_id,
+                                connection.input_id,
+                                connection.output_class,
+                                connection.input_class
+                            );
+                            $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
+                            suppressConnectionRemovedDialog = false;
+                        }
+                        insertSecondaryFormBetween(connection);
+                        removeConnectionOnly(connection.output_id, connection.input_id);
+                    };
+                    document.getElementById('sf-opt-remove').onclick = function() {
+                        Swal.close();
+                        setTimeout(function() {
+                            confirmRemoveSecondaryForm(connection, connectionAlreadyRemoved);
+                        }, 100);
+                    };
+                    document.getElementById('sf-opt-cancel').onclick = function() {
+                        Swal.close();
+                        if (connectionAlreadyRemoved) {
+                            restoreConnection(connection);
+                        }
+                    };
+                },
+                onClose: function() {
+                    isSecondaryFormConnectionDialogOpen = false;
+                }
+            }, getSwalDialogDefaults()));
+        }
+
+        function showSecondaryFormConnectionOptions(connection, connectionAlreadyRemoved) {
+            pendingSecondaryFormConnection = {
+                connection: connection,
+                connectionAlreadyRemoved: connectionAlreadyRemoved !== false
+            };
+            clearTimeout(secondaryFormConnectionDialogTimer);
+            secondaryFormConnectionDialogTimer = setTimeout(function() {
+                var pending = pendingSecondaryFormConnection;
+                pendingSecondaryFormConnection = null;
+                if (!pending) return;
+                openSecondaryFormConnectionOptionsDialog(
+                    pending.connection,
+                    pending.connectionAlreadyRemoved
+                );
+            }, 150);
+        }
+
+        function bindSecondaryFormNodeDeleteHandler() {
+            var drawflowEl = document.getElementById('drawflow');
+            if (!drawflowEl || drawflowEl.getAttribute('data-sf-delete-bound') === '1') {
+                return;
+            }
+            drawflowEl.setAttribute('data-sf-delete-bound', '1');
+
+            function handleSecondaryFormDelete(e) {
+                var deleteEl = e.target.closest ? e.target.closest('.drawflow-delete') : null;
+                if (!deleteEl) {
+                    return;
+                }
+
+                // Connection-line delete (cross on connector, not inside a node box)
+                if (!deleteEl.closest('.drawflow-node')) {
+                    if (!editor.connection_selected) {
+                        return;
+                    }
+
+                    var selectedConnection = getSelectedConnectionDetails();
+                    if (!selectedConnection || !isSecondaryFormConnectionTarget(selectedConnection)) {
+                        return;
+                    }
+
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    // On connection-line delete always just "remove connection", never show insert dialog
+                    confirmRemoveConnectionOnly(selectedConnection, false);
+                    return;
+                }
+
+                // Node delete (cross on a node)
+                var selectedNodeId = getSelectedNodeId();
+                if (!selectedNodeId) {
+                    return;
+                }
+
+                var selectedNodeClass = getNodeClassName(selectedNodeId);
+
+                // Only intercept delete for secondary_form nodes themselves.
+                // For all other node types (if_block, etc.) let Drawflow handle deletion normally.
+                if (selectedNodeClass !== 'secondary_form') {
+                    return; // Let default Drawflow delete proceed — no dialog needed
+                }
+
+                var inboundConn = findInboundConnection(selectedNodeId);
+                if (!inboundConn) {
+                    return; // No inbound connection, let default proceed
+                }
+
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                // For secondary_form node deletion: ask to confirm deleting the form and all its data
+                confirmRemoveSecondaryForm(inboundConn, false);
+            }
+
+            // Drawflow deletes on mousedown/touchstart, not click — must intercept before that handler runs.
+            drawflowEl.addEventListener('mousedown', handleSecondaryFormDelete, true);
+            drawflowEl.addEventListener('touchstart', handleSecondaryFormDelete, { capture: true, passive: false });
+        }
+
+        function removeSecondaryFormCompletely(connection) {
+            var secondaryNodeId = connection.input_id;
+            var outboundConnections = getOutboundConnections(secondaryNodeId);
+
+            removeSecondaryFormHiddenInputsForNode(secondaryNodeId);
+            removeNode(connection.output_id, connection.input_id);
+
+            outboundConnections.forEach(function(outConn) {
+                removeConnectionOnly(outConn.output_id, outConn.input_id);
+            });
+
+            suppressConnectionRemovedDialog = true;
+            editor.removeNodeId('node-' + secondaryNodeId);
+            suppressConnectionRemovedDialog = false;
         }
 
         editor.start();
+        bindSecondaryFormNodeDeleteHandler();
+        //end@mitesh@25052026#FlowyChanges
 
         // Events!
         editor.on('nodeCreated', function(id) {
@@ -278,6 +775,9 @@
             $('form#createFlow').find('[name="control_number_subform['+id+']"]').remove();
             $('form#createFlow').find('[name="secondary_form['+id+'][]"]').remove();
             $('form#createFlow').find('[name="secondary_form_name['+id+']"]').remove();
+            //@mitesh@25052026#FlowyChanges
+            $('form#createFlow').find('[name="secondary_form_typeid['+id+']"]').remove();
+            //end@mitesh@25052026#FlowyChanges
 
             //@kiran@23052024#informationForm
             $('form#createFlow').find('[name="information_form['+id+'][]"]').remove();
@@ -414,8 +914,12 @@
                 $("#node-"+connection.input_id +" .modal-title").text(nodeTitle);
             }
 
-            var appendHTML = '<input type="hidden" name="connector[]" value="'+connection.output_id+'_'+connection.input_id+'" />';
-            $('#createFlow').append(appendHTML);
+            //@mitesh@25052026#FlowyChanges
+            var connectorVal = connection.output_id + '_' + connection.input_id;
+            if ($('#createFlow').find('[name="connector[]"][value="'+connectorVal+'"]').length === 0) {
+                $('#createFlow').append('<input type="hidden" name="connector[]" value="'+connectorVal+'" />');
+            }
+            //end@mitesh@25052026#FlowyChanges
 
             if(output_class == 'sub_form'){
                 var subFormIndex = $('#node-'+connection.output_id).find('[name="sub_form_name[]"]').attr('data-value');
@@ -453,8 +957,24 @@
         })
 
         editor.on('connectionRemoved', function(connection) { 
+            //@mitesh@25052026#FlowyChanges
+            if (suppressConnectionRemovedDialog) {
+                return;
+            }
+
+            $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
+
+            if (isOutboundFromSecondaryForm(connection) && !isSecondaryFormConnectionTarget(connection)) {
+                return;
+            }
+
+            if (isSecondaryFormConnectionDialogOpen || pendingSecondaryFormConnection) {
+                return;
+            }
+
             // console.log('Connection removed');
             let inputNodeDetails = editor.getNodeFromId(connection.input_id);
+            if (!inputNodeDetails) return;
             let inputNodeName = (inputNodeDetails.data['name']?inputNodeDetails.data['name']:inputNodeDetails.name);
             
             //@kiran@05022026 - hide delete or remove node from flolwy
@@ -472,58 +992,38 @@
             }*/ //Delete option enabled for flowy
             //end@kiran
 
-            $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
             console.log(inputNodeName);
 
             if(inputNodeName == 'Secondary Form' || inputNodeName == 'secondary_form')
             {
-                Swal.fire({
-                title: 'Are you sure you want to delete this connection? After delete all secondary form questions and its details will be deleted',
-                // icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'No, cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        removeNode(connection.output_id, connection.input_id);
-                    }
-                    else
-                    {
-                        window.location.reload();//reloaded the page in case of cancel the button becase it removes the node from flowy but not from database so if we reload the page the data will be shown as same as before
-                        editor.addConnection(
-                            connection.output_id,
-                            connection.input_id,
-                            connection.output_class,
-                            connection.input_class
-                        );
-                    }
-                });
+                // When a connection line is removed, always just confirm disconnecting.
+                // Never show "Insert Secondary Form" on a connection removal — insert is
+                // only offered when the user actively draws a NEW connection onto an existing SF node.
+                confirmRemoveConnectionOnly(connection, true);
             }
             else
             {
+                if (isSecondaryFormConnectionDialogOpen || pendingSecondaryFormConnection) {
+                    return;
+                }
                 //removeNode(connection.output_id, connection.input_id);//@kiran@12062025 - line commented to avoid removing node from flowy
                 //@kiran@12062025 - Added confirmation before removing connection
-                Swal.fire({
+                Swal.fire(Object.assign({
                     title: 'Are you sure you want to delete this connection?',
                     showCancelButton: true,
                     confirmButtonText: 'Yes, delete it!',
                     cancelButtonText: 'No, cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                }, getSwalDialogDefaults())).then((result) => {
+                    if (result.value) {
                         removeNode(connection.output_id, connection.input_id);
                     }
                     else
                     {
-                        window.location.reload();//reloaded the page in case of cancel the button becase it removes the node from flowy but not from database so if we reload the page the data will be shown as same as before
-                        editor.addConnection(
-                            connection.output_id,
-                            connection.input_id,
-                            connection.output_class,
-                            connection.input_class
-                        );
+                        restoreConnection(connection);
                     }
                 });
             }
+            //end@mitesh@25052026#FlowyChanges
         })
  
         editor.on('nodeMoved', function(id) {
