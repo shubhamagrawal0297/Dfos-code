@@ -1779,16 +1779,17 @@
             $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
             $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
             $columnMap = [
-                'Production_date',
-                'cus_shift',
-                'section',
-                'line_name',
-                'model',
-                'loss_start_time',
-                'loss_end_time',
-                'total_loss_time'
+                0 => 'loss_start_time', // Sr No (ordering disabled) → match DB query default
+                1 => 'Production_date',
+                2 => 'cus_shift',
+                3 => 'section',
+                4 => 'line_name',
+                5 => 'model',
+                6 => 'loss_start_time',
+                7 => 'loss_end_time',
+                8 => 'total_loss_time'
             ];
-            $orderColumn = $columnMap[$orderColumnIndex] ?? 'Production_date';
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
 
             $arg_total = [
                 'fromdate' => $fromdate,
