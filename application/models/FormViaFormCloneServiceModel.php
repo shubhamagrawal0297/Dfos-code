@@ -81,6 +81,7 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
 
         $this->cloneExternalFormQuestions($formData->fvf_main_form_id, $mainFormID);
+        $this->updateMainFormQuestionReferences($formData->fvf_main_form_id, $mainFormID);
         $this->remapQuestionReferences();
         $this->remapOptionReferences($moduleID);
 
@@ -371,15 +372,14 @@ class FormViaFormCloneServiceModel extends CI_Model
             }
         }
 
-        $this->updateMainFormQuestionReferences($formData->fvf_main_form_id, $new_form_id);
-
         return true;
     }
 
     /**
-     * Remap form-level question references to cloned question / opt-question IDs.
+     * Remap main-form checksheet references after all forms (main + secondary + information) are cloned.
+     * fvf_form_main_question may contain fvf_main_field_id from main and secondary forms.
      */
-    private function updateMainFormQuestionReferences($oldFormId, $newFormId)
+    private function updateMainFormQuestionReferences($oldMainFormId, $newMainFormId)
     {
         if (empty($this->questionIdMap) && empty($this->optQuestionIdMap)) {
             return;
@@ -392,7 +392,7 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         $sourceForm = $this->db->select($selectFields)
             ->from('form_via_form_main_forms')
-            ->where('fvf_main_form_id', (int) $oldFormId)
+            ->where('fvf_main_form_id', (int) $oldMainFormId)
             ->get()
             ->row();
 
@@ -440,7 +440,7 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
 
         if (!empty($updates)) {
-            $this->db->where('fvf_main_form_id', (int) $newFormId)->update('form_via_form_main_forms', $updates);
+            $this->db->where('fvf_main_form_id', (int) $newMainFormId)->update('form_via_form_main_forms', $updates);
         }
     }
 
