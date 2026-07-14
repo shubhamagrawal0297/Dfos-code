@@ -388,6 +388,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                     if ($should_show_section_name):
                                     ?>
                                         <div class="section-name">
+                                            <div class="section-name__content">
                                             <label class="form-label">
                                                 <strong>
                                                     <?php if ($value_sec->section_image): ?>
@@ -408,6 +409,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                                     <?php endif; ?>
                                                 </strong>
                                             </label>
+                                            </div>
                                             <?php
                                                 // @mitesh@02032026#SectionWiseNA
                                                 if($value_sec->is_section_na == 1)

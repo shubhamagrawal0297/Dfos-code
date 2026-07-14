@@ -93,6 +93,7 @@
         box-shadow: 0px 0px 3px 2px #00000026;
         padding-bottom: 10px;
         margin-bottom: 10px;
+        border-radius: 10px;
     }
 
     .sectionQuestions {
@@ -106,16 +107,32 @@
         color: #FFFFFF;
         background: rgb(56 97 176);
         margin-bottom: 10px;
-        padding: 5px;
-        padding-top: 8px;
+        padding: 8px 10px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        border-radius: 7px;
+    }
+
+    .section-name__content {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .section-name .form-label {
+        margin-bottom: 0;
+        width: 100%;
     }
 
     /* //@mitesh@07072026#sub_sectionCloneStrip - Clone blue strip: flex layout for main-section pill + sub-section label */
     .section-name .form-label strong {
         display: inline-flex;
-        align-items: center;
+        align-items: flex-start;
         flex-wrap: wrap;
         gap: 8px;
+        width: 100%;
+        word-break: break-word;
     }
 
     /* //@mitesh@07072026#sub_sectionCloneStrip - White pill badge for parent main section name on clone/closure screen */
@@ -383,24 +400,75 @@
     /* //@mitesh@08072026#sub_sectionTitleParent - Parent section name (left) and Total Score (right) on one row */
     .audit-title-score-row {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         text-align: left;
-        margin-top: 0.5rem;
+        margin-top: 1rem !important;
         margin-bottom: 0.25rem;
     }
     .audit-title-score-row__left {
         min-width: 0;
         flex: 1 1 auto;
+        max-width: calc(100% - 160px);
     }
     .audit-title-score-row__right {
         flex: 0 0 auto;
         margin-left: auto;
         text-align: right;
+        white-space: nowrap;
     }
-    .audit-parent-section-title,
+    .audit-parent-section-title {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        max-width: 100%;
+        font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1.35;
+        color: #1E3A8A;
+        padding: 8px 12px;
+        border-radius: 7px;
+        border: 1px solid #BFDBFE;
+        background: #EFF6FF;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .audit-parent-section-title__text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    .audit-parent-section-title.is-collapsed .audit-parent-section-title__text {
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+    }
+    .audit-parent-section-title.is-expanded .audit-parent-section-title__text {
+        -webkit-line-clamp: unset;
+        line-clamp: unset;
+        display: block;
+    }
+    .audit-parent-section-title__toggle {
+        border: 0;
+        background: transparent;
+        color: #1D4ED8;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 0;
+        line-height: 1.2;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+    .audit-parent-section-title__toggle:hover,
+    .audit-parent-section-title__toggle:focus {
+        color: #1E40AF;
+        outline: none;
+    }
     .audit-total-score-label {
         display: inline-flex;
         align-items: center;
@@ -410,29 +478,45 @@
         font-weight: 600;
         letter-spacing: 0.01em;
         line-height: 1.3;
-        color: #334155;
+        color: #475569;
         word-break: break-word;
         padding: 9px 12px;
         border-radius: 7px;
-        border: 1px solid #CBD5E1;
+        border: 1px solid #E2E8F0;
         background: #F8FAFC;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-    .audit-parent-section-title {
-        color: #1E3A8A;
-        border-color: #BFDBFE;
-        background: #EFF6FF;
-    }
-    .audit-total-score-label {
-        color: #475569;
-        border-color: #E2E8F0;
-        background: #F8FAFC;
         font-variant-numeric: tabular-nums;
     }
     .audit-total-score-label #totalscorevalue {
         color: #0F172A;
         font-weight: 700;
         margin-left: 2px;
+    }
+
+    @media (max-width: 767px) {
+        .audit-title-score-row {
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+        .audit-title-score-row__left {
+            max-width: 100%;
+            flex: 1 1 100%;
+        }
+        .audit-title-score-row__right {
+            flex: 1 1 100%;
+            margin-left: 0;
+            text-align: left;
+        }
+        .audit-total-score-label {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .section-name {
+            flex-wrap: wrap;
+        }
+        .section_na_btn {
+            margin-left: auto;
+        }
     }
 
     .question_title {
@@ -754,11 +838,14 @@
     }
 
     /* @mitesh@02032026#SectionWiseNA */
+    /* @mitesh@14072026#sectionNaAlign - Keep Mark All NA aligned to top-right when section title wraps */
     .section_na_btn{
-        margin-right: 2px;
+        margin-right: 0;
+        margin-top: 2px;
         height: 26px;
-        float:inline-end;
-
+        flex: 0 0 auto;
+        white-space: nowrap;
+        align-self: flex-start;
     }
 
     /* @mitesh@09032026#CheckboxUiIssueFixing */
