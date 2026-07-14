@@ -1401,7 +1401,7 @@ class Form_audit_model extends CI_Model
             //end
 
             //@mitesh@06072026#sub_section - Default nested keys on every section row (mobile-safe additive fields)
-            $return_array->parent_section_id = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            $return_array->parent_section_id = !empty($section->parent_section_id) ? (string) $section->parent_section_id : '';
             $return_array->is_sub_section = !empty($section->is_sub_section) ? (int) $section->is_sub_section : 0;
             $return_array->has_sub_section = 0;
             $return_array->sub_sections = [];
@@ -1481,7 +1481,7 @@ class Form_audit_model extends CI_Model
             $section->sub_sections = $section->sub_sections ?? [];
             $section->has_sub_section = (int) ($section->has_sub_section ?? 0);
             $section->is_sub_section = (int) ($section->is_sub_section ?? 0);
-            $section->parent_section_id = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            $section->parent_section_id = !empty($section->parent_section_id) ? (string) $section->parent_section_id : '';
             $sectionIndexByKey[$this->auditDetailSectionKey($section)] = $idx;
         }
 
@@ -1538,7 +1538,7 @@ class Form_audit_model extends CI_Model
                     'section_auditor_id' => $firstChild->section_auditor_id ?? null,
                     'linked_mainaudit_id' => $firstChild->linked_mainaudit_id ?? null,
                     'order_sequence' => $parentRow->order_sequence,
-                    'parent_section_id' => 0,
+                    'parent_section_id' => '',
                     'is_sub_section' => 0,
                     'has_sub_section' => 1,
                     'sub_sections' => [],
