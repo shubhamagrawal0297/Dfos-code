@@ -1625,7 +1625,7 @@ Class FormViaFormMainModel extends CI_Model
           CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
           CURLOPT_CUSTOMREQUEST => "GET",
           CURLOPT_POSTFIELDS => "",
-          CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+          // CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
           CURLOPT_HTTPHEADER => array(
             "Content-Type: application/json",
           ),

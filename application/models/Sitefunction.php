@@ -1222,7 +1222,7 @@ class SiteFunction extends CI_Model
         curl_setopt($curl, CURLOPT_HTTPHEADER, $curlHeader);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+        // curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
 
         // EXECUTE:
         $result = curl_exec($curl);
@@ -1319,7 +1319,7 @@ class SiteFunction extends CI_Model
         curl_setopt($curl, CURLOPT_HTTPHEADER, $curlHeader);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+        // curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
 
         // EXECUTE:
         $result = curl_exec($curl);
