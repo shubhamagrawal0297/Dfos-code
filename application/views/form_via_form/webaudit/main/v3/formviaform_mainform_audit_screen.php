@@ -390,23 +390,15 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                         <div class="section-name">
                                             <div class="section-name__content">
                                             <label class="form-label">
-                                                <strong>
+                                                <strong class="section-name__title">
                                                     <?php if ($value_sec->section_image): ?>
-                                                        <a title="Click here to preview" class="image-preview-a" href="javascript:void(0)" onclick="showDetails('<?= $value_sec->section_image ?>')">
+                                                        <a title="Click here to preview" class="image-preview-a section-name__icon-link" href="javascript:void(0)" onclick="showDetails('<?= $value_sec->section_image ?>')">
                                                             <img src="<?= $value_sec->section_image ?>" class="cursor-pointer sectionInfoIcon">
                                                         </a>
                                                     <?php else: ?>
-                                                        <i class="fa fa-circle pl-2"></i>
+                                                        <i class="fa fa-circle section-name__icon-dot" aria-hidden="true"></i>
                                                     <?php endif; ?>
-                                                    <?php
-                                                    //@mitesh@07072026#sub_sectionCloneStrip - Clone/closure: main section pill + sub-section name merged in UI (API sends parent_section_name separately)
-                                                    $showParentSectionStrip = ($is_clone_icon || (!empty($other_data->is_closure_form) && (int) $other_data->is_closure_form === 1)) && !empty($value_sec->parent_section_name);
-                                                    if ($showParentSectionStrip) : ?>
-                                                        <span class="section-name__main-pill"><?= htmlspecialchars($value_sec->parent_section_name, ENT_QUOTES, 'UTF-8'); ?></span>
-                                                        <span class="section-name__sub"><?= htmlspecialchars($value_sec->fvf_section_name, ENT_QUOTES, 'UTF-8'); ?></span>
-                                                    <?php else : ?>
-                                                        <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
-                                                    <?php endif; ?>
+                                                    <span class="section-name__text"><?= $value_sec->fvf_section_name; ?></span>
                                                 </strong>
                                             </label>
                                             </div>

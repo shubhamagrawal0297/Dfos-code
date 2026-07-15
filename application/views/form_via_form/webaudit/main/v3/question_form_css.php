@@ -109,7 +109,7 @@
         margin-bottom: 10px;
         padding: 8px 10px;
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
         gap: 10px;
         border-radius: 7px;
@@ -118,21 +118,66 @@
     .section-name__content {
         min-width: 0;
         flex: 1 1 auto;
+        display: flex;
+        align-items: center;
     }
 
     .section-name .form-label {
         margin-bottom: 0;
         width: 100%;
+        display: flex;
+        align-items: center;
     }
 
     /* //@mitesh@07072026#sub_sectionCloneStrip - Clone blue strip: flex layout for main-section pill + sub-section label */
-    .section-name .form-label strong {
+    .section-name .form-label strong,
+    .section-name .form-label .section-name__title {
         display: inline-flex;
-        align-items: flex-start;
+        align-items: center;
         flex-wrap: wrap;
         gap: 8px;
         width: 100%;
         word-break: break-word;
+        line-height: 1.4;
+    }
+
+    .section-name .section-name__icon-link,
+    .section-name .section-name__icon-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        align-self: center;
+        margin: 0;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .section-name .section-name__icon-link {
+        margin-left: 0 !important;
+    }
+
+    .section-name .section-name__icon-dot {
+        font-size: 8px;
+        width: 10px;
+        min-width: 10px;
+        height: 10px;
+        text-align: center;
+    }
+
+    .section-name .sectionInfoIcon {
+        display: block;
+        width: 16px;
+        height: 16px;
+        object-fit: cover;
+    }
+
+    .section-name .section-name__text {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.4;
+        display: inline-flex;
+        align-items: center;
     }
 
     /* //@mitesh@07072026#sub_sectionCloneStrip - White pill badge for parent main section name on clone/closure screen */
