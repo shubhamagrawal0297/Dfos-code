@@ -43,8 +43,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 <?php if (!$is_open_url) {
                     // Get the previous URL from the cookie
                     if (isset($_GET['backbtn']) && $_GET['backbtn']) {
-                        store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement
-                        $backUrl = base64_decode($_GET['backbtn']);
+                        store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement - sticky origin (intermediate does not overwrite)
+                        $backUrl = base64_decode($_GET['backbtn']); // page-level BACK (e.g. section list) — keep one-level-up behavior //@mitesh@15072026#LongBackUrlManagement
                     } elseif ($storedBackUrl = get_stored_audit_back_url()) { //@mitesh@15072026#LongBackUrlManagement
                         //@mitesh@15072026#LongBackUrlManagement - session fallback when backbtn omitted from URL
                         $backUrl = $storedBackUrl; //@mitesh@15072026#LongBackUrlManagement

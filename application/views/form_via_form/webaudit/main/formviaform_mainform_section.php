@@ -113,8 +113,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 				//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
 				// Get the previous URL from the cookie
 				if (isset($_GET['backbtn']) && $_GET['backbtn']) { #it will set incase of reference_audit (Drilldown feature) //@mitesh@21102024
-					store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement
-					$backUrl = base64_decode($_GET['backbtn']);
+					//@mitesh@15072026#LongBackUrlManagement - section list BACK prefers sticky origin over intermediate/self backbtn
+					$backUrl = resolve_audit_list_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement
 				} elseif ($storedBackUrl = get_stored_audit_back_url()) { //@mitesh@15072026#LongBackUrlManagement
 					//@mitesh@15072026#LongBackUrlManagement - session fallback when backbtn omitted from URL
 					$backUrl = $storedBackUrl; //@mitesh@15072026#LongBackUrlManagement

@@ -1835,7 +1835,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         // echo "<pre>";
         // print_r($api_responsedata);die;
         if ($backbtn && !empty($backUrlFromSession)) { //@mitesh@15072026#LongBackUrlManagement
-            $backUrl = $backUrlFromSession; //@mitesh@15072026#LongBackUrlManagement
+            //@mitesh@15072026#LongBackUrlManagement - if POST backbtn is section/form page, use sticky journey origin (Activity/detail) for redirects
+            $storedOrigin = get_stored_audit_back_url(); //@mitesh@15072026#LongBackUrlManagement
+            if (!empty($storedOrigin) && is_audit_intermediate_back_url($backUrlFromSession) && !is_audit_intermediate_back_url($storedOrigin)) { //@mitesh@15072026#LongBackUrlManagement
+                $backUrl = $storedOrigin; //@mitesh@15072026#LongBackUrlManagement
+            } else {
+                $backUrl = $backUrlFromSession; //@mitesh@15072026#LongBackUrlManagement
+            }
         } else {
             $backUrl = get_audit_previous_url_cookie();
             if (empty($backUrl) && !empty($backUrlFromSession)) { //@mitesh@15072026#LongBackUrlManagement
@@ -1935,9 +1941,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 }
                 //end@mitesh@13022026#KiranRedirectionIssue-end
                 
-                //@mitesh@15072026#LongBackUrlManagement - append backbtn only when short enough; long values stay in session
+                //@mitesh@15072026#LongBackUrlManagement - append sticky origin when short enough; long values stay in session (do not re-append section-page backbtn)
                 $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect; //@mitesh@15072026#LongBackUrlManagement
-                $redirectionUrl = append_audit_backbtn_to_url($redirectionUrl, $backbtn); //@mitesh@15072026#LongBackUrlManagement
+                $originBackbtn = get_stored_audit_backbtn_encoded(); //@mitesh@15072026#LongBackUrlManagement - prefer sticky journey origin over intermediate POST backbtn
+                $redirectionUrl = append_audit_backbtn_to_url($redirectionUrl, $originBackbtn ? $originBackbtn : $backbtn); //@mitesh@15072026#LongBackUrlManagement
                 if($audit_view_type)
                 {
                     $redirectionUrl .= "&view=".$audit_view_type;
