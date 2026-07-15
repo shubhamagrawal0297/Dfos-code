@@ -79,8 +79,12 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 			//End
 
 			if (isset($_GET['backbtn']) && $_GET['backbtn']) {#it will set incase of reference_audit (Drilldown feature) //@mitesh@21102024
+				store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement
 				$url_back = base64_decode($_GET['backbtn']); 
-			} 
+			} elseif ($storedBackUrl = get_stored_audit_back_url()) { //@mitesh@15072026#LongBackUrlManagement
+				//@mitesh@15072026#LongBackUrlManagement - session fallback when backbtn omitted from URL
+				$url_back = $storedBackUrl; //@mitesh@15072026#LongBackUrlManagement
+			}
 
 			if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
 				$url_back = $_GET['backUrl']; 
@@ -153,7 +157,8 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 
 							if($url)
 							{
-								$url.="&backbtn=".base64_encode(current_url().'?'.$_SERVER['QUERY_STRING']);
+								//@mitesh@15072026#LongBackUrlManagement - encode current URL without nested backbtn
+								$url = append_audit_backbtn_to_url($url, build_audit_backbtn_from_current_request()); //@mitesh@15072026#LongBackUrlManagement
 							}
 
 							if(isset($_GET['reference_answer_id']) && $_GET['reference_answer_id'])
