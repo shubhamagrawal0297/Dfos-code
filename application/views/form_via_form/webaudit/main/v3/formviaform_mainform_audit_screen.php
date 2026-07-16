@@ -4003,19 +4003,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     {
         let previewHtml = '';
         const showQuestionFlagCount = <?= $show_question_flag_count ? 'true' : 'false'; ?>;
+        let previewSectionCounter = 0;
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
+            previewSectionCounter++;
             //@mitesh@07072026#sub_sectionCloneStrip - Read full strip text (pill + sub-section) for preview modal after clone UI split
             const sectionName = $(this).find('.section-name').text().replace(/\s+/g, ' ').trim();
             const previewMainSectionName = $.trim($(this).attr('data-preview-main-section-name') || '');
             const previewSubSectionName = $.trim($(this).attr('data-preview-sub-section-name') || sectionName);
             const hasDistinctSubSectionHeader = previewMainSectionName !== '' && previewMainSectionName !== previewSubSectionName;
             const previewHeaderLabelHtml = hasDistinctSubSectionHeader
-                ? `<div class="preview-section-title-group">
-                        <div class="preview-section-title-main">Main Section: ${escapePreviewHtml(previewMainSectionName)}</div>
-                        <div class="preview-section-title-sub">Sub Section: ${escapePreviewHtml(previewSubSectionName)}</div>
+                ? `<div class="audit-main-sub-stack">
+                        <div class="audit-main-section-header">
+                            <span class="audit-main-section-text" title="${escapePreviewHtml(previewMainSectionName)}">${escapePreviewHtml(previewMainSectionName)}</span>
+                        </div>
+                        <div class="audit-sub-section-header">
+                            <span class="audit-sub-section-text" title="${escapePreviewHtml(previewSubSectionName)}">${escapePreviewHtml(previewSubSectionName)}</span>
+                        </div>
                    </div>`
-                : `<strong class="preview-section-title-single">${escapePreviewHtml(sectionName)}</strong>`;
+                : `<div class="audit-main-section-header">
+                        <!-- <span class="audit-section-number-badge">${previewSectionCounter}</span> -->
+                        <!-- <i class="fa fa-folder-open-o"></i> -->
+                        <span class="audit-main-section-text" title="${escapePreviewHtml(sectionName)}">${escapePreviewHtml(sectionName)}</span>
+                   </div>`;
             // @Nilesh@18052026 - Count NA and RNC answers in the section
             const sectionNaCount = getSectionNaCount($(this));
             const sectionRncCount = getSectionRncCount($(this));
@@ -4026,14 +4036,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             // end@Nilesh
             // #d6eded
             previewHtml += `
-                <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
-                    <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
-                        <div class="d-flex align-items-center">
-                            <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-                            ${previewHeaderLabelHtml}
-                        </div>
+                <div class="preview-section-wrapper audit-section-group">
+                    <div class="preview-section-header">
+                        ${previewHeaderLabelHtml}
                     </div>
-                    <div class="preview-section-body p-3 bg-light">
+                    <div class="preview-section-body">
                         ${showQuestionFlagCount ? `
                         <div class="preview-section-counts">
                             ${sectionRncCountMeta.show ? `
@@ -4043,7 +4050,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 </span>
                             ` : ``}
                             ${sectionNaCountMeta.show ? `
-                                <span class="preview-count-badge preview-count-na">
+                                <span class="preview-count-badge preview-count-na audit-na-badge">
                                     <span class="count-label">${sectionNaCountMeta.label}:</span>
                                     <span class="count-value">${sectionNaCount}</span>
                                 </span>
@@ -4059,7 +4066,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         ` : ``}`;
 
                 // 2. Target the actual question rows inside the section
+                let previewQuestionCounter = 0;
                 $(this).find('.sectionQuestions .form-group').each(function() {
+                    previewQuestionCounter++;
                     const labelElement = $(this).find('label').first();
                     const label = labelElement.text().replace('*', '').trim();
                     let value = '';
@@ -4242,11 +4251,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         let background_color = (value && value.trim() !== "") ? "#d6eded" : "#fcfcfc";
                         
                         previewHtml += `
-                            <div class="preview-question-card mb-3 p-3 border rounded bg-white shadow-xs">
+                            <div class="preview-question-card audit-question-card">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="font-weight-bold text-dark">${label}</span>
+                                    <span class="font-weight-bold text-dark audit-question-label"><span class="audit-question-number">${previewQuestionCounter}</span>${label}</span>
                                 </div>
-                                <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:${background_color} !important;">
+                                <div class="p-2 border rounded text-dark bg-white audit-answer-box" style="min-height: 38px; border-color: #ebedf2 !important; background-color:${background_color} !important;">
                                     ${value ? value : '<span class="text-muted"><i>No answer provided</i></span>'}
                                 </div>
                             </div>`;
