@@ -1744,7 +1744,8 @@ if($module_id){
         <?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
 			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
-					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
+					<!-- @Nilesh@16072026 - distinct data model icon (same size as reports) -->
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg" alt="<?= htmlspecialchars($data_model_label_data->label_name); ?>" class="m-menu__link-icon m-menu__link-icon-img">
 					<span class="m-menu__link-text">
 						<?=$data_model_label_data->label_name;?>
 					</span>
