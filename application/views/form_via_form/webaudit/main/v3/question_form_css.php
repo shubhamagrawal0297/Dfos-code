@@ -862,6 +862,40 @@
     .preview-section-header {
         border-radius: 4px 4px 0 0;
     }
+    .preview-section-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        line-height: 1.2;
+    }
+    .preview-section-title-main {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        min-width: min-content;
+        max-width: 100%;
+        padding: 9px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.16);
+        font-size: 0.9em;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 2px;
+        white-space: normal;
+    }
+    .preview-section-title-sub {
+        font-size: 1rem;
+        font-weight: 400;
+        color: #ffffff;
+        margin-top: 2px;
+    }
+    .preview-section-title-single {
+        font-size: 1.05rem;
+        line-height: 1.2;
+        font-weight: 700;
+        color: #ffffff;
+    }
     .shadow-xs {
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }

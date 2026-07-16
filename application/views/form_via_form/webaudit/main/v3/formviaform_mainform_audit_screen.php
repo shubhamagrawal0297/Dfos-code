@@ -372,7 +372,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                 ?>
                                     <!-- Section Div Start -->
                                      <!-- @mitesh@02032026#SectionWiseNA -- Added a class section-<?=$value_sec->fvf_section_id?> below-->
-                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-flag-count-show="<?= $show_question_flag_count ? 1 : 0 ?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-id="<?= htmlspecialchars(isset($value_sec->universal_tag_id) ? trim((string)$value_sec->universal_tag_id) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-name="<?= htmlspecialchars(isset($other_data->fvf_main_question_specification_first) ? trim((string)$other_data->fvf_main_question_specification_first) : '', ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-flag-count-show="<?= $show_question_flag_count ? 1 : 0 ?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-id="<?= htmlspecialchars(isset($value_sec->universal_tag_id) ? trim((string)$value_sec->universal_tag_id) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-name="<?= htmlspecialchars(isset($other_data->fvf_main_question_specification_first) ? trim((string)$other_data->fvf_main_question_specification_first) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-main-section-name="<?= htmlspecialchars(isset($value_sec->parent_section_name) ? trim((string)$value_sec->parent_section_name) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-sub-section-name="<?= htmlspecialchars(isset($value_sec->fvf_section_name) ? trim((string)$value_sec->fvf_section_name) : '', ENT_QUOTES, 'UTF-8') ?>">
                                     <?php
                                 }
                                     ?>
@@ -4007,6 +4007,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $('.section-div').each(function() {
             //@mitesh@07072026#sub_sectionCloneStrip - Read full strip text (pill + sub-section) for preview modal after clone UI split
             const sectionName = $(this).find('.section-name').text().replace(/\s+/g, ' ').trim();
+            const previewMainSectionName = $.trim($(this).attr('data-preview-main-section-name') || '');
+            const previewSubSectionName = $.trim($(this).attr('data-preview-sub-section-name') || sectionName);
+            const hasDistinctSubSectionHeader = previewMainSectionName !== '' && previewMainSectionName !== previewSubSectionName;
+            const previewHeaderLabelHtml = hasDistinctSubSectionHeader
+                ? `<div class="preview-section-title-group">
+                        <div class="preview-section-title-main">Main Section: ${escapePreviewHtml(previewMainSectionName)}</div>
+                        <div class="preview-section-title-sub">Sub Section: ${escapePreviewHtml(previewSubSectionName)}</div>
+                   </div>`
+                : `<strong class="preview-section-title-single">${escapePreviewHtml(sectionName)}</strong>`;
             // @Nilesh@18052026 - Count NA and RNC answers in the section
             const sectionNaCount = getSectionNaCount($(this));
             const sectionRncCount = getSectionRncCount($(this));
@@ -4021,7 +4030,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
                         <div class="d-flex align-items-center">
                             <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-                            <strong style="font-size: 1.1rem;">${sectionName}</strong>
+                            ${previewHeaderLabelHtml}
                         </div>
                     </div>
                     <div class="preview-section-body p-3 bg-light">
@@ -4538,6 +4547,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     {
         return $('<div>').text(value).html();
     }
+
+    //@mitesh@16072026#preview-all-sections-subsection - collect all rendered section ids from current page (normal + sub-sections)
+    function getCurrentPageSectionIds()
+    {
+        var sectionIds = [];
+        $('.section-div').each(function() {
+            var className = $(this).attr('class') || '';
+            var match = className.match(/\bsection-(\d+)\b/);
+            if (match && match[1] && $.inArray(match[1], sectionIds) === -1) {
+                sectionIds.push(match[1]);
+            }
+        });
+
+        return sectionIds;
+    }
 </script>
 <!-- @end@Nilesh -->
 
@@ -4566,10 +4590,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if(response.status){
                     $('#previewContent').html(response.view);
                     let currentSectionId = "<?= $fvf_section_id_audit ?>";
-                    let $existingSection = $(`.preview_section_${currentSectionId}`);
+                    let currentSectionIds = getCurrentPageSectionIds();
+                    let $existingSection = $();
                     let currentSectionPreviewHtml = getPreviewHtml();
                     let isEditAudit = '<?=$is_audit_edit?>';
-                    console.log(`.preview_section_${currentSectionId}`);
+                    if (currentSectionIds.length > 0) {
+                        $.each(currentSectionIds, function(_, sectionId) {
+                            $existingSection = $existingSection.add(`.preview_section_${sectionId}`);
+                        });
+                    } else {
+                        $existingSection = $(`.preview_section_${currentSectionId}`);
+                    }
+
                     if ($existingSection.length) {
                         // Replace first occurrence
                         $existingSection.first().replaceWith(currentSectionPreviewHtml);

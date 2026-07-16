@@ -245,11 +245,23 @@
         $section_rnc_count_label = $show_section_rnc_count && $section_rnc_unique_labels[0] !== '' ? $section_rnc_unique_labels[0] : 'RNC';
         // end@Nilesh
     ?>
+    <?php
+        $preview_main_section_name = isset($section->parent_section_name) ? trim((string)$section->parent_section_name) : '';
+        $preview_sub_section_name = isset($section->fvf_section_name) ? trim((string)$section->fvf_section_name) : '';
+        $has_distinct_sub_section_header = $preview_main_section_name !== '' && $preview_main_section_name !== $preview_sub_section_name;
+    ?>
     <div class="preview_section_<?=$section->fvf_section_id?>">
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header p-2 text-white d-flex align-items-center justify-content-between" style="background-color: #3f6ad8 !important;">
             <div class="d-flex align-items-center">
                 <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-                <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
+                <?php if($has_distinct_sub_section_header) { ?>
+                    <div class="preview-section-title-group">
+                        <div class="preview-section-title-main"><?=htmlspecialchars($preview_main_section_name, ENT_QUOTES, 'UTF-8')?></div>
+                        <div class="preview-section-title-sub"><?=htmlspecialchars($preview_sub_section_name, ENT_QUOTES, 'UTF-8')?></div>
+                    </div>
+                <?php } else { ?>
+                    <strong class="preview-section-title-single"><?=$section->fvf_section_name?></strong>
+                <?php } ?>
             </div>
         </div>
         <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">

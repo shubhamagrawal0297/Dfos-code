@@ -23,11 +23,25 @@
 </div>
 <style>
     #previewModal {
-        z-index: 3000 !important;
+        z-index: 12000 !important;
+        position: fixed !important;
+        inset: 0;
     }
 
     .modal-backdrop.preview-modal-backdrop {
-        z-index: 2990 !important;
+        z-index: 11990 !important;
+    }
+
+    #previewModal .modal-dialog {
+        margin: 90px auto 20px;
+        max-width: min(980px, calc(100vw - 24px));
+    }
+
+    @media (max-width: 767.98px) {
+        #previewModal .modal-dialog {
+            margin: 76px auto 12px;
+            max-width: calc(100vw - 12px);
+        }
     }
 </style>
 <!-- @nilesh@02012025#--preview model -->
