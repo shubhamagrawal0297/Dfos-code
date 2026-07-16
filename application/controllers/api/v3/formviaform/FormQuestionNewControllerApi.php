@@ -278,7 +278,10 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             //@mitesh@07072026#sub_sectionClosureForm - On closure flat page, hide main-section shell rows when child sub-sections are in the same form (questions live on sub-section ids)
-            if ($isClosureForm && (int) ($formData->enable_sub_section ?? 0) === 1) {
+            //@mitesh@16072026#cloneSubSectionSequence - Same grouping for clone flat page so main + its sub-sections stay in sequence
+            $applySubSectionFlatGrouping = ((int) ($formData->enable_sub_section ?? 0) === 1)
+                && ($isClosureForm || (int) $is_clone_icon === 1);
+            if ($applySubSectionFlatGrouping) {
                 $mainSectionIdsWithSubsInResult = [];
                 foreach ($sections as $sectionRow) {
                     if (!empty($sectionRow->parent_section_id)) {
@@ -329,7 +332,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             //end@mitesh@07072026#sub_sectionCloneStrip
 
             //@mitesh@07072026#sub_sectionClosureForm - Sort flat closure list by parent main-section order, then sub-section order
-            if ($isClosureForm && (int) ($formData->enable_sub_section ?? 0) === 1) {
+            //@mitesh@16072026#cloneSubSectionSequence - Apply same hierarchical order on clone so sequence is Main1+subs, Main2+subs, standalone, ...
+            if ($applySubSectionFlatGrouping) {
                 $sections = $this->sortClosureFormSections($sections, $parentSectionOrderMap);
             }
             //end@mitesh@07072026#sub_sectionClosureForm
@@ -1956,6 +1960,7 @@ class FormQuestionNewControllerApi extends REST_Controller
     }
 
     //@mitesh@07072026#sub_sectionClosureForm - Closure flat list: sub-sections follow their parent main-section order, then standalone mains
+    //@mitesh@16072026#cloneSubSectionSequence - Also used for clone flat page (is_clone_icon=1) with enable_sub_section
     private function sortClosureFormSections($sections, $parentSectionOrderMap)
     {
         usort($sections, function ($sectionA, $sectionB) use ($parentSectionOrderMap) {

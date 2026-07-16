@@ -461,6 +461,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
      * Check ifblock status to verify logged in user is authorized to access this secondary form.
      * Redirects to form list with an "Unauthorized Access" message when:
      *  - No auditable ifblock status record is found, or
+     *  - ifblock status is terminated (is_terminate = 1), or
      *  - ifblock_users has a comma separated user id list and the logged in user is not part of it.
      */
     private function checkIfBlockStatusAuthorization($fvf_main_form_id, $linked_mainaudit_id,$is_open_url=false)
@@ -469,8 +470,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             return true;
         }
 
+        //@mitesh@16072026 - Also block terminated secondary forms (is_auditable can still be 1 with is_terminate = 1)
         $ifBlockStatus = $this->db->query(
-            "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1",
+            "SELECT * FROM form_via_form_ifblock_status i WHERE i.form_id = ? AND i.audit_id = ? AND i.is_auditable = 1 AND i.is_terminate = 0",
             array($fvf_main_form_id, $linked_mainaudit_id)
         )->row();
 

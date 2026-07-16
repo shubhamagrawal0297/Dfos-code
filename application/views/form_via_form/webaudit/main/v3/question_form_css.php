@@ -91,6 +91,7 @@
 
     .section-div {
         box-shadow: 0px 0px 3px 2px #00000026;
+        padding-top: 8px;
         padding-bottom: 10px;
         margin-bottom: 10px;
         border-radius: 10px;
@@ -107,34 +108,42 @@
         color: #FFFFFF;
         background: rgb(56 97 176);
         margin-bottom: 10px;
+        margin-left: 8px;
+        margin-right: 8px;
+        margin-top: 0;
         padding: 8px 10px;
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
+        flex-wrap: nowrap;
         gap: 10px;
         border-radius: 7px;
+    }
+
+    /* //@mitesh@16072026#mainSectionTopGap - Main-only section (no parent header above): keep blue bar off the card top edge */
+    .section-div > .section-name:first-child {
+        margin-top: 2px;
     }
 
     .section-name__content {
         min-width: 0;
         flex: 1 1 auto;
         display: flex;
-        align-items: center;
+        align-items: flex-start;
     }
 
     .section-name .form-label {
         margin-bottom: 0;
         width: 100%;
-        display: flex;
-        align-items: center;
+        display: block;
     }
 
-    /* //@mitesh@07072026#sub_sectionCloneStrip - Clone blue strip: flex layout for main-section pill + sub-section label */
+    /* //@mitesh@16072026#sectionNameNaWrap - Icon + text on one row; long text wraps beside image and under NA button */
     .section-name .form-label strong,
     .section-name .form-label .section-name__title {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
+        display: flex;
+        align-items: flex-start;
+        flex-wrap: nowrap;
         gap: 8px;
         width: 100%;
         word-break: break-word;
@@ -147,10 +156,11 @@
         align-items: center;
         justify-content: center;
         flex: 0 0 auto;
-        align-self: center;
+        align-self: flex-start;
         margin: 0;
         padding: 0;
         line-height: 1;
+        margin-top: 3px;
     }
 
     .section-name .section-name__icon-link {
@@ -163,21 +173,26 @@
         min-width: 10px;
         height: 10px;
         text-align: center;
+        margin-top: 5px;
     }
 
     .section-name .sectionInfoIcon {
         display: block;
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
         object-fit: cover;
+        border-radius: 50%;
     }
 
     .section-name .section-name__text {
         flex: 1 1 auto;
         min-width: 0;
+        max-width: 100%;
         line-height: 1.4;
-        display: inline-flex;
-        align-items: center;
+        display: block;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
     }
 
     /* //@mitesh@07072026#sub_sectionCloneStrip - White pill badge for parent main section name on clone/closure screen */
@@ -514,6 +529,19 @@
         color: #1E40AF;
         outline: none;
     }
+
+    /* //@mitesh@16072026#cloneMainSectionHeader - Main section label above each sub-section on clone/closure list */
+    .clone-main-section-header {
+        width: 98.5%;
+        margin: 2px 8px 8px 8px !important;
+    }
+
+    .clone-main-section-header .audit-parent-section-title__text {
+        white-space: normal;
+        display: block;
+        word-break: break-word;
+    }
+
     .audit-total-score-label {
         display: inline-flex;
         align-items: center;
@@ -557,10 +585,11 @@
             justify-content: flex-start;
         }
         .section-name {
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
         .section_na_btn {
-            margin-left: auto;
+            margin-left: 0;
+            flex: 0 0 auto;
         }
     }
 
@@ -1091,9 +1120,10 @@
 
     /* @mitesh@02032026#SectionWiseNA */
     /* @mitesh@14072026#sectionNaAlign - Keep Mark All NA aligned to top-right when section title wraps */
+    /* @mitesh@16072026#sectionNameNaWrap - Pin NA button to top-right while long title wraps beside section image */
     .section_na_btn{
         margin-right: 0;
-        margin-top: 2px;
+        margin-top: 0;
         height: 26px;
         flex: 0 0 auto;
         white-space: nowrap;

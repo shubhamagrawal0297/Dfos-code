@@ -276,8 +276,10 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                         <?php
                         //Setup Infra Questions, Total Score and Min max UI and Questions
                         //@mitesh@08072026#sub_sectionTitleParent - parentSectionTitleName shown left of Total Score inside infra_questions (conditional)
+                        //@mitesh@16072026#cloneMainSectionHeader - On clone/closure, parent name is shown above each sub-section strip instead of a single top title
+                        $cloneOrClosureParentInStrip = !empty($is_clone_icon) || (!empty($other_data->is_closure_form) && (int) $other_data->is_closure_form === 1);
                         $this->load->view('form_via_form/webaudit/main/v3/infra_questions', [
-                            'parentSectionTitleName' => $parentSectionTitleName ?? '',
+                            'parentSectionTitleName' => $cloneOrClosureParentInStrip ? '' : ($parentSectionTitleName ?? ''),
                         ]);
                         ?>
 
@@ -304,6 +306,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                             // Section for loop starts
                             $sectionLoop = 0;
                             $validation_fields = []; #@mitesh@16012025 - #Answer_Formula
+                            //@mitesh@16072026#cloneMainSectionHeader - Clone/closure list: show parent main section above each sub-section blue strip
+                            $isClosureFormView = !empty($other_data->is_closure_form) && (int) $other_data->is_closure_form === 1;
 
                             foreach ($sectionlist as $keyS => $value_sec) {
                                 if ($sectionLoop > 0) {
@@ -386,7 +390,18 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                     $should_show_section_name = 1;
 
                                     if ($should_show_section_name):
+                                        //@mitesh@16072026#cloneMainSectionHeader - On clone/closure, print main section name above every sub-section (top title alone is not enough for later parents)
+                                        $currentParentSectionId = !empty($value_sec->parent_section_id) ? (int) $value_sec->parent_section_id : 0;
+                                        $currentParentSectionName = !empty($value_sec->parent_section_name) ? trim((string) $value_sec->parent_section_name) : '';
+                                        $showCloneMainSectionHeader = ($is_clone_icon || $isClosureFormView)
+                                            && $currentParentSectionId > 0
+                                            && $currentParentSectionName !== '';
                                     ?>
+                                        <?php if ($showCloneMainSectionHeader): ?>
+                                            <div class="audit-parent-section-title clone-main-section-header mb-2" data-clone-main-section-id="<?= (int) $currentParentSectionId; ?>">
+                                                <span class="audit-parent-section-title__text"><?= htmlspecialchars($currentParentSectionName, ENT_QUOTES, 'UTF-8'); ?></span>
+                                            </div>
+                                        <?php endif; ?>
                                         <div class="section-name">
                                             <div class="section-name__content">
                                             <label class="form-label">
