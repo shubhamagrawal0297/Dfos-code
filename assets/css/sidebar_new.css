@@ -77,13 +77,15 @@
 .m-menu__link-icon-img{
     width: 30px; height: 30px;
 }
-/* @Nilesh@16072026 - keep sidebar icons unchanged on hover */
-.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link:hover > .m-menu__link-icon-img,
-.m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link > .m-menu__link-icon-img,
+/* @Nilesh@17072026 - active class is on <a>, not <li> (footer.php); keep filter as CSS fallback */
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link:hover > img.m-menu__link-icon-img,
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link.m-menu__item--active > img.m-menu__link-icon-img,
+.m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link > img.m-menu__link-icon-img,
 .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link:hover > img.m-menu__link-icon,
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link.m-menu__item--active > img.m-menu__link-icon,
 .m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link > img.m-menu__link-icon {
-    filter: none !important;
-    -webkit-filter: none !important;
+    filter: brightness(0) invert(1) !important;
+    -webkit-filter: brightness(0) invert(1) !important;
     opacity: 1 !important;
 }
 /**End**/

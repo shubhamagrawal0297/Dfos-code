@@ -861,8 +861,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 							<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 								<a href="<?= site_url(); ?>admin/alarm/list" class="m-menu__link ">
-									<!-- @Nilesh@16072026 - outline IOT Alarms icon, same size/alignment as other sidebar icons -->
-									<img src="<?= site_url(); ?>assets/image_used/menu/new/iot-alarms.svg?v=4" alt="IOT Alarms" class="m-menu__link-icon m-menu__link-icon-img">
+									<!-- @Nilesh@17072026 - IOT Alarms icon (new → new_white on hover/active) -->
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/iot-alarms.svg?v=5" alt="IOT Alarms" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										IOT Alarms
 									</span>
@@ -2798,8 +2798,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php endif; ?>
 					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/alarm/list" class="m-menu__link ">
-							<!-- @Nilesh@16072026 - outline IOT Alarms icon, same size/alignment as other sidebar icons -->
-							<img src="<?= site_url(); ?>assets/image_used/menu/new/iot-alarms.svg?v=4" alt="IOT Alarms" class="m-menu__link-icon m-menu__link-icon-img">
+							<!-- @Nilesh@17072026 - IOT Alarms icon (new → new_white on hover/active) -->
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/iot-alarms.svg?v=5" alt="IOT Alarms" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								IOT Alarms
 							</span>
@@ -3425,8 +3425,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		<?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
 			<li class="m-menu__item dashboardMenu" aria-haspopup="true"  >
 				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link " title="<?=$data_model_label_data->label_name;?>" >
-					<!-- @Nilesh@16072026 - distinct data model icon (same size as reports) -->
-					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg" alt="<?= htmlspecialchars($data_model_label_data->label_name); ?>" class="m-menu__link-icon m-menu__link-icon-img">
+					<!-- @Nilesh@17072026 - Data Model icon (new → new_white on hover/active) -->
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg?v=2" class="m-menu__link-icon m-menu__link-icon-img" alt="Data Model">
 					<span class="m-menu__link-text">
 						<?=$data_model_label_data->label_name;?>
 					</span>
