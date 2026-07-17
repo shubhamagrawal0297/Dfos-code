@@ -512,6 +512,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         $backbtn = $this->input->get('backbtn');
+        //@mitesh@15072026#LongBackUrlManagement - keep original back URL in session on formfields entry
+        if (!empty($backbtn)) { //@mitesh@15072026#LongBackUrlManagement
+            store_audit_back_url($backbtn); //@mitesh@15072026#LongBackUrlManagement
+        } //@mitesh@15072026#LongBackUrlManagement
         $referenceAnswerId = $this->input->get('reference_answer_id');
         $referenceModuleId = $this->input->get('ref_module_id');
         if ($referenceModuleId && $referenceModuleId != $this->module_id) {
@@ -603,10 +607,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($mainFormlist && $mainFormlist->fvf_main_form_style == 4) //Desktop view check
         {
             if ($referenceModuleId) {
-                redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?reference_answer_id=$referenceAnswerId&ref_module_id=$referenceModuleId&backbtn=$backbtn");
+                //@mitesh@15072026#LongBackUrlManagement
+                $style4Url = "admin/web/formviaform/main/auditformfields/$fvf_main_form_id?reference_answer_id=$referenceAnswerId&ref_module_id=$referenceModuleId"; //@mitesh@15072026#LongBackUrlManagement
+                redirect(append_audit_backbtn_to_url($style4Url, $backbtn)); //@mitesh@15072026#LongBackUrlManagement
             } else if ($mainFormlist->is_schedule_audit_form == 1 || $fvf_schedule_id) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
             {
-                redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
+                //@mitesh@15072026#LongBackUrlManagement
+                $style4Url = "admin/web/formviaform/main/auditformfields/$fvf_main_form_id"; //@mitesh@15072026#LongBackUrlManagement
+                redirect(append_audit_backbtn_to_url($style4Url, $backbtn)); //@mitesh@15072026#LongBackUrlManagement
             }
 
             if($is_open_url)#@mitesh@03042025#Style4OpenURL
@@ -1268,6 +1276,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** Purpose : After submission redirect the user to back page
         */
         $backbtn = $this->input->post("backbtn");
+        //@mitesh@15072026#LongBackUrlManagement - Persist / resolve back URL via session so long base64 values are not re-appended into redirects
+        $resolvedBack = resolve_audit_backbtn($backbtn); //@mitesh@15072026#LongBackUrlManagement
+        $backbtn = $resolvedBack['encoded']; //@mitesh@15072026#LongBackUrlManagement
+        $backUrlFromSession = $resolvedBack['url']; //@mitesh@15072026#LongBackUrlManagement
         
         //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
         $audit_view_type = $this->input->post("audit_view_type");
@@ -1806,26 +1818,114 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
-        if ($api_response && $api_response->status == "error") {
+        //@mitesh@14072026#HandleNullApiResponse - callAPI may return array (HTTP 500/504) or null/empty; normalize before use
+        if (is_array($api_response)) {
+            $api_response = (object) $api_response;
+        }
+
+        //@mitesh@14072026#HandleNullApiResponse - Capture null / empty / invalid API response and return a clear message to frontend
+        // Existing success / error business logic below is unchanged when a valid object response is present.
+        if (
+            empty($api_response)
+            || !is_object($api_response)
+            || !isset($api_response->status)
+            || (
+                isset($api_response->status)
+                && $api_response->status === 'success'
+                && (!isset($api_response->Root) || $api_response->Root === null || $api_response->Root === '')
+            )
+        ) {
+            $errorMessage = (is_object($api_response) && !empty($api_response->message))
+                ? $api_response->message
+                : "Something went wrong while saving the audit. Please try again.";
+            $this->logAuditApiNullResponse(
+                "Audit API null/invalid response for insert/repeatsection. form_id=" . $fvf_main_form_id
+                . " | Response=" . json_encode($api_response),
+                $api_response,
+                $fvf_main_form_id,
+                $fvf_main_audit_id,
+                $errorMessage
+            );
+
             if ($isAjaxCall) {
-                $ajaxResponse['message'] = $api_response->message;
+                $ajaxResponse['status'] = false;
+                $ajaxResponse['message'] = $errorMessage;
                 $ajaxResponse['redirect_from'] = 3;
                 $ajaxResponse['redirection_url'] = "";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
-                $this->session->set_flashdata('error', $api_response->message);
+                $this->session->set_flashdata('error', $errorMessage);
                 redirect($_SERVER['HTTP_REFERER']);
             }
         }
 
-        $api_responsedata = $api_response->Root;
-        log_message("info","Audit API Response = ".json_encode($api_responsedata));
+        if ($api_response && $api_response->status == "error") {
+            $errorMessage = !empty($api_response->message)
+                ? $api_response->message
+                : "Something went wrong while saving the audit. Please try again.";
+            $this->logAuditApiNullResponse(
+                "Audit API error response for insert/repeatsection. form_id=" . $fvf_main_form_id
+                . " | Response=" . json_encode($api_response),
+                $api_response,
+                $fvf_main_form_id,
+                $fvf_main_audit_id,
+                $errorMessage
+            );
+
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = false;
+                $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirect_from'] = 3;
+                $ajaxResponse['redirection_url'] = "";
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                $this->session->set_flashdata('error', $errorMessage);
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
+
+        $api_responsedata = isset($api_response->Root) ? $api_response->Root : null;
+        //@mitesh@14072026#HandleNullApiResponse - Guard Root when status is not error but payload is missing
+        if (empty($api_responsedata)) {
+            $errorMessage = !empty($api_response->message)
+                ? $api_response->message
+                : "Something went wrong while saving the audit. Please try again.";
+            $this->logAuditApiNullResponse(
+                "Audit API Root missing for insert/repeatsection. form_id=" . $fvf_main_form_id
+                . " | Response=" . json_encode($api_response),
+                $api_response,
+                $fvf_main_form_id,
+                $fvf_main_audit_id,
+                $errorMessage
+            );
+
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = false;
+                $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirect_from'] = 3;
+                $ajaxResponse['redirection_url'] = "";
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                $this->session->set_flashdata('error', $errorMessage);
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
+        //log_message("info","Audit API Response = ".json_encode($api_responsedata));
         // echo "<pre>";
         // print_r($api_responsedata);die;
-        if ($backbtn) {
-            $backUrl = base64_decode($backbtn);
+        if ($backbtn && !empty($backUrlFromSession)) { //@mitesh@15072026#LongBackUrlManagement
+            //@mitesh@15072026#LongBackUrlManagement - if POST backbtn is section/form page, use sticky journey origin (Activity/detail) for redirects
+            $storedOrigin = get_stored_audit_back_url(); //@mitesh@15072026#LongBackUrlManagement
+            if (!empty($storedOrigin) && is_audit_intermediate_back_url($backUrlFromSession) && !is_audit_intermediate_back_url($storedOrigin)) { //@mitesh@15072026#LongBackUrlManagement
+                $backUrl = $storedOrigin; //@mitesh@15072026#LongBackUrlManagement
+            } else {
+                $backUrl = $backUrlFromSession; //@mitesh@15072026#LongBackUrlManagement
+            }
         } else {
             $backUrl = get_audit_previous_url_cookie();
+            if (empty($backUrl) && !empty($backUrlFromSession)) { //@mitesh@15072026#LongBackUrlManagement
+                $backUrl = $backUrlFromSession; //@mitesh@15072026#LongBackUrlManagement
+            }
         }
 
         //@mitesh@mixpanel
@@ -1911,7 +2011,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $redirectToBackUrl = false;
                 if($backbtn)
                 {
-                    $checkBackBtnUrl = base64_decode($backbtn);
+                    $checkBackBtnUrl = !empty($backUrlFromSession) ? $backUrlFromSession : base64_decode($backbtn); //@mitesh@15072026#LongBackUrlManagement
                     if ($checkBackBtnUrl && strpos($checkBackBtnUrl, 'admin/web/formviaform/main/section') !== false)
                     {
                         $backUrl = $checkBackBtnUrl."&fvf_main_audit_id=".$api_responsedata->fvf_main_audit_id;
@@ -1920,7 +2020,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 }
                 //end@mitesh@13022026#KiranRedirectionIssue-end
                 
-                $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect."&backbtn=".$backbtn;
+                //@mitesh@15072026#LongBackUrlManagement - append sticky origin when short enough; long values stay in session (do not re-append section-page backbtn)
+                $redirectionUrl = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id . "?linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect; //@mitesh@15072026#LongBackUrlManagement
+                $originBackbtn = get_stored_audit_backbtn_encoded(); //@mitesh@15072026#LongBackUrlManagement - prefer sticky journey origin over intermediate POST backbtn
+                $redirectionUrl = append_audit_backbtn_to_url($redirectionUrl, $originBackbtn ? $originBackbtn : $backbtn); //@mitesh@15072026#LongBackUrlManagement
                 if($audit_view_type)
                 {
                     $redirectionUrl .= "&view=".$audit_view_type;
@@ -2239,6 +2342,38 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
         return $url;
+    }
+
+    //@mitesh@14072026#HandleNullApiResponse - Write failure to application log + activity_log table
+    private function logAuditApiNullResponse($logMessage, $api_response = null, $fvf_main_form_id = null, $fvf_main_audit_id = null, $userMessage = null)
+    {
+        log_message("error", $logMessage);
+
+        $tableId = null;
+        if (!empty($fvf_main_audit_id)) {
+            $tableId = (int) $fvf_main_audit_id;
+        } elseif (!empty($fvf_main_form_id)) {
+            $tableId = (int) $fvf_main_form_id;
+        }
+
+        $logData = [
+            "action" => "error",
+            "table_name" => "form_via_form_main_audits",
+            "table_id" => $tableId,
+            "log_type" => "audit_api_null_response",
+            "additional_data" => json_encode([
+                "message" => $logMessage,
+                "user_message" => $userMessage,
+                "api_endpoint" => "api/v3/formviaform/mainform/audit/insert/repeatsection",
+                "fvf_main_form_id" => $fvf_main_form_id,
+                "fvf_main_audit_id" => $fvf_main_audit_id,
+                "module_id" => $this->module_id ?? null,
+                "api_response" => $api_response,
+            ]),
+            "existing_entry" => null,
+            "user_id" => $this->user_id,
+        ];
+        $this->ActivityLogModel->log_activity($logData);
     }
 
     public function sendSaveAuditAjaxResponse($ajaxResponse)
