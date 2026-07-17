@@ -730,7 +730,16 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                                         style="color:<?= $value->is_answer_color; ?>" class="answer-value-cls"><?= $value->answer; ?></span></p><!--@kiran@28052025-answer-value-cls -->
                                 <?php } ?>
                             <?php endif; ?>
-
+                            <!-- @Nilesh@30062026## - Voice Recording show if exists -->
+                            <?php if (!empty($value->voice_recording_file_url)) : ?>
+                                <div class="voice-recording-play-container mt-2 mb-2">
+                                    <strong>Voice Recording:</strong>
+                                    <div class="mt-1">
+                                        <audio src="<?= $value->voice_recording_file_url; ?>" controls style="vertical-align: middle;"></audio>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                            <!-- @Nilesh@30062026## - End -->
                             <?php
                             //@mitesh@19092025#ShowAnswerSubmittedBy
                             if($value->answer_submitted_by_name)

@@ -2013,7 +2013,7 @@ Class FormViaFormMainModel extends CI_Model
         //#vipin@14Feb2024
         $data->radio_viewtype = $question_data->radio_viewtype;
         //end
-
+        $data->is_voice_record = $question_data->is_voice_record ?? 0; //@Nilesh@03072026#VoiceRecording File url passed
         //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
         $data->is_multiimage_mandatory_required = $question_data->is_multiimage_mandatory_required;
         $data->is_attachment_mandatory_required = $question_data->is_attachment_mandatory_required;
