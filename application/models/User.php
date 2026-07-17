@@ -1649,6 +1649,7 @@ class User extends CI_Model
             ->from('users u')
             ->join('companies c', 'u.company_id = c.company_id', 'left')
             ->where('u.email', $email)
+            ->where('u.user_status', 0) //@kiran@08072026#socialloginenable - Filter out users with user_status = 1
             ->where('c.deleted_at', '0000-00-00 00:00:00')
             ->where('u.deleted_at', '0000-00-00 00:00:00');
     

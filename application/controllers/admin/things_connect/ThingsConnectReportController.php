@@ -1753,6 +1753,16 @@
                 (object) ['line_value'=>'PSC_Assembly_Line_10','disp_name' => 'Assembly Line 10']
             ];
 
+            $fromdate = $this->input->get('fromdate');
+            $todate = $this->input->get('todate');
+            $line_id = $this->input->get('line_id');
+            
+            $this->data['search_data'] = (object)[
+                'formdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id
+            ];
+
             // echo "<pre>";print_r($this->data['line_list']);exit;
             $this->load->view('things_connect/report/picl/production_data_report', $this->data);
         }
@@ -1769,17 +1779,17 @@
             $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
             $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
             $columnMap = [
-                'Production_date',
-                'cus_shift',
-                'section',
-                'line_name',
-                'model',
-                'customer_label',
-                'loss_start_time',
-                'loss_end_time',
-                'total_loss_time'
+                0 => 'loss_start_time', // Sr No (ordering disabled) → match DB query default
+                1 => 'Production_date',
+                2 => 'cus_shift',
+                3 => 'section',
+                4 => 'line_name',
+                5 => 'model',
+                6 => 'loss_start_time',
+                7 => 'loss_end_time',
+                8 => 'total_loss_time'
             ];
-            $orderColumn = $columnMap[$orderColumnIndex] ?? 'Production_date';
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
 
             $arg_total = [
                 'fromdate' => $fromdate,
@@ -1860,7 +1870,27 @@
                 $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
                 $this->session->set_flashdata('success', 'Production loss data updated successfully.');
             }
-            redirect('admin/production/data/report');
+
+            $filter_fromdate = $this->input->post('filter_fromdate');
+            $filter_todate = $this->input->post('filter_todate');
+            $filter_line_id = $this->input->post('filter_line_id');
+
+            $redirect_url = 'admin/production/data/report';
+            $params = [];
+            if ($filter_fromdate) {
+                $params['fromdate'] = date('d-m-Y', strtotime($filter_fromdate));
+            }
+            if ($filter_todate) {
+                $params['todate'] = date('d-m-Y', strtotime($filter_todate));
+            }
+            if ($filter_line_id) {
+                $params['line_id'] = $filter_line_id;
+            }
+
+            if (!empty($params)) {
+                $redirect_url .= '?' . http_build_query($params);
+            }
+            redirect($redirect_url);
         }
 
         // end
