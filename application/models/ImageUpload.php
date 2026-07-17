@@ -557,7 +557,9 @@ class ImageUpload extends CI_Model
             'ppt'  => ['application/vnd.ms-powerpoint'],
             'mp3'  => ['audio/mpeg', 'audio/mp3', 'audio/mpg', 'audio/x-mpeg', 'audio/x-mp3'],
             'wav'  => ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/x-pn-wav', 'audio/vnd.wave'],
-            'm4a'  => ['audio/mp4', 'audio/x-m4a', 'audio/m4a'],
+            // Android m4a is MPEG-4 (ftyp mp42); finfo often reports video/mp4, not audio/mp4
+            'm4a'  => ['audio/mp4', 'audio/x-m4a', 'audio/m4a', 'video/mp4', 'application/octet-stream'],
+            'mp42' => ['audio/mp4', 'audio/x-m4a', 'audio/m4a', 'video/mp4', 'application/octet-stream'],
             'caf'  => ['audio/x-caf', 'audio/caf', 'application/octet-stream'],
             'amr'  => ['audio/amr'],
             'aac'  => ['audio/aac', 'audio/x-aac', 'application/octet-stream'],
@@ -617,7 +619,7 @@ class ImageUpload extends CI_Model
         $allowedExtensions = [
             'jpg','jpeg','png', 'PNG','gif','webp','pdf','mp4','webm','ogg',
             'mov','wmv','avi','flv','f4v','csv','xls','xlsx',
-            'json','ppt','docx','pptx','txt','mp3', 'wav', 'm4a', 'caf', 'amr', 'aac', '3gp', 'ogg', 'webm', 'acc'
+            'json','ppt','docx','pptx','txt','mp3', 'wav', 'm4a', 'mp42', 'caf', 'amr', 'aac', '3gp', 'ogg', 'webm', 'acc'
         ];
         if($is_config){
             return implode('|', $allowedExtensions);

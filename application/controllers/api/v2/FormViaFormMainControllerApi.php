@@ -396,7 +396,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $allowed_voice_extensions = ['mp3', 'wav', 'm4a', 'caf', 'amr', 'aac', '3gp', 'ogg', 'webm', 'acc'];
+        $allowed_voice_extensions = ['mp3', 'wav', 'm4a', 'caf', 'amr', 'aac', 'ogg', 'webm', 'acc','mp42'];
 
         $file_name = $_FILES['audit_temp_voice_record_file']['name'];
         $tmp_name = $_FILES['audit_temp_voice_record_file']['tmp_name'];
