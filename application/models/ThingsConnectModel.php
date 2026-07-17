@@ -1358,7 +1358,7 @@ Class ThingsConnectModel extends CI_Model
 		}
 	}
 	// @Nilesh@29032024-daily-production-report-data-filter
-	public function dayWiseProductionData($arg_array = array(),$fromdate,$todate,$report_type = ""){
+	public function dayWiseProductionData($arg_array, $fromdate, $todate, $report_type = ""){
 		$location_id = $arg_array['resource_id'] ?? 0;
 		$tablename = $arg_array['tablename'] ?? "plc_floattable_".$location_id."_countbool";
 		$response = array();
@@ -2126,6 +2126,7 @@ Class ThingsConnectModel extends CI_Model
     	}
     	$this->db->order_by("pt.id","DESC");
 
+		$this->db->limit(50);
 		
     	$res = $this->db->get();
     	

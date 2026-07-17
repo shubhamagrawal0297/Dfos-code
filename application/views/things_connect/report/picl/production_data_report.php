@@ -6,8 +6,8 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
-            <div class="col-md-6 pl-0 hidden date_filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-6 pl-0 mb-0 moduleSelect">
+            <div class="hidden date_filter">
+                <div class="form-group mb-0 moduleSelect" style="width: 260px; min-width: 260px;">
                     <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
 					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
 					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px;border-radius: 4px !important; width: 100%">
@@ -15,19 +15,19 @@ $this->load->view("layout/header");
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
                 </div> 
-                <div class="form-group col-md-4 pl-0 mb-0">
+                <div class="form-group mb-0" style="width: 200px;">
                     <select class="form-control m-input" id="line_id" name="line_id">
                         <option value="">Select Line</option>
                         <?php if(!empty($line_list)): ?>
                             <?php foreach($line_list as $line): ?>
-                                <option value="<?=$line->line_value?>"  ><?=$line->disp_name?></option>
+                                <option value="<?=$line->line_value?>" <?=(!empty($search_data->line_id) && $search_data->line_id == $line->line_value ? 'selected' : '');?> ><?=$line->disp_name?></option>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </select>
                 </div>
                 
                 <div>
-                    <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
+                    <button class="btn btn-success applydatefilter" style="padding: 9px 30px;">Apply</button>
                 </div>
                 
             </div>
@@ -40,7 +40,6 @@ $this->load->view("layout/header");
                         <th>Section</th>
                         <th>Line Name</th>
                         <th>Model</th>
-                        <th>Customer Label</th>
                         <th>Loss Start Time</th>
                         <th>Loss End Time</th>
                         <th>Total Loss Time</th>
@@ -51,6 +50,24 @@ $this->load->view("layout/header");
                         <th>Action</th>
                     </tr>
                 </thead>
+                <tfoot>
+                    <tr>
+                        <th>Total :</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </div>
@@ -79,75 +96,133 @@ $this->load->view("layout/header");
 $this->load->view("layout/image_preview");
 ?>
 <style>
-    @media (max-width: 767px) {
-    /* 1. Force the container to stack items vertically */
-    .dataTables_wrapper {
+    /* Flex container for Datatables header elements (Search, Custom filters, Export buttons) */
+    .table-header-flex {
         display: flex;
-        flex-direction: column;
-    }
-
-    /* 2. Position Buttons on the first row */
-    .dt-buttons {
-        width: 100% !important;
-        float: none !important;
-        display: flex !important;
-        justify-content: flex-start; /* Aligns buttons to the left */
-        margin-bottom: 10px !important;
-    }
-
-    /* 3. Position Search bar on the second row */
-    .dataTables_filter {
-        width: 100% !important;
-        text-align: left !important;
-        float: none !important;
-        margin-left: 0 !important;
-    }
-
-    .dataTables_filter label {
-        width: 100%;
-        display: flex !important;
         align-items: center;
-    }
-
-    .dataTables_filter input {
-        width: 100% !important;
-        margin-left: 10px !important;
-    }
-    #sample_1_filter img{
-        margin-top:0;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+        width: 100%;
     }
     
-    /* Ensure table scrolls horizontally if too wide */
-    .dataTables_wrapper {
-        overflow-x: auto;
+    .table-header-flex .dataTables_filter,
+    .table-header-flex .dt-buttons,
+    .table-header-flex .date_filter {
+        float: none !important;
+        margin: 0 !important;
+        position: static !important;
     }
-	button.dt-button.buttons-excel{
-		margin-left:0 !important;
-	}
+    
+    /* Order elements: Search on left, Date & Line filter in middle, Excel button on right */
+    .table-header-flex .dataTables_filter {
+        order: 1;
+    }
+    .table-header-flex .date_filter {
+        order: 2;
+        display: flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .table-header-flex .dt-buttons {
+        order: 3;
+        margin-left: auto !important;
+    }
 
-    .date_filter{
-        position: relative !important;
-        margin-left:0 !important;
+    @media (max-width: 991px) {
+        .table-header-flex {
+            justify-content: flex-start;
+        }
     }
-}
-</style>
-<!-- @end -->
-<style>
-    div.dt-buttons{
-        right: 0;
-        display: flex;
+
+    @media (max-width: 767px) {
+        .table-header-flex {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 15px;
+        }
+        .table-header-flex .dataTables_filter,
+        .table-header-flex .dt-buttons,
+        .table-header-flex .date_filter {
+            width: 100% !important;
+        }
+        .table-header-flex .dt-buttons {
+            margin-left: 0 !important;
+        }
+        .table-header-flex .date_filter {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 10px;
+        }
+        .table-header-flex .date_filter .moduleSelect,
+        .table-header-flex .date_filter .form-group {
+            width: 100% !important;
+            max-width: none !important;
+            margin-right: 0 !important;
+        }
+        .table-header-flex .date_filter button {
+            width: 100% !important;
+        }
+        .table-header-flex .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .table-header-flex .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        #sample_1_filter img {
+            margin-top: 0;
+        }
+    }
+
+    /* Place horizontal scrollbar below the footer */
+    .dataTables_scroll {
+        overflow-x: auto !important;
+        width: 100%;
+    }
+    .dataTables_scrollHead,
+    .dataTables_scrollBody,
+    .dataTables_scrollFoot {
+        width: max-content !important;
+        min-width: 100%;
+        overflow: visible !important;
+    }
+    .dataTables_scrollBody {
+        overflow-x: hidden !important;
+    }
+    /* Override global wrapper scrollbar to prevent duplicates */
+    .dataTables_wrapper {
+        overflow-x: visible !important;
+    }
+    
+    /* Elegant footer styling */
+    .dataTables_scrollFootInner table {
+        background-color: #f8fafc;
+        border-top: 1px solid #E1E2E9 !important;
+        border-bottom: 1px solid #E1E2E9 !important;
+    }
+    .dataTables_scrollFootInner table tfoot th {
+        color: #6C7D91;
+        font-weight: 600;
+        padding: 10px !important;
     }
 </style>
 <script>
 
     $("#line_id").select2({
         placeholder:"Select Line",
-        allowClear: true
+        allowClear: true,
+        width: '100%'
     });
 
-    var start = moment().subtract('days');
-    // var start = moment().subtract(6, 'days');
-    var end = moment().set('hour', 23);
+    var fromDateVal = $('#fromdate').val();
+    var toDateVal = $('#todate').val();
+    var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().subtract('days');
+    var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23);
     var productionTable;
 
     function cb(start, end) {
@@ -198,6 +273,17 @@ $this->load->view("layout/image_preview");
                         //console.log(response);
                         if (response) {
                             $(".loss_data_model_div").html(response);
+                            
+                            var fromDateVal = $('#fromdate').val();
+                            var toDateVal = $('#todate').val();
+                            var lineIdVal = $('#line_id').val();
+                            var $form = $(".loss_data_model_div").find('form');
+                            if ($form.length) {
+                                $form.append('<input type="hidden" name="filter_fromdate" value="' + fromDateVal + '">');
+                                $form.append('<input type="hidden" name="filter_todate" value="' + toDateVal + '">');
+                                $form.append('<input type="hidden" name="filter_line_id" value="' + lineIdVal + '">');
+                            }
+
                             $("#editRowModal").modal('toggle');
                             // $("#editRowModal").removeAttr('aria-hidden');
                         } else {
@@ -220,11 +306,13 @@ $this->load->view("layout/image_preview");
             var line_id = $("#line_id").find("option:selected").val();
 
             if ($.fn.DataTable.isDataTable('#sample_1')) {
+                $('.m-portlet__body').prepend($('.date_filter'));
                 productionTable.clear().destroy();
+                $('.table-header-flex').remove();
             }
             productionTable = $('#sample_1').DataTable({
                 order: [],
-                dom: 'fBrtlip',
+                dom: '<"table-header-flex"fB>rtlip',
                 scrollX: true,
                 buttons: [
                     //'excel'
@@ -232,8 +320,9 @@ $this->load->view("layout/image_preview");
                         extend: 'excelHtml5',
                         text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                         titleAttr: 'Excel',
+                        footer: true,
                         exportOptions: {
-                            columns: ':not(:last-child)',
+                            columns: ':not(:last-child)'
                         }
                     },
                 ],
@@ -274,7 +363,6 @@ $this->load->view("layout/image_preview");
                     { data: 'section' },
                     { data: 'line_name' },
                     { data: 'model' },
-                    { data: 'customer_label' },
                     { data: 'loss_start_time' },
                     { data: 'loss_end_time' },
                     { data: 'total_loss_time' },
@@ -291,7 +379,49 @@ $this->load->view("layout/image_preview");
                         }
                     }
                 ],
+                "footerCallback": function(row, data, start, end, display) {
+                    var api = this.api();
+
+                    // Helper to convert time HH:MM:SS to seconds
+                    var timeToSeconds = function(timeStr) {
+                        if (!timeStr || typeof timeStr !== 'string') return 0;
+                        var parts = timeStr.split(':');
+                        if (parts.length < 3) return 0;
+                        var hours = parseInt(parts[0], 10) || 0;
+                        var minutes = parseInt(parts[1], 10) || 0;
+                        var seconds = parseInt(parts[2], 10) || 0;
+                        return (hours * 3600) + (minutes * 60) + seconds;
+                    };
+
+                    // Helper to convert seconds to HH:MM:SS
+                    var secondsToTime = function(totalSeconds) {
+                        var hours = Math.floor(totalSeconds / 3600);
+                        var minutes = Math.floor((totalSeconds % 3600) / 60);
+                        var seconds = totalSeconds % 60;
+                        
+                        var paddedHours = hours.toString().padStart(2, '0');
+                        var paddedMinutes = minutes.toString().padStart(2, '0');
+                        var paddedSeconds = seconds.toString().padStart(2, '0');
+                        
+                        return paddedHours + ':' + paddedMinutes + ':' + paddedSeconds;
+                    };
+
+                    // Calculate the sum of the total_loss_time column (index 8)
+                    var totalSeconds = api
+                        .column(8, { page: 'current' })
+                        .data()
+                        .reduce(function(accumulator, currentValue) {
+                            return accumulator + timeToSeconds(currentValue);
+                        }, 0);
+
+                    // Update the footer cell
+                    $(api.column(8).footer()).html(secondsToTime(totalSeconds));
+                }
             });
+
+            // Move the date filter inside the flex header container
+            $('.table-header-flex').append($('.date_filter'));
+            $('.date_filter').removeClass('hidden');
         }
     });
 </script>
