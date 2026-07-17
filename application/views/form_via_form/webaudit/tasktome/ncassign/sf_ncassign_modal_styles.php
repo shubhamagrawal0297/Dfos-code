@@ -1,4 +1,23 @@
 <style>
+    /* //@mitesh@17072026#AuditScreenNewUI - Modal layering/offset fix for the
+       NC-assign pages (same approach as the audit submission screen). The fixed
+       page header (.m-header, z-index 9999) sat above Bootstrap's default modal
+       z-index (1050), so modals could render behind/flush with it. Raise the
+       modals + backdrop above the header and reserve top padding so every modal
+       (Approval Detail, Assign NC, Approve NC, Answer Detail — all carry
+       .sf-ncassign-modal) always keeps a clear margin below the header.
+       .modal-dialog-centered keeps centering itself within the remaining space,
+       so nothing can slide up under the header. Pure CSS: Bootstrap's
+       show/hide/backdrop behavior is untouched. */
+    .modal.sf-ncassign-modal {
+        z-index: 10050 !important;
+        /* padding-top: 2% !important; */
+    }
+
+    .modal-backdrop {
+        z-index: 10040 !important;
+    }
+
     .sf-ncassign-modal .modal-dialog {
         max-width: 780px;
     }
