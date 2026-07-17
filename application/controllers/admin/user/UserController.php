@@ -4304,4 +4304,541 @@ class UserController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+    public function userMappingUpdateCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $company_id = $this->company_id;
+
+        if (empty($_FILES['user_mapping_csv']['size'])) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $ext = strtolower(pathinfo($_FILES['user_mapping_csv']['name'], PATHINFO_EXTENSION));
+        if ($ext !== 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $expectedHeaders = [
+            'email',
+            'employee_id',
+            'firstname',
+            'lastname',
+            'user_type',
+            'site_id',
+            'plant_id',
+            'area_id',
+            'line_id',
+            'mobile_number',
+            'landline_number',
+            'user_designation',
+            'department',
+            'employee_salary',
+            'date_of_joining(dd/mm/yyyy)',
+            'mapped_modules',
+            'mapped_resources',
+        ];
+
+        $file = $_FILES['user_mapping_csv']['tmp_name'];
+        $handle = fopen($file, 'r');
+        $headers = fgetcsv($handle, 10000, ',');
+
+        if ($headers !== $expectedHeaders) {
+            fclose($handle);
+            $this->session->set_flashdata('error', 'Invalid CSV format. Please use the sample file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $prefix = $this->Sitefunction->fetchData('companies', ['company_id' => $company_id])[0] ?? null;
+        $companyModuleIds = $this->getCompanyModuleIdList();
+
+        $updatedCount = 0;
+        $rowNumber = 1;
+        $rowErrors = [];
+
+        while (($data = fgetcsv($handle, 10000, ',')) !== false) {
+            $rowNumber++;
+            $rowLabel = 'Row ' . $rowNumber;
+
+            $email = trim($data[0] ?? '');
+            $employeeIdRaw = trim($data[1] ?? '');
+
+            if ($email === '' && $employeeIdRaw === '') {
+                $rowErrors[] = $rowLabel . ': Email or employee ID is required.';
+                continue;
+            }
+
+            $user = $this->findUserForMappingUpdate($email, $employeeIdRaw, $prefix);
+            if (!$user) {
+                $identifier = $email !== '' ? $email : $employeeIdRaw;
+                $rowErrors[] = $rowLabel . ': User not found for ' . $identifier . '.';
+                continue;
+            }
+
+            $userId = $user->user_id;
+            $rowWarnings = [];
+            $rowUpdated = false;
+
+            $profileUpdate = $this->buildMappingProfileUpdate($data, $company_id);
+            if (!empty($profileUpdate)) {
+                $existingUser = $this->getUserDetails($userId);
+                $this->Sitefunction->updateData('users', 'user_id', $userId, $profileUpdate);
+                $this->addUserLog('user', 'update', $userId, $existingUser);
+                $rowUpdated = true;
+            }
+
+            $siteId = trim($data[5] ?? '');
+            if ($siteId !== '') {
+                $siteResult = $this->applyMappingSiteUpdate($userId, $siteId, $company_id);
+                if ($siteResult === true) {
+                    $rowUpdated = true;
+                } elseif ($siteResult !== false) {
+                    $rowWarnings[] = $siteResult;
+                }
+            }
+
+            $rowSiteId = $siteId !== '' ? (int) $siteId : (int) ($user->site_id ?? 0);
+
+            $plantIds = $this->parseMappingCsvIdList($data[6] ?? '');
+            foreach ($plantIds as $plantId) {
+                $plantResult = $this->mergeMappingPlant($userId, $plantId, $company_id, $rowSiteId);
+                if ($plantResult === true) {
+                    $rowUpdated = true;
+                } elseif ($plantResult !== false) {
+                    $rowWarnings[] = $plantResult;
+                }
+            }
+
+            $userPlantIds = $this->getUserPlantIds($userId);
+            $areaIds = $this->parseMappingCsvIdList($data[7] ?? '');
+            foreach ($areaIds as $areaId) {
+                $areaResult = $this->mergeMappingArea($userId, $areaId, $userPlantIds);
+                if ($areaResult === true) {
+                    $rowUpdated = true;
+                    $userPlantIds = $this->getUserPlantIds($userId);
+                } elseif ($areaResult !== false) {
+                    $rowWarnings[] = $areaResult;
+                }
+            }
+
+            $userAreaIds = $this->getUserAreaIds($userId);
+            $lineIds = $this->parseMappingCsvIdList($data[8] ?? '');
+            foreach ($lineIds as $lineId) {
+                $lineResult = $this->mergeMappingLine($userId, $lineId, $userAreaIds);
+                if ($lineResult === true) {
+                    $rowUpdated = true;
+                    $userAreaIds = $this->getUserAreaIds($userId);
+                } elseif ($lineResult !== false) {
+                    $rowWarnings[] = $lineResult;
+                }
+            }
+
+            $moduleIds = $this->parseMappingCsvIdList($data[15] ?? '');
+            if (!empty($moduleIds)) {
+                $moduleResult = $this->mergeMappingModules($userId, $moduleIds, $companyModuleIds, $user->user_modules ?? '');
+                if ($moduleResult === true) {
+                    $rowUpdated = true;
+                } elseif ($moduleResult !== false) {
+                    $rowWarnings[] = $moduleResult;
+                }
+            }
+
+            $resourceIds = $this->parseMappingCsvIdList($data[16] ?? '');
+            if (!empty($resourceIds)) {
+                $resourceResult = $this->mergeMappingResources($userId, $resourceIds, $company_id, $user->user_resources ?? '');
+                if ($resourceResult === true) {
+                    $rowUpdated = true;
+                } elseif ($resourceResult !== false) {
+                    $rowWarnings[] = $resourceResult;
+                }
+            }
+
+            if ($rowUpdated) {
+                $updatedCount++;
+            }
+
+            if (!empty($rowWarnings)) {
+                $rowErrors[] = $rowLabel . ': ' . implode(' ', $rowWarnings);
+            } elseif (!$rowUpdated) {
+                $rowErrors[] = $rowLabel . ': No valid updates found.';
+            }
+        }
+
+        fclose($handle);
+
+        $message = '';
+        if ($updatedCount > 0) {
+            $message .= $updatedCount . ' user(s) updated successfully.';
+        }
+
+        if (!empty($rowErrors)) {
+            if ($message !== '') {
+                $message .= '<br><br>';
+            }
+            $message .= implode('<br>', $rowErrors);
+        }
+
+        if ($updatedCount > 0) {
+            $this->session->set_flashdata('success', $message);
+        } elseif (!empty($rowErrors)) {
+            $this->session->set_flashdata('error', $message);
+        } else {
+            $this->session->set_flashdata('error', 'No records were updated.');
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    private function parseMappingCsvIdList($value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $value)), function ($item) {
+            return $item !== '';
+        }));
+    }
+
+    private function getCompanyModuleIdList()
+    {
+        $modules = $this->ModuleModel->getModulesFromCompanyIds(['id' => $this->company_id]);
+        $moduleIds = [];
+        foreach ($modules as $module) {
+            $moduleIds[] = (string) $module->module_id;
+        }
+
+        return $moduleIds;
+    }
+
+    private function findUserForMappingUpdate($email, $employeeIdRaw, $prefix)
+    {
+        if ($email !== '') {
+            $user = $this->Sitefunction->fetchData(
+                'users',
+                ['email' => $email, 'company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'],
+                'user_id,user_modules,user_resources,site_id'
+            )[0] ?? null;
+            if ($user) {
+                return $user;
+            }
+        }
+
+        if ($employeeIdRaw === '') {
+            return null;
+        }
+
+        $employeeId = $employeeIdRaw;
+        if (!empty($prefix) && !empty($prefix->emp_id_prefix) && strpos($employeeId, $prefix->emp_id_prefix) !== 0) {
+            $employeeId = $prefix->emp_id_prefix . $employeeId;
+        }
+
+        return $this->Sitefunction->fetchData(
+            'users',
+            ['employee_id' => $employeeId, 'company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'],
+            'user_id,user_modules,user_resources,site_id'
+        )[0] ?? null;
+    }
+
+    private function buildMappingProfileUpdate($data, $company_id)
+    {
+        $update = [];
+
+        $firstname = trim($data[2] ?? '');
+        if ($firstname !== '' && preg_match('/^[A-Za-z\s]+$/', $firstname)) {
+            $update['firstname'] = addslashes($firstname);
+        }
+
+        $lastname = trim($data[3] ?? '');
+        if ($lastname !== '' && preg_match('/^[A-Za-z\s]+$/', $lastname)) {
+            $update['lastname'] = addslashes($lastname);
+        }
+
+        $userType = trim($data[4] ?? '');
+        if ($userType !== '') {
+            $update['user_type'] = ($userType === 'Approver') ? 'Approver' : 'Normal';
+        }
+
+        $mobile = trim($data[9] ?? '');
+        if ($mobile !== '') {
+            $mobile = sprintf('%.0F', $mobile);
+            if (preg_match('/^[0-9]{10}$/', $mobile)) {
+                $update['mobile_number'] = $mobile;
+            }
+        }
+
+        $landline = trim($data[10] ?? '');
+        if ($landline !== '') {
+            $landline = sprintf('%.0F', $landline);
+            if (strlen($landline) <= 12) {
+                $update['landline1'] = $landline;
+            }
+        }
+
+        $designation = trim($data[11] ?? '');
+        if ($designation !== '') {
+            $update['user_designation'] = addslashes($designation);
+        }
+
+        $department = trim($data[12] ?? '');
+        if ($department !== '') {
+            $update['department'] = addslashes($department);
+        }
+
+        $employeeSalary = trim($data[13] ?? '');
+        if ($employeeSalary !== '') {
+            $update['employee_salary'] = addslashes($employeeSalary);
+        }
+
+        $dojRaw = trim($data[14] ?? '');
+        if ($dojRaw !== '') {
+            $date = DateTime::createFromFormat('d/m/Y', $dojRaw);
+            if ($date) {
+                $update['date_of_joining'] = $date->format('Y-m-d H:i:s');
+            }
+        }
+
+        if (!empty($update)) {
+            $update['updated_at'] = CURRENT_DATETIME;
+        }
+
+        return $update;
+    }
+
+    private function applyMappingSiteUpdate($userId, $siteId, $company_id)
+    {
+        $siteId = (int) $siteId;
+        if ($siteId <= 0) {
+            return 'Invalid site_id ' . $siteId . '.';
+        }
+
+        $site = $this->Sitefunction->fetchData(
+            'sites',
+            ['site_id' => $siteId, 'company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00']
+        )[0] ?? null;
+
+        if (!$site) {
+            return 'Invalid site_id ' . $siteId . '.';
+        }
+
+        $user = $this->SitefunctionIot->get_data_by_id('users', 'user_id', $userId, 'site_id', [], '', '', '', 'row');
+        $currentSiteId = !empty($user) && !empty($user->site_id) ? (int) $user->site_id : 0;
+
+        if ($currentSiteId > 0 && $currentSiteId !== $siteId) {
+            $this->Sitefunction->deleteData('user_areas', 'user_id', $userId);
+            $this->Sitefunction->deleteData('user_plants', 'user_id', $userId);
+        }
+
+        $existingUser = $this->getUserDetails($userId);
+        $this->Sitefunction->updateData('users', 'user_id', $userId, ['site_id' => $siteId]);
+        $this->addUserLog('user', 'update', $userId, $existingUser);
+
+        return true;
+    }
+
+    private function getUserPlantIds($userId)
+    {
+        $assigned = $this->User->userAssignedPlants($userId);
+        if (empty($assigned) || empty($assigned->plant_assigned)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $assigned->plant_assigned))));
+    }
+
+    private function getUserAreaIds($userId)
+    {
+        $assigned = $this->User->userAssignedAreas($userId);
+        if (empty($assigned) || empty($assigned->area_assigned)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $assigned->area_assigned))));
+    }
+
+    private function mergeMappingPlant($userId, $plantId, $company_id, $rowSiteId = 0)
+    {
+        $plantId = (int) $plantId;
+        if ($plantId <= 0) {
+            return 'Invalid plant_id ' . $plantId . '.';
+        }
+
+        $plant = $this->Sitefunction->fetchData(
+            'plants',
+            ['plant_id' => $plantId, 'deleted_at' => '0000-00-00 00:00:00', 'plant_status' => '0']
+        )[0] ?? null;
+
+        if (!$plant) {
+            return 'Invalid plant_id ' . $plantId . '.';
+        }
+
+        $site = $this->Sitefunction->fetchData(
+            'sites',
+            ['site_id' => $plant->site_id, 'company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00']
+        )[0] ?? null;
+
+        if (!$site) {
+            return 'plant_id ' . $plantId . ' does not belong to company.';
+        }
+
+        if ($rowSiteId > 0 && (int) $plant->site_id !== (int) $rowSiteId) {
+            return 'plant_id ' . $plantId . ' does not belong to site_id ' . $rowSiteId . '.';
+        }
+
+        $existing = $this->Sitefunction->fetchData('user_plants', ['user_id' => $userId, 'plant_id' => $plantId])[0] ?? null;
+        if ($existing) {
+            return false;
+        }
+
+        $this->mapPlantToUser($plantId, $userId);
+        return true;
+    }
+
+    private function mergeMappingArea($userId, $areaId, $userPlantIds)
+    {
+        $areaId = (int) $areaId;
+        if ($areaId <= 0) {
+            return 'Invalid area_id ' . $areaId . '.';
+        }
+
+        if (empty($userPlantIds)) {
+            return 'area_id ' . $areaId . ' skipped because user has no mapped plant.';
+        }
+
+        $area = $this->Sitefunction->fetchData('departments', ['department_id' => $areaId])[0] ?? null;
+        if (!$area || !in_array((string) $area->plant_id, array_map('strval', $userPlantIds), true)) {
+            return 'Invalid area_id ' . $areaId . ' for mapped plant(s).';
+        }
+
+        $existing = $this->Sitefunction->fetchData('user_areas', ['user_id' => $userId, 'area_id' => $areaId])[0] ?? null;
+        if ($existing) {
+            return false;
+        }
+
+        $this->mapAreasToUser($area->plant_id, [$areaId], $userId);
+        return true;
+    }
+
+    private function mergeMappingLine($userId, $lineId, $userAreaIds)
+    {
+        $lineId = (int) $lineId;
+        if ($lineId <= 0) {
+            return 'Invalid line_id ' . $lineId . '.';
+        }
+
+        if (empty($userAreaIds)) {
+            return 'line_id ' . $lineId . ' skipped because user has no mapped area.';
+        }
+
+        $this->db->where(['line_id' => $lineId, 'deleted_at' => '0000-00-00 00:00:00']);
+        $this->db->where_in('department_id', $userAreaIds);
+        $line = $this->db->get('lines')->row();
+
+        if (!$line) {
+            return 'Invalid line_id ' . $lineId . ' for mapped area(s).';
+        }
+
+        $existing = $this->Sitefunction->fetchData('user_lines', ['user_id' => $userId, 'line_id' => $lineId])[0] ?? null;
+        if ($existing) {
+            return false;
+        }
+
+        $this->mapLinesToUser([$line->department_id], [$lineId], $userId);
+        return true;
+    }
+
+    private function mergeMappingModules($userId, $moduleIds, $companyModuleIds, $existingModules)
+    {
+        $validModuleIds = [];
+        $invalidModuleIds = [];
+
+        foreach ($moduleIds as $moduleId) {
+            if (in_array((string) $moduleId, $companyModuleIds, true)) {
+                $validModuleIds[] = (string) $moduleId;
+            } else {
+                $invalidModuleIds[] = $moduleId;
+            }
+        }
+
+        if (empty($validModuleIds)) {
+            return !empty($invalidModuleIds)
+                ? 'Invalid mapped_modules: ' . implode(',', $invalidModuleIds) . '.'
+                : false;
+        }
+
+        $existing = [];
+        if (!empty($existingModules)) {
+            $existing = array_values(array_filter(array_map('trim', explode(',', $existingModules))));
+        }
+
+        $merged = array_values(array_unique(array_merge($existing, $validModuleIds)));
+        if ($merged === $existing) {
+            if (!empty($invalidModuleIds)) {
+                return 'Invalid mapped_modules skipped: ' . implode(',', $invalidModuleIds) . '.';
+            }
+            return false;
+        }
+
+        $this->Sitefunction->updateData('users', 'user_id', $userId, ['user_modules' => implode(',', $merged)]);
+
+        if (!empty($invalidModuleIds)) {
+            return 'Invalid mapped_modules skipped: ' . implode(',', $invalidModuleIds) . '.';
+        }
+
+        return true;
+    }
+
+    private function mergeMappingResources($userId, $resourceIds, $company_id, $existingResources)
+    {
+        $validResourceIds = [];
+        $invalidResourceIds = [];
+
+        foreach ($resourceIds as $resourceId) {
+            $resource = $this->Sitefunction->fetchData(
+                'locations',
+                [
+                    'location_id' => $resourceId,
+                    'company_id' => $company_id,
+                    'deleted_at' => '0000-00-00 00:00:00',
+                ]
+            )[0] ?? null;
+
+            if ($resource) {
+                $validResourceIds[] = (string) $resourceId;
+            } else {
+                $invalidResourceIds[] = $resourceId;
+            }
+        }
+
+        if (empty($validResourceIds)) {
+            return !empty($invalidResourceIds)
+                ? 'Invalid mapped_resources: ' . implode(',', $invalidResourceIds) . '.'
+                : false;
+        }
+
+        $existing = [];
+        if (!empty($existingResources)) {
+            $existing = array_values(array_filter(array_map('trim', explode(',', $existingResources))));
+        }
+
+        $merged = array_values(array_unique(array_merge($existing, $validResourceIds)));
+        if ($merged === $existing) {
+            if (!empty($invalidResourceIds)) {
+                return 'Invalid mapped_resources skipped: ' . implode(',', $invalidResourceIds) . '.';
+            }
+            return false;
+        }
+
+        $this->Sitefunction->updateData('users', 'user_id', $userId, ['user_resources' => implode(',', $merged)]);
+
+        if (!empty($invalidResourceIds)) {
+            return 'Invalid mapped_resources skipped: ' . implode(',', $invalidResourceIds) . '.';
+        }
+
+        return true;
+    }
+
 }

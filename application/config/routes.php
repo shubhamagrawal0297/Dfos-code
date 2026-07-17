@@ -55,6 +55,7 @@ $route['admin/subuser/user/insert'] = 'admin/user/UserController/userInsertFromT
 $route['admin/user/delete/(:any)'] = 'admin/user/UserController/userDelete/$1';
 $route['admin/user/csv_upload'] = 'admin/user/UserController/userCSVupload';
 $route['admin/user/insert/csv'] = 'admin/user/UserController/userInsertCSV';
+$route['admin/user/mapping/csv'] = 'admin/user/UserController/userMappingUpdateCSV';
 $route['admin/user/profile'] = 'admin/user/UserController/profile_edit';
 $route['admin/user/inactive-account/(:any)'] = 'admin/user/UserController/inactiveAccount/$1';
 $route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
