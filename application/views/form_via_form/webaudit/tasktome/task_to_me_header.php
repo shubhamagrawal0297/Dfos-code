@@ -57,6 +57,15 @@
     }
     .ttm-card-anchor { display: block; text-decoration: none; color: inherit; }
     .ttm-card-anchor:hover { text-decoration: none; color: inherit; }
+    /* At <=1199px the shared styles move the status-filter bar to grid row 2;
+       re-assert row 3 for the tab group here because this stylesheet loads
+       later and its base grid-row: 2 rule would otherwise win, making the
+       tabs overlap the Pending/Completed/Filter buttons. */
+    @media (max-width: 1199px) {
+        .activity-page-header__bottom .ttm-tab-group {
+            grid-row: 3;
+        }
+    }
     @media (max-width: 767px) {
         .activity-page-header__bottom .ttm-tab-group {
             grid-column: 1 / -1;
