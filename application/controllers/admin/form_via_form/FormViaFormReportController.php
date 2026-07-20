@@ -4527,11 +4527,12 @@ WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.del
                 }
             }
 
+            $user_data = $this->db->select('firstname, lastname')->from('users')->where('user_id', $selected_user)->get()->row();
+            $user_name = $user_data ? $user_data->firstname . ' ' . $user_data->lastname : 'Selected user';
+
             if (!empty($error_forms)) {
                 $error_forms = array_unique($error_forms);
-                $user_data = $this->db->select('firstname, lastname')->from('users')->where('user_id', $selected_user)->get()->row();
-                $user_name = $user_data ? $user_data->firstname . ' ' . $user_data->lastname : 'Selected user';
-
+                
                 $this->session->set_flashdata('error', $user_name . ' is not assigned to the form: ' . implode(', ', $error_forms));
                 redirect($_SERVER['HTTP_REFERER']);
                 return;
@@ -4561,7 +4562,7 @@ WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.del
 
                 // Update fvf_combined
                 $this->db->where('audit_id', $audit_id);
-                $this->db->update('fvf_combined', ['user_id' => $selected_user]);
+                $this->db->update('fvf_combined', ['user_id' => $selected_user,'user_name' => $user_name]);
 
                 // Update form_via_form_ifblock_status (ifblock_users)
                 $ifblock_statuses = $this->db->where('audit_id', $audit_id)

@@ -336,7 +336,8 @@ if ($is_open_url) {
 
 					<input type="hidden" id="csrf_token_id" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 					
-					<input type="hidden" name="backbtn" value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
+					<?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
+					<input type="hidden" name="backbtn" value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
                     <input type="hidden" name="reference_answer_id" value="<?= (isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : '' ?>">
                     <input type="hidden" name="ref_module_id" value="<?= (isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : '' ?>">
 					

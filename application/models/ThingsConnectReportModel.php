@@ -219,6 +219,8 @@ Class ThingsConnectReportModel extends CI_Model
         
         $sql = "WITH dtagg AS (SELECT dm.resource_id,dm.model_id,dm.shift_hours_start,dm.shift_hours_end,DATE(dm.rejection_date) AS rej_date,GROUP_CONCAT(DISTINCT rm.reason) AS reasons_list,SUM(CASE WHEN rm.planned_reason = 1 THEN dm.downtime_minutes ELSE 0 END) AS planned_downtime,SUM(CASE WHEN rm.planned_reason = 0 THEN dm.downtime_minutes ELSE 0 END) AS unplanned_downtime,GROUP_CONCAT(DISTINCT stm.master_name) AS station_master,GROUP_CONCAT(DISTINCT dm.remark) AS remark FROM tbl_hourly_downtime_reason dm LEFT JOIN tbl_reason_master rm ON rm.id = dm.rejection_id LEFT JOIN tbl_station_master stm ON stm.id = dm.station_master_id WHERE dm.deleted_at = '0000-00-00 00:00:00' AND dm.rejection_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND dm.resource_id IN(".$resource_ids.") GROUP BY dm.resource_id, dm.model_id, dm.shift_hours_start, dm.shift_hours_end, DATE(dm.rejection_date)), static_pd AS (SELECT resource_id,model_id,shift_hours_start,shift_hours_end,DATE(rejection_date) AS rej_date,SUM(CASE WHEN rejection_id = 123456 THEN downtime_minutes ELSE 0 END) AS pd_123456,SUM(CASE WHEN rejection_id = 123457 THEN downtime_minutes ELSE 0 END) AS pd_123457,SUM(CASE WHEN rejection_id = 123458 THEN downtime_minutes ELSE 0 END) AS pd_123458,SUM(CASE WHEN rejection_id = 123459 THEN downtime_minutes ELSE 0 END) AS pd_123459 FROM tbl_hourly_downtime_reason WHERE deleted_at = '0000-00-00 00:00:00' AND rejection_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND resource_id IN(".$resource_ids.") GROUP BY resource_id,model_id,shift_hours_start,shift_hours_end,DATE(rejection_date)) SELECT p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 END) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,CASE WHEN ROUND(SUM(p.downtime) - SUM(p.npa)) <= 0 THEN 0 ELSE ROUND(SUM(p.downtime) - SUM(p.npa)) END AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (', ROUND(SUM(p.available_minutes)), ' mins)') END) AS model_name,COALESCE(dtagg.reasons_list, '') AS reasons_list,COALESCE(dtagg.planned_downtime, 0) AS planned_downtime,COALESCE(dtagg.unplanned_downtime, 0) AS unplanned_downtime,COALESCE(dtagg.station_master, '') AS station_master,COALESCE(dtagg.remark, '') AS remark,COALESCE(static_pd.pd_123456, 0) AS pd_123456,COALESCE(static_pd.pd_123457, 0) AS pd_123457,COALESCE(static_pd.pd_123458, 0) AS pd_123458,COALESCE(static_pd.pd_123459, 0) AS pd_123459 FROM ".$arg['tablename']." AS p LEFT JOIN dtagg ON dtagg.resource_id = p.machine_id AND dtagg.model_id = p.model_id AND dtagg.shift_hours_start = TIME(p.starttime_working) AND dtagg.shift_hours_end = TIME(p.endtime_working) AND dtagg.rej_date = p.shift_date LEFT JOIN static_pd ON static_pd.resource_id = p.machine_id AND static_pd.model_id = p.model_id AND static_pd.shift_hours_start = TIME(p.starttime_working) AND static_pd.shift_hours_end = TIME(p.endtime_working) AND static_pd.rej_date = p.shift_date WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' AND p.machine_id IN (".$resource_ids.") ".$shift_filter." ".$searchvalue." GROUP BY p.starttime_working,p.machine_id,p.model_id HAVING hour_minutes > 0 ORDER BY report_date_time ASC ".$limit;
 
+        // HAVING (hour_minutes > 0 OR npa > 0)
+
         $res = $this->db->query($sql);
 
         // echo $this->db->last_query();exit;
@@ -1319,254 +1321,6 @@ Class ThingsConnectReportModel extends CI_Model
 
         return $data;
     }    
-    // @Nilesh@04062026## get picl production report data [OPTIMIZED]
-    public function productionDataReportData_old($arg) {
-        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
-        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
-        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
-        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'Production_date';
-        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
-        $isLimit = !empty($arg['is_limit']);
-        $rowperpage = intval($arg['rowperpage'] ?? 10);
-        $start = intval($arg['start'] ?? 0);
-
-        $where = "WHERE 1=1";
-        if (!empty($fromdate) && !empty($todate)) {
-            $fromdate = $this->db->escape_str($fromdate);
-            $todate = $this->db->escape_str($todate);
-            $where .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
-        } elseif (!empty($fromdate)) {
-            $fromdate = $this->db->escape_str($fromdate);
-            $where .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
-        } elseif (!empty($todate)) {
-            $todate = $this->db->escape_str($todate);
-            $where .= " AND customer_label_created_at <= '{$todate} 23:59:59'";
-        }
-
-        if (!empty($searchValue)) {
-            $searchValueEscaped = $this->db->escape_like_str($searchValue);
-            $where .= " AND (cus_shift LIKE '%{$searchValueEscaped}%' OR line_name LIKE '%{$searchValueEscaped}%' OR wip_label_mould_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
-        }
-
-        $validColumns = [
-            'Production_date',
-            'cus_shift',
-            'section',
-            'line_name',
-            'model',
-            'customer_label',
-            'loss_start_time',
-            'loss_end_time',
-            'total_loss_time'
-        ];
-        if (!in_array($orderColumn, $validColumns)) {
-            $orderColumn = 'Production_date';
-        }
-
-        $limit = '';
-        if ($isLimit) {
-            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
-            $limit = " LIMIT {$start}, {$rowperpage}";
-        }
-
-        // OPTIMIZED: Filter first, then apply window function on reduced dataset
-        // Also avoid DATE() function in WHERE - use direct timestamp comparison for index usage
-        $sql = "WITH filtered_data AS (
-            SELECT
-                id,
-                cus_shift,
-                line_name,
-                wip_label_mould_name AS model,
-                customer_label_customer_label AS customer_label,
-                customer_label_created_at AS scan_time
-            FROM dfos_picl.data_model_1
-            {$where}
-        ),
-        scan_data AS (
-            SELECT
-                id,
-                cus_shift,
-                SUBSTRING_INDEX(line_name, '_', 1) AS section,
-                REPLACE(
-                    SUBSTRING(
-                        line_name,
-                        LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2
-                    ),
-                    '_',
-                    ' '
-                ) AS line_name,
-                model,
-                customer_label,
-                scan_time,
-                LEAD(scan_time) OVER (
-                    ORDER BY scan_time
-                ) AS next_scan_time
-            FROM filtered_data
-        )
-        SELECT
-            id,
-            DATE_FORMAT(scan_time, '%Y-%m-%d') AS Production_date,
-            cus_shift,
-            section,
-            line_name,
-            model,
-            customer_label,
-            DATE_ADD(scan_time, INTERVAL 5 MINUTE) AS loss_start_time,
-            next_scan_time AS loss_end_time,
-            TIMEDIFF(next_scan_time, DATE_ADD(scan_time, INTERVAL 5 MINUTE)) AS total_loss_time
-        FROM scan_data
-        WHERE TIMESTAMPDIFF(MINUTE, scan_time, next_scan_time) > 5
-        ORDER BY {$orderColumn} {$orderDir}
-        {$limit}";
-
-        $res = $this->db->query($sql);
-        
-        if (!$res->num_rows() > 0) {
-            return $arg['is_total'] ? 0 : [];
-        }
-
-        if (!empty($arg['is_total'])) {
-            return $res->num_rows();
-        }
-
-        return $res->result();
-    }
-
-    public function productionDataReportData_query_old($arg) {
-        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
-        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
-        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
-        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'Production_date';
-        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
-        $isLimit = !empty($arg['is_limit']);
-        $rowperpage = intval($arg['rowperpage'] ?? 10);
-        $start = intval($arg['start'] ?? 0);
-        $isTotal = !empty($arg['is_total']);
-
-        // Build the base where clause
-        $where = "WHERE 1=1";
-        if (!empty($fromdate) && !empty($todate)) {
-            $fromdate = $this->db->escape_str($fromdate);
-            $todate = $this->db->escape_str($todate);
-            $where .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
-        } elseif (!empty($fromdate)) {
-            $fromdate = $this->db->escape_str($fromdate);
-            $where .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
-        } elseif (!empty($todate)) {
-            $todate = $this->db->escape_str($todate);
-            $where .= " AND customer_label_created_at <= '{$todate} 23:59:59'";
-        }
-
-        if (!empty($searchValue)) {
-            $searchValueEscaped = $this->db->escape_like_str($searchValue);
-            $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
-        }
-
-        // --- CASE 1: OPTIMIZED COUNT FOR TOTALS ---
-        // Avoids window functions entirely to drastically reduce server overhead
-        if ($isTotal) {
-            $countSql = "
-                WITH scan_intervals AS (
-                    SELECT 
-                        customer_label_created_at AS scan_time,
-                        LEAD(customer_label_created_at) OVER (
-                            PARTITION BY line_name 
-                            ORDER BY customer_label_created_at
-                        ) AS next_scan_time
-                    FROM dfos_picl.data_model_1
-                    {$where}
-                )
-                SELECT COUNT(*) AS total 
-                FROM scan_intervals 
-                WHERE TIMESTAMPDIFF(MINUTE, scan_time, next_scan_time) > 5";
-                
-            $res = $this->db->query($countSql);
-            $row = $res->row();
-            return $row ? intval($row->total) : 0;
-        }
-
-        // --- CASE 2: FETCH DATA WITH LIMITS ---
-        $validColumns = [
-            'Production_date', 'cus_shift', 'section', 'line_name', 
-            'model', 'customer_label', 'loss_start_time', 'loss_end_time', 'total_loss_time'
-        ];
-        if (!in_array($orderColumn, $validColumns)) {
-            $orderColumn = 'Production_date';
-        }
-
-        $limit = '';
-        if ($isLimit) {
-            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
-            $limit = " LIMIT {$start}, {$rowperpage}";
-        }
-
-        // Optimized: Added PARTITION BY line_name to keep sorting bounded and logically accurate
-        $sql = "WITH filtered_data AS (
-            SELECT
-                id,
-                cus_shift,
-                line_name,
-                wip_label_mould_name AS model,
-                customer_label_customer_label AS customer_label,
-                customer_label_created_at AS scan_time
-            FROM dfos_picl.data_model_1
-            {$where}
-        ),
-        scan_data AS (
-            SELECT
-                id,
-                cus_shift,
-                SUBSTRING_INDEX(line_name, '_', 1) AS section,
-                REPLACE(
-                    SUBSTRING(
-                        line_name,
-                        LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2
-                    ),
-                    '_',
-                    ' '
-                ) AS final_line_name,
-                model,
-                customer_label,
-                scan_time,
-                LEAD(scan_time) OVER (
-                    PARTITION BY line_name 
-                    ORDER BY scan_time
-                ) AS next_scan_time
-            FROM filtered_data
-        )
-        SELECT
-            id,
-            DATE_FORMAT(scan_time, '%Y-%m-%d') AS Production_date,
-            cus_shift,
-            section,
-            final_line_name AS line_name,
-            model,
-            customer_label,
-            DATE_ADD(scan_time, INTERVAL 5 MINUTE) AS loss_start_time,
-            next_scan_time AS loss_end_time,
-            TIMEDIFF(next_scan_time, DATE_ADD(scan_time, INTERVAL 5 MINUTE)) AS total_loss_time
-        FROM scan_data
-        WHERE next_scan_time > DATE_ADD(scan_time, INTERVAL 5 MINUTE)
-        ORDER BY {$orderColumn} {$orderDir}
-        {$limit}";
-
-        $res = $this->db->query($sql);
-        $result = $res->num_rows() > 0 ? $res->result() : [];
-        $data = [];
-        foreach ($result as $key => $value) {
-
-            $loss_data = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$value->id,"*",array('deleted_at'=>null),"","","","row");
-
-            $value->loss_category = $loss_data ? $loss_data->loss_category : "";
-            $value->loss_reason = $loss_data ? $loss_data->loss_reason : "";
-            $value->department = $loss_data ? $loss_data->department : "";
-            $value->remarks = $loss_data ? $loss_data->remark : "";
-
-            $data[$key] = $value;
-        }
-        return $data;
-    }
-    // end
 
     public function get_locations_by_module($module_id)
     {
@@ -1677,7 +1431,7 @@ Class ThingsConnectReportModel extends CI_Model
     #end
 
     // @Nilesh@10062026 ##-new query for production data report 
-    public function productionDataReportData($arg) {
+    public function productionDataReportData_old($arg) {
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
         $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
@@ -1705,7 +1459,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         if (!empty($searchValue)) {
             $searchValueEscaped = $this->db->escape_like_str($searchValue);
-            $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%')";
+            $where .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%' OR wip_label_mould_name LIKE '%{$searchValueEscaped}%' OR cus_shift LIKE '%{$searchValueEscaped}%')";
         }
 
         if (!empty($line_id)) {
@@ -1813,6 +1567,215 @@ Class ThingsConnectReportModel extends CI_Model
         SELECT *
         FROM loss_data
         WHERE loss_minutes > 5
+        ORDER BY {$orderColumn} {$orderDir}
+        {$limit}";
+
+        $res = $this->db->query($sql);
+        $result = $res->num_rows() > 0 ? $res->result() : [];
+
+        // echo $this->db->last_query();die;
+
+        $data = [];
+        foreach ($result as $key => $value) {
+
+            $loss_data = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$value->id,"*",array('deleted_at'=>null),"","","","row");
+
+            $value->loss_category = $loss_data ? $loss_data->loss_category : "";
+            $value->loss_reason = $loss_data ? $loss_data->loss_reason : "";
+            $value->department = $loss_data ? $loss_data->department : "";
+            $value->remarks = $loss_data ? $loss_data->remark : "";
+
+            $data[$key] = $value;
+        }
+        return $data;
+    }
+    // end
+
+    // @Nilesh@13072026 ##-new query updated optimized for production data report 
+    public function productionDataReportData($arg) {
+        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
+        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
+        $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
+        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
+        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'loss_start_time';
+        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $isLimit = !empty($arg['is_limit']);
+        $rowperpage = intval($arg['rowperpage'] ?? 10);
+        $start = intval($arg['start'] ?? 0);
+        $isTotal = !empty($arg['is_total']);
+
+        /*
+         * IMPORTANT:
+         * Do NOT apply todate inside scan_data CTE.
+         * LEAD() must see scans AFTER the selected end date, otherwise
+         * last scan of each line becomes open-ended (NOW) and results
+         * will not match the direct DB query.
+         * - CTE: fromdate (lower bound) + line + search
+         * - Outer: todate filter on loss_start_time
+         */
+        $baseWhere = "WHERE 1=1";
+        if (!empty($fromdate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $baseWhere .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
+        }
+
+        if (!empty($searchValue)) {
+            $searchValueEscaped = $this->db->escape_like_str($searchValue);
+            $baseWhere .= " AND (line_name LIKE '%{$searchValueEscaped}%' OR customer_label_customer_label LIKE '%{$searchValueEscaped}%' OR wip_label_mould_name LIKE '%{$searchValueEscaped}%' OR cus_shift LIKE '%{$searchValueEscaped}%')";
+        }
+
+        if (!empty($line_id)) {
+            $line_id = $this->db->escape_str($line_id);
+            $baseWhere .= " AND line_name = '" . $line_id . "'";
+        }
+
+        $outerWhere = "WHERE loss_minutes > 5 AND is_shift_change = 0";
+        if (!empty($todate)) {
+            $todate = $this->db->escape_str($todate);
+            $outerWhere .= " AND loss_start_time <= '{$todate} 23:59:59'";
+        }
+        if (!empty($fromdate)) {
+            $outerWhere .= " AND loss_start_time >= '{$fromdate} 00:00:00'";
+        }
+
+        // --- CASE 1: OPTIMIZED COUNT FOR TOTALS ---
+        if ($isTotal) {
+            $countSql = "
+                WITH scan_data AS
+                (
+                    SELECT
+                        cus_shift,
+                        customer_label_created_at AS scan_time,
+                        CASE
+                            WHEN cus_shift = 'B' AND HOUR(customer_label_created_at) < 9
+                                THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
+                            ELSE DATE(customer_label_created_at)
+                        END AS shift_instance_date,
+                        LEAD(customer_label_created_at) OVER (
+                            PARTITION BY line_id
+                            ORDER BY customer_label_created_at, customer_label_customer_label
+                        ) AS next_scan_time,
+                        LEAD(cus_shift) OVER (
+                            PARTITION BY line_id
+                            ORDER BY customer_label_created_at, customer_label_customer_label
+                        ) AS next_cus_shift,
+                        LEAD(
+                            CASE
+                                WHEN cus_shift = 'B' AND HOUR(customer_label_created_at) < 9
+                                    THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
+                                ELSE DATE(customer_label_created_at)
+                            END
+                        ) OVER (
+                            PARTITION BY line_id
+                            ORDER BY customer_label_created_at, customer_label_customer_label
+                        ) AS next_shift_instance_date
+                    FROM dfos_picl.data_model_1
+                    {$baseWhere}
+                ),
+                loss_data AS
+                (
+                    SELECT
+                        scan_time AS loss_start_time,
+                        TIMESTAMPDIFF(
+                            MINUTE,
+                            scan_time,
+                            COALESCE(next_scan_time, NOW())
+                        ) AS loss_minutes,
+                        CASE
+                            WHEN next_scan_time IS NOT NULL
+                                 AND (cus_shift != next_cus_shift OR shift_instance_date != next_shift_instance_date)
+                            THEN 1 ELSE 0
+                        END AS is_shift_change
+                    FROM scan_data
+                )
+                SELECT COUNT(*) AS total
+                FROM loss_data
+                {$outerWhere}";
+                
+            $res = $this->db->query($countSql);
+            $row = $res->row();
+            return $row ? intval($row->total) : 0;
+        }
+
+        // --- CASE 2: FETCH DATA WITH LIMITS ---
+        $validColumns = [
+            'Production_date', 'cus_shift', 'section', 'line_name',
+            'model', 'loss_start_time', 'loss_end_time', 'total_loss_time', 'loss_minutes'
+        ];
+        if (!in_array($orderColumn, $validColumns)) {
+            $orderColumn = 'loss_start_time';
+        }
+
+        $limit = '';
+        if ($isLimit) {
+            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
+            $limit = " LIMIT {$start}, {$rowperpage}";
+        }
+
+        $sql = "WITH scan_data AS
+        (
+            SELECT
+                id,
+                cus_shift,
+                line_id,
+                SUBSTRING_INDEX(line_name, '_', 1) AS section,
+                REPLACE(
+                    SUBSTRING(line_name, LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2),
+                    '_', ' '
+                ) AS line_name,
+                wip_label_mould_name AS model,
+                customer_label_created_at AS scan_time,
+                CASE
+                    WHEN cus_shift = 'B' AND HOUR(customer_label_created_at) < 9
+                        THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
+                    ELSE DATE(customer_label_created_at)
+                END AS shift_instance_date,
+                LEAD(customer_label_created_at) OVER (
+                    PARTITION BY line_id
+                    ORDER BY customer_label_created_at, customer_label_customer_label
+                ) AS next_scan_time,
+                LEAD(cus_shift) OVER (
+                    PARTITION BY line_id
+                    ORDER BY customer_label_created_at, customer_label_customer_label
+                ) AS next_cus_shift,
+                LEAD(
+                    CASE
+                        WHEN cus_shift = 'B' AND HOUR(customer_label_created_at) < 9
+                            THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
+                        ELSE DATE(customer_label_created_at)
+                    END
+                ) OVER (
+                    PARTITION BY line_id
+                    ORDER BY customer_label_created_at, customer_label_customer_label
+                ) AS next_shift_instance_date
+            FROM dfos_picl.data_model_1
+            {$baseWhere}
+        ),
+        loss_data AS
+        (
+            SELECT
+                id,
+                shift_instance_date AS Production_date,
+                cus_shift,
+                section,
+                line_name,
+                model,
+                scan_time AS loss_start_time,
+                next_scan_time AS loss_end_time,
+                TIMEDIFF(COALESCE(next_scan_time, NOW()), scan_time) AS total_loss_time,
+                TIMESTAMPDIFF(MINUTE, scan_time, COALESCE(next_scan_time, NOW())) AS loss_minutes,
+                CASE
+                    WHEN next_scan_time IS NOT NULL
+                         AND (cus_shift != next_cus_shift OR shift_instance_date != next_shift_instance_date)
+                    THEN 1 ELSE 0
+                END AS is_shift_change
+            FROM scan_data
+        )
+        SELECT
+            id, Production_date, cus_shift, section, line_name, model,
+            loss_start_time, loss_end_time, total_loss_time, loss_minutes
+        FROM loss_data
+        {$outerWhere}
         ORDER BY {$orderColumn} {$orderDir}
         {$limit}";
 
