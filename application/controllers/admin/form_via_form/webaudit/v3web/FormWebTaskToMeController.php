@@ -192,7 +192,7 @@ class FormWebTaskToMeController extends CI_Controller
         // echo "<pre>";
         // print_r($data);
         // die;
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail', [
+        $viewData = [
             'nc_list' => $data->Root,
             'offset' => $data->offset,
             'is_more_data' => $data->is_more_data,
@@ -201,7 +201,14 @@ class FormWebTaskToMeController extends CI_Controller
             'no_header_enable' => $no_header_enable,
             'screen' => $screen,
             'audit_id' => $audit_id
-        ]);
+        ];
+
+        if ($screen === 'tabular_view') {
+            $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail_table_view', $viewData);
+            return;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail', $viewData);
     }
 
     // public function ncAuditTaskListDetail($audit_id)
