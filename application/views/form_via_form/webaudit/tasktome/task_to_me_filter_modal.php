@@ -2,6 +2,7 @@
 $showLineFilter	= isset($showLineFilter) ? $showLineFilter : false;
 $showAuditDateFilter = isset($showAuditDateFilter) ? $showAuditDateFilter : false;
 $isDraftActivityList = isset($isDraftActivityList) ? $isDraftActivityList : false;
+$is_allfilter = !empty($is_allfilter);
 
 if($showLineFilter)
 {
@@ -678,7 +679,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                 <?php } else { ?>
                                     <select name="filter_status" class="form-control search_filter p-2" data-sf-manual-select2="1" id="">
                                         <?php if($is_allfilter): //@kiran@30072024#ncsecondaryclosure ?>
-                                            <option value="4" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 4 ?'selected':'')?>>All</option>
+                                            <option value="4" <?=(!isset($_GET['filter_status']) || (string)$_GET['filter_status'] === '4' ?'selected':'')?>>All</option>
                                         <?php endif; //end@kiran@30072024#ncsecondaryclosure ?>
                                         <option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
                                         <option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Completed</option>
@@ -777,7 +778,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		return true;
 	}
 
-	/** Listing quick search — uses general_search POST param only (modal #filter unchanged). */
+	/** //@mitesh@20072026#TTM_Search - Listing quick search uses general_search POST only (modal #filter unchanged). */
 	function getActivityGeneralSearchValue() {
 		if (!$('#activityQuickSearch').length) {
 			return '';
@@ -1101,8 +1102,17 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		showClearFilterButton();
 	}
 
+	function isTtmListingPage() {
+		return document.body.classList.contains('ttm-page-ui')
+			|| (window.location.pathname && window.location.pathname.indexOf('/tasktome/') !== -1);
+	}
+
 	function hideClearButton(formDataArray) {
-		if ($('#activityQuickSearch').length && typeof updateActivityClearFilterVisibility === 'function') {
+		/* @mitesh@20072026#TTM_Search - TTM uses own clear-visibility; Activity keeps its rules (incl. mobile + general_search).
+		   TTM must not use that path — it was hiding Clear Filter after modal search. */
+		if ($('#activityQuickSearch').length
+			&& typeof updateActivityClearFilterVisibility === 'function'
+			&& !isTtmListingPage()) {
 			updateActivityClearFilterVisibility(formDataArray);
 			return;
 		}
@@ -1114,12 +1124,12 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		var filledFields = getActivityFilledFilterFields(formDataArray);
 
 		if (!filledFields.length) {
+			$('#clear_filter').hide();
 			return;
 		}
 
 		if (shouldHideClearFilterForGeneralSearch(filledFields)) {
 			$('#clear_filter').hide();
-			setClearFilterQueryParam(0);
 			return;
 		}
 
@@ -1128,12 +1138,80 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			filledFields[0].name === 'filter_status'
 		) {
 			$('#clear_filter').hide();
-			setClearFilterQueryParam(0);
+			return;
+		}
+
+		if (hasActivityModalFilterFields(filledFields)) {
+			showClearFilterButton();
 			return;
 		}
 
 		showClearFilterButton();
 	}
+
+	/** Keep modal status select in sync with the active All/Pending/Completed chip. */
+	function syncTtmFilterStatusFromActiveChip() {
+		if (!isTtmListingPage()) {
+			return;
+		}
+		var $active = $('.status-filter-btn.active').first();
+		if (!$active.length) {
+			return;
+		}
+		var statusVal = $active.data('value');
+		if (statusVal === undefined || statusVal === null || statusVal === '') {
+			return;
+		}
+		var $statusSelect = $("#filter [name='filter_status']");
+		if ($statusSelect.length) {
+			$statusSelect.val(String(statusVal));
+		}
+	}
+
+	$(function() {
+		syncTtmFilterStatusFromActiveChip();
+	});
+
+	$(document).on('click', '#clear_filter', function(e) {
+		if (!isTtmListingPage()) {
+			return;
+		}
+		e.preventDefault();
+		e.stopImmediatePropagation();
+
+		var href = $(this).attr('href');
+		if (!href) {
+			return;
+		}
+
+		/* Reset modal + quick search so a soft reload cannot re-send old filters */
+		var $filterForm = $('#filter');
+		if ($filterForm.length) {
+			$filterForm.find('input[type="text"], input[type="hidden"]').each(function() {
+				if (this.name === 'clearfilter') {
+					this.value = '1';
+					return;
+				}
+				if (this.name === 'filter_status') {
+					return;
+				}
+				$(this).val('');
+			});
+			$filterForm.find('select').each(function() {
+				if (this.name === 'filter_status') {
+					return;
+				}
+				$(this).val('').trigger('change');
+			});
+		}
+		if ($('#activityQuickSearch').length) {
+			$('#activityQuickSearch').val('').data('prevQuickSearch', '');
+		}
+		syncTtmFilterStatusFromActiveChip();
+
+		var sep = href.indexOf('?') === -1 ? '?' : '&';
+		window.location.assign(href + sep + 'clearfilter=0');
+	});
 
 	$(document).on('change', '[name="area"]', function(){
 		var areaId = $(this).val() ? $(this).val() : '';

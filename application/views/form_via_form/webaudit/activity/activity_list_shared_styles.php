@@ -337,10 +337,6 @@
         .activity-page-header__tools-end {
             justify-content: flex-start;
         }
-        .activity-page-header__bottom .ttm-tab-group {
-            grid-column: 1 / -1;
-            grid-row: 3;
-        }
     }
 
     /* ── Equal-height card grid ── */

@@ -1,18 +1,54 @@
 <style>
-    .activity-page-header__bottom {
+    /* @mitesh@20072026#TTM_Search - TTM header layout:
+       row 1 = title | [search][view toggle][Pending][Completed][Filter]
+       row 2 = tabs */
+    .ttm-page-ui .activity-page-header__bottom {
         display: contents;
     }
-    .activity-page-header__bottom .ttm-tab-group {
+    .ttm-page-ui .activity-page-header__tools-end {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+    .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col {
+        display: flex;
+        align-items: center;
+        flex: 1 1 auto;
+        min-width: 240px;
+        max-width: 420px;
+        width: 320px;
+        margin: 0;
+        order: 0;
+    }
+    .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+    .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+        min-width: 360px;
+        max-width: 520px;
+        width: 460px;
+        flex: 1 1 420px;
+    }
+    .ttm-page-ui .activity-page-header__tools-end .status-filter-group,
+    .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
+    .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn,
+    .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn,
+    .ttm-page-ui .activity-page-header__tools-end .filter-bar-divider {
+        flex: 0 0 auto;
+    }
+    .ttm-page-ui .activity-page-header__bottom .ttm-tab-group {
         grid-column: 1 / -1;
         grid-row: 2;
         align-self: stretch;
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 8px;
         margin-bottom: 0;
         width: 100%;
         min-width: 0;
         max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        padding-bottom: 2px;
     }
     .ttm-tab {
         display: inline-flex;
@@ -31,6 +67,7 @@
         white-space: nowrap;
         text-decoration: none;
         box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        flex: 0 0 auto;
     }
     .ttm-tab:hover:not(.active) {
         background: #F9FAFB;
@@ -57,36 +94,28 @@
     }
     .ttm-card-anchor { display: block; text-decoration: none; color: inherit; }
     .ttm-card-anchor:hover { text-decoration: none; color: inherit; }
-    /* At <=1199px the shared styles move the status-filter bar to grid row 2;
-       re-assert row 3 for the tab group here because this stylesheet loads
-       later and its base grid-row: 2 rule would otherwise win, making the
-       tabs overlap the Pending/Completed/Filter buttons. */
+
     @media (max-width: 1199px) {
-        .activity-page-header__bottom .ttm-tab-group {
+        .ttm-page-ui .activity-page-header__bottom .ttm-tab-group {
+            grid-column: 1 / -1;
             grid-row: 3;
         }
-    }
-    @media (max-width: 767px) {
-        .activity-page-header__bottom .ttm-tab-group {
-            grid-column: 1 / -1;
-            grid-row: auto;
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col {
+            max-width: 360px;
+            width: 280px;
+            min-width: 200px;
+            flex: 1 1 240px;
+            order: 0;
         }
-        .ttm-tab {
-            flex: 1 1 calc(50% - 4px);
-            min-width: 0;
-            min-height: 40px;
-            height: auto;
-            padding: 8px 10px;
-            justify-content: center;
-            white-space: normal;
-            text-align: center;
-            line-height: 1.3;
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+            min-width: 280px;
+            max-width: 420px;
+            width: 340px;
+            flex: 1 1 300px;
         }
     }
+
     @media (max-width: 767px) {
         .ttm-page-ui .activity-page-header__bottom {
             display: flex;
@@ -94,28 +123,119 @@
             gap: 10px;
             width: 100%;
         }
+        .ttm-page-ui .activity-page-header__tools-end {
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+            gap: 8px;
+        }
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col {
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+            flex: 1 1 100%;
+            order: 0;
+        }
+        /* @mitesh@20072026#TTM_Search - Mobile: keep Pending/Completed same height/width as Filter row */
+        .ttm-page-ui .activity-page-header__tools-end .status-filter-group {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            gap: 6px;
+            width: auto;
+        }
+        .ttm-page-ui .activity-page-header__tools-end .status-filter-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            width: auto;
+            max-width: none;
+            height: 38px;
+            min-height: 38px;
+            padding: 0 10px;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            white-space: nowrap;
+            font-size: 12.5px;
+            line-height: 1;
+        }
+        .ttm-page-ui .activity-page-header__tools-end .status-filter-btn .filter-dot {
+            flex-shrink: 0;
+        }
+
+        /* @mitesh@20072026#TTM_Search - Mobile: All/Pending/Completed full-width row; toggle+Filter on next row (no overlap) */
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 8px;
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .activity-page-header__search-col {
+            grid-column: 1 / -1;
+            grid-row: 1;
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .status-filter-group {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            flex: none;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .status-filter-btn {
+            flex: none;
+            width: 100%;
+            min-width: 0;
+            padding: 0 6px;
+            font-size: 11.5px;
+            gap: 4px;
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(4)) .status-filter-group {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .view-toggle-btn {
+            grid-column: 1;
+            grid-row: 3;
+            justify-self: start;
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .filter-action-btn,
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .clear-filter-btn {
+            grid-column: 3;
+            grid-row: 3;
+            justify-self: end;
+            margin-left: 0;
+        }
+        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .filter-bar-divider {
+            display: none;
+        }
+
+        .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
+        .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn,
+        .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn {
+            flex: 0 0 auto;
+            align-self: center;
+            height: 38px;
+            min-height: 38px;
+        }
         .ttm-page-ui .activity-page-header__bottom .ttm-tab-group {
             grid-column: auto;
             grid-row: auto;
             width: 100%;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
         }
         .ttm-page-ui .ttm-tab {
-            flex: none;
-            width: 100%;
+            flex: 0 0 auto;
             min-height: 40px;
             height: auto;
-            padding: 8px 10px;
+            padding: 8px 12px;
             justify-content: center;
-            min-width: 0;
-            white-space: normal;
+            white-space: nowrap;
             text-align: center;
             line-height: 1.3;
-        }
-        .ttm-page-ui .ttm-tab-group .ttm-tab:last-child:nth-child(odd) {
-            grid-column: 1 / -1;
         }
     }
 </style>

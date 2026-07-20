@@ -323,12 +323,46 @@ if (isset($_GET['filter_status'])) {
     .activity-page-header__tools-end .view-toggle-btn {
         margin-right: 0;
     }
+    /* @mitesh@20072026#TTM_Search - Match card-view: search inline before Pending/Completed, tabs below */
+    .activity-page-header__tools.filter-bar {
+        flex-wrap: nowrap;
+    }
+    .activity-page-header__tools-end {
+        flex-wrap: nowrap;
+    }
+    .activity-page-header__tools-end .activity-page-header__search-col {
+        display: flex;
+        align-items: center;
+        flex: 1 1 auto;
+        min-width: 240px;
+        max-width: 420px;
+        width: 320px;
+        order: 0;
+    }
+    .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+    .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+        min-width: 360px;
+        max-width: 520px;
+        width: 460px;
+        flex: 1 1 420px;
+    }
+    .activity-page-header__tools-end .status-filter-group,
+    .activity-page-header__tools-end .filter-action-btn,
+    .activity-page-header__tools-end .clear-filter-btn,
+    .activity-page-header__tools-end .view-toggle-btn,
+    .activity-page-header__tools-end .filter-bar-divider {
+        flex: 0 0 auto;
+    }
     .activity-page-header__bottom .ttm-tab-group {
         grid-column: 1 / -1;
         grid-row: 2;
         width: 100%;
         min-width: 0;
         max-width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        align-self: stretch;
     }
 
     @media (max-width: 1199px) {
@@ -344,9 +378,25 @@ if (isset($_GET['filter_status'])) {
             grid-row: 2;
             width: 100%;
             justify-content: flex-start;
+            flex-wrap: nowrap;
         }
         .activity-page-header__tools-end {
             justify-content: flex-start;
+            flex-wrap: nowrap;
+        }
+        .activity-page-header__tools-end .activity-page-header__search-col {
+            max-width: 360px;
+            width: 280px;
+            min-width: 200px;
+            flex: 1 1 240px;
+            order: 0;
+        }
+        .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+        .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+            min-width: 280px;
+            max-width: 420px;
+            width: 340px;
+            flex: 1 1 300px;
         }
         .activity-page-header__bottom .ttm-tab-group {
             grid-column: 1 / -1;
@@ -384,9 +434,20 @@ if (isset($_GET['filter_status'])) {
             justify-content: flex-start;
             align-items: flex-start;
         }
+        .activity-page-header__tools.filter-bar {
+            flex-wrap: wrap;
+        }
         .activity-page-header__tools-end {
             justify-content: flex-start;
+            flex-wrap: wrap;
             width: 100%;
+        }
+        .activity-page-header__tools-end .activity-page-header__search-col {
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+            flex: 1 1 100%;
+            order: 0;
         }
         .activity-page-header__tools-end .filter-bar-divider {
             display: none;
@@ -921,6 +982,8 @@ if (isset($_GET['filter_status'])) {
 						<div class="filter-bar activity-page-header__tools">
 
 					<div class="activity-page-header__tools-end">
+					<?php /* @mitesh@20072026#TTM_Search - Quick search before view toggle / status filters */ ?>
+					<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_quick_search'); ?>
 					<a id="switchToTabularView" title="Switch to Normal View" href="<?= site_url('admin/web/formviaform/tasktome/approval/audit-list?is_uiSwitch=1') ?>" class="view-toggle-btn">
 						<img src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Switch to Card View">
 					</a>
@@ -1090,6 +1153,9 @@ if (isset($_GET['filter_status'])) {
   	</div>
 </div>
 
+<?php /* @mitesh@20072026#TTM_Search - Quick search scripts */ ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_quick_search_scripts'); ?>
+
 <script>
 	$(function(){
 		<?php
@@ -1174,12 +1240,40 @@ if (isset($_GET['filter_status'])) {
 		var formDataArray = $('#filter').serializeArray();
 		var formDataObject = {};
 		$.each(formDataArray, function(index, item) {
+			if (item.name === 'clearfilter') {
+				return;
+			}
             formDataObject[item.name] = item.value;
         });
 
+		//@mitesh@20072026#TTM_Search - Pass listing quick search with table-view AJAX filter
+		var generalSearch = typeof getTtmGeneralSearchForRequest === 'function'
+			? getTtmGeneralSearchForRequest()
+			: (typeof getActivityGeneralSearchValue === 'function' ? getActivityGeneralSearchValue() : '');
+
 		var queryString = $.param(formDataObject);
-		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
+		if (typeof appendGeneralSearchToUrl === 'function') {
+			queryString = appendGeneralSearchToUrl(queryString, generalSearch);
+		} else if (generalSearch) {
+			//@mitesh@20072026#TTM_Search - Keep general_search in URL separately from modal filter
+			queryString += (queryString ? '&' : '') + 'general_search=' + encodeURIComponent(generalSearch);
+		}
+		var hasModalFilter = false;
+		if (typeof hasActivityModalFilterFields === 'function' && typeof getActivityFilledFilterFields === 'function') {
+			hasModalFilter = hasActivityModalFilterFields(getActivityFilledFilterFields(formDataArray));
+		} else {
+			['checksheet_name','ticket_no','main_answer','auditor_name','resource_name','unique_no','area','line','audit_from_date','audit_to_date'].forEach(function(k) {
+				if (formDataObject[k]) hasModalFilter = true;
+			});
+		}
+		if (hasModalFilter) {
+			queryString += (queryString ? '&' : '') + 'clearfilter=1';
+		}
+		var newUrl = window.location.origin + window.location.pathname + (queryString ? '?' + queryString : '');
 		window.history.pushState({ path: newUrl }, '', newUrl);
+		if (typeof syncActivityQuickSearchActions === 'function') {
+			syncActivityQuickSearchActions();
+		}
 		document.getElementById('switchToTabularView').href = newUrl.replace('approval/audit-list-table-view', 'approval/audit-list');
 
 		xhr = $.ajax({
@@ -1189,6 +1283,7 @@ if (isset($_GET['filter_status'])) {
 			data: {
 				offset: offset,
 				filter: formDataObject,
+				general_search: generalSearch,
 				newUrl: newUrl,
 				tableView: true
 			},

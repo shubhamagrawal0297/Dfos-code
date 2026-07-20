@@ -472,6 +472,115 @@ Class Form_task_model extends CI_Model {
             $this->db->group_end();
 
         endif;
+
+        //@mitesh@20072026#TTM_Search - Apply listing quick search (AND with existing modal filters)
+        $this->applyTtmGeneralSearchCI($arg, 'main');
+    }
+
+    /**
+     * Listing quick search — same fields as modal filter, OR'd on one term; AND'd with filter.
+     * //@mitesh@20072026#TTM_Search - Shared CI-builder for TTM general_search across list types.
+     * Modes: main (lists with ans join + question name), audit (no ans join), sub (sub-form).
+     */
+    public function applyTtmGeneralSearchCI($arg, $mode = 'main')
+    {
+        $search = isset($arg->general_search) ? trim((string) $arg->general_search) : '';
+        if ($search === '') {
+            return;
+        }
+
+        $escaped = $this->db->escape_like_str($search);
+        $this->db->group_start();
+
+        if ($mode === 'sub') {
+            $this->db->like('f.fvf_sub_form_name', $search);
+            $this->db->or_like('ans.fvf_sub_audit_id', $search);
+            //@mitesh@20072026#TTM_Search - Include sub-form question name in quick search
+            $this->db->or_like('ans.fvf_sub_field_name', $search);
+            $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $search);
+        } else {
+            $this->db->group_start();
+            $this->db->like('f.fvf_main_form_name', $search);
+            $this->db->or_like('f.checksheet_masking_name', $search);
+            $this->db->or_where_in(
+                'a.fvf_main_audit_id',
+                "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.is_checksheet_question) AND answer like '%{$escaped}%'",
+                false
+            );
+            $this->db->group_end();
+
+            $this->db->or_where('a.fvf_main_audit_id', $search);
+
+            $this->db->or_where_in(
+                'a.fvf_main_audit_id',
+                "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND (FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) > 0) AND answer like '%{$escaped}%'",
+                false
+            );
+
+            $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $search);
+            $this->db->or_like('a.form_unique_number', $search);
+            //@mitesh@20072026#TTM_Search - Search by NC question name (ans.fvf_main_field_name); only when `ans` join exists (mode=main). Audit mode skips this to avoid SQL error.
+            if ($mode === 'main') {
+                $this->db->or_like('ans.fvf_main_field_name', $search);
+            }
+            $this->db->or_where(
+                "EXISTS (SELECT 1 FROM locations la_gs WHERE la_gs.location_id = a.resource_id AND la_gs.location_name LIKE '%{$escaped}%')",
+                null,
+                false
+            );
+        }
+
+        $this->db->group_end();
+    }
+
+    /**
+     * Raw-SQL quick search fragment for main-form TTM lists (AND with existing filters).
+     * //@mitesh@20072026#TTM_Search - Raw-SQL counterpart of applyTtmGeneralSearchCI for UNION/raw queries.
+     * @param bool $includeQuestionName Include ans.fvf_main_field_name (requires `ans` join).
+     */
+    public function buildTtmGeneralSearchSql($arg, $ticketColumn = 'ans.fvf_main_audit_id', $includeQuestionName = true)
+    {
+        $search = isset($arg->general_search) ? trim((string) $arg->general_search) : '';
+        if ($search === '') {
+            return '';
+        }
+
+        $escaped = $this->db->escape_like_str($search);
+        $parts = [];
+        $parts[] = "(f.fvf_main_form_name LIKE '%{$escaped}%' OR f.checksheet_masking_name LIKE '%{$escaped}%')";
+        $parts[] = "{$ticketColumn} LIKE '%{$escaped}%'";
+        $parts[] = "a.fvf_main_audit_id = " . $this->db->escape($search);
+        $parts[] = "{$ticketColumn} IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$ticketColumn} AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$escaped}%')";
+        $parts[] = "CONCAT(ur.firstname,' ',ur.lastname) LIKE '%{$escaped}%'";
+        $parts[] = "a.form_unique_number LIKE '%{$escaped}%'";
+        //@mitesh@20072026#TTM_Search - Optional question-name match for lists that join `ans`
+        if ($includeQuestionName) {
+            $parts[] = "ans.fvf_main_field_name LIKE '%{$escaped}%'";
+        }
+
+        return ' AND (' . implode(' OR ', $parts) . ') ';
+    }
+
+    /**
+     * Raw-SQL quick search for sub-form TTM lists.
+     * //@mitesh@20072026#TTM_Search - Sub-form listing quick search SQL fragment.
+     */
+    public function buildTtmSubGeneralSearchSql($arg)
+    {
+        $search = isset($arg->general_search) ? trim((string) $arg->general_search) : '';
+        if ($search === '') {
+            return '';
+        }
+
+        $escaped = $this->db->escape_like_str($search);
+        $parts = [];
+        $parts[] = "f.fvf_sub_form_name LIKE '%{$escaped}%'";
+        $parts[] = "ans.fvf_sub_audit_id LIKE '%{$escaped}%'";
+        //@mitesh@20072026#TTM_Search - Include sub question name in raw SQL search
+        $parts[] = "ans.fvf_sub_field_name LIKE '%{$escaped}%'";
+        $parts[] = "CONCAT(ur.firstname,' ',ur.lastname) LIKE '%{$escaped}%'";
+
+        return ' AND (' . implode(' OR ', $parts) . ') ';
     }
 
     public function mainFormQuery($arg)
@@ -548,6 +657,9 @@ Class Form_task_model extends CI_Model {
             $filter_json_ex->filter_status = $filterStatus;
         }
 
+        //@mitesh@20072026#TTM_Search - Append independent general_search to main-form raw SQL lists
+        $sql .= $this->buildTtmGeneralSearchSql($arg);
+
         return $sql;
     }
 
@@ -603,9 +715,12 @@ Class Form_task_model extends CI_Model {
             $filter_json_ex->filter_status = $filterStatus;
         }
 
+        //@mitesh@20072026#TTM_Search - Append independent general_search to sub-form raw SQL lists
+        $sql .= $this->buildTtmSubGeneralSearchSql($arg);
+
         return $sql;
     }
-    
+
     public function ncAuditApprovalList($arg)
     {
         // @gunjan@02092024 - added a.proxy_date and f.is_fvf_main_proxydate to list proxy date in Nc audit listing on based on is_fvf_main_proxydate

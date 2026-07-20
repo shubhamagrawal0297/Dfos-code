@@ -32,6 +32,13 @@ class FormWebTaskToMeController extends CI_Controller
         }
         //end@kiran@11022026
 
+        //@mitesh@20072026#TTM_Search - Strip general_search from GET filter_json; send separately so modal filters stay unchanged
+        $general_search = '';
+        if (isset($getParams['general_search'])) {
+            $general_search = trim((string) $getParams['general_search']);
+            unset($getParams['general_search']);
+        }
+
         $filteredParams = array_filter((is_array($getParams)?$getParams:[]), function ($value) {
             return !empty($value);
         });
@@ -41,6 +48,10 @@ class FormWebTaskToMeController extends CI_Controller
             //@kiran@25062024#ncapprovalweb
             'filter_json' => $filteredParams ? json_encode($filteredParams) : ''
         ];
+        //@mitesh@20072026#TTM_Search - Attach general_search header independently from filter_json
+        if ($general_search !== '') {
+            $requestHeader['general_search'] = $general_search;
+        }
 
         return $requestHeader;
     }
@@ -246,10 +257,20 @@ class FormWebTaskToMeController extends CI_Controller
             $requestHeader['audit_to_date'] = $filterData['audit_to_date'];
         }
 
+        //@mitesh@20072026#TTM_Search - Read listing quick search from POST (separate from modal #filter fields)
+        $general_search = trim((string) $this->input->post('general_search'));
+
         if ($requestHeader) {
             $requestHeader = [
                 'filter_json' => json_encode($requestHeader)
             ];
+        } else {
+            $requestHeader = [];
+        }
+
+        //@mitesh@20072026#TTM_Search - Keep general_search outside filter_json so Clear Filter / modal logic stay independent
+        if ($general_search !== '') {
+            $requestHeader['general_search'] = $general_search;
         }
 
         return $requestHeader ? $requestHeader : null;

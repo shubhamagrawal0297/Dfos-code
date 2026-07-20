@@ -44,6 +44,7 @@ class FormTaskControllerApi extends REST_Controller {
             $headers = $this->input->request_headers();
             // $filter_json = json_decode($headers['filter_json']);
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             // $pagelimit = 10;
             $pagelimit = $pagelimit  ? $pagelimit  : 10; //Maulik@13062024 changing pagelimit parameter in case of table view
@@ -54,7 +55,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             if($audit_id)
@@ -323,6 +325,7 @@ class FormTaskControllerApi extends REST_Controller {
             $headers = $this->input->request_headers();
             // $filter_json = json_decode($headers['filter_json']);
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 15;
             $arg = (object) array(
@@ -331,7 +334,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             $audits = $this->Form_task_model->allNcListApi($arg);
@@ -628,6 +632,7 @@ class FormTaskControllerApi extends REST_Controller {
             $headers = $this->input->request_headers();
             // $filter_json = json_decode($headers['filter_json']);
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -636,7 +641,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
             $audits = $this->Form_task_model->subFormclosureMainAuditsApi($arg);
             if(!$audits):
@@ -889,6 +895,7 @@ class FormTaskControllerApi extends REST_Controller {
             $headers = $this->input->request_headers();
             // $filter_json = json_decode($headers['filter_json']);
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -897,7 +904,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
             $audits = $this->Form_task_model->secondaryFormclosureMainAuditsApi($arg);
             if(!$audits):

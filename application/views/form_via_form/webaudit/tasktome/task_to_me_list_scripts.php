@@ -5,6 +5,9 @@
     var ajaxExtraData = <?= json_encode(isset($ajax_extra_data) && is_array($ajax_extra_data) ? $ajax_extra_data : []) ?>;
 
     $(function() {
+        if (typeof syncTtmFilterStatusFromActiveChip === 'function') {
+            syncTtmFilterStatusFromActiveChip();
+        }
         <?php if (isset($_GET['clearfilter']) && $_GET['clearfilter'] == 1) { ?>
         if (typeof showClearFilterButton === 'function') {
             showClearFilterButton();
@@ -101,18 +104,48 @@
         var formDataArray = $('#filter').serializeArray();
         var formDataObject = {};
         $.each(formDataArray, function(index, item) {
+            if (item.name === 'clearfilter') {
+                return;
+            }
             formDataObject[item.name] = item.value;
         });
 
+        //@mitesh@20072026#TTM_Search - Include listing quick search in AJAX list reload (independent of modal filter)
+        var generalSearch = typeof getTtmGeneralSearchForRequest === 'function'
+            ? getTtmGeneralSearchForRequest()
+            : (typeof getActivityGeneralSearchValue === 'function' ? getActivityGeneralSearchValue() : '');
+
         var queryString = $.param(formDataObject);
+        if (typeof appendGeneralSearchToUrl === 'function') {
+            queryString = appendGeneralSearchToUrl(queryString, generalSearch);
+        } else if (generalSearch) {
+            //@mitesh@20072026#TTM_Search - Persist general_search in URL separately from modal filter params
+            queryString += (queryString ? '&' : '') + 'general_search=' + encodeURIComponent(generalSearch);
+        }
+        // Keep clearfilter=1 in URL only when modal filters are active (so Clear Filter stays visible on reload)
+        var hasModalFilter = false;
+        if (typeof hasActivityModalFilterFields === 'function' && typeof getActivityFilledFilterFields === 'function') {
+            hasModalFilter = hasActivityModalFilterFields(getActivityFilledFilterFields(formDataArray));
+        } else {
+            ['checksheet_name','ticket_no','main_answer','auditor_name','resource_name','unique_no','area','line','audit_from_date','audit_to_date'].forEach(function(k) {
+                if (formDataObject[k]) hasModalFilter = true;
+            });
+        }
+        if (hasModalFilter) {
+            queryString += (queryString ? '&' : '') + 'clearfilter=1';
+        }
         var newUrl = window.location.origin + window.location.pathname + (queryString ? '?' + queryString : '');
         window.history.pushState({ path: newUrl }, '', newUrl);
+
+        if (typeof syncActivityQuickSearchActions === 'function') {
+            syncActivityQuickSearchActions();
+        }
 
         xhr = $.ajax({
             type: 'POST',
             global: false,
             url: filterAjaxUrl,
-            data: $.extend({ offset: offset, filter: formDataObject, newUrl: newUrl }, ajaxExtraData),
+            data: $.extend({ offset: offset, filter: formDataObject, general_search: generalSearch, newUrl: newUrl }, ajaxExtraData), //@mitesh@20072026#TTM_Search - Send general_search with list AJAX (separate from modal filter)
             success: function(data) {
                 $("#loading_ajax").hide();
                 if (typeof makeFilterBtnActive === 'function') {

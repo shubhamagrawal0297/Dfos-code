@@ -59,6 +59,10 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         align-items: center;
         gap: 8px;
         row-gap: 8px;
+        flex-wrap: nowrap;
+    }
+    .ttm-page-ui .activity-page-header__tools.filter-bar {
+        flex-wrap: nowrap;
     }
     .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {
         align-self: center;
@@ -84,6 +88,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         }
         .ttm-page-ui .activity-page-header__tools.filter-bar {
             padding-bottom: 10px;
+            flex-wrap: wrap;
         }
         .ttm-page-ui .activity-page-header__tools-end {
             flex-wrap: wrap;
@@ -94,19 +99,12 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn {
             flex: 0 0 auto;
         }
-        .ttm-page-ui .activity-page-header__tools-end .status-filter-group {
+        /* @mitesh@20072026#TTM_Search - Mobile: search full width; status chips + Filter balanced on next row */
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col {
             flex: 1 1 100%;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
             width: 100%;
-        }
-        .ttm-page-ui .activity-page-header__tools-end .status-filter-btn {
-            flex: 1 1 calc(50% - 3px);
+            max-width: none;
             min-width: 0;
-            justify-content: center;
-            padding-left: 8px;
-            padding-right: 8px;
         }
         .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
         .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {
@@ -195,6 +193,9 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         </div>
                         <div class="filter-bar activity-page-header__tools">
                             <div class="activity-page-header__tools-end">
+                                <?php /* @mitesh@20072026#TTM_Search - Quick search before view-toggle / Pending-Completed filters */ ?>
+                                <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_quick_search'); ?>
+
                                 <?php if ($tableToggleUrl !== '') { ?>
                                 <a id="switchToTabularView" title="Switch to Tabular View" href="<?= htmlspecialchars($tableToggleUrl, ENT_QUOTES, 'UTF-8') ?>" class="view-toggle-btn">
                                     <img src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Switch to Tabular View">
@@ -274,6 +275,8 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', $fi
 ?>
 
 <?php
+//@mitesh@20072026#TTM_Search - TTM quick search event handlers (Search/Clear/sync)
+$this->load->view('form_via_form/webaudit/tasktome/task_to_me_quick_search_scripts');
 $this->load->view('form_via_form/webaudit/tasktome/task_to_me_list_scripts', [
     'filter_ajax_path' => $filterAjaxPath,
     'list_row_class' => $listRowClass,
