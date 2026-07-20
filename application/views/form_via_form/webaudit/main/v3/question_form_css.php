@@ -517,27 +517,49 @@
 
     .delete-attachment-icon {
         cursor: pointer;
-        font-size: 16px;
-        color: white;
+        font-size: 12px;
+        font-weight: bold;
+        color: white !important;
         border-radius: 50%;
-        background-color: rgba(255, 0, 0, 0.7);
-        height: 22px;
+        background-color: #ff5268; /* vibrant pinkish red */
+        height: 24px;
+        width: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         margin-top: 1px;
-        width: 21px;
         text-align: center;
+        vertical-align: middle;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        transition: background-color 0.2s, transform 0.1s;
+    }
+    .delete-attachment-icon:hover {
+        background-color: #e03b54;
     }
 
     .delete-saved-attachment-icon {
         cursor: pointer;
-        font-size: 16px;
-        color: white;
+        font-size: 12px;
+        font-weight: bold;
+        color: white !important;
         border-radius: 50%;
-        background-color: rgba(255, 0, 0, 0.7);
-        height: 22px;
+        background-color: #ff5268;
+        height: 24px;
+        width: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         margin-top: 1px;
-        width: 21px;
         padding: 0px;
-        vertical-align:top;
+        vertical-align: middle;
+        border: none;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        transition: background-color 0.2s, transform 0.1s;
+    }
+    .delete-saved-attachment-icon:hover {
+        background-color: #e03b54;
     }
 
     .swal-img {

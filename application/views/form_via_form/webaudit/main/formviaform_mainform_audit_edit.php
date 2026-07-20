@@ -1832,6 +1832,32 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             <!-- end -->
         <?php endif; ?>
 
+        <!-- @Nilesh@17072026## - Voice Recording upload/play in question edit modal -->
+        <?php if (!empty($audit_data->is_voice_record) && $audit_data->is_voice_record == 1) : ?>
+            <?php
+                $editVoiceFile = isset($audit_data->voice_recording_file) ? $audit_data->voice_recording_file : '';
+                $editVoiceFileUrl = isset($audit_data->voice_recording_file_url) ? $audit_data->voice_recording_file_url : '';
+            ?>
+            <div id="VoiceRecordingEditDiv<?= $audit_data->fvf_main_ans_id; ?>" class="mt-3">
+                <label class="form-label font-weight-bold">Voice Recording</label>
+                <div id="VoiceRecordingEditFieldDiv<?= $audit_data->fvf_main_ans_id; ?>">
+                    <input type="hidden" value="<?= htmlspecialchars($editVoiceFile, ENT_QUOTES, 'UTF-8'); ?>" name="voice_recording_file" id="voice_recording_temp_file_id_edit_<?= $audit_data->fvf_main_ans_id; ?>">
+                    <input type="file" id="voice_recording_file_edit_<?= $audit_data->fvf_main_ans_id; ?>" name="voice_recording_file_input" onchange="uploadVoiceRecordingEditQues(this,'<?= $audit_data->fvf_main_ans_id; ?>')" class="form-control" accept="audio/*, .mp3, .wav, .m4a, .caf, .amr, .aac, .3gp, .ogg, .webm, .acc" />
+                    <div class="col-md-12 voice-preview-container mt-2 p-0" id="voice_recording_preview_container_edit_<?= $audit_data->fvf_main_ans_id; ?>" style="<?= empty($editVoiceFileUrl) ? 'display: none;' : '' ?>">
+                        <audio src="<?= htmlspecialchars($editVoiceFileUrl, ENT_QUOTES, 'UTF-8'); ?>" controls style="vertical-align: middle; max-width: 100%;"></audio>
+                        <span
+                            class="delete-attachment-icon"
+                            title="Delete"
+                            data-img-url="<?= htmlspecialchars($editVoiceFileUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                            data-img-name="<?= htmlspecialchars(basename((string)$editVoiceFileUrl), ENT_QUOTES, 'UTF-8'); ?>"
+                            style="cursor: pointer; margin-left: 10px; font-size: 18px; color: #dc3545;"
+                            onclick="deleteVoiceRecordingEdit(this, '<?= $audit_data->fvf_main_ans_id; ?>')">&times;</span>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+        <!-- @Nilesh@17072026## - End Voice Recording in question edit modal -->
+
         <!-- @mitesh@02072024-Hide Question Functionlity-->
         <?php
         if ($audit_data->fvf_main_field_type == "Dropdown") {
@@ -2390,6 +2416,121 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             }
         });
     }
+
+    // @Nilesh@17072026## - Voice Recording upload/delete in question edit modal
+    function uploadVoiceRecordingEditQues(input, ansId) {
+        if (!input.files || input.files.length === 0) {
+            return;
+        }
+        var data = new FormData();
+        data.append('audit_temp_voice_record_file', input.files[0]);
+        data.append('csrf_token', $("#csrf_token_id").val() || $("input[name='csrf_token']").val());
+        data.append('user_id', '<?= $this->user_id ?>');
+        data.append('is_open_url', '<?= !empty($is_open_url) ? 1 : 0 ?>');
+        data.append('date', $('#date_id').val() || '');
+
+        $.ajax({
+            url: site_url + "admin/web/formviaform/voice-recording/file/upload",
+            type: "POST",
+            data: data,
+            processData: false,
+            contentType: false,
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
+            success: function(res) {
+                var data = (typeof res === 'string') ? JSON.parse(res) : res;
+                if (data && data.status === "success") {
+                    if (data.csrf_token) {
+                        $("#csrf_token_id").val(data.csrf_token);
+                        $("input[name='csrf_token']").val(data.csrf_token);
+                    }
+                    $("#voice_recording_temp_file_id_edit_" + ansId).val(data.Root.audit_temp_voice);
+                    var container = $("#voice_recording_preview_container_edit_" + ansId);
+                    container.find("audio").attr("src", data.Root.audit_temp_voice_url);
+                    container.find(".delete-attachment-icon").attr("data-img-url", data.Root.audit_temp_voice_url);
+                    container.find(".delete-attachment-icon").attr("data-img-name", data.Root.audit_temp_voice);
+                    container.show();
+                } else {
+                    Swal.fire({
+                        title: data && data.message ? data.message : "Failed to upload voice recording",
+                        icon: 'warning',
+                        confirmButtonText: 'Ok'
+                    });
+                    $(input).val("");
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    title: "Error uploading voice recording",
+                    icon: 'error',
+                    confirmButtonText: 'Ok'
+                });
+                $(input).val("");
+            }
+        });
+    }
+
+    function deleteVoiceRecordingEdit(thiselement, ansId) {
+        var fileUrl = $(thiselement).attr("data-img-url");
+        if (!fileUrl) {
+            $("#voice_recording_temp_file_id_edit_" + ansId).val("");
+            $("#voice_recording_file_edit_" + ansId).val("");
+            var container = $("#voice_recording_preview_container_edit_" + ansId);
+            container.find("audio").attr("src", "");
+            container.hide();
+            return;
+        }
+
+        Swal.fire({
+            title: 'Are you sure you want to delete this voice recording?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'No, cancel!',
+            allowOutsideClick: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: site_url + "admin/web/formviaform/delete-media",
+                    type: "POST",
+                    data: {
+                        'file_path': fileUrl,
+                        'answer_id': ansId,
+                        'column_type': 3,
+                        'csrf_token': $("#csrf_token_id").val() || $("input[name='csrf_token']").val()
+                    },
+                    dataType: 'json',
+                    beforeSend: function() {
+                        $("#loading_ajax").show();
+                    },
+                    complete: function() {
+                        $("#loading_ajax").hide();
+                    },
+                    success: function() {
+                        $("#voice_recording_temp_file_id_edit_" + ansId).val("");
+                        $("#voice_recording_file_edit_" + ansId).val("");
+                        $(thiselement).removeAttr("data-img-url").removeAttr("data-img-name");
+                        var container = $("#voice_recording_preview_container_edit_" + ansId);
+                        container.find("audio").attr("src", "");
+                        container.hide();
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: "Error deleting voice recording from server",
+                            icon: 'error',
+                            confirmButtonText: 'Ok'
+                        });
+                    }
+                });
+            }
+        });
+    }
+    // @Nilesh@17072026## - End Voice Recording edit modal JS
 
     function readImageUploadQues(input, id, type = null, selector = null) { //@mitesh@17022025-#editMultipleImage - added type and selector
         if (input.files && input.files[0]) {
