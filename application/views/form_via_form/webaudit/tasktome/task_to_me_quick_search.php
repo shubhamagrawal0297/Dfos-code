@@ -121,18 +121,33 @@ $quickSearchActive = ($quickSearchValue !== '');
         }
     }
     @media (max-width: 767px) {
+        /* @mitesh@20072026#TTM_Search - Mobile after search: input full width, Search/Clear on next line inside search col only */
         .ttm-page-ui .activity-quick-search-wrap {
             width: 100%;
+            max-width: 100%;
             flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
         }
         .ttm-page-ui .activity-quick-search {
             min-width: 0;
             flex: 1 1 100%;
+            width: 100%;
         }
         .ttm-page-ui .activity-quick-search-wrap.has-value .activity-quick-search,
         .ttm-page-ui .activity-quick-search-wrap.is-searched .activity-quick-search {
             min-width: 0;
             flex: 1 1 100%;
+            width: 100%;
+        }
+        .ttm-page-ui .activity-quick-search-wrap.has-value .activity-quick-search__actions,
+        .ttm-page-ui .activity-quick-search-wrap.is-searched .activity-quick-search__actions {
+            flex: 1 1 100%;
+            width: 100%;
+            display: inline-flex;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 6px;
         }
         .ttm-page-ui .activity-quick-search__btn span {
             display: inline;

@@ -412,12 +412,20 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
             flex-wrap: wrap;
             width: 100%;
         }
-        .activity-page-header__tools-end .activity-page-header__search-col {
-            width: 100%;
-            max-width: none;
-            min-width: 0;
-            flex: 1 1 100%;
+        /* @mitesh@20072026#TTM_Search - Mobile: keep search full-width after Search/Clear appear */
+        .activity-page-header__tools-end .activity-page-header__search-col,
+        .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+        .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            flex: 1 1 100% !important;
             order: 0;
+        }
+        .activity-page-header__tools-end .status-filter-group {
+            flex: 1 1 100%;
+            width: 100%;
+            min-width: 0;
         }
         .activity-page-header__tools-end .filter-bar-divider {
             display: none;

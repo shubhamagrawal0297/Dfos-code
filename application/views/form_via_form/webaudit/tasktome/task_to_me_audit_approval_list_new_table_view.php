@@ -442,12 +442,20 @@ if (isset($_GET['filter_status'])) {
             flex-wrap: wrap;
             width: 100%;
         }
-        .activity-page-header__tools-end .activity-page-header__search-col {
-            width: 100%;
-            max-width: none;
-            min-width: 0;
-            flex: 1 1 100%;
+        /* @mitesh@20072026#TTM_Search - Mobile: keep search full-width after Search/Clear appear */
+        .activity-page-header__tools-end .activity-page-header__search-col,
+        .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+        .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            flex: 1 1 100% !important;
             order: 0;
+        }
+        .activity-page-header__tools-end .status-filter-group {
+            flex: 1 1 100%;
+            width: 100%;
+            min-width: 0;
         }
         .activity-page-header__tools-end .filter-bar-divider {
             display: none;
@@ -563,6 +571,26 @@ if (isset($_GET['filter_status'])) {
         opacity: 0.45;
         cursor: not-allowed;
         box-shadow: none;
+    }
+
+    /* Mobile: keep Approve Selected + Reject Selected on one line */
+    @media (max-width: 767px) {
+        .ttm-bulk-actions {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            justify-content: stretch;
+            gap: 8px;
+            width: 100%;
+        }
+        .ttm-bulk-actions .ttm-bulk-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            justify-content: center;
+            padding: 0 10px;
+            font-size: 12.5px;
+            height: 38px;
+        }
     }
 
     body.activity-page-ui .dfos-confirm-popup .ttm-bulk-swal-icon {
@@ -805,10 +833,12 @@ if (isset($_GET['filter_status'])) {
         background: linear-gradient(135deg, #B91C1C, #DC2626);
         box-shadow: 0 4px 12px rgba(185,28,28,0.32);
     }
+    /* //@mitesh@20072026#TTM_Search - Mobile only: clear fixed app header so
+       Bulk Approve/Reject modals are fully visible (desktop keeps margin-top: 9%). */
     @media (max-width: 576px) {
         #exampleBulkAuditModal .modal-dialog,
         #exampleBulkAuditRejectModal .modal-dialog {
-            margin: 16px;
+            margin: 72px 16px 16px;
             max-width: calc(100% - 32px);
         }
     }

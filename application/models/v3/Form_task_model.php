@@ -410,7 +410,7 @@ Class Form_task_model extends CI_Model {
         return $data;*/
     }
 
-    public function mainFormCIQuery($arg)
+    public function mainFormCIQuery($arg, $searchMode = 'main')
     {
         if (isset($arg->filter_json) && $arg->filter_json && array_filter((array)$arg->filter_json)) :
             $filter_json_ex = $arg->filter_json;
@@ -473,8 +473,8 @@ Class Form_task_model extends CI_Model {
 
         endif;
 
-        //@mitesh@20072026#TTM_Search - Apply listing quick search (AND with existing modal filters)
-        $this->applyTtmGeneralSearchCI($arg, 'main');
+        //@mitesh@20072026#TTM_Search - Apply listing quick search (AND with existing modal filters). $searchMode=audit skips ans.fvf_main_field_name when list has no answers join.
+        $this->applyTtmGeneralSearchCI($arg, $searchMode);
     }
 
     /**
@@ -1027,7 +1027,8 @@ Class Form_task_model extends CI_Model {
         }
 
         //@mitesh@02052024#secondary_closure_audit_filter
-        $this->mainFormCIQuery($arg);#newapichanges@mitesh
+        //@mitesh@20072026#TTM_Search - Secondary list has no `ans` join; use searchMode=audit so general_search does not reference ans.fvf_main_field_name (SQL was failing → empty results)
+        $this->mainFormCIQuery($arg, 'audit');#newapichanges@mitesh
         //End@mitesh@02052024#secondary_closure_audit_filter
 
         $this->db->order_by("a.created_at", "desc");

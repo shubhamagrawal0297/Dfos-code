@@ -124,27 +124,32 @@
             width: 100%;
         }
         .ttm-page-ui .activity-page-header__tools-end {
+            display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: flex-start;
             width: 100%;
             gap: 8px;
         }
-        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col {
-            width: 100%;
-            max-width: none;
-            min-width: 0;
-            flex: 1 1 100%;
+        /* @mitesh@20072026#TTM_Search - Mobile: force search full-width even when Search/Clear visible (override desktop :has expand) */
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col,
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            flex: 1 1 100% !important;
             order: 0;
         }
-        /* @mitesh@20072026#TTM_Search - Mobile: keep Pending/Completed same height/width as Filter row */
+        /* @mitesh@20072026#TTM_Search - Mobile: Pending/Completed full row under search; Filter below — no overlap after search */
         .ttm-page-ui .activity-page-header__tools-end .status-filter-group {
-            flex: 1 1 0;
+            flex: 1 1 100%;
             min-width: 0;
+            width: 100%;
             display: flex;
             flex-wrap: nowrap;
             align-items: stretch;
             gap: 6px;
-            width: auto;
+            order: 2;
         }
         .ttm-page-ui .activity-page-header__tools-end .status-filter-btn {
             flex: 1 1 0;
@@ -164,23 +169,25 @@
         .ttm-page-ui .activity-page-header__tools-end .status-filter-btn .filter-dot {
             flex-shrink: 0;
         }
-
-        /* @mitesh@20072026#TTM_Search - Mobile: All/Pending/Completed full-width row; toggle+Filter on next row (no overlap) */
-        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) {
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            align-items: center;
-            gap: 8px;
+        .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn {
+            flex: 0 0 auto;
+            order: 1;
+            height: 38px;
+            min-height: 38px;
         }
-        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .activity-page-header__search-col {
-            grid-column: 1 / -1;
-            grid-row: 1;
+        .ttm-page-ui .activity-page-header__tools-end .filter-bar-divider {
+            display: none;
         }
+        .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
+        .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {
+            flex: 0 0 auto;
+            order: 3;
+            align-self: center;
+            height: 38px;
+            min-height: 38px;
+        }
+        /* @mitesh@20072026#TTM_Search - Mobile: equal columns when 3+ status chips (All/Pending/Completed) */
         .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .status-filter-group {
-            grid-column: 1 / -1;
-            grid-row: 2;
-            flex: none;
-            width: 100%;
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
@@ -188,37 +195,12 @@
         .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .status-filter-btn {
             flex: none;
             width: 100%;
-            min-width: 0;
             padding: 0 6px;
             font-size: 11.5px;
             gap: 4px;
         }
         .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(4)) .status-filter-group {
             grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .view-toggle-btn {
-            grid-column: 1;
-            grid-row: 3;
-            justify-self: start;
-        }
-        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .filter-action-btn,
-        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .clear-filter-btn {
-            grid-column: 3;
-            grid-row: 3;
-            justify-self: end;
-            margin-left: 0;
-        }
-        .ttm-page-ui .activity-page-header__tools-end:has(.status-filter-group > .status-filter-btn:nth-child(3)) .filter-bar-divider {
-            display: none;
-        }
-
-        .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
-        .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn,
-        .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn {
-            flex: 0 0 auto;
-            align-self: center;
-            height: 38px;
-            min-height: 38px;
         }
         .ttm-page-ui .activity-page-header__bottom .ttm-tab-group {
             grid-column: auto;
@@ -289,3 +271,33 @@
         <?php } ?>
     </div>
 </div>
+<script>
+/* //@mitesh@20072026#TTM_Search - Mobile only: scroll active TTM tab into view on load
+   so later tabs (e.g. NC Approval Audits) are not clipped off-screen. Desktop untouched. */
+(function () {
+    function scrollActiveTtmTabIntoView() {
+        if (!window.matchMedia || !window.matchMedia('(max-width: 767px)').matches) {
+            return;
+        }
+        var group = document.querySelector('.ttm-tab-group');
+        var active = group ? group.querySelector('.ttm-tab.active') : null;
+        if (!group || !active) {
+            return;
+        }
+        var groupRect = group.getBoundingClientRect();
+        var activeRect = active.getBoundingClientRect();
+        var delta = (activeRect.left + activeRect.width / 2) - (groupRect.left + groupRect.width / 2);
+        group.scrollLeft += delta;
+    }
+    function run() {
+        requestAnimationFrame(function () {
+            requestAnimationFrame(scrollActiveTtmTabIntoView);
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run);
+    } else {
+        run();
+    }
+})();
+</script>

@@ -99,12 +99,14 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         .ttm-page-ui .activity-page-header__tools-end .view-toggle-btn {
             flex: 0 0 auto;
         }
-        /* @mitesh@20072026#TTM_Search - Mobile: search full width; status chips + Filter balanced on next row */
-        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col {
-            flex: 1 1 100%;
-            width: 100%;
-            max-width: none;
-            min-width: 0;
+        /* @mitesh@20072026#TTM_Search - Mobile: search full width even with Search/Clear; status chips + Filter on rows below */
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col,
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.has-value),
+        .ttm-page-ui .activity-page-header__tools-end .activity-page-header__search-col:has(.activity-quick-search-wrap.is-searched) {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
         }
         .ttm-page-ui .activity-page-header__tools-end .filter-action-btn,
         .ttm-page-ui .activity-page-header__tools-end .clear-filter-btn {

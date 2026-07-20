@@ -11,9 +11,11 @@ $ttm_page_config = [
         'nc_list' => $nc_list,
         'dynamic_labels' => $dynamic_labels,
     ],
+    /* //@mitesh@20072026#TTM_Search - NC Audits normal view: match table-view filter fields
+       (no Main Form Answer / Resource Name). Other TTM tabs unchanged. */
     'filter_modal' => [
-        'showAnserFilter' => true,
-        'showResourceFilter' => true,
+        'showAnserFilter' => false,
+        'showResourceFilter' => false,
         'is_allfilter' => true,
         'dynamic_labels' => $dynamic_labels,
     ],
