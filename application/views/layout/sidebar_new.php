@@ -990,7 +990,7 @@ if($module_id){
                 ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg?v=3" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 Dashboard
                             </span>
@@ -1005,7 +1005,7 @@ if($module_id){
                     <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
                         <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
                         <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url -->
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg" alt="<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg?v=3" alt="<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>
                             </span>
@@ -1019,7 +1019,7 @@ if($module_id){
                 <li class="m-menu__item m-menu__item--bottom-1 fvfmyform-menu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/web/formviaform/main/formlist" class="m-menu__link">
                         <span class="m-menu__item-here"></span>
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/myforms.svg" alt="My Forms" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/myforms.svg?v=3" alt="My Forms" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <?=$my_form_label_data->label_name;?>
                         </span>
@@ -1056,7 +1056,7 @@ if($module_id){
                     <li class="m-menu__item m-menu__item--bottom-1 fvfschedule-menu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/web/formviaform/schedule" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/schedule.svg" alt="<?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/schedule.svg?v=3" alt="<?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>
                             </span>
@@ -1079,7 +1079,7 @@ if($module_id){
                         <a href="<?= $activity_url; ?>" class="m-menu__link">
 
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg" alt="<?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg?v=3" alt="<?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>
                             </span>
@@ -1094,7 +1094,7 @@ if($module_id){
                     <li class="m-menu__item m-menu__item--bottom-1 fvftasktome-menu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg" alt="<?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg?v=3" alt="<?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <?php if (!empty($count_data)) { ?>
                                 <div class="notification-badge notification-count">
                                     <!-- Your notification content -->
@@ -1154,7 +1154,7 @@ if($module_id){
                             <li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
                                 <a href="#" class="m-menu__link m-menu__toggle">
                                     <span class="m-menu__item-here"></span>
-                                    <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                                    <img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                                     <span class="m-menu__link-text">
                                         <?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>
                                     </span>
@@ -1242,7 +1242,7 @@ if($module_id){
                         <li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
                             <a href="#" class="m-menu__link m-menu__toggle">
                                 <span class="m-menu__item-here"></span>
-                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
+                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
                                 <span class="m-menu__link-text">
                                     Report
                                 </span>
@@ -1678,7 +1678,7 @@ if($module_id){
                     <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                         <a href="#" class="m-menu__link m-menu__toggle">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="<?= $DIYReportsDynamicName ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg?v=4" alt="<?= $DIYReportsDynamicName ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= $DIYReportsDynamicName ?> 
                             </span>
@@ -1745,7 +1745,7 @@ if($module_id){
 			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
 					<!-- @Nilesh@17072026 - Data Model icon (new → new_white on hover/active) -->
-					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg?v=2" class="m-menu__link-icon m-menu__link-icon-img" alt="Data Model">
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg?v=3" class="m-menu__link-icon m-menu__link-icon-img" alt="Data Model">
 					<span class="m-menu__link-text">
 						<?=$data_model_label_data->label_name;?>
 					</span>
