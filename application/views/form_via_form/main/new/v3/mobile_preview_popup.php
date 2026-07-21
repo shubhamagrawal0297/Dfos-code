@@ -5,6 +5,7 @@ $preview_sections = isset($preview_sections) ? $preview_sections : [];
 $total_question_count = isset($total_question_count) ? (int)$total_question_count : 0;
 $current_section_name = isset($sectionData->fvf_section_name) ? $sectionData->fvf_section_name : '';
 $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
+$preview_mode = isset($preview_mode) ? $preview_mode : 'all-sections'; //@kiran@21072026#fvfMobilePreviewSectionList - 'all-sections' | 'section-detail'
 $display_question_count = min(1, $total_question_count);
 $progress_percent = $total_question_count > 0 ? min(100, round(($display_question_count / $total_question_count) * 100)) : 0;
 ?>
@@ -76,6 +77,9 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         font-size: 11px;
         padding: 4px 8px;
         min-width: 48px;
+    }
+    .mobile-preview-back-to-sections {
+        cursor: pointer;
     }
     .mobile-preview-progress-wrap {
         background: #fff;
@@ -305,7 +309,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         right: 0;
         height: 4px;
         transform: translateY(-50%);
-        background: #dbeafe;
+        background: #93c5fd;
         border-radius: 999px;
     }
     .mobile-preview-scoring-thumb {
@@ -353,7 +357,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     }
 </style>
 
-<div class="mobile-preview-layout">
+<div class="mobile-preview-layout" data-preview-mode="<?= htmlspecialchars($preview_mode); ?>" <?= $preview_mode === 'section-detail' ? 'data-form-id="' . (int)($form_id ?? 0) . '"' : ''; ?>>
     <div class="mobile-preview-phone">
         <div class="mobile-preview-phone-top">
             <div class="mobile-preview-status-bar">
@@ -363,7 +367,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
             </div>
 
             <div class="mobile-preview-header">
-                <span class="mobile-preview-header-btn"><i class="la la-angle-left"></i></span>
+                <span class="mobile-preview-header-btn<?= $preview_mode === 'section-detail' ? ' mobile-preview-back-to-sections' : ''; ?>"><i class="la la-angle-left"></i></span>
                 <div class="mobile-preview-header-title"><?= htmlspecialchars($form_name); ?></div>
                 <span class="mobile-preview-header-btn">Clear</span>
             </div>

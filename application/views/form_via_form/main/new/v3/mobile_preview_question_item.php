@@ -7,7 +7,7 @@ $is_na = !empty($question->is_na);
 $na_label = !empty($question->fvf_main_field_na_name) ? $question->fvf_main_field_na_name : 'NA';
 $current_date = date('Y-m-d');
 $current_time = date('H:i');
-$dropdown_types = ['Dropdown', 'User', 'Resource', 'Material', 'sku', 'Shift', 'Api', 'DrillDown', 'Linked', 'scan_to_api'];
+$dropdown_types = ['Dropdown', 'User', 'Resource', 'Material', 'sku', 'Shift', 'Api', 'ExternalApi', 'DrillDown', 'Linked', 'scan_to_api'];
 $radio_viewtype = isset($question->radio_viewtype) ? (int)$question->radio_viewtype : 0;
 ?>
 <div class="mobile-preview-card">
@@ -63,6 +63,7 @@ $radio_viewtype = isset($question->radio_viewtype) ? (int)$question->radio_viewt
                 'Material' => 'Select Material',
                 'sku' => 'Select SKU',
                 'Shift' => 'Select Shift',
+                'ExternalApi' => 'Select Answer',
             ];
             $placeholder = $placeholder_map[$answer_type] ?? 'Select Answer';
             ?>

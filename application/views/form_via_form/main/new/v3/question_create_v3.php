@@ -623,6 +623,22 @@ $(document).ready(function() {
         $('body').removeClass('fvf-mobile-preview-open');
     }
 
+    //@kiran@21072026#fvfMobilePreviewSectionList - Caches the last rendered "Section List" screen HTML so the
+    //back arrow inside a section's detail view can return to the list without another round-trip.
+    let lastSectionListHtml = null;
+
+    function renderMobilePreviewContent(html) {
+        const $content = $('#fvfMobilePreviewModal .fvfMobilePreviewBodyContent');
+        $content.html(html);
+
+        const previewMode = $content.find('.mobile-preview-layout').attr('data-preview-mode');
+        if (previewMode === 'section-list') {
+            lastSectionListHtml = html;
+        }
+
+        initMobilePreviewScroll();
+    }
+
     function openMobilePreview() {
         const previewQuestions = collectPreviewQuestions();
 
@@ -637,8 +653,7 @@ $(document).ready(function() {
                 preview_questions: previewQuestions
             },
             success: function(response) {
-                $('#fvfMobilePreviewModal .fvfMobilePreviewBodyContent').html(response);
-                initMobilePreviewScroll();
+                renderMobilePreviewContent(response);
                 openMobilePreviewModal();
             },
             error: function() {
@@ -650,9 +665,61 @@ $(document).ready(function() {
         });
     }
 
+    //@kiran@21072026#fvfMobilePreviewSectionList - Loads a single section's questions (mobile-preview-section-detail screen)
+    function openMobilePreviewSectionDetail(sectionId) {
+        const previewQuestions = collectPreviewQuestions();
+        const $scrollArea = $('#fvfMobilePreviewModal .mobile-preview-scroll-area');
+        $scrollArea.css('opacity', 0.5);
+
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + 'admin/formviaform/main/field/mobile-preview-section/<?= $form_id; ?>/' + sectionId,
+            data: {
+                preview_questions: previewQuestions
+            },
+            success: function(response) {
+                renderMobilePreviewContent(response);
+            },
+            error: function() {
+                alert('Unable to load section preview. Please try again.');
+                $scrollArea.css('opacity', 1);
+            }
+        });
+    }
+
     $('.fvfMobilePreviewBtn').on('click', function() {
         openMobilePreview();
     });
+
+    $(document).on('click', '#fvfMobilePreviewModal .mobile-preview-section-item', function() {
+        const sectionId = $(this).data('section-id');
+        if (sectionId) {
+            openMobilePreviewSectionDetail(sectionId);
+        }
+    });
+
+    $(document).on('click', '#fvfMobilePreviewModal .mobile-preview-back-to-sections', function() {
+        if (lastSectionListHtml) {
+            renderMobilePreviewContent(lastSectionListHtml);
+        }
+    });
+
+    $(document).on('keyup', '#fvfMobilePreviewModal .mobile-preview-section-search-input', function() {
+        const term = $(this).val().trim().toLowerCase();
+        const $items = $('#fvfMobilePreviewModal .mobile-preview-section-item');
+        let visibleCount = 0;
+
+        $items.each(function() {
+            const matches = !term || $(this).data('section-name').indexOf(term) !== -1;
+            $(this).toggle(matches);
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        $('#fvfMobilePreviewModal .mobile-preview-section-no-match').toggle(visibleCount === 0);
+    });
+    //end@kiran@21072026#fvfMobilePreviewSectionList
 
     $(document).on('click', '.fvf-mobile-preview-close', function() {
         closeMobilePreviewModal();

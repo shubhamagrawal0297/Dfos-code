@@ -1,0 +1,219 @@
+<?php
+//@kiran@21072026#fvfMobilePreviewSectionList
+$form_name = isset($formData->fvf_main_form_name) ? $formData->fvf_main_form_name : 'Section List';
+$section_list = isset($section_list) ? $section_list : [];
+$form_id = isset($form_id) ? (int)$form_id : 0;
+$current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
+?>
+<style>
+    .mobile-preview-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        flex: 1;
+    }
+    .mobile-preview-phone {
+        width: 390px;
+        max-width: 100%;
+        height: calc(100vh - 200px);
+        min-height: 680px;
+        max-height: calc(100vh - 200px);
+        border: 10px solid #1f2937;
+        border-radius: 32px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+        margin: 0 auto;
+        flex-shrink: 0;
+    }
+    .mobile-preview-phone.is-hovered .mobile-preview-scroll-area {
+        box-shadow: inset 0 0 0 2px rgba(15, 75, 126, 0.15);
+    }
+    .mobile-preview-phone-top,
+    .mobile-preview-phone-bottom {
+        flex-shrink: 0;
+    }
+    .mobile-preview-status-bar {
+        background: #0f4b7e;
+        color: #fff;
+        font-size: 11px;
+        padding: 6px 14px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .mobile-preview-header {
+        background: #0f4b7e;
+        color: #fff;
+        padding: 10px 12px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .mobile-preview-header-title {
+        flex: 1;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .mobile-preview-header-btn {
+        border: none;
+        color: #fff;
+        background: transparent;
+        border-radius: 4px;
+        font-size: 16px;
+        padding: 4px 8px;
+        min-width: 24px;
+        cursor: default;
+    }
+    .mobile-preview-scroll-area {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        background: #fff;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+    }
+    .mobile-preview-scroll-area::-webkit-scrollbar {
+        width: 4px;
+    }
+    .mobile-preview-scroll-area::-webkit-scrollbar-thumb {
+        background: rgba(15, 75, 126, 0.35);
+        border-radius: 999px;
+    }
+    .mobile-preview-section-list-search-wrap {
+        padding: 12px 12px 4px;
+        background: #fff;
+    }
+    .mobile-preview-section-list-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+    .mobile-preview-section-list-items {
+        padding: 8px 12px 16px;
+    }
+    .mobile-preview-section-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid #e5e7eb;
+        border-left: 4px solid #f5b400;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .mobile-preview-section-item:hover {
+        background: #f8fafc;
+    }
+    .mobile-preview-section-icon {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #f5b400;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+    }
+    .mobile-preview-section-name {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 500;
+        color: #111827;
+        word-break: break-word;
+    }
+    .mobile-preview-section-badge {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f5b400;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+    }
+    .mobile-preview-section-empty {
+        margin: 24px 12px;
+        text-align: center;
+        color: #64748b;
+        font-size: 14px;
+        font-style: italic;
+    }
+    .mobile-preview-section-no-match {
+        margin: 16px 12px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+        display: none;
+    }
+</style>
+
+<div class="mobile-preview-layout" data-preview-mode="section-list" data-form-id="<?= $form_id; ?>" data-current-section-id="<?= $current_section_id; ?>">
+    <div class="mobile-preview-phone">
+        <div class="mobile-preview-phone-top">
+            <div class="mobile-preview-status-bar">
+                <span><?= date('g:i'); ?></span>
+                <span>Mobile Preview</span>
+                <span>100%</span>
+            </div>
+
+            <div class="mobile-preview-header">
+                <span class="mobile-preview-header-btn"><i class="la la-angle-left"></i></span>
+                <div class="mobile-preview-header-title">Section List</div>
+                <span class="mobile-preview-header-btn" style="visibility:hidden;"><i class="la la-angle-left"></i></span>
+            </div>
+
+            <div class="mobile-preview-section-list-search-wrap">
+                <div class="mobile-preview-section-list-search">
+                    <i class="fa fa-search"></i>
+                    <input type="text" class="mobile-preview-section-search-input" placeholder="Search Here" style="border:none;outline:none;flex:1;font-size:13px;color:#111827;">
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-preview-scroll-area" tabindex="0">
+            <?php if (!empty($section_list)) : ?>
+                <div class="mobile-preview-section-list-items">
+                    <?php foreach ($section_list as $section) : ?>
+                        <div class="mobile-preview-section-item" data-section-id="<?= (int)$section['section_id']; ?>" data-section-name="<?= htmlspecialchars(strtolower($section['section_name'])); ?>">
+                            <span class="mobile-preview-section-icon"><i class="fa fa-list-alt"></i></span>
+                            <span class="mobile-preview-section-name"><?= htmlspecialchars($section['section_name']); ?></span>
+                            <span class="mobile-preview-section-badge"><i class="fa fa-clock-o"></i></span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div class="mobile-preview-section-no-match">No matching sections found.</div>
+            <?php else : ?>
+                <div class="mobile-preview-section-empty">
+                    No sections to preview. Add sections and questions first.
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<?php //end@kiran@21072026#fvfMobilePreviewSectionList ?>
