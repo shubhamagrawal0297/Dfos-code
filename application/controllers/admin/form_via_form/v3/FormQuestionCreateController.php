@@ -81,11 +81,13 @@ class FormQuestionCreateController extends CI_Controller {
         $query = $this->db->get();
         return $query->result();
     }
-    function drillDownRelationalQuestions($form_id,$section_id,$notID){
+    function drillDownRelationalQuestions($form_id,$section_id,$notID,$is_section_wise_audit){
         $this->db->select('*');
         $this->db->from('form_via_form_main_fields');
         $this->db->where('fvf_main_form_id', $form_id);
-        $this->db->where('fvf_section_id', $section_id);
+        if($is_section_wise_audit){
+            $this->db->where('fvf_section_id', $section_id);
+        }
         $this->db->where('deleted_at', 0);
         $this->db->where('fvf_main_field_id !=',$notID);
         $this->db->where('is_hide_question',0);
@@ -145,7 +147,7 @@ class FormQuestionCreateController extends CI_Controller {
         // end@kiran@07042026#ncformoptionwise
 
         //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
-        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "fvf_main_form_id,enable_conditional_sections");
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $question_data->fvf_main_form_id), "fvf_main_form_id,enable_conditional_sections,is_section_wise_audit");
         $allow_next_section_selection = $formData->enable_conditional_sections == 1 ? 1 : 0;
         $sections = [];
         if($allow_next_section_selection){
@@ -264,7 +266,7 @@ class FormQuestionCreateController extends CI_Controller {
             $template_name = 'linkedanswer_settings';
         } else if(in_array($answer_type, ['Api','DrillDown','scan_to_api'])) {
             if($answer_type == 'DrillDown'):
-                $relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id);
+                $relational_data = $this->drillDownRelationalQuestions($question_data->fvf_main_form_id,$question_data->fvf_section_id,$question_data->fvf_main_field_id,$formData->is_section_wise_audit);
                 $data['relational_data'] = $relational_data;
             endif;
             $template_name = 'apianswer_settings';
@@ -1254,6 +1256,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'is_number_range' => isset($postData['is_number_range']) ? 1 : 0,
                 'question_level_edit' => isset($postData['question_level_edit']) ? 1 : 2, //@mitesh@15042026#QuestionLevelEdit - 1=Enable, 2=Disable, 0=Default Disable for exising records
                 'type_settings' => $postData['type_settings'] ?? 0,
+                'is_voice_record' => isset($postData['is_voice_record']) ? 1 : 0,
                 'updated_at' => date('Y-m-d H:i:s')
             );
 

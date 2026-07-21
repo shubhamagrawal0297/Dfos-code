@@ -34,6 +34,9 @@ $isAutoFillAnswer = $value->is_autofill_answer; //@mitesh@15052025#AutofillAns
 $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 $savedUserId = "";
 $draftSavedBy = ""; //@mitesh@15062026#MultiUserSecondaryForm - Holds draft saver name for display when another user's draft answer is read-only
+$voiceRecordingFile = ""; //@Nilesh@30062026##-Get voice recording file from db
+$voiceRecordingFileUrl = "";
+$isVoiceRecord = isset($value->is_voice_record) ? $value->is_voice_record : 0;
 
 if (isset($value->answer_object) && isset($value->answer_object->user_id) && $value->answer_object->user_id) {
     $savedUserId = $value->answer_object->user_id;
@@ -94,6 +97,8 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     if ($workFlowData) {
         $workFlowData->task_target_date = $taskTargetDate;
     }
+    $voiceRecordingFile = isset($value->answer_object->voice_recording_file) ? $value->answer_object->voice_recording_file : "";
+    $voiceRecordingFileUrl = isset($value->answer_object->voice_recording_file_url) ? $value->answer_object->voice_recording_file_url : "";
 
     $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 }
@@ -1335,7 +1340,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     data-img-url="<?= $answerAttachment ?>"
                                     data-img-name=<?= basename($answerAttachment) ?>
                                     title="Delete"
-                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','saved_que_attachment','<?= $queAnswerId ?>','1')">&#10006;</button>
+                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','saved_que_attachment','<?= $queAnswerId ?>','1')">&times;</button>
                             </div>
                         <?php
                         }
@@ -2107,7 +2112,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     data-img-url="<?= $answerAttachmentFileUrl ?>"
                                     data-img-name=<?= basename($answerAttachmentFileUrl) ?>
                                     title="Delete"
-                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','saved_ans_attachment','<?= $queAnswerId ?>','1')">&#10006;</button>
+                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','saved_ans_attachment','<?= $queAnswerId ?>','1')">&times;</button>
                             <?php
                             }
                             ?>
@@ -2122,7 +2127,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 <span
                                     class="delete-attachment-icon delete_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                     title="Delete"
-                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','realtime_ans_attachment')">&#10006;</span>
+                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','realtime_ans_attachment')">&times;</span>
                             </div>
                         </div>
                     </div>
@@ -2130,6 +2135,35 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 <?php
                 }
                 ?>
+
+                <!-- @Nilesh@30062026#show Voice Recording File Option -->
+                <?php
+                if ($isVoiceRecord == 1) {
+                ?>
+                    <div id="VoiceRecordingDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3">
+                        <label class="form-label font-weight-bold">Voice Recording File
+                            <span class="req-star cursor-pointer label_voice_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="Voice Recording mandatory"></span>
+                        </label>
+                        <div id="VoiceRecordingFieldDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                            <input class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" type="hidden" value="<?= $voiceRecordingFile ?>" name="voice_recording_file[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id="voice_recording_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                            <input type="file" id="voice_recording_file_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="voice_recording_file_input[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="uploadVoiceRecordingFileQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" accept="audio/*, .mp3, .wav, .m4a, .caf, .amr, .aac, .3gp, .ogg, .webm, .acc" />
+                            
+                            <div class="col-md-12 voice-preview-container mt-2 p-0 voice_preview_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" id="voice_recording_preview_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="<?= !$voiceRecordingFileUrl ? 'display: none;' : '' ?>">
+                                <audio src="<?= $voiceRecordingFileUrl ?>" controls style="vertical-align: middle;"></audio>
+                                <span
+                                    class="delete-attachment-icon delete_voice_recording_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    title="Delete"
+                                    data-img-url="<?= $voiceRecordingFileUrl ?>"
+                                    data-img-name="<?= basename($voiceRecordingFileUrl) ?>"
+                                    style="cursor: pointer; margin-left: 10px;"
+                                    onclick="deleteVoiceRecording(this, '<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>', '<?= $queAnswerId ?>')">&times;</span>
+                            </div>
+                        </div>
+                    </div>
+                <?php
+                }
+                ?>
+                <!-- @Nilesh@30062026#End - show Voice Recording File Option -->
             </div>
             <!-- /.Question Ans Option Div -->
 

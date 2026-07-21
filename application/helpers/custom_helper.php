@@ -90,6 +90,195 @@ if (!function_exists('get_audit_previous_url_cookie')) {
     }
 }
 
+//@mitesh@15072026#LongBackUrlManagement - Session-based back URL helpers (avoid URI too long / 419 from nested base64 backbtn)
+if (!function_exists('is_audit_intermediate_back_url')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * True when URL is an in-flow audit page (section/form), not the journey origin (activity/detail).
+     * Intermediate page backbtns must not overwrite the sticky session origin.
+     */
+    function is_audit_intermediate_back_url($url) //@mitesh@15072026#LongBackUrlManagement
+    {
+        if (empty($url) || !is_string($url)) { //@mitesh@15072026#LongBackUrlManagement
+            return false; //@mitesh@15072026#LongBackUrlManagement
+        }
+        $needles = array( //@mitesh@15072026#LongBackUrlManagement
+            '/main/draft/section/list', //@mitesh@15072026#LongBackUrlManagement
+            '/main/section/', //@mitesh@15072026#LongBackUrlManagement
+            '/main/formfields/', //@mitesh@15072026#LongBackUrlManagement
+            '/main/auditformfields/', //@mitesh@15072026#LongBackUrlManagement
+        );
+        foreach ($needles as $needle) { //@mitesh@15072026#LongBackUrlManagement
+            if (strpos($url, $needle) !== false) { //@mitesh@15072026#LongBackUrlManagement
+                return true; //@mitesh@15072026#LongBackUrlManagement
+            }
+        }
+        return false; //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('decode_audit_backbtn_value')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * Decode backbtn to raw URL; if value is already a URL, return as-is.
+     * Returns array: decoded url, encoded backbtn
+     */
+    function decode_audit_backbtn_value($backbtn) //@mitesh@15072026#LongBackUrlManagement
+    {
+        $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
+        if ($decoded === false || $decoded === '') { //@mitesh@15072026#LongBackUrlManagement
+            return array('url' => $backbtn, 'encoded' => base64_encode($backbtn)); //@mitesh@15072026#LongBackUrlManagement
+        }
+        return array('url' => $decoded, 'encoded' => $backbtn); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('store_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * Persist journey-origin back URL in session from encoded or raw URL.
+     * Intermediate section/form URLs do not overwrite an existing origin (sticky).
+     * @param bool|null $force true=overwrite, false=only if empty, null=auto (overwrite only for non-intermediate)
+     */
+    function store_audit_back_url($backbtn, $force = null) //@mitesh@15072026#LongBackUrlManagement
+    {
+        if (empty($backbtn)) { //@mitesh@15072026#LongBackUrlManagement
+            return; //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        $parsed = decode_audit_backbtn_value($backbtn); //@mitesh@15072026#LongBackUrlManagement
+        $decoded = $parsed['url']; //@mitesh@15072026#LongBackUrlManagement
+        $encoded = $parsed['encoded']; //@mitesh@15072026#LongBackUrlManagement
+
+        //@mitesh@15072026#LongBackUrlManagement - auto: never let section/form page backbtn replace sticky origin
+        if ($force === null) { //@mitesh@15072026#LongBackUrlManagement
+            $force = !is_audit_intermediate_back_url($decoded); //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        $CI = &get_instance(); //@mitesh@15072026#LongBackUrlManagement
+        if (!$force && $CI->session->userdata('audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
+            return; //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        $CI->session->set_userdata('audit_back_url', $decoded); //@mitesh@15072026#LongBackUrlManagement
+        $CI->session->set_userdata('audit_back_url_encoded', $encoded); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('get_stored_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
+    function get_stored_audit_back_url() //@mitesh@15072026#LongBackUrlManagement
+    {
+        $CI = &get_instance(); //@mitesh@15072026#LongBackUrlManagement
+        return $CI->session->userdata('audit_back_url'); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('get_stored_audit_backbtn_encoded')) { //@mitesh@15072026#LongBackUrlManagement
+    function get_stored_audit_backbtn_encoded() //@mitesh@15072026#LongBackUrlManagement
+    {
+        $CI = &get_instance(); //@mitesh@15072026#LongBackUrlManagement
+        return $CI->session->userdata('audit_back_url_encoded'); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('resolve_audit_list_back_url')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * BACK target for section/draft list screens.
+     * Prefer sticky session origin when query backbtn only points at an intermediate in-flow page.
+     */
+    function resolve_audit_list_back_url($getBackbtn = null) //@mitesh@15072026#LongBackUrlManagement
+    {
+        if ($getBackbtn === null && isset($_GET['backbtn'])) { //@mitesh@15072026#LongBackUrlManagement
+            $getBackbtn = $_GET['backbtn']; //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        if (!empty($getBackbtn)) { //@mitesh@15072026#LongBackUrlManagement
+            store_audit_back_url($getBackbtn); //@mitesh@15072026#LongBackUrlManagement
+            $decoded = decode_audit_backbtn_value($getBackbtn)['url']; //@mitesh@15072026#LongBackUrlManagement
+            if (is_audit_intermediate_back_url($decoded)) { //@mitesh@15072026#LongBackUrlManagement
+                $stored = get_stored_audit_back_url(); //@mitesh@15072026#LongBackUrlManagement
+                if (!empty($stored) && !is_audit_intermediate_back_url($stored)) { //@mitesh@15072026#LongBackUrlManagement
+                    return $stored; //@mitesh@15072026#LongBackUrlManagement
+                }
+            }
+            return $decoded; //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        $stored = get_stored_audit_back_url(); //@mitesh@15072026#LongBackUrlManagement
+        return !empty($stored) ? $stored : ''; //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('resolve_audit_backbtn')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * Resolve backbtn from request (GET/POST) or session fallback.
+     * Persists sticky origin only (intermediate POST/GET does not wipe origin).
+     * Returns array: [encoded, decoded_url] for the request value when present (mid-flow page back).
+     */
+    function resolve_audit_backbtn($backbtn = null, $persist = true) //@mitesh@15072026#LongBackUrlManagement
+    {
+        if (!empty($backbtn)) { //@mitesh@15072026#LongBackUrlManagement
+            if ($persist) { //@mitesh@15072026#LongBackUrlManagement
+                store_audit_back_url($backbtn); //@mitesh@15072026#LongBackUrlManagement - smart sticky origin (do not force-overwrite with section URLs)
+            }
+            $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
+            return array( //@mitesh@15072026#LongBackUrlManagement
+                'encoded' => $backbtn, //@mitesh@15072026#LongBackUrlManagement
+                'url' => ($decoded !== false && $decoded !== '') ? $decoded : $backbtn, //@mitesh@15072026#LongBackUrlManagement
+            );
+        }
+
+        $storedEncoded = get_stored_audit_backbtn_encoded(); //@mitesh@15072026#LongBackUrlManagement
+        $storedUrl = get_stored_audit_back_url(); //@mitesh@15072026#LongBackUrlManagement
+        if (!empty($storedUrl)) { //@mitesh@15072026#LongBackUrlManagement
+            return array( //@mitesh@15072026#LongBackUrlManagement
+                'encoded' => $storedEncoded ? $storedEncoded : base64_encode($storedUrl), //@mitesh@15072026#LongBackUrlManagement
+                'url' => $storedUrl, //@mitesh@15072026#LongBackUrlManagement
+            );
+        }
+
+        return array('encoded' => '', 'url' => ''); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('append_audit_backbtn_to_url')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * Append backbtn to URL only when short enough; otherwise keep origin URL in session only.
+     * Prevents nested base64 growth that triggers long-URL / 419 failures.
+     * Does not overwrite the stored session origin back URL.
+     */
+    function append_audit_backbtn_to_url($url, $backbtn = null, $maxLength = 1200) //@mitesh@15072026#LongBackUrlManagement
+    {
+        if (empty($backbtn)) { //@mitesh@15072026#LongBackUrlManagement
+            $backbtn = get_stored_audit_backbtn_encoded(); //@mitesh@15072026#LongBackUrlManagement
+        }
+        if (empty($backbtn)) { //@mitesh@15072026#LongBackUrlManagement
+            return $url; //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        if (strlen($backbtn) > $maxLength) { //@mitesh@15072026#LongBackUrlManagement
+            // Origin already expected in session — skip query append //@mitesh@15072026#LongBackUrlManagement
+            store_audit_back_url($backbtn, false); //@mitesh@15072026#LongBackUrlManagement
+            return $url; //@mitesh@15072026#LongBackUrlManagement
+        }
+
+        $sep = (strpos($url, '?') !== false) ? '&' : '?'; //@mitesh@15072026#LongBackUrlManagement
+        return $url . $sep . 'backbtn=' . rawurlencode($backbtn); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('build_audit_backbtn_from_current_request')) { //@mitesh@15072026#LongBackUrlManagement
+    /**
+     * Encode current URL as backbtn WITHOUT nesting an existing backbtn query param.
+     * Does not overwrite the original session back URL (used when long backbtn was omitted from redirects).
+     */
+    function build_audit_backbtn_from_current_request() //@mitesh@15072026#LongBackUrlManagement
+    {
+        $params = $_GET; //@mitesh@15072026#LongBackUrlManagement
+        unset($params['backbtn']); //@mitesh@15072026#LongBackUrlManagement
+        $qs = http_build_query($params); //@mitesh@15072026#LongBackUrlManagement
+        $url = current_url() . ($qs !== '' ? '?' . $qs : ''); //@mitesh@15072026#LongBackUrlManagement
+        return base64_encode($url); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
 //@gunjan@20092024 - function to validate password
 if (!function_exists('validate_password')) {
     /**
