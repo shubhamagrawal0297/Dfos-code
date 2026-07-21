@@ -3,6 +3,65 @@
 		min-height: 587px !important;
 	}
 
+	/* Cosmetic footer styles only — no custom left/right/bottom spacing */
+	footer.m-footer,
+	footer.m-footer.m-grid__item,
+	body .m-page footer.m-footer,
+	body.m-footer--push footer.m-footer {
+		background: #ffffff !important;
+		background-color: #ffffff !important;
+		box-shadow: none !important;
+		-webkit-box-shadow: none !important;
+		-moz-box-shadow: none !important;
+	}
+
+	footer.m-footer .m-container,
+	footer.m-footer .m-page__container,
+	footer.m-footer .m-stack,
+	footer.m-footer .m-stack__item {
+		background: transparent !important;
+		background-color: transparent !important;
+	}
+
+	footer.m-footer .m-stack__item {
+		text-align: center !important;
+	}
+
+	footer.m-footer .m-footer__copyright {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 6px 10px;
+		font-size: 13px;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		line-height: 1.5;
+		color: #6b7280;
+	}
+
+	footer.m-footer .m-footer__copyright .footer-sep {
+		display: inline-block;
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: #c4c9d2;
+		vertical-align: middle;
+		margin: 0 2px;
+	}
+
+	footer.m-footer .m-footer__copyright .footer-brand,
+	footer.m-footer .m-footer__copyright .footer-brand a,
+	footer.m-footer .m-footer__copyright .footer-brand a:link,
+	footer.m-footer .m-footer__copyright .footer-brand a:hover,
+	footer.m-footer .m-footer__copyright .footer-brand a:focus,
+	footer.m-footer .m-footer__copyright .footer-brand a:visited,
+	footer.m-footer .m-footer__copyright .footer-brand a:active {
+		color: #374151 !important;
+		font-weight: 600;
+		text-decoration: none !important;
+	}
+
 	/* @maulik@09102024 - ## scrollToTop and scrollToBottom icon */
 	#scrollToTopBtn,
 	#scrollToBottomBtn {
@@ -11,7 +70,6 @@
 		bottom: 30px;
 		right: 30px;
 		z-index: 99;
-		/* background-color: #555; */
 		color: white;
 		border: none;
 		padding: 0px;
@@ -22,7 +80,6 @@
 		text-align: center;
 		line-height: 22px;
 		transition: background-color .3s, opacity .5s, visibility .5s;
-		/* transition: background-color 0.3s ease-in-out; */
 		transform: scale(1.5);
 	}
 
@@ -33,14 +90,11 @@
 
 	button img {
 		width: 30px;
-		/* Adjust the size of the image */
 		height: 30px;
-		/* Adjust the size of the image */
 	}
 
 	button:focus {
 		outline: none;
-		/* Remove focus outline */
 	}
 
 	/* @mitesh@04122024 - To prevent dropdown overlapping on header */
@@ -52,12 +106,14 @@
 </div>
 <!-- end:: Body -->
 <!-- begin::Footer -->
-<footer class="m-grid__item		m-footer " style="position: absolute;margin-bottom: -20px; background-color: #f2f3f8;box-shadow:none;"><!-- style="display: none;" -->
+<footer class="m-grid__item m-footer " style="position: absolute;margin-bottom: -20px; background: #ffffff !important; background-color: #ffffff !important; box-shadow:none;"><!-- style="display: none;" -->
 	<div class="m-container m-container--fluid m-container--full-height m-page__container">
 		<div class="m-stack m-stack--flex-tablet-and-mobile m-stack--ver m-stack--desktop">
-			<div class="m-stack__item m-stack__item--left m-stack__item--middle m-stack__item--last" style="text-align:right;">
+			<div class="m-stack__item m-stack__item--left m-stack__item--middle m-stack__item--last" style="text-align:center;">
 				<span class="m-footer__copyright">
-					Copyright &copy; <?= date('Y'); ?> All Right Reserved | Designed & Developed by NRV DesignX Pvt Ltd
+					<span>Copyright &copy; <?= date('Y'); ?> All Rights Reserved</span>
+					<span class="footer-sep" aria-hidden="true"></span>
+					<span>Designed &amp; Developed by <span class="footer-brand"><a href="https://dfos.ai" target="_blank">Df-OS</a></span></span>
 				</span>
 			</div>
 
@@ -75,6 +131,14 @@
 	</button>
 </footer>
 <!-- end::Footer -->
+<style type="text/css">
+	/* Reinforce footer bg after Metronic bundle */
+	footer.m-footer {
+		background: #ffffff !important;
+		background-color: #ffffff !important;
+		box-shadow: none !important;
+	}
+</style>
 </div>
 <!-- end:: Page -->
 
