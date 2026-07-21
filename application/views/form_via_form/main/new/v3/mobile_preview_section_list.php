@@ -18,9 +18,17 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
     .mobile-preview-phone {
         width: 390px;
         max-width: 100%;
-        height: calc(100vh - 200px);
-        min-height: 680px;
-        max-height: calc(100vh - 200px);
+        /*@kiran@21072026#fvfMobilePreviewZoom - Laid out ~1.43x larger internally (so more content fits before
+        scrolling, mimicking browser zoom at 70%), then scaled back down visually via zoom:0.7 below. Only the
+        phone is affected - the rest of the popup and page stay at normal 100% size.*/
+        /*@kiran@21072026#fvfMobilePreviewTaller - Notes footer + header removed and popup is now a full-height
+        right-docked panel (no outer margin), so there's a lot more room; the budget below was raised accordingly
+        (50px padding-only reserve, 1300px cap) so the phone renders taller.*/
+        height: 1300px;
+        height: min(1300px, calc((100vh - 50px) / 0.7));
+        max-height: 1300px;
+        max-height: min(1300px, calc((100vh - 50px) / 0.7));
+        zoom: 0.7;
         border: 10px solid #1f2937;
         border-radius: 32px;
         overflow: hidden;
@@ -32,15 +40,12 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         margin: 0 auto;
         flex-shrink: 0;
     }
-    .mobile-preview-phone.is-hovered .mobile-preview-scroll-area {
-        box-shadow: inset 0 0 0 2px rgba(15, 75, 126, 0.15);
-    }
     .mobile-preview-phone-top,
     .mobile-preview-phone-bottom {
         flex-shrink: 0;
     }
     .mobile-preview-status-bar {
-        background: #0f4b7e;
+        background: #283593;
         color: #fff;
         font-size: 11px;
         padding: 6px 14px;
@@ -48,7 +53,7 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         justify-content: space-between;
     }
     .mobile-preview-header {
-        background: #0f4b7e;
+        background: #283593;
         color: #fff;
         padding: 10px 12px 12px;
         display: flex;
@@ -89,11 +94,11 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         width: 4px;
     }
     .mobile-preview-scroll-area::-webkit-scrollbar-thumb {
-        background: rgba(15, 75, 126, 0.35);
+        background: rgba(40, 53, 147, 0.35);
         border-radius: 999px;
     }
     .mobile-preview-section-list-search-wrap {
-        padding: 12px 12px 4px;
+        padding: 12px 14px 4px;
         background: #fff;
     }
     .mobile-preview-section-list-search {
@@ -106,8 +111,10 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         color: #94a3b8;
         font-size: 13px;
     }
+    /*@kiran@21072026#fvfMobilePreviewConsistentSpacing - Same 14px left/right inset as the search bar above
+    (and as the question cards on the section-detail screen), so spacing lines up consistently everywhere.*/
     .mobile-preview-section-list-items {
-        padding: 8px 12px 16px;
+        padding: 8px 14px 16px;
     }
     .mobile-preview-section-item {
         display: flex;

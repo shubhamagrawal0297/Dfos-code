@@ -22,9 +22,17 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     .mobile-preview-phone {
         width: 390px;
         max-width: 100%;
-        height: calc(100vh - 200px);
-        min-height: 680px;
-        max-height: calc(100vh - 200px);
+        /*@kiran@21072026#fvfMobilePreviewZoom - Laid out ~1.43x larger internally (so more content fits before
+        scrolling, mimicking browser zoom at 70%), then scaled back down visually via zoom:0.7 below. Only the
+        phone is affected - the rest of the popup and page stay at normal 100% size.*/
+        /*@kiran@21072026#fvfMobilePreviewTaller - Notes footer + header removed and popup is now a full-height
+        right-docked panel (no outer margin), so there's a lot more room; the budget below was raised accordingly
+        (50px padding-only reserve, 1300px cap) so the phone renders taller.*/
+        height: 1300px;
+        height: min(1300px, calc((100vh - 50px) / 0.7));
+        max-height: 1300px;
+        max-height: min(1300px, calc((100vh - 50px) / 0.7));
+        zoom: 0.7;
         border: 10px solid #1f2937;
         border-radius: 32px;
         overflow: hidden;
@@ -36,15 +44,12 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         margin: 0 auto;
         flex-shrink: 0;
     }
-    .mobile-preview-phone.is-hovered .mobile-preview-scroll-area {
-        box-shadow: inset 0 0 0 2px rgba(15, 75, 126, 0.15);
-    }
     .mobile-preview-phone-top,
     .mobile-preview-phone-bottom {
         flex-shrink: 0;
     }
     .mobile-preview-status-bar {
-        background: #0f4b7e;
+        background: #283593;
         color: #fff;
         font-size: 11px;
         padding: 6px 14px;
@@ -52,7 +57,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         justify-content: space-between;
     }
     .mobile-preview-header {
-        background: #0f4b7e;
+        background: #283593;
         color: #fff;
         padding: 10px 12px 12px;
         display: flex;
@@ -117,7 +122,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         width: 4px;
     }
     .mobile-preview-scroll-area::-webkit-scrollbar-thumb {
-        background: rgba(15, 75, 126, 0.35);
+        background: rgba(40, 53, 147, 0.35);
         border-radius: 999px;
     }
     .mobile-preview-section-bar {
@@ -129,15 +134,60 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         position: sticky;
         top: 0;
         z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
     }
-    .mobile-preview-section-bar:before {
+    .mobile-preview-section-bar-name:before {
         content: "• ";
     }
     .mobile-preview-section-bar.is-current {
         background: #dfe8f3;
     }
+    .mobile-preview-section-na-btn {
+        flex-shrink: 0;
+        background: #6b7280;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .mobile-preview-repeat-section-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 4px 14px 12px;
+    }
+    .mobile-preview-repeat-section-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #283593;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 8px;
+    }
+    .mobile-preview-repeat-section-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #e11d48;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+    }
     .mobile-preview-card {
-        margin: 10px 12px;
+        /*@kiran@21072026#fvfMobilePreviewConsistentSpacing - Same 14px left/right margin as the Section List
+        screen's items, so both screens line up with a consistent, symmetric inset from the phone edges.*/
+        margin: 0 14px 10px 14px;
         background: #d6eded;
         border: 1px solid #cfe7e7;
         border-radius: 10px;
@@ -204,7 +254,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         width: 28px;
         height: 28px;
         border-radius: 6px;
-        background: #0f4b7e;
+        background: #283593;
         color: #fff;
         display: inline-flex;
         align-items: center;
@@ -212,7 +262,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         font-size: 12px;
     }
     .mobile-preview-dropdown {
-        background: #0f4b7e;
+        background: #283593;
         color: #fff;
         border-radius: 8px;
         padding: 12px 14px;
@@ -234,6 +284,50 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     }
     .mobile-preview-textarea {
         min-height: 64px;
+    }
+    .mobile-preview-attachment-note {
+        font-size: 11px;
+        color: #dc2626;
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+    .mobile-preview-attachment-box {
+        width: 56px;
+        height: 56px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #111827;
+        font-size: 20px;
+    }
+    .mobile-preview-location-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .mobile-preview-location-icon {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border: 1.5px solid #111827;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #111827;
+        font-size: 16px;
+    }
+    .mobile-preview-location-input {
+        flex: 1;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #94a3b8;
     }
     .mobile-preview-no-answer,
     .mobile-preview-flags {
@@ -298,9 +392,60 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         margin: 0;
     }
     .mobile-preview-scoring {
-        position: relative;
-        height: 28px;
         margin-top: 8px;
+    }
+    .mobile-preview-scoring-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .mobile-preview-scoring-minmax {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+        min-width: 30px;
+    }
+    .mobile-preview-scoring-label {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .mobile-preview-scoring-value {
+        font-size: 13px;
+        color: #111827;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .mobile-preview-scoring-slider {
+        position: relative;
+        flex: 1;
+        height: 40px;
+        display: flex;
+        align-items: center;
+    }
+    .mobile-preview-scoring-bubble {
+        position: absolute;
+        top: 4px;
+        transform: translate(-50%, -100%);
+        background: #283593;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+    .mobile-preview-scoring-bubble::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -4px;
+        transform: translateX(-50%);
+        border-width: 4px 4px 0 4px;
+        border-style: solid;
+        border-color: #283593 transparent transparent transparent;
     }
     .mobile-preview-scoring-track {
         position: absolute;
@@ -309,18 +454,29 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         right: 0;
         height: 4px;
         transform: translateY(-50%);
-        background: #93c5fd;
+        background: #cbd5e1;
+        border-radius: 999px;
+    }
+    .mobile-preview-scoring-fill {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        height: 4px;
+        transform: translateY(-50%);
+        background: #283593;
         border-radius: 999px;
     }
     .mobile-preview-scoring-thumb {
         position: absolute;
         top: 50%;
-        left: 35%;
+        left: 0;
         width: 18px;
         height: 18px;
         transform: translate(-50%, -50%);
         border-radius: 50%;
-        background: #0f4b7e;
+        background: #283593;
+        border: 3px solid #fff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
     }
     .mobile-preview-footer {
         display: flex;
@@ -339,7 +495,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         padding: 10px 8px;
         text-align: center;
     }
-    .mobile-preview-footer-btn.preview { background: #0f4b7e; }
+    .mobile-preview-footer-btn.preview { background: #283593; }
     .mobile-preview-footer-btn.draft { background: #f59e0b; }
     .mobile-preview-footer-btn.submit { background: #6b8e23; }
     .mobile-preview-scroll-hint {
@@ -389,12 +545,24 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
                     $isCurrentSection = $current_section_id > 0 && (int)$preview_section['section_id'] === $current_section_id;
                 ?>
                     <div class="mobile-preview-section-bar<?= $isCurrentSection ? ' is-current' : ''; ?>">
-                        <?= htmlspecialchars($preview_section['section_name']); ?>
+                        <span class="mobile-preview-section-bar-name"><?= htmlspecialchars($preview_section['section_name']); ?></span>
+                        <?php if (!empty($preview_section['is_section_na'])) : ?>
+                            <span class="mobile-preview-section-na-btn"><?= htmlspecialchars($preview_section['section_na_label']); ?></span>
+                        <?php endif; ?>
                     </div>
 
                     <?php foreach ($preview_section['questions'] as $question) :
                         $this->load->view('form_via_form/main/new/v3/mobile_preview_question_item', ['question' => $question]);
                     endforeach; ?>
+
+                    <?php if (!empty($preview_section['is_repeat_section'])) : ?>
+                        <div class="mobile-preview-repeat-section-row">
+                            <span class="mobile-preview-repeat-section-btn">
+                                <i class="fa fa-plus"></i> <?= htmlspecialchars($preview_section['repeat_section_label']); ?>
+                            </span>
+                            <span class="mobile-preview-repeat-section-count">1</span>
+                        </div>
+                    <?php endif; ?>
                 <?php endforeach; ?>
             <?php else : ?>
                 <div class="mobile-preview-empty">

@@ -126,67 +126,77 @@ tfoot tr td {
     font-style: italic;
 }
 
-/* Mobile Preview Modal */
+/*@kiran@21072026#fvfMobilePreviewDrawer - Mobile Preview: converted from a centered modal to a right-docked
+slide-over panel (matches the SafetyCulture-style drawer), with a dimmed backdrop over the rest of the page.*/
 .fvf-mobile-preview-modal {
-    display: none;
     position: fixed;
     z-index: 999999;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.45);
-    padding: 20px;
+    background-color: rgba(15, 23, 42, 0);
     box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, background-color 0.25s ease, visibility 0.25s ease;
 }
 .fvf-mobile-preview-modal.is-open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    background-color: rgba(15, 23, 42, 0.45);
 }
 .fvf-mobile-preview-modal-content {
     background-color: #fefefe;
-    margin: 0 auto;
-    border: 1px solid #d1d5db;
-    width: 600px;
-    max-width: calc(100vw - 40px);
-    max-height: calc(100vh - 32px);
-    border-radius: 10px;
+    margin: 0;
+    border: none;
+    border-left: 1px solid #d1d5db;
+    /*@kiran@21072026#fvfMobilePreviewNarrowPanel - Snugged to the phone's rendered width (~287px after the
+    0.7 zoom) plus a small breathing margin, instead of the previous 460px which left a wide empty gutter.*/
+    width: 340px;
+    max-width: 92vw;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
     position: relative;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    box-shadow: -18px 0 40px rgba(15, 23, 42, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.28s ease;
+}
+.fvf-mobile-preview-modal.is-open .fvf-mobile-preview-modal-content {
+    transform: translateX(0);
 }
 .fvf-mobile-preview-modal-header {
+    /*@kiran@21072026#fvfMobilePreviewHideHeader - Hidden so the mobile view gets the full panel height;
+    the close button is now a floating button (see .fvf-mobile-preview-close-floating) instead.*/
+    display: none;
+}
+.fvf-mobile-preview-close-floating {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 3;
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px;
-    border-bottom: 1px solid #e5e7eb;
-    background: #f8fafc;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 2;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.06);
+    padding-left: 0;
+    font-size: 22px;
 }
-.fvf-mobile-preview-modal-footer {
-    flex-shrink: 0;
-    padding: 12px 24px 16px;
-    border-top: 1px solid #e5e7eb;
-    background: #f8fafc;
-    position: relative;
-    z-index: 2;
-}
-.fvf-mobile-preview-modal-footer p {
-    margin: 0 0 4px;
-    color: #475569;
-    font-size: 12px;
-    line-height: 1.5;
-}
-.fvf-mobile-preview-modal-footer p:last-child {
-    margin-bottom: 0;
+.fvf-mobile-preview-close-floating:hover {
+    background: rgba(15, 23, 42, 0.12);
 }
 .fvf-mobile-preview-modal-title-wrap {
     min-width: 0;
@@ -211,26 +221,28 @@ tfoot tr td {
     text-overflow: ellipsis;
 }
 .fvfMobilePreviewBodyContent {
+    /*@kiran@21072026#fvfMobilePreviewScrollFix - The phone is sized to safely fit almost every screen (see
+    .mobile-preview-phone), so this outer scroll is mainly a fallback for very short browser windows: it lets
+    the whole popup scroll to reveal the rest of the phone (including its bottom buttons) if needed.*/
     overflow-y: auto;
     overflow-x: hidden;
     flex: 1;
     min-height: 0;
-    padding: 16px 24px;
+    padding: 16px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     -webkit-overflow-scrolling: touch;
 }
 .fvfMobilePreviewBodyContent::-webkit-scrollbar {
-    width: 8px;
+    width: 6px;
 }
 .fvfMobilePreviewBodyContent::-webkit-scrollbar-thumb {
-    background: rgba(15, 75, 126, 0.35);
+    background: rgba(40, 53, 147, 0.25);
     border-radius: 999px;
 }
 .fvfMobilePreviewBodyContent .mobile-preview-layout {
     width: 100%;
-    min-height: min-content;
 }
 body.fvf-mobile-preview-open {
     overflow: hidden;
@@ -345,11 +357,8 @@ body.fvf-mobile-preview-open {
             </div>
             <span class="fvf-mobile-preview-close" title="Close">&times;</span>
         </div>
+        <span class="fvf-mobile-preview-close fvf-mobile-preview-close-floating" title="Close">&times;</span>
         <div class="fvfMobilePreviewBodyContent"></div>
-        <div class="fvf-mobile-preview-modal-footer">
-            <p><strong>Notes</strong></p>
-            <p>Preview of mobile app layout. Hover over the phone and scroll to browse all sections and questions.</p>
-        </div>
     </div>
 </div>
 
@@ -575,39 +584,8 @@ $(document).ready(function() {
         return previewQuestions;
     }
 
-    function initMobilePreviewScroll() {
-        $('#fvfMobilePreviewModal .mobile-preview-phone').each(function() {
-            const phoneEl = this;
-            const $phone = $(phoneEl);
-            const scrollEl = $phone.find('.mobile-preview-scroll-area')[0];
-            if (!scrollEl) {
-                return;
-            }
-
-            if (phoneEl._mobilePreviewWheelHandler) {
-                phoneEl.removeEventListener('wheel', phoneEl._mobilePreviewWheelHandler);
-            }
-
-            phoneEl._mobilePreviewWheelHandler = function(e) {
-                if (scrollEl.scrollHeight <= scrollEl.clientHeight) {
-                    return;
-                }
-                e.preventDefault();
-                e.stopPropagation();
-                scrollEl.scrollTop += e.deltaY;
-            };
-
-            phoneEl.addEventListener('wheel', phoneEl._mobilePreviewWheelHandler, { passive: false });
-
-            $phone.off('mouseenter.mobilePreview mouseleave.mobilePreview');
-            $phone.on('mouseenter.mobilePreview', function() {
-                $phone.addClass('is-hovered');
-            });
-            $phone.on('mouseleave.mobilePreview', function() {
-                $phone.removeClass('is-hovered');
-            });
-        });
-    }
+    //@kiran@21072026#fvfMobilePreviewScrollFix - Native overflow scrolling on .mobile-preview-scroll-area already
+    //handles this (it's the only scrollable region in the modal), so no hover-gated wheel hijacking is needed.
 
     function openMobilePreviewModal() {
         const $modal = $('#fvfMobilePreviewModal');
@@ -635,8 +613,6 @@ $(document).ready(function() {
         if (previewMode === 'section-list') {
             lastSectionListHtml = html;
         }
-
-        initMobilePreviewScroll();
     }
 
     function openMobilePreview() {

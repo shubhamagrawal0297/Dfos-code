@@ -120,9 +120,54 @@ $radio_viewtype = isset($question->radio_viewtype) ? (int)$question->radio_viewt
                 <?php endif; ?>
             </div>
         <?php elseif ($answer_type === 'Scoring') : ?>
+            <?php
+            //@kiran@21072026#fvfMobilePreviewScoring - show Min/Max range + slider with current value bubble
+            $fmt_score_num = function ($n) {
+                $n = (float)$n;
+                return (fmod($n, 1) == 0.0) ? (string)(int)$n : rtrim(rtrim(sprintf('%.2f', $n), '0'), '.');
+            };
+            $scoring_min = (isset($question->scoring_min_range) && $question->scoring_min_range !== '') ? (float)$question->scoring_min_range : 0;
+            $scoring_max = (isset($question->scoring_max_range) && $question->scoring_max_range !== '') ? (float)$question->scoring_max_range : 100;
+            if ($scoring_max <= $scoring_min) {
+                $scoring_max = $scoring_min + 100;
+            }
+            $scoring_current = $scoring_min;
+            $scoring_percent = ($scoring_max > $scoring_min) ? (($scoring_current - $scoring_min) / ($scoring_max - $scoring_min)) * 100 : 0;
+            ?>
             <div class="mobile-preview-scoring">
-                <div class="mobile-preview-scoring-track"></div>
-                <div class="mobile-preview-scoring-thumb"></div>
+                <div class="mobile-preview-scoring-row">
+                    <div class="mobile-preview-scoring-minmax">
+                        <span class="mobile-preview-scoring-label">Min</span>
+                        <span class="mobile-preview-scoring-value"><?= htmlspecialchars($fmt_score_num($scoring_min)); ?></span>
+                    </div>
+                    <div class="mobile-preview-scoring-slider">
+                        <div class="mobile-preview-scoring-bubble" style="left: <?= $scoring_percent; ?>%;"><?= htmlspecialchars($fmt_score_num($scoring_current)); ?></div>
+                        <div class="mobile-preview-scoring-track"></div>
+                        <div class="mobile-preview-scoring-fill" style="width: <?= $scoring_percent; ?>%;"></div>
+                        <div class="mobile-preview-scoring-thumb" style="left: <?= $scoring_percent; ?>%;"></div>
+                    </div>
+                    <div class="mobile-preview-scoring-minmax">
+                        <span class="mobile-preview-scoring-label">Max</span>
+                        <span class="mobile-preview-scoring-value"><?= htmlspecialchars($fmt_score_num($scoring_max)); ?></span>
+                    </div>
+                </div>
+            </div>
+        <?php elseif ($answer_type === 'Attachment') : ?>
+            <?php
+            //@kiran@21072026#fvfMobilePreviewAttachmentLocation - Attachment: required-count note + upload box
+            $attachment_limit = (isset($question->attachment_upload_limit) && $question->attachment_upload_limit > 0) ? (int)$question->attachment_upload_limit : 1;
+            $attachment_mandatory = !empty($question->is_attachment_mandatory_required);
+            ?>
+            <?php if ($attachment_mandatory) : ?>
+                <div class="mobile-preview-attachment-note">Note : <?= $attachment_limit; ?> file<?= $attachment_limit > 1 ? 's' : ''; ?> <?= $attachment_limit > 1 ? 'are' : 'is'; ?> required to be upload.</div>
+            <?php endif; ?>
+            <div class="mobile-preview-attachment-box">
+                <i class="fa fa-paperclip"></i>
+            </div>
+        <?php elseif ($answer_type === 'Location') : ?>
+            <div class="mobile-preview-location-row">
+                <div class="mobile-preview-location-icon"><i class="fa fa-crosshairs"></i></div>
+                <div class="mobile-preview-location-input">Search Place</div>
             </div>
         <?php elseif ($answer_type === 'Number') : ?>
             <div class="mobile-preview-text-input">Enter number</div>

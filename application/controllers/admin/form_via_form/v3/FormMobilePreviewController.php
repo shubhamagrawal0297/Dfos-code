@@ -144,7 +144,9 @@ class FormMobilePreviewController extends CI_Controller {
 
     private function buildMobilePreviewSections($form_id, $current_section_id, $only_current_section = false)
     {
-        $sections = $this->db->select('fvf_section_id, fvf_section_name')
+        //@kiran@21072026#fvfMobilePreviewSectionNA - fetch section-level NA flag/label to render the "Section NA" button
+        //@kiran@21072026#fvfMobilePreviewRepeatSection - fetch section-level repeat flag/label to render the "Repeat Section" button
+        $sections = $this->db->select('fvf_section_id, fvf_section_name, is_section_na, section_na_label, is_repeat_section, is_repeat_label')
             ->from('form_via_form_main_sections')
             ->where('fvf_main_form_id', $form_id)
             ->where('deleted_at', '0000-00-00 00:00:00')
@@ -170,9 +172,15 @@ class FormMobilePreviewController extends CI_Controller {
                 continue;
             }
 
+            $sectionNaLabel = trim((string)$section->section_na_label);
+            $repeatSectionLabel = trim((string)$section->is_repeat_label);
             $previewSections[] = array(
                 'section_id' => $section->fvf_section_id,
                 'section_name' => $section->fvf_section_name,
+                'is_section_na' => (int)$section->is_section_na === 1,
+                'section_na_label' => $sectionNaLabel !== '' ? $sectionNaLabel : 'Section NA',
+                'is_repeat_section' => (int)$section->is_repeat_section === 1,
+                'repeat_section_label' => $repeatSectionLabel !== '' ? $repeatSectionLabel : 'Repeat Section',
                 'questions' => $questions,
             );
         }
