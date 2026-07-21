@@ -124,6 +124,9 @@
 		.login-brand-logo {
 			flex-shrink: 0;
 			margin: 0;
+			min-height: 50px;
+			display: flex;
+			align-items: center;
 		}
 
 		.login-brand-logo--combo {
@@ -135,7 +138,7 @@
 		.login-brand-logo__divider {
 			display: inline-block;
 			width: 1px;
-			height: 36px;
+			height: 32px;
 			background: rgba(255, 255, 255, 0.45);
 			flex-shrink: 0;
 		}
@@ -146,9 +149,11 @@
 			object-fit: contain;
 		}
 
+		/* Hero asset cropped; same height as Df-OS so both look equal */
 		.login-brand-logo__img--hero {
-			height: 60px;
-			max-width: 180px;
+			height: 50px;
+			width: auto;
+			max-width: none;
 		}
 
 		.login-brand-logo__img--dfos {
@@ -159,26 +164,31 @@
 
 		.login-brand-logo__img--default {
 			height: 50px;
+			width: auto;
 			max-width: 230px;
 		}
 
-		/* Legacy selectors kept for media-query overrides */
 		.login-brand-logo img {
-			width: auto;
 			display: block;
+			object-fit: contain;
 		}
 
 		.login-brand-logo img.login-brand-logo__img--hero {
-			height: 60px;
+			height: 50px;
+			width: auto;
+			max-width: none;
 		}
 
 		.login-brand-logo img.login-brand-logo__img--dfos {
 			height: 50px;
 			width: 50px;
+			max-width: 50px;
 		}
 
 		.login-brand-logo img.login-brand-logo__img--default {
 			height: 50px;
+			width: auto;
+			max-width: 230px;
 		}
 
 		.login-brand-content {
@@ -412,7 +422,9 @@
 			}
 
 			.login-brand-logo img.login-brand-logo__img--hero {
-				height: 60px;
+				height: 50px;
+				width: auto;
+				max-width: none;
 			}
 
 			.login-brand-logo img.login-brand-logo__img--dfos {
@@ -422,10 +434,11 @@
 
 			.login-brand-logo img.login-brand-logo__img--default {
 				height: 50px;
+				max-width: 230px;
 			}
 
 			.login-brand-logo__divider {
-				height: 40px;
+				height: 32px;
 			}
 
 			.login-brand-content {
@@ -433,7 +446,7 @@
 			}
 
 			.login-brand-hero {
-				margin-top: 5.5rem;
+				margin-top: 6.5rem;
 			}
 
 			.login-brand-hero .login-brand-content {
@@ -546,7 +559,9 @@
 			}
 
 			.login-brand-logo img.login-brand-logo__img--hero {
-				height: 65px;
+				height: 50px;
+				width: auto;
+				max-width: none;
 			}
 
 			.login-brand-logo img.login-brand-logo__img--dfos {
@@ -624,7 +639,9 @@
 			}
 
 			.login-brand-logo img.login-brand-logo__img--hero {
-				height: 70px;
+				height: 50px;
+				width: auto;
+				max-width: none;
 			}
 
 			.login-brand-logo img.login-brand-logo__img--dfos {
