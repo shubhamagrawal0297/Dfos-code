@@ -271,7 +271,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $answersArray = false;
             $auditData = null;
             if ($isDraftClone && $fvf_main_audit_id):
-                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id,user_id,is_not_audited"); //@mitesh@24022026#NotAuditedButton - is_not_audited column added in selection
+                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id,user_id,is_not_audited,voice_recording_file"); //@mitesh@24022026#NotAuditedButton - is_not_audited column added in selection
             endif;
             if ($fvf_main_audit_id):
                 //@mitesh@11062025#ScheduleIdInDraft = fvf_schedule_id column added below
@@ -1086,6 +1086,13 @@ class FormQuestionNewControllerApi extends REST_Controller
             $answerData->answer_attachment_fileurl = $this->ImageUpload->getAnswerImageUrl($answerData->answer_attachment, $answerData->created_at);
         endif;
 
+        // @Nilesh@30062026#Add Voice Recording in Draft
+        $answerData->voice_recording_file_url = "";
+        if ($answerData->voice_recording_file) :
+            $answerData->voice_recording_file_url = $this->ImageUpload->getAnswerImageUrl($answerData->voice_recording_file, $answerData->created_at);
+        endif;
+        // End @Nilesh@30062026#Add Voice Recording in Draft
+        
         $answerData->answer_multiple_image_url = "";
         if ($answerData->fvf_main_field_type == "MultipleImage" && $answerData->answer) {
             $answer_ex = explode(',', $answerData->answer);

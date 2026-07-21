@@ -4062,5 +4062,18 @@ $route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConn
 // end
 // @Nilesh@11062026##- service ticket history data get 
 $route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController/serviceTicketHistory';
+// @Nilesh@29062026##- formviaform upload voice recording file
+$route['api/v2/formviaform/voice-recording/file/upload'] = "api/v2/FormViaFormMainControllerApi/uploadVoiceRecordingFile";
+$route['admin/web/formviaform/voice-recording/file/upload'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/tempVoiceUpload'; //@Nilesh@06072026@##fileUpload
 // end
+
+//@mitesh@11072026#PQCS_Vendor_Material_Management
+$route['admin/pqcs/vendor-material/list'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/index';
+$route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/listFilter';
+$route['admin/pqcs/vendor-material/store'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/store';
+$route['admin/pqcs/vendor-material/update-status'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/updateStatus';
+$route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/exportExcel';
+$route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';
+$route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/downloadTemplate';
+//end@mitesh@11072026#PQCS_Vendor_Material_Management
 ?>
