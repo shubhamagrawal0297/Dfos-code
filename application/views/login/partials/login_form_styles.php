@@ -14,6 +14,20 @@
 			font-family: inherit;
 		}
 
+		.login-form-hero-logo {
+			display: flex;
+			align-items: center;
+			margin: 0 0 1.5rem;
+		}
+
+		.login-form-hero-logo__img {
+			display: block;
+			height: 50px;
+			width: auto;
+			max-width: 180px;
+			object-fit: contain;
+		}
+
 		.login-welcome-title {
 			font-size: 2rem;
 			font-weight: 700;

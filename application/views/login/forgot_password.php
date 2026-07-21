@@ -84,10 +84,16 @@ $login_logo = $logo_data['login_logo'];
 					</div>
 				</form>
 
-				<p class="login-footer-signup">
-					Don&rsquo;t have an account yet?
-					<a href="<?= site_url(); ?>user/signup">Sign up</a>
-				</p>
+				<?php
+					$host = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+					$isHeroHost = (strpos($host, HERO_URL) !== false);
+				?>
+				<?php if (!$isHeroHost): ?>
+					<p class="login-footer-signup">
+						Don&rsquo;t have an account yet?
+						<a href="<?= site_url(); ?>user/signup">Sign up</a>
+					</p>
+				<?php endif; ?>
 			</div>
 		</div>
 	</div>

@@ -5,9 +5,9 @@
 	?>
 	<div class="login-brand-logo<?= $isDevnHost ? ' login-brand-logo--combo' : ''; ?>">
 		<?php if ($isDevnHost): ?>
-			<img
-				src="<?= site_url(); ?>assets/login/media/Hero_white.png"
-				alt="Hero"
+			<!-- <img
+				src="<?= site_url(); ?>assets/login/media/Hero_MotoCorp_Logo.svg"
+				alt="Hero MotoCorp"
 				class="login-brand-logo__img login-brand-logo__img--hero"
 			/>
 			<span class="login-brand-logo__divider" aria-hidden="true"></span>
@@ -15,6 +15,11 @@
 				src="<?= site_url(); ?>assets/login/media/dfos_hero.png"
 				alt="Df-OS"
 				class="login-brand-logo__img login-brand-logo__img--dfos"
+			/> -->
+			<img
+				src="<?= site_url(); ?>assets/login/media/DFOS_Full_White.svg"
+				alt="Df-OS"
+				class="login-brand-logo__img login-brand-logo__img--default"
 			/>
 		<?php else: ?>
 			<img
