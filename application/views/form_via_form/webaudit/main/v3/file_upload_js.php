@@ -79,7 +79,7 @@
             var image_html = `<div class="image-container">
             <span class="delete-icon camera-delete-icon" title="Delete"
             onclick='deleteCaptureImage(this,${question_id},${cloneId},"${questionCounter}","${callFrom}",${multi_imageupload_limit})' 
-            rel="${data_return.audit_temp_image}">&#10006;</span>
+            rel="${data_return.audit_temp_image}">&times;</span>
             <img title="Click here to preview" onclick="showDetails('${data_base64}',false)" class="delete-upload-img cursor-pointer" src="${data_base64}" rel="${data_return.audit_temp_image}">
             </div>`;
             this_preview.append(image_html);
@@ -420,7 +420,7 @@
                                 .addClass(imgSelector)
                                 .attr('data-class', imgSelector)
                                 .attr('title', 'Delete')
-                                .html('&#10006;') // Delete icon HTML
+                                .html('&times;') // Delete icon HTML
                                 .attr('onclick', `deleteMedia(this,'${auditTempImageSelector}','${questionSelector}','${answerFileSelector}','realtime')`)
                             );
 
@@ -1029,4 +1029,124 @@
             confirmButtonText: 'Ok'
         });
     }
+
+    // @Nilesh@30062026## - Voice Recording File upload 
+    function uploadVoiceRecordingFileQues(input, id, cloneId = "0", questionCounter = '0') {
+        let questionSelector = id + "_" + cloneId + "_" + questionCounter;
+        if (!input.files || input.files.length === 0) {
+            return;
+        }
+
+        var data = new FormData();
+        data.append('audit_temp_voice_record_file', input.files[0]);
+        data.append('csrf_token', $("#csrf_token_id").val() || $("input[name='csrf_token']").val());
+        data.append('user_id', '<?= $user_id ?>');
+        data.append('is_open_url', '<?= $is_open_url ? 1 : 0 ?>');
+
+        $.ajax({
+            url: site_url + "admin/web/formviaform/voice-recording/file/upload",
+            type: "POST",
+            data: data,
+            processData: false,
+            contentType: false,
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            complete: function() {
+                $("#loading_ajax").hide();
+            },
+            success: function(res) {
+                var data = JSON.parse(res);
+                if (data && data.status === "success") {
+                    if (data.csrf_token) {
+                        $("#csrf_token_id").val(data.csrf_token);
+                        $("input[name='csrf_token']").val(data.csrf_token);
+                    }
+                    $("#voice_recording_temp_file_id_" + questionSelector).val(data.Root.audit_temp_voice);
+                    
+                    let container = $("#voice_recording_preview_container_" + questionSelector);
+                    container.find("audio").attr("src", data.Root.audit_temp_voice_url);
+                    container.find(".delete-attachment-icon").attr("data-img-url", data.Root.audit_temp_voice_url);
+                    container.find(".delete-attachment-icon").attr("data-img-name", data.Root.audit_temp_voice);
+                    container.show();
+                } else {
+                    Swal.fire({
+                        title: data && data.message ? data.message : "Failed to upload voice recording",
+                        icon: 'warning',
+                        confirmButtonText: 'Ok'
+                    });
+                    $(input).val("");
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    title: "Error uploading voice recording",
+                    icon: 'error',
+                    confirmButtonText: 'Ok'
+                });
+                $(input).val("");
+            }
+        });
+    }
+
+    // @Nilesh@30062026## - Delete Voice Recording
+    function deleteVoiceRecording(thiselement, id, cloneId = "0", questionCounter = '0', answerId = null) {
+        let questionSelector = id + "_" + cloneId + "_" + questionCounter;
+        let fileUrl = $(thiselement).attr("data-img-url");
+        
+        if (!fileUrl) {
+            $("#voice_recording_temp_file_id_" + questionSelector).val("");
+            $("#voice_recording_file_" + questionSelector).val("");
+            let container = $("#voice_recording_preview_container_" + questionSelector);
+            container.find("audio").attr("src", "");
+            container.hide();
+            return;
+        }
+
+        Swal.fire({
+            title: 'Are you sure you want to delete this voice recording?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'No, cancel!',
+            allowOutsideClick: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: site_url + "admin/web/formviaform/delete-media",
+                    type: "POST",
+                    data: {
+                        'file_path': fileUrl,
+                        'answer_id': answerId,
+                        'column_type': 3
+                    },
+                    dataType: 'json',
+                    beforeSend: function() {
+                        $("#loading_ajax").show();
+                    },
+                    complete: function() {
+                        $("#loading_ajax").hide();
+                    },
+                    success: function(res) {
+                        $("#voice_recording_temp_file_id_" + questionSelector).val("");
+                        $("#voice_recording_file_" + questionSelector).val("");
+                        $(thiselement).removeAttr("data-img-url").removeAttr("data-img-name");
+                        
+                        let container = $("#voice_recording_preview_container_" + questionSelector);
+                        container.find("audio").attr("src", "");
+                        container.hide();
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: "Error deleting voice recording from server",
+                            icon: 'error',
+                            confirmButtonText: 'Ok'
+                        });
+                    }
+                });
+            }
+        });
+    }
+    // @Nilesh@30062026## - End
 </script>
