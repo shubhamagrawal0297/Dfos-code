@@ -176,27 +176,9 @@ slide-over panel (matches the SafetyCulture-style drawer), with a dimmed backdro
     transform: translateX(0);
 }
 .fvf-mobile-preview-modal-header {
-    /*@kiran@21072026#fvfMobilePreviewHideHeader - Hidden so the mobile view gets the full panel height;
-    the close button is now a floating button (see .fvf-mobile-preview-close-floating) instead.*/
+    /*@kiran@21072026#fvfMobilePreviewHideHeader - Hidden so the mobile view gets the full panel height.
+    Click outside the panel (on the dimmed backdrop) to close it.*/
     display: none;
-}
-.fvf-mobile-preview-close-floating {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    z-index: 3;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.06);
-    padding-left: 0;
-    font-size: 22px;
-}
-.fvf-mobile-preview-close-floating:hover {
-    background: rgba(15, 23, 42, 0.12);
 }
 .fvf-mobile-preview-modal-title-wrap {
     min-width: 0;
@@ -357,7 +339,6 @@ body.fvf-mobile-preview-open {
             </div>
             <span class="fvf-mobile-preview-close" title="Close">&times;</span>
         </div>
-        <span class="fvf-mobile-preview-close fvf-mobile-preview-close-floating" title="Close">&times;</span>
         <div class="fvfMobilePreviewBodyContent"></div>
     </div>
 </div>

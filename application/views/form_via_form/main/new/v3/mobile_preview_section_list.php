@@ -8,7 +8,6 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
 <style>
     .mobile-preview-layout {
         display: flex;
-        flex-direction: column;
         align-items: center;
         width: 100%;
         height: 100%;
@@ -29,7 +28,7 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         max-height: 1300px;
         max-height: min(1300px, calc((100vh - 50px) / 0.7));
         zoom: 0.7;
-        border: 10px solid #1f2937;
+        border: 6px solid #6b7280;
         border-radius: 32px;
         overflow: hidden;
         background: #fff;
