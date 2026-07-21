@@ -442,11 +442,11 @@
 			}
 
 			.login-brand-content {
-				margin-top: 6.5rem;
+				margin-top: 3.5rem;
 			}
 
 			.login-brand-hero {
-				margin-top: 6.5rem;
+				margin-top: 3.5rem;
 			}
 
 			.login-brand-hero .login-brand-content {
