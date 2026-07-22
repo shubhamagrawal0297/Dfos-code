@@ -2162,6 +2162,12 @@ class Form_audit_model extends CI_Model
             }
             $this->db->group_end();
         endif;
+
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        //@mitesh@20072026#TTM_Search - Audit Approval quick search; mode=audit skips ans.fvf_main_field_name because auditsApprovalList has no `ans` join
+        $this->Form_task_model->applyTtmGeneralSearchCI($arg, 'audit');
     }
 
     public function materialQtyApprovalList($arg)

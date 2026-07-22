@@ -50,6 +50,7 @@ class FormApprovalControllerApi extends REST_Controller {
             
             $headers = $this->input->request_headers();
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@kiran@06022026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -59,7 +60,8 @@ class FormApprovalControllerApi extends REST_Controller {
                 "filter_status"=>$filter_status,
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
             
             $audits = $this->Form_audit_model->auditsApprovalList($arg);
@@ -203,6 +205,7 @@ class FormApprovalControllerApi extends REST_Controller {
             $headers = $this->input->request_headers();
             // $filter_json = json_decode($headers['filter_json']);
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -212,7 +215,8 @@ class FormApprovalControllerApi extends REST_Controller {
                 "filter_status"=>$filter_status,
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
             $this->load->model('v3/Form_task_model');
             $audits = $this->Form_task_model->ncAuditApprovalList($arg);//print_r($audits);

@@ -104,6 +104,16 @@ $this->load->view("layout/header");
         pointer-events: none;
     }
 
+    /* //@mitesh@17072026#sortLoaderSkeleton - ASC/DESC dropdown must not peek out while skeleton rows are shown */
+    .sf-flow-table-area--loading .sf-flow-sort-host {
+        visibility: hidden !important;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none;
+    }
+
     .sf-flow-table-skeleton {
         display: none;
         padding: 20px;
@@ -1192,7 +1202,8 @@ $this->load->view("layout/header");
     let dataTable;
     let base_url = "<?= site_url(); ?>";
     $(document).ready(function() {
-        $('.hidden').css('visibility', 'visible');
+        //@mitesh@17072026#sortLoaderSkeleton - Keep ASC/DESC sort host hidden during skeleton load; it becomes visible after mount beside search (post first draw)
+        $('.hidden').not('.sf-flow-sort-host').css('visibility', 'visible');
 
         $('#select_option').select2({
             dropdownParent: $('#clone_chesheet_modal')
