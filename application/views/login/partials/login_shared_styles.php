@@ -10,6 +10,10 @@
 			--login-input-bg: #ffffff;
 			--login-divider: #e5e7eb;
 			--login-radius: 8px;
+			--login-stats-bg: #0a1a4a;
+			--login-stat-factory: #60a5fa;
+			--login-stat-shield: #2dd4bf;
+			--login-stat-users: #9b8afb;
 		}
 
 		html,
@@ -115,13 +119,99 @@
 			z-index: 1;
 		}
 
-		.login-brand-panel > .login-brand-illustration {
+		.login-brand-panel--hero > .login-brand-illustration {
 			position: absolute;
 			z-index: 0;
 		}
 
 		.login-brand-illustration {
 			display: none;
+		}
+
+		.login-stats-bar {
+			display: none;
+			align-items: stretch;
+			width: 100%;
+			background: var(--login-stats-bg);
+			border: 1px solid rgba(96, 165, 250, 0.12);
+			border-radius: 14px;
+			padding: 1rem 0.875rem;
+			flex-shrink: 0;
+			margin-top: auto;
+			box-sizing: border-box;
+		}
+
+		.login-stat-item {
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.75rem;
+			padding: 0.25rem 0.625rem;
+			position: relative;
+			min-width: 0;
+		}
+
+		.login-stat-item:not(:last-child)::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			right: 0;
+			transform: translateY(-50%);
+			width: 1px;
+			height: 68%;
+			background: rgba(255, 255, 255, 0.12);
+		}
+
+		.login-stat-icon-wrap {
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 28px;
+			height: 28px;
+		}
+
+		.login-stat-icon {
+			width: 45px;
+			height: 45px;
+			display: block;
+			flex-shrink: 0;
+		}
+
+		.login-stat-icon--factory {
+			color: var(--login-stat-factory);
+		}
+
+		.login-stat-icon--shield {
+			color: var(--login-stat-shield);
+		}
+
+		.login-stat-icon--users {
+			color: var(--login-stat-users);
+		}
+
+		.login-stat-text {
+			min-width: 0;
+			text-align: left;
+		}
+
+		.login-stat-value {
+			font-size: 1.125rem;
+			font-weight: 700;
+			color: #ffffff;
+			line-height: 1.2;
+			margin: 0;
+			white-space: nowrap;
+		}
+
+		.login-stat-label {
+			font-size: 0.6875rem;
+			font-weight: 400;
+			color: rgba(191, 219, 254, 0.75);
+			margin: 0.125rem 0 0;
+			line-height: 1.3;
+			white-space: nowrap;
 		}
 
 		.login-brand-logo {
@@ -212,6 +302,13 @@
 			background: transparent;
 			border: none;
 			flex-shrink: 0;
+			cursor: pointer;
+			text-decoration: none;
+			line-height: 0;
+		}
+
+		.login-app-qr__card:hover .login-app-qr__img {
+			opacity: 0.92;
 		}
 
 		.login-app-qr__img {
@@ -245,22 +342,22 @@
 			.login-brand-panel {
 				--brand-inset: 3.25rem;
 				padding: var(--brand-inset);
-				padding-bottom: 0;
 				height: 100%;
 				min-height: 0;
 				max-height: 100dvh;
 			}
 
-			/* Factory: full-width bottom, ~25–30% panel height */
+			.login-brand-panel--hero {
+				padding-bottom: 0;
+			}
+
+			.login-brand-panel--default {
+				padding-bottom: 2.5rem;
+			}
+
 			.login-brand-illustration {
 				display: block;
-				position: absolute;
-				left: 0;
-				right: 0;
-				bottom: 25px;
 				width: 100%;
-				height: min(32vh, 280px);
-				min-height: 12rem;
 				margin: 0;
 				padding: 0;
 				background-image: url('<?= site_url(); ?>assets/login/media/dfos_login_brand_factory_skyline.svg');
@@ -268,6 +365,33 @@
 				background-position: center bottom;
 				background-size: 100% auto;
 				pointer-events: none;
+			}
+
+			/* Hero: factory absolute near bottom, QR layout */
+			.login-brand-panel--hero .login-brand-illustration {
+				position: absolute;
+				left: auto;
+				right: 22px;
+				bottom: 10px;
+				width: 95%;
+				height: min(28vh, 240px);
+				min-height: 11rem;
+				background-size: 100% auto;
+				background-position: center bottom;
+			}
+
+			/* Default: factory above stats bar */
+			.login-brand-panel--default .login-brand-illustration {
+				position: relative;
+				flex: 1 1 auto;
+				min-height: 10rem;
+				height: auto;
+				margin-top: 2rem;
+				margin-bottom: 1rem;
+			}
+
+			.login-brand-panel--default .login-stats-bar {
+				display: flex;
 			}
 
 			.login-brand-logo__img--default,
@@ -304,6 +428,16 @@
 			.login-app-qr__img {
 				width: 148px;
 				height: 148px;
+			}
+
+			.login-stat-icon-wrap,
+			.login-stat-icon {
+				width: 45px;
+				height: 45px;
+			}
+
+			.login-stat-value {
+				font-size: 1.25rem;
 			}
 		}
 
@@ -367,7 +501,8 @@
 				max-width: 100%;
 			}
 
-			.login-brand-illustration {
+			.login-brand-illustration,
+			.login-stats-bar {
 				display: none;
 			}
 
@@ -402,17 +537,23 @@
 			.login-brand-panel {
 				--brand-inset: 2.75rem;
 				padding: 2.75rem;
+			}
+
+			.login-brand-panel--hero {
 				padding-bottom: 0;
 			}
 
-			.login-brand-illustration {
-				left: 0;
-				right: 0;
-				width: 100%;
-				height: min(28vh, 230px);
-				min-height: 10rem;
-				background-position: center bottom;
-				background-size: 100% auto;
+			.login-brand-panel--default {
+				padding-bottom: 2rem;
+			}
+
+			.login-brand-panel--hero .login-brand-illustration {
+				height: min(24vh, 200px);
+				min-height: 9rem;
+			}
+
+			.login-brand-panel--default .login-brand-illustration {
+				min-height: 8rem;
 			}
 
 			.login-brand-hero {
@@ -438,26 +579,32 @@
 			.login-brand-panel {
 				--brand-inset: 2.25rem;
 				padding: 2.25rem;
+			}
+
+			.login-brand-panel--hero {
 				padding-bottom: 0;
+			}
+
+			.login-brand-panel--default {
+				padding-bottom: 1.5rem;
 			}
 
 			.login-brand-hero {
 				margin-top: 3rem;
-				gap: 3rem;
+				gap: 2rem;
 			}
 
 			.login-brand-headline {
 				font-size: 2rem;
 			}
 
-			.login-brand-illustration {
-				left: 35px;
-				right: 0;
-				width: 90%;
-				height: min(24vh, 180px);
-				min-height: 8rem;
-				background-position: center bottom;
-				background-size: 100% auto;
+			.login-brand-panel--hero .login-brand-illustration {
+				height: min(20vh, 170px);
+				min-height: 13.5rem;
+			}
+
+			.login-brand-panel--default .login-brand-illustration {
+				min-height: 6rem;
 			}
 
 			.login-app-qr {
