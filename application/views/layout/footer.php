@@ -153,8 +153,8 @@
 </div>
 <!-- end:: Body -->
 <!-- begin::Footer -->
-<footer class="m-grid__item m-footer " style="position: absolute;margin-bottom: -20px; background: #ffffff !important; background-color: #ffffff !important; box-shadow:none;"><!-- style="display: none;" -->
-	<div class="m-container m-container--fluid m-container--full-height m-page__container">
+<footer class="" style=""><!-- style="display: none;" -->
+	<!-- <div class="m-container m-container--fluid m-container--full-height m-page__container">
 		<div class="m-stack m-stack--flex-tablet-and-mobile m-stack--ver m-stack--desktop">
 			<div class="m-stack__item m-stack__item--left m-stack__item--middle m-stack__item--last" style="text-align:center;">
 				<span class="m-footer__copyright">
@@ -165,7 +165,7 @@
 			</div>
 
 		</div>
-	</div>
+	</div> -->
 	<!-- @maulik@09102024 - ## scrollToTop and scrollToBottom icon -->
 	<button id="scrollToTopBtn" onclick="scrollToTop()" type="button" title="Scroll to top" aria-label="Scroll to top">
 		<!-- <i class="fa fa-long-arrow-up"></i> -->
