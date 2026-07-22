@@ -6,6 +6,7 @@ $total_question_count = isset($total_question_count) ? (int)$total_question_coun
 $current_section_name = isset($sectionData->fvf_section_name) ? $sectionData->fvf_section_name : '';
 $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
 $preview_mode = isset($preview_mode) ? $preview_mode : 'all-sections'; //@kiran@21072026#fvfMobilePreviewSectionList - 'all-sections' | 'section-detail'
+$setup_infra_fields = isset($setup_infra_fields) ? $setup_infra_fields : []; //@kiran@21072026#fvfMobilePreviewSetupInfra
 $display_question_count = min(1, $total_question_count);
 $progress_percent = $total_question_count > 0 ? min(100, round(($display_question_count / $total_question_count) * 100)) : 0;
 ?>
@@ -144,6 +145,11 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     .mobile-preview-section-bar.is-current {
         background: #dfe8f3;
     }
+    /*@kiran@21072026#fvfMobilePreviewSectionSpacing - Extra breathing room between the sticky section header and
+    the first question card right below it (only targets the card immediately after the bar, not every card).*/
+    .mobile-preview-section-bar + .mobile-preview-card {
+        margin-top: 16px;
+    }
     .mobile-preview-section-na-btn {
         flex-shrink: 0;
         background: #6b7280;
@@ -191,6 +197,43 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         border: 1px solid #cfe7e7;
         border-radius: 10px;
         padding: 10px 12px;
+    }
+    /*@kiran@21072026#fvfMobilePreviewSetupInfra - Site/Plant/Area/Line/Resource/Sub Resource/Proxy Date card,
+    shown once at the top of the preview (see FormMobilePreviewController::buildSetupInfraFields).*/
+    .mobile-preview-infra-card {
+        margin: 12px 14px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 14px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .mobile-preview-infra-field {
+        margin-bottom: 14px;
+    }
+    .mobile-preview-infra-field:last-child {
+        margin-bottom: 0;
+    }
+    .mobile-preview-infra-label {
+        display: block;
+        font-size: 13px;
+        color: #111827;
+        margin-bottom: 6px;
+    }
+    .mobile-preview-infra-select {
+        background: #283593;
+        color: #fff;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+    .mobile-preview-infra-date {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #94a3b8;
     }
     .mobile-preview-card-header {
         display: flex;
@@ -249,16 +292,23 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         justify-content: space-between;
         gap: 8px;
     }
+    .mobile-preview-time-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+    }
     .mobile-preview-clock-btn {
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
+        flex-shrink: 0;
+        width: 48px;
+        height: auto;
+        min-height: 48px;
+        border-radius: 8px;
         background: #283593;
         color: #fff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: 16px;
     }
     .mobile-preview-dropdown {
         background: #283593;
@@ -270,6 +320,30 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         justify-content: space-between;
         font-size: 14px;
         min-height: 44px;
+    }
+    /*@kiran@22072026#fvfMobilePreviewExternalApi - Textbox + Fetch Data button side by side*/
+    .mobile-preview-external-api-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .mobile-preview-external-api-input {
+        flex: 1;
+        min-width: 0;
+    }
+    .mobile-preview-external-api-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #283593;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0 14px;
+        border-radius: 8px;
+        white-space: nowrap;
+        min-height: 42px;
     }
     .mobile-preview-text-input,
     .mobile-preview-textarea {
@@ -350,6 +424,124 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     }
     .mobile-preview-na-btn {
         min-width: 42px;
+    }
+    /*@kiran@22072026#fvfMobilePreviewAnswerRemark - Simple textbox for the "Add Remark" flag (is_answer_remark),
+    matching the mobile app instead of the web audit screen's pencil-icon-and-popup pattern.*/
+    .mobile-preview-remark-row {
+        margin-top: 10px;
+    }
+    .mobile-preview-remark-label {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+    /*@kiran@22072026#fvfMobilePreviewQuestionFlags - Info bullets (Info 1-5), Number Value add-on, NC/I/RNC/NA
+    status buttons, Not Audited button and the camera/attachment/voice media add-ons shown per-question.*/
+    .mobile-preview-info-list {
+        margin: 6px 14px 0;
+        padding: 0;
+        list-style: none;
+    }
+    .mobile-preview-info-list li {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .mobile-preview-number-value-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .mobile-preview-number-value-placeholder {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+    .mobile-preview-number-value-add {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        background: #15803d;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .mobile-preview-status-flags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+    .mobile-preview-status-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 44px;
+        height: 34px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #111827;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 8px;
+        white-space: nowrap;
+    }
+    /*@kiran@22072026#fvfMobilePreviewStatusBtnWidth - Cap flag buttons at 1/4 row so a single NA matches top-row NA size*/
+    .mobile-preview-status-flags .mobile-preview-status-btn {
+        flex: 1 1 0;
+        max-width: calc((100% - 24px) / 4);
+    }
+    .mobile-preview-not-audited-row {
+        margin-top: 8px;
+    }
+    .mobile-preview-not-audited-btn {
+        padding: 0 14px;
+    }
+    .mobile-preview-media-addons {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    /*@kiran@22072026#fvfMobilePreviewRepeatQn - Per-question Repeat Qn button (+ icon + dynamic label)*/
+    .mobile-preview-repeat-qn-row {
+        margin-top: 10px;
+    }
+    .mobile-preview-repeat-qn-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #283593;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 8px;
+    }
+    .mobile-preview-repeat-qn-btn .fa {
+        font-size: 12px;
+    }
+    .mobile-preview-media-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+    .mobile-preview-media-btn-dark {
+        background: #111827;
+        color: #fff;
+    }
+    .mobile-preview-media-btn-outline {
+        background: #fff;
+        border: 1.5px solid #111827;
+        color: #111827;
     }
     .mobile-preview-radio-group,
     .mobile-preview-checkbox-group {
@@ -539,6 +731,20 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         </div>
 
         <div class="mobile-preview-scroll-area" tabindex="0">
+            <?php if (!empty($setup_infra_fields)) : ?>
+                <div class="mobile-preview-infra-card">
+                    <?php foreach ($setup_infra_fields as $infraField) : ?>
+                        <div class="mobile-preview-infra-field">
+                            <label class="mobile-preview-infra-label"><?= htmlspecialchars($infraField['label']); ?></label>
+                            <?php if ($infraField['type'] === 'proxydate') : ?>
+                                <div class="mobile-preview-infra-date"><?= htmlspecialchars($infraField['placeholder']); ?></div>
+                            <?php else : ?>
+                                <div class="mobile-preview-infra-select"><?= htmlspecialchars($infraField['placeholder']); ?></div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
             <?php if (!empty($preview_sections)) : ?>
                 <?php foreach ($preview_sections as $preview_section) :
                     $isCurrentSection = $current_section_id > 0 && (int)$preview_section['section_id'] === $current_section_id;

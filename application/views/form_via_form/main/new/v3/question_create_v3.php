@@ -607,7 +607,8 @@ $(document).ready(function() {
             type: 'POST',
             url: baseUrl + 'admin/formviaform/main/field/mobile-preview/<?= $form_id; ?>/<?= $section_id; ?>',
             data: {
-                preview_questions: previewQuestions
+                preview_questions: previewQuestions,
+                builder_section_id: <?= (int)$section_id; ?>//@kiran@22072026#fvfMobilePreviewSectionQuestionsFix
             },
             success: function(response) {
                 renderMobilePreviewContent(response);
@@ -623,17 +624,26 @@ $(document).ready(function() {
     }
 
     //@kiran@21072026#fvfMobilePreviewSectionList - Loads a single section's questions (mobile-preview-section-detail screen)
+    //@kiran@22072026#fvfMobilePreviewSectionQuestionsFix - Only send live builder questions when opening the SAME
+    //section currently open in the question builder. Otherwise other sections were showing the builder section's
+    //questions (e.g. clicking "Api and Drilldown" showed Section 1 Date/Time/User fields).
     function openMobilePreviewSectionDetail(sectionId) {
-        const previewQuestions = collectPreviewQuestions();
+        const builderSectionId = <?= (int)$section_id; ?>;
+        const clickedSectionId = parseInt(sectionId, 10);
+        const postData = {
+            builder_section_id: builderSectionId
+        };
+        if (clickedSectionId === builderSectionId) {
+            postData.preview_questions = collectPreviewQuestions();
+        }
+
         const $scrollArea = $('#fvfMobilePreviewModal .mobile-preview-scroll-area');
         $scrollArea.css('opacity', 0.5);
 
         $.ajax({
             type: 'POST',
             url: baseUrl + 'admin/formviaform/main/field/mobile-preview-section/<?= $form_id; ?>/' + sectionId,
-            data: {
-                preview_questions: previewQuestions
-            },
+            data: postData,
             success: function(response) {
                 renderMobilePreviewContent(response);
             },

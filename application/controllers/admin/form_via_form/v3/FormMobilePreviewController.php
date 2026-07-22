@@ -30,6 +30,9 @@ class FormMobilePreviewController extends CI_Controller {
             show_error('Access Denied', 403);
             die;
         endif;
+
+        //@kiran@21072026#fvfMobilePreviewSetupInfra - Needed to build the Setup Infra (Site/Plant/Area/... ) card
+        $this->load->model('v3/Form_audit_model');
     }
 
     //@kiran@07072026#fvfMobilePreview
@@ -37,7 +40,7 @@ class FormMobilePreviewController extends CI_Controller {
     {
         $this->UrlAccessModel->validateModuleAccess();
 
-        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_name,is_section_wise_audit,is_section_show");
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), $this->setupInfraSelectColumns() . ",fvf_main_form_name,is_section_wise_audit,is_section_show");
         if (!$formData) {
             show_error('Form not found', 404);
             die;
@@ -72,6 +75,10 @@ class FormMobilePreviewController extends CI_Controller {
             $totalQuestionCount += count($previewSection['questions']);
         }
 
+        //@kiran@21072026#fvfMobilePreviewSetupInfra - This branch always renders every section in one continuous
+        //scroll (not the Section List flow above), so the Setup Infra card - if enabled - is shown once at the top.
+        $setupInfraFields = $this->buildSetupInfraFields($formData);
+
         $data = array(
             'formData' => $formData,
             'sectionData' => $sectionData,
@@ -79,6 +86,7 @@ class FormMobilePreviewController extends CI_Controller {
             'preview_sections' => $previewSections,
             'total_question_count' => $totalQuestionCount,
             'preview_mode' => 'all-sections',
+            'setup_infra_fields' => $setupInfraFields,
         );
 
         $this->load->view('form_via_form/main/new/v3/mobile_preview_popup', $data);
@@ -89,7 +97,7 @@ class FormMobilePreviewController extends CI_Controller {
     {
         $this->UrlAccessModel->validateModuleAccess();
 
-        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_name");
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), $this->setupInfraSelectColumns() . ",fvf_main_form_name,is_section_wise_audit");
         if (!$formData) {
             show_error('Form not found', 404);
             die;
@@ -107,6 +115,13 @@ class FormMobilePreviewController extends CI_Controller {
             $totalQuestionCount += count($previewSection['questions']);
         }
 
+        //@kiran@21072026#fvfMobilePreviewSetupInfra - In section-wise audits, Setup Infra is answered once at the
+        //start of the whole audit, so only show it here when the section being viewed is the checksheet's first one.
+        $isFirstSection = (int)$section_id === $this->getFirstSectionId($form_id);
+        $setupInfraFields = ((int)$formData->is_section_wise_audit !== 1 || $isFirstSection)
+            ? $this->buildSetupInfraFields($formData)
+            : array();
+
         $data = array(
             'formData' => $formData,
             'sectionData' => $sectionData,
@@ -115,11 +130,77 @@ class FormMobilePreviewController extends CI_Controller {
             'preview_sections' => $previewSections,
             'total_question_count' => $totalQuestionCount,
             'preview_mode' => 'section-detail',
+            'setup_infra_fields' => $setupInfraFields,
         );
 
         $this->load->view('form_via_form/main/new/v3/mobile_preview_popup', $data);
     }
     //end@kiran@21072026#fvfMobilePreviewSectionList
+
+    //@kiran@21072026#fvfMobilePreviewSetupInfra
+    private function setupInfraSelectColumns()
+    {
+        return 'is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,is_fvf_main_line,is_fvf_main_resource,is_fvf_main_subresource,is_fvf_main_proxydate,fvf_main_resource_question,fvf_main_subresource_question,fvf_main_proxydate_question';
+    }
+
+    private function getFirstSectionId($form_id)
+    {
+        $row = $this->db->select('fvf_section_id')
+            ->from('form_via_form_main_sections')
+            ->where('fvf_main_form_id', $form_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END", "ASC")
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row ? (int)$row->fvf_section_id : 0;
+    }
+
+    //Builds the Setup Infra field list (Site/Plant/Area/Line/Resource/Sub Resource/Proxy Date) shown as a card
+    //at the top of the mobile preview, based on the checksheet's setup-infra flags/labels - matches the mobile app.
+    private function buildSetupInfraFields($formData)
+    {
+        $fields = array();
+        if (empty($formData)) {
+            return $fields;
+        }
+
+        $infraLabel = $this->Form_audit_model->getInfraLabels($this->company_id);
+
+        if (!empty($formData->is_fvf_main_site)) {
+            $label = !empty($infraLabel->site) ? $infraLabel->site : 'Site';
+            $fields[] = array('type' => 'dropdown', 'label' => $label, 'placeholder' => 'Select ' . $label);
+        }
+        if (!empty($formData->is_fvf_main_plant)) {
+            $label = !empty($infraLabel->plant) ? $infraLabel->plant : 'Plant';
+            $fields[] = array('type' => 'dropdown', 'label' => $label, 'placeholder' => 'Select ' . $label);
+        }
+        if (!empty($formData->is_fvf_main_area)) {
+            $label = !empty($infraLabel->area) ? $infraLabel->area : 'Area';
+            $fields[] = array('type' => 'dropdown', 'label' => $label, 'placeholder' => 'Select ' . $label);
+        }
+        if (!empty($formData->is_fvf_main_line)) {
+            $label = !empty($infraLabel->line) ? $infraLabel->line : 'Line';
+            $fields[] = array('type' => 'dropdown', 'label' => $label, 'placeholder' => 'Select ' . $label);
+        }
+        if (!empty($formData->is_fvf_main_resource)) {
+            $label = !empty($formData->fvf_main_resource_question) ? $formData->fvf_main_resource_question : (!empty($infraLabel->resource) ? $infraLabel->resource : 'Resource');
+            $fields[] = array('type' => 'dropdown', 'label' => $label, 'placeholder' => 'Select ' . $label);
+        }
+        if (!empty($formData->is_fvf_main_subresource)) {
+            $label = !empty($formData->fvf_main_subresource_question) ? $formData->fvf_main_subresource_question : (!empty($infraLabel->subresource) ? $infraLabel->subresource : 'Sub Resource');
+            $fields[] = array('type' => 'dropdown', 'label' => $label, 'placeholder' => 'Select ' . $label);
+        }
+        if (!empty($formData->is_fvf_main_proxydate)) {
+            $defaultLabel = (int)$formData->is_fvf_main_proxydate === 1 ? 'Select Month' : 'Select Date';
+            $label = !empty($formData->fvf_main_proxydate_question) ? $formData->fvf_main_proxydate_question : $defaultLabel;
+            $fields[] = array('type' => 'proxydate', 'label' => $label, 'placeholder' => $label);
+        }
+
+        return $fields;
+    }
+    //end@kiran@21072026#fvfMobilePreviewSetupInfra
 
     private function buildMobilePreviewSectionList($form_id)
     {
@@ -199,6 +280,13 @@ class FormMobilePreviewController extends CI_Controller {
         }
 
         if (!$is_current_section) {
+            return array_values($dbById);
+        }
+
+        //@kiran@22072026#fvfMobilePreviewSectionQuestionsFix - preview_questions belong to the builder section only.
+        //When opening another section from the Section List, do not overlay the builder section's live questions.
+        $builderSectionId = (int)$this->input->post('builder_section_id');
+        if ($builderSectionId > 0 && $builderSectionId !== (int)$section_id) {
             return array_values($dbById);
         }
 
