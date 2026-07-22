@@ -1,0 +1,14 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="supportBubbleGrad" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C5CFC"/>
+      <stop offset="1" stop-color="#4F6BF7"/>
+    </linearGradient>
+  </defs>
+  <!-- Chat bubble (visually centered in 24x24) -->
+  <path d="M4.5 4.75C4.5 3.23 5.73 2 7.25 2H16.75C18.27 2 19.5 3.23 19.5 4.75V13.25C19.5 14.77 18.27 16 16.75 16H10.1L6.55 19.05C5.95 19.56 5 19.14 5 18.35V16.35C4.7 16.05 4.5 15.6 4.5 15.1V4.75Z" fill="url(#supportBubbleGrad)" stroke="white" stroke-width="0.8"/>
+  <!-- Three dots -->
+  <circle cx="8.5" cy="9" r="1.15" fill="white"/>
+  <circle cx="12" cy="9" r="1.15" fill="white"/>
+  <circle cx="15.5" cy="9" r="1.15" fill="white"/>
+</svg>
