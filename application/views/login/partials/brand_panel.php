@@ -18,6 +18,8 @@
 				running entire<br />
 				<span class="accent">factory floor.</span>
 			</h1>
+			<!-- @Nilesh@22072026 - same accent line for hero + non-hero -->
+			<div class="login-brand-accent-line" aria-hidden="true"></div>
 		</div>
 
 		<?php if ($isHeroHost): ?>
@@ -47,6 +49,7 @@
 	<div class="login-brand-illustration" aria-hidden="true"></div>
 
 	<?php if (!$isHeroHost): ?>
+		<!-- @Nilesh@22072026 - stats bar from login-page-new-ui (non-hero only) -->
 		<div class="login-stats-bar">
 			<div class="login-stat-item">
 				<div class="login-stat-icon-wrap">
