@@ -2,6 +2,7 @@
 $showLineFilter	= isset($showLineFilter) ? $showLineFilter : false;
 $showAuditDateFilter = isset($showAuditDateFilter) ? $showAuditDateFilter : false;
 $isDraftActivityList = isset($isDraftActivityList) ? $isDraftActivityList : false;
+$is_allfilter = !empty($is_allfilter);
 
 if($showLineFilter)
 {
@@ -14,6 +15,7 @@ if($showLineFilter)
 }
 
 $showAreaFilter = isset($showAreaFilter) ? $showAreaFilter : false;
+$showRejectedFilter = isset($showRejectedFilter) ? $showRejectedFilter : false;
 if($showAreaFilter)
 {
 	$url = site_url() . "api/v3/formviaform/task-to-me/get-area-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id;
@@ -48,6 +50,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     margin-left: auto;
     margin-right: auto;
     margin-bottom: 20px;
+    transform: none !important;
 }
 @media (max-width: 576px) {
     #exampleModal .modal-dialog {
@@ -63,10 +66,10 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     }
 }
 #exampleModal .modal-content {
-    border-radius: 18px;
+    border-radius: 18px !important;
     border: none;
     box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08);
-    overflow: hidden;
+    overflow: visible;
 }
 
 /* Header */
@@ -77,6 +80,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     display: flex;
     align-items: center;
     justify-content: space-between;
+    border-radius: 18px 18px 0 0;
 }
 #exampleModal .fm-header-left {
     display: flex;
@@ -133,6 +137,8 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 #exampleModal .modal-body {
     background: #F8F9FB;
     padding: 24px;
+    overflow: visible;
+    position: relative;
 }
 
 /* Field grid — 2 cols on desktop, 1 on mobile */
@@ -192,14 +198,42 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 #exampleModal .fm-input-wrap .form-control::placeholder {
     color: #C4C9D4;
 }
-/* Selects — hidden when Select2 takes over */
-#exampleModal .fm-input-wrap.fm-select-wrap .form-control {
-    display: none;
+#exampleModal .fm-field.is-select-open {
+    position: relative;
+    z-index: 1072;
+}
+#exampleModal .fm-input-wrap.fm-select-wrap {
+    position: relative;
+    width: 100%;
+    display: block;
+    overflow: visible;
+}
+#exampleModal .fm-input-wrap.fm-select-wrap .select2-dropdown {
+    z-index: 1073 !important;
+}
+/* Let Select2 replace the native select — do not pre-hide or positioning breaks */
+#exampleModal .fm-input-wrap.fm-select-wrap select.select2-hidden-accessible {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
 }
 
 /* ── Select2 inside modal ── */
 #exampleModal .select2-container {
     width: 100% !important;
+    display: block;
+}
+#exampleModal .fm-input-wrap.fm-select-wrap .select2-container {
+    width: 100% !important;
+}
+#exampleModal .select2-container--open {
+    z-index: 1070 !important;
 }
 #exampleModal .select2-container--default .select2-selection--single {
     height: 42px;
@@ -210,6 +244,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
     display: flex;
     align-items: center;
+    position: relative;
 }
 #exampleModal .select2-container--default.select2-container--open .select2-selection--single,
 #exampleModal .select2-container--default .select2-selection--single:focus {
@@ -218,24 +253,128 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     outline: none;
 }
 #exampleModal .select2-container--default .select2-selection--single .select2-selection__rendered {
+    display: block !important;
+    width: 100% !important;
+    height: 42px !important;
+    position: relative;
     color: #1F2937;
     font-size: 13.5px;
-    line-height: 40px;
-    padding-left: 12px;
-    padding-right: 36px;
+    line-height: 42px !important;
+    padding: 0 52px 0 12px !important;
+    margin: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 #exampleModal .select2-container--default .select2-selection--single .select2-selection__placeholder {
     color: #C4C9D4;
+    line-height: 42px !important;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear {
+    position: absolute;
+    top: 50%;
+    right: 30px;
+    transform: translateY(-50%);
+    float: none !important;
+    margin: 0 !important;
+    padding: 0;
+    width: 18px;
+    height: 18px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit !important;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1;
+    color: #9CA3AF;
+    cursor: pointer;
+    z-index: 2;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear::before {
+    content: none !important;
+}
+#exampleModal .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear:hover {
+    color: #6B7280;
 }
 #exampleModal .select2-container--default .select2-selection--single .select2-selection__arrow {
-    height: 40px;
-    right: 10px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 42px !important;
+    width: 28px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
 }
 #exampleModal .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    position: static;
+    margin: 0;
     border-color: #9CA3AF transparent transparent transparent;
 }
 #exampleModal .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
     border-color: transparent transparent #818CF8 transparent;
+}
+/* Multiselect chips + remove icon */
+#exampleModal .select2-container--default .select2-selection--multiple {
+    min-height: 42px;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+#exampleModal .select2-container--default.select2-container--open .select2-selection--multiple,
+#exampleModal .select2-container--default .select2-selection--multiple:focus {
+    border-color: #818CF8;
+    box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+    outline: none;
+}
+#exampleModal .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 32px 6px 10px !important;
+    min-height: 40px;
+    line-height: 1.4;
+}
+#exampleModal .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px 2px 10px !important;
+    margin: 0 !important;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE !important;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: #3730A3;
+    line-height: 1.4;
+}
+#exampleModal .select2-container--default .select2-selection--multiple .select2-selection__choice .select2-selection__choice__remove {
+    position: static !important;
+    top: auto !important;
+    margin: 0 2px 0 0 !important;
+    padding: 0 2px;
+    font-family: inherit !important;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    color: #6366F1 !important;
+    border: 0;
+    cursor: pointer;
+}
+#exampleModal .select2-container--default .select2-selection--multiple .select2-selection__choice .select2-selection__choice__remove::before {
+    content: none !important;
+}
+#exampleModal .select2-container--default .select2-selection--multiple .select2-selection__choice .select2-selection__choice__remove:hover {
+    color: #4338CA !important;
+}
+#exampleModal .select2-container--default .select2-selection--multiple .select2-search--inline .select2-search__field {
+    margin: 0 !important;
+    height: 28px;
+    line-height: 28px;
 }
 /* Dropdown panel */
 #exampleModal .select2-dropdown {
@@ -243,6 +382,23 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
     overflow: hidden;
+    z-index: 1071 !important;
+}
+#exampleModal .select2-search--dropdown {
+    padding: 8px 10px;
+}
+#exampleModal .select2-search--dropdown .select2-search__field {
+    pointer-events: auto !important;
+    width: 100% !important;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    box-sizing: border-box;
+}
+#exampleModal .datepicker-dropdown {
+    z-index: 1065 !important;
 }
 #exampleModal .select2-results__option {
     font-size: 13.5px;
@@ -287,6 +443,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
+    border-radius: 0 0 18px 18px;
 }
 #exampleModal .fm-reset-btn {
     display: inline-flex;
@@ -456,7 +613,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                         <div class="fm-field">
                             <label class="fm-label"><?=$areaFilterLabel?></label>
                             <div class="fm-input-wrap fm-select-wrap">
-                                <select name="area" class="form-control">
+                                <select name="area" class="form-control" data-sf-manual-select2="1">
                                     <option value="">Select Area</option>
                                     <?php foreach($areasData as $area){ ?>
                                         <option value="<?=$area->department_id?>" <?=(isset($_GET['area']) && $_GET['area'] == $area->department_id ?'selected':'')?>><?=$area->department_name?></option>
@@ -471,7 +628,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                         <div class="fm-field">
                             <label class="fm-label"><?=$lineFilterLabel?></label>
                             <div class="fm-input-wrap fm-select-wrap">
-                                <select name="line" class="form-control">
+                                <select name="line" class="form-control" data-sf-manual-select2="1">
                                     <option value="">Select Line</option>
                                     <?php foreach($linesData as $line){ ?>
                                         <option value="<?=$line->line_id?>" <?=(isset($_GET['line']) && $_GET['line'] == $line->line_id ?'selected':'')?>><?=$line->line_name?></option>
@@ -514,18 +671,21 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                             <label class="fm-label">Status</label>
                             <div class="fm-input-wrap fm-select-wrap">
                                 <?php if(isset($showAuditStatus) && $showAuditStatus){ ?>
-                                    <select name="filter_status" class="form-control search_filter p-2" id="">
+                                    <select name="filter_status" class="form-control search_filter p-2" data-sf-manual-select2="1" id="">
                                         <option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
                                         <option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Approved</option>
                                         <option value="3" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 3 ?'selected':'')?>>Rejected</option>
                                     </select>
                                 <?php } else { ?>
-                                    <select name="filter_status" class="form-control search_filter p-2" id="">
+                                    <select name="filter_status" class="form-control search_filter p-2" data-sf-manual-select2="1" id="">
                                         <?php if($is_allfilter): //@kiran@30072024#ncsecondaryclosure ?>
-                                            <option value="4" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 4 ?'selected':'')?>>All</option>
+                                            <option value="4" <?=(!isset($_GET['filter_status']) || (string)$_GET['filter_status'] === '4' ?'selected':'')?>>All</option>
                                         <?php endif; //end@kiran@30072024#ncsecondaryclosure ?>
                                         <option value="1" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 1 ?'selected':'')?>>Pending</option>
                                         <option value="2" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 2 ?'selected':'')?>>Completed</option>
+                                        <?php if($showRejectedFilter): ?>
+                                            <option value="3" <?=(isset($_GET['filter_status']) && $_GET['filter_status'] == 3 ?'selected':'')?>>Rejected</option>
+                                        <?php endif; ?>
                                     </select>
                                 <?php } ?>
                             </div>
@@ -618,7 +778,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		return true;
 	}
 
-	/** Listing quick search — uses general_search POST param only (modal #filter unchanged). */
+	/** //@mitesh@20072026#TTM_Search - Listing quick search uses general_search POST only (modal #filter unchanged). */
 	function getActivityGeneralSearchValue() {
 		if (!$('#activityQuickSearch').length) {
 			return '';
@@ -730,44 +890,93 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			window.activityFilterAppliedViaPopup = false;
 			// Set value + notify Select2 to update its display
 			$("#filter [name='filter_status']").val($(this).data('value')).trigger('change');
-			$("#loading_ajax").show();
 			var activityType = (typeof activityListType !== 'undefined') ? activityListType : undefined;
 			searchFilter(activityType);
 		});
 	});
 
 	// ── Select2 init — must run after modal is visible so dimensions are correct ──
-	$('#exampleModal').on('shown.bs.modal', function() {
-		var $modal = $(this);
-
-		// Status filter
-		$modal.find('[name="filter_status"]').select2({
-			dropdownParent: $modal,
-			minimumResultsForSearch: -1,   // hide search box — small list
-			width: '100%',
+	function destroyFilterModalSelect2($modal) {
+		$modal.find('select').each(function() {
+			var $select = $(this);
+			if ($select.hasClass('select2-hidden-accessible')) {
+				$select.select2('destroy');
+			}
 		});
+	}
 
-		// Area filter (rendered conditionally by PHP)
-		var $area = $modal.find('[name="area"]');
-		if ($area.length) {
-			$area.select2({
-				dropdownParent: $modal,
-				width: '100%',
-				placeholder: 'Select Area',
-				allowClear: true,
-			});
+	function hideFilterModalDatepickers() {
+		$('#exampleModal .audit_date_filter').each(function() {
+			var $input = $(this);
+			if ($input.data('datepicker')) {
+				$input.datepicker('hide');
+			}
+		});
+	}
+
+	function initFilterModalSelect2($modal) {
+		var $fallbackParent = $modal.find('.modal-body');
+		if (!$fallbackParent.length) {
+			$fallbackParent = $modal.find('.modal-content');
 		}
 
-		// Line filter (rendered conditionally by PHP)
-		var $line = $modal.find('[name="line"]');
-		if ($line.length) {
-			$line.select2({
-				dropdownParent: $modal,
+		var selectConfigs = [
+			{
+				selector: '[name="filter_status"]',
+				options: { minimumResultsForSearch: -1 }
+			},
+			{
+				selector: '[name="area"]',
+				options: { placeholder: 'Select Area', allowClear: true, minimumResultsForSearch: 10 }
+			},
+			{
+				selector: '[name="line"]',
+				options: { placeholder: 'Select Line', allowClear: true, minimumResultsForSearch: 10 }
+			}
+		];
+
+		selectConfigs.forEach(function(config) {
+			var $select = $modal.find(config.selector);
+			if (!$select.length) {
+				return;
+			}
+
+			if ($select.hasClass('select2-hidden-accessible')) {
+				$select.select2('destroy');
+			}
+
+			var $dropdownParent = $select.closest('.fm-input-wrap');
+			if (!$dropdownParent.length) {
+				$dropdownParent = $fallbackParent;
+			}
+
+			$select.select2($.extend({
+				dropdownParent: $dropdownParent,
 				width: '100%',
-				placeholder: 'Select Line',
-				allowClear: true,
-			});
-		}
+			}, config.options));
+		});
+	}
+
+	$('#exampleModal').on('select2:opening select2:open', 'select', function() {
+		hideFilterModalDatepickers();
+		$(this).closest('.fm-field').addClass('is-select-open');
+	});
+
+	$('#exampleModal').on('select2:close', 'select', function() {
+		$(this).closest('.fm-field').removeClass('is-select-open');
+	});
+
+	$('#exampleModal').on('mousedown', '.select2-container, .select2-dropdown', function(e) {
+		e.stopPropagation();
+		hideFilterModalDatepickers();
+	});
+
+	$('#exampleModal').on('shown.bs.modal', function() {
+		initFilterModalSelect2($(this));
+	});
+
+	$('#exampleModal').on('hidden.bs.modal', function() {
+		destroyFilterModalSelect2($(this));
 	});
 
 	function makeFilterBtnActive()
@@ -789,6 +998,13 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 		queryParams.set('clearfilter', String(value));
 		var newUrl = window.location.origin + window.location.pathname + '?' + queryParams.toString();
 		window.history.pushState({ path: newUrl }, '', newUrl);
+	}
+
+	function showClearFilterButton()
+	{
+		if ($('#clear_filter').length) {
+			$('#clear_filter').css('display', 'inline-flex');
+		}
 	}
 
 	function shouldHideClearFilterForGeneralSearch(filledFields)
@@ -866,7 +1082,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 
 		if ($('#activityQuickSearch').length && isActivityMobileView()) {
 			if (hasActivityModalFilterFields(filledFields)) {
-				$('#clear_filter').show();
+				showClearFilterButton();
 			} else {
 				$('#clear_filter').hide();
 				setClearFilterQueryParam(0);
@@ -883,24 +1099,37 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			return;
 		}
 
-		$('#clear_filter').show();
+		showClearFilterButton();
+	}
+
+	function isTtmListingPage() {
+		return document.body.classList.contains('ttm-page-ui')
+			|| (window.location.pathname && window.location.pathname.indexOf('/tasktome/') !== -1);
 	}
 
 	function hideClearButton(formDataArray) {
-		if ($('#activityQuickSearch').length && typeof updateActivityClearFilterVisibility === 'function') {
+		/* @mitesh@20072026#TTM_Search - TTM uses own clear-visibility; Activity keeps its rules (incl. mobile + general_search).
+		   TTM must not use that path — it was hiding Clear Filter after modal search. */
+		if ($('#activityQuickSearch').length
+			&& typeof updateActivityClearFilterVisibility === 'function'
+			&& !isTtmListingPage()) {
 			updateActivityClearFilterVisibility(formDataArray);
+			return;
+		}
+
+		if (!$('#clear_filter').length) {
 			return;
 		}
 
 		var filledFields = getActivityFilledFilterFields(formDataArray);
 
 		if (!filledFields.length) {
+			$('#clear_filter').hide();
 			return;
 		}
 
 		if (shouldHideClearFilterForGeneralSearch(filledFields)) {
 			$('#clear_filter').hide();
-			setClearFilterQueryParam(0);
 			return;
 		}
 
@@ -909,9 +1138,80 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 			filledFields[0].name === 'filter_status'
 		) {
 			$('#clear_filter').hide();
-			setClearFilterQueryParam(0);
+			return;
+		}
+
+		if (hasActivityModalFilterFields(filledFields)) {
+			showClearFilterButton();
+			return;
+		}
+
+		showClearFilterButton();
+	}
+
+	/** Keep modal status select in sync with the active All/Pending/Completed chip. */
+	function syncTtmFilterStatusFromActiveChip() {
+		if (!isTtmListingPage()) {
+			return;
+		}
+		var $active = $('.status-filter-btn.active').first();
+		if (!$active.length) {
+			return;
+		}
+		var statusVal = $active.data('value');
+		if (statusVal === undefined || statusVal === null || statusVal === '') {
+			return;
+		}
+		var $statusSelect = $("#filter [name='filter_status']");
+		if ($statusSelect.length) {
+			$statusSelect.val(String(statusVal));
 		}
 	}
+
+	$(function() {
+		syncTtmFilterStatusFromActiveChip();
+	});
+
+	$(document).on('click', '#clear_filter', function(e) {
+		if (!isTtmListingPage()) {
+			return;
+		}
+		e.preventDefault();
+		e.stopImmediatePropagation();
+
+		var href = $(this).attr('href');
+		if (!href) {
+			return;
+		}
+
+		/* Reset modal + quick search so a soft reload cannot re-send old filters */
+		var $filterForm = $('#filter');
+		if ($filterForm.length) {
+			$filterForm.find('input[type="text"], input[type="hidden"]').each(function() {
+				if (this.name === 'clearfilter') {
+					this.value = '1';
+					return;
+				}
+				if (this.name === 'filter_status') {
+					return;
+				}
+				$(this).val('');
+			});
+			$filterForm.find('select').each(function() {
+				if (this.name === 'filter_status') {
+					return;
+				}
+				$(this).val('').trigger('change');
+			});
+		}
+		if ($('#activityQuickSearch').length) {
+			$('#activityQuickSearch').val('').data('prevQuickSearch', '');
+		}
+		syncTtmFilterStatusFromActiveChip();
+
+		var sep = href.indexOf('?') === -1 ? '?' : '&';
+		window.location.assign(href + sep + 'clearfilter=0');
+	});
 
 	$(document).on('change', '[name="area"]', function(){
 		var areaId = $(this).val() ? $(this).val() : '';

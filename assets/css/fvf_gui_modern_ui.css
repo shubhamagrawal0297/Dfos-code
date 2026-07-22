@@ -277,6 +277,34 @@
     text-decoration: none;
 }
 
+/* Typography — match GUI flow page (Poppins via custom.css) */
+.sf-flow-page,
+.sf-flow-page .m-content,
+.sf-flow-page .m-portlet,
+.sf-flow-page .m-portlet__head,
+.sf-flow-page .m-portlet__body,
+.sf-flow-page .dataTables_wrapper,
+.sf-flow-page table.dataTable,
+.sf-flow-page table.dataTable thead th,
+.sf-flow-page table.dataTable tbody td,
+.sf-flow-page .dataTables_wrapper .dataTables_filter input,
+.sf-flow-page .dataTables_length label,
+.sf-flow-page .dataTables_length select,
+.sf-flow-page .dataTables_info,
+.sf-flow-page .dataTables_paginate .paginate_button,
+.sf-flow-page .btn,
+.sf-flow-page .btn-status,
+.sf-flow-page .sf-dt-footer,
+.sf-flow-page .sf-flow-table-main,
+.sf-flow-page .sf-flow-table-skeleton,
+.sf-flow-page .sf-flow-table-skeleton__row,
+.sf-flow-page h1,
+.sf-flow-page h4,
+.sf-flow-page p,
+.sf-flow-page a {
+    font-family: Poppins, sans-serif !important;
+}
+
 /* DataTable layout — main table card + separate footer card (matches toolbar gap) */
 .sf-flow-page .sf-flow-table-area {
     --sf-flow-row-gutter: 12px;

@@ -285,6 +285,7 @@ class FormWebActivityController extends CI_Controller{
 
 
         $call_from = $this->input->get('call_from');//@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+        $activity_detail_ui = $this->input->get('activity_detail_ui');
 
         $labelData = $this->getDynamicLabel();
         #subformList #vipin@04Apr2024
@@ -296,7 +297,8 @@ class FormWebActivityController extends CI_Controller{
             'page_screen'=>$page_screen,
             'current_url'=>$currentUrl,
             'linked_mainaudit_id'=>$linked_mainaudit_id,
-            'call_from'=>$call_from //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+            'call_from'=>$call_from, //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+            'activity_detail_ui'=>$activity_detail_ui,
         ]);
     }
 
