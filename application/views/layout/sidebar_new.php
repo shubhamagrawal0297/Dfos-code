@@ -75,22 +75,89 @@ if($module_id){
 <style type="text/css">
     .notification-badge {
         position: relative;
-        display: inline-block;
-        margin-left: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 6px;
+        flex-shrink: 0;
+        vertical-align: middle;
+        align-self: center;
+    }
+
+    /* Keep TTM badge vertically centered with "Task To Me" label */
+    .fvftasktome-menu > .m-menu__link {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .fvftasktome-menu > .m-menu__link > .m-menu__link-text {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        line-height: 22px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        vertical-align: middle !important;
+    }
+
+    .fvftasktome-menu > .m-menu__link > img.m-menu__link-icon-img {
+        align-self: center;
+    }
+
+    .fvftasktome-menu .notification-badge {
+        position: static !important;
+        order: 3; /* after label text */
+        margin-left: 8px !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        height: 22px;
+        align-self: center !important;
+    }
+
+    .fvftasktome-menu .notification-badge .fa-bell1 {
+        display: none !important; /* empty icon was throwing off alignment */
+    }
+
+    .fvftasktome-menu .badge1 {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        margin: 0 !important;
     }
 
     .badge1 {
         background-color: #9b2929;
-        color: #f2e9e9;
-        border-radius: 50%;
-        padding: 5px 4px 2px 4px;
+        color: #f8f8f8;
+        border: 1.5px solid #00047ca6;
+        border-radius: 999px;
+        padding: 0 6px;
         position: absolute;
-        top: -82%;
+        top: 7% !important;
         right: 160%;
-        font-size: 87%;
-        font-weight: 800;
-        width: 25px;
-        height: 25px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        min-width: 22px;
+        width: auto !important;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+    }
+
+    /* Loader inside TTM badge — same colors as number (#f8f8f8) and badge (#9b2929) */
+    .notification-count .badge1 .loader {
+        width: 10px;
+        height: 10px;
+        margin: 0 !important;
+        border: 2px solid rgba(155, 41, 41, 0.35);
+        border-top-color: #f8f8f8;
+        border-radius: 50%;
+        display: inline-block;
+        vertical-align: middle;
+        animation: spin 0.8s linear infinite;
     }
 
     .badge2 {
