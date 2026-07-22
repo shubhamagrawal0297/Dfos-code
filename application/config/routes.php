@@ -2051,7 +2051,9 @@ $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaForm
 /* End */
 
 //@kiran@21012025
-$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew';
+//$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew'; //@kiran@20072026 - Line commented to use new workflow clone controller
+$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormWorkflowCloneController/cloneChecksheet'; //@kiran@20072026 - Line added to use new workflow clone controller
+$route['admin/formviaform/form/clone-users'] = 'admin/form_via_form/FormWorkflowCloneController/getUsersList'; //@kiran@20072026 - Line added to use new workflow clone controller
 //end
 
 /* Form via form Advanced MTBF report */

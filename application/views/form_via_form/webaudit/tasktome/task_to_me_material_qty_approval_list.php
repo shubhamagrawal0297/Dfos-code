@@ -6,7 +6,7 @@
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text">
-                        <a href="<?=site_url().'admin/web/formviaform/main/auditedforms'; ?>" class="btn btn-secondary" style="background: #ccc">BACK</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Task To Me
+                        Task To Me
 					</h3>
 				</div>
 			</div>

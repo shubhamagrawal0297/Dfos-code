@@ -104,6 +104,16 @@ $this->load->view("layout/header");
         pointer-events: none;
     }
 
+    /* //@mitesh@17072026#sortLoaderSkeleton - ASC/DESC dropdown must not peek out while skeleton rows are shown */
+    .sf-flow-table-area--loading .sf-flow-sort-host {
+        visibility: hidden !important;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none;
+    }
+
     .sf-flow-table-skeleton {
         display: none;
         padding: 20px;
@@ -317,6 +327,13 @@ $this->load->view("layout/header");
     .remark_error,.assignuser_error {
         color: red;
         margin-top: 3px;
+    }
+
+    .sf-clone-users-note {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 8px;
+        line-height: 1.45;
     }
 
     #sample_1 tbody div.d-flex {
@@ -635,7 +652,7 @@ $this->load->view("layout/header");
 <!-- Clone checksheet modal -->
 <!-- @pravesh@29052024 - Version Control in Workflow Listing -->
 <div class="modal hide fade sf-clone-modal" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
-    <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-dialog modal-md" style="margin-top: 40px;">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
             <div class="modal-content modal-content-560width sf-clone-modal__content">
                 <div class="modal-header sf-clone-modal__header">
@@ -727,6 +744,9 @@ $this->load->view("layout/header");
                                         </div>
                                         <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
                                         </select>
+                                        <p class="sf-clone-users-note">
+                                            If the workflow&rsquo;s current assigned users and IF block users already belong to the destination module, they will be kept. Otherwise, the users you select here will be applied to both assigned users and IF block users on the cloned workflow.
+                                        </p>
                                         <div class="assignuser_error"></div>
                                     </div>
                                 </div>
@@ -1182,7 +1202,8 @@ $this->load->view("layout/header");
     let dataTable;
     let base_url = "<?= site_url(); ?>";
     $(document).ready(function() {
-        $('.hidden').css('visibility', 'visible');
+        //@mitesh@17072026#sortLoaderSkeleton - Keep ASC/DESC sort host hidden during skeleton load; it becomes visible after mount beside search (post first draw)
+        $('.hidden').not('.sf-flow-sort-host').css('visibility', 'visible');
 
         $('#select_option').select2({
             dropdownParent: $('#clone_chesheet_modal')
@@ -2730,7 +2751,7 @@ $(document).on("click", '.users_mainform_model', function(){
             $(".clone_assigneduserdiv").show();
             $.ajax({
                 type: 'GET',
-                url: '<?= site_url('admin/form_via_form/FormCloneNewController/getUsersList'); ?>',
+                url: '<?= site_url('admin/formviaform/form/clone-users'); ?>',
                 data: { module_id: module_id },
                 dataType: 'json',
                 success: function(response) {
@@ -3017,4 +3038,3 @@ $(document).on("click", '.users_mainform_model', function(){
     });
 
 </script>
-<!-- //end@mitesh@30042026#BulkAddRemoveMainFormUsers -->
