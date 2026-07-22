@@ -62,44 +62,91 @@
 		text-decoration: none !important;
 	}
 
-	/* @maulik@09102024 - ## scrollToTop and scrollToBottom icon */
+	/* @maulik@09102024 - ## scrollToTop and scrollToBottom icon (redesigned) */
 	#scrollToTopBtn,
 	#scrollToBottomBtn {
 		display: none;
 		position: fixed;
-		bottom: 30px;
-		right: 30px;
+		right: 28px;
 		z-index: 99;
 		color: white;
-		border: none;
-		padding: 0px;
+		padding: 0;
 		cursor: pointer;
-		width: 30px;
-		height: 30px;
+		width: 42px;
+		height: 42px;
 		border-radius: 50%;
 		text-align: center;
-		line-height: 22px;
-		transition: background-color .3s, opacity .5s, visibility .5s;
-		transform: scale(1.5);
+		line-height: 42px;
+		background: #ffffff;
+		box-shadow: 0 2px 10px rgba(55, 65, 81, 0.14), 0 1px 3px rgba(55, 65, 81, 0.08);
+		border: 1px solid #e5e7eb;
+		transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+		transform: scale(1);
+		opacity: 1;
+	}
+
+	#scrollToTopBtn {
+		bottom: 78px;
+	}
+
+	#scrollToBottomBtn {
+		bottom: 28px;
 	}
 
 	#scrollToTopBtn:hover,
 	#scrollToBottomBtn:hover {
-		transform: scale(1.8);
+		transform: translateY(-2px) scale(1.05);
+		box-shadow: 0 6px 16px rgba(55, 65, 81, 0.12), 0 2px 6px rgba(55, 65, 81, 0.08);
+		border-color: #d1d5db;
+		background: #f9fafb;
 	}
 
-	button img {
-		width: 30px;
-		height: 30px;
+	#scrollToTopBtn:active,
+	#scrollToBottomBtn:active {
+		transform: translateY(0) scale(0.98);
 	}
 
-	button:focus {
+	#scrollToTopBtn img,
+	#scrollToBottomBtn img {
+		width: 18px;
+		height: 18px;
+		display: inline-block;
+		vertical-align: middle;
+		opacity: 0.75;
+		transition: opacity 0.2s ease;
+	}
+
+	#scrollToTopBtn:hover img,
+	#scrollToBottomBtn:hover img {
+		opacity: 1;
+	}
+
+	#scrollToTopBtn:focus,
+	#scrollToBottomBtn:focus {
 		outline: none;
 	}
 
 	/* @mitesh@04122024 - To prevent dropdown overlapping on header */
 	.select2-dropdown{
 		z-index: 99;
+	}
+
+	@media (max-width: 768px) {
+		#scrollToTopBtn,
+		#scrollToBottomBtn {
+			right: 16px;
+			width: 38px;
+			height: 38px;
+			line-height: 38px;
+		}
+
+		#scrollToTopBtn {
+			bottom: 70px;
+		}
+
+		#scrollToBottomBtn {
+			bottom: 22px;
+		}
 	}
 </style>
 </div>
@@ -120,14 +167,14 @@
 		</div>
 	</div>
 	<!-- @maulik@09102024 - ## scrollToTop and scrollToBottom icon -->
-	<button id="scrollToTopBtn" onclick="scrollToTop()">
+	<button id="scrollToTopBtn" onclick="scrollToTop()" type="button" title="Scroll to top" aria-label="Scroll to top">
 		<!-- <i class="fa fa-long-arrow-up"></i> -->
-		<img src="<?= site_url(); ?>/assets/image_used/up_arrow.png">
+		<img src="<?= site_url(); ?>/assets/image_used/up_arrow.png" alt="">
 	</button>
 
-	<button id="scrollToBottomBtn" onclick="scrollToBottom()">
+	<button id="scrollToBottomBtn" onclick="scrollToBottom()" type="button" title="Scroll to bottom" aria-label="Scroll to bottom">
 		<!-- <i class="fa fa-long-arrow-down"></i> -->
-		<img src="<?= site_url(); ?>/assets/image_used/down_arrow.png">
+		<img src="<?= site_url(); ?>/assets/image_used/down_arrow.png" alt="">
 	</button>
 </footer>
 <!-- end::Footer -->
