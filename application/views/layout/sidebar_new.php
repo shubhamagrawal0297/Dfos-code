@@ -1767,7 +1767,7 @@ if($module_id){
 				<div class="sidebar-support-card__desc">Talk to our support team</div>
 			</div>
 		</div>
-		<a href="<?= site_url('admin/raise/ticket'); ?>" class="btn btn-success sidebar-support-card__btn" style="color:#fff;">Contact Support</a>
+		<a href="<?= site_url('admin/raise/ticket'); ?>" class="btn sidebar-support-card__btn">Contact Support</a>
 	</div>
 </div>
 <!-- end@Nilesh -->
