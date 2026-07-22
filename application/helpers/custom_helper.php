@@ -558,6 +558,7 @@ if(!function_exists('getHeaderDataByName')) {
             'api_version'   => ['X-Api-Version','x-api-version','api_version'],
             'user_id'       => ['X-User-Id','x-user-id','user_id'],
             'filter_json'   => ['X-Filter-Json','x-filter-json','filter_json'],
+            'general_search'=> ['X-General-Search','x-general-search','general_search'], //@mitesh@20072026#TTM_Search - Map TTM/Activity general_search header aliases
         ];
 
         if (isset($map[$name])) {

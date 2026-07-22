@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" fill="none" aria-hidden="true">
+  <defs>
+    <style>
+      .line { stroke: #8faac4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+      .line-soft { stroke: #a8bdd4; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+      .line-faint { stroke: #c5d4e8; stroke-width: 1.1; fill: none; }
+      .dot { stroke: #b8c9de; stroke-width: 1.1; stroke-dasharray: 2 5; fill: none; }
+    </style>
+  </defs>
+  <path d="M0 248h960" class="line-faint"/>
+  <path d="M28 248V72M28 72l18 24M28 96l18-18M28 120l18 18M28 144l18-18M28 168l18 18M28 192l18-18M28 216l18 18M46 96V216M28 96l18 18M28 144l18 18" class="line"/>
+  <path d="M34 248V88M40 248V104" class="line-soft"/>
+  <path d="M72 248V168h52v80" class="line"/>
+  <path d="M84 168h28M84 188h28M84 208h28" class="line-soft"/>
+  <rect x="90" y="196" width="8" height="8" fill="#f97316" opacity="0.8"/>
+  <rect x="104" y="212" width="8" height="8" fill="#f97316" opacity="0.75"/>
+  <rect x="90" y="228" width="8" height="8" fill="#f97316" opacity="0.7"/>
+  <path d="M142 248V92M154 248V56M166 248V108" class="line"/>
+  <path d="M148 92l6-10 6 10M160 56l5-12 5 12M172 108l4-8 4 8" class="line-soft"/>
+  <path d="M154 80v16M152 88h4M156 92v8M152 100h8" class="line-soft"/>
+  <path d="M160 68v10M158 74h4" class="line-soft"/>
+  <path d="M188 248V156h96v92" class="line"/>
+  <path d="M200 156h72M200 176h72M200 196h72M200 216h72" class="line-soft"/>
+  <rect x="208" y="184" width="10" height="10" fill="#f97316" opacity="0.78"/>
+  <rect x="228" y="200" width="10" height="10" fill="#f97316" opacity="0.72"/>
+  <rect x="248" y="216" width="10" height="10" fill="#f97316" opacity="0.68"/>
+  <path d="M212 156V132M236 156V118M260 156V140" class="line"/>
+  <path d="M208 132c8-10 16-10 24 0M228 118c7-9 14-9 21 0M252 140c5-7 10-7 15 0" class="line-soft"/>
+  <path d="M300 248V108h28l14 28h14v112" class="line"/>
+  <path d="M312 108h28M312 136h28M312 164h28" class="line-soft"/>
+  <path d="M322 108V78M334 108V64" class="line"/>
+  <path d="M318 78l8-14 8 14M328 64l6-12 6 12" class="line-soft"/>
+  <path d="M364 248V148h44v100" class="line"/>
+  <path d="M376 148h20M376 168h20M376 188h20" class="line-soft"/>
+  <path d="M382 148V124M394 148V112" class="line"/>
+  <path d="M420 248V176c0-8 6-14 14-14h10c8 0 14 6 14 14v72" class="line"/>
+  <path d="M432 162h20M442 154v16" class="line-soft"/>
+  <path d="M448 148c10-6 20-2 24 8" class="line-soft"/>
+  <path d="M472 140c8 4 14 12 16 22" class="line-soft"/>
+  <path d="M498 248V196h18l28-36 18 14-20 26h-24v48" class="line"/>
+  <circle cx="544" cy="174" r="5" class="line"/>
+  <circle cx="562" cy="188" r="4" class="line"/>
+  <path d="M552 182l16 10" class="line-soft"/>
+  <circle cx="566" cy="198" r="4" fill="#f97316" opacity="0.8"/>
+  <path d="M596 248V168c0-14 10-24 24-24s24 10 24 24v80" class="line"/>
+  <path d="M612 144h16M620 136v16" class="line-soft"/>
+  <path d="M608 188h24M608 208h24M608 228h24" class="line-soft" stroke="#f97316" opacity="0.5"/>
+  <ellipse cx="620" cy="168" rx="24" ry="6" class="line-soft"/>
+  <path d="M672 248V132h88c12 0 20 8 20 18v98" class="line"/>
+  <path d="M684 132h64M684 156h64M684 180h64M684 204h64" class="line-soft"/>
+  <path d="M688 132c32-18 40-18 72 0" class="line"/>
+  <rect x="696" y="168" width="14" height="4" fill="#f97316" opacity="0.78"/>
+  <rect x="720" y="184" width="14" height="4" fill="#f97316" opacity="0.72"/>
+  <rect x="744" y="200" width="14" height="4" fill="#f97316" opacity="0.68"/>
+  <rect x="696" y="216" width="14" height="4" fill="#f97316" opacity="0.62"/>
+  <path d="M792 248V176h36l10 20h14v52" class="line"/>
+  <path d="M804 176h24M804 196h24" class="line-soft"/>
+  <path d="M812 176V152M824 176V140" class="line"/>
+  <path d="M848 248V188h52v60" class="line"/>
+  <path d="M860 188h28M860 208h28M860 228h28" class="line-soft"/>
+  <rect x="868" y="204" width="8" height="8" fill="#f97316" opacity="0.72"/>
+  <path d="M872 188V164M884 188V152" class="line"/>
+  <path d="M916 248h20l-10-22h-4l-10 22z" class="line"/>
+  <path d="M928 226v22" class="line-soft"/>
+  <path d="M124 200h44" class="dot"/>
+  <path d="M284 210h28" class="dot"/>
+  <path d="M456 196h34" class="dot"/>
+  <path d="M648 214h30" class="dot"/>
+  <path d="M780 220h38" class="dot"/>
+</svg>

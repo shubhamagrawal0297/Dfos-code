@@ -137,7 +137,16 @@ $showQuestionFlagCount = isset($other_data->is_audit_question_flag_count) && $ot
 
 <?php
 $isAuditEmbedUi = (isset($call_from) && $call_from === 'audit_screen');
-$isAuditDetailUi = ((isset($page_screen) && $page_screen === 'audit_detail') || $isAuditEmbedUi);
+$isAuditDetailUi = (
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary' || $page_screen === 'ncclosure_secondary'))
+    || $isAuditEmbedUi
+    || !empty($activity_detail_ui)
+);
+$skipDuplicateInfraMeta = (
+    (isset($page_screen) && ($page_screen === 'audit_detail' || $page_screen === 'task_to_me_secondary' || $page_screen === 'ncclosure_secondary'))
+    || $isAuditEmbedUi
+    || !empty($activity_detail_ui)
+);
 if (!function_exists('activity_detail_question_label')) {
     function activity_detail_question_label($labelData)
     {
@@ -254,10 +263,13 @@ if (!function_exists('activity_detail_infra_icon_type')) {
         if (strpos($keyLower, 'ticket') !== false) {
             return 'ticket';
         }
-        if (strpos($keyLower, 'submitted') !== false || strpos($keyLower, 'approved by') !== false || strpos($keyLower, 'approver') !== false) {
+        if (strpos($keyLower, 'submitted') !== false || strpos($keyLower, 'audited') !== false || strpos($keyLower, 'approved by') !== false || strpos($keyLower, 'approver') !== false) {
             return 'user';
         }
-        if (strpos($keyLower, 'date') !== false || strpos($keyLower, 'remark') !== false || strpos($keyLower, 'status') !== false) {
+        if (strpos($keyLower, 'status') !== false) {
+            return 'status';
+        }
+        if (strpos($keyLower, 'date') !== false || strpos($keyLower, 'remark') !== false) {
             return 'calendar';
         }
         return 'default';
@@ -344,7 +356,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
         <div class="<?= $isAuditDetailUi ? 'activity-detail-infra-grid' : 'row col-md-10' ?>">
             <?php foreach ($other_data->infra_object as $infra_key => $infra_value) { ?>
                 <?php
-                if ($isAuditDetailUi
+                if ($skipDuplicateInfraMeta
                     && (
                         (!empty($labelData->submitted_by_details) && $infra_key === $labelData->submitted_by_details)
                         || (!empty($labelData->audit_date_details) && $infra_key === $labelData->audit_date_details)
@@ -366,6 +378,8 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             <?php } elseif ($iconType === 'ticket') { ?>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 5v14"/></svg>
+                            <?php } elseif ($iconType === 'status') { ?>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                             <?php } else { ?>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                             <?php } ?>
@@ -608,7 +622,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                 // end of @Nilesh@29052026
                 foreach ($audit_data->question_answers as $value) {
                     ?>
-                    <div class="col-md-12">
+                    <div class="col-md-12 p-0">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
                             rel="<?= $value->fvf_main_ans_id; ?>">

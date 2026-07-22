@@ -3,78 +3,189 @@
 		min-height: 587px !important;
 	}
 
-	/* @maulik@09102024 - ## scrollToTop and scrollToBottom icon */
+	/* Cosmetic footer styles only — no custom left/right/bottom spacing */
+	footer.m-footer,
+	footer.m-footer.m-grid__item,
+	body .m-page footer.m-footer,
+	body.m-footer--push footer.m-footer {
+		background: #ffffff !important;
+		background-color: #ffffff !important;
+		box-shadow: none !important;
+		-webkit-box-shadow: none !important;
+		-moz-box-shadow: none !important;
+	}
+
+	footer.m-footer .m-container,
+	footer.m-footer .m-page__container,
+	footer.m-footer .m-stack,
+	footer.m-footer .m-stack__item {
+		background: transparent !important;
+		background-color: transparent !important;
+	}
+
+	footer.m-footer .m-stack__item {
+		text-align: center !important;
+	}
+
+	footer.m-footer .m-footer__copyright {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 6px 10px;
+		font-size: 13px;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		line-height: 1.5;
+		color: #6b7280;
+	}
+
+	footer.m-footer .m-footer__copyright .footer-sep {
+		display: inline-block;
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: #c4c9d2;
+		vertical-align: middle;
+		margin: 0 2px;
+	}
+
+	footer.m-footer .m-footer__copyright .footer-brand,
+	footer.m-footer .m-footer__copyright .footer-brand a,
+	footer.m-footer .m-footer__copyright .footer-brand a:link,
+	footer.m-footer .m-footer__copyright .footer-brand a:hover,
+	footer.m-footer .m-footer__copyright .footer-brand a:focus,
+	footer.m-footer .m-footer__copyright .footer-brand a:visited,
+	footer.m-footer .m-footer__copyright .footer-brand a:active {
+		color: #374151 !important;
+		font-weight: 600;
+		text-decoration: none !important;
+	}
+
+	/* @maulik@09102024 - ## scrollToTop and scrollToBottom icon (redesigned) */
 	#scrollToTopBtn,
 	#scrollToBottomBtn {
 		display: none;
 		position: fixed;
-		bottom: 30px;
-		right: 30px;
+		right: 28px;
 		z-index: 99;
-		/* background-color: #555; */
 		color: white;
-		border: none;
-		padding: 0px;
+		padding: 0;
 		cursor: pointer;
-		width: 30px;
-		height: 30px;
+		width: 42px;
+		height: 42px;
 		border-radius: 50%;
 		text-align: center;
-		line-height: 22px;
-		transition: background-color .3s, opacity .5s, visibility .5s;
-		/* transition: background-color 0.3s ease-in-out; */
-		transform: scale(1.5);
+		line-height: 42px;
+		background: #ffffff;
+		box-shadow: 0 2px 10px rgba(55, 65, 81, 0.14), 0 1px 3px rgba(55, 65, 81, 0.08);
+		border: 1px solid #e5e7eb;
+		transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+		transform: scale(1);
+		opacity: 1;
+	}
+
+	#scrollToTopBtn {
+		bottom: 78px;
+	}
+
+	#scrollToBottomBtn {
+		bottom: 28px;
 	}
 
 	#scrollToTopBtn:hover,
 	#scrollToBottomBtn:hover {
-		transform: scale(1.8);
+		transform: translateY(-2px) scale(1.05);
+		box-shadow: 0 6px 16px rgba(55, 65, 81, 0.12), 0 2px 6px rgba(55, 65, 81, 0.08);
+		border-color: #d1d5db;
+		background: #f9fafb;
 	}
 
-	button img {
-		width: 30px;
-		/* Adjust the size of the image */
-		height: 30px;
-		/* Adjust the size of the image */
+	#scrollToTopBtn:active,
+	#scrollToBottomBtn:active {
+		transform: translateY(0) scale(0.98);
 	}
 
-	button:focus {
+	#scrollToTopBtn img,
+	#scrollToBottomBtn img {
+		width: 18px;
+		height: 18px;
+		display: inline-block;
+		vertical-align: middle;
+		opacity: 0.75;
+		transition: opacity 0.2s ease;
+	}
+
+	#scrollToTopBtn:hover img,
+	#scrollToBottomBtn:hover img {
+		opacity: 1;
+	}
+
+	#scrollToTopBtn:focus,
+	#scrollToBottomBtn:focus {
 		outline: none;
-		/* Remove focus outline */
 	}
 
 	/* @mitesh@04122024 - To prevent dropdown overlapping on header */
 	.select2-dropdown{
 		z-index: 99;
 	}
+
+	@media (max-width: 768px) {
+		#scrollToTopBtn,
+		#scrollToBottomBtn {
+			right: 16px;
+			width: 38px;
+			height: 38px;
+			line-height: 38px;
+		}
+
+		#scrollToTopBtn {
+			bottom: 70px;
+		}
+
+		#scrollToBottomBtn {
+			bottom: 22px;
+		}
+	}
 </style>
 </div>
 </div>
 <!-- end:: Body -->
 <!-- begin::Footer -->
-<footer class="m-grid__item		m-footer " style="position: absolute;margin-bottom: -20px; background-color: #f2f3f8;box-shadow:none;"><!-- style="display: none;" -->
-	<div class="m-container m-container--fluid m-container--full-height m-page__container">
+<footer class="" style=""><!-- style="display: none;" -->
+	<!-- <div class="m-container m-container--fluid m-container--full-height m-page__container">
 		<div class="m-stack m-stack--flex-tablet-and-mobile m-stack--ver m-stack--desktop">
-			<div class="m-stack__item m-stack__item--left m-stack__item--middle m-stack__item--last" style="text-align:right;">
+			<div class="m-stack__item m-stack__item--left m-stack__item--middle m-stack__item--last" style="text-align:center;">
 				<span class="m-footer__copyright">
-					Copyright &copy; <?= date('Y'); ?> All Right Reserved | Designed & Developed by NRV DesignX Pvt Ltd
+					<span>Copyright &copy; <?= date('Y'); ?> All Rights Reserved</span>
+					<span class="footer-sep" aria-hidden="true"></span>
+					<span>Designed &amp; Developed by <span class="footer-brand"><a href="https://dfos.ai" target="_blank">Df-OS</a></span></span>
 				</span>
 			</div>
 
 		</div>
-	</div>
+	</div> -->
 	<!-- @maulik@09102024 - ## scrollToTop and scrollToBottom icon -->
-	<button id="scrollToTopBtn" onclick="scrollToTop()">
+	<button id="scrollToTopBtn" onclick="scrollToTop()" type="button" title="Scroll to top" aria-label="Scroll to top">
 		<!-- <i class="fa fa-long-arrow-up"></i> -->
-		<img src="<?= site_url(); ?>/assets/image_used/up_arrow.png">
+		<img src="<?= site_url(); ?>/assets/image_used/up_arrow.png" alt="">
 	</button>
 
-	<button id="scrollToBottomBtn" onclick="scrollToBottom()">
+	<button id="scrollToBottomBtn" onclick="scrollToBottom()" type="button" title="Scroll to bottom" aria-label="Scroll to bottom">
 		<!-- <i class="fa fa-long-arrow-down"></i> -->
-		<img src="<?= site_url(); ?>/assets/image_used/down_arrow.png">
+		<img src="<?= site_url(); ?>/assets/image_used/down_arrow.png" alt="">
 	</button>
 </footer>
 <!-- end::Footer -->
+<style type="text/css">
+	/* Reinforce footer bg after Metronic bundle */
+	footer.m-footer {
+		background: #ffffff !important;
+		background-color: #ffffff !important;
+		box-shadow: none !important;
+	}
+</style>
 </div>
 <!-- end:: Page -->
 
@@ -137,6 +248,13 @@
 		animation: spin 0.8s linear infinite;
 		margin-right: 4%;
 		margin-top: 12%;
+	}
+
+	/* TTM badge loader — match current badge number (#f8f8f8) and badge (#9b2929) */
+	.notification-count .badge1 .loader {
+		margin: 0 !important;
+		border: 2px solid rgba(155, 41, 41, 0.35) !important;
+		border-top-color: #f8f8f8 !important;
 	}
 
 	@keyframes spin {
@@ -407,6 +525,7 @@
 			if (window.scrollY === 0) {
 				// Hide the "scroll to top" button after reaching the top
 				document.getElementById("scrollToTopBtn").style.display = "none";
+				toggleScrollButtons();
 			} else {
 				// Keep checking until the scroll is finished
 				requestAnimationFrame(checkIfScrolledToTop);
@@ -422,6 +541,17 @@
 			top: document.documentElement.scrollHeight,
 			behavior: 'smooth'
 		});
+
+		function checkIfScrolledToBottom() {
+			toggleScrollButtons();
+			var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+			var scrollHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+			var clientHeight = window.innerHeight || document.documentElement.clientHeight;
+			if ((scrollTop + clientHeight) < (scrollHeight - 20)) {
+				requestAnimationFrame(checkIfScrolledToBottom);
+			}
+		}
+		requestAnimationFrame(checkIfScrolledToBottom);
 	}
 
 	// Show/hide buttons based on scroll position
@@ -430,33 +560,42 @@
 	};
 
 	function toggleScrollButtons() {
-		let scrollTopBtn = document.getElementById("scrollToTopBtn");
-		let scrollBottomBtn = document.getElementById("scrollToBottomBtn");
-
-		// Show the "scroll to bottom" arrow after scrolling down 100px
-		if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
-			scrollBottomBtn.style.display = "block"; // Show bottom arrow
-			// scrollBottomBtn.style.visibility = "visible"; // Show bottom arrow
-
-		} else {
-			scrollBottomBtn.style.display = "none"; // Hide bottom arrow
-			// scrollBottomBtn.style.visibility = "hidden"; // Hide bottom arrow
+		var scrollTopBtn = document.getElementById("scrollToTopBtn");
+		var scrollBottomBtn = document.getElementById("scrollToBottomBtn");
+		if (!scrollTopBtn || !scrollBottomBtn) {
+			return;
 		}
 
-		// Show the "scroll to top" button after scrolling down 300px
-		if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
-			scrollTopBtn.style.display = "block"; // Show top arrow
-			// scrollTopBtn.style.visibility = "visible"; // Show top arrow
+		var scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+		var scrollHeight = Math.max(
+			document.body.scrollHeight,
+			document.documentElement.scrollHeight,
+			document.body.offsetHeight,
+			document.documentElement.offsetHeight
+		);
+		var clientHeight = window.innerHeight || document.documentElement.clientHeight;
+		// 20px tolerance — exact equality often fails on real pages
+		var atBottom = (scrollTop + clientHeight) >= (scrollHeight - 20);
 
+		// Up arrow after scrolling down 300px
+		if (scrollTop > 300) {
+			scrollTopBtn.style.display = "block";
 		} else {
-			scrollTopBtn.style.display = "none"; // Hide top arrow
-			// scrollTopBtn.style.visibility = "hidden"; // Hide top arrow
+			scrollTopBtn.style.display = "none";
 		}
 
-		// Hide the "scroll to bottom" arrow if user is at the bottom
-		if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight) {
+		// Down arrow only when not near top and not at bottom
+		if (scrollTop > 100 && !atBottom) {
+			scrollBottomBtn.style.display = "block";
+		} else {
 			scrollBottomBtn.style.display = "none";
-			// scrollBottomBtn.style.visibility = "hidden";
+		}
+
+		// When only up is visible, place it in the lower slot
+		if (scrollTopBtn.style.display === "block" && scrollBottomBtn.style.display === "none") {
+			scrollTopBtn.style.bottom = "28px";
+		} else {
+			scrollTopBtn.style.bottom = "";
 		}
 	}
 </script>

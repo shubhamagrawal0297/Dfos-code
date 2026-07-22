@@ -33,11 +33,12 @@ class FormNCassignController extends CI_Controller{
         endif;
         $url = site_url() . "api/v3/formviaform/task-to-me/ncassign/audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
-        $activebtn = 'tab_nc_assign';
+        $activebtn = 'nc-assign-list';
         $dynamic_labels = $this->getDynamicLabel();
         $data['audits'] = $apidata->Root;
         $data['activebtn'] = $activebtn;
         $data['dynamic_labels'] = $dynamic_labels;
+        $data['offset'] = $offset;
         $data['is_more_data']  =  $apidata->is_more_data;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_list',$data);
     }

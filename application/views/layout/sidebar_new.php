@@ -75,22 +75,89 @@ if($module_id){
 <style type="text/css">
     .notification-badge {
         position: relative;
-        display: inline-block;
-        margin-left: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 6px;
+        flex-shrink: 0;
+        vertical-align: middle;
+        align-self: center;
+    }
+
+    /* Keep TTM badge vertically centered with "Task To Me" label */
+    .fvftasktome-menu > .m-menu__link {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .fvftasktome-menu > .m-menu__link > .m-menu__link-text {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        line-height: 22px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        vertical-align: middle !important;
+    }
+
+    .fvftasktome-menu > .m-menu__link > img.m-menu__link-icon-img {
+        align-self: center;
+    }
+
+    .fvftasktome-menu .notification-badge {
+        position: static !important;
+        order: 3; /* after label text */
+        margin-left: 8px !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        height: 22px;
+        align-self: center !important;
+    }
+
+    .fvftasktome-menu .notification-badge .fa-bell1 {
+        display: none !important; /* empty icon was throwing off alignment */
+    }
+
+    .fvftasktome-menu .badge1 {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        margin: 0 !important;
     }
 
     .badge1 {
         background-color: #9b2929;
-        color: #f2e9e9;
-        border-radius: 50%;
-        padding: 5px 4px 2px 4px;
+        color: #f8f8f8;
+        border: 1.5px solid #00047ca6;
+        border-radius: 999px;
+        padding: 0 6px;
         position: absolute;
-        top: -82%;
+        top: 7% !important;
         right: 160%;
-        font-size: 87%;
-        font-weight: 800;
-        width: 25px;
-        height: 25px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        min-width: 22px;
+        width: auto !important;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+    }
+
+    /* Loader inside TTM badge — same colors as number (#f8f8f8) and badge (#9b2929) */
+    .notification-count .badge1 .loader {
+        width: 10px;
+        height: 10px;
+        margin: 0 !important;
+        border: 2px solid rgba(155, 41, 41, 0.35);
+        border-top-color: #f8f8f8;
+        border-radius: 50%;
+        display: inline-block;
+        vertical-align: middle;
+        animation: spin 0.8s linear infinite;
     }
 
     .badge2 {
@@ -990,7 +1057,7 @@ if($module_id){
                 ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg?v=3" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 Dashboard
                             </span>
@@ -1005,7 +1072,7 @@ if($module_id){
                     <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
                         <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
                         <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url -->
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg" alt="<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg?v=3" alt="<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>
                             </span>
@@ -1019,7 +1086,7 @@ if($module_id){
                 <li class="m-menu__item m-menu__item--bottom-1 fvfmyform-menu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/web/formviaform/main/formlist" class="m-menu__link">
                         <span class="m-menu__item-here"></span>
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/myforms.svg" alt="My Forms" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/myforms.svg?v=3" alt="My Forms" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <?=$my_form_label_data->label_name;?>
                         </span>
@@ -1056,7 +1123,7 @@ if($module_id){
                     <li class="m-menu__item m-menu__item--bottom-1 fvfschedule-menu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/web/formviaform/schedule" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/schedule.svg" alt="<?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/schedule.svg?v=3" alt="<?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>
                             </span>
@@ -1079,7 +1146,7 @@ if($module_id){
                         <a href="<?= $activity_url; ?>" class="m-menu__link">
 
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg" alt="<?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg?v=3" alt="<?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>
                             </span>
@@ -1094,7 +1161,7 @@ if($module_id){
                     <li class="m-menu__item m-menu__item--bottom-1 fvftasktome-menu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg" alt="<?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg?v=3" alt="<?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <?php if (!empty($count_data)) { ?>
                                 <div class="notification-badge notification-count">
                                     <!-- Your notification content -->
@@ -1154,7 +1221,7 @@ if($module_id){
                             <li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
                                 <a href="#" class="m-menu__link m-menu__toggle">
                                     <span class="m-menu__item-here"></span>
-                                    <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                                    <img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                                     <span class="m-menu__link-text">
                                         <?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>
                                     </span>
@@ -1242,7 +1309,7 @@ if($module_id){
                         <li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
                             <a href="#" class="m-menu__link m-menu__toggle">
                                 <span class="m-menu__item-here"></span>
-                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
+                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
                                 <span class="m-menu__link-text">
                                     Report
                                 </span>
@@ -1678,7 +1745,7 @@ if($module_id){
                     <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                         <a href="#" class="m-menu__link m-menu__toggle">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="<?= $DIYReportsDynamicName ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg?v=4" alt="<?= $DIYReportsDynamicName ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= $DIYReportsDynamicName ?> 
                             </span>
@@ -1744,7 +1811,8 @@ if($module_id){
         <?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
 			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
-					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
+					<!-- @Nilesh@17072026 - Data Model icon (new → new_white on hover/active) -->
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg?v=3" class="m-menu__link-icon m-menu__link-icon-img" alt="Data Model">
 					<span class="m-menu__link-text">
 						<?=$data_model_label_data->label_name;?>
 					</span>

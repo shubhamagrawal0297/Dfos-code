@@ -1199,6 +1199,10 @@ class SiteFunction extends CI_Model
         if ($header && isset($header['filter_json'])) {
             $curlHeader[] = 'X-Filter-Json: ' . $header['filter_json'];
         }
+        //@mitesh@20072026#TTM_Search - Pass listing quick search to API via X-General-Search header (independent of filter_json)
+        if ($header && isset($header['general_search']) && $header['general_search'] !== '') {
+            $curlHeader[] = 'X-General-Search: ' . $header['general_search'];
+        }
 
         switch ($method) {
 

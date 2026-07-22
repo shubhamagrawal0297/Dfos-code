@@ -1,14 +1,27 @@
 <!-- @mitesh@09012026#secondaryformtabularview -->
 <?php if(!empty($secondary_form_list)): ?>
-    <?php foreach($secondary_form_list as $data): 
+    <?php foreach($secondary_form_list as $data):
+        $rowCustomClasses = [];
+        $rowCustomStyle = '';
+        if ($data->process_cate_auditcolor != '') {
+            $rowCustomClasses[] = 'row-custom-color';
+            $processCateTone = activity_process_cate_tone($data->process_cate_auditcolor);
+            if ($processCateTone === 'pass') {
+                $rowCustomClasses[] = 'row-cate-pass';
+            } elseif ($processCateTone === 'fail') {
+                $rowCustomClasses[] = 'row-cate-fail';
+            }
+            $rowCustomStyle = 'style="--row-accent-color:' . htmlspecialchars($data->process_cate_auditcolor, ENT_QUOTES, 'UTF-8') . ';"';
+        }
+
+        $statusClass = $data->process_cate_auditcolor == ''
+            ? ((isset($filter_status) && $filter_status == 2) ? 'completed' : 'pending')
+            : '';
         ?>
-        <tr style='<?= ($data->process_cate_auditcolor != "" ? "background-color:$data->process_cate_auditcolor;" : "") ?>'>
-            <td>
-                <?php 
-                $statusClass = (isset($filter_status) && $filter_status && $filter_status == 2) ? 'completed' : (($data->process_cate_auditcolor == '' ? 'pending' : '')); 
-                ?>
-                <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/secondary-form-detail?audit_id=<?= $data->fvf_main_audit_id ?>&form_id=<?= $data->fvf_main_form_id ?>&filter_status=<?= $filter_status ?>">
-                    <b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b>
+        <tr class="<?= implode(' ', $rowCustomClasses) ?>" <?= $rowCustomStyle ?>>
+            <td class="td-form-name">
+                <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/secondary-form-detail?audit_id=<?= $data->fvf_main_audit_id ?>&form_id=<?= $data->fvf_main_form_id ?>&filter_status=<?= $filter_status ?>" title="<?= htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8') ?>">
+                    <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?= $data->fvf_main_form_name ?></b></span>
                 </a>
             </td>
             <td>
@@ -17,30 +30,48 @@
             <td>
                 <?=(new DateTime($data->created_at))->format('d M Y \<\b\r\>\a\t h:i a')?>
             </td>
-            <td>
-                <a target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>"  onclick="event.stopPropagation()"><img src="<?=$data->auditQRcode;?>" width="50px">
-                </a>
-                <br>
-                <?php if(isset($dynamic_labels->proxy_date_list)): ?>
-                    <strong><?=$dynamic_labels->proxy_date_list?></strong> <?=$data->proxyDate?><br>
-                <?php endif; ?>
+            <td class="td-audit-details">
+                <div class="tbl-cell-stack">
+                    <?php if (!empty($data->auditQRcode)): ?>
+                        <a target="_blank" href="<?= site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id; ?>" class="tbl-qr-link" onclick="event.stopPropagation()">
+                            <img src="<?= $data->auditQRcode; ?>" width="50" height="50" alt="QR Code" style="border-radius:4px;display:block;" onerror="this.parentElement.remove();">
+                        </a>
+                    <?php endif; ?>
+                    <div class="tbl-meta-stack">
+                        <?php if (isset($dynamic_labels->proxy_date_list)): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $dynamic_labels->proxy_date_list ?></span>
+                                <span class="meta-value"><?= $data->proxyDate ?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if(isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
-                    <br><strong><?=$dynamic_labels->tag_serial_id_list?></strong> <?=$data->tag_serial_id?>
-                <?php endif; ?>
+                        <?php if (isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $dynamic_labels->tag_serial_id_list ?></span>
+                                <span class="meta-value"><?= $data->tag_serial_id ?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if($data->resource_label && $data->resource_name): ?>
-                    <strong><?=$data->resource_label?></strong> <?=$data->resource_name?>
-                <?php endif; ?>
-                
-                <?php if($data->sku_label && $data->sku_name): ?>
-                    <strong><?=$data->sku_label?></strong> <?=$data->sku_name?>
-                <?php endif; ?>
+                        <?php if ($data->resource_label && $data->resource_name): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $data->resource_label ?></span>
+                                <span class="meta-value"><?= $data->resource_name ?></span>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($data->sku_label && $data->sku_name): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $data->sku_label ?></span>
+                                <span class="meta-value"><?= $data->sku_name ?></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </td>
-            <td>
+            <td class="td-submitted-by">
                 <?=$data->audited_by?>
             </td>
-            <td>
+            <td class="td-answer-col">
                 <?php if($data->answer_json): ?>
                     <?php foreach($data->answer_json as $ans): 
                         ?>
@@ -98,10 +129,11 @@
                     <?php endforeach; ?>
                 <?php endif; ?>
             </td>
+            <?php if (!empty($showNextSecondaryFormColumn)): ?>
             <td>
                 <!-- //@kiran@07012026#ttmsecondarytabformbutton -->
                 <?php
-                if (isset($data->secondaryFormData) && $data->secondaryFormData) { 
+                if (isset($data->secondaryFormData) && $data->secondaryFormData && $data->secondaryFormData->open_url_status == 0) { 
                     if($data->secondaryFormData->is_section_wise_audit == 1 && $data->secondaryFormData->is_section_show == 1){
                         $redirectionUrl = site_url() . "admin/web/formviaform/main/section/" . $data->secondaryFormData->form_id . "?linked_mainaudit_id=" . $data->fvf_main_audit_id . "&redirect=tasktome_secondary&is_detailbtn_form=1&backbtn=" . base64_encode(site_url(). 'admin/web/formviaform/tasktome/secondary-form-list' . '?' . $_SERVER['QUERY_STRING']);
                     }else{
@@ -116,22 +148,21 @@
                     }
                     //end@kiran@16012026#sectionwiseusersecondaryform
                 ?>
-                <div class="col-md-12 row mt-4">
-                    <a href="<?=$redirectionUrl?>" class="btn btn-warning">
+                <a href="<?=$redirectionUrl?>" class="ttm-next-secondary-form-link">
                         <b><?=$data->secondaryFormData->labelData->label_name?></b>
                         <?=$data->secondaryFormData->form_name ?>
                     </a>
-                </div>
                 <?php 
                 } 
                 ?>
                 <!-- end@kiran@07012026#ttmsecondarytabformbutton -->
             </td>
+            <?php endif; ?>
         </tr>
     <?php endforeach; ?>
 <?php else: ?>
     <tr>
-        <td colspan="10">
+        <td colspan="<?= !empty($showNextSecondaryFormColumn) ? 7 : 6 ?>">
             <div class="col-md-12">
                 <div class="no-record-div">
                     <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
