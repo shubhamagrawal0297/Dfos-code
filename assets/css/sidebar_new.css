@@ -149,7 +149,10 @@
     pointer-events: none;
 }
 
-/* Desktop: pin support card — menu scrolls, card stays (works on zoom too) */
+/*
+ * Desktop: pin support at bottom; menu scrolls ONLY when content overflows.
+ * On submenu hover/open, overflow visible so Settings flyout is not clipped.
+ */
 @media (min-width: 993px) {
     #m_aside_left:has(.sidebar-support-section) {
         display: flex !important;
@@ -161,9 +164,22 @@
         min-height: 0 !important;
         height: auto !important;
         max-height: none !important;
+        padding-bottom: 12px !important;
         overflow-x: hidden !important;
-        overflow-y: auto !important;
-        padding-bottom: 16px !important;
+        overflow-y: auto !important; /* scrollbar only when needed */
+    }
+    /* Flyout dropdowns (Settings etc.) must escape the scroll clip */
+    #m_aside_left:has(.sidebar-support-section):has(.m-menu__item--hover > .m-menu__submenu),
+    #m_aside_left:has(.sidebar-support-section):has(.m-menu__item--open > .m-menu__submenu) {
+        overflow: visible !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu:has(.m-menu__item--hover > .m-menu__submenu),
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu:has(.m-menu__item--open > .m-menu__submenu) {
+        overflow: visible !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) .m-menu__item--hover > .m-menu__submenu,
+    #m_aside_left:has(.sidebar-support-section) .m-menu__item--open > .m-menu__submenu {
+        z-index: 1100 !important;
     }
     #m_aside_left:has(.sidebar-support-section) .sidebar-support-section {
         position: relative !important;
@@ -175,6 +191,16 @@
         padding: 8px 12px 12px !important;
         z-index: 6;
         background: inherit;
+    }
+    /* Metronic mCustomScrollbar: hide rail until menu hover (only when present) */
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools {
+        opacity: 0 !important;
+        transition: opacity 0.15s ease;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu:hover .mCSB_scrollTools,
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools:hover,
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools .mCSB_dragger:active {
+        opacity: 1 !important;
     }
 }
 .sidebar-support-card {
