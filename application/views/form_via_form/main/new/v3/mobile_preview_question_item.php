@@ -68,6 +68,17 @@ if (!empty($question->is_info_display_view)) {
     }
 }
 $has_info_content = !empty($info_bullets);
+
+//@kiran@22072026#fvfMobilePreviewQuestionImage - Show question_image (fvf_main_field_image) between info bullets and answer field
+$question_image_file = !empty($question->fvf_main_field_image) ? trim((string)$question->fvf_main_field_image) : '';
+$question_image_src = '';
+if ($question_image_file !== '') {
+    if (preg_match('#^https?://#i', $question_image_file)) {
+        $question_image_src = $question_image_file;
+    } else {
+        $question_image_src = site_url() . FVF_QUESTION_IMAGE_PATH . $question_image_file;
+    }
+}
 ?>
 <div class="mobile-preview-card">
     <div class="mobile-preview-card-header">
@@ -85,6 +96,12 @@ $has_info_content = !empty($info_bullets);
                 <li style="color: <?= htmlspecialchars($info_bullet['color']); ?>;"><?= htmlspecialchars($info_bullet['text']); ?></li>
             <?php endforeach; ?>
         </ul>
+    <?php endif; ?>
+
+    <?php if ($question_image_src !== '') : ?>
+        <div class="mobile-preview-question-image-wrap">
+            <img class="mobile-preview-question-image" src="<?= htmlspecialchars($question_image_src); ?>" alt="Question Image" title="Question Image">
+        </div>
     <?php endif; ?>
 
     <div class="mobile-preview-card-body">

@@ -143,6 +143,19 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         align-items: center;
         justify-content: center;
         font-size: 15px;
+        overflow: hidden;
+    }
+    /*@kiran@22072026#fvfMobilePreviewSectionImage - Section image replaces default icon when available*/
+    .mobile-preview-section-icon.has-image {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        padding: 0;
+    }
+    .mobile-preview-section-icon.has-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
     .mobile-preview-section-name {
         flex: 1;
@@ -205,9 +218,17 @@ $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
         <div class="mobile-preview-scroll-area" tabindex="0">
             <?php if (!empty($section_list)) : ?>
                 <div class="mobile-preview-section-list-items">
-                    <?php foreach ($section_list as $section) : ?>
+                    <?php foreach ($section_list as $section) :
+                        $sectionImage = !empty($section['section_image']) ? $section['section_image'] : '';
+                    ?>
                         <div class="mobile-preview-section-item" data-section-id="<?= (int)$section['section_id']; ?>" data-section-name="<?= htmlspecialchars(strtolower($section['section_name'])); ?>">
-                            <span class="mobile-preview-section-icon"><i class="fa fa-list-alt"></i></span>
+                            <?php if ($sectionImage !== '') : ?>
+                                <span class="mobile-preview-section-icon has-image">
+                                    <img src="<?= htmlspecialchars($sectionImage); ?>" alt="">
+                                </span>
+                            <?php else : ?>
+                                <span class="mobile-preview-section-icon"><i class="fa fa-list-alt"></i></span>
+                            <?php endif; ?>
                             <span class="mobile-preview-section-name"><?= htmlspecialchars($section['section_name']); ?></span>
                             <span class="mobile-preview-section-badge"><i class="fa fa-clock-o"></i></span>
                         </div>

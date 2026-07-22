@@ -204,10 +204,13 @@ class FormMobilePreviewController extends CI_Controller {
 
     private function buildMobilePreviewSectionList($form_id)
     {
-        $sections = $this->db->select('fvf_section_id, fvf_section_name')
+        //@kiran@22072026#fvfMobilePreviewHideFlags - Skip sections with is_hide_section enabled
+        //@kiran@22072026#fvfMobilePreviewSectionImage - Include section_image for section list icon
+        $sections = $this->db->select('fvf_section_id, fvf_section_name, section_image')
             ->from('form_via_form_main_sections')
             ->where('fvf_main_form_id', $form_id)
             ->where('deleted_at', '0000-00-00 00:00:00')
+            ->where('(is_hide_section = 0 OR is_hide_section IS NULL)')
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END", "ASC")
             ->get()
             ->result();
@@ -217,6 +220,7 @@ class FormMobilePreviewController extends CI_Controller {
             $sectionList[] = array(
                 'section_id' => $section->fvf_section_id,
                 'section_name' => $section->fvf_section_name,
+                'section_image' => $this->resolveSectionImageUrl($form_id, $section->fvf_section_id, $section->section_image),
             );
         }
 
@@ -227,10 +231,13 @@ class FormMobilePreviewController extends CI_Controller {
     {
         //@kiran@21072026#fvfMobilePreviewSectionNA - fetch section-level NA flag/label to render the "Section NA" button
         //@kiran@21072026#fvfMobilePreviewRepeatSection - fetch section-level repeat flag/label to render the "Repeat Section" button
-        $sections = $this->db->select('fvf_section_id, fvf_section_name, is_section_na, section_na_label, is_repeat_section, is_repeat_label')
+        //@kiran@22072026#fvfMobilePreviewHideFlags - Skip sections with is_hide_section enabled
+        //@kiran@22072026#fvfMobilePreviewSectionImage - Include section_image for section bar
+        $sections = $this->db->select('fvf_section_id, fvf_section_name, is_section_na, section_na_label, is_repeat_section, is_repeat_label, section_image')
             ->from('form_via_form_main_sections')
             ->where('fvf_main_form_id', $form_id)
             ->where('deleted_at', '0000-00-00 00:00:00')
+            ->where('(is_hide_section = 0 OR is_hide_section IS NULL)')
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END", "ASC")
             ->get()
             ->result();
@@ -262,11 +269,26 @@ class FormMobilePreviewController extends CI_Controller {
                 'section_na_label' => $sectionNaLabel !== '' ? $sectionNaLabel : 'Section NA',
                 'is_repeat_section' => (int)$section->is_repeat_section === 1,
                 'repeat_section_label' => $repeatSectionLabel !== '' ? $repeatSectionLabel : 'Repeat Section',
+                'section_image' => $this->resolveSectionImageUrl($form_id, $section->fvf_section_id, $section->section_image),
                 'questions' => $questions,
             );
         }
 
         return $previewSections;
+    }
+
+    //@kiran@22072026#fvfMobilePreviewSectionImage - Build public URL only when section_image file exists
+    private function resolveSectionImageUrl($form_id, $section_id, $section_image)
+    {
+        $section_image = trim((string)$section_image);
+        if ($section_image === '') {
+            return '';
+        }
+        if (preg_match('#^https?://#i', $section_image)) {
+            return $section_image;
+        }
+        $relativePath = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/section_images/' . $this->module_id . '/' . $form_id . '/' . $section_id . '/' . $section_image;
+        return file_exists($relativePath) ? site_url() . $relativePath : '';
     }
 
     private function buildSectionPreviewQuestions($form_id, $section_id, $is_current_section = false)
@@ -313,6 +335,11 @@ class FormMobilePreviewController extends CI_Controller {
                 continue;
             }
 
+            //@kiran@22072026#fvfMobilePreviewHideFlags - Saved field missing from visible DB set = hidden/deleted; do not re-add
+            if ($fieldId !== '') {
+                continue;
+            }
+
             if ($questionName === '') {
                 continue;
             }
@@ -333,11 +360,13 @@ class FormMobilePreviewController extends CI_Controller {
 
     private function getQuestions($form_id, $section_id, $notid = null)
     {
+        //@kiran@22072026#fvfMobilePreviewHideFlags - Skip questions with is_hide_question enabled
         $this->db->select('*');
         $this->db->from('form_via_form_main_fields');
         $this->db->where('fvf_main_form_id', $form_id);
         $this->db->where('fvf_section_id', $section_id);
         $this->db->where('deleted_at', 0);
+        $this->db->where('(is_hide_question = 0 OR is_hide_question IS NULL)');
         $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");
         $query = $this->db->get();
         return $query->result();

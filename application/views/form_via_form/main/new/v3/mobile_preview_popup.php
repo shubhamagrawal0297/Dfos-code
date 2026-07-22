@@ -142,6 +142,26 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     .mobile-preview-section-bar-name:before {
         content: "• ";
     }
+    .mobile-preview-section-bar.has-section-image .mobile-preview-section-bar-name:before {
+        content: none;
+    }
+    /*@kiran@22072026#fvfMobilePreviewSectionImage - Small section image before section name on question list*/
+    .mobile-preview-section-bar-image {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        object-fit: cover;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+    }
+    .mobile-preview-section-bar-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
     .mobile-preview-section-bar.is-current {
         background: #dfe8f3;
     }
@@ -447,6 +467,20 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         font-size: 12px;
         line-height: 1.5;
     }
+    /*@kiran@22072026#fvfMobilePreviewQuestionImage - Question image between info bullets and answer field*/
+    .mobile-preview-question-image-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 6px 14px 8px;
+    }
+    .mobile-preview-question-image {
+        max-width: 55%;
+        max-height: 120px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 4px;
+    }
     .mobile-preview-number-value-row {
         display: flex;
         align-items: flex-end;
@@ -748,9 +782,15 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
             <?php if (!empty($preview_sections)) : ?>
                 <?php foreach ($preview_sections as $preview_section) :
                     $isCurrentSection = $current_section_id > 0 && (int)$preview_section['section_id'] === $current_section_id;
+                    $sectionImage = !empty($preview_section['section_image']) ? $preview_section['section_image'] : '';
                 ?>
-                    <div class="mobile-preview-section-bar<?= $isCurrentSection ? ' is-current' : ''; ?>">
-                        <span class="mobile-preview-section-bar-name"><?= htmlspecialchars($preview_section['section_name']); ?></span>
+                    <div class="mobile-preview-section-bar<?= $isCurrentSection ? ' is-current' : ''; ?><?= $sectionImage !== '' ? ' has-section-image' : ''; ?>">
+                        <span class="mobile-preview-section-bar-title">
+                            <?php if ($sectionImage !== '') : ?>
+                                <img class="mobile-preview-section-bar-image" src="<?= htmlspecialchars($sectionImage); ?>" alt="">
+                            <?php endif; ?>
+                            <span class="mobile-preview-section-bar-name"><?= htmlspecialchars($preview_section['section_name']); ?></span>
+                        </span>
                         <?php if (!empty($preview_section['is_section_na'])) : ?>
                             <span class="mobile-preview-section-na-btn"><?= htmlspecialchars($preview_section['section_na_label']); ?></span>
                         <?php endif; ?>
