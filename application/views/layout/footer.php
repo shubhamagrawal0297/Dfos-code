@@ -518,6 +518,7 @@
 			if (window.scrollY === 0) {
 				// Hide the "scroll to top" button after reaching the top
 				document.getElementById("scrollToTopBtn").style.display = "none";
+				toggleScrollButtons();
 			} else {
 				// Keep checking until the scroll is finished
 				requestAnimationFrame(checkIfScrolledToTop);
@@ -533,6 +534,17 @@
 			top: document.documentElement.scrollHeight,
 			behavior: 'smooth'
 		});
+
+		function checkIfScrolledToBottom() {
+			toggleScrollButtons();
+			var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+			var scrollHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+			var clientHeight = window.innerHeight || document.documentElement.clientHeight;
+			if ((scrollTop + clientHeight) < (scrollHeight - 20)) {
+				requestAnimationFrame(checkIfScrolledToBottom);
+			}
+		}
+		requestAnimationFrame(checkIfScrolledToBottom);
 	}
 
 	// Show/hide buttons based on scroll position
@@ -541,33 +553,42 @@
 	};
 
 	function toggleScrollButtons() {
-		let scrollTopBtn = document.getElementById("scrollToTopBtn");
-		let scrollBottomBtn = document.getElementById("scrollToBottomBtn");
-
-		// Show the "scroll to bottom" arrow after scrolling down 100px
-		if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
-			scrollBottomBtn.style.display = "block"; // Show bottom arrow
-			// scrollBottomBtn.style.visibility = "visible"; // Show bottom arrow
-
-		} else {
-			scrollBottomBtn.style.display = "none"; // Hide bottom arrow
-			// scrollBottomBtn.style.visibility = "hidden"; // Hide bottom arrow
+		var scrollTopBtn = document.getElementById("scrollToTopBtn");
+		var scrollBottomBtn = document.getElementById("scrollToBottomBtn");
+		if (!scrollTopBtn || !scrollBottomBtn) {
+			return;
 		}
 
-		// Show the "scroll to top" button after scrolling down 300px
-		if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
-			scrollTopBtn.style.display = "block"; // Show top arrow
-			// scrollTopBtn.style.visibility = "visible"; // Show top arrow
+		var scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+		var scrollHeight = Math.max(
+			document.body.scrollHeight,
+			document.documentElement.scrollHeight,
+			document.body.offsetHeight,
+			document.documentElement.offsetHeight
+		);
+		var clientHeight = window.innerHeight || document.documentElement.clientHeight;
+		// 20px tolerance — exact equality often fails on real pages
+		var atBottom = (scrollTop + clientHeight) >= (scrollHeight - 20);
 
+		// Up arrow after scrolling down 300px
+		if (scrollTop > 300) {
+			scrollTopBtn.style.display = "block";
 		} else {
-			scrollTopBtn.style.display = "none"; // Hide top arrow
-			// scrollTopBtn.style.visibility = "hidden"; // Hide top arrow
+			scrollTopBtn.style.display = "none";
 		}
 
-		// Hide the "scroll to bottom" arrow if user is at the bottom
-		if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight) {
+		// Down arrow only when not near top and not at bottom
+		if (scrollTop > 100 && !atBottom) {
+			scrollBottomBtn.style.display = "block";
+		} else {
 			scrollBottomBtn.style.display = "none";
-			// scrollBottomBtn.style.visibility = "hidden";
+		}
+
+		// When only up is visible, place it in the lower slot
+		if (scrollTopBtn.style.display === "block" && scrollBottomBtn.style.display === "none") {
+			scrollTopBtn.style.bottom = "28px";
+		} else {
+			scrollTopBtn.style.bottom = "";
 		}
 	}
 </script>
