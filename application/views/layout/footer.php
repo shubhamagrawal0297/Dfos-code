@@ -250,6 +250,13 @@
 		margin-top: 12%;
 	}
 
+	/* TTM badge loader — match current badge number (#f8f8f8) and badge (#9b2929) */
+	.notification-count .badge1 .loader {
+		margin: 0 !important;
+		border: 2px solid rgba(155, 41, 41, 0.35) !important;
+		border-top-color: #f8f8f8 !important;
+	}
+
 	@keyframes spin {
 		0% {
 			transform: rotate(0deg);

@@ -41,7 +41,50 @@
 }
 /* end logo*/
 .badge1{
-    top:0px !important
+    top: auto !important;
+    /* allow 99+ / multi-digit counts to expand as a pill */
+    width: auto !important;
+    min-width: 22px;
+    border-radius: 999px !important;
+    padding: 0 6px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* TTM badge: flow with label (no absolute offset) */
+.fvftasktome-menu .notification-badge {
+    position: static !important;
+    order: 3;
+    margin-left: 8px !important;
+    align-self: center;
+}
+
+.fvftasktome-menu .badge1 {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+}
+
+.fvftasktome-menu > .m-menu__link {
+    align-items: center !important;
+}
+
+.fvftasktome-menu > .m-menu__link > .m-menu__link-text {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    line-height: 22px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
+}
+
+@media (min-width: 993px) {
+    .fvftasktome-menu > .m-menu__link > .m-menu__link-text {
+        margin-top: 0 !important;
+    }
 }
 @media (min-width: 993px) {
     .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-title,
