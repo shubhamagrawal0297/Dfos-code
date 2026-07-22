@@ -83,6 +83,54 @@ $this->load->view("layout/header");
         margin-top: 0;
     }
 
+    /* @Nilesh@22072026 - DFOS home banner full-width background + heading overlay */
+    .dfos-home-banner-wrap {
+        position: relative;
+        width: 100%;
+        display: block;
+        overflow: hidden;
+        border-radius: 12px;
+        min-height: 100px;
+        height: clamp(88px, 8vw, 140px);
+        box-shadow: 0 4px 14px rgba(30, 77, 183, 0.18);
+        background-color: #1E4DB7;
+        background-image: url('<?= site_url(); ?>assets/image_used/dashboard/dfos-home-banner-full.png?v=5');
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        background-position: center center;
+    }
+    .dfos-home-banner-wrap .homeTitle {
+        position: absolute;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        margin: 0 !important;
+        z-index: 2;
+        font-size: 20px;
+        line-height: 1.3;
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        text-shadow: 0 1px 8px rgba(0, 30, 80, 0.35);
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    .dfos-home-banner {
+        display: none;
+    }
+    @media (max-width: 640px) {
+        .dfos-home-banner-wrap {
+            min-height: 72px;
+            height: 72px;
+        }
+        .dfos-home-banner-wrap .homeTitle {
+            left: 14px;
+            font-size: 14px;
+            max-width: 78%;
+            white-space: normal;
+        }
+    }
+
     @media (min-width: 1024px) {
         .dashboard-highlights-section {
             margin-bottom: 20px;
@@ -116,9 +164,11 @@ $this->load->view("layout/header");
             ));
             //end
             ?>
-            <div class="py-[7px] lg:py-[15px] ">
-                <p class="homeTitle ">Digital Factory Operating System</p>
-                <img src="<?= site_url() ?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full bannerImg" />
+            <div class="py-[7px] lg:py-[15px] w-full">
+                <div class="dfos-home-banner-wrap">
+                    <!-- @Nilesh@22072026 - heading over full-width background image -->
+                    <p class="homeTitle">Digital Factory Operating System</p>
+                </div>
             </div>
             <?php
             #@mitesh@11122025#DashboardHighlights

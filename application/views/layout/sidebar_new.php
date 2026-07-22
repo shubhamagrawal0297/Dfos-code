@@ -1756,5 +1756,21 @@ if($module_id){
     </ul>
 </div>
 <!-- END: Aside Menu -->
+<?php if (!$selected_module) : ?>
+<!-- @Nilesh@22072026 - Sidebar support CTA card (company dashboard only) -->
+<div class="sidebar-support-section">
+	<div class="sidebar-support-card">
+		<div class="sidebar-support-card__top">
+			<img src="<?= site_url(); ?>assets/image_used/menu/new/support-help.svg?v=4" alt="Support" class="sidebar-support-card__icon">
+			<div class="sidebar-support-card__text">
+				<div class="sidebar-support-card__title">Need Help?</div>
+				<div class="sidebar-support-card__desc">Talk to our support team</div>
+			</div>
+		</div>
+		<a href="<?= site_url('admin/raise/ticket'); ?>" class="btn btn-success sidebar-support-card__btn" style="color:#fff;">Contact Support</a>
+	</div>
+</div>
+<!-- end@Nilesh -->
+<?php endif; ?>
 </div>
 <div class="m-grid__item m-grid__item--fluid m-wrapper">
