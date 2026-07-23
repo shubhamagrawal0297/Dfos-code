@@ -106,19 +106,20 @@ if ($question_image_file !== '') {
 
     <div class="mobile-preview-card-body">
         <?php if ($answer_type === 'DateTime') : ?>
-            <?php //@kiran@22072026#fvfMobilePreviewDateTimeTextbox - DateTime answer type shows plain textbox in mobile app (no date/time pickers) ?>
-            <div class="mobile-preview-text-input">Enter date & time</div>
+            <div class="mobile-preview-datetime-row">
+                <div class="mobile-preview-plain-input"><?= htmlspecialchars($current_date); ?></div>
+                <div class="mobile-preview-datetime-time-group">
+                    <div class="mobile-preview-plain-input"><?= htmlspecialchars($current_time); ?></div>
+                    <span class="mobile-preview-clock-btn" title="Time"><i class="fa fa-clock-o"></i></span>
+                </div>
+            </div>
         <?php elseif ($answer_type === 'Date') : ?>
             <?php //@kiran@22072026#fvfMobilePreviewDateTextbox - Date answer type shows plain textbox in mobile app (no date picker) ?>
-            <div class="mobile-preview-text-input">Enter date</div>
+            <div class="mobile-preview-text-input"><?= htmlspecialchars($current_date); ?></div>
         <?php elseif ($answer_type === 'Time') : ?>
-            <?php //@kiran@22072026#fvfMobilePreviewTimeClock - Time answer type: Select Time field + clock icon button (matches mobile app) ?>
             <div class="mobile-preview-time-row">
-                <div class="mobile-preview-field-box mobile-preview-field-full">
-                    <label>Select Time</label>
-                    <span><?= $current_time; ?></span>
-                </div>
-                <span class="mobile-preview-clock-btn"><i class="fa fa-clock-o"></i></span>
+                <div class="mobile-preview-plain-input mobile-preview-plain-input-flex"><?= htmlspecialchars($current_time); ?></div>
+                <span class="mobile-preview-clock-btn" title="Time"><i class="fa fa-clock-o"></i></span>
             </div>
         <?php elseif ($answer_type === 'no_answer_type') : ?>
             <div class="mobile-preview-no-answer">

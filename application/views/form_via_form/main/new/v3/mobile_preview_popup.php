@@ -279,6 +279,38 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
     .mobile-preview-datetime-row {
         display: flex;
         gap: 8px;
+        align-items: stretch;
+    }
+    .mobile-preview-datetime-time-group {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+        min-width: 0;
+    }
+    .mobile-preview-datetime-row > .mobile-preview-plain-input {
+        flex: 1;
+        min-width: 0;
+    }
+    .mobile-preview-datetime-time-group .mobile-preview-plain-input {
+        flex: 1;
+        min-width: 0;
+    }
+    .mobile-preview-plain-input {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        padding: 12px 10px;
+        font-size: 13px;
+        color: #111827;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+    }
+    .mobile-preview-plain-input-flex {
+        flex: 1;
+        min-width: 0;
     }
     .mobile-preview-field-box {
         position: relative;
