@@ -234,10 +234,11 @@ $login_logo = $logo_data['login_logo'];
 		});
 	});
 </script>
-<!-- @kiran@23072026 - Feature: Login with mobile number (UI only, OTP API integration pending) -->
+<!-- @kiran@23072026 - Feature: Login with mobile number, wired to /api/v1/auth/otp/* -->
 <script>
 	(function() {
 		var RESEND_SECONDS = 30;
+		var otpSessionToken = null;
 
 		var methodTabs = document.querySelectorAll('.login-method-tab');
 		var emailFields = document.getElementById('emailFields');
@@ -262,6 +263,7 @@ $login_logo = $logo_data['login_logo'];
 		var otpMaskedNumber = document.getElementById('otpMaskedNumber');
 		var changeNumberLink = document.getElementById('changeNumberLink');
 		var otpForm = document.getElementById('otpVerifyForm');
+		var verifyOtpBtn = document.getElementById('verifyOtpBtn');
 		var otpInputs = Array.prototype.slice.call(document.querySelectorAll('.login-otp-box'));
 		var otpErrorContainer = document.getElementById('otp-error-container');
 		var resendTimerText = document.getElementById('resendTimerText');
@@ -332,10 +334,14 @@ $login_logo = $logo_data['login_logo'];
 			return masked.length > 5 ? masked.slice(0, 5) + ' ' + masked.slice(5) : masked;
 		}
 
-		function resetOtpInputs() {
+		function clearOtpDigits() {
 			otpInputs.forEach(function(input) {
 				input.value = '';
 			});
+		}
+
+		function resetOtpInputs() {
+			clearOtpDigits();
 			showFieldError(otpErrorContainer, '');
 		}
 
@@ -352,8 +358,8 @@ $login_logo = $logo_data['login_logo'];
 			return 'Resend OTP in ' + mm + ':' + ss;
 		}
 
-		function startResendTimer() {
-			var remaining = RESEND_SECONDS;
+		function startResendTimer(seconds) {
+			var remaining = seconds || RESEND_SECONDS;
 			stopResendTimer();
 			resendOtpBtn.style.display = 'none';
 			resendTimerText.style.display = 'inline';
@@ -371,21 +377,68 @@ $login_logo = $logo_data['login_logo'];
 			}, 1000);
 		}
 
-		function goToOtpView() {
+		function goToOtpView(resendAllowedIn) {
 			var digits = mobileInput.value.replace(/\D/g, '');
 			var countryCode = countryCodeSelect.value;
 			otpMaskedNumber.textContent = countryCode + ' ' + maskMobileForDisplay(digits);
 			signinView.style.display = 'none';
 			otpView.style.display = 'block';
 			resetOtpInputs();
-			startResendTimer();
+			startResendTimer(resendAllowedIn);
 			otpInputs[0].focus();
 		}
 
 		function goBackToSignin() {
+			otpSessionToken = null;
 			otpView.style.display = 'none';
 			signinView.style.display = 'block';
 			stopResendTimer();
+		}
+
+		function setSubmitLoading(button, isLoading, loadingText, normalText) {
+			if (!button) return;
+			button.disabled = isLoading;
+			button.textContent = isLoading ? loadingText : normalText;
+		}
+
+		// jQuery only routes 2xx responses through `success`; our API intentionally
+		// returns meaningful non-2xx codes (400/401/410/423/429) for error cases, so
+		// every call is wired through this single handler that normalizes both paths.
+		function callOtpApi(url, data, onDone) {
+			$.ajax({
+				type: 'POST',
+				url: site_url + url,
+				dataType: 'json',
+				data: data
+			}).done(function(response, textStatus, jqXHR) {
+				onDone(response, jqXHR.status);
+			}).fail(function(jqXHR) {
+				var response = jqXHR && jqXHR.responseJSON;
+				onDone(response || { status: 'error', message: 'Something went wrong. Please try again.' }, jqXHR.status);
+			});
+		}
+
+		function requestOtp(onSuccess) {
+			var countryCode = countryCodeSelect.value;
+			var digits = mobileInput.value.replace(/\D/g, '');
+
+			setSubmitLoading(submitBtn, true, 'Sending OTP...', 'Send OTP');
+
+			callOtpApi('api/v1/auth/otp/send', {
+				country_code: countryCode,
+				mobile_number: digits,
+				device_type: 'web'
+			}, function(response) {
+				setSubmitLoading(submitBtn, false, 'Sending OTP...', 'Send OTP');
+
+				if (response && response.status === 'success') {
+					otpSessionToken = response.data.otp_session_token;
+					showFieldError(mobileErrorContainer, '');
+					onSuccess(response.data);
+				} else {
+					showFieldError(mobileErrorContainer, (response && response.message) || 'Unable to send OTP. Please try again.');
+				}
+			});
 		}
 
 		loginForm.addEventListener('submit', function(e) {
@@ -394,7 +447,7 @@ $login_logo = $logo_data['login_logo'];
 			}
 
 			// Stop the jQuery Validate handler bound to #loginForm from also
-			// running, since this submission is handled entirely client-side for now.
+			// running, since this submission (mobile OTP) is handled via AJAX.
 			e.preventDefault();
 			e.stopImmediatePropagation();
 			var digits = mobileInput.value.replace(/\D/g, '');
@@ -406,8 +459,9 @@ $login_logo = $logo_data['login_logo'];
 
 			showFieldError(mobileErrorContainer, '');
 
-			// TODO: Replace with an actual "Send OTP" API call once the backend endpoint is ready.
-			goToOtpView();
+			requestOtp(function(data) {
+				goToOtpView(data.resend_allowed_in);
+			});
 		});
 
 		changeNumberLink.addEventListener('click', function() {
@@ -441,10 +495,31 @@ $login_logo = $logo_data['login_logo'];
 		});
 
 		resendOtpBtn.addEventListener('click', function() {
-			resetOtpInputs();
-			startResendTimer();
-			otpInputs[0].focus();
-			// TODO: Replace with an actual "Resend OTP" API call once the backend endpoint is ready.
+			if (!otpSessionToken) {
+				goBackToSignin();
+				return;
+			}
+
+			resendOtpBtn.disabled = true;
+
+			callOtpApi('api/v1/auth/otp/resend', {
+				otp_session_token: otpSessionToken
+			}, function(response, statusCode) {
+				resendOtpBtn.disabled = false;
+
+				if (response && response.status === 'success') {
+					otpSessionToken = response.data.otp_session_token;
+					resetOtpInputs();
+					startResendTimer(response.data.resend_allowed_in);
+					otpInputs[0].focus();
+				} else {
+					showFieldError(otpErrorContainer, (response && response.message) || 'Unable to resend OTP. Please try again.');
+					// The session is no longer usable (expired/invalid) — start over.
+					if (statusCode === 401) {
+						goBackToSignin();
+					}
+				}
+			});
 		});
 
 		otpForm.addEventListener('submit', function(e) {
@@ -458,9 +533,43 @@ $login_logo = $logo_data['login_logo'];
 				return;
 			}
 
-			showFieldError(otpErrorContainer, '');
+			if (!otpSessionToken) {
+				showFieldError(otpErrorContainer, 'This OTP session has expired. Please request a new OTP.');
+				goBackToSignin();
+				return;
+			}
 
-			// TODO: Replace with an actual "Verify OTP" API call once the backend endpoint is ready.
+			showFieldError(otpErrorContainer, '');
+			setSubmitLoading(verifyOtpBtn, true, 'Verifying...', 'Verify and sign in');
+
+			callOtpApi('api/v1/auth/otp/verify', {
+				otp_session_token: otpSessionToken,
+				otp: otp,
+				device_type: 'web'
+			}, function(response, statusCode) {
+				if (response && response.status === 'success' && response.data && response.data.redirect_url) {
+					window.location.href = response.data.redirect_url;
+					return; // keep the button disabled while the page navigates away
+				}
+
+				setSubmitLoading(verifyOtpBtn, false, 'Verifying...', 'Verify and sign in');
+
+				if (response && response.status === 'success') {
+					// No redirect_url came back (unexpected) — safest fallback.
+					window.location.href = site_url + 'admin/dashboard';
+					return;
+				}
+
+				showFieldError(otpErrorContainer, (response && response.message) || 'Invalid OTP. Please try again.');
+
+				// Locked or expired sessions can't be retried — clear the boxes (keeping
+				// the error message visible) so the user knows to use Resend OTP.
+				if (statusCode === 410 || statusCode === 423) {
+					clearOtpDigits();
+				} else {
+					otpInputs[0].focus();
+				}
+			});
 		});
 
 		setMethod('email');

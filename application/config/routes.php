@@ -4076,4 +4076,11 @@ $route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMat
 $route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';
 $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/downloadTemplate';
 //end@mitesh@11072026#PQCS_Vendor_Material_Management
+
+//@kiran@23072026#mobileOtpLogin - "Login with mobile number" OTP API (Android/iOS/Web)
+$route['api/v1/auth/otp/send'] = "api/v1/auth/OtpAuthController/send";
+$route['api/v1/auth/otp/verify'] = "api/v1/auth/OtpAuthController/verify";
+$route['api/v1/auth/otp/resend'] = "api/v1/auth/OtpAuthController/resend";
+//@end
+
 ?>
