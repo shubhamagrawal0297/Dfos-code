@@ -365,6 +365,57 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         white-space: nowrap;
         min-height: 42px;
     }
+    /*@kiran@23072026#fvfMobilePreviewAnswerTypes - Bluetooth / QrCode / scan_to_api / MultipleImage UI*/
+    .mobile-preview-scan-to-api {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .mobile-preview-scan-to-api-input {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: #94a3b8;
+    }
+    .mobile-preview-scan-to-api-input .fa {
+        color: #111827;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .mobile-preview-scanned-answer {
+        background: #f1f5f9;
+        color: #94a3b8;
+    }
+    .mobile-preview-bluetooth {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .mobile-preview-bluetooth-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        background: #22c55e;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 8px;
+    }
+    .mobile-preview-action-box {
+        width: 48px;
+        height: 48px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #111827;
+        font-size: 20px;
+    }
     .mobile-preview-text-input,
     .mobile-preview-textarea {
         border: 1px solid #cbd5e1;

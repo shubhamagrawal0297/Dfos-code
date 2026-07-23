@@ -7,7 +7,7 @@ $is_na = !empty($question->is_na);
 $na_label = !empty($question->fvf_main_field_na_name) ? $question->fvf_main_field_na_name : 'NA';
 $current_date = date('Y-m-d');
 $current_time = date('H:i');
-$dropdown_types = ['Dropdown', 'User', 'Resource', 'Material', 'sku', 'Shift', 'Api', 'DrillDown', 'Linked', 'scan_to_api'];
+$dropdown_types = ['Dropdown', 'User', 'Resource', 'Material', 'sku', 'Shift', 'Api', 'DrillDown', 'Linked'];
 $radio_viewtype = isset($question->radio_viewtype) ? (int)$question->radio_viewtype : 0;
 
 //@kiran@22072026#fvfMobilePreviewAnswerRemark - "Add Remark" flag; the web audit screen shows this as a pencil
@@ -152,6 +152,41 @@ if ($question_image_file !== '') {
                 <div class="mobile-preview-text-input mobile-preview-external-api-input"></div>
                 <span class="mobile-preview-external-api-btn">Fetch Data</span>
             </div>
+        <?php elseif ($answer_type === 'scan_to_api') : ?>
+            <?php //@kiran@23072026#fvfMobilePreviewScanToApi - Enter Answer (+ mic) + Fetch Data, then Scanned Answer box ?>
+            <div class="mobile-preview-scan-to-api">
+                <div class="mobile-preview-external-api-row">
+                    <div class="mobile-preview-text-input mobile-preview-external-api-input mobile-preview-scan-to-api-input">
+                        <span>Enter Answer</span>
+                        <i class="fa fa-microphone"></i>
+                    </div>
+                    <span class="mobile-preview-external-api-btn">Fetch Data</span>
+                </div>
+                <div class="mobile-preview-text-input mobile-preview-scanned-answer">Scanned Answer</div>
+            </div>
+        <?php elseif ($answer_type === 'Bluetooth') : ?>
+            <?php //@kiran@23072026#fvfMobilePreviewBluetooth - Weighing Data textbox + Start Reading button ?>
+            <div class="mobile-preview-bluetooth">
+                <div class="mobile-preview-text-input">Weighing Data</div>
+                <span class="mobile-preview-bluetooth-btn">Start Reading</span>
+            </div>
+        <?php elseif ($answer_type === 'QrCode' || $answer_type === 'QrBarCode') : ?>
+            <?php //@kiran@23072026#fvfMobilePreviewQrCode - Square scan button (matches mobile app) ?>
+            <div class="mobile-preview-action-box">
+                <i class="fa fa-qrcode"></i>
+            </div>
+        <?php elseif ($answer_type === 'MultipleImage') : ?>
+            <?php
+            //@kiran@23072026#fvfMobilePreviewMultipleImage - Required note + camera button
+            $multi_image_limit = (isset($question->multi_imageupload_limit) && $question->multi_imageupload_limit > 0) ? (int)$question->multi_imageupload_limit : 1;
+            $multi_image_mandatory = !isset($question->is_multiimage_mandatory_required) || (int)$question->is_multiimage_mandatory_required === 1;
+            ?>
+            <?php if ($multi_image_mandatory) : ?>
+                <div class="mobile-preview-attachment-note">Note : <?= $multi_image_limit; ?> image<?= $multi_image_limit > 1 ? 's' : ''; ?> <?= $multi_image_limit > 1 ? 'are' : 'is'; ?> required to be upload.</div>
+            <?php endif; ?>
+            <div class="mobile-preview-action-box">
+                <i class="fa fa-camera"></i>
+            </div>
         <?php elseif ($answer_type === 'Radio') : ?>
             <?php if ($radio_viewtype === 1) : ?>
                 <div class="mobile-preview-radio-button-group">
@@ -251,7 +286,8 @@ if ($question_image_file !== '') {
                 <div class="mobile-preview-location-input">Search Place</div>
             </div>
         <?php elseif ($answer_type === 'Number') : ?>
-            <div class="mobile-preview-text-input">Enter number</div>
+            <?php //@kiran@23072026#fvfMobilePreviewNumber - Enter value textbox (matches mobile app) ?>
+            <div class="mobile-preview-text-input">Enter value</div>
         <?php elseif ($answer_type === 'Textbox') : ?>
             <div class="mobile-preview-textarea">Enter answer</div>
         <?php else : ?>
