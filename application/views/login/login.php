@@ -19,6 +19,7 @@ $login_logo = $logo_data['login_logo'];
 	<style>
 		<?php $this->load->view('login/partials/login_shared_styles'); ?>
 		<?php $this->load->view('login/partials/login_form_styles'); ?>
+		<?php $this->load->view('login/partials/login_mobile_otp_styles'); ?>
 	</style>
 </head>
 <!-- end::Head -->
@@ -43,102 +44,169 @@ $login_logo = $logo_data['login_logo'];
 						/>
 					</div>
 				<?php endif; ?>
-				<h2 class="login-welcome-title">Welcome back</h2>
-				<p class="login-welcome-subtitle">Sign in to your Df-OS Account.</p>
+				<div class="login-signin-view" id="signinView">
+					<h2 class="login-welcome-title">Welcome back</h2>
+					<p class="login-welcome-subtitle">Sign in to your Df-OS account.</p>
 
-				<div class="login-flash-wrap">
-					<?php $this->load->view("layout/flash_messages"); ?>
-				</div>
+					<div class="login-method-tabs" role="tablist">
+						<button type="button" class="login-method-tab is-active" data-method="email" role="tab" aria-selected="true" id="emailMethodTab">Email</button>
+						<button type="button" class="login-method-tab" data-method="mobile" role="tab" aria-selected="false" id="mobileMethodTab">Mobile number</button>
+					</div>
 
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
-					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+					<div class="login-flash-wrap">
+						<?php $this->load->view("layout/flash_messages"); ?>
+					</div>
 
-					<div class="login-field-group">
-						<label class="login-field-label" for="login-email">Email</label>
-						<div class="login-input-wrap">
-							<input
-								type="text"
-								name="email"
-								id="login-email"
-								value="<?= $this->session->flashdata('email') ? htmlspecialchars($this->session->flashdata('email')) : ''; ?>"
-								autocomplete="username"
-								placeholder="Enter your Email"
-								required />
-							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'user']); ?>
+					<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
+						<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+						<input type="hidden" name="login_method" id="loginMethod" value="email" />
+
+						<div class="login-email-fields" id="emailFields">
+							<div class="login-field-group">
+								<label class="login-field-label" for="login-email">Email</label>
+								<div class="login-input-wrap">
+									<input
+										type="text"
+										name="email"
+										id="login-email"
+										value="<?= $this->session->flashdata('email') ? htmlspecialchars($this->session->flashdata('email')) : ''; ?>"
+										autocomplete="username"
+										placeholder="Enter your Email"
+										required />
+									<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'user']); ?>
+								</div>
+								<div id="email-error-container"></div>
+							</div>
+
+							<div class="login-field-group">
+								<label class="login-field-label" for="password">Password</label>
+								<div class="login-input-wrap">
+									<input
+										type="password"
+										name="password"
+										id="password"
+										placeholder="Enter your password"
+										autocomplete="current-password"
+										required />
+									<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+									<button type="button" id="togglePassword" class="login-toggle-password" aria-label="Toggle password visibility">
+										<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'eye-show']); ?>
+										<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'eye-hide']); ?>
+									</button>
+								</div>
+								<div id="password-error-container"></div>
+							</div>
+
+							<div class="login-options-row" id="loginOptionsRow">
+								<label class="login-remember-wrap">
+									<input type="checkbox" class="checkbox hidden" name="remember" />
+									<span class="checkbox-custom w-[18px] h-[18px] border border-gray-300 rounded-[5px] transition duration-300"></span>
+									<span class="login-remember-text">Remember me</span>
+								</label>
+								<a href="<?= site_url('forgot-password') ?>" class="login-forgot-link">Forgot password?</a>
+							</div>
 						</div>
-						<div id="email-error-container"></div>
-					</div>
 
-					<div class="login-field-group">
-						<label class="login-field-label" for="password">Password</label>
-						<div class="login-input-wrap">
-							<input
-								type="password"
-								name="password"
-								id="password"
-								placeholder="Enter your password"
-								autocomplete="current-password"
-								required />
-							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
-							<button type="button" id="togglePassword" class="login-toggle-password" aria-label="Toggle password visibility">
-								<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'eye-show']); ?>
-								<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'eye-hide']); ?>
-							</button>
+						<div class="login-mobile-fields" id="mobileFields">
+							<div class="login-field-group">
+								<label class="login-field-label" for="login-mobile-number">Mobile number</label>
+								<div class="login-mobile-input-row">
+									<select class="login-country-code-select" id="login-country-code" name="country_code" aria-label="Country code">
+										<option value="+91" selected>+91</option>
+										<option value="+1">+1</option>
+										<option value="+44">+44</option>
+										<option value="+61">+61</option>
+										<option value="+65">+65</option>
+										<option value="+971">+971</option>
+									</select>
+									<input
+										type="tel"
+										name="mobile_number"
+										id="login-mobile-number"
+										placeholder="Enter your mobile number"
+										inputmode="numeric"
+										autocomplete="tel-national"
+										maxlength="10" />
+								</div>
+								<div id="mobile-error-container"></div>
+							</div>
 						</div>
-						<div id="password-error-container"></div>
+
+						<button type="submit" class="login-submit-btn" id="loginSubmitBtn">Sign in</button>
+					</form>
+
+					<div class="login-or-divider" aria-hidden="true" id="loginOrDivider">
+						<span class="login-divider-line"></span>
+						<span class="login-or-divider-text">or continue with</span>
+						<span class="login-divider-line"></span>
 					</div>
 
-					<div class="login-options-row">
-						<label class="login-remember-wrap">
-							<input type="checkbox" class="checkbox hidden" name="remember" />
-							<span class="checkbox-custom w-[18px] h-[18px] border border-gray-300 rounded-[5px] transition duration-300"></span>
-							<span class="login-remember-text">Remember me</span>
-						</label>
-						<a href="<?= site_url('forgot-password') ?>" class="login-forgot-link">Forgot password?</a>
+					<div class="login-two-col login-social-row" id="loginSocialRow">
+						<a href="<?= site_url() ?>signin/google" class="login-social-btn">
+							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<path d="M17.64 9.2045C17.64 8.5665 17.5827 7.952 17.4764 7.3635H9V10.845H13.8436C13.635 11.97 13.0009 12.923 12.0477 13.561V15.8195H14.9564C16.6582 14.2525 17.64 11.9455 17.64 9.2045Z" fill="#4285F4"/>
+								<path d="M9 18C11.43 18 13.467 17.1945 14.9564 15.8195L12.0477 13.561C11.2418 14.1015 10.2109 14.4205 9 14.4205C6.65591 14.4205 4.67182 12.8373 3.96409 10.71H0.957275V13.0418C2.43818 15.9832 5.48182 18 9 18Z" fill="#34A853"/>
+								<path d="M3.96409 10.71C3.78409 10.17 3.68182 9.593 3.68182 9C3.68182 8.407 3.78409 7.83 3.96409 7.29V4.95825H0.957275C0.347727 6.17325 0 7.54775 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"/>
+								<path d="M9 3.5795C10.3214 3.5795 11.5077 4.03375 12.4405 4.92525L15.0218 2.344C13.4632 0.8915 11.4259 0 9 0C5.48182 0 2.43818 2.01675 0.957275 4.95825L3.96409 7.29C4.67182 5.16275 6.65591 3.5795 9 3.5795Z" fill="#EA4335"/>
+							</svg>
+							<span>Google</span>
+						</a>
+						<a href="<?= site_url() ?>signin/outlook" class="login-social-btn">
+							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<rect x="1" y="1" width="7.5" height="7.5" fill="#F25022"/>
+								<rect x="9.5" y="1" width="7.5" height="7.5" fill="#7FBA00"/>
+								<rect x="1" y="9.5" width="7.5" height="7.5" fill="#00A4EF"/>
+								<rect x="9.5" y="9.5" width="7.5" height="7.5" fill="#FFB900"/>
+							</svg>
+							<span>Microsoft</span>
+						</a>
 					</div>
 
-					<button type="submit" class="login-submit-btn">Sign in</button>
-				</form>
-
-				<div class="login-or-divider" aria-hidden="true">
-					<span class="login-divider-line"></span>
-					<span class="login-or-divider-text">or continue with</span>
-					<span class="login-divider-line"></span>
-				</div>
-
-				<div class="login-two-col login-social-row">
-					<a href="<?= site_url() ?>signin/google" class="login-social-btn">
-						<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-							<path d="M17.64 9.2045C17.64 8.5665 17.5827 7.952 17.4764 7.3635H9V10.845H13.8436C13.635 11.97 13.0009 12.923 12.0477 13.561V15.8195H14.9564C16.6582 14.2525 17.64 11.9455 17.64 9.2045Z" fill="#4285F4"/>
-							<path d="M9 18C11.43 18 13.467 17.1945 14.9564 15.8195L12.0477 13.561C11.2418 14.1015 10.2109 14.4205 9 14.4205C6.65591 14.4205 4.67182 12.8373 3.96409 10.71H0.957275V13.0418C2.43818 15.9832 5.48182 18 9 18Z" fill="#34A853"/>
-							<path d="M3.96409 10.71C3.78409 10.17 3.68182 9.593 3.68182 9C3.68182 8.407 3.78409 7.83 3.96409 7.29V4.95825H0.957275C0.347727 6.17325 0 7.54775 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"/>
-							<path d="M9 3.5795C10.3214 3.5795 11.5077 4.03375 12.4405 4.92525L15.0218 2.344C13.4632 0.8915 11.4259 0 9 0C5.48182 0 2.43818 2.01675 0.957275 4.95825L3.96409 7.29C4.67182 5.16275 6.65591 3.5795 9 3.5795Z" fill="#EA4335"/>
-						</svg>
-						<span>Google</span>
-					</a>
-					<a href="<?= site_url() ?>signin/outlook" class="login-social-btn">
-						<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-							<rect x="1" y="1" width="7.5" height="7.5" fill="#F25022"/>
-							<rect x="9.5" y="1" width="7.5" height="7.5" fill="#7FBA00"/>
-							<rect x="1" y="9.5" width="7.5" height="7.5" fill="#00A4EF"/>
-							<rect x="9.5" y="9.5" width="7.5" height="7.5" fill="#FFB900"/>
-						</svg>
-						<span>Microsoft</span>
-					</a>
-				</div>
-
-				<div class="login-footer-stack">
-					<?php if (!$isHeroHost): ?>
-						<p class="login-footer-signup">
-							Don&rsquo;t have an account?
-							<a href="<?= site_url(); ?>user/signup">Sign up</a>
+					<div class="login-footer-stack" id="loginFooterStack">
+						<?php if (!$isHeroHost): ?>
+							<p class="login-footer-signup">
+								Don&rsquo;t have an account?
+								<a href="<?= site_url(); ?>user/signup">Sign up</a>
+							</p>
+							<span class="login-footer-divider" aria-hidden="true"></span>
+						<?php endif; ?>
+						<p class="login-footer-legal">
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'shield-privacy']); ?>
+							<span>By signing in, you agree to the <a href="https://www.dfos.ai/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a></span>
 						</p>
-						<span class="login-footer-divider" aria-hidden="true"></span>
-					<?php endif; ?>
-					<p class="login-footer-legal">
-						<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'shield-privacy']); ?>
-						<span>By signing in, you agree to the <a href="https://www.dfos.ai/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a></span>
+					</div>
+				</div>
+
+				<div class="login-otp-view" id="otpView">
+					<h2 class="login-welcome-title">Verify your number</h2>
+					<p class="login-otp-subtitle">
+						OTP sent to <span id="otpMaskedNumber">+91 98765 43210</span>.
+						<button type="button" class="login-change-number-link" id="changeNumberLink">Change number</button>
 					</p>
+
+					<form id="otpVerifyForm" novalidate>
+						<div class="login-otp-box-row">
+							<input type="text" class="login-otp-box" id="otp-digit-1" inputmode="numeric" maxlength="1" autocomplete="one-time-code" />
+							<input type="text" class="login-otp-box" id="otp-digit-2" inputmode="numeric" maxlength="1" autocomplete="off" />
+							<input type="text" class="login-otp-box" id="otp-digit-3" inputmode="numeric" maxlength="1" autocomplete="off" />
+							<input type="text" class="login-otp-box" id="otp-digit-4" inputmode="numeric" maxlength="1" autocomplete="off" />
+							<input type="text" class="login-otp-box" id="otp-digit-5" inputmode="numeric" maxlength="1" autocomplete="off" />
+							<input type="text" class="login-otp-box" id="otp-digit-6" inputmode="numeric" maxlength="1" autocomplete="off" />
+						</div>
+						<div class="login-otp-error-container" id="otp-error-container"></div>
+
+						<div class="login-resend-row">
+							<span class="login-resend-timer" id="resendTimerText">Resend OTP in 00:30</span>
+							<button type="button" class="login-resend-btn" id="resendOtpBtn">Resend OTP</button>
+						</div>
+
+						<button type="submit" class="login-submit-btn" id="verifyOtpBtn">Verify and sign in</button>
+					</form>
+
+					<div class="login-security-note">
+						<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'shield-privacy']); ?>
+						<span>Never share this OTP with anyone.</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -165,6 +233,238 @@ $login_logo = $logo_data['login_logo'];
 			$(this).toggleClass('is-visible', isPassword);
 		});
 	});
+</script>
+<!-- @kiran@23072026 - Feature: Login with mobile number (UI only, OTP API integration pending) -->
+<script>
+	(function() {
+		var RESEND_SECONDS = 30;
+
+		var methodTabs = document.querySelectorAll('.login-method-tab');
+		var emailFields = document.getElementById('emailFields');
+		var mobileFields = document.getElementById('mobileFields');
+		var loginOptionsRow = document.getElementById('loginOptionsRow');
+		var loginMethodInput = document.getElementById('loginMethod');
+		var submitBtn = document.getElementById('loginSubmitBtn');
+		var loginForm = document.getElementById('loginForm');
+
+		var emailInput = document.getElementById('login-email');
+		var passwordInput = document.getElementById('password');
+		var mobileInput = document.getElementById('login-mobile-number');
+		var countryCodeSelect = document.getElementById('login-country-code');
+		var mobileErrorContainer = document.getElementById('mobile-error-container');
+
+		var loginOrDivider = document.getElementById('loginOrDivider');
+		var loginSocialRow = document.getElementById('loginSocialRow');
+		var loginFooterStack = document.getElementById('loginFooterStack');
+
+		var signinView = document.getElementById('signinView');
+		var otpView = document.getElementById('otpView');
+		var otpMaskedNumber = document.getElementById('otpMaskedNumber');
+		var changeNumberLink = document.getElementById('changeNumberLink');
+		var otpForm = document.getElementById('otpVerifyForm');
+		var otpInputs = Array.prototype.slice.call(document.querySelectorAll('.login-otp-box'));
+		var otpErrorContainer = document.getElementById('otp-error-container');
+		var resendTimerText = document.getElementById('resendTimerText');
+		var resendOtpBtn = document.getElementById('resendOtpBtn');
+
+		var currentMethod = 'email';
+		var resendInterval = null;
+
+		if (!methodTabs.length || !loginForm) {
+			return;
+		}
+
+		function showFieldError(container, message) {
+			if (!container) return;
+			container.innerHTML = message ? '<div class="register-field-error">' + message + '</div>' : '';
+		}
+
+		function setMethod(method) {
+			currentMethod = method;
+			loginMethodInput.value = method;
+
+			methodTabs.forEach(function(tab) {
+				var isActive = tab.getAttribute('data-method') === method;
+				tab.classList.toggle('is-active', isActive);
+				tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+			});
+
+			if (method === 'mobile') {
+				emailFields.style.display = 'none';
+				mobileFields.style.display = 'block';
+				loginOptionsRow.style.display = 'none';
+				submitBtn.textContent = 'Send OTP';
+				emailInput.required = false;
+				passwordInput.required = false;
+				mobileInput.required = true;
+
+				// OTP-based sign-in is a standalone flow — hide social login / signup / legal footer.
+				loginOrDivider.style.display = 'none';
+				loginSocialRow.style.display = 'none';
+				loginFooterStack.style.display = 'none';
+			} else {
+				emailFields.style.display = 'block';
+				mobileFields.style.display = 'none';
+				loginOptionsRow.style.display = 'flex';
+				submitBtn.textContent = 'Sign in';
+				emailInput.required = true;
+				passwordInput.required = true;
+				mobileInput.required = false;
+				showFieldError(mobileErrorContainer, '');
+
+				loginOrDivider.style.display = 'flex';
+				loginSocialRow.style.display = 'grid';
+				loginFooterStack.style.display = 'flex';
+			}
+		}
+
+		methodTabs.forEach(function(tab) {
+			tab.addEventListener('click', function() {
+				setMethod(tab.getAttribute('data-method'));
+			});
+		});
+
+		function maskMobileForDisplay(digits) {
+			if (digits.length <= 4) return digits;
+			var first = digits.slice(0, 2);
+			var last = digits.slice(-2);
+			var masked = first + '•'.repeat(Math.max(digits.length - 4, 0)) + last;
+			return masked.length > 5 ? masked.slice(0, 5) + ' ' + masked.slice(5) : masked;
+		}
+
+		function resetOtpInputs() {
+			otpInputs.forEach(function(input) {
+				input.value = '';
+			});
+			showFieldError(otpErrorContainer, '');
+		}
+
+		function stopResendTimer() {
+			if (resendInterval) {
+				clearInterval(resendInterval);
+				resendInterval = null;
+			}
+		}
+
+		function formatTimer(seconds) {
+			var mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+			var ss = String(seconds % 60).padStart(2, '0');
+			return 'Resend OTP in ' + mm + ':' + ss;
+		}
+
+		function startResendTimer() {
+			var remaining = RESEND_SECONDS;
+			stopResendTimer();
+			resendOtpBtn.style.display = 'none';
+			resendTimerText.style.display = 'inline';
+			resendTimerText.textContent = formatTimer(remaining);
+
+			resendInterval = setInterval(function() {
+				remaining -= 1;
+				if (remaining <= 0) {
+					stopResendTimer();
+					resendTimerText.style.display = 'none';
+					resendOtpBtn.style.display = 'inline-flex';
+				} else {
+					resendTimerText.textContent = formatTimer(remaining);
+				}
+			}, 1000);
+		}
+
+		function goToOtpView() {
+			var digits = mobileInput.value.replace(/\D/g, '');
+			var countryCode = countryCodeSelect.value;
+			otpMaskedNumber.textContent = countryCode + ' ' + maskMobileForDisplay(digits);
+			signinView.style.display = 'none';
+			otpView.style.display = 'block';
+			resetOtpInputs();
+			startResendTimer();
+			otpInputs[0].focus();
+		}
+
+		function goBackToSignin() {
+			otpView.style.display = 'none';
+			signinView.style.display = 'block';
+			stopResendTimer();
+		}
+
+		loginForm.addEventListener('submit', function(e) {
+			if (currentMethod !== 'mobile') {
+				return; // email/password flow submits normally to the server
+			}
+
+			// Stop the jQuery Validate handler bound to #loginForm from also
+			// running, since this submission is handled entirely client-side for now.
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			var digits = mobileInput.value.replace(/\D/g, '');
+
+			if (digits.length !== 10) {
+				showFieldError(mobileErrorContainer, 'Please enter a valid 10-digit mobile number.');
+				return;
+			}
+
+			showFieldError(mobileErrorContainer, '');
+
+			// TODO: Replace with an actual "Send OTP" API call once the backend endpoint is ready.
+			goToOtpView();
+		});
+
+		changeNumberLink.addEventListener('click', function() {
+			goBackToSignin();
+		});
+
+		otpInputs.forEach(function(input, index) {
+			input.addEventListener('input', function() {
+				input.value = input.value.replace(/\D/g, '').slice(0, 1);
+				if (input.value && index < otpInputs.length - 1) {
+					otpInputs[index + 1].focus();
+				}
+			});
+
+			input.addEventListener('keydown', function(e) {
+				if (e.key === 'Backspace' && !input.value && index > 0) {
+					otpInputs[index - 1].focus();
+				}
+			});
+
+			input.addEventListener('paste', function(e) {
+				var pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+				if (!pasted) return;
+				e.preventDefault();
+				pasted.split('').slice(0, otpInputs.length - index).forEach(function(digit, offset) {
+					otpInputs[index + offset].value = digit;
+				});
+				var nextIndex = Math.min(index + pasted.length, otpInputs.length - 1);
+				otpInputs[nextIndex].focus();
+			});
+		});
+
+		resendOtpBtn.addEventListener('click', function() {
+			resetOtpInputs();
+			startResendTimer();
+			otpInputs[0].focus();
+			// TODO: Replace with an actual "Resend OTP" API call once the backend endpoint is ready.
+		});
+
+		otpForm.addEventListener('submit', function(e) {
+			e.preventDefault();
+			var otp = otpInputs.map(function(input) {
+				return input.value;
+			}).join('');
+
+			if (otp.length !== 6) {
+				showFieldError(otpErrorContainer, 'Please enter the 6-digit OTP.');
+				return;
+			}
+
+			showFieldError(otpErrorContainer, '');
+
+			// TODO: Replace with an actual "Verify OTP" API call once the backend endpoint is ready.
+		});
+
+		setMethod('email');
+	})();
 </script>
 <script type="text/javascript">
 	function checkIEbrowser() {
