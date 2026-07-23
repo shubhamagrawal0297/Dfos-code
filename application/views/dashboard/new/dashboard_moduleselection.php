@@ -43,6 +43,84 @@ $this->load->view("layout/header");
     .btn.preview:hover {
         background-color: #F8FAFC !important;
     }
+
+    /* @Nilesh@22072026 - DFOS home banner full-width background + heading overlay */
+    .dfos-home-banner-wrap {
+        position: relative;
+        width: 100%;
+        display: block;
+        overflow: hidden;
+        border-radius: 12px;
+        min-height: 100px;
+        height: clamp(88px, 8vw, 140px);
+        box-shadow: 0 4px 14px rgba(30, 77, 183, 0.18);
+        background-color: #1E4DB7;
+        background-image: url('<?= site_url(); ?>assets/image_used/dashboard/dfos-home-banner-full.png?v=5');
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        background-position: center center;
+    }
+    .dfos-home-banner-wrap .homeBannerText {
+        position: absolute;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        margin: 0;
+        pointer-events: none;
+        max-width: calc(100% - 48px);
+        font-family: 'Montserrat', 'Roboto', sans-serif;
+    }
+    .dfos-home-banner-wrap .homeTitle {
+        position: static;
+        left: auto;
+        top: auto;
+        transform: none;
+        margin: 0 !important;
+        font-family: 'Montserrat', 'Roboto', sans-serif !important;
+        font-size: 22px;
+        line-height: 1.25;
+        color: #FFFFFF;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        text-shadow: none;
+        white-space: nowrap;
+    }
+    .dfos-home-banner-wrap .homeSubtitle {
+        margin: 6px 0 0 !important;
+        font-family: 'Montserrat', 'Roboto', sans-serif !important;
+        font-size: 13px;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.88);
+        font-weight: 400;
+        letter-spacing: 0;
+        text-shadow: none;
+        white-space: nowrap;
+    }
+    .dfos-home-banner {
+        display: none;
+    }
+    @media (max-width: 640px) {
+        .dfos-home-banner-wrap {
+            min-height: 80px;
+            height: 80px;
+        }
+        .dfos-home-banner-wrap .homeBannerText {
+            left: 14px;
+            max-width: calc(100% - 28px);
+        }
+        .dfos-home-banner-wrap .homeTitle {
+            font-size: 15px;
+            font-weight: 600;
+            white-space: normal;
+        }
+        .dfos-home-banner-wrap .homeSubtitle {
+            font-size: 11px;
+            font-weight: 400;
+            white-space: normal;
+            max-width: 95%;
+        }
+    }
 </style>
 <div class="m-content" style="padding: 0px 20px 20px 20px;">
     <div class="row">
@@ -61,9 +139,14 @@ $this->load->view("layout/header");
             ));
             //end
             ?>
-            <div class="py-[7px] lg:py-[15px]">
-                <p class="homeTitle">Digital Factory Operating System</p>
-                <img src="<?= site_url()?>/assets/css/images/Frame1618873437.svg" alt="" class="w-full" />
+            <div class="py-[7px] lg:py-[15px] w-full">
+                <div class="dfos-home-banner-wrap">
+                    <!-- @Nilesh@22072026 - heading + subtitle over full-width background image -->
+                    <div class="homeBannerText">
+                        <p class="homeTitle">Digital Factory Operating System</p>
+                        <p class="homeSubtitle">Real-time visibility. Smarter decisions. Better outcomes.</p>
+                    </div>
+                </div>
             </div>
             <!-- Factory Insights -->
             <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[5px] py-[7px] lg:py-[15px]">
