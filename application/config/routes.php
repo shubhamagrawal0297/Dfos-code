@@ -3877,6 +3877,8 @@ $route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/F
 //@bhavesh@18092025 - Data & Bot External API
 $route['admin/data_api_builder'] = "admin/DataApiController/dataAPI";
 $route['admin/data_api/store'] = "admin/DataApiController/DataAPIStore";
+$route['admin/data_api/test'] = "admin/DataApiController/testDataAPI";
+$route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields";
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";

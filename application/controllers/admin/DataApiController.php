@@ -2960,4 +2960,562 @@ PHP;
         $this->load->view("module/module_new/query_bilder/".$allowed_files[$filename]);
     }
     // @Nilesh@end
+
+    private function _canAccessDataApiTest()
+    {
+        if ($this->user_role == 2) {
+            return true;
+        }
+
+        $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_data_api)
+            && $specialAccess->can_access_data_api == 1;
+    }
+
+    private function _getApiRecordForTest($apiName, $requestType = null)
+    {
+        if ($apiName === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $apiName)) {
+            return null;
+        }
+
+        $apiRecord = $this->Sitefunction->fetchDataSingleRow(
+            'dataApi',
+            [
+                'name' => $apiName,
+            ]
+        );
+
+        if (!$apiRecord || !empty($apiRecord->deleted_at)) {
+            return null;
+        }
+
+        if ($requestType !== null && $apiRecord->method !== $requestType) {
+            return null;
+        }
+
+        if (!empty($apiRecord->company_id) && (int) $apiRecord->company_id !== (int) $this->company_id) {
+            return null;
+        }
+
+        return $apiRecord;
+    }
+
+    private function _extractApiTestConfig($filePath, $apiRecord)
+    {
+        $content = file_get_contents($filePath);
+        $variables = [];
+        $formDataJson = $this->extractUserFormCode($content);
+
+        if ($formDataJson !== '') {
+            $decoded = json_decode($formDataJson, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $obj) {
+                    if (!is_array($obj)) {
+                        continue;
+                    }
+
+                    foreach ($obj as $key => $fieldId) {
+                        if ($key === '' || $fieldId === '' || $fieldId === null) {
+                            continue;
+                        }
+
+                        $variables[] = [
+                            'key' => (string) $key,
+                            'field_id' => (string) $fieldId,
+                            'type' => $this->_getVariableTypeFromKey((string) $key),
+                        ];
+                    }
+                }
+            }
+        }
+
+        preg_match_all('/\$infra_([a-zA-Z0-9_]+)/', $content, $infraMatches);
+        $infraFields = array_values(array_unique($infraMatches[1] ?? []));
+
+        $arguments = [];
+        $parameters = json_decode($apiRecord->parameters ?? '[]', true);
+        if (is_array($parameters)) {
+            foreach ($parameters as $paramKey) {
+                $paramKey = trim((string) $paramKey);
+                if ($paramKey !== '') {
+                    $arguments[] = $paramKey;
+                }
+            }
+        }
+
+        return [
+            'variables' => $variables,
+            'infra_fields' => $infraFields,
+            'arguments' => $arguments,
+        ];
+    }
+
+    private function _getVariableTypeFromKey($key)
+    {
+        if (strpos($key, 'option_question_id') === 0) {
+            return 'option_question';
+        }
+
+        if (strpos($key, 'sum') === 0) {
+            return 'sum';
+        }
+
+        return 'field';
+    }
+
+    private function _collectSimpleTestValues()
+    {
+        $values = [
+            'variables' => [],
+            'arguments' => [],
+            'infra' => [],
+        ];
+        $postData = $this->input->post();
+
+        if (!is_array($postData)) {
+            return $values;
+        }
+
+        foreach ($postData as $key => $value) {
+            if (strpos($key, 'test_var_') === 0) {
+                $values['variables'][substr($key, 9)] = $value;
+            } elseif (strpos($key, 'test_infra_') === 0) {
+                $values['infra'][substr($key, 11)] = $value;
+            } elseif (strpos($key, 'test_arg_') === 0) {
+                $values['arguments'][substr($key, 9)] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    private function _applyTestArguments(array $argumentKeys, array $argValues, $requestType)
+    {
+        foreach ($argumentKeys as $paramKey) {
+            if (!isset($argValues[$paramKey]) || $argValues[$paramKey] === '') {
+                continue;
+            }
+
+            if ($requestType === 'GET') {
+                $_GET[$paramKey] = $argValues[$paramKey];
+            } else {
+                $_POST[$paramKey] = $argValues[$paramKey];
+            }
+        }
+    }
+
+    private function _getMinimalValidationFormAnswerJson()
+    {
+        return json_encode([
+            [
+                'question_array' => [[]],
+            ],
+        ]);
+    }
+
+    private function _buildValidationFormAnswerJson(array $mapping, array $values)
+    {
+        $questions = [];
+        $optionQuestions = [];
+
+        foreach ($mapping as $item) {
+            $key = $item['key'];
+            if (!array_key_exists($key, $values) || $values[$key] === '') {
+                continue;
+            }
+
+            $answerValue = $values[$key];
+
+            if ($item['type'] === 'option_question') {
+                $optionQuestions[] = [
+                    'opt_question_id' => (string) $item['field_id'],
+                    'fvf_main_op_quest_answer' => $answerValue,
+                ];
+                continue;
+            }
+
+            $questions[] = [
+                'fvf_main_field_id' => (string) $item['field_id'],
+                'answer' => $answerValue,
+                'question_repeat_id' => 0,
+            ];
+        }
+
+        if (!empty($optionQuestions)) {
+            $questions[] = [
+                'fvf_main_field_id' => '0',
+                'answer' => '',
+                'question_repeat_id' => 0,
+                'option_question_answer' => $optionQuestions,
+            ];
+        }
+
+        if (empty($questions)) {
+            return null;
+        }
+
+        return json_encode([
+            [
+                'question_array' => [$questions],
+            ],
+        ]);
+    }
+
+    private function _buildDrilldownPayload(array $mapping, array $values)
+    {
+        $sectionKey = 'test_section';
+        $items = [];
+
+        foreach ($mapping as $item) {
+            $key = $item['key'];
+            if (!array_key_exists($key, $values) || $values[$key] === '') {
+                continue;
+            }
+
+            $items[] = [
+                'question_id' => (string) $item['field_id'],
+                'answer' => $values[$key],
+                'question_type' => 'dropdown',
+                'option_id' => '',
+                'option_value' => '',
+            ];
+        }
+
+        if (empty($items)) {
+            return null;
+        }
+
+        return [
+            'selected_values' => json_encode([
+                $sectionKey => $items,
+            ]),
+            'current_section_key' => $sectionKey,
+        ];
+    }
+
+    private function _buildInfraDataJson(array $infraFields, array $values)
+    {
+        $data = [];
+
+        foreach ($infraFields as $fieldKey) {
+            if (array_key_exists($fieldKey, $values) && $values[$fieldKey] !== '') {
+                $data[$fieldKey] = $values[$fieldKey];
+            }
+        }
+
+        return empty($data) ? '' : json_encode($data);
+    }
+
+    public function getApiTestFields()
+    {
+        header('Content-Type: application/json');
+
+        if (!$this->_canAccessDataApiTest()) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Access Forbidden',
+            ]);
+            return;
+        }
+
+        $this->UrlAccessModel->canAcessSettings($this->user_role);
+
+        $apiName = trim((string) $this->input->post('api_name'));
+        $requestType = strtoupper(trim((string) $this->input->post('request_type')));
+        $apiRecord = $this->_getApiRecordForTest($apiName, $requestType);
+
+        if (!$apiRecord) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'API not found or access denied.',
+            ]);
+            return;
+        }
+
+        if (!in_array($requestType, ['GET', 'VALIDATION', 'POST'], true)) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Testing is only supported for GET, Validation, and DrillDown APIs.',
+            ]);
+            return;
+        }
+
+        $filePath = FCPATH . 'uploads/apis/' . $apiName . '.php';
+        if (!file_exists($filePath)) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'API file not found. Please save the API again.',
+            ]);
+            return;
+        }
+
+        $config = $this->_extractApiTestConfig($filePath, $apiRecord);
+
+        echo json_encode([
+            'status' => 'success',
+            'variables' => $config['variables'],
+            'infra_fields' => $config['infra_fields'],
+            'arguments' => $config['arguments'],
+            'has_simple_fields' => !empty($config['variables']) || !empty($config['arguments']) || !empty($config['infra_fields']),
+        ]);
+    }
+
+    public function testDataAPI()
+    {
+        if (!$this->_canAccessDataApiTest()) {
+            $this->_sendTestApiResponse([
+                'status' => 'error',
+                'http_code' => 403,
+                'message' => 'Access Forbidden',
+                'body' => null,
+            ], 403);
+            return;
+        }
+
+        $this->UrlAccessModel->canAcessSettings($this->user_role);
+
+        header('Content-Type: application/json');
+
+        $apiName = trim((string) $this->input->post('api_name'));
+        $requestType = strtoupper(trim((string) $this->input->post('request_type')));
+        $useAdvancedJson = $this->input->post('use_advanced_json') === '1';
+
+        if (!in_array($requestType, ['GET', 'VALIDATION', 'POST'], true)) {
+            $this->_sendTestApiResponse([
+                'status' => 'error',
+                'http_code' => 400,
+                'message' => 'Testing is only supported for GET, Validation, and DrillDown APIs.',
+                'body' => null,
+            ], 400);
+            return;
+        }
+
+        $apiRecord = $this->_getApiRecordForTest($apiName, $requestType);
+        if (!$apiRecord) {
+            $this->_sendTestApiResponse([
+                'status' => 'error',
+                'http_code' => 404,
+                'message' => 'API not found or access denied.',
+                'body' => null,
+            ], 404);
+            return;
+        }
+
+        $filePath = FCPATH . 'uploads/apis/' . $apiName . '.php';
+        if (!file_exists($filePath)) {
+            $this->_sendTestApiResponse([
+                'status' => 'error',
+                'http_code' => 404,
+                'message' => 'API file not found. Please save the API again.',
+                'body' => null,
+            ], 404);
+            return;
+        }
+
+        $testConfig = $this->_extractApiTestConfig($filePath, $apiRecord);
+        $originalGet = $_GET;
+        $originalPost = $_POST;
+        $originalRequestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+        $_GET = [];
+        $_POST = [];
+
+        if ($requestType === 'GET') {
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+
+            if ($useAdvancedJson) {
+                $testValues = $this->_collectSimpleTestValues();
+                $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
+
+                $infraData = trim((string) $this->input->post('infra_data'));
+                if ($infraData !== '') {
+                    $_GET['infra_data'] = $infraData;
+                }
+            } else {
+                $testValues = $this->_collectSimpleTestValues();
+                $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
+
+                $infraData = $this->_buildInfraDataJson($testConfig['infra_fields'], $testValues['infra']);
+                if ($infraData !== '') {
+                    $_GET['infra_data'] = $infraData;
+                }
+            }
+        } else {
+            $_SERVER['REQUEST_METHOD'] = 'POST';
+
+            if ($useAdvancedJson) {
+                $testValues = $this->_collectSimpleTestValues();
+                $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
+
+                if ($requestType === 'VALIDATION') {
+                    $formAnswerJson = $this->input->post('form_answer_json');
+                    if (empty($formAnswerJson)) {
+                        $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+                        $this->_sendTestApiResponse([
+                            'status' => 'error',
+                            'http_code' => 400,
+                            'message' => 'form_answer_json is required for Validation APIs.',
+                            'body' => null,
+                        ], 400);
+                        return;
+                    }
+                    $_POST['form_answer_json'] = $formAnswerJson;
+                }
+
+                if ($requestType === 'POST') {
+                    $selectedValues = $this->input->post('selected_values');
+                    $currentSectionKey = $this->input->post('current_section_key');
+
+                    if (empty($selectedValues) || $currentSectionKey === null || $currentSectionKey === '') {
+                        $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+                        $this->_sendTestApiResponse([
+                            'status' => 'error',
+                            'http_code' => 400,
+                            'message' => 'selected_values and current_section_key are required for DrillDown APIs.',
+                            'body' => null,
+                        ], 400);
+                        return;
+                    }
+
+                    $_POST['selected_values'] = $selectedValues;
+                    $_POST['current_section_key'] = $currentSectionKey;
+                }
+
+                $infraData = trim((string) $this->input->post('infra_data'));
+                if ($infraData !== '') {
+                    $_POST['infra_data'] = $infraData;
+                }
+            } else {
+                $testValues = $this->_collectSimpleTestValues();
+                $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
+
+                if ($requestType === 'VALIDATION') {
+                    $formAnswerJson = $this->_buildValidationFormAnswerJson($testConfig['variables'], $testValues['variables']);
+                    if ($formAnswerJson === null && !empty($testConfig['variables'])) {
+                        $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+                        $this->_sendTestApiResponse([
+                            'status' => 'error',
+                            'http_code' => 400,
+                            'message' => 'Please enter at least one test value for the API variables.',
+                            'body' => null,
+                        ], 400);
+                        return;
+                    }
+
+                    $_POST['form_answer_json'] = $formAnswerJson ?? $this->_getMinimalValidationFormAnswerJson();
+                }
+
+                if ($requestType === 'POST') {
+                    $drilldownPayload = $this->_buildDrilldownPayload($testConfig['variables'], $testValues['variables']);
+                    if ($drilldownPayload === null && !empty($testConfig['variables'])) {
+                        $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+                        $this->_sendTestApiResponse([
+                            'status' => 'error',
+                            'http_code' => 400,
+                            'message' => 'Please enter at least one test value for the API variables.',
+                            'body' => null,
+                        ], 400);
+                        return;
+                    }
+
+                    if ($drilldownPayload !== null) {
+                        $_POST['selected_values'] = $drilldownPayload['selected_values'];
+                        $_POST['current_section_key'] = $drilldownPayload['current_section_key'];
+                    }
+                }
+
+                $infraData = $this->_buildInfraDataJson($testConfig['infra_fields'], $testValues['infra']);
+                if ($infraData !== '') {
+                    $_POST['infra_data'] = $infraData;
+                }
+            }
+        }
+
+        $startTime = microtime(true);
+        $output = '';
+        $httpCode = 500;
+        $executionError = null;
+
+        try {
+            require_once $filePath;
+
+            $className = $apiName;
+            if (!class_exists($className) && class_exists(ucfirst($apiName))) {
+                $className = ucfirst($apiName);
+            }
+
+            if (!class_exists($className)) {
+                throw new Exception('API class not found in generated file.');
+            }
+
+            $apiInstance = new $className();
+            if (property_exists($apiInstance, 'ci')) {
+                $apiInstance->ci =& get_instance();
+            }
+
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+
+            ob_start();
+            $apiInstance->index($this->token, $this->user_id);
+            $output = ob_get_clean();
+            $httpCode = http_response_code() ?: 200;
+        } catch (Exception $e) {
+            if (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            $executionError = $e->getMessage();
+            $httpCode = 500;
+        } finally {
+            $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+        }
+
+        $executionTimeMs = round((microtime(true) - $startTime) * 1000);
+
+        if ($executionError !== null) {
+            $this->_sendTestApiResponse([
+                'status' => 'error',
+                'http_code' => $httpCode,
+                'message' => 'API execution failed: ' . $executionError,
+                'body' => null,
+                'execution_time_ms' => $executionTimeMs,
+            ], 200);
+            return;
+        }
+
+        $parsedBody = json_decode($output, true);
+        $body = (json_last_error() === JSON_ERROR_NONE) ? $parsedBody : $output;
+        $isSuccess = ($httpCode >= 200 && $httpCode < 300);
+
+        $message = $isSuccess ? 'API test completed successfully.' : 'API returned an error response.';
+        if (!$isSuccess && is_array($body) && !empty($body['message'])) {
+            $message = $body['message'];
+        } elseif (!$isSuccess && !is_array($body) && trim($output) !== '') {
+            $message = trim($output);
+        }
+
+        $this->_sendTestApiResponse([
+            'status' => $isSuccess ? 'success' : 'error',
+            'http_code' => $httpCode,
+            'message' => $message,
+            'body' => $body,
+            'execution_time_ms' => $executionTimeMs,
+        ], 200);
+    }
+
+    private function _restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod)
+    {
+        $_GET = $originalGet;
+        $_POST = $originalPost;
+        $_SERVER['REQUEST_METHOD'] = $originalRequestMethod;
+    }
+
+    private function _sendTestApiResponse($payload, $httpCode = 200)
+    {
+        http_response_code($httpCode);
+        header('Content-Type: application/json');
+        echo json_encode($payload);
+    }
 }
