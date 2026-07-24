@@ -2,6 +2,15 @@
 $array_logo = array("login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
 $login_logo = $logo_data['login_logo'];
+//@kiran@24072026#mobileOtpLogin - Field errors survive PRG redirect via flashdata
+$signup_field_errors = isset($signup_field_errors) && is_array($signup_field_errors) ? $signup_field_errors : [];
+$signupFieldError = function ($field) use ($signup_field_errors) {
+	$fromValidation = form_error($field);
+	if ($fromValidation) {
+		return $fromValidation;
+	}
+	return !empty($signup_field_errors[$field]) ? $signup_field_errors[$field] : '';
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -62,7 +71,7 @@ $login_logo = $logo_data['login_logo'];
 								placeholder="First name"
 								autocomplete="given-name"
 								required />
-							<div class="register-field-error"><?= form_error('firstname'); ?></div>
+							<div class="register-field-error"><?= $signupFieldError('firstname'); ?></div>
 						</div>
 
 						<div class="login-field-group">
@@ -76,7 +85,7 @@ $login_logo = $logo_data['login_logo'];
 								placeholder="Last name"
 								autocomplete="family-name"
 								required />
-							<div class="register-field-error"><?= form_error('lastname'); ?></div>
+							<div class="register-field-error"><?= $signupFieldError('lastname'); ?></div>
 						</div>
 					</div>
 
@@ -91,7 +100,7 @@ $login_logo = $logo_data['login_logo'];
 							autocomplete="email"
 							placeholder="Email"
 							required />
-						<div class="register-field-error"><?= form_error('email'); ?></div>
+						<div class="register-field-error"><?= $signupFieldError('email'); ?></div>
 					</div>
 
 					<div class="login-mobile-fields" id="signupMobileFields">
@@ -112,7 +121,7 @@ $login_logo = $logo_data['login_logo'];
 									maxlength="15"
 									required />
 							</div>
-							<div class="register-field-error"><?= form_error('country_code'); ?><?= form_error('mobile_number'); ?></div>
+							<div class="register-field-error"><?= $signupFieldError('country_code'); ?><?= $signupFieldError('mobile_number'); ?></div>
 						</div>
 					</div>
 
@@ -127,7 +136,7 @@ $login_logo = $logo_data['login_logo'];
 								autocomplete="new-password"
 								placeholder="Password"
 								required />
-							<div class="register-field-error"><?= form_error('password'); ?></div>
+							<div class="register-field-error"><?= $signupFieldError('password'); ?></div>
 						</div>
 
 						<div class="login-field-group">
@@ -140,7 +149,7 @@ $login_logo = $logo_data['login_logo'];
 								autocomplete="new-password"
 								placeholder="Confirm Password"
 								required />
-							<div class="register-field-error"><?= form_error('rpassword'); ?></div>
+							<div class="register-field-error"><?= $signupFieldError('rpassword'); ?></div>
 						</div>
 					</div>
 

@@ -9,6 +9,9 @@ if (! defined('BASEPATH')) exit('No direct script access allowed');
  *
  * Web signup screen. Form posts here and registers via POST /api/v1/signup
  * (same pattern as LoginController calling api/v1/login).
+ *
+ * Error handling uses Post-Redirect-Get so a browser reload does not re-POST
+ * (which would fail CSRF with "The action you have requested is not allowed.").
  */
 class SignUpWebController extends CI_Controller
 {
@@ -28,8 +31,19 @@ class SignUpWebController extends CI_Controller
             return;
         }
 
+        // Restore posted values after PRG redirect so set_value() still works.
+        $signupForm = $this->session->flashdata('signup_form');
+        if (is_array($signupForm)) {
+            foreach ($signupForm as $key => $value) {
+                $_POST[$key] = $value;
+            }
+        }
+
         $token = generate_csrf_token('custom_csrf_token_login_controller');
-        $this->load->view('login/register', ['csrf' => $token]);
+        $this->load->view('login/register', [
+            'csrf'                => $token,
+            'signup_field_errors' => $this->session->flashdata('signup_field_errors') ?: [],
+        ]);
     }
 
     //@kiran@24072026#mobileOtpLogin - Validate form then call api/v1/signup
@@ -51,14 +65,13 @@ class SignUpWebController extends CI_Controller
         $this->form_validation->set_rules('rpassword', 'Confirm Password', 'required|trim|matches[password]');
 
         if ($this->form_validation->run() === FALSE) {
-            $this->reloadSignupForm();
+            $this->reloadSignupForm(null, true);
             return;
         }
 
         $password = trim($this->input->post('password'));
         $passwordValidation = validate_password($password);
         if ($passwordValidation !== true) {
-            //@kiran@24072026#mobileOtpLogin - Reload form (no redirect) so firstname/email/etc. stay filled
             $this->reloadSignupForm($passwordValidation);
             return;
         }
@@ -107,16 +120,35 @@ class SignUpWebController extends CI_Controller
     }
 
     /**
-     * Re-render signup with the same POST values (via set_value) instead of redirecting,
-     * so fields are not cleared when validation/API errors occur.
+     * Flash submitted values + error, then redirect to GET /user/signup (PRG).
+     * Prevents CSRF failure on browser reload of a POST response.
      */
-    private function reloadSignupForm($errorMessage = null)
+    private function reloadSignupForm($errorMessage = null, $captureFieldErrors = false)
     {
+        $this->session->set_flashdata('signup_form', [
+            'firstname'     => $this->input->post('firstname'),
+            'lastname'      => $this->input->post('lastname'),
+            'email'         => $this->input->post('email'),
+            'country_code'  => $this->input->post('country_code'),
+            'mobile_number' => $this->input->post('mobile_number'),
+        ]);
+
+        if ($captureFieldErrors) {
+            $this->session->set_flashdata('signup_field_errors', [
+                'firstname'     => form_error('firstname', '', ''),
+                'lastname'      => form_error('lastname', '', ''),
+                'email'         => form_error('email', '', ''),
+                'country_code'  => form_error('country_code', '', ''),
+                'mobile_number' => form_error('mobile_number', '', ''),
+                'password'      => form_error('password', '', ''),
+                'rpassword'     => form_error('rpassword', '', ''),
+            ]);
+        }
+
         if ($errorMessage) {
             $this->session->set_flashdata('error', $errorMessage);
         }
 
-        $token = generate_csrf_token('custom_csrf_token_login_controller');
-        $this->load->view('login/register', ['csrf' => $token]);
+        redirect('user/signup');
     }
 }
