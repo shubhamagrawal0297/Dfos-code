@@ -13,6 +13,7 @@ require APPPATH . '/libraries/REST_Controller.php';
  * the web login screen (application/views/login/login.php).
  *
  * Routes (see application/config/routes.php):
+ *   GET  /api/v1/auth/otp/country-codes
  *   POST /api/v1/auth/otp/send
  *   POST /api/v1/auth/otp/verify
  *   POST /api/v1/auth/otp/resend
@@ -27,6 +28,18 @@ class OtpAuthController extends REST_Controller
     {
         parent::__construct();
         $this->load->model('OtpServiceModel');
+    }
+
+    //@kiran@24072026#mobileOtpLogin - Country code list for login/signup dropdowns
+    public function countryCodes_get()
+    {
+        try {
+            $result = $this->OtpServiceModel->getCountryCodes();
+            $this->response($result['body'], $result['http_code']);
+        } catch (Throwable $e) {
+            log_message('error', 'OTP Country Codes API Error: ' . $e->getMessage());
+            $this->response(['status' => 'error', 'message' => 'Something went wrong. Please try again later.'], 500);
+        }
     }
 
     public function send_post()

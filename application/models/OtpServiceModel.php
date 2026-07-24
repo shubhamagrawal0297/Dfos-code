@@ -57,6 +57,40 @@ class OtpServiceModel extends CI_Model
     // ---------------------------------------------------------------------
 
     /**
+     * GET /api/v1/auth/otp/country-codes
+     * Shared list for login + signup country-code dropdowns (web/app).
+     */
+    public function getCountryCodes()
+    {
+        $labels = [
+            '+91'  => 'India',
+            '+1'   => 'USA / Canada',
+            '+44'  => 'United Kingdom',
+            '+61'  => 'Australia',
+            '+65'  => 'Singapore',
+            '+971' => 'UAE',
+        ];
+
+        $codes = [];
+        foreach (explode(',', self::OTP_ALLOWED_COUNTRY_CODES) as $code) {
+            $code = trim($code);
+            if ($code === '') {
+                continue;
+            }
+            $codes[] = [
+                'code' => $code,
+                'name' => $labels[$code] ?? $code,
+                'label' => $code,
+            ];
+        }
+
+        return $this->result(true, 200, 'Country codes fetched successfully.', [
+            'country_codes' => $codes,
+            'default'       => '+91',
+        ]);
+    }
+
+    /**
      * POST /api/v1/auth/otp/send
      */
     public function sendOtp(array $params)

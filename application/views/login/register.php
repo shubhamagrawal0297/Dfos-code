@@ -19,11 +19,17 @@ $login_logo = $logo_data['login_logo'];
 	<style>
 		<?php $this->load->view('login/partials/login_shared_styles'); ?>
 		<?php $this->load->view('login/partials/login_form_styles'); ?>
+		<?php $this->load->view('login/partials/login_mobile_otp_styles'); ?>
 
 		@media (min-width: 1025px) {
 			.login-form-panel .login-form-inner {
 				max-width: 460px;
 			}
+		}
+
+		/* Signup always shows the mobile row (not toggled like login). */
+		.login-page-body .login-mobile-fields {
+			display: block;
 		}
 	</style>
 </head>
@@ -40,22 +46,9 @@ $login_logo = $logo_data['login_logo'];
 				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/user/register" method="post" id="registerForm" novalidate>
+				<form class="m-login__form m-form" action="<?= site_url('admin/user/register'); ?>" method="post" id="registerForm" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
 					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<div class="login-field-group">
-						<label class="login-field-label" for="company_name">Company Name</label>
-						<input
-							type="text"
-							name="company_name"
-							id="company_name"
-							value="<?= set_value('company_name'); ?>"
-							class="login-field-input"
-							placeholder="Company Name"
-							autocomplete="organization"
-							required />
-						<div class="register-field-error"><?= form_error('company_name'); ?></div>
-					</div>
 
 					<div class="login-two-col">
 						<div class="login-field-group">
@@ -101,6 +94,28 @@ $login_logo = $logo_data['login_logo'];
 						<div class="register-field-error"><?= form_error('email'); ?></div>
 					</div>
 
+					<div class="login-mobile-fields" id="signupMobileFields">
+						<div class="login-field-group">
+							<label class="login-field-label" for="signup-mobile-number">Mobile number</label>
+							<div class="login-mobile-input-row">
+								<select class="login-country-code-select" id="signup-country-code" name="country_code" aria-label="Country code" required>
+									<option value="+91" <?= set_select('country_code', '+91', true); ?>>+91</option>
+								</select>
+								<input
+									type="tel"
+									name="mobile_number"
+									id="signup-mobile-number"
+									value="<?= set_value('mobile_number'); ?>"
+									placeholder="10-digit mobile number"
+									inputmode="numeric"
+									autocomplete="tel-national"
+									maxlength="15"
+									required />
+							</div>
+							<div class="register-field-error"><?= form_error('country_code'); ?><?= form_error('mobile_number'); ?></div>
+						</div>
+					</div>
+
 					<div class="login-two-col">
 						<div class="login-field-group">
 							<label class="login-field-label" for="password">Password</label>
@@ -110,7 +125,8 @@ $login_logo = $logo_data['login_logo'];
 								id="password"
 								class="login-field-input"
 								autocomplete="new-password"
-								placeholder="Password" />
+								placeholder="Password"
+								required />
 							<div class="register-field-error"><?= form_error('password'); ?></div>
 						</div>
 
@@ -122,7 +138,8 @@ $login_logo = $logo_data['login_logo'];
 								id="rpassword"
 								class="login-field-input"
 								autocomplete="new-password"
-								placeholder="Confirm Password" />
+								placeholder="Confirm Password"
+								required />
 							<div class="register-field-error"><?= form_error('rpassword'); ?></div>
 						</div>
 					</div>
@@ -140,8 +157,8 @@ $login_logo = $logo_data['login_logo'];
 
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
-	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
-	<script src="<?= site_url(); ?>assets/js/validator/validation.js" type="text/javascript"></script>
+	<!-- //@kiran@24072026#mobileOtpLogin - Skip jquery.validate / validation.js on web signup.
+	     Email existence and other checks are handled by SignUpWebController + api/v1/signup. -->
 </body>
 <!-- end::Body -->
 
@@ -171,4 +188,67 @@ $login_logo = $logo_data['login_logo'];
 <script type="text/javascript">
 	$('.alert-success').delay(5000).fadeOut(500);
 	$('.alert-danger').delay(5000).fadeOut(500);
+
+	//@kiran@24072026#mobileOtpLogin - Load country codes from OtpAuthController API
+	(function () {
+		var selectEl = document.getElementById('signup-country-code');
+		var mobileInput = document.getElementById('signup-mobile-number');
+		if (!selectEl) {
+			return;
+		}
+
+		var selectedValue = <?= json_encode((string) set_value('country_code', '+91')); ?>;
+
+		function applyMaxLength(code) {
+			if (!mobileInput) {
+				return;
+			}
+			mobileInput.maxLength = (code === '+91') ? 10 : 15;
+			if (code === '+91') {
+				mobileInput.placeholder = '10-digit mobile number';
+			} else {
+				mobileInput.placeholder = 'Mobile number';
+			}
+		}
+
+		applyMaxLength(selectedValue || '+91');
+
+		selectEl.addEventListener('change', function () {
+			applyMaxLength(selectEl.value);
+		});
+
+		if (mobileInput) {
+			mobileInput.addEventListener('input', function () {
+				mobileInput.value = mobileInput.value.replace(/\D/g, '');
+			});
+		}
+
+		fetch(site_url + 'api/v1/auth/otp/country-codes', {
+			method: 'GET',
+			headers: { 'Accept': 'application/json' }
+		})
+			.then(function (res) { return res.json(); })
+			.then(function (payload) {
+				if (!payload || payload.status !== 'success' || !payload.data || !payload.data.country_codes) {
+					return;
+				}
+				var codes = payload.data.country_codes;
+				var defaultCode = payload.data.default || '+91';
+				var keep = selectedValue || defaultCode;
+				selectEl.innerHTML = '';
+				codes.forEach(function (item) {
+					var opt = document.createElement('option');
+					opt.value = item.code;
+					opt.textContent = item.label || item.code;
+					if (item.code === keep) {
+						opt.selected = true;
+					}
+					selectEl.appendChild(opt);
+				});
+				applyMaxLength(selectEl.value);
+			})
+			.catch(function () {
+				// Keep the fallback +91 option already rendered in the markup.
+			});
+	})();
 </script>

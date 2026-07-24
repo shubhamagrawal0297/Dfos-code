@@ -38,8 +38,12 @@ $route['admin'] = 'admin/login/UserLoginController/login';
 $route['admin/loginAction'] = 'admin/login/UserLoginController/loginAction';
 $route['forgot-password'] = 'admin/login/UserLoginController/forgotPassword';
 $route['admin/forgetPassword'] = 'admin/login/UserLoginController/forgetPassword';
-$route['user/signup'] = 'admin/login/UserLoginController/registerUser';
-$route['admin/user/register'] = 'admin/login/UserLoginController/registerUserStore';
+//Signup - existing routes (UserLoginController)
+// $route['user/signup'] = 'admin/login/UserLoginController/registerUser';
+// $route['admin/user/register'] = 'admin/login/UserLoginController/registerUserStore';
+//@kiran@24072026#mobileOtpLogin - Web signup via SignUpWebController -> api/v1/signup
+$route['user/signup'] = 'admin/login/SignUpWebController/index';
+$route['admin/user/register'] = 'admin/login/SignUpWebController/store';
 
 $route['user/resetpassword'] = 'admin/login/UserLoginController/resetpassword';
 $route['admin/resetpassword_action'] = 'admin/login/UserLoginController/resetpassword_action';
@@ -4079,6 +4083,7 @@ $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorM
 //end@mitesh@11072026#PQCS_Vendor_Material_Management
 
 //@kiran@23072026#mobileOtpLogin - "Login with mobile number" OTP API (Android/iOS/Web)
+$route['api/v1/auth/otp/country-codes'] = "api/v1/auth/OtpAuthController/countryCodes";
 $route['api/v1/auth/otp/send'] = "api/v1/auth/OtpAuthController/send";
 $route['api/v1/auth/otp/verify'] = "api/v1/auth/OtpAuthController/verify";
 $route['api/v1/auth/otp/resend'] = "api/v1/auth/OtpAuthController/resend";
