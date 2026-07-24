@@ -75,17 +75,11 @@ Class ThingsConnectReportModel extends CI_Model
         // echo "<pre>";print_r($arg);exit;
         $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 end) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,ROUND(SUM(p.downtime) - SUM(p.npa)) AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name");
         $this->db->from($arg['tablename']." AS p");
-        // $this->db->where("p.shift_date", $arg['fromdate']);
 
         $this->db->where("(p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
 
-        // $this->db->having("available_minutes > ",0);
-        // $this->db->where("p.machine_id",explode(",",$arg['resource_id']));
-        // print_r(implode(",", $arg['resource_id']));
         $resource_ids = implode(",", $arg['resource_id']);
         $this->db->where('(p.machine_id IN('.$resource_ids.'))');  // This is the WHERE clause
-
-        // $this->db->where_in('p.machine_id', $arg['resource_id']);  // This is the WHERE clause
 
         $this->db->having("(hour_minutes > 0)");
 
