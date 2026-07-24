@@ -4052,6 +4052,7 @@ $route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaForm
 // @Nilesh@28052026##machine Production data API
 $route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProductionData';
 // end
+
 // @Nilesh@01062026## - question date type option update
 $route['admin/formviaform/option/question/date-option/update'] = "admin/form_via_form/FormViaFormMainQuestionOptionController/updateDateOption";
 // @Nilesh@02062026##-service ticket get api for bot
@@ -4083,4 +4084,11 @@ $route['api/v1/auth/otp/verify'] = "api/v1/auth/OtpAuthController/verify";
 $route['api/v1/auth/otp/resend'] = "api/v1/auth/OtpAuthController/resend";
 //@end
 
+//@bhavesh@23072026 - Amber API's
+// Amber external partner APIs (isolated auth/config)
+$route['api/v4/amber/authenticate'] = 'api/v4/AmberDataApiController/authenticate';
+$route['api/v4/amber/master-data'] = 'api/v4/AmberDataApiController/masterData';
+$route['api/v4/amber/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData';
+$route['api/v4/amber/machine/history-data'] = 'api/v4/AmberDataApiController/historyData';
+//@end@bhavesh@23072026 - Amber API's
 ?>
