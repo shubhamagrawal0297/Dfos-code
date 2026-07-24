@@ -263,7 +263,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $argsn = (object) array(
                 "form_id" => $fvf_main_form_id,
                 "section_id" => $forceFlatSubSectionAudit ? null : $fvf_section_id,
-                "parent_section_id" => $forceFlatSubSectionAudit ? (int) $fvf_section_id : null,
+                "parent_section_id" => $forceFlatSubSectionAudit ? (string) $fvf_section_id : "",
                 "isDraftClone" => $isDraftClone,
                 "audit_id" => $fvf_main_audit_id,
                 "fvf_main_field_id" => $fvf_main_field_id_repeatqn
@@ -401,10 +401,11 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             //@mitesh@07072026#sub_sectionCloneStrip - Expose parent_section_name when section is a sub-section; fvf_section_name unchanged for submit/repeat/hidden fields
                 //@mitesh@08072026#sub_sectionTitleParent - parent_section_name always filled for subsections (used by web top title + clone/closure strip)
-                $section->parent_section_id = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+                //@mitesh@22072026#parentSectionIdString - Return parent_section_id as string; blank when main section (was int/0)
+                $section->parent_section_id = !empty($section->parent_section_id) ? (string) $section->parent_section_id : '';
                 $section->parent_section_name = '';
-                if ($section->parent_section_id > 0) {
-                    $section->parent_section_name = $parentSectionNameMap[$section->parent_section_id] ?? '';
+                if ($section->parent_section_id !== '' && (int) $section->parent_section_id > 0) {
+                    $section->parent_section_name = $parentSectionNameMap[(int) $section->parent_section_id] ?? '';
                 }
                 //end@mitesh@07072026#sub_sectionCloneStrip
 
@@ -1306,7 +1307,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'fvf_main_form_id' => $fvf_main_form_id,
                 "enable_conditional_sections" => $formData->enable_conditional_sections,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
-                "parent_section_id" => $parent_section_id ? (int) $parent_section_id : null,
+                "parent_section_id" => $parent_section_id ? (string) $parent_section_id : "",
             );
             $sections = $this->getApiSections($arg);
 
@@ -1438,6 +1439,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $section->has_sub_section = !empty($section->has_sub_section_count) && (int) $section->has_sub_section_count > 0 ? 1 : 0;
                 //unset($section->has_sub_section_count);
                 $section->is_sub_section = !empty($section->is_sub_section) ? 1 : 0;
+                //@mitesh@22072026#parentSectionIdString - Normalize parent_section_id to string/blank in section list API response (DB may return int/null)
+                $section->parent_section_id = !empty($section->parent_section_id) ? (string) $section->parent_section_id : '';
 
                 $data[] = $section;
             endforeach;
@@ -1465,7 +1468,7 @@ class FormQuestionNewControllerApi extends REST_Controller
     function getApiSections($arg)
     {
         $fvf_main_form_id = $arg['fvf_main_form_id'];
-        $parent_section_id = !empty($arg['parent_section_id']) ? (int) $arg['parent_section_id'] : null;
+        $parent_section_id = !empty($arg['parent_section_id']) ? (string) $arg['parent_section_id'] : "";
 
         $this->db->select('fmms.*');
         //@mitesh@06072026#sub_section - Subquery alias has_sub_section_count; mapped to has_sub_section (0/1) in sectionListApi response loop
