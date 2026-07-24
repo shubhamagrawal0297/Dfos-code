@@ -85,28 +85,17 @@ $login_logo = $logo_data['login_logo'];
 			text-align: center;
 		}
 
+		.login-flash-wrap .sf-flash-banner,
+		#responseDiv.sf-flash-banner {
+			margin: 0 0 1.25rem;
+		}
+
 		#responseDiv {
-			margin-top: 15px;
-			padding: 5px;
-			text-align: center;
-			font-size: 16px;
 			display: none;
 		}
 
-		#responseDiv.alert-danger {
-			color: #dc2626;
-			background: #fef2f2;
-			border: 1px solid #fecaca;
-			border-radius: var(--login-radius);
-			padding: 0.75rem 1rem;
-		}
-
-		#responseDiv.alert-success {
-			color: #16a34a;
-			background: #f0fdf4;
-			border: 1px solid #bbf7d0;
-			border-radius: var(--login-radius);
-			padding: 0.75rem 1rem;
+		.otp-input-container {
+			margin-top: 0.25rem;
 		}
 	</style>
 </head>
@@ -123,9 +112,8 @@ $login_logo = $logo_data['login_logo'];
 
 				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
+					<div id="responseDiv" style="display: none;"></div>
 				</div>
-
-				<div id="responseDiv" style="margin-top: 15px; padding: 5px; text-align: center; font-size: 16px; display: none;"></div>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="otp-form" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -249,6 +237,30 @@ $login_logo = $logo_data['login_logo'];
 			return otp;
 		}
 
+		function showOtpBanner(type, message) {
+			var isSuccess = type === 'success';
+			var typeClass = isSuccess ? 'sf-flash-banner--success alert-success' : 'sf-flash-banner--error alert-danger';
+			var iconSvg = isSuccess
+				? '<path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+				: '<path d="M8 5.5V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11" r="0.75" fill="currentColor"/><path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
+
+			var $banner = $('#responseDiv');
+			$banner
+				.attr('class', 'sf-flash-banner ' + typeClass)
+				.attr('role', 'alert')
+				.html(
+					'<div class="sf-flash-banner__body">' +
+						'<span class="sf-flash-banner__icon" aria-hidden="true">' +
+							'<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' + iconSvg + '</svg>' +
+						'</span>' +
+						'<p class="sf-flash-banner__message"></p>' +
+					'</div>' +
+					'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
+				);
+			$banner.find('.sf-flash-banner__message').text(message);
+			$banner.css({ display: 'flex', opacity: '', transform: '' }).show();
+		}
+
 		// Submit OTP on form submit
 		document.getElementById('otp-form').addEventListener('submit', function(e) {
 			e.preventDefault(); // Prevent default form submission
@@ -282,9 +294,7 @@ $login_logo = $logo_data['login_logo'];
 				success: function(response) {
 
 					if (response.status == 'error') {
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+						showOtpBanner('error', response.message);
 						$('.otp-input-container .otp').val('');
 					} else { //console.log('Response:', response.redirect_url);
 						//window.location.href = '<?= site_url(); ?>admin/dashboard'; // Redirect on success
@@ -293,9 +303,7 @@ $login_logo = $logo_data['login_logo'];
 				},
 				error: function(xhr, status, error) {
 					//console.log('AJAX Error:', status, error);
-					$("#responseDiv").show();
-					$("#responseDiv").html("An error occurred while verifying the OTP. Please try again.");
-					$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+					showOtpBanner('error', "An error occurred while verifying the OTP. Please try again.");
 					$('.otp-input-container .otp').val('');
 				}
 			});
@@ -322,21 +330,15 @@ $login_logo = $logo_data['login_logo'];
 
 					if (response.status === 'error') {
 						//alert(response.message); // Show error message
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+						showOtpBanner('error', response.message);
 					} else {
 						$(".otp-input-container .otp").val(""); //@mitesh@29102024
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-danger').addClass('alert-success');
+						showOtpBanner('success', response.message);
 						//alert(response.message); // Show success message
 					}
 				},
 				error: function(xhr, status, error) {
-					$("#responseDiv").show();
-					$("#responseDiv").html("An error occurred while verifying the OTP. Please try again.");
-					$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+					showOtpBanner('error', "An error occurred while verifying the OTP. Please try again.");
 					//console.log('AJAX Error:', status, error);
 					//alert('An error occurred while resending the OTP. Please try again.');
 				}
