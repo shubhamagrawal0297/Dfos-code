@@ -387,6 +387,37 @@ switch ($edit_data->user_role) {
         cursor: not-allowed;
     }
 
+    /* @kiran@24072026#mobileOtpLogin - Mobile + country code on edit profile */
+    .profile-mobile-input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .profile-country-code-select {
+        flex: 0 0 88px;
+        height: 44px;
+        border: 1.5px solid #d3dbe5;
+        border-radius: 8px;
+        padding: 0 8px;
+        font-size: 14px;
+        color: #181c32;
+        background-color: #ffffff;
+        cursor: pointer;
+    }
+
+    .profile-country-code-select:focus,
+    .profile-mobile-input-row .profile-form-input:focus {
+        border-color: #002d84;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 45, 132, 0.1);
+    }
+
+    .profile-mobile-input-row .profile-form-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
     .email-field-wrapper {
         position: relative;
         width: 100%;
@@ -874,6 +905,31 @@ switch ($edit_data->user_role) {
                         </div>
                         <p class="email-helper-text">Contact your IT administrator to change your corporate email.</p>
                     </div>
+
+                    <!-- //@kiran@24072026#mobileOtpLogin - Optional mobile number + country code -->
+                    <div class="form-group mb-2 mt-4">
+                        <label class="profile-form-label" for="profile-mobile-number">Mobile number <span style="font-weight:400;color:#98a2b3;">(optional)</span></label>
+                        <div class="profile-mobile-input-row">
+                            <?php
+                                $profileCountryCode = !empty($edit_data->country_code) ? $edit_data->country_code : '+91';
+                                $profileMobileNumber = !empty($edit_data->mobile_number) ? $edit_data->mobile_number : '';
+                            ?>
+                            <select class="profile-country-code-select" id="profile-country-code" name="country_code" aria-label="Country code">
+                                <option value="+91" <?= $profileCountryCode === '+91' ? 'selected' : ''; ?>>+91</option>
+                            </select>
+                            <input
+                                class="profile-form-input"
+                                type="tel"
+                                id="profile-mobile-number"
+                                name="mobile_number"
+                                value="<?= htmlspecialchars($profileMobileNumber, ENT_QUOTES, 'UTF-8'); ?>"
+                                placeholder="10-digit mobile number"
+                                inputmode="numeric"
+                                autocomplete="tel-national"
+                                maxlength="15" />
+                        </div>
+                        <p class="email-helper-text">Used for mobile OTP login. Leave blank to keep unchanged.</p>
+                    </div>
                 </div>
 
                 <!-- Form Bottom Actions -->
@@ -1068,5 +1124,62 @@ $(document).ready(function() {
             closePasswordModal();
         }
     });
+
+    //@kiran@24072026#mobileOtpLogin - Country codes + digit-only mobile on edit profile
+    (function () {
+        var selectEl = document.getElementById('profile-country-code');
+        var mobileInput = document.getElementById('profile-mobile-number');
+        if (!selectEl) {
+            return;
+        }
+
+        var selectedValue = <?= json_encode(!empty($edit_data->country_code) ? $edit_data->country_code : '+91'); ?>;
+
+        function applyMaxLength(code) {
+            if (!mobileInput) {
+                return;
+            }
+            mobileInput.maxLength = (code === '+91') ? 10 : 15;
+            mobileInput.placeholder = (code === '+91') ? '10-digit mobile number' : 'Mobile number';
+        }
+
+        applyMaxLength(selectEl.value || selectedValue);
+
+        selectEl.addEventListener('change', function () {
+            applyMaxLength(selectEl.value);
+        });
+
+        if (mobileInput) {
+            mobileInput.addEventListener('input', function () {
+                mobileInput.value = mobileInput.value.replace(/\D/g, '');
+            });
+        }
+
+        var siteUrl = <?= json_encode(site_url()); ?>;
+        fetch(siteUrl + 'api/v1/auth/otp/country-codes', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (payload) {
+                if (!payload || payload.status !== 'success' || !payload.data || !payload.data.country_codes) {
+                    return;
+                }
+                var codes = payload.data.country_codes;
+                var keep = selectedValue || payload.data.default || '+91';
+                selectEl.innerHTML = '';
+                codes.forEach(function (item) {
+                    var opt = document.createElement('option');
+                    opt.value = item.code;
+                    opt.textContent = item.label || item.code;
+                    if (item.code === keep) {
+                        opt.selected = true;
+                    }
+                    selectEl.appendChild(opt);
+                });
+                applyMaxLength(selectEl.value);
+            })
+            .catch(function () {});
+    })();
 });
 </script>

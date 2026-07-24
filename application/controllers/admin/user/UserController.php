@@ -1194,6 +1194,10 @@ class UserController extends CI_Controller
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $employee_id_prefix = $this->input->post("employee_id_prefix"); // @maulik@06012025 - ## add employee prefix along with employee id
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on web edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
         // $change_password = $this->input->post("change_password");
         // $old_password = $this->input->post("old_password");
 
@@ -1226,6 +1230,43 @@ class UserController extends CI_Controller
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
         );
+
+        //@kiran@24072026#mobileOtpLogin - Optional: update only when mobile number is entered
+        if ($mobile_number !== '') {
+            if ($country_code === '') {
+                $this->session->set_flashdata('error', 'Please select a country code for the mobile number.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            if ($country_code === '+91' && strlen($mobile_number) !== 10) {
+                $this->session->set_flashdata('error', 'Please enter a valid 10-digit mobile number.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            if (strlen($mobile_number) < 6 || strlen($mobile_number) > 15) {
+                $this->session->set_flashdata('error', 'Please enter a valid mobile number.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            $this->db->select('1');
+            $this->db->from('users');
+            $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
+            $this->db->where('user_id !=', $user_id);
+            $this->db->group_start();
+            $this->db->where('mobile_number', $mobile_number);
+            $this->db->group_end();
+            if ($this->db->get()->num_rows() > 0) {
+                $this->session->set_flashdata('error', 'This mobile number is already in use.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            $array_update['mobile_number'] = $mobile_number;
+            $array_update['country_code'] = $country_code;
+        }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
         // if ($change_password) {
