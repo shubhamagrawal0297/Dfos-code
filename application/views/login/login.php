@@ -123,7 +123,7 @@ $login_logo = $logo_data['login_logo'];
 										type="tel"
 										name="mobile_number"
 										id="login-mobile-number"
-										placeholder="Enter your mobile number"
+										placeholder="10-digit mobile number"
 										inputmode="numeric"
 										autocomplete="tel-national"
 										maxlength="10" />
@@ -298,7 +298,10 @@ $login_logo = $logo_data['login_logo'];
 				submitBtn.textContent = 'Send OTP';
 				emailInput.required = false;
 				passwordInput.required = false;
-				mobileInput.required = true;
+				// Keep HTML5 required off — empty/invalid mobile is validated in our submit handler
+				// so we don't get the browser "Please fill out this field" bubble on top of our error.
+				mobileInput.required = false;
+				showFieldError(mobileErrorContainer, '');
 
 				// OTP-based sign-in is a standalone flow — hide social login / signup / legal footer.
 				loginOrDivider.style.display = 'none';
@@ -393,6 +396,8 @@ $login_logo = $logo_data['login_logo'];
 			otpView.style.display = 'none';
 			signinView.style.display = 'block';
 			stopResendTimer();
+			showFieldError(mobileErrorContainer, '');
+			showFieldError(otpErrorContainer, '');
 		}
 
 		function setSubmitLoading(button, isLoading, loadingText, normalText) {
@@ -452,8 +457,15 @@ $login_logo = $logo_data['login_logo'];
 			e.stopImmediatePropagation();
 			var digits = mobileInput.value.replace(/\D/g, '');
 
+			if (!digits) {
+				showFieldError(mobileErrorContainer, 'Please enter your mobile number.');
+				mobileInput.focus();
+				return;
+			}
+
 			if (digits.length !== 10) {
 				showFieldError(mobileErrorContainer, 'Please enter a valid 10-digit mobile number.');
+				mobileInput.focus();
 				return;
 			}
 
@@ -462,6 +474,12 @@ $login_logo = $logo_data['login_logo'];
 			requestOtp(function(data) {
 				goToOtpView(data.resend_allowed_in);
 			});
+		});
+
+		// Clear stale API errors as soon as the user edits the number.
+		mobileInput.addEventListener('input', function() {
+			mobileInput.value = mobileInput.value.replace(/\D/g, '').slice(0, 10);
+			showFieldError(mobileErrorContainer, '');
 		});
 
 		changeNumberLink.addEventListener('click', function() {

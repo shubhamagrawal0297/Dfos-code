@@ -38,6 +38,14 @@ class OtpServiceModel extends CI_Model
     const OTP_RESEND_COOLDOWN_SECONDS = 60;
     const OTP_ALLOWED_COUNTRY_CODES = '+91,+1,+44,+61,+65,+971';
 
+    // SMSCountry REST API — OTP template:
+    // "Dear Customer, Your OTP for login is {#num#} and it will be valid for {#num#} Mins - Df-OS Powered by NRV DESIGNX."
+    // Docs: https://www.smscountry.com/restapidoc.html
+    const SMS_REST_API_AUTH_KEY = 'D8CwoF3GokkQ7QRfkySF';
+    const SMS_REST_API_AUTH_TOKEN = 'hoPh2rqbUy1ovjMBNJlYJiNMItOYwgT1fhvrNWFJ';
+    const SMS_OTP_TEMPLATE_ID = '1777178478915394644';
+    const SMS_SENDER_ID = 'NRVDEX';
+
     public function __construct()
     {
         parent::__construct();
@@ -101,7 +109,15 @@ class OtpServiceModel extends CI_Model
         ]);
 
         $this->logDispatchEvent($mobileNumber, $countryCode, $ipAddress, 'send', $sessionToken);
-        $this->dispatchOtpSms($countryCode, $mobileNumber, $otp);
+
+        if (!$this->dispatchOtpSms($countryCode, $mobileNumber, $otp)) {
+            $this->db->where('session_token', $sessionToken)->update('mobile_otp_sessions', [
+                'is_locked'      => 1,
+                'invalidated_at' => date('Y-m-d H:i:s'),
+                'updated_at'     => date('Y-m-d H:i:s'),
+            ]);
+            return $this->result(false, 502, 'Unable to send OTP SMS right now. Please try again.');
+        }
 
         return $this->result(true, 200, 'OTP has been sent to your mobile number.', $this->buildDispatchResponse($sessionToken, $otp));
     }
@@ -151,8 +167,8 @@ class OtpServiceModel extends CI_Model
 
         $this->logDispatchEvent($session->mobile_number, $session->country_code, $ipAddress, 'resend', $sessionToken);
 
-        if ($session->user_id) {
-            $this->dispatchOtpSms($session->country_code, $session->mobile_number, $otp);
+        if (!$this->dispatchOtpSms($session->country_code, $session->mobile_number, $otp)) {
+            return $this->result(false, 502, 'Unable to resend OTP SMS right now. Please try again.');
         }
 
         return $this->result(true, 200, 'A new OTP has been sent.', $this->buildDispatchResponse($sessionToken, $otp));
@@ -442,16 +458,92 @@ class OtpServiceModel extends CI_Model
     }
 
     /**
-     * Single integration point for a real SMS gateway (MSG91 / Twilio / etc.).
-     * No gateway is configured yet, so this only logs the message. Swap the body
-     * of this method with the provider's send-SMS call once credentials exist —
-     * nothing else in this file needs to change.
+     * Send OTP via SMSCountry REST API (DLT template SMS).
+     * Template: Dear Customer, Your OTP for login is {#num#} and it will be valid for {#num#} Mins - Df-OS Powered by NRV DESIGNX.
+     *
+     * Note: TemplateVariables returns "Invalid Payload" for this template on SMSCountry.
+     * Sending the fully rendered Text + TemplateId is the working format (Success=True / Messages Queued).
+     *
+     * @see https://www.smscountry.com/restapidoc.html
      */
     private function dispatchOtpSms($countryCode, $mobileNumber, $otp)
+    {        
+        $destination = $this->formatSmsCountryNumber($countryCode, $mobileNumber);
+        if (!$destination) {
+            log_message('error', "[OtpServiceModel] Invalid mobile for SMSCountry: {$countryCode}{$mobileNumber}");
+            return false;
+        }
+
+        $authKey = self::SMS_REST_API_AUTH_KEY;
+        $authorization = base64_encode($authKey . ':' . self::SMS_REST_API_AUTH_TOKEN);
+        $apiUrl = "https://restapi.smscountry.com/v0.1/Accounts/{$authKey}/SMSes/";
+
+        // Must match the approved DLT template text exactly (only the {#num#} values change).
+        $text = 'Dear Customer, Your OTP for login is ' . $otp
+            . ' and it will be valid for ' . self::OTP_EXPIRY_MINUTES
+            . ' Mins - Df-OS Powered by NRV DESIGNX.';
+
+        $params = [
+            'Number' => $destination,
+            'Text' => $text,
+            'TemplateId' => self::SMS_OTP_TEMPLATE_ID,
+            'SenderId' => self::SMS_SENDER_ID,
+            'tool' => 'API',
+            'DRNotifyHttpMethod' => 'post',
+        ];
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $apiUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HEADER, false);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($params));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Authorization:Basic ' . $authorization,
+        ]);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+        $response = curl_exec($ch);
+        $curlError = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($response === false) {
+            log_message('error', "[OtpServiceModel] SMSCountry curl error for {$destination}: {$curlError}");
+            return false;
+        }
+
+        $jsonResponse = json_decode($response, true);
+        // SMSCountry may return Success as boolean true or string "True"
+        $isSuccess = is_array($jsonResponse) && (
+            $jsonResponse['Success'] === true
+            || $jsonResponse['Success'] === 'True'
+            || $jsonResponse['Success'] === 'true'
+        );
+
+        if ($isSuccess) {
+            $messageUuid = $jsonResponse['MessageUUID'] ?? '';
+            log_message('info', "[OtpServiceModel] SMSCountry OTP queued for {$destination}. MessageUUID={$messageUuid}. Response: {$response}");
+            return true;
+        }
+
+        log_message('error', "[OtpServiceModel] SMSCountry OTP failed for {$destination}. HTTP {$httpCode}. Response: {$response}");
+        return false;
+    }
+
+    /**
+     * SMSCountry expects the number with country code and without a leading '+',
+     * e.g. 919876543210 (same format used in the existing Postman "Send SMS" request).
+     */
+    private function formatSmsCountryNumber($countryCode, $mobileNumber)
     {
-        $message = "Your DFOS verification code is {$otp}. It is valid for " . self::OTP_EXPIRY_MINUTES . " minutes. Do not share this code with anyone.";
-        log_message('info', "[OtpServiceModel] SMS OTP dispatch (gateway not configured) -> {$countryCode}{$mobileNumber}: {$message}");
-        return true;
+        $digits = preg_replace('/\D/', '', (string) $countryCode . (string) $mobileNumber);
+        if ($digits === '' || strlen($digits) < 10 || strlen($digits) > 15) {
+            return false;
+        }
+        return $digits;
     }
 
     private function buildDispatchResponse($sessionToken, $otp)

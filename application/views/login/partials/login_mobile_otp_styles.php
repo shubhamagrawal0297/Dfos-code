@@ -53,7 +53,7 @@
 		}
 
 		.login-country-code-select {
-			flex: 0 0 88px;
+			flex: 0 0 72px;
 			height: 48px;
 			border: 1px solid var(--login-border);
 			border-radius: var(--login-radius);
@@ -61,27 +61,32 @@
 			font-size: 0.875rem;
 			font-weight: 500;
 			color: var(--login-text);
-			padding: 0 0.5rem;
+			padding: 0 0.375rem;
 			box-sizing: border-box;
 			cursor: pointer;
 			appearance: auto;
 		}
 
 		.login-mobile-input-row input {
-			flex: 1;
+			flex: 1 1 auto;
 			min-width: 0;
+			width: 100%;
 			height: 48px;
 			border: 1px solid var(--login-border);
 			border-radius: var(--login-radius);
 			background: var(--login-input-bg);
 			font-size: 0.875rem;
 			color: var(--login-text);
-			padding: 0 1rem;
+			padding: 0 0.875rem;
 			box-sizing: border-box;
 		}
 
 		.login-mobile-input-row input::placeholder {
 			color: #9ca3af;
+			opacity: 1;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 
 		.login-country-code-select:focus,
