@@ -1305,6 +1305,85 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
+    //@mitesh@24072026#sub_sectionExcelExport - Same section set as mainformSections, but include hierarchy fields and keep main → child order when sub-sections exist
+    public function mainformSectionsForExcelExport($fvf_main_form_id)
+    {
+        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users,universal_tag_id,parent_section_id,is_sub_section");
+        $this->db->where("fvf_main_form_id", (int) $fvf_main_form_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->order_by("fvf_section_id", "asc");
+        $res = $this->db->get("form_via_form_main_sections");
+        $sections = $res->num_rows() > 0 ? $res->result() : array();
+        if (empty($sections)) {
+            return array();
+        }
+
+        $hasSubSection = false;
+        foreach ($sections as $section) {
+            if (!empty($section->parent_section_id) || !empty($section->is_sub_section)) {
+                $hasSubSection = true;
+                break;
+            }
+        }
+        //@mitesh@24072026#sub_sectionExcelExport - Main-only forms keep original fvf_section_id order (unchanged export behaviour)
+        if (!$hasSubSection) {
+            return $sections;
+        }
+
+        $sectionNameById = array();
+        $mainSections = array();
+        $childrenByParent = array();
+        foreach ($sections as $section) {
+            $sectionNameById[(int) $section->fvf_section_id] = $section->fvf_section_name;
+            $parentId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            if ($parentId > 0 || !empty($section->is_sub_section)) {
+                $childrenByParent[$parentId][] = $section;
+            } else {
+                $mainSections[] = $section;
+            }
+        }
+
+        usort($mainSections, function ($a, $b) {
+            $orderA = (!empty($a->order_sequence) && (int) $a->order_sequence > 0) ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+            $orderB = (!empty($b->order_sequence) && (int) $b->order_sequence > 0) ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+            return $orderA <=> $orderB;
+        });
+
+        $ordered = array();
+        $nestedChildIds = array();
+        foreach ($mainSections as $mainSection) {
+            $mainSection->parent_section_name = '';
+            $ordered[] = $mainSection;
+            $mainId = (int) $mainSection->fvf_section_id;
+            if (empty($childrenByParent[$mainId])) {
+                continue;
+            }
+            $children = $childrenByParent[$mainId];
+            usort($children, function ($a, $b) {
+                $orderA = (!empty($a->order_sequence) && (int) $a->order_sequence > 0) ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+                $orderB = (!empty($b->order_sequence) && (int) $b->order_sequence > 0) ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+                return $orderA <=> $orderB;
+            });
+            foreach ($children as $child) {
+                $child->parent_section_name = $sectionNameById[$mainId] ?? '';
+                $ordered[] = $child;
+                $nestedChildIds[(int) $child->fvf_section_id] = true;
+            }
+        }
+
+        //@mitesh@24072026#sub_sectionExcelExport - Orphan sub-sections (missing parent in result) still export after mains
+        foreach ($sections as $section) {
+            $sectionId = (int) $section->fvf_section_id;
+            $parentId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            if (($parentId > 0 || !empty($section->is_sub_section)) && empty($nestedChildIds[$sectionId])) {
+                $section->parent_section_name = $parentId > 0 ? ($sectionNameById[$parentId] ?? '') : '';
+                $ordered[] = $section;
+            }
+        }
+
+        return $ordered;
+    }
+
     //@gunjan@10072024 - function created for Adding setting option at section secreen 
     //@mitesh@06072026#sub_section - Extended with optional parent filter, sub-section count, and main-section-only list when feature enabled
     public function mainformSections1($fvf_main_form_id, $parent_section_id = null, $include_sub_section_count = false, $exclude_sub_sections = false){

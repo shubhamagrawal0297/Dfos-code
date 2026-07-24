@@ -378,15 +378,21 @@ if ($mainform_data->is_secondary == 1) {
 
                     <div class="m-portlet__body">
                         <div class="row">
-                            <div class="col-md-9">
+                            <div class="col-md-12">
                                 <div class="form-group">
                                     <input class="form-control m-input" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="margin-bottom:10px;">
                                 </div>
                             </div>
-                        
-                            <div class="col-md-3">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
                                 <div class="form-group">
-                                    <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
+                                    <?php //@mitesh@24072026#sub_sectionExcelSample - One sample download at a time based on form sub-section flags ?>
+                                    <?php if (!empty($showMainSubSectionSample)) { ?>
+                                        <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download Sample File</button>
+                                    <?php } else { ?>
+                                        <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/sample_normal_section_question.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download Sample File</button>
+                                    <?php } ?>
                                 </div>
                             </div>
                         </div>
