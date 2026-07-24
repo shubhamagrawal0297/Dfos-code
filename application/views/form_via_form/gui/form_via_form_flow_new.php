@@ -1644,6 +1644,9 @@ $this->load->view("layout/header");
                         let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, \`${datanew}\`)" class="form-rename-icon" title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg" alt=""></a>`;
 
                         // Decide the display content based on the edit icon availability
+                        // @mitesh@24072026#FormNameOverflowFix - Non-edit users must use same sf-form-name-cell layout
+                        // (without edit icon) so long names ellipsis correctly and do not overwrite QR column.
+                        // Previously wrapped in <a class="btn"> inside .d-flex1 which caused overflow for Normal Admin.
                         if (isEditIconAvailable) {
                             return `
                                 <div class="sf-form-name-cell">
@@ -1657,14 +1660,13 @@ $this->load->view("layout/header");
                             `;
                         } else {
                             return `
-                                <div class="d-flex1">
-                                    <a href="javascript:void(0)" style="color: #1B7EBC; margin-left: 10px;  margin-right: 10px;" 
-                                        class="btn btn-light-primary font-weight-bold form_name form_name_edit_disabled${fvf_main_form_id}">
+                                <div class="sf-form-name-cell">
+                                    <div class="sf-form-name-cell__text form_name form_name_edit_disabled${fvf_main_form_id}">
                                         ${isLongName ? viewMoreHtml : data}
-                                    </a>
-                                    <span class="form_name_input${fvf_main_form_id}"></span>
+                                        <span class="form_name_input${fvf_main_form_id}"></span>
+                                    </div>
+                                    <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                                 </div>
-                                <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         }
                     }
