@@ -20,9 +20,13 @@
 
 		.login-method-tab {
 			flex: 1;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.4rem;
 			border: none;
 			background: transparent;
-			padding: 0.625rem 1rem;
+			padding: 0.625rem 0.875rem;
 			border-radius: 999px;
 			font-size: 0.875rem;
 			font-weight: 600;
@@ -30,6 +34,13 @@
 			cursor: pointer;
 			transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 			font-family: inherit;
+		}
+
+		.login-method-tab .login-tab-icon {
+			width: 16px;
+			height: 16px;
+			flex-shrink: 0;
+			display: block;
 		}
 
 		.login-method-tab.is-active {

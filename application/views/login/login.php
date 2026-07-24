@@ -49,8 +49,14 @@ $login_logo = $logo_data['login_logo'];
 					<p class="login-welcome-subtitle">Sign in to your Df-OS account.</p>
 
 					<div class="login-method-tabs" role="tablist">
-						<button type="button" class="login-method-tab is-active" data-method="email" role="tab" aria-selected="true" id="emailMethodTab">Email</button>
-						<button type="button" class="login-method-tab" data-method="mobile" role="tab" aria-selected="false" id="mobileMethodTab">Mobile number</button>
+						<button type="button" class="login-method-tab is-active" data-method="email" role="tab" aria-selected="true" id="emailMethodTab">
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'mail']); ?>
+							<span>Email</span>
+						</button>
+						<button type="button" class="login-method-tab" data-method="mobile" role="tab" aria-selected="false" id="mobileMethodTab">
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'phone']); ?>
+							<span>Mobile number</span>
+						</button>
 					</div>
 
 					<div class="login-flash-wrap">
