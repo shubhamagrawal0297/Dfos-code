@@ -367,7 +367,7 @@ class ServiceTicketApiController extends REST_Controller
                         <li><strong>Low:</strong> 32 working hours</li>
                     </ul>
                     <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
-                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 5:00 PM.
                     </p>
                 </div>
 
@@ -1192,7 +1192,7 @@ class ServiceTicketApiController extends REST_Controller
                         <li><strong>Low:</strong> 32 working hours</li>
                     </ul>
                     <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
-                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 5:00 PM.
                     </p>
                 </div>
 
