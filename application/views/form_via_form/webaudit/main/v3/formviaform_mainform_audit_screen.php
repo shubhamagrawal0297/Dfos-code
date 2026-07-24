@@ -43,7 +43,11 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 <?php if (!$is_open_url) {
                     // Get the previous URL from the cookie
                     if (isset($_GET['backbtn']) && $_GET['backbtn']) {
-                        $backUrl = base64_decode($_GET['backbtn']);
+                        store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement - sticky origin (intermediate does not overwrite)
+                        $backUrl = base64_decode($_GET['backbtn']); // page-level BACK (e.g. section list) — keep one-level-up behavior //@mitesh@15072026#LongBackUrlManagement
+                    } elseif ($storedBackUrl = get_stored_audit_back_url()) { //@mitesh@15072026#LongBackUrlManagement
+                        //@mitesh@15072026#LongBackUrlManagement - session fallback when backbtn omitted from URL
+                        $backUrl = $storedBackUrl; //@mitesh@15072026#LongBackUrlManagement
                     } else {
                         $backUrl = get_audit_previous_url_cookie();
                     }
@@ -133,8 +137,9 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
                     <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
                     <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                    <?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
                     <input type="hidden" name="backbtn"
-                        value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
+                        value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
                     <input type="hidden" name="reference_answer_id" value="<?= $rererenceAnswerId ?>">
                     <input type="hidden" name="ref_module_id"
                         value="<?= (isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : '' ?>">

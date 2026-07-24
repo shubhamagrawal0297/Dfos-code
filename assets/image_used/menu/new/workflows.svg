@@ -1,10 +1,7 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Iconly/Light/Paper">
-<g id="Paper">
-<path id="Stroke 1" fill-rule="evenodd" clip-rule="evenodd" d="M14.7379 2.76181H8.08493C6.00493 2.75381 4.29993 4.41181 4.25093 6.49081V17.2038C4.20493 19.3168 5.87993 21.0678 7.99293 21.1148C8.02393 21.1148 8.05393 21.1158 8.08493 21.1148H16.0739C18.1679 21.0298 19.8179 19.2998 19.8029 17.2038V8.03781L14.7379 2.76181Z" stroke="#130F26" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Stroke 3" d="M14.4756 2.75V5.659C14.4756 7.079 15.6236 8.23 17.0436 8.234H19.7986" stroke="#130F26" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Stroke 5" d="M14.2887 15.3585H8.88867" stroke="#130F26" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Stroke 7" d="M12.2437 11.606H8.8877" stroke="#130F26" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</g>
+<svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="6.5" cy="5.5" r="2.25" stroke="#53545C" stroke-width="1.6"/>
+<circle cx="6.5" cy="19.5" r="2.25" stroke="#53545C" stroke-width="1.6"/>
+<circle cx="18.5" cy="19.5" r="2.25" stroke="#53545C" stroke-width="1.6"/>
+<path d="M6.5 7.75V17.25" stroke="#53545C" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M6.5 12.5H14.5C16.7091 12.5 18.5 14.2909 18.5 16.5V17.25" stroke="#53545C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

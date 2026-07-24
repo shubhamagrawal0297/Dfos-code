@@ -2051,7 +2051,9 @@ $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaForm
 /* End */
 
 //@kiran@21012025
-$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew';
+//$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew'; //@kiran@20072026 - Line commented to use new workflow clone controller
+$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormWorkflowCloneController/cloneChecksheet'; //@kiran@20072026 - Line added to use new workflow clone controller
+$route['admin/formviaform/form/clone-users'] = 'admin/form_via_form/FormWorkflowCloneController/getUsersList'; //@kiran@20072026 - Line added to use new workflow clone controller
 //end
 
 /* Form via form Advanced MTBF report */
@@ -4052,6 +4054,7 @@ $route['admin/formviaform/report/assignUser'] = 'admin/form_via_form/FormViaForm
 // @Nilesh@28052026##machine Production data API
 $route['api/v4/machine/production/data'] = 'api/v4/OpenApiController/machineProductionData';
 // end
+
 // @Nilesh@01062026## - question date type option update
 $route['admin/formviaform/option/question/date-option/update'] = "admin/form_via_form/FormViaFormMainQuestionOptionController/updateDateOption";
 // @Nilesh@02062026##-service ticket get api for bot
@@ -4062,6 +4065,9 @@ $route['admin/production/data/report/filter'] = 'admin/things_connect/ThingsConn
 // end
 // @Nilesh@11062026##- service ticket history data get 
 $route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController/serviceTicketHistory';
+// @Nilesh@29062026##- formviaform upload voice recording file
+$route['api/v2/formviaform/voice-recording/file/upload'] = "api/v2/FormViaFormMainControllerApi/uploadVoiceRecordingFile";
+$route['admin/web/formviaform/voice-recording/file/upload'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/tempVoiceUpload'; //@Nilesh@06072026@##fileUpload
 // end
 
 //@mitesh@11072026#PQCS_Vendor_Material_Management
@@ -4073,4 +4079,12 @@ $route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMat
 $route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';
 $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/downloadTemplate';
 //end@mitesh@11072026#PQCS_Vendor_Material_Management
+
+//@bhavesh@23072026 - Amber API's
+// Amber external partner APIs (isolated auth/config)
+$route['api/v4/amber/authenticate'] = 'api/v4/AmberDataApiController/authenticate';
+$route['api/v4/amber/master-data'] = 'api/v4/AmberDataApiController/masterData';
+$route['api/v4/amber/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData';
+$route['api/v4/amber/machine/history-data'] = 'api/v4/AmberDataApiController/historyData';
+//@end@bhavesh@23072026 - Amber API's
 ?>

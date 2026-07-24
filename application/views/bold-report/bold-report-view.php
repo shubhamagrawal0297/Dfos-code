@@ -278,6 +278,7 @@
     var boldReportHostname = `<?=$boldReportHostname;?>`;
     var reportServiceDynamicUrl = `https://${boldReportHostname}/reporting/reportservice/api/Viewer`;
     var reportServerBaseUrlViewer = `<?=$reportServerBaseUrlViewer;?>`;
+    var serverTimeStamp = <?= time(); ?>;//@kiran@20072026 - Use server unix timestamp for bold report embed token
     //end
 </script>
 
@@ -315,7 +316,7 @@
         //var userName = "chandrma.verma@designx.in";
         //var reportServiceUrl = 'https://xreport.dfos.co/reporting/api/site/site1/token';
         var reportServiceUrl = `${reportServerBaseUrl}/token`;//@kiran@13062025#boldreportsite2
-        var timeStamp = DateTimeToUnixTimeStamp(Date.now());
+        var timeStamp = serverTimeStamp;//@kiran@20072026 - Use server unix timestamp for bold report embed token
         var nonce = createGuid();
         var embedMessage = "embed_nonce=" + nonce + "&user_email=" + userName + "&timestamp=" + timeStamp;
         var signature = SignURL(embedMessage.toLowerCase(), secretCodeKey);

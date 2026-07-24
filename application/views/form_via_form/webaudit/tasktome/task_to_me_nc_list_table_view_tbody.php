@@ -1,16 +1,27 @@
 <!-- #@kiran@30102025#ncauditstableview -->
 <?php if(!empty($nc_list)): ?>
-    <?php foreach($nc_list as $data): 
+    <?php foreach($nc_list as $data):
+        $rowCustomClasses = [];
+        $rowCustomStyle = '';
+        if ($data->process_cate_auditcolor != '') {
+            $rowCustomClasses[] = 'row-custom-color';
+            $processCateTone = activity_process_cate_tone($data->process_cate_auditcolor);
+            if ($processCateTone === 'pass') {
+                $rowCustomClasses[] = 'row-cate-pass';
+            } elseif ($processCateTone === 'fail') {
+                $rowCustomClasses[] = 'row-cate-fail';
+            }
+            $rowCustomStyle = 'style="--row-accent-color:' . htmlspecialchars($data->process_cate_auditcolor, ENT_QUOTES, 'UTF-8') . ';"';
+        }
+
+        $statusClass = $data->process_cate_auditcolor == ''
+            ? ($data->task_status == '2' ? 'completed' : 'pending')
+            : '';
         ?>
-        <tr style='<?=($data->process_cate_auditcolor != ""? "background-color:$data->process_cate_auditcolor;":"")?>'>
-            <td>
-                <?php 
-                $statusClass = $data->process_cate_auditcolor == '' 
-                    ? ($data->task_status == '2' ? 'completed' : 'pending') 
-                    : '';
-                ?>
-                <a href="<?=site_url();?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?=$data->fvf_main_audit_id;?>" target="_blank">
-                    <b class="<?= $statusClass ?>"><?=$data->form_name?></b>
+        <tr class="<?= implode(' ', $rowCustomClasses) ?>" <?= $rowCustomStyle ?>>
+            <td class="td-form-name">
+                <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $data->fvf_main_audit_id; ?>" target="_blank" title="<?= htmlspecialchars($data->form_name, ENT_QUOTES, 'UTF-8') ?>">
+                    <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?= $data->form_name ?></b></span>
                 </a>
             </td>
             <td>
@@ -19,30 +30,48 @@
             <td>
                 <?=(new DateTime($data->created_at))->format('d M Y \<\b\r\>\a\t h:i a')?>
             </td>
-            <td>
-                <a target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>"  onclick="event.stopPropagation()"><img src="<?=$data->auditQRcode;?>" width="50px">
-                </a>
-                <br>
-                <?php if(isset($dynamic_labels->proxy_date_list)): ?>
-                    <strong><?=$dynamic_labels->proxy_date_list?></strong> <?=$data->proxyDate?><br>
-                <?php endif; ?>
+            <td class="td-audit-details">
+                <div class="tbl-cell-stack">
+                    <?php if (!empty($data->auditQRcode)): ?>
+                        <a target="_blank" href="<?= site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id; ?>" class="tbl-qr-link" onclick="event.stopPropagation()">
+                            <img src="<?= $data->auditQRcode; ?>" width="50" height="50" alt="QR Code" style="border-radius:4px;display:block;" onerror="this.parentElement.remove();">
+                        </a>
+                    <?php endif; ?>
+                    <div class="tbl-meta-stack">
+                        <?php if (isset($dynamic_labels->proxy_date_list)): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $dynamic_labels->proxy_date_list ?></span>
+                                <span class="meta-value"><?= $data->proxyDate ?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if(isset($dynamic_labels->submission_duration_list)): ?>
-                    <strong><?=$dynamic_labels->submission_duration_list?></strong> <?=$data->audit_duration?> <br>
-                <?php endif; ?>
+                        <?php if (isset($dynamic_labels->submission_duration_list) && isset($data->audit_duration) && trim((string) $data->audit_duration) !== ''): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $dynamic_labels->submission_duration_list ?></span>
+                                <span class="meta-value"><?= $data->audit_duration ?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if(isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
-                    <br><strong><?=$dynamic_labels->tag_serial_id_list?></strong> <?=$data->tag_serial_id?>
-                <?php endif; ?>
+                        <?php if (isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $dynamic_labels->tag_serial_id_list ?></span>
+                                <span class="meta-value"><?= $data->tag_serial_id ?></span>
+                            </div>
+                        <?php endif; ?>
 
-                <?php if($data->resource_label && $data->resource_name): ?>
-                    <strong><?=$data->resource_label?></strong> <?=$data->resource_name?>
-                <?php endif; ?>
+                        <?php if ($data->resource_label && $data->resource_name): ?>
+                            <div class="tbl-meta-item">
+                                <span class="meta-label"><?= $data->resource_label ?></span>
+                                <span class="meta-value"><?= $data->resource_name ?></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </td>
-            <td>
+            <td class="td-submitted-by">
                 <?=$data->audited_by?>
             </td>
-            <td>
+            <td class="td-answer-col">
                 <?php if($data->answer_json): ?>
                     <?php foreach($data->answer_json as $ans): 
                         ?>
@@ -104,7 +133,7 @@
     <?php endforeach; ?>
 <?php else: ?>
     <tr>
-        <td colspan="10">
+        <td colspan="6">
             <div class="col-md-12">
                 <div class="no-record-div">
                     <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />

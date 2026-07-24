@@ -45,7 +45,7 @@
                 // end of @Nilesh@29052026
                 foreach ($audit_data->question_answers as $value) {
                     ?>
-                    <div class="col-md-12">
+                    <div class="col-md-12 p-0">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
                             rel="<?= $value->fvf_main_ans_id; ?>">
@@ -154,6 +154,16 @@
                                 <?php } ?>
                             <?php endif; ?>
 
+                            <!-- @Nilesh@30062026## - Voice Recording show if exists -->
+                            <?php if (!empty($value->voice_recording_file_url)) : ?>
+                                <div class="voice-recording-play-container mt-2 mb-2">
+                                    <strong>Voice Recording:</strong>
+                                    <div class="mt-1">
+                                        <audio src="<?= $value->voice_recording_file_url; ?>" controls style="vertical-align: middle;"></audio>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                            <!-- @Nilesh@30062026## - End -->
                             <?php
                             //@mitesh@19092025#ShowAnswerSubmittedBy
                             if($value->answer_submitted_by_name)

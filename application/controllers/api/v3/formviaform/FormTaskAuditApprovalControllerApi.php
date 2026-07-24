@@ -48,6 +48,7 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
 
             $headers = $this->input->request_headers();
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@kiran@06022026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -56,7 +57,8 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             //$audits = $this->FormViaFormAuditApprovalModel->allNcListApi($arg);
@@ -194,6 +196,7 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
             endif;
 
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@kiran@06022026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             // $pagelimit = 10;
             $pagelimit = $pagelimit  ? $pagelimit  : 10; //Maulik@13062024 changing pagelimit parameter in case of table view
@@ -204,7 +207,8 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             if($audit_id)
@@ -351,6 +355,7 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
             $headers = $this->input->request_headers();
             //$filter_json = json_decode($headers['filter_json']);
             $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -359,7 +364,8 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             //$audits = $this->FormViaFormAuditApprovalModel->allNcListApi($arg);

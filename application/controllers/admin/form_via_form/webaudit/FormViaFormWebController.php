@@ -2296,6 +2296,7 @@ class FormViaFormWebController extends CI_Controller
         // #M01@maulik@01072024 - pass answer_attachment in audit edit store api 
         $answer_attachment = $this->input->post("answer_attachment");
         //end #vipin@15may2023
+        $voice_recording_file = $this->input->post("voice_recording_file"); //@Nilesh@17072026## - pass voice recording in audit edit store
         $answer_remark = $this->input->post("answer_remark");
         $is_nc_marked = $this->input->post("is_nc_marked");
         $is_na = $this->input->post("is_na");
@@ -2400,6 +2401,7 @@ class FormViaFormWebController extends CI_Controller
             'answer_remark' => $answer_remark,
             "answer_image" => $answer_image,
             "answer_attachment" => $answer_attachment,
+            "voice_recording_file" => $voice_recording_file, //@Nilesh@17072026## - pass voice recording in audit edit store
             "workflow_type" => $workflow_type,
             "workflow_userids" => $workflow_userids,
             "workflow_ncform_id" => $workflow_ncform_id,

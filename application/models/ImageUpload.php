@@ -396,13 +396,13 @@ class ImageUpload extends CI_Model
         
         if ($is_name) :
             $new_filename = $original_name;
-        else :
-            $timestamp = time();
-            $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-            $random_string = rand(10, 50);
-            $new_filename = $timestamp . $random_string . '.' . $extension;
-        endif;
-
+            else :
+                $timestamp = time();
+                $extension = pathinfo($original_name, PATHINFO_EXTENSION);
+                $random_string = rand(10, 50);
+                $new_filename = $timestamp . $random_string . '.' . $extension;
+            endif;
+           
         if ($is_date === 1) :
             $year = date('Y', strtotime($date));
             $month = date('m', strtotime($date));
@@ -417,7 +417,7 @@ class ImageUpload extends CI_Model
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
-
+        
         //@kiran@03032026#newvapt2026 - Call VAPT validation
         if (!$this->validateUploadedFile($_FILES[$fileName]['tmp_name'], $_FILES[$fileName]['name'])) {
             return "";
@@ -489,7 +489,7 @@ class ImageUpload extends CI_Model
         
         if (!file_exists($tmpPath)) {
             return false;
-        }
+        }      
 
         // 1️⃣ Block double extension
         $dangerousExtensions = ['php','php3','php4','php5','phtml','exe','js','sh','bat'];
@@ -522,7 +522,7 @@ class ImageUpload extends CI_Model
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $realMime = finfo_file($finfo, $tmpPath);
         finfo_close($finfo);
-
+  
         $mimeMap = [
             'jpg'  => ['image/jpeg'],
             'jpeg' => ['image/jpeg'],
@@ -531,7 +531,7 @@ class ImageUpload extends CI_Model
             'webp' => ['image/webp'],
             'pdf'  => ['application/pdf'],
             'mp4'  => ['video/mp4'],
-            'webm' => ['video/webm'],
+            'webm' => ['video/webm', 'audio/webm'],
             'mov'  => ['video/quicktime'],
             'avi'  => ['video/x-msvideo'],
             'wmv'  => ['video/x-ms-wmv'],
@@ -555,6 +555,17 @@ class ImageUpload extends CI_Model
             ],
             'xls'  => ['application/vnd.ms-excel'],
             'ppt'  => ['application/vnd.ms-powerpoint'],
+            'mp3'  => ['audio/mpeg', 'audio/mp3', 'audio/mpg', 'audio/x-mpeg', 'audio/x-mp3'],
+            'wav'  => ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/x-pn-wav', 'audio/vnd.wave'],
+            // Android m4a is MPEG-4 (ftyp mp42); finfo often reports video/mp4, not audio/mp4
+            'm4a'  => ['audio/mp4', 'audio/x-m4a', 'audio/m4a', 'video/mp4', 'application/octet-stream'],
+            'mp42' => ['audio/mp4', 'audio/x-m4a', 'audio/m4a', 'video/mp4', 'application/octet-stream'],
+            'caf'  => ['audio/x-caf', 'audio/caf', 'application/octet-stream'],
+            'amr'  => ['audio/amr'],
+            'aac'  => ['audio/aac', 'audio/x-aac', 'application/octet-stream'],
+            'acc'  => ['audio/aac', 'audio/x-aac', 'audio/acc', 'audio/x-acc', 'application/octet-stream'],
+            '3gp'  => ['audio/3gpp', 'video/3gpp', 'audio/3gp'],
+            'ogg'  => ['audio/ogg', 'application/ogg', 'video/ogg'],
         ];
 
         //@kiran@26032026 - Added mime map array and allowed multiple mime types (application/zip, application/octet-stream) for docx, xlsx, pptx
@@ -608,7 +619,7 @@ class ImageUpload extends CI_Model
         $allowedExtensions = [
             'jpg','jpeg','png', 'PNG','gif','webp','pdf','mp4','webm','ogg',
             'mov','wmv','avi','flv','f4v','csv','xls','xlsx',
-            'json','ppt','docx','pptx','txt'
+            'json','ppt','docx','pptx','txt','mp3', 'wav', 'm4a', 'mp42', 'caf', 'amr', 'aac', '3gp', 'ogg', 'webm', 'acc'
         ];
         if($is_config){
             return implode('|', $allowedExtensions);

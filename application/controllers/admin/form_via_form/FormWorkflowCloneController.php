@@ -1,0 +1,124 @@
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+/**
+ * @author: Kiran Designx
+ * @date: 25-06-2026
+ * @description: Workflow listing clone controller.
+ * Delegates all clone logic to FormViaFormCloneServiceModel for reuse.
+ */
+class FormWorkflowCloneController extends CI_Controller
+{
+    protected $user_id;
+    protected $module_id;
+    protected $company_id;
+    protected $user_role;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (!isset($this->session->userdata('is_user_logged_in')['USER_ID'])) {
+            redirect('login', 'refresh');
+            die();
+        }
+
+        $this->user_id = $this->session->userdata('is_user_logged_in')['USER_ID'];
+        $this->module_id = $this->session->userdata('is_user_logged_in')['module_id'];
+        $this->company_id = $this->session->userdata('company_data')['company_id'];
+        $this->user_role = $this->session->userdata('is_user_logged_in')['USER_ROLE'];
+
+        $this->load->model('FormViaFormCloneServiceModel');
+    }
+
+    public function cloneChecksheet()
+    {
+        set_time_limit(0);
+        ini_set('max_execution_time', 0);
+
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $fvf_main_form_id = $this->input->post('form_id');
+        $selectType = $this->input->post('select_option');
+        $clone_destination = $this->input->post('clone_destination');
+        $moduleID = (($this->user_role == 2 || $this->user_role == 7) && $clone_destination)
+            ? $clone_destination
+            : $this->module_id;
+        $cloneType = $this->input->post('clone_type');
+        $remark = $this->input->post('remark');
+        $selectType = $selectType ? $selectType : 'without_question';
+        $clone_assigned_users = $this->input->post('clone_assigned_users');
+
+        if (!$fvf_main_form_id || !$moduleID || !$cloneType) {
+            $this->session->set_flashdata('error', 'Invalid request');
+            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        }
+
+        $totalForms = $this->db->select('COUNT(f.fvf_main_form_id) as total_workflow,m.workflow_limit_flag')
+            ->from('form_via_form_main_forms f')
+            ->join('modules m', 'm.module_id = f.module_id')
+            ->where('f.company_id', $this->company_id)
+            ->where('f.module_id', $moduleID)
+            ->where('(linked_main_form IS NULL OR linked_main_form = 0)')
+            ->where('f.deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+
+        if ($totalForms->total_workflow > 0 && ($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
+            $this->session->set_flashdata('error', 'Maximum workflow creation limit exceeded.');
+            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        }
+
+        $this->db->trans_start();
+
+        try {
+            $result = $this->FormViaFormCloneServiceModel->cloneWorkflow([
+                'fvf_main_form_id' => $fvf_main_form_id,
+                'moduleID' => $moduleID,
+                'cloneType' => $cloneType,
+                'selectType' => $selectType,
+                'remark' => $remark,
+                'clone_assigned_users' => $clone_assigned_users,
+                'user_id' => $this->user_id,
+                'company_id' => $this->company_id,
+                'user_role' => $this->user_role,
+                'session_module_id' => $this->module_id,
+            ]);
+
+            $this->db->trans_complete();
+
+            if ($this->db->trans_status() === false || !$result['success']) {
+                throw new Exception($result['message'] ?? 'Transaction failed. Changes rolled back.');
+            }
+
+            $this->session->set_flashdata('success', $result['message']);
+        } catch (Exception $e) {
+            $this->db->trans_rollback();
+            log_message('error', 'Clone Transaction Failed: ' . $e->getMessage());
+            $this->session->set_flashdata('error', 'Cloning failed. Error - ' . $e->getMessage());
+        }
+
+        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+    }
+
+    public function getUsersList()
+    {
+        $module_id = $this->input->get('module_id');
+
+        if (!$module_id) {
+            echo json_encode(['success' => false, 'message' => 'Module ID is required.']);
+            http_response_code(400);
+            return;
+        }
+
+        $users = $this->FormViaFormCloneServiceModel->getModuleUsers($module_id);
+
+        if ($users === false) {
+            echo json_encode(['success' => false, 'message' => 'No users found.']);
+            http_response_code(404);
+            return;
+        }
+
+        echo json_encode(['success' => true, 'data' => $users]);
+        http_response_code(200);
+    }
+}
