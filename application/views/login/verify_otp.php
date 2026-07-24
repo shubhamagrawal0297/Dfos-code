@@ -13,40 +13,43 @@ $login_logo = $logo_data['login_logo'];
 		<?= APP_TITLE; ?> | Verify OTP
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
-	<style type="text/css">
-		.m-login.m-login--1 .m-login__wrapper {
-			/*padding: 5% 10rem 2rem 2rem;*/
-			padding: 10%;
-		}
-
-		.m-login.m-login--1 .m-login__aside {
-			width: 40%;
-		}
-
-		.m-login.m-login--1 .m-login__aside {
-			padding: 0;
-		}
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+	<style>
+		<?php $this->load->view('login/partials/login_shared_styles'); ?>
+		<?php $this->load->view('login/partials/login_form_styles'); ?>
 
 		.otp-input-container {
 			display: flex;
 			justify-content: center;
 			gap: 10px;
-			/* Adjust spacing between inputs */
-			/* flex-wrap: wrap; */
-			/* Allows inputs to wrap on smaller screens */
 		}
 
 		.otp-input-container .otp {
 			width: 13%;
-			/* Default width for the input fields */
 			height: 40px;
 			font-size: 20px;
+			text-align: center;
+			font-family: inherit;
+			color: var(--login-text);
+			background: var(--login-input-bg);
+			border: 1px solid var(--login-border);
+			border-radius: var(--login-radius);
+			box-sizing: border-box;
+			padding: 0;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.otp-input-container .otp:focus {
+			outline: none;
+			border-color: var(--login-accent);
+			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 		}
 
 		@media (min-width: 768px) {
 			.otp-input-container .otp {
 				width: 50px;
-				/* Slightly increase width on larger screens */
 				height: 50px;
 			}
 		}
@@ -54,87 +57,102 @@ $login_logo = $logo_data['login_logo'];
 		@media (min-width: 1024px) {
 			.otp-input-container .otp {
 				width: 100%;
-				/* Adjust for larger screens */
 				height: 55px;
 			}
+		}
+
+		.otp-actions-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			margin-top: 1.25rem;
+			width: 100%;
+		}
+
+		.otp-actions-row .login-submit-btn,
+		.otp-actions-row .login-outline-btn {
+			margin: 0;
+			width: 50%;
+			text-transform: uppercase;
+		}
+
+		.error-msg {
+			min-height: 1.25rem;
+			margin-top: 0.5rem;
+			font-size: 0.875rem;
+			color: #dc2626;
+			text-align: center;
+		}
+
+		#responseDiv {
+			margin-top: 15px;
+			padding: 5px;
+			text-align: center;
+			font-size: 16px;
+			display: none;
+		}
+
+		#responseDiv.alert-danger {
+			color: #dc2626;
+			background: #fef2f2;
+			border: 1px solid #fecaca;
+			border-radius: var(--login-radius);
+			padding: 0.75rem 1rem;
+		}
+
+		#responseDiv.alert-success {
+			color: #16a34a;
+			background: #f0fdf4;
+			border: 1px solid #bbf7d0;
+			border-radius: var(--login-radius);
+			padding: 0.75rem 1rem;
 		}
 	</style>
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
-	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
-			</div>
-			<!-- <div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#1e3e9e] font-medium mt-[31px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div> -->
-			<div class="mt-[40px] flex justify-center">
-				<img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
-					alt=""
-					class="w-[75%]" />
-			</div>
-		</div>
-		<div class="bg-[#1e3e9e] min-h-screen flex items-center justify-center">
-			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="flex justify-center md:hidden pt-[20px] pb-[30px]">
-					<img
-						src="<?= getMobilePageLogo(); ?>"
-						alt=""
-						class="h-[70px]" />
-				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
-					<p class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Enter the One-Time Password (OTP)
-					</p>
-					<p class="font-medium text-[14px] mt-[10px] md:mt-[20px] lg:text-[18px] 2xl:text-[24px]">
-						We have sent an OTP to your register email address.
-					</p>
+<body class="login-page-body">
+	<div class="login-page-grid">
+		<?php $this->load->view('login/partials/brand_panel'); ?>
+
+		<div class="login-form-panel">
+			<div class="login-form-inner">
+				<h2 class="login-welcome-title">Enter the One-Time Password (OTP)</h2>
+				<p class="login-welcome-subtitle">We have sent an OTP to your registered email address.</p>
+
+				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
 
-				<div class="" id="responseDiv" style="margin-top: 15px; padding: 5px; text-align: center; font-size: 16px; display: none;"></div>
+				<div id="responseDiv" style="margin-top: 15px; padding: 5px; text-align: center; font-size: 16px; display: none;"></div>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="otp-form" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" name="email" id="userEmail" value="<?= $otp_userEmail ?>" />
 					<!-- <input type="text" name="email" id="userEmail" value="<?= htmlspecialchars($otp_userEmail); ?>" /> -->
 					<input type="hidden" name="dataValue" id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars($otp_userData) : ''; ?>" />
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
-						<div class="relative md:w-4/5 mx-auto">
-							<div class="pt-[20px] md:pt-[40px]">
-								<div class="relative mx-auto">
-									<div class="otp-input-container">
-										<input class="text-center form-control otp m-input" type="text" id="digit-1" name="digit-1" data-next="digit-2" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-2" name="digit-2" data-next="digit-3" data-previous="digit-1" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-3" name="digit-3" data-next="digit-4" data-previous="digit-2" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-4" name="digit-4" data-next="digit-5" data-previous="digit-3" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-5" name="digit-5" data-next="digit-6" data-previous="digit-4" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-6" name="digit-6" data-previous="digit-5" maxlength="1" />
-									</div>
-								</div>
-							</div>
-						</div>
+
+					<div class="otp-input-container">
+						<input class="text-center form-control otp m-input" type="text" id="digit-1" name="digit-1" data-next="digit-2" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-2" name="digit-2" data-next="digit-3" data-previous="digit-1" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-3" name="digit-3" data-next="digit-4" data-previous="digit-2" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-4" name="digit-4" data-next="digit-5" data-previous="digit-3" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-5" name="digit-5" data-next="digit-6" data-previous="digit-4" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-6" name="digit-6" data-previous="digit-5" maxlength="1" />
 					</div>
-					<div class="flex justify-between items-center text-center text-white w-full md:w-4/5 mx-auto px-8 lg:px-16 gap-x-4 mt-2 text-[14px] error-msg"></div>
-					<div
-						class="flex justify-between items-center text-white w-full mx-auto px-8 lg:px-16 gap-x-4">
-						<button type="submit" class="btn btn-light w-1/2 h-10 font-semibold text-[#0459BE] text-sm lg:text-base 2xl:text-lg uppercase mt-5">
-							Verify OTP
-						</button>
-						<button type="button" class="btn btn-light w-1/2 h-10 font-semibold text-[#0459BE] text-sm lg:text-base 2xl:text-lg uppercase mt-5" id="resendOtp">
-							Resend OTP
-						</button>
+
+					<div class="error-msg"></div>
+
+					<div class="otp-actions-row">
+						<button type="submit" class="login-submit-btn">VERIFY OTP</button>
+						<button type="button" class="login-outline-btn" id="resendOtp">RESEND OTP</button>
 					</div>
 				</form>
 			</div>
 		</div>
 	</div>
+
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
