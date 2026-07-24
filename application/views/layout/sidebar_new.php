@@ -1823,8 +1823,9 @@ if($module_id){
     </ul>
 </div>
 <!-- END: Aside Menu -->
-<?php if (!$selected_module) : ?>
+<?php if (!$selected_module && $user_role != 1) : ?>
 <!-- @Nilesh@22072026 - Sidebar support CTA card (company dashboard only) -->
+<!-- @Nilesh@24072026 - Hide Contact Support for Super Admin (role 1) -->
 <div class="sidebar-support-section">
 	<div class="sidebar-support-card">
 		<div class="sidebar-support-card__top">

@@ -228,7 +228,7 @@ $this->load->view("layout/header");
                                 			<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                             			</a>
 						  				<div class="dropdown-menu dropdown-menu-right">
-											<a class="dropdown-item mapUser" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?= $row->id; ?>"><img src="https://devn.dfos.co/dev-dfos/nilesh/assets/image_used/Manage.svg?&gt;" alt="Add SubReason"> Add SubReason </a>
+											<a class="dropdown-item mapUser" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?&gt;" alt="Add SubReason"> Add SubReason </a>
 
 											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/reason/master/downtime/reason/add'); ?>?reason_id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
 											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>

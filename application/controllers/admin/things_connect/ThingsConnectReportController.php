@@ -309,7 +309,7 @@
             }
             // echo $this->db->last_query();
             // echo "<pre>";print_r($this->data['shift_list']);exit;
-            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("company_id"=>$this->company_id,"module_id"=>$this->module_id));
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("deleted_at"=>"0000-00-00 00:00:00","company_id"=>$this->company_id,"module_id"=>$this->module_id));
 
             $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
             
@@ -899,7 +899,7 @@
             }
             
             // Fetch downtime reasons
-            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("company_id" => $this->company_id, "module_id" => $this->module_id));
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("deleted_at"=>"0000-00-00 00:00:00","company_id" => $this->company_id, "module_id" => $this->module_id));
             
             $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
 

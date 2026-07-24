@@ -809,13 +809,16 @@ if(isset($user_role) && $user_role == 1){
 									<?php } ?>
 									<!-- @maulik@15102024 - ## add raise ticket code -->
 									<!-- @Nilesh@22072026 - support ticket icon (no count badge) -->
-									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
+									<!-- @Nilesh@24072026 - Hide support ticket icon for Super Admin (role 1) -->
+									<?php if ($user_role != 1) : ?>
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 										<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link raise-ticket-btn" title="Raise Ticket">
 											<span class="raise-ticket-btn__wrap">
 												<img class="raise_ticket" src="<?= site_url(); ?>assets/image_used/menu/new/support-help.svg?v=5" alt="Raise Ticket" title="Raise Ticket" />
 											</span>
 										</a>
 									</li>
+									<?php endif; ?>
 									<?php if((isset($design_option) && $design_option) || $selected_theme == 2) { ?>
 									<!-- <li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
 										<a href="javascript:void(0)" class="m-nav__link">
