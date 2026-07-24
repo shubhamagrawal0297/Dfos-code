@@ -1101,6 +1101,10 @@ class UserController extends REST_Controller
         $lastname = trim($this->input->post("lastname"));
         $user_avatar = trim($this->input->post("user_avatar"));
         $selected_module_id = trim($this->input->post("selected_module_id"));
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
 
         if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
@@ -1124,6 +1128,35 @@ class UserController extends REST_Controller
                     }
 
                     $update_data['selected_module_id'] = $selected_module_id;
+
+                    //@kiran@24072026#mobileOtpLogin - Update mobile/country only when both are sent; uniqueness then
+                    if ($mobile_number !== '' && $country_code !== '') {
+                        if ($country_code === '+91' && strlen($mobile_number) !== 10) {
+                            $this->response([
+                                'status'  => 'error',
+                                'message' => 'Please enter a valid 10-digit mobile number.',
+                                'Root'    => (object) $user_id,
+                            ], 200);
+                        }
+
+                        $this->db->select('1');
+                        $this->db->from('users');
+                        $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
+                        $this->db->where('user_id !=', $user_id);
+                        $this->db->group_start();
+                        $this->db->where('mobile_number', $mobile_number);
+                        $this->db->group_end();
+                        if ($this->db->get()->num_rows() > 0) {
+                            $this->response([
+                                'status'  => 'error',
+                                'message' => 'This mobile number is already in use.',
+                                'Root'    => (object) $user_id,
+                            ], 200);
+                        }
+
+                        $update_data['mobile_number'] = $mobile_number;
+                        $update_data['country_code']  = $country_code;
+                    }
 
                     $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
 

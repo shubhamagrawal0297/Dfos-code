@@ -138,7 +138,6 @@ class SignupController extends REST_Controller
         $this->db->where('email', $email);
         if ($phone !== '') {
             $this->db->or_where('mobile_number', $phone);
-            $this->db->or_where('unique_id', $phone);
         }
         $this->db->group_end();
         if ($this->db->get()->num_rows() > 0) {

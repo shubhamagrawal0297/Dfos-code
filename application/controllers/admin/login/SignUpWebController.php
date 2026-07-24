@@ -51,16 +51,15 @@ class SignUpWebController extends CI_Controller
         $this->form_validation->set_rules('rpassword', 'Confirm Password', 'required|trim|matches[password]');
 
         if ($this->form_validation->run() === FALSE) {
-            $token = generate_csrf_token('custom_csrf_token_login_controller');
-            $this->load->view('login/register', ['csrf' => $token]);
+            $this->reloadSignupForm();
             return;
         }
 
         $password = trim($this->input->post('password'));
         $passwordValidation = validate_password($password);
         if ($passwordValidation !== true) {
-            $this->session->set_flashdata('error', $passwordValidation);
-            redirect('user/signup');
+            //@kiran@24072026#mobileOtpLogin - Reload form (no redirect) so firstname/email/etc. stay filled
+            $this->reloadSignupForm($passwordValidation);
             return;
         }
 
@@ -68,25 +67,23 @@ class SignUpWebController extends CI_Controller
         $mobileNumber = preg_replace('/\D/', '', (string) $this->input->post('mobile_number'));
 
         if ($countryCode === '+91' && strlen($mobileNumber) !== 10) {
-            $this->session->set_flashdata('error', 'Please enter a valid 10-digit mobile number.');
-            redirect('user/signup');
+            $this->reloadSignupForm('Please enter a valid 10-digit mobile number.');
             return;
         }
 
         if (strlen($mobileNumber) < 6 || strlen($mobileNumber) > 15) {
-            $this->session->set_flashdata('error', 'Please enter a valid mobile number.');
-            redirect('user/signup');
+            $this->reloadSignupForm('Please enter a valid mobile number.');
             return;
         }
 
         //@kiran@24072026#mobileOtpLogin - Call shared app signup API (same pattern as loginAction -> api/v1/login)
         $post_data = array(
-            'firstname' => clean_string(trim($this->input->post('firstname'))),
-            'lastname'  => clean_string(trim($this->input->post('lastname'))),
-            'email'     => trim($this->input->post('email')),
-            'phone'     => $mobileNumber,
+            'firstname'    => clean_string(trim($this->input->post('firstname'))),
+            'lastname'     => clean_string(trim($this->input->post('lastname'))),
+            'email'        => trim($this->input->post('email')),
+            'phone'        => $mobileNumber,
             'country_code' => $countryCode,
-            'password'  => $password,
+            'password'     => $password,
         );
         $url = site_url() . 'api/v1/signup';
         $api_response = $this->Sitefunction->callAPI('POST', $url, $post_data, $this->Authorization, 'return_status');
@@ -102,12 +99,24 @@ class SignUpWebController extends CI_Controller
             return;
         }
 
-        $this->session->set_flashdata(
-            'error',
+        $this->reloadSignupForm(
             (!empty($api_response) && !empty($api_response->message))
                 ? $api_response->message
                 : 'Registration failed. Please try again.'
         );
-        redirect('user/signup');
+    }
+
+    /**
+     * Re-render signup with the same POST values (via set_value) instead of redirecting,
+     * so fields are not cleared when validation/API errors occur.
+     */
+    private function reloadSignupForm($errorMessage = null)
+    {
+        if ($errorMessage) {
+            $this->session->set_flashdata('error', $errorMessage);
+        }
+
+        $token = generate_csrf_token('custom_csrf_token_login_controller');
+        $this->load->view('login/register', ['csrf' => $token]);
     }
 }
