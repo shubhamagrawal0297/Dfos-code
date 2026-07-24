@@ -267,7 +267,7 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 404, 'No account found for this mobile number.');
         }
 
-        $user = $this->db->select('user_id, site_id, firstname, lastname, email, mobile_number, user_role, company_id, user_type, user_avatar, group_id, theme_type, password_updated_at, created_at, enable_password')
+        $user = $this->db->select('user_id, firstname, lastname, email, user_avatar, user_type, mobile_number, company_id, user_role, selected_module_id, site_id, Authorization, is_new_password, group_id, password_updated_at, created_at, failed_attempts, last_failed_login, enable_mfa, enable_password, enable_sso, theme_type')
             ->from('users')
             ->where('user_id', $session->user_id)
             ->where('user_status', 0)
@@ -295,6 +295,9 @@ class OtpServiceModel extends CI_Model
         // @kiran@23072026#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies
         $user->is_companyselect_screen = $this->User->isCompanySelectScreenShow($user);
 
+        //@kiran@24072026#mobileOtpLogin - Same login payload shape as api/v1/login (Root + data)
+        $loginPayload = $this->buildAppLoginPayload($user, $token, $params['device_type'] ?? null);
+
         if ($user->is_companyselect_screen) {
             // Same session bootstrap admin/login/UserLoginController::loginAction() uses
             // before sending a browser to the company-selection screen.
@@ -302,13 +305,10 @@ class OtpServiceModel extends CI_Model
             $this->session->set_userdata('login_user_id', $user->user_id);
             $this->session->set_userdata('is_sociallogin', false);
 
-            return $this->result(true, 200, 'OTP verified successfully.', [
-                'user_id'                 => $user->user_id,
-                'email'                   => $user->email,
-                'Authorization'           => $token,
-                'is_companyselect_screen' => 1,
-                'redirect_url'            => site_url('admin/user/outlook/OutlookLoginController/selectCompany'),
-            ]);
+            $loginPayload['is_companyselect_screen'] = 1;
+            $loginPayload['redirect_url'] = site_url('admin/user/outlook/OutlookLoginController/selectCompany');
+
+            return $this->result(true, 200, 'OTP verified successfully.', $loginPayload);
         }
 
         // Mirrors the existing email-OTP (MFA) flow: enforce the 90-day password
@@ -316,13 +316,12 @@ class OtpServiceModel extends CI_Model
         if ($user->enable_password == 1) {
             $encryptUserId = $this->User->checkPasswordChange($user);
             if ($encryptUserId) {
-                return $this->result(true, 200, 'OTP verified successfully.', [
-                    'user_id'            => $user->user_id,
-                    'Authorization'      => $token,
-                    'is_new_password_90' => 1,
-                    'message'            => 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.',
-                    'redirect_url'       => site_url('user/reset/newpassword/' . $encryptUserId),
-                ]);
+                $loginPayload['is_new_password'] = '1';
+                $loginPayload['is_new_password_90'] = '1';
+                $loginPayload['is_new_password_Msg'] = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
+                $loginPayload['redirect_url'] = site_url('user/reset/newpassword/' . $encryptUserId);
+
+                return $this->result(true, 200, 'OTP verified successfully.', $loginPayload);
             }
         }
 
@@ -332,21 +331,82 @@ class OtpServiceModel extends CI_Model
         // on. Native apps ignore redirect_url and just use the Authorization token above.
         $user->type = 'otp';
         $redirectUrl = $this->User->process_login($user);
+        $loginPayload['redirect_url'] = $redirectUrl;
 
-        return $this->result(true, 200, 'OTP verified successfully.', [
-            'user_id'                 => $user->user_id,
-            'firstname'               => $user->firstname,
-            'lastname'                => $user->lastname,
-            'email'                   => $user->email,
-            'mobile_number'           => $user->mobile_number,
-            'user_role'               => $user->user_role,
-            'company_id'              => $user->company_id,
-            'site_id'                 => $user->site_id,
-            'user_type'               => $user->user_type,
-            'Authorization'           => $token,
-            'is_companyselect_screen' => 0,
-            'redirect_url'            => $redirectUrl,
-        ]);
+        return $this->result(true, 200, 'OTP verified successfully.', $loginPayload);
+    }
+
+    /**
+     * Build the same user/company payload apps already consume from POST /api/v1/login.
+     *
+     * @kiran@24072026#mobileOtpLogin
+     */
+    private function buildAppLoginPayload($user, $token, $deviceType = null)
+    {
+        $deviceType = strtolower(trim((string) $deviceType));
+        $companyData = null;
+        $companyBaseUrl = '';
+        $companyLogoUrl = '';
+        $companyName = '';
+
+        if (!empty($user->company_id)) {
+            $companyData = $this->Sitefunction->getIdWiseData('companies', 'company_id', $user->company_id);
+            if ($companyData) {
+                $companyBaseUrl = $companyData->company_base_url ?? '';
+                $companyName = $companyData->company_name ?? '';
+                if (!empty($companyData->company_logo) && file_exists('uploads/company_logos/' . $companyData->company_logo)) {
+                    $companyLogoUrl = site_url() . 'uploads/company_logos/' . $companyData->company_logo;
+                }
+            }
+        }
+
+        $selectedModuleDetail = ($deviceType === 'iphone') ? (object) [] : (object) [];
+        if (!empty($user->selected_module_id)) {
+            $moduleRow = $this->Sitefunction->fetchData(
+                'modules',
+                ['module_id' => $user->selected_module_id, 'deleted_at' => '0000-00-00 00:00:00'],
+                'module_id,module_name,module_type,selected_tab_id,selected_page_id'
+            )[0] ?? null;
+
+            if ($moduleRow) {
+                $moduleRow->app_labels = $this->ModuleModel->getModuleLabel($user->selected_module_id);
+                $selectedModuleDetail = $moduleRow;
+            }
+        }
+
+        $userAvatar = !empty($user->user_avatar)
+            ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . 'profile_pic/' . $user->user_avatar
+            : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . 'user_avatar_default.png';
+
+        return [
+            'Authorization'           => (string) $token,
+            'company_base_url'        => (string) $companyBaseUrl,
+            'company_id'              => (string) (isset($user->company_id) ? (int) $user->company_id : 0),
+            'company_logo_url'        => (string) $companyLogoUrl,
+            'company_name'            => (string) $companyName,
+            'created_at'              => $user->created_at !== null ? (string) $user->created_at : null,
+            'email'                   => $user->email !== null ? (string) $user->email : null,
+            'enable_mfa'              => (string) (isset($user->enable_mfa) ? (int) $user->enable_mfa : 0),
+            'enable_password'         => (string) (isset($user->enable_password) ? (int) $user->enable_password : 0),
+            'enable_sso'              => (string) (isset($user->enable_sso) ? (int) $user->enable_sso : 0),
+            'failed_attempts'         => (string) (isset($user->failed_attempts) ? (int) $user->failed_attempts : 0),
+            'firstname'               => $user->firstname !== null ? (string) $user->firstname : null,
+            'group_id'                => $user->group_id !== null && $user->group_id !== '' ? (string) $user->group_id : null,
+            'is_companyselect_screen' => isset($user->is_companyselect_screen) ? (int) $user->is_companyselect_screen : 0,
+            'is_new_password'         => (string) (isset($user->is_new_password) ? (int) $user->is_new_password : 0),
+            'last_failed_login'       => $user->last_failed_login !== null ? (string) $user->last_failed_login : null,
+            'lastname'                => $user->lastname !== null ? (string) $user->lastname : null,
+            'mobile_number'           => $user->mobile_number !== null ? (string) $user->mobile_number : null,
+            'password_updated_at'     => $user->password_updated_at !== null ? (string) $user->password_updated_at : null,
+            'selected_module_detail'  => $selectedModuleDetail,
+            'selected_module_id'      => (string) (isset($user->selected_module_id) ? (int) $user->selected_module_id : 0),
+            'site_id'                 => (string) (isset($user->site_id) ? (int) $user->site_id : 0),
+            'theme_type'              => (string) (isset($user->theme_type) ? (int) $user->theme_type : 0),
+            'user_avatar'             => (string) $userAvatar,
+            'user_id'                 => (string) (isset($user->user_id) ? (int) $user->user_id : 0),
+            'user_role'               => (string) (isset($user->user_role) ? (int) $user->user_role : 0),
+            'user_type'               => $user->user_type !== null ? (string) $user->user_type : null,
+        ];
     }
 
     // ---------------------------------------------------------------------
@@ -608,8 +668,9 @@ class OtpServiceModel extends CI_Model
             'message' => $message,
         ];
 
+        //@kiran@24072026#mobileOtpLogin - All OTP API success payloads use Root (same as api/v1/login)
         if ($data !== null) {
-            $body['data'] = $data;
+            $body['Root'] = $data;
         }
 
         return ['http_code' => $httpCode, 'body' => $body];

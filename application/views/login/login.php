@@ -443,9 +443,9 @@ $login_logo = $logo_data['login_logo'];
 				setSubmitLoading(submitBtn, false, 'Sending OTP...', 'Send OTP');
 
 				if (response && response.status === 'success') {
-					otpSessionToken = response.data.otp_session_token;
+					otpSessionToken = response.Root.otp_session_token;
 					showFieldError(mobileErrorContainer, '');
-					onSuccess(response.data);
+					onSuccess(response.Root);
 				} else {
 					showFieldError(mobileErrorContainer, (response && response.message) || 'Unable to send OTP. Please try again.');
 				}
@@ -532,9 +532,9 @@ $login_logo = $logo_data['login_logo'];
 				resendOtpBtn.disabled = false;
 
 				if (response && response.status === 'success') {
-					otpSessionToken = response.data.otp_session_token;
+					otpSessionToken = response.Root.otp_session_token;
 					resetOtpInputs();
-					startResendTimer(response.data.resend_allowed_in);
+					startResendTimer(response.Root.resend_allowed_in);
 					otpInputs[0].focus();
 				} else {
 					showFieldError(otpErrorContainer, (response && response.message) || 'Unable to resend OTP. Please try again.');
@@ -571,8 +571,8 @@ $login_logo = $logo_data['login_logo'];
 				otp: otp,
 				device_type: 'web'
 			}, function(response, statusCode) {
-				if (response && response.status === 'success' && response.data && response.data.redirect_url) {
-					window.location.href = response.data.redirect_url;
+				if (response && response.status === 'success' && response.Root && response.Root.redirect_url) {
+					window.location.href = response.Root.redirect_url;
 					return; // keep the button disabled while the page navigates away
 				}
 

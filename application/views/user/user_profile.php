@@ -928,7 +928,7 @@ switch ($edit_data->user_role) {
                                 autocomplete="tel-national"
                                 maxlength="15" />
                         </div>
-                        <p class="email-helper-text">Used for mobile OTP login. Leave blank to keep unchanged.</p>
+                        <p class="email-helper-text">Used for mobile OTP login.</p>
                     </div>
                 </div>
 
@@ -1162,11 +1162,11 @@ $(document).ready(function() {
         })
             .then(function (res) { return res.json(); })
             .then(function (payload) {
-                if (!payload || payload.status !== 'success' || !payload.data || !payload.data.country_codes) {
+                if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
                     return;
                 }
-                var codes = payload.data.country_codes;
-                var keep = selectedValue || payload.data.default || '+91';
+                var codes = payload.Root.country_codes;
+                var keep = selectedValue || payload.Root.default || '+91';
                 selectEl.innerHTML = '';
                 codes.forEach(function (item) {
                     var opt = document.createElement('option');

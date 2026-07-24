@@ -3256,6 +3256,9 @@ class UserController extends CI_Controller
         $user_type = trim($this->input->post("user_type"));
         $emp_id_prefix = $this->input->post("emp_id_prefix");
         $mobile_number = $this->input->post("mobile_number");
+        //@kiran@24072026#mobileOtpLogin - Country dial code from Digital Twin user form
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
         // $mobile_number2 = $this->input->post("mobile_number2");
         $land_line_no1 = $this->input->post("land_line_no1");
         // $land_line_no2 = $this->input->post("land_line_no2");
@@ -3275,10 +3278,23 @@ class UserController extends CI_Controller
             return false;
         }
         //@maulik23jan2024 Validate mobile number length
-        if ($mobile_number !== '' && strlen($mobile_number) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
+        //@kiran@24072026#mobileOtpLogin - +91 must be 10 digits; other country codes 6-15
+        if ($mobile_number !== '') {
+            if ($country_code === '+91' && strlen($mobile_number) !== 10) {
+                $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
+                echo json_encode($response);
+                return false;
+            }
+            if ($country_code !== '' && $country_code !== '+91' && (strlen($mobile_number) < 6 || strlen($mobile_number) > 15)) {
+                $response = array('success' => false, 'error' => 'Please enter a valid mobile number.');
+                echo json_encode($response);
+                return false;
+            }
+            if ($country_code === '' && strlen($mobile_number) !== 10) {
+                $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
+                echo json_encode($response);
+                return false;
+            }
         }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
@@ -3416,6 +3432,13 @@ class UserController extends CI_Controller
             'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
             'employee_salary' => $employee_salary ?? null
         );
+
+        //@kiran@24072026#mobileOtpLogin - Persist country code when provided (default +91 on form)
+        if ($country_code !== '') {
+            $insert_array['country_code'] = $country_code;
+        } elseif ($mobile_number !== '') {
+            $insert_array['country_code'] = '+91';
+        }
 
         // echo "<pre>";print_r($insert_array);exit;
 

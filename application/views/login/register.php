@@ -238,11 +238,11 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 		})
 			.then(function (res) { return res.json(); })
 			.then(function (payload) {
-				if (!payload || payload.status !== 'success' || !payload.data || !payload.data.country_codes) {
+				if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
 					return;
 				}
-				var codes = payload.data.country_codes;
-				var defaultCode = payload.data.default || '+91';
+				var codes = payload.Root.country_codes;
+				var defaultCode = payload.Root.default || '+91';
 				var keep = selectedValue || defaultCode;
 				selectEl.innerHTML = '';
 				codes.forEach(function (item) {
