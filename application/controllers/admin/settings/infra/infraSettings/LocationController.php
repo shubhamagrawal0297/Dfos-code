@@ -1489,5 +1489,229 @@ class LocationController extends CI_Controller
         echo json_encode($res->result());
     }
 
-    
+    public function machineMapCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $data['active_twin'] = 'machine';
+        $data['submenu_active'] = 'machine_map_upload';
+        $this->load->view('settings/infra/infraSettings/location/machine_map_csv', $data);
+    }
+
+    public function machineMapCSVStore()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $url = $_SERVER['HTTP_REFERER'];
+
+        if (empty($_FILES['machine_map_csv_file']['size'])) {
+            $this->session->set_flashdata('error_csv', 'Please upload a CSV file.');
+            redirect($url);
+            die();
+        }
+
+        $ext = pathinfo($_FILES['machine_map_csv_file']['name'], PATHINFO_EXTENSION);
+        if (strtolower($ext) != 'csv') {
+            $this->session->set_flashdata('error_csv', 'Please upload file in CSV format.');
+            redirect($url);
+            die();
+        }
+
+        $file = $_FILES['machine_map_csv_file']['tmp_name'];
+        $handle = fopen($file, "r");
+        $headers = array_map('trim', fgetcsv($handle, 1000, ","));
+        $expected_headers = ['machine_id', 'machine_name', 'area_id', 'line_id', 'module_ids'];
+
+        if ($headers !== $expected_headers) {
+            fclose($handle);
+            $this->session->set_flashdata('error_csv', 'Invalid CSV format. Please use the sample file.');
+            redirect($url);
+            die();
+        }
+
+        $success_count = 0;
+        $error_messages = array();
+        $row_number = 1;
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            $row_number++;
+            $machine_id = isset($data[0]) ? trim($data[0]) : '';
+            $machine_name = isset($data[1]) ? trim($data[1]) : '';
+            $area_id = isset($data[2]) && trim($data[2]) !== '' ? trim($data[2]) : 0;
+            $line_id = isset($data[3]) && trim($data[3]) !== '' ? trim($data[3]) : 0;
+            $module_ids_str = isset($data[4]) ? trim($data[4]) : '';
+
+            if ($machine_id === '' && $module_ids_str === '' && $area_id == 0 && $line_id == 0) {
+                continue;
+            }
+
+            if ($machine_id === '') {
+                $error_messages[] = "Row {$row_number}: machine_id is required.";
+                continue;
+            }
+
+            $machine = $this->Sitefunction->fetchData(
+                "locations",
+                array(
+                    "location_id" => $machine_id,
+                    "company_id" => $this->company_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ),
+                "location_id,location_name"
+            )[0] ?? "";
+
+            if (!$machine) {
+                $error_messages[] = "Row {$row_number}: Machine ID {$machine_id} not found.";
+                continue;
+            }
+
+            if ($machine_name !== '' && strcasecmp(trim($machine->location_name), $machine_name) !== 0) {
+                $error_messages[] = "Row {$row_number}: Machine name '{$machine_name}' does not match Machine ID {$machine_id}.";
+                continue;
+            }
+
+            if ($area_id != 0) {
+                $area = $this->Sitefunction->fetchData(
+                    "departments",
+                    array("department_id" => $area_id, "deleted_at" => "0000-00-00 00:00:00"),
+                    "department_id,plant_id"
+                )[0] ?? "";
+
+                if (!$area) {
+                    $error_messages[] = "Row {$row_number}: Area ID {$area_id} not found.";
+                    continue;
+                }
+
+                $area_company = $this->db->query(
+                    "SELECT dt.department_id FROM departments dt
+                    JOIN plants pl ON pl.plant_id = dt.plant_id
+                    JOIN sites st ON st.site_id = pl.site_id
+                    WHERE dt.department_id = ? AND st.company_id = ? AND dt.deleted_at = '0000-00-00 00:00:00'
+                    AND pl.deleted_at = '0000-00-00 00:00:00'",
+                    array($area_id, $this->company_id)
+                )->row();
+
+                if (!$area_company) {
+                    $error_messages[] = "Row {$row_number}: Area ID {$area_id} does not belong to your company.";
+                    continue;
+                }
+            }
+
+            if ($line_id != 0) {
+                if ($area_id == 0) {
+                    $error_messages[] = "Row {$row_number}: line_id requires a valid area_id.";
+                    continue;
+                }
+
+                $line = $this->Sitefunction->fetchData(
+                    "lines",
+                    array("line_id" => $line_id, "department_id" => $area_id, "deleted_at" => "0000-00-00 00:00:00"),
+                    "line_id"
+                )[0] ?? "";
+
+                if (!$line) {
+                    $error_messages[] = "Row {$row_number}: Line ID {$line_id} not found for Area ID {$area_id}.";
+                    continue;
+                }
+            }
+
+            $user_modules = array();
+            if ($module_ids_str !== '') {
+                $user_modules = array_filter(array_map('trim', explode('##', $module_ids_str)));
+            }
+
+            foreach ($user_modules as $module_id) {
+                $module = $this->Sitefunction->fetchData(
+                    "modules",
+                    array("module_id" => $module_id, "company_id" => $this->company_id, "deleted_at" => "0000-00-00 00:00:00"),
+                    "module_id"
+                )[0] ?? "";
+
+                if (!$module) {
+                    $error_messages[] = "Row {$row_number}: Module ID {$module_id} not found.";
+                    continue 2;
+                }
+            }
+
+            $result = $this->bulkApplyMachineMapping($machine_id, $user_modules, $area_id, $line_id);
+            if ($result === true) {
+                $success_count++;
+            } else {
+                $error_messages[] = "Row {$row_number}: {$result}";
+            }
+        }
+
+        fclose($handle);
+
+        if ($success_count > 0 && empty($error_messages)) {
+            $this->session->set_flashdata('success_csv', "{$success_count} machine(s) mapped successfully.");
+        } elseif ($success_count > 0 && !empty($error_messages)) {
+            $this->session->set_flashdata('success_csv', "{$success_count} machine(s) mapped successfully.");
+            $this->session->set_flashdata('error_csv', implode('<br>', array_slice($error_messages, 0, 10)));
+        } elseif (!empty($error_messages)) {
+            $this->session->set_flashdata('error_csv', implode('<br>', array_slice($error_messages, 0, 10)));
+        } else {
+            $this->session->set_flashdata('error_csv', 'No machines were mapped.');
+        }
+
+        redirect($url);
+    }
+
+    private function bulkApplyMachineMapping($machine_id, $user_modules, $user_area, $user_line)
+    {
+        $user_area = !empty($user_area) ? $user_area : 0;
+        $user_line = !empty($user_line) ? $user_line : 0;
+        $user_modules = is_array($user_modules) ? array_filter($user_modules) : array();
+
+        if (!$user_modules) {
+            $this->Sitefunction->deleteData("machine_maps", "location_id", $machine_id);
+            $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
+            return true;
+        }
+
+        $assigned_data = $this->LocationModel->getMachineAssignedModules($machine_id);
+        $assigned_modules = ($assigned_data && $assigned_data->module_assigned) ? explode(',', $assigned_data->module_assigned) : array();
+
+        $add_array = array_diff($user_modules, $assigned_modules);
+        $add_array = array_filter($add_array);
+        $remove_array = array_diff($assigned_modules, $user_modules);
+        $remove_array = array_filter($remove_array);
+
+        if ($add_array) {
+            foreach ($add_array as $value) {
+                $insert_data = array(
+                    "user_id" => $this->user_id,
+                    "location_id" => $machine_id,
+                    "module_id" => $value,
+                    "area_id" => $user_area,
+                    "line_id" => $user_line,
+                    "created_at" => CURRENT_DATETIME,
+                );
+                $this->Sitefunction->insertData("machine_maps", $insert_data);
+            }
+        }
+
+        if ($remove_array) {
+            foreach ($remove_array as $value) {
+                $this->db->query("DELETE FROM machine_maps WHERE module_id = '" . $value . "' AND location_id = '" . $machine_id . "'");
+            }
+        }
+
+        $this->db->update('machine_maps', array('area_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
+        $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
+
+        $locationData = $this->Sitefunction->fetchData("locations", array("location_id" => $machine_id), "location_name")[0] ?? "";
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Admin - Machine mapping changed (bulk)',
+            array(
+                "Company ID" => $this->company_id,
+                "Machine Id" => $machine_id,
+                "Machine Name" => $locationData->location_name ?? '',
+            )
+        );
+
+        return true;
+    }
+
 }
