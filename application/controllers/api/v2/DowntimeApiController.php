@@ -219,6 +219,7 @@ class DowntimeApiController extends REST_Controller
         $company_id = $this->input->get('company_id');
         $location_id = $this->input->get('location_id');
         $shift_id = $this->input->get('shift_id');
+        $shift_name = $this->input->get('shift_name');
         $module_id = $this->input->get('module_id');
         $fromdate = $this->input->get('fromdate');
         $todate = $this->input->get('todate');
@@ -267,7 +268,7 @@ class DowntimeApiController extends REST_Controller
         $resource_id = explode(",",$location_id);
         $pagelimit = 10;
         $offset = $offset ?? 0;
-        $arg = array("company_id"=>$company_id, "fromdate"=>$fromdate,"todate"=>$todate,"is_limit"=>1,"resource_id"=>$resource_id,"tablename"=>$tablename,"is_app"=>true,"rowperpage"=>$pagelimit,"start"=>$offset); 
+        $arg = array("company_id"=>$company_id, "fromdate"=>$fromdate,"todate"=>$todate,"is_limit"=>1,"resource_id"=>$resource_id,"tablename"=>$tablename,"shift"=>$shift_name,"is_app"=>true,"rowperpage"=>$pagelimit,"start"=>$offset); 
 		$records = $this->ThingsConnectReportModel->downtimeReportData($arg);
 
         $is_more_data = count($records) === $pagelimit;
@@ -512,6 +513,7 @@ class DowntimeApiController extends REST_Controller
         $user_id = $this->input->get("user_id");
         $location_id = $this->input->get('location_id');
         $shift_id = $this->input->get('shift_id');
+        $shift_name = $this->input->get('shift_name');
         $module_id = $this->input->get('module_id');
         $fromdate = $this->input->get('fromdate');
         $todate = $this->input->get('todate');
@@ -558,7 +560,7 @@ class DowntimeApiController extends REST_Controller
         $resource_id = explode(",", $location_id);
         $pagelimit = 10;
         $offset = $offset ?? 0;
-        $arg = array("company_id"=>$company_id, "user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift_id,"tablename"=>$tablename,"is_api"=>true,"rowperpage"=>$pagelimit,"start"=>$offset,"is_limit"=>1);  
+        $arg = array("company_id"=>$company_id, "user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift_name,"tablename"=>$tablename,"is_api"=>true,"rowperpage"=>$pagelimit,"start"=>$offset,"is_limit"=>1);  
 
 		$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
 
