@@ -117,14 +117,21 @@ $login_logo = $logo_data['login_logo'];
 							<div class="login-field-group">
 								<label class="login-field-label" for="login-mobile-number">Mobile number</label>
 								<div class="login-mobile-input-row">
-									<select class="login-country-code-select" id="login-country-code" name="country_code" aria-label="Country code">
-										<option value="+91" selected>+91</option>
-										<option value="+1">+1</option>
-										<option value="+44">+44</option>
-										<option value="+61">+61</option>
-										<option value="+65">+65</option>
-										<option value="+971">+971</option>
-									</select>
+									<div class="country-code-picker" id="login-country-picker">
+										<input type="hidden" name="country_code" id="login-country-code" value="" />
+										<button type="button" class="country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
+											<img
+												class="country-flag-img"
+												id="login-country-flag"
+												alt=""
+												width="22"
+												height="16"
+												style="visibility:hidden" />
+											<span class="country-code-text"></span>
+											<span class="country-code-chevron" aria-hidden="true"></span>
+										</button>
+										<ul class="country-code-menu" role="listbox" hidden></ul>
+									</div>
 									<input
 										type="tel"
 										name="mobile_number"
@@ -230,6 +237,7 @@ $login_logo = $logo_data['login_logo'];
 <script type="text/javascript">
 	var site_url = '<?= site_url(); ?>';
 </script>
+<?php $this->load->view('login/partials/country_code_picker_script'); ?>
 <script>
 	$(document).ready(function() {
 		$('#togglePassword').click(function() {
@@ -280,6 +288,14 @@ $login_logo = $logo_data['login_logo'];
 
 		if (!methodTabs.length || !loginForm) {
 			return;
+		}
+
+		//@kiran@27072026#mobileOtpLogin - Country listing only from country-codes API
+		if (window.DfosCountryCodePicker) {
+			window.DfosCountryCodePicker.init({
+				root: '#login-country-picker',
+				apiUrl: site_url + 'api/v1/auth/otp/country-codes'
+			});
 		}
 
 		function showFieldError(container, message) {

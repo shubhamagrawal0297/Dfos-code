@@ -394,19 +394,88 @@ switch ($edit_data->user_role) {
         gap: 10px;
     }
 
-    .profile-country-code-select {
-        flex: 0 0 88px;
+    /* @kiran@27072026#mobileOtpLogin - Custom country picker with flags in dropdown */
+    .profile-country-code-control {
+        position: relative;
+        flex: 0 0 auto;
         height: 44px;
-        border: 1.5px solid #d3dbe5;
-        border-radius: 8px;
-        padding: 0 8px;
-        font-size: 14px;
-        color: #181c32;
-        background-color: #ffffff;
-        cursor: pointer;
+        box-sizing: border-box;
     }
 
-    .profile-country-code-select:focus,
+    .profile-country-code-trigger {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 100%;
+        min-width: 96px;
+        border: 1.5px solid #d3dbe5;
+        border-radius: 8px;
+        padding: 0 8px 0 10px;
+        background-color: #ffffff;
+        box-sizing: border-box;
+        cursor: pointer;
+        font-size: 14px;
+        color: #181c32;
+        font-family: inherit;
+    }
+
+    .profile-country-flag-img,
+    .profile-country-code-control .country-flag-img {
+        width: 22px;
+        height: 16px;
+        object-fit: cover;
+        border-radius: 2px;
+        flex-shrink: 0;
+        display: block;
+    }
+
+    .profile-country-code-control .country-code-text {
+        line-height: 1;
+    }
+
+    .profile-country-code-control .country-code-chevron {
+        width: 0;
+        height: 0;
+        margin-left: 2px;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #6b7280;
+        flex-shrink: 0;
+    }
+
+    .profile-country-code-control .country-code-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 40;
+        min-width: 100%;
+        margin: 0;
+        padding: 4px 0;
+        list-style: none;
+        background: #ffffff;
+        border: 1.5px solid #d3dbe5;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .profile-country-code-control .country-code-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #181c32;
+        white-space: nowrap;
+    }
+
+    .profile-country-code-control .country-code-option:hover,
+    .profile-country-code-control .country-code-option.is-selected {
+        background: rgba(0, 45, 132, 0.08);
+    }
+
+    .profile-country-code-trigger:focus,
+    .profile-country-code-control.is-open .profile-country-code-trigger,
     .profile-mobile-input-row .profile-form-input:focus {
         border-color: #002d84;
         outline: none;
@@ -911,12 +980,24 @@ switch ($edit_data->user_role) {
                         <label class="profile-form-label" for="profile-mobile-number">Mobile number <span style="font-weight:400;color:#98a2b3;">(optional)</span></label>
                         <div class="profile-mobile-input-row">
                             <?php
-                                $profileCountryCode = !empty($edit_data->country_code) ? $edit_data->country_code : '+91';
+                                $profileCountryCode = !empty($edit_data->country_code) ? $edit_data->country_code : '';
                                 $profileMobileNumber = !empty($edit_data->mobile_number) ? $edit_data->mobile_number : '';
                             ?>
-                            <select class="profile-country-code-select" id="profile-country-code" name="country_code" aria-label="Country code">
-                                <option value="+91" <?= $profileCountryCode === '+91' ? 'selected' : ''; ?>>+91</option>
-                            </select>
+                            <div class="country-code-picker profile-country-code-control" id="profile-country-picker">
+                                <input type="hidden" name="country_code" id="profile-country-code" value="<?= htmlspecialchars($profileCountryCode, ENT_QUOTES, 'UTF-8'); ?>" />
+                                <button type="button" class="country-code-trigger profile-country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
+                                    <img
+                                        class="profile-country-flag-img"
+                                        id="profile-country-flag"
+                                        alt=""
+                                        width="22"
+                                        height="16"
+                                        style="visibility:hidden" />
+                                    <span class="country-code-text"><?= htmlspecialchars($profileCountryCode, ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <span class="country-code-chevron" aria-hidden="true"></span>
+                                </button>
+                                <ul class="country-code-menu" role="listbox" hidden></ul>
+                            </div>
                             <input
                                 class="profile-form-input"
                                 type="tel"
@@ -1028,6 +1109,7 @@ switch ($edit_data->user_role) {
 
 <?php $this->load->view("layout/footer");?>
 
+<?php $this->load->view('login/partials/country_code_picker_script'); ?>
 <script type="text/javascript">
 function togglePasswordVisibility(inputId) {
     var input = $('#' + inputId);
@@ -1125,7 +1207,7 @@ $(document).ready(function() {
         }
     });
 
-    //@kiran@24072026#mobileOtpLogin - Country codes + digit-only mobile on edit profile
+    //@kiran@24072026#mobileOtpLogin - Custom country picker + digit-only mobile on edit profile
     (function () {
         var selectEl = document.getElementById('profile-country-code');
         var mobileInput = document.getElementById('profile-mobile-number');
@@ -1133,7 +1215,8 @@ $(document).ready(function() {
             return;
         }
 
-        var selectedValue = <?= json_encode(!empty($edit_data->country_code) ? $edit_data->country_code : '+91'); ?>;
+        var selectedValue = <?= json_encode(!empty($edit_data->country_code) ? $edit_data->country_code : ''); ?>;
+        var siteUrl = <?= json_encode(site_url()); ?>;
 
         function applyMaxLength(code) {
             if (!mobileInput) {
@@ -1145,41 +1228,22 @@ $(document).ready(function() {
 
         applyMaxLength(selectEl.value || selectedValue);
 
-        selectEl.addEventListener('change', function () {
-            applyMaxLength(selectEl.value);
-        });
+        if (window.DfosCountryCodePicker) {
+            window.DfosCountryCodePicker.init({
+                root: '#profile-country-picker',
+                selected: selectedValue || '',
+                apiUrl: siteUrl + 'api/v1/auth/otp/country-codes',
+                onChange: function (code) {
+                    applyMaxLength(code);
+                }
+            });
+        }
 
         if (mobileInput) {
             mobileInput.addEventListener('input', function () {
                 mobileInput.value = mobileInput.value.replace(/\D/g, '');
             });
         }
-
-        var siteUrl = <?= json_encode(site_url()); ?>;
-        fetch(siteUrl + 'api/v1/auth/otp/country-codes', {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-        })
-            .then(function (res) { return res.json(); })
-            .then(function (payload) {
-                if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
-                    return;
-                }
-                var codes = payload.Root.country_codes;
-                var keep = selectedValue || payload.Root.default || '+91';
-                selectEl.innerHTML = '';
-                codes.forEach(function (item) {
-                    var opt = document.createElement('option');
-                    opt.value = item.code;
-                    opt.textContent = item.label || item.code;
-                    if (item.code === keep) {
-                        opt.selected = true;
-                    }
-                    selectEl.appendChild(opt);
-                });
-                applyMaxLength(selectEl.value);
-            })
-            .catch(function () {});
     })();
 });
 </script>

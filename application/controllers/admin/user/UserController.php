@@ -1233,31 +1233,24 @@ class UserController extends CI_Controller
 
         //@kiran@24072026#mobileOtpLogin - Optional: update only when mobile number is entered
         if ($mobile_number !== '') {
-            if ($country_code === '') {
-                $this->session->set_flashdata('error', 'Please select a country code for the mobile number.');
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                'require_country_code' => true,
+            ]);
+            if ($mobileValidation !== true) {
+                $this->session->set_flashdata('error', $mobileValidation);
                 redirect($_SERVER['HTTP_REFERER']);
                 return;
             }
 
-            if ($country_code === '+91' && strlen($mobile_number) !== 10) {
-                $this->session->set_flashdata('error', 'Please enter a valid 10-digit mobile number.');
-                redirect($_SERVER['HTTP_REFERER']);
-                return;
-            }
-
-            if (strlen($mobile_number) < 6 || strlen($mobile_number) > 15) {
-                $this->session->set_flashdata('error', 'Please enter a valid mobile number.');
-                redirect($_SERVER['HTTP_REFERER']);
-                return;
-            }
-
+            //@kiran@27072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
             $this->db->select('1');
             $this->db->from('users');
             $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
             $this->db->where('user_id !=', $user_id);
-            $this->db->group_start();
             $this->db->where('mobile_number', $mobile_number);
-            $this->db->group_end();
+            if ((int) $this->user_role === 7) {
+                $this->db->where('company_id', $this->company_id);
+            }
             if ($this->db->get()->num_rows() > 0) {
                 $this->session->set_flashdata('error', 'This mobile number is already in use.');
                 redirect($_SERVER['HTTP_REFERER']);
@@ -3278,20 +3271,11 @@ class UserController extends CI_Controller
             return false;
         }
         //@maulik23jan2024 Validate mobile number length
-        //@kiran@24072026#mobileOtpLogin - +91 must be 10 digits; other country codes 6-15
+        //@kiran@27072026#mobileOtpLogin - Shared country-code mobile validation via custom_helper
         if ($mobile_number !== '') {
-            if ($country_code === '+91' && strlen($mobile_number) !== 10) {
-                $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-                echo json_encode($response);
-                return false;
-            }
-            if ($country_code !== '' && $country_code !== '+91' && (strlen($mobile_number) < 6 || strlen($mobile_number) > 15)) {
-                $response = array('success' => false, 'error' => 'Please enter a valid mobile number.');
-                echo json_encode($response);
-                return false;
-            }
-            if ($country_code === '' && strlen($mobile_number) !== 10) {
-                $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number);
+            if ($mobileValidation !== true) {
+                $response = array('success' => false, 'error' => $mobileValidation);
                 echo json_encode($response);
                 return false;
             }

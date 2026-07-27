@@ -1131,21 +1131,34 @@ class UserController extends REST_Controller
 
                     //@kiran@24072026#mobileOtpLogin - Update mobile/country only when both are sent; uniqueness then
                     if ($mobile_number !== '' && $country_code !== '') {
-                        if ($country_code === '+91' && strlen($mobile_number) !== 10) {
+                        $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                            'require_country_code' => true,
+                        ]);
+                        if ($mobileValidation !== true) {
                             $this->response([
                                 'status'  => 'error',
-                                'message' => 'Please enter a valid 10-digit mobile number.',
+                                'message' => $mobileValidation,
                                 'Root'    => (object) $user_id,
                             ], 200);
                         }
+
+                        //@kiran@27072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+                        $currentUser = $this->db->select('user_role, company_id')
+                            ->from('users')
+                            ->where('user_id', $user_id)
+                            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                            ->limit(1)
+                            ->get()
+                            ->row();
 
                         $this->db->select('1');
                         $this->db->from('users');
                         $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
                         $this->db->where('user_id !=', $user_id);
-                        $this->db->group_start();
                         $this->db->where('mobile_number', $mobile_number);
-                        $this->db->group_end();
+                        if ($currentUser && (int) $currentUser->user_role === 7) {
+                            $this->db->where('company_id', $currentUser->company_id);
+                        }
                         if ($this->db->get()->num_rows() > 0) {
                             $this->response([
                                 'status'  => 'error',

@@ -77,15 +77,14 @@ class SignUpWebController extends CI_Controller
         }
 
         $countryCode  = trim((string) $this->input->post('country_code'));
-        $mobileNumber = preg_replace('/\D/', '', (string) $this->input->post('mobile_number'));
+        $mobileNumber = normalize_mobile_number($this->input->post('mobile_number'));
 
-        if ($countryCode === '+91' && strlen($mobileNumber) !== 10) {
-            $this->reloadSignupForm('Please enter a valid 10-digit mobile number.');
-            return;
-        }
-
-        if (strlen($mobileNumber) < 6 || strlen($mobileNumber) > 15) {
-            $this->reloadSignupForm('Please enter a valid mobile number.');
+        $mobileValidation = validate_mobile_number($countryCode, $mobileNumber, [
+            'required' => true,
+            'require_country_code' => true,
+        ]);
+        if ($mobileValidation !== true) {
+            $this->reloadSignupForm($mobileValidation);
             return;
         }
 

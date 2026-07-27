@@ -63,19 +63,90 @@
 			gap: 0.625rem;
 		}
 
-		.login-country-code-select {
-			flex: 0 0 72px;
+		/* @kiran@27072026#mobileOtpLogin - Custom country picker (flags in open list) */
+		.country-code-control,
+		.country-code-picker {
+			position: relative;
+			flex: 0 0 auto;
 			height: 48px;
+			box-sizing: border-box;
+		}
+
+		.country-code-trigger {
+			display: flex;
+			align-items: center;
+			gap: 0.375rem;
+			height: 100%;
+			min-width: 96px;
 			border: 1px solid var(--login-border);
 			border-radius: var(--login-radius);
 			background: var(--login-input-bg);
+			padding: 0 0.5rem 0 0.625rem;
+			box-sizing: border-box;
+			cursor: pointer;
 			font-size: 0.875rem;
 			font-weight: 500;
 			color: var(--login-text);
-			padding: 0 0.375rem;
-			box-sizing: border-box;
+			font-family: inherit;
+		}
+
+		.country-flag-img {
+			width: 22px;
+			height: 16px;
+			object-fit: cover;
+			border-radius: 2px;
+			flex-shrink: 0;
+			display: block;
+		}
+
+		.country-code-text {
+			line-height: 1;
+		}
+
+		.country-code-chevron {
+			width: 0;
+			height: 0;
+			margin-left: 0.125rem;
+			border-left: 4px solid transparent;
+			border-right: 4px solid transparent;
+			border-top: 5px solid #6b7280;
+			flex-shrink: 0;
+		}
+
+		.country-code-menu {
+			position: absolute;
+			top: calc(100% + 4px);
+			left: 0;
+			z-index: 40;
+			min-width: 100%;
+			margin: 0;
+			padding: 0.25rem 0;
+			list-style: none;
+			background: #ffffff;
+			border: 1px solid var(--login-border);
+			border-radius: var(--login-radius);
+			box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+		}
+
+		.country-code-option {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			padding: 0.5rem 0.75rem;
 			cursor: pointer;
-			appearance: auto;
+			font-size: 0.875rem;
+			font-weight: 500;
+			color: var(--login-text);
+			white-space: nowrap;
+		}
+
+		.country-code-option:hover,
+		.country-code-option.is-selected {
+			background: rgba(59, 130, 246, 0.1);
+		}
+
+		.country-code-option-label {
+			line-height: 1;
 		}
 
 		.login-mobile-input-row input {
@@ -100,7 +171,8 @@
 			text-overflow: ellipsis;
 		}
 
-		.login-country-code-select:focus,
+		.country-code-trigger:focus,
+		.country-code-picker.is-open .country-code-trigger,
 		.login-mobile-input-row input:focus {
 			outline: none;
 			border-color: var(--login-accent);
@@ -225,7 +297,8 @@
 				margin-bottom: 0.625rem;
 			}
 
-			.login-country-code-select,
+			.country-code-picker,
+			.country-code-trigger,
 			.login-mobile-input-row input {
 				height: 42px;
 			}

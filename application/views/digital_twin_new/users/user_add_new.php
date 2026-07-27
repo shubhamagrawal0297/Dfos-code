@@ -109,10 +109,9 @@
             <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Mobile No</label>
-                    <?php $dtCountryCode = !empty($user_data->country_code) ? $user_data->country_code : '+91'; ?>
+                    <?php $dtCountryCode = !empty($user_data->country_code) ? $user_data->country_code : ''; ?>
                     <div class="dt-mobile-input-row">
-                        <select class="dt-country-code-select" id="dt-country-code" name="country_code" aria-label="Country code" title="Country code">
-                            <option value="+91" <?= $dtCountryCode === '+91' ? 'selected' : ''; ?>>+91</option>
+                        <select class="dt-country-code-select" id="dt-country-code" name="country_code" aria-label="Country code" title="Country code" disabled>
                         </select>
                         <input id="mobile_number" class="form-control m-input" type="tel" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>" name="mobile_number" placeholder="Mobile number" inputmode="numeric" maxlength="15" oninput="validateMobileNumber1()" title="Mobile No">
                     </div>
@@ -357,7 +356,7 @@
             return;
         }
 
-        var selectedValue = <?= json_encode(!empty($user_data->country_code) ? $user_data->country_code : '+91'); ?>;
+        var selectedValue = <?= json_encode(!empty($user_data->country_code) ? $user_data->country_code : ''); ?>;
 
         function applyMaxLength(code) {
             if (!mobileInput) {
@@ -373,6 +372,7 @@
             applyMaxLength(selectEl.value);
         });
 
+        //@kiran@27072026#mobileOtpLogin - Country listing only from country-codes API
         var siteUrl = <?= json_encode(site_url()); ?>;
         fetch(siteUrl + 'api/v1/auth/otp/country-codes', {
             method: 'GET',
@@ -381,10 +381,16 @@
             .then(function (res) { return res.json(); })
             .then(function (payload) {
                 if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
+                    selectEl.disabled = true;
                     return;
                 }
                 var codes = payload.Root.country_codes;
-                var keep = selectedValue || payload.Root.default || '+91';
+                var apiDefault = payload.Root.default || '';
+                var keep = selectedValue || apiDefault;
+                var keepExists = codes.some(function (item) { return item.code === keep; });
+                if (!keepExists) {
+                    keep = apiDefault || (codes[0] ? codes[0].code : '');
+                }
                 selectEl.innerHTML = '';
                 codes.forEach(function (item) {
                     var opt = document.createElement('option');
@@ -395,9 +401,12 @@
                     }
                     selectEl.appendChild(opt);
                 });
+                selectEl.disabled = codes.length === 0;
                 applyMaxLength(selectEl.value);
             })
-            .catch(function () {});
+            .catch(function () {
+                selectEl.disabled = true;
+            });
     })();
 </script>
 

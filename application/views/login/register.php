@@ -40,6 +40,49 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 		.login-page-body .login-mobile-fields {
 			display: block;
 		}
+
+		/* @kiran@27072026#mobileOtpLogin - Compact password rules under signup fields */
+		.login-password-requirements {
+			margin: -0.35rem 0 1.25rem;
+			padding: 0.75rem 0.875rem;
+			border-radius: var(--login-radius);
+			background: #f8fafc;
+			border: 1px solid var(--login-divider, #e5e7eb);
+		}
+
+		.login-password-requirements-title {
+			margin: 0 0 0.5rem;
+			font-size: 0.75rem;
+			font-weight: 600;
+			color: var(--login-text);
+		}
+
+		.login-password-requirements-list {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			display: grid;
+			gap: 0.35rem;
+		}
+
+		.login-password-requirements-list li {
+			position: relative;
+			padding-left: 1rem;
+			font-size: 0.75rem;
+			line-height: 1.4;
+			color: var(--login-muted);
+		}
+
+		.login-password-requirements-list li::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0.45em;
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: #94a3b8;
+		}
 	</style>
 </head>
 <!-- end::Head -->
@@ -107,9 +150,21 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 						<div class="login-field-group">
 							<label class="login-field-label" for="signup-mobile-number">Mobile number</label>
 							<div class="login-mobile-input-row">
-								<select class="login-country-code-select" id="signup-country-code" name="country_code" aria-label="Country code" required>
-									<option value="+91" <?= set_select('country_code', '+91', true); ?>>+91</option>
-								</select>
+								<div class="country-code-picker" id="signup-country-picker">
+									<input type="hidden" name="country_code" id="signup-country-code" value="<?= html_escape(set_value('country_code', '')); ?>" required />
+									<button type="button" class="country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
+										<img
+											class="country-flag-img"
+											id="signup-country-flag"
+											alt=""
+											width="22"
+											height="16"
+											style="visibility:hidden" />
+										<span class="country-code-text"><?= html_escape(set_value('country_code', '')); ?></span>
+										<span class="country-code-chevron" aria-hidden="true"></span>
+									</button>
+									<ul class="country-code-menu" role="listbox" hidden></ul>
+								</div>
 								<input
 									type="tel"
 									name="mobile_number"
@@ -152,6 +207,15 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 							<div class="register-field-error"><?= $signupFieldError('rpassword'); ?></div>
 						</div>
 					</div>
+					<div class="login-password-requirements" aria-live="polite">
+						<p class="login-password-requirements-title">Password must include</p>
+						<ul class="login-password-requirements-list">
+							<li>At least 10 characters</li>
+							<li>One uppercase and one lowercase letter</li>
+							<li>One number</li>
+							<li>One special character (e.g. ! @ # $ %)</li>
+						</ul>
+					</div>
 
 					<button type="submit" class="login-submit-btn">Sign up</button>
 				</form>
@@ -175,6 +239,7 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 <script type="text/javascript">
 	var site_url = '<?= site_url(); ?>';
 </script>
+<?php $this->load->view('login/partials/country_code_picker_script'); ?>
 <script type="text/javascript">
 	function checkIEbrowser() {
 		const ua = window.navigator.userAgent;
@@ -198,7 +263,7 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 	$('.alert-success').delay(5000).fadeOut(500);
 	$('.alert-danger').delay(5000).fadeOut(500);
 
-	//@kiran@24072026#mobileOtpLogin - Load country codes from OtpAuthController API
+	//@kiran@24072026#mobileOtpLogin - Custom country picker + digit-only mobile
 	(function () {
 		var selectEl = document.getElementById('signup-country-code');
 		var mobileInput = document.getElementById('signup-mobile-number');
@@ -206,7 +271,7 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 			return;
 		}
 
-		var selectedValue = <?= json_encode((string) set_value('country_code', '+91')); ?>;
+		var selectedValue = <?= json_encode((string) set_value('country_code', '')); ?>;
 
 		function applyMaxLength(code) {
 			if (!mobileInput) {
@@ -220,44 +285,23 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 			}
 		}
 
-		applyMaxLength(selectedValue || '+91');
+		applyMaxLength(selectedValue || selectEl.value || '');
 
-		selectEl.addEventListener('change', function () {
-			applyMaxLength(selectEl.value);
-		});
+		if (window.DfosCountryCodePicker) {
+			window.DfosCountryCodePicker.init({
+				root: '#signup-country-picker',
+				selected: selectedValue || '',
+				apiUrl: site_url + 'api/v1/auth/otp/country-codes',
+				onChange: function (code) {
+					applyMaxLength(code);
+				}
+			});
+		}
 
 		if (mobileInput) {
 			mobileInput.addEventListener('input', function () {
 				mobileInput.value = mobileInput.value.replace(/\D/g, '');
 			});
 		}
-
-		fetch(site_url + 'api/v1/auth/otp/country-codes', {
-			method: 'GET',
-			headers: { 'Accept': 'application/json' }
-		})
-			.then(function (res) { return res.json(); })
-			.then(function (payload) {
-				if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
-					return;
-				}
-				var codes = payload.Root.country_codes;
-				var defaultCode = payload.Root.default || '+91';
-				var keep = selectedValue || defaultCode;
-				selectEl.innerHTML = '';
-				codes.forEach(function (item) {
-					var opt = document.createElement('option');
-					opt.value = item.code;
-					opt.textContent = item.label || item.code;
-					if (item.code === keep) {
-						opt.selected = true;
-					}
-					selectEl.appendChild(opt);
-				});
-				applyMaxLength(selectEl.value);
-			})
-			.catch(function () {
-				// Keep the fallback +91 option already rendered in the markup.
-			});
 	})();
 </script>

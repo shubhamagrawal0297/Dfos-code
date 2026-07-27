@@ -72,10 +72,14 @@ class SignupController extends REST_Controller
                 ], 200);
             }
 
-            if ($country_code === '+91' && strlen($phone) !== 10) {
+            //@kiran@27072026#mobileOtpLogin - Country code optional for legacy signup clients
+            $mobileValidation = validate_mobile_number($country_code, $phone, [
+                'required' => true,
+            ]);
+            if ($mobileValidation !== true) {
                 $this->response([
                     'status'  => 'error',
-                    'message' => 'Please enter a valid 10-digit mobile number.',
+                    'message' => $mobileValidation,
                 ], 200);
             }
 

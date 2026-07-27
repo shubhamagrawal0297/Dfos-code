@@ -36,7 +36,8 @@ class OtpServiceModel extends CI_Model
     const OTP_MAX_PER_MOBILE_PER_HOUR = 10;
     const OTP_MAX_PER_IP_PER_HOUR = 10;
     const OTP_RESEND_COOLDOWN_SECONDS = 60;
-    const OTP_ALLOWED_COUNTRY_CODES = '+91,+1,+44,+61,+65,+971';
+    //@kiran@27072026#mobileOtpLogin - Allowed dial codes for OTP login (India, UAE, Japan, USA)
+    const OTP_ALLOWED_COUNTRY_CODES = '+91,+971,+81,+1';
 
     // SMSCountry REST API — OTP template:
     // "Dear Customer, Your OTP for login is {#num#} and it will be valid for {#num#} Mins - Df-OS Powered by NRV DESIGNX."
@@ -59,28 +60,45 @@ class OtpServiceModel extends CI_Model
     /**
      * GET /api/v1/auth/otp/country-codes
      * Shared list for login + signup country-code dropdowns (web/app).
+     *
+     * @kiran@27072026#mobileOtpLogin - India, UAE, Japan, USA + flag images
      */
     public function getCountryCodes()
     {
-        $labels = [
-            '+91'  => 'India',
-            '+1'   => 'USA / Canada',
-            '+44'  => 'United Kingdom',
-            '+61'  => 'Australia',
-            '+65'  => 'Singapore',
-            '+971' => 'UAE',
+        $countries = [
+            [
+                'code'     => '+91',
+                'name'     => 'India',
+                'label'    => '+91',
+                'flag'     => 'in.png',
+            ],
+            [
+                'code'     => '+971',
+                'name'     => 'UAE',
+                'label'    => '+971',
+                'flag'     => 'ae.png',
+            ],
+            [
+                'code'     => '+81',
+                'name'     => 'Japan',
+                'label'    => '+81',
+                'flag'     => 'jp.png',
+            ],
+            [
+                'code'     => '+1',
+                'name'     => 'USA',
+                'label'    => '+1',
+                'flag'     => 'us.png',
+            ],
         ];
 
         $codes = [];
-        foreach (explode(',', self::OTP_ALLOWED_COUNTRY_CODES) as $code) {
-            $code = trim($code);
-            if ($code === '') {
-                continue;
-            }
+        foreach ($countries as $country) {
             $codes[] = [
-                'code' => $code,
-                'name' => $labels[$code] ?? $code,
-                'label' => $code,
+                'code'     => $country['code'],
+                'name'     => $country['name'],
+                'label'    => $country['label'],
+                'flag_url' => site_url('assets/flags/' . $country['flag']),
             ];
         }
 
@@ -421,22 +439,18 @@ class OtpServiceModel extends CI_Model
             return 'Please provide a valid country code.';
         }
 
-        $digits = $this->normalizeMobile($mobileNumber);
+        //@kiran@27072026#mobileOtpLogin - Length rules shared via custom_helper
+        $mobileValidation = validate_mobile_number($countryCode, $mobileNumber, [
+            'required' => true,
+            'require_country_code' => true,
+        ]);
 
-        if ($countryCode === '+91' && strlen($digits) !== 10) {
-            return 'Please enter a valid 10-digit mobile number.';
-        }
-
-        if (strlen($digits) < 6 || strlen($digits) > 15) {
-            return 'Please enter a valid mobile number.';
-        }
-
-        return null;
+        return $mobileValidation === true ? null : $mobileValidation;
     }
 
     private function normalizeMobile($mobileNumber)
     {
-        return preg_replace('/\D/', '', (string) $mobileNumber);
+        return normalize_mobile_number($mobileNumber);
     }
 
     private function normalizeDeviceType($deviceType)
