@@ -45,10 +45,10 @@
 		}
 
 		.login-flash-wrap {
-			margin-bottom: 1rem;
+			margin-bottom: 1.25rem;
 		}
 
-		.login-flash-wrap .alert-danger {
+		.login-flash-wrap .alert-danger:not(.sf-flash-banner) {
 			font-size: 0.875rem !important;
 			color: #dc2626 !important;
 			margin: 0 !important;
@@ -58,7 +58,7 @@
 			padding: 0.75rem 1rem;
 		}
 
-		.login-flash-wrap .alert-success {
+		.login-flash-wrap .alert-success:not(.sf-flash-banner) {
 			font-size: 0.875rem !important;
 			color: #16a34a !important;
 			margin: 0 !important;
@@ -66,6 +66,10 @@
 			border: 1px solid #bbf7d0;
 			border-radius: var(--login-radius);
 			padding: 0.75rem 1rem;
+		}
+
+		.login-flash-wrap .sf-flash-banner {
+			margin: 0 0 1.25rem;
 		}
 
 		.login-field-group {

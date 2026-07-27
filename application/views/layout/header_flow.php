@@ -658,6 +658,8 @@ $font_color = "#45464E";
 										
 										<!-- @maulik@15102024 - ## add raise ticket code -->
 										<!-- @Nilesh@22072026 - support ticket icon (no count badge) -->
+										<!-- @Nilesh@24072026 - Hide support ticket icon for Super Admin (role 1) -->
+										<?php if ($user_role != 1) : ?>
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link raise-ticket-btn" title="Raise Ticket">
 												<span class="raise-ticket-btn__wrap">
@@ -665,6 +667,7 @@ $font_color = "#45464E";
 												</span>
 											</a>
 										</li>
+										<?php endif; ?>
 										<!-- end -->
 										 
 										<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->

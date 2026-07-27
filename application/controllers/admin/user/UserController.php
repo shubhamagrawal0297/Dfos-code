@@ -3867,7 +3867,7 @@ class UserController extends CI_Controller
     public function mandatoryNewPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        // validateCsrf("custom_csrf_token_user_controller");
 
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
