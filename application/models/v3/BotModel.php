@@ -112,7 +112,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
             
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -223,7 +223,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
 
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -370,7 +370,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
             
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -445,7 +445,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
             
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -515,7 +515,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
           
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -584,7 +584,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
           
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -654,7 +654,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
           
             //@kiran@18092024 - BOT Log to be stored in DB
@@ -729,7 +729,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
           
             //@kiran@18092024 - BOT Log to be stored in DB
