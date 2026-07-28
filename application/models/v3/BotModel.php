@@ -20,10 +20,17 @@ class BotModel extends CI_Model{
             $audit_date = isset($arg['audit_date']) ? $arg['audit_date'] : null;
             $is_debug = isset($arg['is_debug']) ? $arg['is_debug'] : null ; // Pass 1 for debug mode
             $nc_id = isset($arg['nc_id']) ? $arg['nc_id'] : null; //@kiran@16082024 - pass nc_id in bot
+            $this->load->model("v3/Form_audit_model"); //@kiran@28072026
             
             //Check Bot Exits
             $botcheck = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$form_id} AND nodeName = 'bot'")->row();
             if(!$botcheck):
+                //@kiran@28072026
+                $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                    'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'form_bot_status' => 'skipped',
+                    'form_bot_skip_reason' => 'no_bot_node'
+                ]);
                 if($is_debug):
                     return "There are not any bot connected with this form.";
                 endif;
@@ -33,6 +40,12 @@ class BotModel extends CI_Model{
             //GET Bot configuration data like api url , user & pass
             $botData = $this->Sitefunction->fetchData("bot_configurations",["form_id"=>$form_id,"modules_url_id"=>null,"deleted_at"=>null])[0] ?? false;
             if(!$botData || !$botData->bot_url):
+                //@kiran@28072026
+                $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                    'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'form_bot_status' => 'skipped',
+                    'form_bot_skip_reason' => 'no_bot_config'
+                ]);
                 if($is_debug):
                     return "Bot is connected but api data not exits";
                 endif;
@@ -42,6 +55,12 @@ class BotModel extends CI_Model{
             $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
             $urlArray = $this->botWhitelistedURLs();
             if(!in_array($hostname,$urlArray)):
+                //@kiran@28072026
+                $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                    'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'form_bot_status' => 'skipped',
+                    'form_bot_skip_reason' => 'hostname_not_whitelisted'
+                ]);
                 if($is_debug):
                     return "Not a valid hostname";
                 endif;
@@ -121,17 +140,42 @@ class BotModel extends CI_Model{
             $this->storeAirflowLog($logArg);
 
             if(curl_errno($ch)){
+                //@kiran@28072026
+                $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                    'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'form_bot_status' => 'failed',
+                    'form_bot_skip_reason' => 'curl_error',
+                    'form_bot_dag_run_id' => $data->dag_run_id ?? null
+                ]);
                 if($is_debug):
                     return curl_error($ch);
                 endif;
                 return false;//curl_error($ch) // There are some errors in api
             }
             curl_close($ch);
+
+            //@kiran@28072026 - Mark bot call success (Airflow accepted request)
+            $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                'form_bot_status' => 'success',
+                'form_bot_skip_reason' => null,
+                'form_bot_dag_run_id' => $data->dag_run_id ?? null
+            ]);
+
             if($is_debug):
                 return $response;
             endif;
             return true;
         }catch(Exception $e){
+            //@kiran@28072026
+            if (!empty($arg['audit_id'])) {
+                $this->load->model("v3/Form_audit_model");
+                $this->Form_audit_model->upsertAuditTriggerLog($arg['audit_id'], [
+                    'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'form_bot_status' => 'failed',
+                    'form_bot_skip_reason' => 'exception'
+                ]);
+            }
             //$e->getMessage()
             return false;
         }
@@ -291,6 +335,7 @@ class BotModel extends CI_Model{
             if(!$audit_id){
                 return false;
             }
+            $this->load->model("v3/Form_audit_model"); //@kiran@28072026
 
             $botCredData = $this->botCredentials();
             $apiUser = $botCredData['username'];
@@ -387,13 +432,37 @@ class BotModel extends CI_Model{
             $this->storeAirflowLog($logArg);
             
             if(curl_errno($ch)){
+                //@kiran@28072026
+                $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                    'static_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'static_bot_status' => 'failed',
+                    'static_bot_skip_reason' => 'curl_error',
+                    'static_bot_dag_run_id' => $data->dag_run_id ?? null
+                ]);
                 return false;//curl_error($ch) // There are some errors in api
             }
             curl_close($ch);
+
+            //@kiran@28072026 - Fixed static bot call status
+            $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
+                'static_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                'static_bot_status' => 'success',
+                'static_bot_skip_reason' => null,
+                'static_bot_dag_run_id' => $data->dag_run_id ?? null
+            ]);
             
             return true;
 
         } catch(Exception $e){
+            //@kiran@28072026
+            if (!empty($arg['audit_id'])) {
+                $this->load->model("v3/Form_audit_model");
+                $this->Form_audit_model->upsertAuditTriggerLog($arg['audit_id'], [
+                    'static_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
+                    'static_bot_status' => 'failed',
+                    'static_bot_skip_reason' => 'exception'
+                ]);
+            }
             return false;
         }
     }
