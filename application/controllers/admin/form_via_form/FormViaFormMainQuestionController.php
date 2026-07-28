@@ -1468,6 +1468,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         ));
         $data['allowQuestionCreation'] = $allowQuestionCreation;
         //end@kiran@20022026
+
+        //@mitesh@28072026#sub_section - Main section with child sub-sections shows simplified Section Settings popup
+        $data['has_sub_sections'] = $this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, $fvf_section_id) > 0;
         
         $this->load->view('form_via_form/main/new/form_via_form_sectionSettings', $data);
     }
@@ -1587,6 +1590,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->session->set_flashdata('error', 'Failed to create sub section. Please try again.');
                 redirect($_SERVER['HTTP_REFERER']);
             }
+        }
+
+        //@mitesh@28072026#sub_section - Main section flags reset when a sub-section is created under it
+        if ($is_sub_section_create) {
+            $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $parent_section_id, array(
+                "is_hide_section" => 0,
+                "is_repeat_section" => 0,
+                "is_section_na" => 0,
+                "is_repeat_label" => null,
+                "section_na_label" => null,
+                "updated_at" => CURRENT_DATETIME,
+            ));
         }
 
         //@mitesh@22052025#mixpanel
@@ -2548,22 +2563,33 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
         // end
 
-        $fvf_section_users = $fvf_section_users ? implode(',', $fvf_section_users) : '';
-        $sectionData = array(
-            "fvf_section_name" => trim($section_name), //Update section name on update
-            "fvf_section_value" => $fvf_section_value ?? 0, #@nilesh@07012026#store section value
-            "is_repeat_section" => $is_repeat_section ? 1 : 0,
-            "is_repeat_label" => $is_repeat_section ? $is_repeat_label : null,
-            "fvf_section_users" => $fvf_section_users ? $fvf_section_users : null,
-            "assigned_tag_id" => $section_tags ? $section_tags : 0,  // @maulik@25092024 - ##sectionTags
-            "is_hide_section" => $is_hide_section ? 1 : 0,
-            "required_section_id" => $required_section_id ? $required_section_id : null,
-            "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
-            "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
-            "is_section_na" => $is_section_na ? 1 : 0,
-            "section_na_label" => $section_na_label && $is_section_na ? $section_na_label : null,
-            "updated_at" => CURRENT_DATETIME
-        );
+        //@mitesh@28072026#sub_section - Main sections with sub-sections only persist name and universal tag id
+        $has_sub_sections = $this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, $section_id) > 0;
+
+        if ($has_sub_sections) {
+            $sectionData = array(
+                "fvf_section_name" => trim($section_name),
+                "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+        } else {
+            $fvf_section_users = $fvf_section_users ? implode(',', $fvf_section_users) : '';
+            $sectionData = array(
+                "fvf_section_name" => trim($section_name), //Update section name on update
+                "fvf_section_value" => $fvf_section_value ?? 0, #@nilesh@07012026#store section value
+                "is_repeat_section" => $is_repeat_section ? 1 : 0,
+                "is_repeat_label" => $is_repeat_section ? $is_repeat_label : null,
+                "fvf_section_users" => $fvf_section_users ? $fvf_section_users : null,
+                "assigned_tag_id" => $section_tags ? $section_tags : 0,  // @maulik@25092024 - ##sectionTags
+                "is_hide_section" => $is_hide_section ? 1 : 0,
+                "required_section_id" => $required_section_id ? $required_section_id : null,
+                "is_referenceaudit_filled" => $is_referenceaudit_filled ? $is_referenceaudit_filled : 0,
+                "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null,
+                "is_section_na" => $is_section_na ? 1 : 0,
+                "section_na_label" => $section_na_label && $is_section_na ? $section_na_label : null,
+                "updated_at" => CURRENT_DATETIME
+            );
+        }
 
         $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
         if ($sectionID) {
