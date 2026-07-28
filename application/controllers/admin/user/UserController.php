@@ -4178,10 +4178,28 @@ class UserController extends CI_Controller
 
             $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
             $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';
+            //@kiran@28072026#mobileOtpLogin - country_code is last CSV column
+            $country_code = trim((string) ($data[17] ?? ''));
 
-            if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
-                $second_incre++;
-                continue;
+            if (!empty($mobile1)) {
+                $mobile1 = normalize_mobile_number($mobile1);
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+                $mobileValidation = validate_mobile_number($country_code, $mobile1);
+                if ($mobileValidation !== true) {
+                    $second_incre++;
+                    continue;
+                }
+                if ($this->User->isMobileNumberAlreadyInUse(
+                    $mobile1,
+                    null,
+                    $this->user_role,
+                    $this->company_id
+                )) {
+                    $second_incre++;
+                    continue;
+                }
             }
 
             $plant_id = addslashes($data[9] ?? '');
@@ -4221,6 +4239,11 @@ class UserController extends CI_Controller
                 "date_of_joining" => $doj,
                 "employee_salary" => $employee_salary ?: null
             ];
+
+            //@kiran@28072026#mobileOtpLogin - Persist country code with mobile
+            if ($country_code !== '' && !empty($mobile1)) {
+                $insert_user['country_code'] = $country_code;
+            }
 
             // 🔎 Check existing email
             $existing_user = $this->Sitefunction->fetchData(
