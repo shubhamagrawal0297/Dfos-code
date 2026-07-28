@@ -849,7 +849,7 @@ class DataApiController extends CI_Controller
                     curl_setopt(\$ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
                     curl_setopt(\$ch, CURLOPT_USERPWD, \"\$apiUser:\$apiPass\");
                     curl_setopt(\$ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
-                    curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
+                    // curl_setopt(\$ch, CURLOPT_SSL_VERIFYPEER, false);
 
                     // Set POST method and POST fields
                     curl_setopt(\$ch, CURLOPT_POST, true);
@@ -1920,7 +1920,7 @@ PHP;
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
             $response = curl_exec($ch);
 
@@ -2104,7 +2104,7 @@ PHP;
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
             $response = curl_exec($ch);
 
@@ -2191,7 +2191,7 @@ PHP;
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
             curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
             $response = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -2231,7 +2231,7 @@ PHP;
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "PATCH");
             curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
             curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
             $response = curl_exec($ch);
             if (curl_errno($ch)) {
@@ -2321,7 +2321,7 @@ PHP;
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
             curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
             $response = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
