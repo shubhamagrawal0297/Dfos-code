@@ -1142,7 +1142,7 @@ class UserController extends REST_Controller
                             ], 200);
                         }
 
-                        //@kiran@27072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+                        //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
                         $currentUser = $this->db->select('user_role, company_id')
                             ->from('users')
                             ->where('user_id', $user_id)
@@ -1151,15 +1151,12 @@ class UserController extends REST_Controller
                             ->get()
                             ->row();
 
-                        $this->db->select('1');
-                        $this->db->from('users');
-                        $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
-                        $this->db->where('user_id !=', $user_id);
-                        $this->db->where('mobile_number', $mobile_number);
-                        if ($currentUser && (int) $currentUser->user_role === 7) {
-                            $this->db->where('company_id', $currentUser->company_id);
-                        }
-                        if ($this->db->get()->num_rows() > 0) {
+                        if ($this->User->isMobileNumberAlreadyInUse(
+                            $mobile_number,
+                            $user_id,
+                            $currentUser ? $currentUser->user_role : null,
+                            $currentUser ? $currentUser->company_id : null
+                        )) {
                             $this->response([
                                 'status'  => 'error',
                                 'message' => 'This mobile number is already in use.',

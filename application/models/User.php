@@ -155,6 +155,32 @@ class User extends CI_Model
         return $res;
     }
 
+    /**
+     * Check if mobile number is already used by another active user.
+     * IT admin (role 7): uniqueness is scoped to company_id.
+     *
+     * @param string   $mobile_number
+     * @param int|null $exclude_user_id User to exclude (e.g. profile update)
+     * @param int|null $user_role       Acting user's role
+     * @param int|null $company_id      Company scope when role is 7
+     * @return bool
+     */
+    //@kiran@28072026#mobileOtpLogin - Shared mobile uniqueness check for users table
+    public function isMobileNumberAlreadyInUse($mobile_number, $exclude_user_id = null, $user_role = null, $company_id = null)
+    {
+        $this->db->select('1');
+        $this->db->from($this->table_users);
+        $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
+        $this->db->where('mobile_number', $mobile_number);
+        if ($exclude_user_id !== null && $exclude_user_id !== '') {
+            $this->db->where('user_id !=', $exclude_user_id);
+        }
+        if ((int) $user_role === 7 && $company_id !== null && $company_id !== '') {
+            $this->db->where('company_id', $company_id);
+        }
+        return $this->db->get()->num_rows() > 0;
+    }
+
     public function getSelectedDepartmentLocation($user_id)
     {
         $res = $this->db->query("SELECT group_concat(department_id) as department_id, group_concat(location_id) as location_id FROM user_department_locations where user_id = '" . $user_id . "'");

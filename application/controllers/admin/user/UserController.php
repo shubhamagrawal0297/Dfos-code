@@ -1242,16 +1242,13 @@ class UserController extends CI_Controller
                 return;
             }
 
-            //@kiran@27072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
-            $this->db->select('1');
-            $this->db->from('users');
-            $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
-            $this->db->where('user_id !=', $user_id);
-            $this->db->where('mobile_number', $mobile_number);
-            if ((int) $this->user_role === 7) {
-                $this->db->where('company_id', $this->company_id);
-            }
-            if ($this->db->get()->num_rows() > 0) {
+            //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+            if ($this->User->isMobileNumberAlreadyInUse(
+                $mobile_number,
+                $user_id,
+                $this->user_role,
+                $this->company_id
+            )) {
                 $this->session->set_flashdata('error', 'This mobile number is already in use.');
                 redirect($_SERVER['HTTP_REFERER']);
                 return;
