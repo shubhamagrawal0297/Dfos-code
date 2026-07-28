@@ -37,7 +37,7 @@ $login_logo = $logo_data['login_logo'];
 				</div>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/forgetPassword" id="forgotpassForm" method="post">
-					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
 					<div class="login-field-group">
 						<label class="login-field-label" for="m_email">Email</label>
 						<div class="login-input-wrap">
