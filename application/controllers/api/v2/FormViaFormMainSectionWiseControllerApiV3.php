@@ -1246,6 +1246,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $answer_user_id = $value->user_id ? $value->user_id : $user_id;
                         //end@kiran
 
+                        //@mitesh@27072026#OptionIdValidation - Allow only numeric or comma-separated numeric option ids
+                        $value->fvf_main_field_option_id = $this->sanitizeMainFieldOptionId($value->fvf_main_field_option_id ?? null);
+
                         $insert_ar = array(
                             "user_id"=>$answer_user_id,
                             "fvf_main_form_id"=>$fvf_main_form_id,
@@ -2283,6 +2286,26 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $message = "Record listed";
         $techfiles = $question_info_data;
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    //@mitesh@27072026#OptionIdValidation - Permit: 1 / 1,2 / 1,2,3 / 0 / NULL
+    private function sanitizeMainFieldOptionId($optionId)
+    {
+        if ($optionId === null || $optionId === '') {
+            return 0;
+        }
+
+        if (is_array($optionId) || is_object($optionId)) {
+            return 0;
+        }
+
+        $optionId = str_replace(' ', '', trim((string)$optionId));
+
+        if ($optionId === '' || $optionId === '0') {
+            return 0;
+        }
+
+        return preg_match('/^\d+(,\d+)*$/', $optionId) ? $optionId : 0;
     }
 
     //@mitesh@22062026#RepeatSectionDraftDuplicate - Soft-delete stale active rows left when repeat-section submit inserted instead of updating draft (same audit/section/field/repeat index)
