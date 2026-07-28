@@ -35,10 +35,10 @@ database_log.sql
 
 # Ignore environment-specific files
 /.env
-application/config/firebase.php
-application/config/keys/*.json
-!application/config/keys/*.json.example
-application/config/keys/grafana_*.pem
+#application/config/firebase.php
+#application/config/keys/*.json
+#!application/config/keys/*.json.example
+#application/config/keys/grafana_*.pem
 
 # Ignore system folder
 
