@@ -13,14 +13,14 @@ class DataApiController extends CI_Controller
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
+        } else {
+            $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+            $this->company_id = $this->session->userdata('company_data')['company_id'];
+            //$this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+            //$this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+            $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+            $this->token = $this->session->userdata("is_user_logged_in")['token'];
         }
-
-        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
-        $this->company_id = $this->session->userdata('company_data')['company_id'];
-        //$this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        //$this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
-        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        $this->token = $this->session->userdata("is_user_logged_in")['token'];
     }
 
     // @bhavesh@18092025 - Data API
@@ -386,7 +386,6 @@ class DataApiController extends CI_Controller
         }
         
         $api_name = ucfirst(str_replace(' ', '_', $api_name)); // Replace spaces with underscores
-        // Check if input contains a dot (potential extension)
         if (strpos($api_name, '.') !== false) {
             // Split into name and extension
             $parts = explode('.', $api_name);
@@ -1608,7 +1607,7 @@ PHP;
         if(!file_put_contents($save_path . $api_name, $template)) {
             die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
         }
-        
+
         redirect($url_redirect);
     }
 
@@ -3064,14 +3063,17 @@ PHP;
         return 'field';
     }
 
-    private function _collectSimpleTestValues()
+    private function _collectSimpleTestValues(array $postData = null)
     {
         $values = [
             'variables' => [],
             'arguments' => [],
             'infra' => [],
         ];
-        $postData = $this->input->post();
+
+        if ($postData === null) {
+            $postData = $this->input->post();
+        }
 
         if (!is_array($postData)) {
             return $values;
@@ -3318,6 +3320,13 @@ PHP;
         $originalPost = $_POST;
         $originalRequestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+        // Collect all test input before resetting superglobals for API execution.
+        $testValues = $this->_collectSimpleTestValues($originalPost);
+        $advancedInfraData = trim((string) ($originalPost['infra_data'] ?? ''));
+        $advancedFormAnswerJson = $originalPost['form_answer_json'] ?? '';
+        $advancedSelectedValues = $originalPost['selected_values'] ?? '';
+        $advancedCurrentSectionKey = $originalPost['current_section_key'] ?? null;
+
         $_GET = [];
         $_POST = [];
 
@@ -3325,15 +3334,12 @@ PHP;
             $_SERVER['REQUEST_METHOD'] = 'GET';
 
             if ($useAdvancedJson) {
-                $testValues = $this->_collectSimpleTestValues();
                 $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
 
-                $infraData = trim((string) $this->input->post('infra_data'));
-                if ($infraData !== '') {
-                    $_GET['infra_data'] = $infraData;
+                if ($advancedInfraData !== '') {
+                    $_GET['infra_data'] = $advancedInfraData;
                 }
             } else {
-                $testValues = $this->_collectSimpleTestValues();
                 $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
 
                 $infraData = $this->_buildInfraDataJson($testConfig['infra_fields'], $testValues['infra']);
@@ -3345,12 +3351,10 @@ PHP;
             $_SERVER['REQUEST_METHOD'] = 'POST';
 
             if ($useAdvancedJson) {
-                $testValues = $this->_collectSimpleTestValues();
                 $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
 
                 if ($requestType === 'VALIDATION') {
-                    $formAnswerJson = $this->input->post('form_answer_json');
-                    if (empty($formAnswerJson)) {
+                    if (empty($advancedFormAnswerJson)) {
                         $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
                         $this->_sendTestApiResponse([
                             'status' => 'error',
@@ -3360,14 +3364,11 @@ PHP;
                         ], 400);
                         return;
                     }
-                    $_POST['form_answer_json'] = $formAnswerJson;
+                    $_POST['form_answer_json'] = $advancedFormAnswerJson;
                 }
 
                 if ($requestType === 'POST') {
-                    $selectedValues = $this->input->post('selected_values');
-                    $currentSectionKey = $this->input->post('current_section_key');
-
-                    if (empty($selectedValues) || $currentSectionKey === null || $currentSectionKey === '') {
+                    if (empty($advancedSelectedValues) || $advancedCurrentSectionKey === null || $advancedCurrentSectionKey === '') {
                         $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
                         $this->_sendTestApiResponse([
                             'status' => 'error',
@@ -3378,16 +3379,14 @@ PHP;
                         return;
                     }
 
-                    $_POST['selected_values'] = $selectedValues;
-                    $_POST['current_section_key'] = $currentSectionKey;
+                    $_POST['selected_values'] = $advancedSelectedValues;
+                    $_POST['current_section_key'] = $advancedCurrentSectionKey;
                 }
 
-                $infraData = trim((string) $this->input->post('infra_data'));
-                if ($infraData !== '') {
-                    $_POST['infra_data'] = $infraData;
+                if ($advancedInfraData !== '') {
+                    $_POST['infra_data'] = $advancedInfraData;
                 }
             } else {
-                $testValues = $this->_collectSimpleTestValues();
                 $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
 
                 if ($requestType === 'VALIDATION') {
@@ -3432,10 +3431,29 @@ PHP;
             }
         }
 
-        $startTime = microtime(true);
-        $output = '';
-        $httpCode = 500;
-        $executionError = null;
+        $authCredentials = $this->_getTestApiAuthCredentials();
+        if ($authCredentials['token'] === '') {
+            $this->_sendTestApiResponse([
+                'status' => 'error',
+                'http_code' => 401,
+                'message' => 'Unable to resolve API token for the logged-in user.',
+                'body' => null,
+            ], 200);
+            return;
+        }
+
+        $runContext = [
+            'start_time' => microtime(true),
+            'output' => '',
+            'http_code' => 200,
+            'error' => null,
+            'response_sent' => false,
+            'restore' => [
+                'get' => $originalGet,
+                'post' => $originalPost,
+                'method' => $originalRequestMethod,
+            ],
+        ];
 
         try {
             require_once $filePath;
@@ -3454,24 +3472,88 @@ PHP;
                 $apiInstance->ci =& get_instance();
             }
 
-            while (ob_get_level() > 0) {
-                ob_end_clean();
-            }
+            $this->_applyTestApiAuthToInstance($apiInstance, $authCredentials);
 
-            ob_start();
-            $apiInstance->index($this->token, $this->user_id);
-            $output = ob_get_clean();
-            $httpCode = http_response_code() ?: 200;
-        } catch (Exception $e) {
-            if (ob_get_level() > 0) {
-                ob_end_clean();
-            }
-            $executionError = $e->getMessage();
-            $httpCode = 500;
-        } finally {
-            $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+            $this->_executeTestApiInstance(
+                $apiInstance,
+                $authCredentials['token'],
+                $authCredentials['user_id'],
+                $runContext
+            );
+        } catch (Throwable $e) {
+            $runContext['error'] = $e->getMessage();
+            $runContext['http_code'] = 500;
         }
 
+        $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
+        $this->_sendTestApiResponseFromContext($runContext);
+    }
+
+    private function _executeTestApiInstance($apiInstance, $token, $userId, array &$runContext)
+    {
+        $runContext['ob_level'] = ob_get_level();
+        $controller = $this;
+
+        ob_start(function ($buffer) use (&$runContext) {
+            $runContext['output'] .= $buffer;
+
+            return '';
+        });
+
+        register_shutdown_function(function () use (&$runContext, $controller) {
+            if (!empty($runContext['response_sent'])) {
+                return;
+            }
+
+            while (ob_get_level() > ($runContext['ob_level'] ?? 0)) {
+                ob_end_clean();
+            }
+
+            if (!empty($runContext['restore'])) {
+                $controller->_restoreTestApiRequest(
+                    $runContext['restore']['get'],
+                    $runContext['restore']['post'],
+                    $runContext['restore']['method']
+                );
+            }
+
+            $controller->_sendTestApiResponseFromContext($runContext);
+        });
+
+        try {
+            $apiInstance->index($token, $userId);
+        } catch (Throwable $e) {
+            $runContext['error'] = $e->getMessage();
+            $runContext['http_code'] = 500;
+        }
+
+        while (ob_get_level() > $runContext['ob_level']) {
+            ob_end_clean();
+        }
+
+        if ($runContext['error'] === null) {
+            $runContext['http_code'] = http_response_code() ?: 200;
+        }
+    }
+
+    private function _sendTestApiResponseFromContext(array &$runContext)
+    {
+        if (!empty($runContext['response_sent'])) {
+            return;
+        }
+
+        $runContext['response_sent'] = true;
+
+        if (headers_sent() === false && function_exists('header_remove')) {
+            header_remove();
+        }
+
+        $output = $runContext['output'] ?? '';
+        $executionError = $runContext['error'] ?? null;
+        $httpCode = $executionError !== null
+            ? ($runContext['http_code'] ?? 500)
+            : (http_response_code() ?: ($runContext['http_code'] ?? 200));
+        $startTime = $runContext['start_time'] ?? microtime(true);
         $executionTimeMs = round((microtime(true) - $startTime) * 1000);
 
         if ($executionError !== null) {
@@ -3500,9 +3582,58 @@ PHP;
             'status' => $isSuccess ? 'success' : 'error',
             'http_code' => $httpCode,
             'message' => $message,
-            'body' => $body,
+            'body' => ($body === '' || $body === null) ? null : $body,
             'execution_time_ms' => $executionTimeMs,
         ], 200);
+    }
+
+    private function _getTestApiAuthCredentials()
+    {
+        $userId = (int) $this->user_id;
+        $token = trim((string) $this->token);
+
+        $this->load->model('AuditDashModel');
+        $dbToken = $this->AuditDashModel->getUserAuthToken($userId);
+        if (!empty($dbToken)) {
+            $token = trim((string) $dbToken);
+        }
+
+        if ($token === '') {
+            $userRecord = $this->Sitefunction->fetchDataSingleRow(
+                'users',
+                [
+                    'user_id' => $userId,
+                    'deleted_at' => '0000-00-00 00:00:00',
+                ]
+            );
+
+            if ($userRecord && !empty($userRecord->Authorization)) {
+                $token = trim((string) $userRecord->Authorization);
+            }
+        }
+
+        return [
+            'token' => $token,
+            'user_id' => $userId,
+        ];
+    }
+
+    private function _applyTestApiAuthToInstance($apiInstance, array $authCredentials)
+    {
+        $token = $authCredentials['token'];
+        $userId = (string) $authCredentials['user_id'];
+
+        if (property_exists($apiInstance, 'token')) {
+            $apiInstance->token = $token;
+        }
+
+        if (property_exists($apiInstance, 'user_id')) {
+            $apiInstance->user_id = $userId;
+        }
+
+        if (property_exists($apiInstance, 'Sitefunction')) {
+            $apiInstance->Sitefunction = get_instance()->Sitefunction;
+        }
     }
 
     private function _restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod)
@@ -3518,4 +3649,5 @@ PHP;
         header('Content-Type: application/json');
         echo json_encode($payload);
     }
+
 }
