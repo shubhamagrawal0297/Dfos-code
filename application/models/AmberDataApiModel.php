@@ -6,6 +6,7 @@ class AmberDataApiModel extends CI_Model
 {
     private $companyIds = [];
     private $moduleIds  = [];
+    private $companyKey = '';
     private $historyDefaultLimit = 1000;
     private $historyMaxLimit     = 5000;
     private $historyMaxDays      = 0;
@@ -15,8 +16,6 @@ class AmberDataApiModel extends CI_Model
         parent::__construct();
         $this->config->load('amber_data_api', true);
 
-        $this->companyIds = $this->config->item('amber_company_ids', 'amber_data_api') ?: [];
-        $this->moduleIds  = $this->config->item('amber_module_ids', 'amber_data_api') ?: [];
         $this->historyDefaultLimit = (int) ($this->config->item('amber_history_default_limit', 'amber_data_api') ?: 1000);
         $this->historyMaxLimit     = (int) ($this->config->item('amber_history_max_limit', 'amber_data_api') ?: 5000);
 
@@ -28,8 +27,29 @@ class AmberDataApiModel extends CI_Model
         }
     }
 
+    public function setCompanyScope($companyKey)
+    {
+        $companies = $this->config->item('amber_companies', 'amber_data_api') ?: [];
+        $companyKey = trim((string) $companyKey);
+
+        if ($companyKey === '' || !isset($companies[$companyKey])) {
+            return false;
+        }
+
+        $scope = $companies[$companyKey];
+        $this->companyKey = $companyKey;
+        $this->companyIds = [(int) $scope['company_id']];
+        $this->moduleIds  = array_map('intval', $scope['module_ids'] ?? []);
+
+        return true;
+    }
+
     public function getMasterHierarchy()
     {
+        if (empty($this->companyIds) || empty($this->moduleIds)) {
+            return [];
+        }
+
         $companies = $this->getCompanies();
         if (empty($companies)) {
             return [];
