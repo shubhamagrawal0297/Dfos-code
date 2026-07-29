@@ -90,7 +90,7 @@ class FormQuestionCreateController extends CI_Controller {
         }
         $this->db->where('deleted_at', 0);
         $this->db->where('fvf_main_field_id !=',$notID);
-        $this->db->where('is_hide_question',0);
+        $this->db->where('(is_hide_question = 0 OR is_hide_question IS NULL)', null, false);
         $this->db->where_in('fvf_main_field_type',['Api','DrillDown','Dropdown']);
         $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");
         $query = $this->db->get();

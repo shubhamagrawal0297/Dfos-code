@@ -32,7 +32,7 @@ class TicketController extends CI_Controller
 
     public function serviceTicket()
     {
-        $this->UrlAccessModel->canAcessSettings([2,3,5,7,8]); //@mitesh@14112024#brokenaccesscontrol @maulik@17122024 - add user role 8: machine manager to access raise ticket
+        // $this->UrlAccessModel->canAcessSettings([2,3,5,7,8]); //@mitesh@14112024#brokenaccesscontrol @maulik@17122024 - add user role 8: machine manager to access raise ticket
         // module list #vipin@18Jan2023
         $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id;
         $data['module_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
@@ -554,7 +554,7 @@ class TicketController extends CI_Controller
                         <li><strong>Low:</strong> 32 working hours</li>
                     </ul>
                     <p style='font-size: 13px; margin-top: 15px; font-style: italic; color: #666;'>
-                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 6:30 PM.
+                        <strong>Working hours:</strong> Monday to Saturday, 9:30 AM to 5:30 PM.
                     </p>
                 </div>
 
