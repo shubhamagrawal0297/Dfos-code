@@ -1681,6 +1681,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $is_final_audited = 1;
             }
 
+            //@kiran@28072026 - Capture workflow trigger before next_section UX override (is_final_audited stays for client redirect; ifblock/bot must not depend on it)
+            $should_trigger_ifblock = ($is_final_audited == 1) ? 1 : 0;
+
             if($next_section_id)
             {
                 //@mitesh@19062026#AuditEditChanges - Keep audit in non-final state when a next section exists so client can redirect to the next section (especially audit edit where all sections were already answered)
@@ -1738,6 +1741,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($isDraft)
             {
                 $is_final_audited = 0;//@mitesh@22072024 - Flag set to 0 if isdraft
+                $should_trigger_ifblock = 0; //@kiran@28072026 - draft must not trigger ifblock/bot
             }
             
             //@kiran@01072024#botApiImplementation - Call bot api after audit submit
@@ -1841,9 +1845,17 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $this->db->trans_commit();
 
             //@kiran@14072025 - Stop ifblock api call for android //1 : web , 2 : android , 3 : iOS , 4 : Bot
-            if( in_array($platform_type,[1,2,3]) && $is_final_audited == 1){
+            //@kiran@28072026 - Use should_trigger_ifblock (not is_final_audited) so next_section UX redirect does not skip bot
+            if( in_array($platform_type,[1,2,3]) && $should_trigger_ifblock == 1){
                 $this->load->model("v3/Form_audit_model");
                 $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
+            }elseif($should_trigger_ifblock == 1){
+                //@kiran@28072026 - Completed audit but platform not eligible for ifblock call
+                $this->load->model("v3/Form_audit_model");
+                $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                    'ifblock_called_at' => CURRENT_DATETIME,
+                    'ifblock_status' => 'skipped'
+                ]);
             }
             //end@kiran
             
