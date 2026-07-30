@@ -177,10 +177,9 @@ class BotModel extends CI_Model{
                 $this->Form_audit_model->upsertAuditTriggerLog($arg['audit_id'], [
                     'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
                     'form_bot_status' => 'failed',
-                    'form_bot_skip_reason' => 'exception'
+                    'form_bot_skip_reason' => 'exception: ' . $e->getMessage()
                 ]);
             }
-            //$e->getMessage()
             return false;
         }
     }
@@ -318,29 +317,57 @@ class BotModel extends CI_Model{
         }
     }
 
-    //@kiran@30072026 - Detect bot/Airflow error; return response text for skip_reason, or null if success
+    //@kiran@30072026 - Detect bot/Airflow error; return clear skip_reason text, or null if success
     private function getBotTriggerErrorReason($curlErrNo, $curlErrMsg, $httpCode, $response, $responseData)
     {
+        $responseText = is_string($response) ? trim($response) : '';
+        $maxLen = 60000; // keep within TEXT column
+
+        // Curl transport failure (timeout, DNS, SSL, connection refused, etc.)
         if ($curlErrNo) {
-            return $response ? $response : ('curl_error: ' . $curlErrMsg);
+            $msg = $curlErrMsg !== '' ? $curlErrMsg : ('errno_' . $curlErrNo);
+            $reason = 'curl_failed: ' . $msg;
+            if ($responseText !== '') {
+                $reason .= ' | response: ' . $responseText;
+            }
+            return mb_substr($reason, 0, $maxLen);
         }
-        if ($response === false || $response === null || $response === '') {
-            return 'empty_bot_response';
+
+        // No body returned
+        if ($response === false || $response === null || $responseText === '') {
+            return 'empty_bot_response' . ($httpCode > 0 ? (': HTTP ' . $httpCode) : '');
         }
-        if ($httpCode >= 400) {
-            return $response;
+
+        // HTTP error from Airflow/bot API
+        if ($httpCode >= 400 || $httpCode === 0) {
+            return mb_substr('http_error_' . $httpCode . ': ' . $responseText, 0, $maxLen);
         }
+
+        // Application-level error in JSON body (even if HTTP 2xx)
         if (is_object($responseData)) {
             if (isset($responseData->detail)) {
-                return $response;
+                $detail = is_string($responseData->detail)
+                    ? $responseData->detail
+                    : json_encode($responseData->detail);
+                return mb_substr('bot_error: ' . $detail, 0, $maxLen);
+            }
+            if (isset($responseData->error)) {
+                $err = is_string($responseData->error)
+                    ? $responseData->error
+                    : json_encode($responseData->error);
+                return mb_substr('bot_error: ' . $err, 0, $maxLen);
             }
             if (isset($responseData->status) && is_numeric($responseData->status) && (int)$responseData->status >= 400) {
-                return $response;
+                return mb_substr('bot_error_status_' . (int)$responseData->status . ': ' . $responseText, 0, $maxLen);
             }
             if (isset($responseData->title) && stripos((string)$responseData->title, 'error') !== false) {
-                return $response;
+                return mb_substr('bot_error: ' . $responseText, 0, $maxLen);
+            }
+            if (isset($responseData->state) && in_array(strtolower((string)$responseData->state), ['failed', 'error'], true)) {
+                return mb_substr('bot_state_' . $responseData->state . ': ' . $responseText, 0, $maxLen);
             }
         }
+
         return null;
     }
     // @maulik@31012025 ## bot_credentials
@@ -494,7 +521,7 @@ class BotModel extends CI_Model{
                 $this->Form_audit_model->upsertAuditTriggerLog($arg['audit_id'], [
                     'static_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
                     'static_bot_status' => 'failed',
-                    'static_bot_skip_reason' => 'exception'
+                    'static_bot_skip_reason' => 'exception: ' . $e->getMessage()
                 ]);
             }
             return false;
