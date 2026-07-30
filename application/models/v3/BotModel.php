@@ -139,22 +139,26 @@ class BotModel extends CI_Model{
             $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '', "response_data"=>$response ?? '');
             $this->storeAirflowLog($logArg);
 
-            if(curl_errno($ch)){
-                //@kiran@28072026
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErrNo = curl_errno($ch);
+            $curlErrMsg = $curlErrNo ? curl_error($ch) : '';
+            curl_close($ch);
+
+            //@kiran@30072026 - Mark failed when bot/Airflow returns error; store response in skip_reason
+            $botErrorReason = $this->getBotTriggerErrorReason($curlErrNo, $curlErrMsg, $httpCode, $response, $responseData);
+            if($botErrorReason !== null){
                 $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
                     'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
                     'form_bot_status' => 'failed',
-                    'form_bot_skip_reason' => 'curl_error',
+                    'form_bot_skip_reason' => $botErrorReason,
                     'form_bot_dag_run_id' => $data->dag_run_id ?? null
                 ]);
                 if($is_debug):
-                    return curl_error($ch);
+                    return $botErrorReason;
                 endif;
-                return false;//curl_error($ch) // There are some errors in api
+                return false;
             }
-            curl_close($ch);
 
-            //@kiran@28072026 - Mark bot call success (Airflow accepted request)
             $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
                 'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
                 'form_bot_status' => 'success',
@@ -313,6 +317,32 @@ class BotModel extends CI_Model{
             return false;
         }
     }
+
+    //@kiran@30072026 - Detect bot/Airflow error; return response text for skip_reason, or null if success
+    private function getBotTriggerErrorReason($curlErrNo, $curlErrMsg, $httpCode, $response, $responseData)
+    {
+        if ($curlErrNo) {
+            return $response ? $response : ('curl_error: ' . $curlErrMsg);
+        }
+        if ($response === false || $response === null || $response === '') {
+            return 'empty_bot_response';
+        }
+        if ($httpCode >= 400) {
+            return $response;
+        }
+        if (is_object($responseData)) {
+            if (isset($responseData->detail)) {
+                return $response;
+            }
+            if (isset($responseData->status) && is_numeric($responseData->status) && (int)$responseData->status >= 400) {
+                return $response;
+            }
+            if (isset($responseData->title) && stripos((string)$responseData->title, 'error') !== false) {
+                return $response;
+            }
+        }
+        return null;
+    }
     // @maulik@31012025 ## bot_credentials
     public function botCredentials()
     {
@@ -430,20 +460,24 @@ class BotModel extends CI_Model{
                 "response_data"=>$response ?? ''
             );
             $this->storeAirflowLog($logArg);
-            
-            if(curl_errno($ch)){
-                //@kiran@28072026
+
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErrNo = curl_errno($ch);
+            $curlErrMsg = $curlErrNo ? curl_error($ch) : '';
+            curl_close($ch);
+
+            //@kiran@30072026 - Mark failed when bot/Airflow returns error; store response in skip_reason
+            $botErrorReason = $this->getBotTriggerErrorReason($curlErrNo, $curlErrMsg, $httpCode, $response, $responseData);
+            if($botErrorReason !== null){
                 $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
                     'static_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
                     'static_bot_status' => 'failed',
-                    'static_bot_skip_reason' => 'curl_error',
+                    'static_bot_skip_reason' => $botErrorReason,
                     'static_bot_dag_run_id' => $data->dag_run_id ?? null
                 ]);
-                return false;//curl_error($ch) // There are some errors in api
+                return false;
             }
-            curl_close($ch);
 
-            //@kiran@28072026 - Fixed static bot call status
             $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
                 'static_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
                 'static_bot_status' => 'success',

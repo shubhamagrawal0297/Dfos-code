@@ -52,8 +52,7 @@ class Migration_AddFormViaFormAuditTriggerLogTable extends CI_Migration {
                     'comment'    => 'success / skipped / failed - auditSubmitStaticBot',
                 ),
                 'static_bot_skip_reason' => array(
-                    'type'       => 'VARCHAR',
-                    'constraint' => 255,
+                    'type'       => 'TEXT',
                     'null'       => TRUE,
                     'default'    => NULL,
                 ),
@@ -71,8 +70,7 @@ class Migration_AddFormViaFormAuditTriggerLogTable extends CI_Migration {
                     'comment'    => 'success / skipped / failed - form bot node',
                 ),
                 'form_bot_skip_reason' => array(
-                    'type'       => 'VARCHAR',
-                    'constraint' => 255,
+                    'type'       => 'TEXT',
                     'null'       => TRUE,
                     'default'    => NULL,
                 ),
