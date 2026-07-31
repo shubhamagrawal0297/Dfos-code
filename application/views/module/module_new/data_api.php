@@ -202,8 +202,94 @@ PHP;
         display: inline-block;
         margin-top: 8px;
     }
+    .data-api-action-cell {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .data-api-action-cell .dropdown {
+        margin-top: 0 !important;
+        flex-shrink: 0;
+    }
+    .data-api-test-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: #5570F1;
+        background: #F4F6FF;
+        border: 1px solid #C8D0FA;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none !important;
+        white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: none;
+        vertical-align: middle;
+    }
+    .data-api-test-btn:hover,
+    .data-api-test-btn:focus {
+        color: #fff;
+        background: #5570F1;
+        border-color: #5570F1;
+        outline: none;
+        box-shadow: 0 2px 6px rgba(85, 112, 241, 0.35);
+    }
+    .data-api-test-btn img {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        display: block;
+    }
+    .data-api-test-btn:hover img,
+    .data-api-test-btn:focus img {
+        filter: brightness(0) invert(1);
+    }
+    .m-form__actions .data-api-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .m-form__actions .data-api-test-btn {
+        padding: 9px 18px;
+        font-size: 14px;
+        min-height: 40px;
+    }
+    .copy-api-url-btn {
+        white-space: nowrap;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 13px;
+        padding: 7px 14px;
+    }
     /* end */
 </style>
+<?php
+if (!function_exists('data_api_builder_public_url')) {
+    function data_api_builder_public_url($apiName, $method)
+    {
+        $segment = 'data';
+        if ($method === 'POST') {
+            $segment = 'drilldown';
+        } elseif ($method === 'VALIDATION') {
+            $segment = 'validation';
+        } elseif ($method === 'INSERT') {
+            $segment = 'post';
+        } elseif ($method === 'QR') {
+            $segment = 'qr-data';
+        }
+
+        return site_url() . 'api/v6/custom/' . $segment . '/' . $apiName;
+    }
+}
+$dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
+?>
 <div class="m-content">
 
 
@@ -347,10 +433,21 @@ PHP;
                 <div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
-                            <div class="col-12">
+                            <div class="col-12 data-api-form-actions">
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
+                                <?php if (isset($edit_data) && in_array($edit_data->request_type, array('GET', 'VALIDATION', 'POST'), true)):
+                                    $editTestApiName = preg_replace('/\.php$/i', '', (string) ($edit_data->api_name ?? ''));
+                                ?>
+                                <button type="button" class="data-api-test-btn test-api-btn" id="editTestApiBtn"
+                                    data-api-name="<?= htmlspecialchars($editTestApiName, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-method="<?= htmlspecialchars($edit_data->request_type, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-parameters="<?= htmlspecialchars($edit_data->parameters ?? '[]', ENT_QUOTES, 'UTF-8'); ?>">
+                                    <img src="<?= $dataApiTestIconUrl; ?>" alt="" aria-hidden="true">
+                                    Test API
+                                </button>
+                                <?php endif; ?>
                                 <a href="<?= site_url(); ?>admin/data_api_builder" class="btn btn-secondary">
                                     Cancel
                                 </a>
@@ -370,43 +467,53 @@ PHP;
                         <th>Action</th>
                         <th>Name</th>
                         <th>Method</th>
-                        <th>URL</th>
+                        <th>Copy URL</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php
                         foreach ($list as $key => $value):
+                            $publicApiUrl = data_api_builder_public_url($value->name, $value->method);
+                            $canTestApi = in_array($value->method, array('GET', 'VALIDATION', 'POST'), true);
                     ?>
                     <tr>
                         <td>
-                            <div class="dropdown mt-2">
-                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                    <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-right">
+                            <div class="data-api-action-cell">
+                                <div class="dropdown">
+                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                        <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-right">
                                     <?php
                                     // if($value->user_id == $this->user_id)
                                     // {
                                     ?>
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api_builder?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <?php if (in_array($value->method, array('GET', 'VALIDATION', 'POST'), true)): ?>
-                                    <a title="Test API" href="#" class="dropdown-item test-api-btn"
-                                        data-api-name="<?= htmlspecialchars($value->name, ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-method="<?= htmlspecialchars($value->method, ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-parameters="<?= htmlspecialchars($value->parameters ?? '[]', ENT_QUOTES, 'UTF-8'); ?>">
-                                        <img src="<?= site_url(); ?>assets/image_used/Search.svg?>" alt="Test" class="ml-0"> Test API
-                                    </a>
-                                    <?php endif; ?>
-                                    <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                     <?php
                                     // }
                                     ?>
+                                    </div>
                                 </div>
+                                <?php if ($canTestApi): ?>
+                                <a title="Test API" href="#" class="data-api-test-btn test-api-btn"
+                                    data-api-name="<?= htmlspecialchars($value->name, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-method="<?= htmlspecialchars($value->method, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-parameters="<?= htmlspecialchars($value->parameters ?? '[]', ENT_QUOTES, 'UTF-8'); ?>">
+                                    <img src="<?= $dataApiTestIconUrl; ?>" alt="" aria-hidden="true">
+                                    Test
+                                </a>
+                                <?php endif; ?>
                             </div>
                         </td>
                         <td><?=$value->name;?></td>
                         <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
-                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : ($value->method == 'VALIDATION' ? 'validation' : ($value->method == 'INSERT' ? 'post' : ($value->method == 'QR' ? 'qr-data' : 'data'))) ?>/<?=$value->name;?> </a></td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-secondary copy-api-url-btn"
+                                data-url="<?= htmlspecialchars($publicApiUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                                title="Copy API URL">
+                                Copy URL
+                            </button>
+                        </td>
                     </tr>
                     <?php
                         endforeach;
@@ -453,6 +560,7 @@ PHP;
                             </div>
                         </div>
 
+                        <?php /* Test API: infra_data / manual DrillDown JSON disabled — uncomment to restore
                         <div id="test_drilldown_fields" style="display:none;">
                             <div class="form-group">
                                 <label class="form-label">selected_values <span class="text-danger">*</span></label>
@@ -470,6 +578,7 @@ PHP;
                                 <textarea class="form-control m-input" id="test_infra_data" rows="3" placeholder='{"plant_id": "1"}'></textarea>
                             </div>
                         </div>
+                        */ ?>
                     </div>
 
                     <a href="#" id="test_advanced_toggle" style="display:none;">Show advanced JSON options</a>
@@ -619,6 +728,41 @@ PHP;
     });
 </script>
 <script>
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        var $temp = $('<textarea readonly style="position:absolute;left:-9999px;"></textarea>');
+        $temp.val(text);
+        $('body').append($temp);
+        $temp[0].select();
+        try {
+            document.execCommand('copy');
+            return Promise.resolve();
+        } catch (err) {
+            return Promise.reject(err);
+        } finally {
+            $temp.remove();
+        }
+    }
+
+    $(document).on('click', '.copy-api-url-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        var $btn = $(this);
+        var originalText = $btn.text();
+
+        copyTextToClipboard(url).then(function() {
+            $btn.text('Copied!');
+            setTimeout(function() {
+                $btn.text(originalText);
+            }, 1500);
+        }).catch(function() {
+            alert('Unable to copy URL. Please copy it manually.');
+        });
+    });
+
     function confirmDelete(link) {
         if (confirm("Are you sure you want to delete?")) {
             return true; // Proceed with the deletion
@@ -757,11 +901,12 @@ PHP;
 
         if (config.infra_fields && config.infra_fields.length > 0) {
             hasFields = true;
-            html += '<div class="test-section-title">Infra Data (optional)</div>';
+            html += '<div class="test-section-title">Infra parameters</div>';
+            html += '<p class="text-muted mb-3" style="font-size: 13px;">Values for <code>$infra_*</code> used in your API query or condition.</p>';
             config.infra_fields.forEach(function(infraKey) {
                 html += '<div class="form-group">';
-                html += '<label class="form-label">' + escapeHtml(infraKey) + '</label>';
-                html += '<input type="text" class="form-control m-input test-simple-input" data-field-type="infra" data-field-key="' + escapeHtml(infraKey) + '" placeholder="Enter value for ' + escapeHtml(infraKey) + '">';
+                html += '<label class="form-label">$infra_' + escapeHtml(infraKey) + ' <small class="text-muted">(Infra)</small></label>';
+                html += '<input type="text" class="form-control m-input test-simple-input" data-field-type="infra" data-field-key="' + escapeHtml(infraKey) + '" placeholder="Enter value for $infra_' + escapeHtml(infraKey) + '">';
                 html += '</div>';
             });
         }
@@ -769,7 +914,10 @@ PHP;
         $('#test_simple_fields').html(html);
 
         if (!hasFields) {
-            $('#test_simple_fields_message').text('No test variables were found in this API. Use advanced JSON options below.').show();
+            var emptyMsg = (method === 'VALIDATION')
+                ? 'No arguments, code variables, or infra parameters were found. Use advanced form_answer_json below if needed.'
+                : 'No arguments, code variables, or infra parameters were found for this API. You can still run the test with defaults where applicable.';
+            $('#test_simple_fields_message').text(emptyMsg).show();
         } else {
             $('#test_simple_fields_message').hide();
         }
@@ -779,19 +927,22 @@ PHP;
 
     function configureAdvancedFields(method, showByDefault) {
         $('#test_validation_fields').hide();
+        /* Test API: drilldown / infra advanced fields disabled — uncomment HTML + lines below to restore
         $('#test_drilldown_fields').hide();
         $('#test_infra_data_field').hide();
+        */
 
         if (method === 'VALIDATION') {
             $('#test_validation_fields').show();
-        } else if (method === 'POST') {
+        }
+        /* else if (method === 'POST') {
             $('#test_drilldown_fields').show();
             $('#test_infra_data_field').show();
         } else if (method === 'GET') {
             $('#test_infra_data_field').show();
-        }
+        } */
 
-        if (showByDefault) {
+        if (method === 'VALIDATION' && showByDefault) {
             $('#test_advanced_fields').show();
             $('#test_advanced_toggle').text('Hide advanced JSON options');
         } else {
@@ -816,9 +967,9 @@ PHP;
         $('#test_simple_fields').empty();
         $('#test_simple_fields_message').hide().text('');
         $('#test_form_answer_json').val('');
-        $('#test_selected_values').val('');
-        $('#test_current_section_key').val('');
-        $('#test_infra_data').val('');
+        // $('#test_selected_values').val('');
+        // $('#test_current_section_key').val('');
+        // $('#test_infra_data').val('');
         $('#test_advanced_fields').hide();
         $('#test_advanced_toggle').hide();
         resetApiTestResult();
@@ -844,7 +995,11 @@ PHP;
 
                 var hasSimpleFields = buildSimpleTestFields(response, method);
                 configureAdvancedFields(method, !hasSimpleFields);
-                $('#test_advanced_toggle').show();
+                if (method === 'VALIDATION') {
+                    $('#test_advanced_toggle').show();
+                } else {
+                    $('#test_advanced_toggle').hide();
+                }
             },
             error: function() {
                 alert('Unable to load test fields.');
@@ -882,27 +1037,16 @@ PHP;
             postData['test_arg_' + $(this).data('field-key')] = $(this).val();
         });
 
-        if (useAdvancedJson === '1') {
-            if (requestType === 'GET') {
-                postData.infra_data = $('#test_infra_data').val();
-            } else if (requestType === 'VALIDATION') {
-                postData.form_answer_json = $('#test_form_answer_json').val();
-            } else if (requestType === 'POST') {
-                postData.selected_values = $('#test_selected_values').val();
-                postData.current_section_key = $('#test_current_section_key').val();
-                postData.infra_data = $('#test_infra_data').val();
-            }
-        } else {
-            $('.test-simple-input[data-field-type="var"], .test-simple-input[data-field-type="infra"]').each(function() {
-                var fieldType = $(this).data('field-type');
-                var fieldKey = $(this).data('field-key');
-                var fieldValue = $(this).val();
+        $('.test-simple-input[data-field-type="infra"]').each(function() {
+            postData['test_infra_' + $(this).data('field-key')] = $(this).val();
+        });
 
-                if (fieldType === 'infra') {
-                    postData['test_infra_' + fieldKey] = fieldValue;
-                } else {
-                    postData['test_var_' + fieldKey] = fieldValue;
-                }
+        if (useAdvancedJson === '1' && requestType === 'VALIDATION') {
+            postData.form_answer_json = $('#test_form_answer_json').val();
+        } else {
+            $('.test-simple-input[data-field-type="var"]').each(function() {
+                var fieldKey = $(this).data('field-key');
+                postData['test_var_' + fieldKey] = $(this).val();
             });
         }
 
