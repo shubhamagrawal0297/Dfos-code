@@ -44,6 +44,18 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <div class="m-portlet__body">
                     <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-0">
+                                <p class="mb-0 text-muted">
+                                    <small>
+                                        Date of joining: use <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                        Resources: enter location IDs (same as Map → Resources), multiple values separated by <strong>##</strong> in the <strong>resource_id</strong> column.
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
 						<div class="col-md-6">
 							<div class="form-group">
 								<label>Upload File</label>
@@ -64,7 +76,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 					</div>
                     <div class="row">
                         <div class="ml-3 mb-3">
-                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/<?= $bulk_user_insert_sample; ?>'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
                         </div>
                     </div>
                 </div>
@@ -103,6 +115,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                     Get Site / Plant / Area / Line IDs from
                                     <a href="<?= site_url(); ?>admin/infra/view/new" target="_blank">Setup Infra</a>.
                                     Use comma-separated IDs for multiple plant, area, line, module, or resource values.
+                                    Date of joining: <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                    Role type: same values as Edit (e.g. On Role, Contractual).
+                                    Resources (<strong>mapped_resources</strong>): location IDs from Map → Resources.
                                 </p>
                             </div>
                         </div>
@@ -117,7 +132,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                     </div>
                     <div class="row">
                         <div class="ml-3 mb-3">
-                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/user_mapping_update_csv_techfiles.csv'" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/<?= $bulk_user_mapping_sample; ?>'" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
                         </div>
                     </div>
                 </div>
