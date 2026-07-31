@@ -166,6 +166,17 @@ if ($previewTagName === '' && isset($other_data->fvf_main_question_specification
 $previewTagIdAttr = htmlspecialchars($previewTagId, ENT_QUOTES, 'UTF-8');
 $previewTagNameAttr = htmlspecialchars($previewTagName, ENT_QUOTES, 'UTF-8');
 $previewMaxScoreAttr = htmlspecialchars((string)($value->fvf_main_field_type == 'Scoring' ? $value->scoring_max_range : $value->fvf_max_question_number), ENT_QUOTES, 'UTF-8');
+
+//@mitesh@31072026#AuditEditQuestionLevelLock - Mirror activity-detail edit rule on formfields audit edit:
+// when edit_option_disable=1, only questions with question_level_edit=1 stay editable.
+if (
+    !empty($is_audit_edit) && (int)$is_audit_edit === 1
+    && isset($other_data->edit_option_disable) && (int)$other_data->edit_option_disable === 1
+    && (int)($value->question_level_edit ?? 0) !== 1
+) {
+    $cssClass = "disableAllInputs";
+    $questionDisableClass = "question-div-disable";
+}
 ?>
 <div class="p-0 <?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
