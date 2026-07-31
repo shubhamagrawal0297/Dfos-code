@@ -268,6 +268,244 @@ PHP;
         font-size: 13px;
         padding: 7px 14px;
     }
+
+    /* Data API builder page layout & form design */
+    .data-api-builder-page {
+        --dab-primary: #5570F1;
+        --dab-primary-soft: #F4F6FF;
+        --dab-border: #E8EAEF;
+        --dab-text: #45464E;
+        --dab-muted: #8B8D97;
+        --dab-surface: #FAFBFC;
+        --dab-radius: 12px;
+    }
+    .data-api-builder-page .data-api-form-card,
+    .data-api-builder-page .data-api-list-card {
+        border: 1px solid var(--dab-border);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+        overflow: hidden;
+    }
+    .data-api-builder-page .data-api-portlet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 28px;
+        border-bottom: 1px solid var(--dab-border);
+        background: #fff;
+    }
+    .data-api-builder-page .data-api-portlet-head__title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--dab-text);
+        line-height: 1.3;
+    }
+    .data-api-builder-page .data-api-portlet-head__subtitle {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--dab-muted);
+        font-weight: 400;
+    }
+    .data-api-builder-page .data-api-doc-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff !important;
+        background: linear-gradient(135deg, #34bfa3 0%, #2da890 100%);
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(52, 191, 163, 0.35);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .data-api-builder-page .data-api-doc-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(52, 191, 163, 0.4);
+        color: #fff !important;
+        text-decoration: none;
+    }
+    .data-api-builder-page .data-api-form-body {
+        padding: 24px 28px 8px;
+        background: #fff;
+    }
+    .data-api-builder-page .data-api-section {
+        background: var(--dab-surface);
+        border: 1px solid var(--dab-border);
+        border-radius: var(--dab-radius);
+        padding: 22px 24px;
+        margin-bottom: 20px;
+    }
+    .data-api-builder-page .data-api-section__title {
+        margin: 0 0 18px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--dab-muted);
+    }
+    .data-api-builder-page .data-api-section__hint {
+        margin: -10px 0 16px;
+        font-size: 13px;
+        color: var(--dab-muted);
+        line-height: 1.45;
+    }
+    .data-api-builder-page .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--dab-text);
+        margin-bottom: 8px;
+    }
+    .data-api-builder-page .form-control.m-input,
+    .data-api-builder-page select.form-control.m-input {
+        min-height: 44px;
+        border: 1px solid var(--dab-border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: var(--dab-text);
+        background: #fff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .data-api-builder-page .form-control.m-input:focus,
+    .data-api-builder-page select.form-control.m-input:focus {
+        border-color: var(--dab-primary);
+        box-shadow: 0 0 0 3px rgba(85, 112, 241, 0.12);
+    }
+    .data-api-builder-page .form-control.m-input:disabled {
+        background: #F3F4F6;
+        color: #6B7280;
+    }
+    .data-api-builder-page textarea.form-control.m-input {
+        min-height: auto;
+        resize: vertical;
+    }
+    .data-api-builder-page .argument_wrapper .argument_row {
+        align-items: stretch;
+        margin-bottom: 10px !important;
+    }
+    .data-api-builder-page .argument_wrapper .argument_row .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .data-api-builder-page .data-api-arg-btn {
+        cursor: pointer;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 8px 14px;
+        transition: opacity 0.15s ease, transform 0.1s ease;
+        user-select: none;
+    }
+    .data-api-builder-page .data-api-arg-btn:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+    }
+    .data-api-builder-page .data-api-arg-btn--remove {
+        background: #FEE9ED;
+        color: #E74C68;
+        margin-left: 8px;
+        border-radius: 0 10px 10px 0 !important;
+        height: 100%;
+        display: inline-flex;
+        align-items: center;
+    }
+    .data-api-builder-page .data-api-arg-btn--add {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--dab-primary-soft);
+        color: var(--dab-primary);
+        border: 1px dashed #C8D0FA;
+        margin-top: 4px;
+    }
+    .data-api-builder-page .data-api-arg-actions {
+        margin-top: 8px;
+    }
+    .data-api-builder-page #editor {
+        border: 1px solid var(--dab-border);
+        border-radius: var(--dab-radius);
+        overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .data-api-builder-page .data-api-form-footer {
+        padding: 20px 28px;
+        background: #F8F9FC;
+        border-top: 1px solid var(--dab-border);
+    }
+    .data-api-builder-page .data-api-form-footer .btn-success {
+        border-radius: 10px;
+        padding: 10px 22px;
+        font-weight: 600;
+        min-height: 44px;
+    }
+    .data-api-builder-page .data-api-form-footer .btn-secondary {
+        border-radius: 10px;
+        padding: 10px 22px;
+        font-weight: 500;
+        min-height: 44px;
+        background: #fff;
+        border: 1px solid var(--dab-border);
+        color: var(--dab-text);
+    }
+    .data-api-builder-page .data-api-list-card {
+        margin-top: 24px;
+    }
+    .data-api-builder-page .data-api-list-card .m-portlet__body {
+        padding: 0 28px 24px;
+    }
+    .data-api-builder-page #sample_1 {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--dab-border) !important;
+        border-radius: var(--dab-radius);
+        overflow: hidden;
+    }
+    .data-api-builder-page #sample_1 thead tr th {
+        background: #F8F9FC !important;
+        color: var(--dab-text) !important;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        padding: 14px 16px !important;
+        border-bottom: 1px solid var(--dab-border) !important;
+    }
+    .data-api-builder-page #sample_1 tbody td {
+        padding: 14px 16px !important;
+        vertical-align: middle !important;
+        color: var(--dab-text);
+        font-size: 14px;
+        border-color: var(--dab-border) !important;
+    }
+    .data-api-builder-page #sample_1 tbody tr:hover td {
+        background: #FAFBFF;
+    }
+    .data-api-method-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+    .data-api-method-badge--get { background: #E8F4FD; color: #1E88C7; }
+    .data-api-method-badge--post,
+    .data-api-method-badge--insert { background: #FFF4E5; color: #C77D1E; }
+    .data-api-method-badge--validation { background: #F3E8FF; color: #7C3AED; }
+    .data-api-method-badge--qr { background: #E8F5E9; color: #2E7D32; }
+    .data-api-builder-page .copy-api-url-btn {
+        background: #fff;
+        border: 1px solid var(--dab-border);
+        color: var(--dab-text);
+    }
+    .data-api-builder-page .copy-api-url-btn:hover {
+        background: var(--dab-surface);
+        border-color: #C8CBD3;
+    }
     /* end */
 </style>
 <?php
@@ -289,38 +527,36 @@ if (!function_exists('data_api_builder_public_url')) {
     }
 }
 $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
+$isDataApiEdit = isset($edit_data) && !empty($edit_data);
 ?>
+<div class="data-api-builder-page">
 <div class="m-content">
 
 
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title float-left">
-                    <span class="m-portlet__head-icon m--hide">
-                        <i class="la la-gear"></i>
-                    </span>
-                    <h3 class="m-portlet__head-text">
-                        Data API
-                    </h3>
-                </div>
-                <div class="button-div float-right">
-                    <a href="<?= site_url('query/view_file/api'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>API Doc</strong></a>
-                </div>
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12 data-api-form-card">
+        <div class="data-api-portlet-head">
+            <div>
+                <h3 class="data-api-portlet-head__title">
+                    <?= $isDataApiEdit ? 'Edit Data API' : 'Create Data API'; ?>
+                </h3>
+                <p class="data-api-portlet-head__subtitle">Configure request type, arguments, and query code for your custom API.</p>
             </div>
+            <a href="<?= site_url('query/view_file/api'); ?>" class="data-api-doc-btn" target="_blank" rel="noopener">API Documentation</a>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>
 
-        <div class="m-portlet__body">
+        <div class="m-portlet__body p-0">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/data_api/store" id="data_api_forms" enctype="multipart/form-data" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
 
-                <div class="m-portlet__body">
+                <div class="data-api-form-body">
+                    <div class="data-api-section">
+                        <h4 class="data-api-section__title">Basic information</h4>
                     <div class="row">
-                        <div class="col-md-8">
-                            <div class="form-group ">
-                                <label class="form-label">
+                        <div class="col-lg-4 col-md-6">
+                            <div class="form-group mb-md-0">
+                                <label class="form-label" for="request_type">
                                     Request Type
                                 </label>
                                 <select class="form-control m-input" name="request_type" id="request_type" required>
@@ -333,18 +569,20 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
                                 </select>
                             </div>
                         </div>
-                    </div>
-                    <div class="row table_name_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'block' : 'none'; ?>;">
-                        <div class="col-md-8">
-                            <div class="form-group ">
-                                <label for="url" class="form-label">
+                        <div class="col-lg-4 col-md-6">
+                            <div class="form-group mb-md-0">
+                                <label for="api_url" class="form-label">
+                                    API Name
+                                </label>
+                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="e.g. PlantListApi" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : 'required'; ?>>
+                            </div>
+                        </div>
+                    <div class="col-lg-4 col-md-6 table_name_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'block' : 'none'; ?>;">
+                            <div class="form-group mb-md-0">
+                                <label for="table_name" class="form-label">
                                     Table Name
                                 </label>
                                 <?php
-                                    /*$argument_keys = isset($edit_data) && $edit_data->argument_key ? json_decode($edit_data->argument_key) : [''];
-                                    $argument_values = isset($edit_data) && $edit_data->argument_value ? json_decode($edit_data->argument_value) : [''];
-                                    $maxRows = max(count($argument_keys), count($argument_values));
-                                    for ($i = 0; $i < $maxRows; $i++):*/ 
                                     if(isset($edit_data) && $edit_data->parameters){
                                         $argument_keys = json_decode($edit_data->parameters);
                                     } else {
@@ -357,15 +595,32 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
                                         $argumentValue = '';
                                     endif;
                                 ?>
-                                <input class="form-control m-input" id="table_name" type="text" value="<?= $argumentValue?>" name="table_name[]" placeholder="Enter Table Name" />
+                                <input class="form-control m-input" id="table_name" type="text" value="<?= $argumentValue?>" name="table_name[]" placeholder="Enter table name" />
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6 bot_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'block' : 'none'; ?>;">
+                            <div class="form-group mb-md-0">
+                                <label for="bot_url" class="form-label">
+                                    BOT URL
+                                </label>
+                                <input class="form-control m-input" id="bot_url" type="text" value="<?= isset($edit_data) ? $edit_data->bot_url : ''; ?>" name="bot_url" placeholder="https://...">
                             </div>
                         </div>
                     </div>
-                    <!-- style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'none' : 'block'; ?>;" -->
-                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
-                        <div class="col-md-8">
-                            <div class="form-group">
-                                <label class="form-label">Argument</label>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="form-group mb-0">
+                                <label for="api_description" class="form-label">API Description</label>
+                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Brief description of what this API does" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div class="data-api-section" id="argument_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
+                        <h4 class="data-api-section__title">Arguments</h4>
+                        <p class="data-api-section__hint">Define query or body parameter keys accepted by this API.</p>
+                        <div class="form-group mb-0">
                                 <div class="argument_wrapper">
                                     <?php
                                     /*$argument_keys = isset($edit_data) && $edit_data->argument_key ? json_decode($edit_data->argument_key) : [''];
@@ -381,56 +636,30 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
                                     for ($i = 0; $i < $maxRows; $i++):
                                     ?>
                                     <div class="input-group mb-3 argument_row">
-                                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Key" value="<?= isset($argument_keys[$i]) ? $argument_keys[$i] : ''; ?>" />
-                                        <!-- <input type="text" class="form-control m-input" name="argument_value[]" placeholder="Value" value="<?= isset($argument_values[$i]) ? $argument_values[$i] : ''; ?>" /> -->
+                                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Parameter key (e.g. plant_id)" value="<?= isset($argument_keys[$i]) ? $argument_keys[$i] : ''; ?>" />
                                         <div class="input-group-append">
-                                            <span class="input-group-text remove_argument_btn" style="cursor: pointer; background-color: #f4516c; color: white; border-radius: 5px; padding: 5px 10px; margin-left: 10px">- Remove</span>
+                                            <span class="input-group-text data-api-arg-btn data-api-arg-btn--remove remove_argument_btn">Remove</span>
                                         </div>
                                     </div>
                                     <?php endfor; ?>
                                 </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text add_argument_btn" style="cursor: pointer; background-color: #5d78ff; color: white; border-radius: 5px; padding: 4px 10px">+ Add</span>
+                                <div class="data-api-arg-actions">
+                                    <span class="data-api-arg-btn data-api-arg-btn--add add_argument_btn">+ Add argument</span>
                                 </div>
-                            </div>
                         </div>
                     </div>
                     
-                    <div class="row ">
-                        <div class="col-md-8 bot_section" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'block' : 'none'; ?>;">
-                            <div class="form-group ">
-                                <label for="url" class="form-label">
-                                    BOT URL
-                                </label>
-                                <input class="form-control m-input" id="bot_url" type="text" value="<?= isset($edit_data) ? $edit_data->bot_url : ''; ?>" name="bot_url" placeholder="Enter Bot Url">
-                            </div>
-                        </div>
-                        <div class="col-md-8">
-                            <div class="form-group ">
-                                <label for="url" class="form-label">
-                                    Api Name
-                                </label>
-                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : 'required'; ?>>
-                            </div>
-                        </div>
-                        <div class="col-md-8">
-                            <div class=" form-group ">
-                                <label>Api Description</label>
-                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label>Code</label>
+                    <div class="data-api-section editorSection" style="display: <?= isset($edit_data) && in_array($edit_data->request_type, array('INSERT')) ? 'none' : 'block'; ?>;">
+                            <h4 class="data-api-section__title">Code</h4>
+                            <p class="data-api-section__hint">Write your SQL query and validation logic. Use comments as shown in the template.</p>
+                            <div class="form-group mb-0">
+                                <label class="form-label sr-only" for="editor">Code</label>
                                 <div id="editor"><?= isset($edit_data) && !empty($edit_data) ? $edit_data->code : htmlentities("<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n"); ?></div>
                                 <textarea class="form-control m-input" name="code" id="code" placeholder="Enter Code" rows="6" style="display:none;"></textarea>
                             </div>
-                        </div>
                     </div>
                 </div>
-                <div class="m-portlet__foot m-portlet__foot--fit">
+                <div class="data-api-form-footer m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12 data-api-form-actions">
@@ -459,7 +688,13 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
         </div>
     </div>
 
-    <div class="m-portlet m-portlet--mobile">
+    <div class="m-portlet m-portlet--mobile bg-white rounded-12 data-api-list-card">
+        <div class="data-api-portlet-head">
+            <div>
+                <h3 class="data-api-portlet-head__title">Saved APIs</h3>
+                <p class="data-api-portlet-head__subtitle">Manage, test, and copy endpoint URLs for your published APIs.</p>
+            </div>
+        </div>
         <div class="m-portlet__body ">
             <table class="table-bordered display hidden" id="sample_1" style="width: 100%;">
                 <thead>
@@ -505,8 +740,23 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
                                 <?php endif; ?>
                             </div>
                         </td>
-                        <td><?=$value->name;?></td>
-                        <td><?=$value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);?></td>
+                        <td><strong><?=$value->name;?></strong></td>
+                        <td>
+                            <?php
+                            $methodLabel = $value->method == 'POST' ? 'Drilldown' : ($value->method == 'INSERT' ? 'POST' : $value->method);
+                            $methodClass = 'get';
+                            if ($value->method === 'POST') {
+                                $methodClass = 'post';
+                            } elseif ($value->method === 'VALIDATION') {
+                                $methodClass = 'validation';
+                            } elseif ($value->method === 'INSERT') {
+                                $methodClass = 'insert';
+                            } elseif ($value->method === 'QR') {
+                                $methodClass = 'qr';
+                            }
+                            ?>
+                            <span class="data-api-method-badge data-api-method-badge--<?= $methodClass; ?>"><?= htmlspecialchars($methodLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </td>
                         <td>
                             <button type="button" class="btn btn-sm btn-secondary copy-api-url-btn"
                                 data-url="<?= htmlspecialchars($publicApiUrl, ENT_QUOTES, 'UTF-8'); ?>"
@@ -603,6 +853,7 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
         </div>
     </div>
 
+</div>
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
@@ -812,9 +1063,9 @@ $dataApiTestIconUrl = site_url('assets/image_used/send-2.svg');
     // Add argument row     <input type="text" class="form-control m-input" name="argument_value[]" placeholder="Value">
     $('.add_argument_btn').on('click', function() {
         var newRow = `<div class="input-group mb-3 argument_row">
-                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Key">
+                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Parameter key (e.g. plant_id)">
                         <div class="input-group-append">
-                            <span class="input-group-text remove_argument_btn" style="cursor: pointer; background-color: #f4516c; color: white; border-radius: 5px; padding: 5px 10px; margin-left: 10px">- Remove</span>
+                            <span class="input-group-text data-api-arg-btn data-api-arg-btn--remove remove_argument_btn">Remove</span>
                         </div>
                     </div>`;
         $('.argument_wrapper').append(newRow);
