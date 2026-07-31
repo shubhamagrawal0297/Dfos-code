@@ -398,7 +398,7 @@ class UserController extends CI_Controller
                 'row'
             )->employee_salary_status ?? 0;
 
-            $showEmployeeSalarySample = ((int) $employee_salary_status === 1 && (int) $this->user_role === 2);
+            $showEmployeeSalarySample = $this->canDownloadEmployeeSalarySample($company_id, (int) $employee_salary_status);
             $data['bulk_user_insert_sample'] = $showEmployeeSalarySample
                 ? 'user_add_csv_techfiles_with_salary.csv'
                 : 'user_add_csv_techfiles.csv';
@@ -4907,6 +4907,29 @@ class UserController extends CI_Controller
     private function canApplyEmployeeSalaryInBulk()
     {
         return $this->isEmployeeSalaryEnabledForCompany() && (int) $this->user_role === 1;
+    }
+
+    private function canDownloadEmployeeSalarySample($company_id = null, $employeeSalaryStatus = null)
+    {
+        if ($employeeSalaryStatus === null) {
+            $employeeSalaryStatus = $this->SitefunctionIot->get_data_by_id(
+                'companies',
+                'company_id',
+                $company_id ?? $this->company_id,
+                'employee_salary_status',
+                array(),
+                '',
+                '',
+                '',
+                'row'
+            )->employee_salary_status ?? 0;
+        }
+
+        if ((int) $employeeSalaryStatus !== 1) {
+            return false;
+        }
+
+        return in_array((int) $this->user_role, [2, 7], true);
     }
 
     private function getBulkInsertCsvHeaders($withSalary)
