@@ -252,13 +252,14 @@ body.fvf-mobile-preview-open {
                         <i class="la la-arrow-left"></i> Back 
                     </a>
                     
-                    <?php if($allowQuestionCreation){ ?>
-                    <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
-                        <i class="la la-plus"></i> Add Questions
+                    <button type="button" class="btn btn-primary float-right ml-3 fvfMobilePreviewBtn">
+                        <i class="la la-mobile"></i> Mobile Preview
                     </button>
+                    
+                    <?php if($allowQuestionCreation){ ?>
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $section_id ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> 
                         <i class="la la-exchange"></i>
-                        <span style="vertical-align: super;margin-left: 6px;">Change Preview</span>
+                        <span style="vertical-align: super;margin-left: 6px;">Reorder</span>
                     </a>
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/customized-ui/<?= $section_id; ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= base_url(); ?>assets/image_used/arrow-3.svg">Customized View</a>
                     <?php } ?>
@@ -316,9 +317,6 @@ body.fvf-mobile-preview-open {
                                         <i class="la la-plus"></i> Add Questions
                                     </button>
                                     <?php } ?>
-                                    <button type="button" class="btn btn-primary float-right ml-3 fvfMobilePreviewBtn">
-                                        <i class="la la-mobile"></i> Mobile Preview
-                                    </button>
                                 </td>
                             </tr>
                         </tfoot>
@@ -353,6 +351,14 @@ $this->load->view('layout/DatatableJsCss');
 $(document).ready(function() {
     // Base URL for AJAX calls
     const baseUrl = '<?= site_url(); ?>';
+
+    //@kiran@31072026#fvfSaveQuestionsScrollRestore - After Save Questions refresh, jump to bottom (Save button area)
+    if (sessionStorage.getItem('fvfQuestionCreateScrollBottom') === '1') {
+        sessionStorage.removeItem('fvfQuestionCreateScrollBottom');
+        setTimeout(function() {
+            window.scrollTo(0, document.body.scrollHeight);
+        }, 100);
+    }
 
     // Initialize Select2 for existing answer type dropdowns
     initializeSelect2();
@@ -507,6 +513,9 @@ $(document).ready(function() {
                 firstError.closest('tr')[0].scrollIntoView({ behavior: 'smooth' });
             }
         } else {
+            //@kiran@31072026#fvfSaveQuestionsScrollRestore - Flag so page scrolls to bottom after reload
+            sessionStorage.setItem('fvfQuestionCreateScrollBottom', '1');
+
             // Log form data before submission
             console.log('Form submitted with data:');
             const formData = [];
