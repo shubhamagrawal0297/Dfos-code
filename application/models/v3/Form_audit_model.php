@@ -3000,4 +3000,48 @@ class Form_audit_model extends CI_Model
         return $result;
     }
 
+    //@kiran@28072026 - Upsert ifblock/bot call status per audit
+    public function upsertAuditTriggerLog($audit_id, $data = [])
+    {
+        if (!$audit_id || empty($data)) {
+            return false;
+        }
+        if (!$this->db->table_exists('form_via_form_audit_trigger_log')) {
+            return false;
+        }
+
+        $now = defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s');
+        $allowed = [
+            'ifblock_called_at', 'ifblock_status', 'ifblock_skip_reason',
+            'static_bot_called_at', 'static_bot_status', 'static_bot_skip_reason', 'static_bot_dag_run_id',
+            'form_bot_called_at', 'form_bot_status', 'form_bot_skip_reason', 'form_bot_dag_run_id'
+        ];
+        $update = [];
+        foreach ($allowed as $key) {
+            if (array_key_exists($key, $data)) {
+                $update[$key] = $data[$key];
+            }
+        }
+        if (empty($update)) {
+            return false;
+        }
+
+        $update['updated_at'] = $now;
+        $existing = $this->db->select('id')
+            ->from('form_via_form_audit_trigger_log')
+            ->where('fvf_main_audit_id', $audit_id)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if ($existing) {
+            $this->db->where('id', $existing->id)->update('form_via_form_audit_trigger_log', $update);
+        } else {
+            $update['fvf_main_audit_id'] = $audit_id;
+            $update['created_at'] = $now;
+            $this->db->insert('form_via_form_audit_trigger_log', $update);
+        }
+        return true;
+    }
+
 }
